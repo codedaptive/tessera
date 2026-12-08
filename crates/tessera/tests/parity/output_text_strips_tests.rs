@@ -33,8 +33,24 @@ enum Injection {
     /// end of the tool's text: before its trailing newlines and the fresh `Checkpoint:` footer, stderr
     /// or exit trailer that follow it.
     State(&'static str),
-    /// Orphans report: rule 45 and 53 lines directly after the `checked:` line.
-    OrphansState,
+    /// MCP grep and search: the rule 53 lines after the body's own trailing newline (the golden's, or
+    /// one added) and two blank lines, before the footer or trailer.
+    NewlineBodyState,
+    /// The CLI graph forms and orphans: this rule 45 line (or none) and the rule 53 lines directly
+    /// before the stderr or exit trailer, after the fork's own last line (blank or not).
+    CliState(&'static str),
+}
+
+const STATE_LINES: &str = "Stale: src/a.rs\nStale: src/b.rs\nIndex: top write 3\nIndex: base write 7";
+
+/// `golden` split where the tool's text ends: at the fresh `Checkpoint:` footer, else the stderr or exit
+/// trailer.
+fn split_at_foot(golden: &str) -> (&str, &str) {
+    let foot = ["\n\nCheckpoint: ", "\n--- stderr ---", "\n--- exit"]
+        .iter()
+        .find_map(|mark| golden.find(mark))
+        .unwrap();
+    golden.split_at(foot)
 }
 
 fn inject(golden: &str, injection: Injection) -> String {
@@ -76,19 +92,23 @@ fn inject(golden: &str, injection: Injection) -> String {
         }
         Injection::Tail(line) => golden.replacen("\n--- exit", &format!("\n\n{line}\n--- exit"), 1),
         Injection::State(completeness) => {
-            let foot = ["\n\nCheckpoint: ", "\n--- stderr ---", "\n--- exit"]
+            let (text, after) = split_at_foot(golden);
+            let body = text.trim_end_matches('\n');
+            format!("{body}\n\n{completeness}{STATE_LINES}{}{after}", &text[body.len()..])
+        }
+        Injection::NewlineBodyState => {
+            let (text, after) = split_at_foot(golden);
+            format!("{}\n\n\n{STATE_LINES}{after}", text.strip_suffix('\n').unwrap_or(text))
+        }
+        Injection::CliState(completeness) => {
+            let trailer = ["\n--- stderr ---", "\n--- exit"]
                 .iter()
                 .find_map(|mark| golden.find(mark))
-                .unwrap();
-            let end = golden[..foot].trim_end_matches('\n').len();
-            let (text, after) = golden.split_at(end);
-            format!("{text}\n\n{completeness}Stale: src/a.rs\nStale: src/b.rs\nIndex: top write 3\nIndex: base write 7{after}")
+                .unwrap()
+                + 1;
+            let (text, after) = golden.split_at(trailer);
+            format!("{text}{completeness}{STATE_LINES}\n{after}")
         }
-        Injection::OrphansState => golden.replacen(
-            "\n--- exit",
-            "\nComplete.\nStale: src/a.rs\nIndex: a1 write 3\n--- exit",
-            1,
-        ),
     }
 }
 
@@ -101,9 +121,17 @@ fn zit_listed_goldens_still_match_with_tools_new_text() {
         ("fork-mcp/callers/insert-entry.fresh.txt", State(""), true),
         ("fork-mcp/impact/codex-memory-store.fresh.txt", State("Complete.\n"), true),
         ("fork-mcp/impact/dispatch-depth1.txt", State(""), true),
-        ("fork/callers/insert-entry.fresh.txt", State("Complete.\n"), true),
-        ("fork/impact/codex-memory-store.fresh.txt", State(""), true),
-        ("fork/orphans/base.txt", OrphansState, true),
+        ("fork/callers/insert-entry.fresh.txt", CliState("Complete.\n"), true),
+        ("fork/impact/codex-memory-store.fresh.txt", CliState(""), true),
+        ("fork/callers/dispatch.txt", CliState("May be missing edges: 15 unresolved references named dispatch\n"), true),
+        ("fork/callees/insert-entry.txt", CliState(""), true),
+        ("fork/impact/dispatch-depth1.txt", CliState("Complete.\n"), true),
+        ("fork/implementations/embedding-provider.txt", CliState(""), true),
+        ("fork/grep/fn-dispatch-fixed.txt", State(""), true),
+        ("fork-mcp/grep/fn-dispatch-fixed.txt", NewlineBodyState, true),
+        ("fork-mcp/search/memory-store.txt", NewlineBodyState, true),
+        ("fork-mcp/search/memory-store.fresh.txt", NewlineBodyState, true),
+        ("fork/orphans/base.txt", CliState("Complete.\n"), true),
         ("fork/orphans/base.txt", OrphansText(COMPLETE), true),
         ("fork/orphans/older-base.txt", OrphansText(MISSING), true),
         ("fork/orphans/base-json.txt", OrphansJson(MISSING_JSON), true),

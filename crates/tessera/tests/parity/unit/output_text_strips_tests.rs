@@ -1,5 +1,5 @@
-//! The output text strips: Tessera's rule 45, 47, 49 and 53 text normalises to the fork's answer, and nothing else
-//! changes.
+//! The output text strips: Tessera's rule 45, 47, 49 and 53 text normalises to the fork's answer, and
+//! nothing else changes.
 use crate::normalise_text::normalise_text;
 use crate::output_text_strips::output_text_strips;
 
@@ -79,6 +79,14 @@ const UNSETTLED_JSON_TESSERA: &str = concat!(
     "{\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": []\n  },\n",
     "  \"indexState\": []\n}\n",
 );
+// An unsettled `-j` read as tool-support's unsettled_json prints it.
+const UNSETTLED_JSON_REAL: &str = concat!(
+    "{\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n",
+    "        \"kind\": \"cutShort\",\n",
+    "        \"detail\": \"cut short by the index changing during all 3 reads\"\n      }\n    ]\n  },\n",
+    "  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": \"a1\",\n",
+    "      \"writes\": 3\n    }\n  ]\n}\n--- exit 0 ---\n",
+);
 // `completeness` as the first key, another key after it.
 const FIRST_KEY_JSON_TESSERA: &str = concat!(
     "{\n  \"completeness\": {\n    \"complete\": true,\n    \"reasons\": []\n  },\n",
@@ -120,6 +128,69 @@ fn zut_output_text_strips_map_tesseras_output_text_to_the_forks() {
             "answer\n\nIndex: a1 write 3\n\nCheckpoint: head=none dirty=none pending=1 fresh=no\nNote: the index did not catch up within the time bound; 1 file is pending, and this answer may not reflect them.\n--- exit 0 ---\n",
             "answer\n\nCheckpoint: head=none dirty=none pending=1 fresh=no\nNote: the index did not catch up within the time bound; 1 file is pending, and this answer may not reflect them.\n--- exit 0 ---\n",
         ),
+        // The CLI graph forms print the fork's body, blank line after the last group kept, then the state
+        // block: the block goes and the blank stays.
+        (
+            "cli callers complete",
+            "method      insertEntry (calls itself)\n  packages/a/FedOutboxStore.swift:328\n\nComplete.\nIndex: 4e07 write 1\n--- exit 0 ---\n",
+            "method      insertEntry (calls itself)\n  packages/a/FedOutboxStore.swift:328\n\n--- exit 0 ---\n",
+        ),
+        (
+            "cli callers may be missing",
+            "function    main\n  apps/mootx01/rust/src/main.rs:44\n\nMay be missing edges: 15 unresolved references named dispatch\nIndex: 4e07 write 1\n--- exit 0 ---\n",
+            "function    main\n  apps/mootx01/rust/src/main.rs:44\n\n--- exit 0 ---\n",
+        ),
+        (
+            "cli callees index only",
+            "method      insert\n  apps/a/SensitivityFilteredStorage.swift:284\n\nIndex: 4e07 write 1\n--- exit 0 ---\n",
+            "method      insert\n  apps/a/SensitivityFilteredStorage.swift:284\n\n--- exit 0 ---\n",
+        ),
+        (
+            "cli implementations",
+            "  struct    ThrowingFloatProvider  implements  packages/a/sub_span_scoring_tests.rs:91  [test]\n\nIndex: 4e07 write 1\n--- exit 0 ---\n",
+            "  struct    ThrowingFloatProvider  implements  packages/a/sub_span_scoring_tests.rs:91  [test]\n\n--- exit 0 ---\n",
+        ),
+        (
+            "cli impact last entry marked",
+            "examples/a/ContentView.swift\n  property    body:23 [reached only through uncertain edges]\n\nMay be missing edges: 7 edges bound by name only\nIndex: 4e07 write 1\n--- exit 0 ---\n",
+            "examples/a/ContentView.swift\n  property    body:23\n\n--- exit 0 ---\n",
+        ),
+        (
+            "cli grep",
+            "  L338: private static func insertEntry(\n\nIndex: a1 write 3\n--- exit 0 ---\n",
+            "  L338: private static func insertEntry(\n--- exit 0 ---\n",
+        ),
+        (
+            "quoted source before the state block",
+            "**node**\n\n  12\tlet x = 1;\n\nIndex: a1 write 3\n--- exit 0 ---\n",
+            "**node**\n\n  12\tlet x = 1;\n--- exit 0 ---\n",
+        ),
+        (
+            "deeper indented line before the state block",
+            "    chunks  a.swift:447  index  exact-match 0.9\n\nIndex: a1 write 3\n--- exit 0 ---\n",
+            "    chunks  a.swift:447  index  exact-match 0.9\n--- exit 0 ---\n",
+        ),
+        // MCP grep and search bodies end in their own newline before the state block's two.
+        (
+            "mcp grep",
+            "dispatch · function · src/recipe_tools.rs:L514-L558 · 1 in-edges\n  L514: pub fn dispatch(\n\n\nIndex: 4e07 write 1\n--- exit 0 ---\n",
+            "dispatch · function · src/recipe_tools.rs:L514-L558 · 1 in-edges\n  L514: pub fn dispatch(\n--- exit 0 ---\n",
+        ),
+        (
+            "mcp search",
+            "**loadBandit** (method)\npackages/a/CoRecallCountsTests.swift:37\n\n\nIndex: 4e07 write 1\n--- exit 0 ---\n",
+            "**loadBandit** (method)\npackages/a/CoRecallCountsTests.swift:37\n--- exit 0 ---\n",
+        ),
+        (
+            "mcp search before the checkpoint footer",
+            "**loadBandit** (method)\npackages/a/CoRecallCountsTests.swift:37\n\n\nIndex: 4e07 write 1\n\nCheckpoint: head=4e07 dirty=none pending=0 fresh=yes\n--- exit 0 ---\n",
+            "**loadBandit** (method)\npackages/a/CoRecallCountsTests.swift:37\n\n\nCheckpoint: head=4e07 dirty=none pending=0 fresh=yes\n--- exit 0 ---\n",
+        ),
+        (
+            "mcp callers complete before the checkpoint footer",
+            "- insertEntry (method) - a.swift:328 — calls itself\n\nComplete.\nIndex: 4e07 write 1\n\nCheckpoint: head=4e07 dirty=none pending=0 fresh=yes\n--- exit 0 ---\n",
+            "- insertEntry (method) - a.swift:328 — calls itself\n\nCheckpoint: head=4e07 dirty=none pending=0 fresh=yes\n--- exit 0 ---\n",
+        ),
         (
             "stale in docstring stays",
             "**node**\n\nStale: x\nsource continues\n\nStale: src/a.rs\nIndex: a1 write 3\n--- exit 0 ---\n",
@@ -140,6 +211,12 @@ fn zut_output_text_strips_map_tesseras_output_text_to_the_forks() {
             "May be missing edges: cut short by the index changing during all 3 reads\nIndex: no revision write 0\n--- exit 0 ---\n",
             "--- exit 0 ---\n",
         ),
+        (
+            "unsettled read before the checkpoint footer",
+            "May be missing edges: cut short by the index changing during all 3 reads\nIndex: a1 write 3\n\nCheckpoint: head=none dirty=none pending=0 fresh=yes\n--- exit 0 ---\n",
+            "\n\nCheckpoint: head=none dirty=none pending=0 fresh=yes\n--- exit 0 ---\n",
+        ),
+        ("unsettled json", UNSETTLED_JSON_REAL, "{}\n--- exit 0 ---\n"),
         (
             "quoted index line in numbered source stays",
             "**node**\n\n  12\tIndex: x write 3\n--- exit 0 ---\n",
@@ -201,6 +278,21 @@ fn zut_output_text_strips_map_tesseras_output_text_to_the_forks() {
             "impact entries some marked",
             "run:15 [reached only through uncertain edges], run:128, load:111 [reached only through uncertain edges]\n",
             "run:15, run:128, load:111\n",
+        ),
+        (
+            "cli impact marked entry",
+            "  method      reenroll:648 [reached only through uncertain edges]\n",
+            "  method      reenroll:648\n",
+        ),
+        (
+            "cli impact file group",
+            "packages/a/VectorStore.swift\n  method      _ensureIndexBuilt:1958 [reached only through uncertain edges]\n  method      addPayload:551 [reached only through uncertain edges]\n  method      run:128\n",
+            "packages/a/VectorStore.swift\n  method      _ensureIndexBuilt:1958\n  method      addPayload:551\n  method      run:128\n",
+        ),
+        (
+            "quoted source holding a cli impact entry and its mark",
+            "  12\t  method      reenroll:648 [reached only through uncertain edges]\n",
+            "  12\t  method      reenroll:648 [reached only through uncertain edges]\n",
         ),
         ("impact name with brackets", "operator[]:12, a:3\n", "operator[]:12, a:3\n"),
         (

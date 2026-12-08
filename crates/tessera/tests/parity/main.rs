@@ -1,11 +1,14 @@
-//! The parity harness's Rust half (docs/MISSION "Done" 1, 2 and 12; crates/tessera/tests/parity/README.md).
+//! The parity harness's Rust half (docs/MISSION "Done" 1, 2, 6, 9, 11, 12, 13, 14 and 15;
+//! crates/tessera/tests/parity/README.md).
 //!
 //! The shell half (`bin/run-harness.sh` and the other `bin/` scripts, `tool/`, `scenarios/`) runs a tool and keeps
 //! its raw answers outside the repo; this half turns raw answers into goldens with the one normaliser, compares two
-//! answer sets, judges scenario transcripts and scores answers against the scorecard labels. The harness reaches it
-//! through five ignored tests, `harness_normalise`, `harness_compare`, `harness_lang`, `harness_scenarios` and
-//! `harness_score`, which read inputs from the environment. Other tests use hand-made answers or local cleanup
-//! fixtures, not the real fork or network.
+//! answer sets, judges scenario transcripts, scores answers against the scorecard labels, judges the Done 6
+//! (overlay index), Done 9 (one VCS library) and Done 11 (Xiu contract) evidence, and judges Tessera's raw answers on
+//! completeness, uncertainty and freshness (Done 13, 14 and 15). The harness reaches it through eleven ignored tests,
+//! `harness_normalise`, `harness_compare`, `harness_lang`, `harness_scenarios`, `harness_score`, `harness_done_6`,
+//! `harness_done_9`, `harness_done_11`, `harness_done_13`, `harness_done_14` and `harness_done_15`, which read inputs
+//! from the environment. Other tests use hand-made answers or local cleanup fixtures, not the real fork or network.
 //!
 //! The target builds on unix only: the harness runs `sh` scripts, the cleanup fixtures signal and observe process
 //! groups through `libc` (`kill`, `waitid`, errno values), and many tests use `std::os::unix` (symlinks, modes,
@@ -72,6 +75,7 @@ mod run_compare;
 mod run_lang;
 mod run_normalise;
 mod run_scenarios;
+mod done;
 mod scorecard;
 mod side_substitutions;
 mod skipped_from;

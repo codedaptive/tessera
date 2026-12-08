@@ -1,9 +1,12 @@
 //! Each drive script starts its Rust step as its own ccjin check (jin.toml), so the step leaves a receipt:
 //! run-harness.sh runs tessera-parity-normalise, compare.sh tessera-parity-compare, judge-scenarios.sh
-//! tessera-parity-scenarios, lang-harness.sh tessera-parity-lang and scorecard-harness.sh tessera-parity-score, each
-//! with `ccjin run --live`. The sandbox's fake ccjin logs each call to `<root>/ccjin.log`. A command check whose filter
-//! matches no test still exits 0, so each script also fails when its step printed no summary line. scorecard-harness.sh
-//! needs labels and examples in its sandbox, so its three cases are proven in scorecard_harness_sh_tests.rs.
+//! tessera-parity-scenarios, lang-harness.sh tessera-parity-lang, scorecard-harness.sh tessera-parity-score, done-11.sh
+//! tessera-parity-done-11, done-6.sh tessera-parity-done-6, done-9.sh tessera-parity-done-9, and done-13.sh, done-14.sh
+//! and done-15.sh tessera-parity-done-13 to 15, each with `ccjin run --live`. The sandbox's fake ccjin logs each call
+//! to `<root>/ccjin.log`. A command check whose filter matches no test still exits 0, so each script also fails when
+//! its step printed no summary line. scorecard-harness.sh needs labels and examples in its sandbox, so its tests are in
+//! scorecard_harness_sh_tests.rs; the six done scripts refuse any TESSERA_BIN that is not a release build before they
+//! call ccjin and drive a live server, so they are proven by their own runs, not here.
 use std::fs;
 
 use crate::cleanup::{base_env, build_sandbox, run_sh, set_var, ShRun, FORK_COMMIT};

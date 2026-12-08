@@ -77,3 +77,60 @@ kind   = "command"
 level  = "harness"
 limit  = "30m"
 fresh  = true
+
+[[check]]
+id     = "tessera-parity-done-11"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact --nocapture done::xiu::run_done_11::entry::harness_done_11"
+covers = "package"
+kind   = "command"
+level  = "harness"
+limit  = "30m"
+fresh  = true
+
+# The Done checks' Rust steps: bin/done-6.sh runs tessera-parity-done-6 (the overlay index, MISSION Done 6) and
+# bin/done-9.sh runs tessera-parity-done-9 (one VCS library, MISSION Done 9), each on the evidence its drive gathered.
+
+[[check]]
+id     = "tessera-parity-done-6"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact --nocapture done::overlay::run_done_6::entry::harness_done_6"
+covers = "package"
+kind   = "command"
+level  = "harness"
+limit  = "30m"
+fresh  = true
+
+[[check]]
+id     = "tessera-parity-done-9"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact --nocapture done::vcs::run_done_9::entry::harness_done_9"
+covers = "package"
+kind   = "command"
+level  = "harness"
+limit  = "30m"
+fresh  = true
+
+[[check]]
+id     = "tessera-parity-done-13"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact --nocapture done::completeness::run_done_13::entry::harness_done_13"
+covers = "package"
+kind   = "command"
+level  = "harness"
+limit  = "30m"
+fresh  = true
+
+[[check]]
+id     = "tessera-parity-done-14"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact --nocapture done::uncertainty::run_done_14::entry::harness_done_14"
+covers = "package"
+kind   = "command"
+level  = "harness"
+limit  = "30m"
+fresh  = true
+
+[[check]]
+id     = "tessera-parity-done-15"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact --nocapture done::freshness::run_done_15::entry::harness_done_15"
+covers = "package"
+kind   = "command"
+level  = "harness"
+limit  = "30m"
+fresh  = true
