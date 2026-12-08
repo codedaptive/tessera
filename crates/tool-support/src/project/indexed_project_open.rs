@@ -21,7 +21,7 @@ impl IndexedProject {
     /// search (`derive_project_name_tokens`). The stat is taken first, so a write landing during the open makes the
     /// recorded stat older than what was read, never newer. This is a plain index: search reads its own sidecar and
     /// offers no layer ids; an overlay file is refused here (`StoreError::OverlayNeedsBase`), and `open_overlay` opens
-    /// one over its base.
+    /// one over its base stack.
     ///
     /// An error, in the form of the fork's `DatabaseOpenError` ("Could not open the CodeGraph database at <path>:
     /// <reason>.", the store's reason in place of SQLite's message, without its result code and hint), when there is

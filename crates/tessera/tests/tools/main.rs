@@ -125,6 +125,7 @@ mod tool_support_indexed_project_unseen_explore_names;
 mod tool_support_neighbour_focus;
 mod tool_support_neighbour_unlinked_cut;
 mod tool_support_open_indexed_project;
+mod tool_support_open_indexed_project_over;
 mod xiu_is_stale;
 mod xiu_b_fixture;
 mod xiu_references;

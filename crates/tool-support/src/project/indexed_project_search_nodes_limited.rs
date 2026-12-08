@@ -15,9 +15,9 @@ impl IndexedProject {
     /// `unknown_kind` keeps kind filtering on even without supplied kinds, admitting only the query's `kind:` kinds.
     /// Read the project's current `deprioritize` patterns once per call to damp ranking for count, JS-number and raw
     /// kind searches, matching the fork's single searchNodes scoring path (queries.ts:1887-1904).
-    /// On an overlay, offer the overlay's own node ids (`layer_ids`) beside the base sidecar's hits; a store error
-    /// reading them (a stale overlay) is the search's error. If opening the sidecar fails, search without it; recover
-    /// a poisoned catalog lock for the next refresh.
+    /// On an overlay, offer the ids of the nodes the layers hold over the bottom index (`layer_ids`) beside its
+    /// sidecar's hits; a store error reading them (a stale overlay) is the search's error. If opening the sidecar
+    /// fails, search without it; recover a poisoned catalog lock for the next refresh.
     pub(crate) fn search_nodes_limited(
         &self,
         query: &str,

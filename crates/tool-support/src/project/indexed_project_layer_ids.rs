@@ -1,4 +1,4 @@
-//! `IndexedProject::layer_ids`: the ids of the nodes an overlay holds over its base.
+//! `IndexedProject::layer_ids`: the ids of the nodes an overlay's layers hold over the bottom index of its stack.
 
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError};
@@ -9,12 +9,12 @@ use ::store::StoreError;
 use super::indexed_project::IndexedProject;
 
 impl IndexedProject {
-    /// The ids of the merged view's nodes in every path the overlay holds over its base: a path whose merged file
-    /// record's content hash differs from the base's, or that the base lacks. A path the overlay deletes needs none,
-    /// since the merged reads already hide its base rows. Empty on a plain index. Cached on the merged store's
-    /// revision, so it is read again only after the overlay moves.
+    /// The ids of the merged view's nodes in every path the layers hold over the bottom index: a path whose merged
+    /// file record's content hash differs from the bottom index's, or that the bottom index lacks. A path a layer
+    /// deletes needs none, since the merged reads already hide its rows below. Empty on a plain index. Cached on the
+    /// merged store's revision, so it is read again only after the overlay moves.
     ///
-    /// A store error comes back as its text: on an overlay whose pin no longer matches its base, the
+    /// A store error comes back as its text: on a layer whose pin no longer matches the layer below, the
     /// `StoreError::StaleLayer` that asks to rebuild the overlay.
     pub(crate) fn layer_ids(&self) -> Result<Arc<Vec<String>>, String> {
         let Some(base) = self.base.as_ref() else {

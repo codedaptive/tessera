@@ -240,7 +240,7 @@ fn zit_overlay_open_refusals() {
             f._dir.path.join("missing-base"),
         ),
     ] {
-        let error = match IndexedProject::open_overlay(&overlay, &base) {
+        let error = match IndexedProject::open_overlay(&overlay, &[base.clone()]) {
             Ok(_) => panic!(
                 "{name}: accepted {} over {}",
                 overlay.display(),
@@ -260,6 +260,34 @@ fn zit_overlay_open_refusals() {
 }
 
 #[test]
+fn zit_overlay_answers_callers_and_explore_through_the_opener() {
+    use tool_explore::handlers::explore::handle_explore::handle_explore;
+    use tool_nav::handlers::callers::handle_callers::handle_callers;
+    use tool_support::project::open_indexed_project_over::open_indexed_project_over;
+    use tool_support::project::with_indexed_project::with_indexed_project;
+
+    let f = fixture("overlay-opener-tools");
+    let handle = open_indexed_project_over(&f.overlay, &[f.base.clone()]).unwrap();
+    let (callers, explore) = with_indexed_project(handle.as_ref(), |project| {
+        (
+            handle_callers(project, &args(json!({"symbol":"KeptUnique"})), None),
+            handle_explore(project, &args(json!({"query":"BaseOnly OverlayOnly KeptUnique"})), None),
+        )
+    }).unwrap();
+    for (result, expected) in [
+        (callers, &["BaseOnly", "OverlayOnly"][..]),
+        (explore, &["BaseOnly", "OverlayOnly", "KeptUnique"][..]),
+    ] {
+        let answer = &result.content[0].text;
+        assert!(!result.is_error, "{answer}");
+        for name in expected {
+            assert!(answer.contains(name), "missing {name}: {answer}");
+        }
+        assert!(!answer.contains("RemovedOnly"), "{answer}");
+    }
+}
+
+#[test]
 fn zit_overlay_tools_answer_merged_rows() {
     use tool_explore::handlers::explore::handle_explore::handle_explore;
     use tool_grep::handlers::grep::handle_grep::handle_grep;
@@ -270,7 +298,7 @@ fn zit_overlay_tools_answer_merged_rows() {
     use tool_node::handlers::node::handle_node::handle_node;
 
     let f = fixture("overlay-tools");
-    let project = IndexedProject::open_overlay(&f.overlay, &f.base).unwrap();
+    let project = IndexedProject::open_overlay(&f.overlay, &[f.base.clone()]).unwrap();
     let rows = [
         (
             "explore",
@@ -387,9 +415,54 @@ fn zit_overlay_tools_answer_merged_rows() {
 }
 
 #[test]
+fn zit_overlay_stack_answers_merged_rows_of_every_layer() {
+    use tool_nav::handlers::callers::handle_callers::handle_callers;
+    use tool_node::handlers::node::handle_node::handle_node;
+
+    let f = fixture("overlay-stack");
+    let top = f._dir.path.join("top");
+    std::fs::create_dir_all(&top).unwrap();
+    std::fs::write(top.join("top.rs"), "fn TopOnly() { KeptUnique(); }\n").unwrap();
+    let layer = LayeredStore::create(
+        &database_path(&top),
+        Box::new(LayeredStore::open_reader(
+            &database_path(&f.overlay),
+            Box::new(Store::open_reader(&database_path(&f.base)).unwrap()),
+        ).unwrap()),
+    ).unwrap();
+    let nodes = [
+        node("file:top.rs", NodeKind::File, "top.rs", "top.rs", 1),
+        node("top", NodeKind::Function, "TopOnly", "top.rs", 1),
+    ];
+    layer.write_batch(&batch(
+        &nodes,
+        &[edge("top", "kept-new", EdgeKind::Calls, Some(1))],
+        &[file("top.rs")],
+    )).unwrap();
+    drop(layer);
+
+    let project = IndexedProject::open_overlay(&top, &[f.overlay.clone(), f.base.clone()]).unwrap();
+    let result = handle_callers(&project, &args(json!({"symbol":"KeptUnique"})), None);
+    let answer = &result.content[0].text;
+    assert!(!result.is_error, "{answer}");
+    for name in ["BaseOnly", "OverlayOnly", "TopOnly"] {
+        assert!(answer.contains(name), "missing {name}: {answer}");
+        let result = handle_node(&project, &args(json!({"symbol":name})), None);
+        assert!(!result.is_error && result.content[0].text.contains(name), "{name}: {}", result.content[0].text);
+    }
+    for name in ["RemovedOnly", "DeletedOnly"] {
+        assert!(!answer.contains(name), "unexpected {name}: {answer}");
+        let result = handle_node(&project, &args(json!({"symbol":name})), None);
+        assert!(result.content[0].text.contains("not found"), "{name}: {}", result.content[0].text);
+    }
+    let hits = project.search_nodes("TopOnly", &[], 100).unwrap();
+    assert!(hits.iter().any(|hit| hit.node.id == "top"), "{hits:?}");
+}
+
+#[test]
 fn zit_overlay_search_equals_one_synced_index() {
     let f = fixture("overlay-search");
-    let overlay = IndexedProject::open_overlay(&f.overlay, &f.base).unwrap();
+    let overlay = IndexedProject::open_overlay(&f.overlay, &[f.base.clone()]).unwrap();
     let synced = IndexedProject::open(&f.synced).unwrap();
     for (query, expected) in [
         ("KeptUnique", vec!["kept-new"]),
@@ -457,7 +530,7 @@ fn zit_overlay_stale_layer_reads_fail_in_plain_words() {
         .write_batch(&batch(&nodes, &[], &[file("later.rs")]))
         .unwrap();
     writer.close().unwrap();
-    let project = IndexedProject::open_overlay(&f.overlay, &f.base).unwrap();
+    let project = IndexedProject::open_overlay(&f.overlay, &[f.base.clone()]).unwrap();
     let search_error = project.search_nodes("KeptUnique", &[], 10).unwrap_err();
     assert!(
         search_error.contains("rebuild the overlay"),
