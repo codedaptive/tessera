@@ -55,7 +55,7 @@ fn run_case(case: &str) {
     repo.commit("first");
     let first = head(&repo.root);
     repo.write("src/x.rs", "pub fn x() {}\npub fn only_second() {}\n");
-    if case == "checkout-deleted" {
+    if matches!(case, "checkout-deleted" | "worktree-deleted") {
         repo.write("src/deleted.rs", "pub fn deleted() {}\n");
     }
     repo.commit("second");
@@ -72,6 +72,8 @@ fn run_case(case: &str) {
     store.close().unwrap();
     if case == "no-revision" {
         repo.git(&["checkout", "--orphan", "unborn"]);
+    } else if case == "worktree-deleted" {
+        std::fs::remove_file(repo.root.join("src/deleted.rs")).unwrap();
     } else if case != "empty-revision" {
         repo.git(&["checkout", "--detach", &first]);
     }
@@ -103,7 +105,7 @@ fn run_case(case: &str) {
         Arc::new(open_indexed_project)
     };
     let query = match case {
-        "checkout-deleted" => "src/deleted.rs",
+        "checkout-deleted" | "worktree-deleted" => "src/deleted.rs",
         "cannot-wait" | "failing-sync" | "no-revision" | "layered" => "src/x.rs",
         _ => "src/y.rs",
     };
@@ -119,7 +121,7 @@ fn run_case(case: &str) {
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
     let registry = tool_registry();
     let tool = registry.get("codegraph_explore").unwrap();
-    let result = if matches!(case, "cannot-wait" | "checkout-deleted" | "layered") {
+    let result = if matches!(case, "cannot-wait" | "checkout-deleted" | "worktree-deleted" | "layered") {
         tool.call(&call)
     } else {
         tool.call_in_session(&call, &session)
@@ -136,6 +138,10 @@ fn run_case(case: &str) {
             }
             let stale = if case == "checkout-deleted" { "src/deleted.rs" } else { "src/x.rs" };
             assert!(text.ends_with(&format!("\n\nStale: {stale}\nFolder: {first}\nIndex: {second} write 1")), "{case}: {text}");
+        }
+        "worktree-deleted" => {
+            assert!(calls.is_empty(), "{case}: {text}");
+            assert!(text.ends_with(&format!("\n\nStale: src/deleted.rs\nIndex: {second} write 1")), "{case}: {text}");
         }
         "no-revision" => {
             assert_eq!(*calls, [root.clone()], "{case}: {text}");
@@ -168,6 +174,7 @@ mod zit_explore_revision_catch_up {
         empty_revision: "empty-revision",
         cannot_wait: "cannot-wait",
         checkout_deleted: "checkout-deleted",
+        worktree_deleted: "worktree-deleted",
         failing_sync: "failing-sync",
         no_revision: "no-revision",
         layered: "layered",
