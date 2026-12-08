@@ -5,8 +5,7 @@
 //! `errors` decodes with no errors, and the rule gives `None` for a file with nodes and no `parse_error`. A row whose `errors` is `[]` or not a
 //! JSON list passes the prefilter and decodes as no errors (`row/file_record_from_row.rs`), so the rule, not the
 //! prefilter, decides it.
-//! No sibling test: it needs a real store. Its value is proved by the ZITs in `layered/store_file_reads_tests.rs` and
-//! `overlay/store_failed_parse_count_at_tests.rs`.
+//! Its ZITs are in the sibling `missing_symbols_count_tests.rs` (`mod integration`).
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 

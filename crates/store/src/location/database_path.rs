@@ -2,17 +2,10 @@
 
 use std::path::{Path, PathBuf};
 
-use super::code_graph_dir_name_for::code_graph_dir_name_for;
-use super::database_filename::DATABASE_FILENAME;
-use crate::wsl::is_wsl_windows_drive;
+use super::database_path_in::database_path_in;
 
-/// The index file of the project at `project_root`: `<root>/<data dir>/tessera.db`. The data directory is
-/// `.codegraph`, or the folder `CODEGRAPH_DIR` names (read on every call), or `.codegraph-wsl` for a fresh project
-/// on a Windows drive under WSL. A `CODEGRAPH_DIR` that is not valid UTF-8 counts as unset.
+/// The index file of the project at `project_root`, in the data folder `CODEGRAPH_DIR` names (read on every call;
+/// a value that is not valid UTF-8 counts as unset): `database_path_in` with that value.
 pub fn database_path(project_root: &Path) -> PathBuf {
-    let configured = std::env::var("CODEGRAPH_DIR").ok();
-    let dir = code_graph_dir_name_for(project_root, configured.as_deref(), || {
-        is_wsl_windows_drive(project_root)
-    });
-    project_root.join(dir).join(DATABASE_FILENAME)
+    database_path_in(project_root, std::env::var("CODEGRAPH_DIR").ok().as_deref())
 }

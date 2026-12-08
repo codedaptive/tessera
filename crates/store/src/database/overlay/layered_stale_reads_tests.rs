@@ -37,6 +37,7 @@ mod integration {
     stale_read!(zit_stale_dominant_file, |s: &crate::LayeredStore| s.dominant_file());
     stale_read!(zit_stale_references_from, |s: &crate::LayeredStore| s.references_from("b1", &[]));
     stale_read!(zit_stale_pending_references, |s: &crate::LayeredStore| s.pending_references_after(0, 1, None));
+    stale_read!(zit_stale_own_metadata, |s: &crate::LayeredStore| s.own_metadata("k"));
     stale_read!(zit_stale_counts, |s: &crate::LayeredStore| s.counts());
     stale_read!(zit_stale_node_kind_counts, |s: &crate::LayeredStore| s.node_kind_counts());
     stale_read!(zit_stale_edge_kind_counts, |s: &crate::LayeredStore| s.edge_kind_counts());

@@ -3,24 +3,10 @@
 use std::io;
 use std::path::Path;
 
-use super::code_graph_dir::code_graph_dir;
-use super::ensure_gitignore::ensure_gitignore;
-use super::is_initialized::is_initialized;
+use super::create_directory_in::create_directory_in;
 
-/// Create the directory and best-effort wildcard gitignore. Incomplete databases may be repaired
-/// by the caller; an initialized project is refused with `AlreadyExists` before changing anything.
+/// Create the data directory `CODEGRAPH_DIR` names (read on every call; a value that is not valid UTF-8 counts as
+/// unset), refusing an initialized index with `AlreadyExists`: `create_directory_in` with that value.
 pub fn create_directory(project_root: &Path) -> io::Result<()> {
-    if is_initialized(project_root) {
-        return Err(io::Error::new(
-            io::ErrorKind::AlreadyExists,
-            format!(
-                "CodeGraph already initialized in {}",
-                project_root.display()
-            ),
-        ));
-    }
-    let directory = code_graph_dir(project_root);
-    std::fs::create_dir_all(&directory)?;
-    let _ = ensure_gitignore(&directory.join(".gitignore"));
-    Ok(())
+    create_directory_in(project_root, std::env::var("CODEGRAPH_DIR").ok().as_deref())
 }

@@ -32,6 +32,17 @@ fn resolves_a_symlink_before_walking_a_missing_tail() {
 
 #[cfg(unix)]
 #[test]
+fn a_git_fifo_is_not_a_root() {
+    let tmp = TempDir::new("gs-fifo");
+    std::fs::create_dir_all(tmp.join(".git")).unwrap();
+    let below = tmp.join("s");
+    std::fs::create_dir_all(&below).unwrap();
+    assert!(std::process::Command::new("mkfifo").arg(below.join(".git")).status().unwrap().success());
+    assert_eq!(git_root_by_stat(&below.join("missing")), Some(tmp.path.clone()));
+}
+
+#[cfg(unix)]
+#[test]
 fn a_git_socket_is_not_a_root() {
     // A short tag and folder name keep the socket path under the platform's limit.
     let tmp = TempDir::new("gs-sock");

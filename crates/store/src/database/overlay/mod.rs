@@ -6,7 +6,7 @@
 //! (`ShadowedReads`) left out, and the segment
 //! vocabulary, the union of the layers with nothing shadowed; and its writes, the whole
 //! write API, which write only the overlay and answer what a single index answers after the same writes; and its
-//! index-job state, the overlay's own write count and incomplete mark, and its one-state read: the stamps of every
+//! index-job state, the overlay's own write count, own metadata read and incomplete mark, and its one-state read: the stamps of every
 //! layer of the stack (`LayerStamps`), read around a read.
 //! Past the 150-line limit by permission: it is the folder's bridge, one declaration per file.
 
@@ -79,6 +79,7 @@ mod layered_store_layered_row_ids;
 mod layered_store_new;
 mod layered_store_overlay_base;
 mod layered_sync_reads;
+mod layered_own_metadata;
 mod layered_synthesis_writes;
 mod layered_top_level_signature_nodes;
 mod layered_top_level_signature_reads;
@@ -262,6 +263,8 @@ mod layered_store_overlay_base_tests;
 mod layered_synthesis_writes_tests;
 #[cfg(test)]
 mod layered_sync_reads_tests;
+#[cfg(test)]
+mod layered_own_metadata_tests;
 #[cfg(test)]
 mod layered_three_deep_tests;
 #[cfg(test)]
