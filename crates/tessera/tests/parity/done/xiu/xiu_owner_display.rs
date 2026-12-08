@@ -18,21 +18,18 @@ impl fmt::Display for XiuOwner {
                  re-read: crates/builder-process/src/builder_process/builder_client_sync_paths.rs:14 \
                  (BuilderClient::sync_paths)"
             }
-            XiuOwner::Registry => "registry crates/cli/src/registry/tool_registry.rs:127-151 (orchestrator)",
+            XiuOwner::Registry => "registry crates/cli/src/registry/tool_registry.rs:138-210 (orchestrator)",
             XiuOwner::ParseCheck => {
                 "extract crates/extract/src/parse_check/parse_check.rs:22; tools (no tool); registry \
-                 crates/cli/src/registry/tool_registry.rs:127-151 (orchestrator)"
-            }
-            XiuOwner::NoCode => {
-                "tools (no handler); registry crates/cli/src/registry/tool_registry.rs:127-151 (orchestrator)"
+                 crates/cli/src/registry/tool_registry.rs:138-210 (orchestrator)"
             }
             XiuOwner::Cli => {
-                "crates/cli: crates/cli/src/registry/tool_registry.rs:152-159 (CLI commands registered) and \
+                "crates/cli: crates/cli/src/registry/tool_registry.rs:212-220 (CLI commands registered) and \
                  crates/cli/src/run.rs:106 (dispatch_command answers `unknown command`)"
             }
             XiuOwner::Writes => {
                 "tools, the read call the answer names (handlers registered at \
-                 crates/cli/src/registry/tool_registry.rs:127-151); sync if a builder write"
+                 crates/cli/src/registry/tool_registry.rs:138-210); sync if a builder write"
             }
             XiuOwner::IndexWrites => {
                 "sync (crates/index/src/engine/sync_repo_tests.rs:180 rit_an_unchanged_tree_does_no_work; the first \

@@ -2,7 +2,7 @@ use crate::done::xiu::XiuOwner::{self, *};
 
 #[test]
 fn zut_xiu_owner_display() {
-    let rows: [(XiuOwner, &str); 12] = [
+    let rows: [(XiuOwner, &str); 11] = [
         (Symbol, "tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbol.rs:29"),
         (
             Span,
@@ -16,22 +16,21 @@ fn zut_xiu_owner_display() {
             "tools, crates/tool-changed/src/handlers/xiu_changed/answer_changed.rs:23; sync, the builder's re-read: \
              crates/builder-process/src/builder_process/builder_client_sync_paths.rs:14 (BuilderClient::sync_paths)",
         ),
-        (Registry, "registry crates/cli/src/registry/tool_registry.rs:127-151 (orchestrator)"),
+        (Registry, "registry crates/cli/src/registry/tool_registry.rs:138-210 (orchestrator)"),
         (
             ParseCheck,
             "extract crates/extract/src/parse_check/parse_check.rs:22; tools (no tool); registry \
-             crates/cli/src/registry/tool_registry.rs:127-151 (orchestrator)",
+             crates/cli/src/registry/tool_registry.rs:138-210 (orchestrator)",
         ),
-        (NoCode, "tools (no handler); registry crates/cli/src/registry/tool_registry.rs:127-151 (orchestrator)"),
         (
             Cli,
-            "crates/cli: crates/cli/src/registry/tool_registry.rs:152-159 (CLI commands registered) and \
+            "crates/cli: crates/cli/src/registry/tool_registry.rs:212-220 (CLI commands registered) and \
              crates/cli/src/run.rs:106 (dispatch_command answers `unknown command`)",
         ),
         (
             Writes,
             "tools, the read call the answer names (handlers registered at \
-             crates/cli/src/registry/tool_registry.rs:127-151); sync if a builder write",
+             crates/cli/src/registry/tool_registry.rs:138-210); sync if a builder write",
         ),
         (
             IndexWrites,

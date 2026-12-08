@@ -1,6 +1,6 @@
 use crate::done::xiu::judge_listing;
 use crate::done::xiu::XiuOutcome::{Fail, Pass};
-use crate::done::xiu::XiuOwner::{NoCode, ParseCheck, Registry};
+use crate::done::xiu::XiuOwner::{ParseCheck, Registry};
 
 #[test]
 fn zut_judge_listing() {
@@ -15,12 +15,12 @@ fn zut_judge_listing() {
         ("A2-listed", ":16", Fail, Registry),
         ("A3-listed", ":17", Fail, ParseCheck),
         ("A4-listed", ":18", Pass, Registry),
-        ("B1-listed", ":22", Fail, NoCode),
-        ("B2-listed", ":27", Fail, NoCode),
-        ("B3-listed", ":31", Fail, NoCode),
-        ("C1-listed", ":35", Fail, NoCode),
-        ("C2-listed", ":36", Fail, NoCode),
-        ("C3-listed", ":37", Fail, NoCode),
+        ("B1-listed", ":22", Fail, Registry),
+        ("B2-listed", ":27", Fail, Registry),
+        ("B3-listed", ":31", Fail, Registry),
+        ("C1-listed", ":35", Fail, Registry),
+        ("C2-listed", ":36", Fail, Registry),
+        ("C3-listed", ":37", Fail, Registry),
     ];
     assert_eq!(got, want.map(|(id, line, outcome, owner)| (id.to_string(), line, outcome, owner)));
 }

@@ -10,7 +10,6 @@ pub enum XiuOwner {
     Reread,
     Registry,
     ParseCheck,
-    NoCode,
     Cli,
     Writes,
     IndexWrites,

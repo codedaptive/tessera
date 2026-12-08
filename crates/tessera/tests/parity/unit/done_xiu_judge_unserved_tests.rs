@@ -1,7 +1,7 @@
 use super::done_xiu_support::answers;
 use crate::done::xiu::judge_unserved;
 use crate::done::xiu::XiuOutcome::{Fail, Pass};
-use crate::done::xiu::XiuOwner::{NoCode, ParseCheck};
+use crate::done::xiu::XiuOwner::{ParseCheck, Registry};
 
 #[test]
 fn zut_judge_unserved() {
@@ -22,12 +22,12 @@ fn zut_judge_unserved() {
             .collect();
         let rows = [
             ("A3-answer", ":17", ParseCheck),
-            ("B1-answer", ":22-25", NoCode),
-            ("B2-answer", ":27-29", NoCode),
-            ("B3-answer", ":31", NoCode),
-            ("C1-answer", ":35", NoCode),
-            ("C2-answer", ":36", NoCode),
-            ("C3-answer", ":37-39", NoCode),
+            ("B1-answer", ":22-25", Registry),
+            ("B2-answer", ":27-29", Registry),
+            ("B3-answer", ":31", Registry),
+            ("C1-answer", ":35", Registry),
+            ("C2-answer", ":36", Registry),
+            ("C3-answer", ":37-39", Registry),
         ];
         let want: Vec<_> = rows
             .into_iter()
