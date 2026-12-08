@@ -36,6 +36,8 @@ const ROWS: &[(&[&str], &str)] = &[
     (&["affected", "src/a.rs"], "No test files affected"),
     (&["grep", "beta"], "src/a.rs:L2"),
     (&["orphans", "--base", "HEAD~1"], "gamma"),
+    (&["symbol", "alpha", "--json"], "pub fn alpha()"),
+    (&["symbols-in", "src/a.rs", "--json"], "alpha"),
     (&["node", "alpha"], "pub fn alpha()"),
     (&["node", "-f", "src/a.rs", "--symbols-only", "--json"], "gamma"),
     (&["explore", "alpha"], "pub fn alpha()"),

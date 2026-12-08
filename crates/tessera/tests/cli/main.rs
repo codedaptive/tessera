@@ -12,6 +12,7 @@
 //! built binary and a machine server against bad and good bases. The other tests that run the built binary are in
 //! tests/validation/server, and
 //! tests/validation/main.rs includes `process_slot`, `hold_slot`, `repo` and `echo` by path.
+//! `xiu_commands` checks the Xiu tool-form commands against their server answers.
 
 mod affected_route;
 mod catch_up_ends;
@@ -39,6 +40,7 @@ mod server_index_walk;
 mod settle_index;
 mod tool_form_commands;
 mod wait_for_catch_up;
+mod xiu_commands;
 
 use crate::echo::Echo;
 use crate::process_slot::process_slot;

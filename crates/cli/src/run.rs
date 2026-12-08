@@ -34,7 +34,8 @@ use std::io::IsTerminal;
 /// `sync` maintain a project's index through owner APIs. `node`, `files`, `callers`, `callees`, `impact` and `query`
 /// navigate an existing index; `status` reports an index's statistics, `checkpoint` its freshness and `unlock` repairs
 /// its lock file; each accepts `-h` or `--help` for command help. `grep`, `blast`, `suspects` and `orphans` are the CLI
-/// forms of those tools; `implementations` and `cycles` navigate an existing index, `explore` and `context` print the
+/// forms of those tools, and `symbol`, `symbols-in` and `changed` the CLI forms of `codegraph_symbol`,
+/// `codegraph_symbols_in` and `codegraph_changed`; `implementations` and `cycles` navigate an existing index, `explore` and `context` print the
 /// explore tool's and the context builder's answers, and `affected` lists the test files changed files reach (reading
 /// more changed files from stdin under `--stdin`). `project` lists, pins, unpins and unregisters registered projects. The hidden `prompt-hook` is Claude Code's
 /// `UserPromptSubmit` hook, reading its payload from stdin. `install` places the binary, its links and the harness
