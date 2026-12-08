@@ -37,6 +37,7 @@ pub(super) fn server(root: &Path) -> Server {
     server
 }
 
+/// Returns the JSON and text answers, asserting their index tail and absence of stale lines.
 pub(super) fn answers(server: &Server, root: &Path, tool: &str, args: Value, words: &[&str]) -> (Value, String) {
     let projects = ::tool_support::registry::index_root_fixture_tests::open_table();
     let call = ::tool_support::registry::index_root_fixture_tests::wire_call(root, root, args, &projects);
@@ -53,7 +54,40 @@ pub(super) fn answers(server: &Server, root: &Path, tool: &str, args: Value, wor
     };
     let json = run(true);
     assert_eq!(masked_json(&json), masked_json(&mcp.content[0].text));
-    (serde_json::from_str(&json).unwrap(), run(false))
+    let value: Value = serde_json::from_str(&json).unwrap();
+    let text = run(false);
+    let states = value["indexState"].as_array().unwrap();
+    assert!(!states.is_empty());
+    let expected: Vec<String> = states.iter().map(|state| {
+        let revision = state["revision"].as_str().filter(|r| !r.is_empty()).unwrap_or("no revision");
+        format!("Index: {revision} write {}", state["writes"].as_u64().unwrap())
+    }).collect();
+    assert!(text.lines().all(|line| !line.starts_with("Stale: ")));
+    assert_eq!(text.lines().rev().take(states.len()).collect::<Vec<_>>(), expected.iter().rev().map(String::as_str).collect::<Vec<_>>());
+    (value, text)
+}
+
+/// Asserts the completeness line before the index tail, or its absence when not owed.
+pub(super) fn assert_completeness(value: &Value, text: &str, owed: bool) {
+    if !owed {
+        assert!(value.get("completeness").is_none());
+        assert!(text.lines().all(|line| line != "Complete." && !line.starts_with("May be missing edges: ")));
+        return;
+    }
+    let completeness = value["completeness"].as_object().unwrap();
+    let expected = if completeness["complete"].as_bool().unwrap() { "Complete.".to_string() } else {
+        let details: Vec<&str> = completeness["reasons"].as_array().unwrap().iter()
+            .map(|reason| reason["detail"].as_str().unwrap()).collect();
+        format!("May be missing edges: {}", details.join("; "))
+    };
+    let count = value["indexState"].as_array().unwrap().len();
+    assert_eq!(text.lines().rev().nth(count), Some(expected.as_str()));
+}
+
+fn missed(value: &Value, text: &str, symbol: &str) {
+    assert_eq!(value["candidates"], json!([]));
+    assert!(value["not_found"].as_str().unwrap().contains(symbol));
+    assert_eq!(text.lines().next(), value["not_found"].as_str());
 }
 
 fn references(symbol: &str, found: bool) {
@@ -63,9 +97,7 @@ fn references(symbol: &str, found: bool) {
     let server = server(root);
     let (value, text) = answers(&server, root, "codegraph_references", json!({"symbol": symbol}), &["references", symbol]);
     if !found {
-        assert_eq!(value["candidates"], json!([]));
-        assert!(value["not_found"].as_str().unwrap().contains(symbol));
-        assert_eq!(text.lines().next(), value["not_found"].as_str());
+        missed(&value, &text, symbol);
         return;
     }
     assert_eq!(value["id"], "src/a.rs::double");
@@ -75,7 +107,7 @@ fn references(symbol: &str, found: bool) {
     let files = value["files"].as_array().unwrap();
     assert!(files.iter().any(|f| f["file"] == "src/a.rs"));
     assert!(files.iter().any(|f| f["file"] == "src/lib.rs"));
-    assert!(value["completeness"].is_object());
+    assert_completeness(&value, &text, true);
     assert_eq!(text.lines().next(), Some("src/a.rs::double"));
     assert!(text.lines().any(|line| line == "Files:"));
 }
@@ -87,12 +119,11 @@ fn reachable(symbol: &str, found: bool) {
     let server = server(root);
     let (value, text) = answers(&server, root, "codegraph_reachable", json!({"symbol": symbol}), &["reachable", symbol]);
     if !found {
-        assert_eq!(value["candidates"], json!([]));
-        assert!(value["not_found"].as_str().unwrap().contains(symbol));
-        assert_eq!(text.lines().next(), value["not_found"].as_str());
+        missed(&value, &text, symbol);
         return;
     }
     assert_eq!(value["id"], "src/a.rs::double");
+    assert_completeness(&value, &text, true);
     assert_eq!(value["reached"], true);
     assert!(value["by"].as_array().unwrap().iter().any(|entry| entry["id"] == "src/lib.rs::caller" && entry["kind"] == "call"), "{value}");
     assert_eq!(text.lines().next(), Some("src/a.rs::double"));
@@ -106,12 +137,11 @@ fn orphaned_by(symbol: &str, found: bool) {
     let server = server(root);
     let (value, text) = answers(&server, root, "codegraph_orphaned_by", json!({"symbols": [symbol]}), &["orphaned-by", symbol]);
     if !found {
-        assert_eq!(value["candidates"], json!([]));
-        assert!(value["not_found"].as_str().unwrap().contains(symbol));
+        missed(&value, &text, symbol);
         assert!(value.get("orphaned").is_none());
-        assert_eq!(text.lines().next(), value["not_found"].as_str());
         return;
     }
+    assert_completeness(&value, &text, true);
     assert_eq!(value["ids"], json!(["src/lib.rs::owner"]));
     assert!(value["orphaned"].as_array().unwrap().iter().any(|item| item["id"] == "src/lib.rs::helper"), "{value}");
     assert_eq!(text.lines().next(), Some("Set:"));
