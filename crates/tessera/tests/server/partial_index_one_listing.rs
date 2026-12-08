@@ -1,5 +1,8 @@
-//! Two server answers at one index state share one git index listing.
-//! This is a separate binary because the trace environment and partial-index cache are process-wide.
+//! Two CLI answers, files and grep, at one index state share one read of the folder.
+//! After the first answer the folder stops being sparse without a Tessera index write, yet the second
+//! still carries the partial-index sign. `partial_folder_index_answer_follows_state` in
+//! `tests/tools/partial_folder.rs` proves `is_partial_index` itself; this proves the server's CLI
+//! callers share it. This is its own binary so no other test in the process touches the cache.
 
 use std::path::Path;
 use std::process::Command;
@@ -10,7 +13,6 @@ use cli_nav::nav_commands::NavCliCommand;
 use cli_support::{GlyphChoice, ASCII_GLYPHS};
 use server_core::projects::OpenProjects;
 use server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
-use shared::test_support::TempDir;
 use shared::{Language, NodeKind};
 use tool_support::folder::PARTIAL_INDEX_SIGN;
 use tool_support::handlers::test_graph::symbol;
@@ -22,7 +24,6 @@ fn git(root: &Path, args: &[&str]) {
         .current_dir(root)
         .env("GIT_CONFIG_NOSYSTEM", "1")
         .env("GIT_CONFIG_GLOBAL", "/dev/null")
-        .env_remove("GIT_TRACE2_EVENT")
         .args(args)
         .output()
         .unwrap();
@@ -30,7 +31,7 @@ fn git(root: &Path, args: &[&str]) {
 }
 
 #[test]
-fn zit_partial_index_two_answers_one_listing() {
+fn zit_partial_index_two_answers_share_one_read() {
     let source = "pub fn alpha() {}\n";
     let mut file = file_record("inside/a.rs", Language::Rust, 1);
     file.content_hash = source_files::hash_content(source);
@@ -53,9 +54,6 @@ fn zit_partial_index_two_answers_one_listing() {
     git(root, &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture"]);
     git(root, &["sparse-checkout", "set", "inside"]);
 
-    let trace_dir = TempDir::new("partial-listing-trace");
-    let trace = trace_dir.join("git-trace.json");
-    std::env::set_var("GIT_TRACE2_EVENT", &trace);
     let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
     for (command, args, handler, expected) in [
         ("files", vec![], &NavCliCommand as &dyn CliCommand, "a.rs"),
@@ -79,15 +77,17 @@ fn zit_partial_index_two_answers_one_listing() {
         });
         assert_eq!(answer.exit_code, 0, "{command}: {} {}", answer.stdout, answer.stderr);
         assert!(answer.stdout.contains(expected), "{command}: {}", answer.stdout);
-        assert!(answer.stdout.contains(PARTIAL_INDEX_SIGN), "{command}: {}", answer.stdout);
+        assert!(
+            answer.stdout.contains(PARTIAL_INDEX_SIGN),
+            "{command}: {}: the second answer at the same index state must reuse the first answer's read",
+            answer.stdout
+        );
+        if command == "files" {
+            git(root, &["sparse-checkout", "disable"]);
+            assert!(
+                !tool_support::folder::is_partial_folder(root),
+                "a fresh read of the folder now says it is not partial"
+            );
+        }
     }
-    std::env::remove_var("GIT_TRACE2_EVENT");
-    let listings = std::fs::read_to_string(&trace).unwrap().lines().map(|line| {
-        serde_json::from_str::<serde_json::Value>(line).unwrap()
-    }).filter(|event| {
-        event["event"] == "start" && event["argv"].as_array().is_some_and(|args| {
-            args.iter().any(|arg| arg == "ls-files") && args.iter().any(|arg| arg == ":/")
-        })
-    }).count();
-    assert_eq!(listings, 1, "two answers at the same index state must share one git listing");
 }

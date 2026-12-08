@@ -7,7 +7,8 @@ use ::cli_support::ASCII_GLYPHS;
 use ::server_core::projects::ProjectHandle;
 use ::shared::{Edge, EdgeKind, Language, NodeKind};
 use ::store::{IndexCompletion, StateRead};
-use ::tool_support::project::test_project::{file_record, node, TestProject};
+use crate::nav_commands::support::{empty_file_record, write_empty_files};
+use ::tool_support::project::test_project::{node, TestProject};
 use serde_json::{json, Value};
 use std::sync::Arc;
 
@@ -53,7 +54,8 @@ fn zut_malformed_filter_fails_before_the_project_is_opened() {
 }
 
 /// An index of `src/core.ts` and its dependents: `tests/fuzzy.test.ts` calls into it only by a fuzzy-bound edge,
-/// `tests/both.test.ts` by one too and also through `src/mid.ts`, whose edges are certain.
+/// `tests/both.test.ts` by one too and also through `src/mid.ts`, whose edges are certain. Each file is on disk,
+/// empty, as its record says, so none is stale.
 fn indexed() -> TestProject {
     let ts = Language::Typescript;
     let nodes = [
@@ -78,8 +80,10 @@ fn indexed() -> TestProject {
         edge("mid", "core", Value::Null),
         edge("both_spec", "mid", Value::Null),
     ];
-    let files: Vec<_> = nodes.iter().map(|n| file_record(&n.file_path, ts, 1)).collect();
-    TestProject::with_rows("affected-report", &nodes, &edges, &files, false)
+    let files: Vec<_> = nodes.iter().map(|n| empty_file_record(&n.file_path, ts, 1)).collect();
+    let project = TestProject::with_rows("affected-report", &nodes, &edges, &files, false);
+    write_empty_files(project.root(), &files);
+    project
 }
 
 #[test]

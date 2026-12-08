@@ -11,6 +11,12 @@ mod not_initialized_text;
 mod parse_nav_args;
 pub mod strip_color_flags;
 mod warn_rebuild_in_progress;
+#[cfg(test)]
+mod empty_file_record;
+#[cfg(test)]
+mod write_empty_files;
+#[cfg(test)]
+pub(crate) use empty_file_record::empty_file_record;
 #[allow(unused_imports)]
 pub(crate) use js_number_text::js_number_text;
 pub(crate) use js_parse_int::js_parse_int;
@@ -23,6 +29,8 @@ pub(crate) use not_initialized_text::not_initialized_text;
 pub(crate) use parse_nav_args::parse_nav_args;
 pub use strip_color_flags::strip_color_flags;
 pub(crate) use warn_rebuild_in_progress::warn_rebuild_in_progress;
+#[cfg(test)]
+pub(crate) use write_empty_files::write_empty_files;
 #[cfg(test)]
 mod js_number_text_tests;
 #[cfg(test)]

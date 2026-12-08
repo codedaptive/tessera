@@ -9,7 +9,7 @@ run    = "cargo test --manifest-path ../../Cargo.toml --test server -- --skip un
 covers = "package"
 level  = "integration"
 
-# Isolate the process-wide trace environment and cache.
+# Its own binary: no other test touches the process-wide partial-index cache.
 [[check]]
 id     = "tessera-server-partial-index-listing"
 run    = "cargo test --manifest-path ../../Cargo.toml --test server_partial_index_listing"
