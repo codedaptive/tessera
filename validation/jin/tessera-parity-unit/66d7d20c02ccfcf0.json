@@ -40,10 +40,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "073325eeba394a79fffa3c2bea46f92ab65163b025631f3dc049b5bd39c60820",
-    "before": "073325eeba394a79fffa3c2bea46f92ab65163b025631f3dc049b5bd39c60820",
+    "after": "31ae7cf729f665719587c921edc0c487014474b622af39bc24a55b11f2caf440",
+    "before": "31ae7cf729f665719587c921edc0c487014474b622af39bc24a55b11f2caf440",
     "clean": true,
-    "commit": "792ed25014f679212066107cd6cf9dd6ec540c7b",
+    "commit": "982e328234e257e28bcb1120b5af6384f1fcbec2",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -13194,13 +13194,13 @@
       "crates/tessera/tests/parity/done/xiu/review_items.rs": "69885e35bfb989d06e896c856f4ed689bb6ee511e1346c3e7a8f9982283283f8",
       "crates/tessera/tests/parity/done/xiu/run_done_11.rs": "fc5a1021040174f1e95fcf2777da1a22866df327f70aa076b19fd2714dc11d13",
       "crates/tessera/tests/parity/done/xiu/spec_tool.rs": "d42608472c95f737997cfe48ec48e08d37480743a0ad94ba7cbb22fdddbe8074",
-      "crates/tessera/tests/parity/done/xiu/spec_tools.rs": "f50723f7a7d5fb2ec1124881740f5e0fe17944888993e4d0d313aeee38677680",
+      "crates/tessera/tests/parity/done/xiu/spec_tools.rs": "29665fa4f90c947733f7aeb5552f412166fa8247e640d83faa51fd8d942d6492",
       "crates/tessera/tests/parity/done/xiu/summary_line.rs": "3e34ba07bb3e49b3c836c0dc89b855725d2834b768e4b11364accecc0bfe2920",
       "crates/tessera/tests/parity/done/xiu/xiu_answers.rs": "b9735e985f1c42c426cac7806b2c893f82399fcad0a339725c45b701cb00188a",
       "crates/tessera/tests/parity/done/xiu/xiu_outcome.rs": "5aff3f8466602de96a2260fe58f61d0152094cd3b1bc4b480884a6bac67ed7aa",
       "crates/tessera/tests/parity/done/xiu/xiu_outcome_display.rs": "85c6f6e132aba45a14cf68612a2c8ee5d2d96748bc7a65c0f0cf2a68b9195571",
-      "crates/tessera/tests/parity/done/xiu/xiu_owner.rs": "b8e1bac5c8dd38ad68597e0c8a7c39995bd151ff1e04a0e2961e2050f121d4c6",
-      "crates/tessera/tests/parity/done/xiu/xiu_owner_display.rs": "fabee589c7053ee0bad09f0cdcdacdc6f7b58c3a6d77cb6bda4096e5dd3184f5",
+      "crates/tessera/tests/parity/done/xiu/xiu_owner.rs": "cc9129191bb563bee92a4338049c30e1db135676fbfba9eff2780a961a85dca3",
+      "crates/tessera/tests/parity/done/xiu/xiu_owner_display.rs": "6e5ba51f8746d0ef79df8adf2ac8b204c84f0984c958ca420b2277459d630be8",
       "crates/tessera/tests/parity/done/xiu/xiu_verdict.rs": "12c665d463608eb66635cca3b3a573c7c64a7006a0dc78b3e48bd3575e0dd028",
       "crates/tessera/tests/parity/done_15_sh_tests.rs": "4d46c6c6cdd6b26c5cd92a45302c75bc42bbe505f5f7862f8bfbbdc8cac66ed3",
       "crates/tessera/tests/parity/done_4_sh_tests.rs": "0d8a51018a11d5cc5459ed7bfc32ba7055a9e358a00553c9eecbf1742d1e87b9",
@@ -13678,11 +13678,11 @@
       "crates/tessera/tests/parity/unit/done_xiu_judge_changed_tests.rs": "596d52c533016c0c3df7df0425caf8519f96bf3d3e868d333a6733beddde6bcf",
       "crates/tessera/tests/parity/unit/done_xiu_judge_cli_forms_tests.rs": "a96652a9db9e6e32eb23c15a46866826ade052ab770bd5c07402dfcb9d0ee653",
       "crates/tessera/tests/parity/unit/done_xiu_judge_index_writes_tests.rs": "e32cbf0447432e3b41cfb48a9a5c6a5b51a6779fb83814e61f76df0fec3f27ed",
-      "crates/tessera/tests/parity/unit/done_xiu_judge_listing_tests.rs": "0d757b263ceb7247abd580f7beff216df564c5d2dcf6cec2a3bc93993d2101a4",
+      "crates/tessera/tests/parity/unit/done_xiu_judge_listing_tests.rs": "8334d8857f67972bcddca3e8a90c3a54e69c4e92c8ec131f01661f1af4f32709",
       "crates/tessera/tests/parity/unit/done_xiu_judge_stale_tests.rs": "7dcc38e1c32b611bec48f37fde72cbd6098dbfd189e5b94edcbfb9ac5aa9b78e",
       "crates/tessera/tests/parity/unit/done_xiu_judge_symbol_tests.rs": "f62e00e7ed00688814f350a24dd7b4cf9f136c07e3db6977f1f1f910249286c4",
       "crates/tessera/tests/parity/unit/done_xiu_judge_symbols_in_tests.rs": "5ceae941565ed5c5fbbfc4c39e1b3d09123c0f048315b53713a48228fd0b5d5a",
-      "crates/tessera/tests/parity/unit/done_xiu_judge_unserved_tests.rs": "1aa17558c2357087d0473151d2481e3eb887ef9265429f6874a1d05acdba4732",
+      "crates/tessera/tests/parity/unit/done_xiu_judge_unserved_tests.rs": "d76e03a4ac1fbcb00f16462f6a66a3b9633fe88a1f37afe6400d5a5a8e714365",
       "crates/tessera/tests/parity/unit/done_xiu_judge_writes_tests.rs": "2772b4ca5061710e2d593d84c4c4177ed0d2eb6281f72ca5d0af91a69a0e18a3",
       "crates/tessera/tests/parity/unit/done_xiu_listed_tools_tests.rs": "39a362e3834821f70b77d912a6dbed6a49fdfa07bf474823c406147d4682dc2f",
       "crates/tessera/tests/parity/unit/done_xiu_manifest_changes_tests.rs": "679bfcfe37304a575db8ff2c728e67e7253cf9909884da0129d98e6420ca8803",
@@ -13693,11 +13693,11 @@
       "crates/tessera/tests/parity/unit/done_xiu_reachable_answer_tests.rs": "9da4aabed842c8fc53df7d37c6916324c153d675f57d766c8f7374b1882d89bd",
       "crates/tessera/tests/parity/unit/done_xiu_read_facts_tests.rs": "37efe00501a1fd94f1049e03fde122882b7cbe27cc0b973f856df90967ab6f06",
       "crates/tessera/tests/parity/unit/done_xiu_references_answer_tests.rs": "ea05004e7ebc61e384c5e30496b12be19301d112e91035745edc6615f8bffbe8",
-      "crates/tessera/tests/parity/unit/done_xiu_render_done_11_tests.rs": "9a4b73ee89bc7cf20c8e33af37397aea50eb685237d5c3fca0744781cd5de94d",
+      "crates/tessera/tests/parity/unit/done_xiu_render_done_11_tests.rs": "4786d43964af6445a360774375cdb4dbf3043924e71c7bf3476505e56d07e812",
       "crates/tessera/tests/parity/unit/done_xiu_review_items_tests.rs": "c40359aef755737d6e69d0c53217840166a4002afd25b7952b798169bceca33a",
       "crates/tessera/tests/parity/unit/done_xiu_summary_line_tests.rs": "dda525ecec8602df3df47f5c110424b9e06027c8774344d9896153ecb3442075",
       "crates/tessera/tests/parity/unit/done_xiu_support.rs": "3f3550c86492b7e147c4dc673f6da7859e24d71fc5aa42e0c98b4c588259058f",
-      "crates/tessera/tests/parity/unit/done_xiu_xiu_owner_display_tests.rs": "c8aaf72e4d3a6bedd4368aac401f3dce5ffd860c5967c90af28967458876985f",
+      "crates/tessera/tests/parity/unit/done_xiu_xiu_owner_display_tests.rs": "73455f275c36d84b79cf13ffa4d4bcb13d99e579126ea5b4c500837249da950b",
       "crates/tessera/tests/parity/unit/json_core_entries_tests.rs": "fdc6ac45e17b3f191ddd75ab72782e32b509cd5ccc7ea6c2225bc7c6199cbd2c",
       "crates/tessera/tests/parity/unit/judge_core_answer_tests.rs": "5b2fd51500627722d893f18d139ba389bbd32e8e611e1ec0b51fd273a5637d64",
       "crates/tessera/tests/parity/unit/judge_scenario_core_tests.rs": "a816897eec55dc0a90fb5f362d996e43b3ce36522cb3aa08dc7dcc1178405ada",
@@ -16389,10 +16389,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "7a26e10b2bd16fb5",
+  "id": "66d7d20c02ccfcf0",
   "log": {
-    "chars": 15841,
-    "hash": "b03f2c5d9f63ec230f7e80f1b42625ff058c944a75c5eeff8537a8c8f1b1cc72"
+    "chars": 15689,
+    "hash": "c3e1cee898834ecb1965c7cc467a69191efa21fca918c81af639062a4710df27"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16402,7 +16402,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "a19aeba092b623d9d2157fb623e084dcb1a38ca7f82c9cc4a48753b35174e1d0",
+  "signature": "6f70a84d31b69e248456ae6e73c1d3c6a4a3699bfd4777399689cbd0510e41fb",
   "tests": {
     "earlier_list": "5f400d47d86c052a",
     "failed": 0,
@@ -16413,11 +16413,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 59.06,
-    "cpu_seconds": 13.68,
+    "build_seconds": 56.42,
+    "cpu_seconds": 11.63,
     "load": null,
-    "started_ms": 1796771103958,
-    "wall_seconds": 62.368200291
+    "started_ms": 1796772081445,
+    "wall_seconds": 63.571069459
   },
   "tools": {
     "cargo": "1.95.0",
