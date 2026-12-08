@@ -34,6 +34,10 @@ May be missing edges: 1 stale file\nStale: src/n.rs\nIndex: r1 write 2\n",
             "src/a.ts::f\nnot supported for typescript yet\n",
         ),
         (
+            json!({"unsupported": "not supported for typescript yet"}),
+            "not supported for typescript yet\n",
+        ),
+        (
             json!({"candidates": [], "not_found": "No symbol named \"zz\" in the index."}),
             "No symbol named \"zz\" in the index.\n",
         ),
