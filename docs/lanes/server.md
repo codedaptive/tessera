@@ -81,7 +81,7 @@ The useful seams are deliberately smaller than the list of implementation files:
   `codegraph.ts` :1694 at 4fdda779). `cli::run` dispatches `ccting prompt-hook` to `prompt_hook_command`
   (`run.rs`'s `run_prompt_hook`), passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701).
   After the kill switch, it forwards the payload to the machine server (`forward_prompt_hook`,
-  `ask_cli_command_quietly`) and writes only the answer's stdout, nothing else ever, exit 0 (ADR 0070). The server
+  `ask_cli_command_quietly`) and writes only the answer's stdout, nothing else ever, exit 0 (SPEC rules 42-44). The server
   computes it (`PromptHookCliCommand` -> `run_prompt_hook`, reading the index through its open-project table) and
   holds the root the hook's plan picks (`hook_plan`, `own_index_root`) under that root's anchor, as any command's
   (rule 39); rule 56's first-open sync applies. Context comes only through store's location API, tools'
@@ -299,7 +299,7 @@ Interactive stdin prints an explanation rather than waiting for MCP traffic.
 The real environment selects `ServeMode::Server` for truthy `CODEGRAPH_DAEMON_INTERNAL` (nonempty, not `0`, and
 not case-insensitive `false`), otherwise `ServeMode::Proxy`. `CODEGRAPH_NO_DAEMON` set to any value, empty
 included, changes nothing: one stderr line says it is ignored, except prompt-hook, which writes nothing on stderr
-but a refused argument's error line (ADR 0070).
+but a refused argument's error line (SPEC rule 44).
 The machine server is detached and serves multiple sessions over its local socket (a Unix socket on unix, a named
 pipe on Windows) and, on the port recorded in
 `<state>/http-port`, over MCP streamable HTTP on 127.0.0.1; its lock scopes
