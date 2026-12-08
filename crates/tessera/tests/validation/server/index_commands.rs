@@ -280,7 +280,7 @@ struct ReleaseSeen { request: serde_json::Value, fence_held: bool, writer_held: 
 struct FakeServer { socket: PathBuf, handle: std::thread::JoinHandle<Option<ReleaseSeen>> }
 
 #[cfg(unix)]
-/// A machine server on `state` that answers one release request with `released`.
+/// A machine server on `state` that declines index writes and answers one release request with `released`.
 fn fake_release_server(state: &Path, root: &Path, released: bool) -> FakeServer {
     use std::io::{BufRead, BufReader, Write};
     use std::os::unix::net::UnixListener;
@@ -290,22 +290,31 @@ fn fake_release_server(state: &Path, root: &Path, released: bool) -> FakeServer 
         .find_map(|path| UnixListener::bind(path).ok().map(|l| (path.clone(), l))).unwrap();
     let root = root.to_path_buf();
     let handle = std::thread::spawn(move || -> Option<ReleaseSeen> {
-        let (mut stream, _) = listener.accept().ok()?;
-        stream.set_read_timeout(Some(std::time::Duration::from_secs(2))).ok()?;
-        writeln!(stream, "{}", serde_json::json!({"codegraph": "test", "pid": std::process::id(), "protocol": 1})).ok()?;
-        let mut reader = BufReader::new(stream.try_clone().ok()?);
-        let mut line = String::new();
-        reader.read_line(&mut line).ok()?;
-        if line.is_empty() { return None; }
-        line.clear();
-        reader.read_line(&mut line).ok()?;
-        let seen = ReleaseSeen {
-            request: serde_json::from_str(&line).ok()?,
-            fence_held: root.join(".codegraph/rebuild.pid").is_file(),
-            writer_held: root.join(".codegraph/writer.pid").is_file(),
-        };
-        writeln!(stream, "{}", serde_json::json!({"jsonrpc": "2.0", "id": "release", "result": {"released": released}})).ok()?;
-        Some(seen)
+        loop {
+            let (mut stream, _) = listener.accept().ok()?;
+            stream.set_read_timeout(Some(std::time::Duration::from_secs(2))).ok()?;
+            writeln!(stream, "{}", serde_json::json!({"codegraph": "test", "pid": std::process::id(), "protocol": 1})).ok()?;
+            let mut reader = BufReader::new(stream.try_clone().ok()?);
+            let mut line = String::new();
+            reader.read_line(&mut line).ok()?;
+            if line.is_empty() { return None; }
+            line.clear();
+            reader.read_line(&mut line).ok()?;
+            let request: serde_json::Value = serde_json::from_str(&line).ok()?;
+            if request["method"] == "codegraph/indexWrite" {
+                writeln!(stream, "{}", serde_json::json!({"jsonrpc": "2.0", "id": "sync", "result": {"routed": false, "reason": "the index builder is not running"}})).ok()?;
+                continue;
+            }
+            if request["method"] == "codegraph/releaseProject" {
+                let seen = ReleaseSeen {
+                    request,
+                    fence_held: root.join(".codegraph/rebuild.pid").is_file(),
+                    writer_held: root.join(".codegraph/writer.pid").is_file(),
+                };
+                writeln!(stream, "{}", serde_json::json!({"jsonrpc": "2.0", "id": "release", "result": {"released": released}})).ok()?;
+                return Some(seen);
+            }
+        }
     });
     FakeServer { socket, handle }
 }

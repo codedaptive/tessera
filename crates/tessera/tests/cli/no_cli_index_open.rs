@@ -12,7 +12,8 @@
 //! checked first, before `changed` moves the index: to be byte-equal, to carry the fixture's project path (and, in
 //! JSON, its `indexPath`), and against fixed text and JSON pins with only paths, sizes, times, versions and write
 //! counts masked, the text's WAL size line dropped and the index revision set to the fixture's HEAD; the text kind
-//! rows, which the pin collapses, are compared with `KIND_ROWS`.
+//! rows, which the pin collapses, are compared with `KIND_ROWS`. A sandboxed `sync` also checks that the server's
+//! builder can sync without the CLI writing under `.codegraph`.
 
 use crate::masked_status_json::masked_status_json;
 use crate::masked_status_text::masked_status_text;
@@ -281,6 +282,12 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
         ROWS.len(),
         failures.join("\n")
     );
+
+    let sync = sandboxed(&server, &root, &profile, &["sync"], &env, None);
+    let stdout = String::from_utf8_lossy(&sync.stdout);
+    assert_eq!(sync.status.code(), Some(0), "sync: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&sync.stderr));
+    assert!(stdout.contains("Done"), "sync: {stdout}");
+    assert!(stdout.contains("Already up to date") || stdout.contains("Synced"), "sync: {stdout}");
 
     let empty = fixture.dir.join("empty");
     std::fs::create_dir(&empty).unwrap();

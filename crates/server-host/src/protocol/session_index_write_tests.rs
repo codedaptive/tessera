@@ -1,6 +1,6 @@
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
-use ::builder::SeedOutcome;
+use ::builder::{SeedOutcome, SyncAnswer};
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::ToolRegistry;
@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 struct FakeBuilder {
-    answer: Option<Result<usize, WatchSyncError>>,
+    answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
     seed_answer: Option<SeedOutcome>,
     roots: Mutex<Vec<PathBuf>>,
 }
@@ -19,7 +19,7 @@ impl ProjectBuilder for FakeBuilder {
     fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::None { worktree: None, unbuilt: None } }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
-    fn sync(&self, root: &Path) -> Option<Result<usize, WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
         self.roots.lock().unwrap().push(root.to_owned());
         self.answer.clone()
     }
@@ -35,7 +35,7 @@ fn session(builder: Option<Arc<FakeBuilder>>) -> Session {
     Session::shared(None, &[], Arc::new(engine)).with_control_client(true)
 }
 
-fn builder(answer: Option<Result<usize, WatchSyncError>>) -> Arc<FakeBuilder> {
+fn builder(answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>) -> Arc<FakeBuilder> {
     Arc::new(FakeBuilder { answer, seed_answer: None, roots: Mutex::new(Vec::new()) })
 }
 
@@ -53,7 +53,7 @@ mod integration {
 
     #[test]
     fn zit_a_connection_without_the_control_hello_is_refused_and_the_builder_is_not_asked() {
-        let builder = builder(Some(Ok(2)));
+        let builder = builder(Some(Ok(None)));
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
             .with_builder(builder.clone());
         let session = Session::shared(None, &[], Arc::new(engine));
@@ -87,7 +87,7 @@ mod integration {
 
     #[test]
     fn zit_index_op_does_not_ask_builder() {
-        let builder = builder(Some(Ok(2)));
+        let builder = builder(Some(Ok(None)));
         assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"index"}))["result"], json!({"routed":false,"reason":"this server routes only sync and seed"}));
         assert!(builder.roots.lock().unwrap().is_empty());
     }
@@ -99,8 +99,8 @@ mod integration {
 
     #[test]
     fn zit_sync_uses_requested_root_without_session_anchor() {
-        let builder = builder(Some(Ok(2)));
-        assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"sync"}))["result"], json!({"routed":true,"result":{"filesChanged":2}}));
+        let builder = builder(Some(Ok(None)));
+        assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"sync"}))["result"], json!({"routed":true,"result":{"filesChanged":0}}));
         assert_eq!(*builder.roots.lock().unwrap(), vec![PathBuf::from("/r")]);
     }
 

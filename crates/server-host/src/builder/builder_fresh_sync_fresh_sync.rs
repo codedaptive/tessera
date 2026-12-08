@@ -59,11 +59,13 @@ impl FreshSync for BuilderFreshSync {
     }
 }
 
-/// `ProjectBuilder::sync` on `root`, its answer translated: a builder that cannot help is `NoBuilder`, and a sync
-/// error is translated as `fresh_sync_error` says. The count passes through, so `Ok(0)` may mean a root another
-/// writer process holds, not synced here.
+/// `ProjectBuilder::sync` on `root`, its answer translated: a builder that cannot help is `NoBuilder`, a sync error
+/// is translated as `fresh_sync_error` says, and a sync result is the count of files it added, modified or removed,
+/// as the builder counts its `filesChanged`. A root another writer process owns (`Ok(None)`) is `Ok(0)`: that
+/// process syncs it, so `0` does not mean fresh.
 fn translated_sync(builder: &dyn ProjectBuilder, root: &Path) -> Result<usize, FreshSyncError> {
-    builder.sync(root).ok_or(FreshSyncError::NoBuilder)?.map_err(fresh_sync_error)
+    let synced = builder.sync(root).ok_or(FreshSyncError::NoBuilder)?.map_err(fresh_sync_error)?;
+    Ok(synced.map_or(0, |sync| sync.added.len() + sync.modified.len() + sync.removed.len()))
 }
 
 /// A builder sync error as a tool sees it: a held writer lock is `LockContended`, every other error is `Failed`;

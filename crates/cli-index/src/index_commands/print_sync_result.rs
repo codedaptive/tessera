@@ -1,24 +1,24 @@
-//! Script-visible sync summaries, with unsuccessful owner results kept off the success path.
+//! Script-visible sync summaries, with unsuccessful sync answers kept off the success path.
 
+use ::builder::SyncAnswer;
 use ::cli_support::format_duration;
 use crate::index_support::format_number;
 use ::cli_support::Glyphs;
-use ::index::ResolutionOutcome;
-use ::index::SyncResult;
 use std::io::{self, Write};
 
-/// Prints owner warnings and the pinned success summary, or returns a failure for the command's diagnostic.
+/// Prints a sync's warnings and the pinned success summary, or returns a failure for the command's diagnostic.
+/// The answer is the server builder's when it routed the sync, else the in-process result's (`SyncAnswer::from`).
 /// Pending-reference output waits for the owner's pending-only recovery contract.
-pub(super) fn print_sync_result(result: &SyncResult, g: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> io::Result<()> {
-    for warning in &result.warnings { writeln!(err, "{} {warning}", g.warn)?; }
-    if !result.success {
-        return Err(io::Error::other(match &result.extraction.resolution {
-            ResolutionOutcome::Failed { error } => error.as_str(),
-            _ if result.cancelled => "Sync cancelled",
-            _ => "Sync failed",
+pub(super) fn print_sync_result(answer: &SyncAnswer, g: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> io::Result<()> {
+    for warning in &answer.warnings { writeln!(err, "{} {warning}", g.warn)?; }
+    if !answer.success {
+        return Err(io::Error::other(match &answer.extraction.resolution_error {
+            Some(error) => error.as_str(),
+            None if answer.cancelled => "Sync cancelled",
+            None => "Sync failed",
         }.to_owned()));
     }
-    let added = result.added.len(); let modified = result.modified.len(); let removed = result.removed.len();
+    let added = answer.added.len(); let modified = answer.modified.len(); let removed = answer.removed.len();
     let changes = added + modified + removed;
     if changes == 0 {
         writeln!(out, "{} Already up to date", g.info)?;
@@ -29,7 +29,7 @@ pub(super) fn print_sync_result(result: &SyncResult, g: &Glyphs, out: &mut dyn W
         if modified > 0 { details.push(format!("Modified: {modified}")); }
         if removed > 0 { details.push(format!("Removed: {removed}")); }
         writeln!(out, "{} {} {} {} nodes in {}", g.info, details.join(", "), g.dash,
-            format_number(result.extraction.nodes_created), format_duration(result.extraction.timings.total_ms.max(0.0) as u64))?;
+            format_number(answer.extraction.nodes_created), format_duration(answer.extraction.total_ms.max(0.0) as u64))?;
     }
     writeln!(out, "Done")
 }

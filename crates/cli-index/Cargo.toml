@@ -5,6 +5,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+builder = { path = "../builder" }
 cli-support = { path = "../cli-support" }
 extract-base = { path = "../extract-base" }
 host-lock = { path = "../host-lock" }
