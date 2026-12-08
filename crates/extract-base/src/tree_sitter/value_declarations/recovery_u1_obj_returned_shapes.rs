@@ -106,7 +106,7 @@ fn guard_recovery_u1_js_returned_object_with_only_a_generator_pair_has_no_inline
     assert_eq!(refs_from(&result, "svc", EdgeKind::Calls), ["create", "work"]);
 }
 
-// tree-sitter.ts:3573-3576 (R02 native shape): a tagged template's `arguments` field is a template_string, present
+// tree-sitter.ts:3573-3576 (native shape): a tagged template's `arguments` field is a template_string, present
 // but holding no function argument, so no returned object is found and the substitution is walked under the symbol.
 #[test]
 fn guard_recovery_u1_js_tagged_template_initializer_offers_no_returned_object() {
@@ -119,7 +119,7 @@ fn guard_recovery_u1_js_tagged_template_initializer_offers_no_returned_object() 
     assert!(refs_from(&result, "api", EdgeKind::Calls).contains(&"go"));
 }
 
-// tree-sitter.ts:3865-3877 (R02 native shape): a tagged `defineStore` has a template_string for arguments, so it has
+// tree-sitter.ts:3865-3877 (native shape): a tagged `defineStore` has a template_string for arguments, so it has
 // no setup function and its body's declarations are not extracted, while a called sibling store's are.
 #[test]
 fn recovery_u1_pinia_tagged_template_define_store_has_no_setup_function() {

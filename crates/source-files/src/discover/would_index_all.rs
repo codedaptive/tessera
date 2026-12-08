@@ -1,5 +1,5 @@
 //! `would_index_all`: for each path, whether discovery would index it under a root, and for a no, why.
-//! Tested by the ZITs in tests/would_index.rs (real folders, so no sibling ZUT).
+//! Tested by the integration tests in tests/would_index.rs (real folders, so no sibling unit test).
 
 use std::collections::HashSet;
 use std::fs;

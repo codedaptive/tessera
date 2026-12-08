@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::discover::build_default_ignore;
+use crate::discover::build_default_ignore_with;
 use crate::discover::classify_git_dir;
 use crate::discover::GitDirKind;
 use crate::discover::defaults_only_ignore;
@@ -46,7 +46,7 @@ pub(in crate::discover) fn collect_git_files(
     }
 
     if !listed.nested.is_empty() {
-        let repo_ignore = build_default_ignore(repo_dir);
+        let repo_ignore = build_default_ignore_with(vcs, repo_dir);
         for rel in listed.nested {
             let rel_dir = if rel.ends_with('/') { rel } else { format!("{rel}/") };
             if !gitlink_embedded_repo_skipped(&rel_dir, prefix, &defaults, &repo_ignore, include_ignored)

@@ -8,9 +8,9 @@ const FN_TRAIT_MODULES: &[&str] = &["std::ops::", "core::ops::", "::std::ops::",
 
 /// True when the call path `name`, as the reader builds it (a leading `::` kept, `$crate` read as `crate`), names
 /// `Fn`, `FnMut` or `FnOnce`: one of them bare, or one of them under `FN_TRAIT_MODULES`. The decision is by name
-/// alone, whatever is written before or after the path (Orc #15389), so the sugar is never a call wherever it
+/// alone, whatever is written before or after the path, so the sugar is never a call wherever it
 /// stands: `dyn Fn(u8)`, `where F: Fn(u8) + FnOnce()`, `std::ops::Fn(u8)`. Any other path ending in one of them
-/// (`custom::Fn`, `ops::Fn`, `crate::Fn`) is a call. Known difference, accepted by the same ruling: a user item
+/// (`custom::Fn`, `ops::Fn`, `crate::Fn`) is a call. Known difference, accepted: a user item
 /// literally named `Fn`, `FnMut` or `FnOnce`, called bare inside a macro body, is not extracted, although the kernel
 /// names it.
 pub(crate) fn is_fn_trait_name(name: &str) -> bool {

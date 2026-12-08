@@ -12,12 +12,13 @@ use crate::discover::optional_rules;
 use crate::discover::read_gitignore_patterns;
 use crate::discover::relative_path;
 use crate::discover::UniquePaths;
-use crate::discover::build_default_ignore;
+use crate::discover::build_default_ignore_with;
 use crate::discover::tally_skip;
 use crate::discover::DefaultIgnore;
 use crate::discover::ScanConfig;
 use crate::discover::ScanSkipStats;
 use crate::is_source_file;
+use ccvcslib::Vcs;
 
 /// One ignore matcher and the folder its patterns are relative to.
 enum Scoped {
@@ -40,19 +41,21 @@ struct Walk<'a, 'progress, 'stats> {
 }
 
 /// The fork's `scanDirectoryWalk`: the source files below `root`, each folder's `.gitignore` applying to everything
-/// below it (the root's is in `build_default_ignore`, with the defaults, so a negation there overrides one), plus the
+/// below it (the root's is in `build_default_ignore_with`, with the defaults and the rule files `vcs` names, so a
+/// negation there overrides one), plus the
 /// project's `exclude` from the root; `.git` and the index folders `config.index_folder` names are never entered;
 /// symlinks are followed, each real folder once. The final `include` union adds no progress events, accepted-count
 /// increments or extension tallies: the fork performs this union outside its walk loop, unlike the git-side
 /// includes. The ignored tally is taken after the union (`count_unheld_ignored`), so a path the union re-admits is
 /// not counted as ignored.
 pub(in crate::discover) fn scan_directory_walk(
+    vcs: &dyn Vcs,
     root: &Path,
     config: &ScanConfig,
     on_progress: Option<&mut dyn FnMut(usize, &str)>,
     stats: Option<&mut ScanSkipStats>,
 ) -> Vec<String> {
-    let mut base = vec![Scoped::Default(root.to_path_buf(), build_default_ignore(root))];
+    let mut base = vec![Scoped::Default(root.to_path_buf(), build_default_ignore_with(vcs, root))];
     if let Some(exclude) = optional_rules(&config.exclude) {
         base.push(Scoped::Rules(root.to_path_buf(), exclude));
     }

@@ -1,13 +1,15 @@
-//! Discovery through git: the listings (asked of `ccvcslib::GitVcs` through the `ccvcslib::Vcs` trait), embedded repos,
-//! gitlinks, submodules and worktrees, and the git-visible file set.
+//! Discovery through git: the listings (asked of the `ccvcslib::Vcs` each function is given; the public entries
+//! choose `ccvcslib::GitVcs`), embedded repos, gitlinks, submodules and worktrees, and the git-visible file set.
 
 mod classify_git_dir;
 mod collapse_ignored_listing;
 mod collect_git_files;
 mod discover_embedded_repo_roots;
+mod discover_embedded_repo_roots_with;
 mod find_ignored_embedded_repos;
 mod find_nested_git_repos;
 mod find_unindexed_ignored_repos;
+mod find_unindexed_ignored_repos_with;
 mod git_dir_kind;
 mod git_visible_files;
 mod gitlink_embedded_repo_skipped;
@@ -19,9 +21,11 @@ pub(in crate::discover) use classify_git_dir::classify_git_dir;
 pub(in crate::discover) use collapse_ignored_listing::collapse_ignored_listing;
 pub(in crate::discover) use collect_git_files::collect_git_files;
 pub use discover_embedded_repo_roots::discover_embedded_repo_roots;
+pub(in crate::discover) use discover_embedded_repo_roots_with::discover_embedded_repo_roots_with;
 pub(in crate::discover) use find_ignored_embedded_repos::find_ignored_embedded_repos;
 pub(in crate::discover) use find_nested_git_repos::find_nested_git_repos;
 pub use find_unindexed_ignored_repos::find_unindexed_ignored_repos;
+pub(in crate::discover) use find_unindexed_ignored_repos_with::find_unindexed_ignored_repos_with;
 pub(in crate::discover) use git_dir_kind::GitDirKind;
 pub(in crate::discover) use git_visible_files::git_visible_files;
 pub(in crate::discover) use gitlink_embedded_repo_skipped::gitlink_embedded_repo_skipped;
@@ -38,11 +42,15 @@ mod collect_git_files_tests;
 #[cfg(test)]
 mod discover_embedded_repo_roots_tests;
 #[cfg(test)]
+mod discover_embedded_repo_roots_with_tests;
+#[cfg(test)]
 mod find_ignored_embedded_repos_tests;
 #[cfg(test)]
 mod find_nested_git_repos_tests;
 #[cfg(test)]
 mod find_unindexed_ignored_repos_tests;
+#[cfg(test)]
+mod find_unindexed_ignored_repos_with_tests;
 #[cfg(test)]
 mod git_dir_kind_tests;
 #[cfg(test)]

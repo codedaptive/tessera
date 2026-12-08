@@ -8,12 +8,12 @@ package, corpus and answer directories. Scratch examples below use `/tmp`.
 
 ## 1. Install the pinned fork package
 
-Obtain the team-codegraph release `colbymchenry-codegraph-1.6.2-sm.12.tgz`.
-On this machine it is in `/Users/bob/devlop/team-codegraph/releases/`.
+Obtain the codegraph release `colbymchenry-codegraph-1.6.2-sm.12.tgz`.
+Keep the tarball in a directory of your choice.
 Install into a fresh directory (replace the prefix and tarball as needed):
 
 ```sh
-npm install --offline --ignore-scripts --prefix /tmp/defer-followups-fork2 /Users/bob/devlop/team-codegraph/releases/colbymchenry-codegraph-1.6.2-sm.12.tgz
+npm install --offline --ignore-scripts --prefix /tmp/defer-followups-fork2 /path/to/releases/colbymchenry-codegraph-1.6.2-sm.12.tgz
 ```
 
 The package directory passed to the harness is
@@ -84,14 +84,14 @@ answers directory. The harness prints `Wrote 104 answers` on completion.
 DEFER_CORPUS_CLONE=/tmp/defer-followups-corpus DEFER_CORPUS_ANSWERS=/tmp/defer-followups-answers make zone-test-one DIR=crates/extract/tests/extract CARGO_TEST_ARGS='defer_fallback_corpus_compares_fork_answers -- --ignored'
 ```
 
-The zone record key **does not include these environment variables**. A cached
+The test record key **does not include these environment variables**. A cached
 record replays even if you change the clone or answers directory. Leave the
 inputs unchanged, or establish which inputs produced the record before citing
-it. `WAITING` is not a result: follow the emitted `zone-tool job wait` command
+it. `WAITING` is not a result: wait for the run
 until the record reports PASS or FAIL.
 
 The test uses the existing `a harness step:` ignore convention because its
-external inputs must first be prepared here; it does not claim R-21 `final:`.
+external inputs must first be prepared here; it does not claim `final:`.
 It reports per-file matches and mismatches and totals `files`, `ok`, `nodes`,
 `edges`, `refs`, and `exact`. Extraction errors, panics or a count other than
 104 fail the test. The recorded run was `files=104 ok=104 nodes=4955 edges=5317

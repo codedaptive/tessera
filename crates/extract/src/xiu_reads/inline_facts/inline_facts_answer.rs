@@ -15,7 +15,7 @@ pub enum InlineFactsAnswer {
         /// `Some` exactly when `NotSingleStatement` is not in `reasons`.
         body: Option<InlineBody>,
     },
-    /// The position names no function with a body.
+    /// No function starts at the position.
     NoFunction,
     /// The language is neither Rust nor Python.
     Unsupported,

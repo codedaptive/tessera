@@ -15,7 +15,7 @@ use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 /// For each `call_expression` in source order: whether it has a `function` field, and its first named child's kind.
-/// The parse is UTF-16, the encoding the walker extracts from (S-115).
+/// The parse is UTF-16, the encoding the walker extracts from.
 fn call_shapes(grammar: ::tree_sitter::Language, source: &str) -> (bool, Vec<(bool, String)>) {
     let mut parser = ::tree_sitter::Parser::new();
     parser.set_language(&grammar).expect("language");

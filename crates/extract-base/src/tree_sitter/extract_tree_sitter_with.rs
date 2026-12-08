@@ -1,5 +1,5 @@
 //! Native lifecycle for the grammar-driven walker, stopped by a cancel token. The walker parses UTF-16, as the
-//! fork's web-tree-sitter does (S-115), and reads every node position through the layer built for that encoding.
+//! fork's web-tree-sitter does, and reads every node position through the layer built for that encoding.
 //! Given a base timeout, the parse is held to the fork's per-file budget. The parser and tree release their
 //! allocations on return.
 
@@ -24,7 +24,7 @@ use ::shared::Severity;
 /// returns the fork's timeout answer, `parse_timeout_result` with `duration_ms` 0.0 (one `parse_error`, "Parse timed
 /// out after {budget}ms", and no nodes, edges or references). With `None` the parse is unbounded. The walk reads the
 /// clock only to keep that budget, and never the environment: `duration_ms` is 0.0, and a caller that wants it timed
-/// calls `extract_tree_sitter_timed`. The source is parsed as UTF-16 code units, the fork's input (S-115), so node
+/// calls `extract_tree_sitter_timed`. The source is parsed as UTF-16 code units, the fork's input, so node
 /// offsets count two bytes per code unit and the walker reads them through `ctx.layer`.
 pub fn extract_tree_sitter_with(
     path: &str,
