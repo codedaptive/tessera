@@ -6,14 +6,15 @@
 //! open does not (`wal_heal`); a new index's pending BM25 counts (`cold_build_counts`); the declared node row id
 //! across migration and later writes (`row_id_migration`); failed-reference index migration (`failed_reference_layout`);
 //! the indexes selected for store reads (`index_plans`); an index's write count, incomplete mark and one-state reads
-//! (`index_state`); and committed rows and the incomplete mark after a cold build exits without closing
-//! (`cold_build_crash`).
+//! (`index_state`); the sub-project scan in a named data folder (`find_indexed_subproject_roots_in`); and committed
+//! rows and the incomplete mark after a cold build exits without closing (`cold_build_crash`).
 
 mod cold_build_counts;
 mod cold_build_crash;
 mod explore_reads;
 mod failed_commit;
 mod failed_reference_layout;
+mod find_indexed_subproject_roots_in;
 mod index_plans;
 mod index_state;
 mod kit_contract;

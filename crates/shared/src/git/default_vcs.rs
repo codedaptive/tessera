@@ -3,8 +3,8 @@
 use ccvcslib::{GitVcs, Vcs};
 
 /// The `Vcs` the shared helpers ask their version-control questions of. It is meant as the choice point (SPEC rule 19):
-/// another implementation is added here, and the code that calls it only sees `impl Vcs`. It returns ccvcslib's
-/// `GitVcs` under its default (Lifecycle) environment policy.
+/// another implementation is added here and in `default_vcs_under`, its bounded form, and the code that calls either
+/// only sees `impl Vcs`. It returns ccvcslib's `GitVcs` under its default (Lifecycle) environment policy.
 pub fn default_vcs() -> impl Vcs {
     GitVcs::default()
 }

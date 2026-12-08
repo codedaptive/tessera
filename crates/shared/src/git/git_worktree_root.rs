@@ -1,5 +1,5 @@
 //! The root of the git working tree a directory is in.
-//! It goes once server and sync move to `working_copy_root`, which asks the caller's `Vcs`.
+//! Only tests call it; server and builder use `repo_state::git_worktree_root`.
 
 use super::{canonical_path, nearest_existing_directory, GitEnvPolicy};
 use ccvcslib::{GitVcs, Vcs};
