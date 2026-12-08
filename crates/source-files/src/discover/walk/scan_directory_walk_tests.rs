@@ -64,16 +64,20 @@ impl Vcs for NamesRuleFile {
     }
 }
 
-#[test]
-fn scan_directory_walk_asks_the_vcs_it_is_given() {
-    let base = std::env::temp_dir().join(format!("tessera-walk-fake-{}", std::process::id()));
-    for rel in ["tree/skip/a.ts", "tree/keep/a.ts"] {
-        fs::create_dir_all(base.join(rel).parent().unwrap()).unwrap();
-        fs::write(base.join(rel), "x").unwrap();
+mod integration {
+    use super::*;
+
+    #[test]
+    fn scan_directory_walk_asks_the_vcs_it_is_given() {
+        let base = std::env::temp_dir().join(format!("tessera-walk-fake-{}", std::process::id()));
+        for rel in ["tree/skip/a.ts", "tree/keep/a.ts"] {
+            fs::create_dir_all(base.join(rel).parent().unwrap()).unwrap();
+            fs::write(base.join(rel), "x").unwrap();
+        }
+        fs::write(base.join("rules"), "skip/\n").unwrap();
+        let vcs = NamesRuleFile(base.join("rules"));
+        let files = scan_directory_walk(&vcs, &base.join("tree"), &ScanConfig::default(), None, None);
+        fs::remove_dir_all(&base).unwrap();
+        assert_eq!(files, ["keep/a.ts"]);
     }
-    fs::write(base.join("rules"), "skip/\n").unwrap();
-    let vcs = NamesRuleFile(base.join("rules"));
-    let files = scan_directory_walk(&vcs, &base.join("tree"), &ScanConfig::default(), None, None);
-    fs::remove_dir_all(&base).unwrap();
-    assert_eq!(files, ["keep/a.ts"]);
 }

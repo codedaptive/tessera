@@ -45,6 +45,7 @@ mod pop_scope;
 mod position;
 mod position_layer;
 mod push_scope;
+mod read_a_tree;
 mod strip_quotes;
 mod symbol_metadata;
 mod visit_from_hook;
@@ -104,6 +105,7 @@ pub use metadata_hooks::MetadataHooks;
 pub use node_extra::NodeExtra;
 pub use position_layer::{parse_source, OffsetMap, ParseEncoding, PositionLayer, WalkSource};
 pub(crate) use parser_error_result::parser_error_result;
+pub use read_a_tree::read_a_tree;
 pub use named_children::named_children;
 pub use strip_quotes::strip_quotes;
 pub(crate) use symbol_metadata::symbol_metadata;
@@ -164,6 +166,8 @@ mod pop_scope_tests;
 mod position_tests;
 #[cfg(test)]
 mod push_scope_tests;
+#[cfg(test)]
+mod read_a_tree_tests;
 #[cfg(test)]
 mod rust_test_extractor;
 #[cfg(test)]

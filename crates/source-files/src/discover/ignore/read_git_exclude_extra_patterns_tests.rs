@@ -49,18 +49,18 @@ impl Vcs for NamesRuleFile {
     }
 }
 
-#[test]
-fn read_git_exclude_extra_patterns_asks_the_vcs_it_is_given() {
-    let base = std::env::temp_dir().join(format!("tessera-extra-excludes-fake-{}", std::process::id()));
-    fs::create_dir_all(&base).unwrap();
-    fs::write(base.join("rules"), "built/\n").unwrap();
-    let lines = read_git_exclude_extra_patterns(&NamesRuleFile(base.join("rules")), &base.join("absent"));
-    fs::remove_dir_all(&base).unwrap();
-    assert_eq!(lines, ["built/"]);
-}
-
 mod integration {
     use super::*;
+
+    #[test]
+    fn read_git_exclude_extra_patterns_asks_the_vcs_it_is_given() {
+        let base = std::env::temp_dir().join(format!("tessera-extra-excludes-fake-{}", std::process::id()));
+        fs::create_dir_all(&base).unwrap();
+        fs::write(base.join("rules"), "built/\n").unwrap();
+        let lines = read_git_exclude_extra_patterns(&NamesRuleFile(base.join("rules")), &base.join("absent"));
+        fs::remove_dir_all(&base).unwrap();
+        assert_eq!(lines, ["built/"]);
+    }
 
     #[test]
     fn reads_info_exclude_and_the_configured_excludes_file() {

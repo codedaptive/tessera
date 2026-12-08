@@ -67,11 +67,15 @@ impl Vcs for TracksOneFile {
     }
 }
 
-#[test]
-fn git_visible_files_asks_the_vcs_it_is_given() {
-    let root = std::env::temp_dir().join(format!("tessera-visible-fake-{}", std::process::id()));
-    fs::create_dir_all(&root).unwrap();
-    let files = git_visible_files(&TracksOneFile(root.clone()), &root, &ScanConfig::default(), None);
-    fs::remove_dir_all(&root).unwrap();
-    assert_eq!(files, Some(vec!["a.ts".to_string()]));
+mod integration {
+    use super::*;
+
+    #[test]
+    fn git_visible_files_asks_the_vcs_it_is_given() {
+        let root = std::env::temp_dir().join(format!("tessera-visible-fake-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let files = git_visible_files(&TracksOneFile(root.clone()), &root, &ScanConfig::default(), None);
+        fs::remove_dir_all(&root).unwrap();
+        assert_eq!(files, Some(vec!["a.ts".to_string()]));
+    }
 }

@@ -1,9 +1,10 @@
 //! Fork goldens: the fork at e338c283 (its wasm walker, native kernel off; tree-sitter-swift 0.7.4), made as
 //! crates/extract/tests/extract/defer_recipe/README.md describes for the Swift fixtures.
+//! `fallback_only_identifies_walker_results` checks the `fallback_only` mark instead, which no golden pins.
 
 use serde_json::{json, Value};
-use ::extract::{extract_file, extract_language_source};
-use ::extract_base::KernelError;
+use ::extract::{extract_file, extract_language_source, extract_language_source_with};
+use ::extract_base::{ExtractCancel, KernelError};
 use ::shared::{ExtractionResult, Language};
 
 pub(crate) fn full_result(result: &ExtractionResult) -> Value {
@@ -23,6 +24,18 @@ fn check(name: &str) {
     let expected: Value = serde_json::from_str(&std::fs::read_to_string(root.join("golden/defer_fallback").join(format!("{name}.json"))).unwrap()).unwrap();
     let actual = extract_language_source(name, &source, Language::Swift).expect("walker fallback");
     assert_eq!(full_result(&actual), expected, "{name}");
+}
+
+#[test]
+fn fallback_only_identifies_walker_results() {
+    for (name, path, source, language, expected) in [
+        ("python", "a.py", "def f():\n    pass\n", Language::Python, false),
+        ("vue", "App.vue", "<template><div>Hello</div></template>\n", Language::Vue, false),
+        ("swift", "Sources/App/routes.swift", "app.get(\"todos\", use: index)\nfunc f( {\n", Language::Swift, true),
+    ] {
+        let result = extract_language_source_with(path, source, language, &ExtractCancel::new()).unwrap();
+        assert_eq!(result.fallback_only, expected, "{name}");
+    }
 }
 
 #[test]
