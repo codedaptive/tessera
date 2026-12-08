@@ -6,7 +6,8 @@ use std::path::Path;
 /// The server's side of the index builder: the builder does every index write and the server is its only
 /// client (docs/SPEC-codegraph-server-2026-10-30.md item 9). An engine asks it to `ensure` when a call's index
 /// is not already open and held, or may need a seed or rebuild. A tool asks it to `sync` a root or `sync_paths`
-/// named paths of one through the session's fresh-sync handle, a CLI's `project seed` routed through the
+/// named paths of one through the session's fresh-sync handle, a CLI's `sync` routed through the server asks it to
+/// `sync` a root, a CLI's `project seed` routed through the
 /// server asks it to `seed` a worktree, and a CLI's `project register` routed through the server asks it to
 /// `register` a root over a base.
 /// The engine's table asks it to `release` each root whose row in the server's own data folder it lets go of; the

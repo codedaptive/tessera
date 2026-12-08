@@ -44,8 +44,8 @@ pub(crate) fn run_sync(
     }
 }
 
-/// The server builder's answer for `root`, or None when there is no server state dir or the server does not
-/// route the sync (`request_project_sync`).
+/// The server builder's answer for `root`, or None when there is no server state dir, no server answers or the
+/// server does not route the sync (`request_project_sync`).
 fn routed_sync(root: &Path, env: &ServeEnv) -> Option<Result<SyncAnswer, String>> {
     let state = state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), effective_home(env).as_deref()).ok()?;
     request_project_sync(&ServerPaths::for_state_dir(&state)?, root, HELLO_TIMEOUT)
