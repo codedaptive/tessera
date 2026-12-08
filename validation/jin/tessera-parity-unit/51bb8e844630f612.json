@@ -40,10 +40,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "f007c0b54997d111fdff8fe493fcfc89ecbeb8e1644703d150e4b41330d80185",
-    "before": "f007c0b54997d111fdff8fe493fcfc89ecbeb8e1644703d150e4b41330d80185",
+    "after": "9553818b3bb494d624a4bd503cf21828de9517a32724a43ec1a4509165d3c946",
+    "before": "9553818b3bb494d624a4bd503cf21828de9517a32724a43ec1a4509165d3c946",
     "clean": true,
-    "commit": "b583a5a079f10ca1d807ccd816fdca2edbcadd9d",
+    "commit": "ebb32de2ad7130558f91ca73c4a7e7bf4b368c6b",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -13079,7 +13079,7 @@
       "crates/tessera/tests/parity/done/freshness/run_done_15.rs": "06e1b29e8ce65185158cf6cfaa14fc0411a890839f9d5fe129f8b1e89cd69fe8",
       "crates/tessera/tests/parity/done/freshness/same_revision.rs": "b36e863b6500f9a249828a638e034c8b13027af6dea33551fff3b00bef6a0992",
       "crates/tessera/tests/parity/done/freshness/split_raw.rs": "685de57d3cfc5f9816d20fae31eeea286d99288e5ee7c3bf4229e3ec67ff7438",
-      "crates/tessera/tests/parity/done/freshness/state_owner.rs": "ec274959b4239f7e1ba2096cbafb6c61ac7d5589add04da9670de29e3c8fef6c",
+      "crates/tessera/tests/parity/done/freshness/state_owner.rs": "35013b1edb7bc1ea894c07e12aa4e376cb7a5f2d4fd802e6fd154ceefcbfe528",
       "crates/tessera/tests/parity/done/freshness/step_state.rs": "4f896bfd8943de938364acc01988c485270167a954521ada8be20b120a4d2a4c",
       "crates/tessera/tests/parity/done/freshness/text_state.rs": "c5addb2b3de91ea76f4214a2bd723fd0f3994db28ad65d115f2e3ac03fe727d1",
       "crates/tessera/tests/parity/done/mod.rs": "93db3ebab74d713551df54c044735fc610b21f0fb454c91532cfddda72e44c5c",
@@ -13123,7 +13123,7 @@
       "crates/tessera/tests/parity/done/uncertainty/judge_affected_json.rs": "b9beac722f1b9f6a41c3ecc409b37df9ab9f26c89e0ab6a8f2bb952f1f7dd9d1",
       "crates/tessera/tests/parity/done/uncertainty/judge_confidence_doc.rs": "8a5af51f32981caa4cc6af9c6d74e8a5de449471c76bd82f2370c62aef15f11f",
       "crates/tessera/tests/parity/done/uncertainty/judge_explore_agreement.rs": "c57f30c5a3b3a2796c222ad0e1683523113c5b0741268c07dd1f65820f5d4e0a",
-      "crates/tessera/tests/parity/done/uncertainty/judge_help_note.rs": "a099ee04ac76ca46a6ada5cc7596ab4d42528245c3ff0fdeff6514fa6eab1747",
+      "crates/tessera/tests/parity/done/uncertainty/judge_help_note.rs": "7134f748cb2499cf9340c69b57359bafaf8be35350f36df67175104a84f6c3b2",
       "crates/tessera/tests/parity/done/uncertainty/judge_impact_agreement.rs": "ddf0319df7e7a3ac7b3e4eabc0a3f9b68d3745f4587f2cc821816b3cfa33c5bc",
       "crates/tessera/tests/parity/done/uncertainty/judge_impact_forms.rs": "602acf65bf8db38aefe9317403b77f630c5d275ebec58cc838207adeb3a253f9",
       "crates/tessera/tests/parity/done/uncertainty/judge_impact_json.rs": "0fd7ce7dbd94220de11f3b84dd489640fc5a41ebe67cf384187346771331e5cd",
@@ -16389,10 +16389,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "727b35c6ad6c2197",
+  "id": "51bb8e844630f612",
   "log": {
-    "chars": 15628,
-    "hash": "53c69116f37ac7595b5a6e0d98c0686dbd876acfef35011f4d830e549a1d7a5c"
+    "chars": 17303,
+    "hash": "acc0c3b17b194a19c9caeb5b582b42e1880cb7959a9b7d8a2199eefb6c27cb61"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16402,7 +16402,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "f1bc83daee44155fde1c4fbd31d1b377fae1a41edcb99b5ab37858ef147b425e",
+  "signature": "bf272c5717de22ea64ff19f4f0b031260aed640967545284c66955146adbb1cf",
   "tests": {
     "earlier_list": "5f400d47d86c052a",
     "failed": 0,
@@ -16413,11 +16413,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 1.55,
-    "cpu_seconds": 1.3,
+    "build_seconds": 66.0,
+    "cpu_seconds": 11.83,
     "load": null,
-    "started_ms": 1796765855059,
-    "wall_seconds": 102.34143975
+    "started_ms": 1796766177917,
+    "wall_seconds": 767.290194083
   },
   "tools": {
     "cargo": "1.95.0",
