@@ -16,12 +16,17 @@ mod rust_macro_calls;
 mod sfc;
 mod vbnet;
 mod walker_fallback;
+pub mod xiu_reads;
 pub use extract_file::extract_file;
 pub use extract_file_within::extract_file_within;
 pub use extract_language_source::extract_language_source;
 pub use extract_language_source_with::extract_language_source_with;
 pub use extract_markup_file::extract_markup_file;
 pub use parse_check::{parse_check, ParseCheckAnswer, ParseError, UnsupportedReason};
+pub use xiu_reads::{
+    arg_side_effects, imports, inline_facts, ArgSideEffectsAnswer, CallPosition, FunctionPosition, ImportStatement,
+    ImportsAnswer, InlineBody, InlineFactsAnswer, InlineParam, InlineReason,
+};
 #[cfg(test)]
 mod extract_file_tests;
 #[cfg(test)]
