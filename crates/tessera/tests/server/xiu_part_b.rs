@@ -78,8 +78,9 @@ pub(super) fn assert_completeness(value: &Value, text: &str, owed: bool) {
         return;
     }
     // Free functions avoid `dynamic`; calls bind through `use` and same-file names, avoiding `unresolved` and `name-only`.
-    // The server excludes discovery-skipped Cargo.toml (an unparsed language) from `not-indexed`, unlike SPEC rule 46;
-    // counting it would give `May be missing edges: 1 file not in the index`.
+    // `not-indexed` does not yet count files discovery passed over (nodes_completeness.rs:23-25), though SPEC rule 46
+    // does: `.toml` is no source-files extension, so Cargo.toml is one, and counting it would give
+    // `May be missing edges: 1 file not in the index`.
     assert_eq!(value["completeness"], json!({"complete": true, "reasons": []}), "{value}");
     let count = value["indexState"].as_array().unwrap().len();
     assert_eq!(text.lines().rev().nth(count), Some("Complete."));
