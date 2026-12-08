@@ -227,7 +227,7 @@ MISSION, Done, item 15.
      - In text, one line `Stale: <path>` per file, after the completeness line (rule 45) and before the `Index:` lines.
      - In JSON: `"staleFiles": ["<path>"]`, after `indexState`. It is left out when no file the answer used is stale.
    - A text answer printed by the CLI whose zero-hit note goes to stderr (`grep`) writes its `Stale:` and `Index:` lines to stderr too, after the note, so stdout stays empty when nothing matched.
-   - An answer that gives guidance in place of entries after it has read the index (the index is not caught up, or its query did not run) names its state like any other answer. In JSON it is one object, `{"message": "<the guidance>", "completeness": {...}, "indexState": [...], "staleFiles": [...]}`, with `completeness` only for the answers rule 45 names and `staleFiles` only when a file it used is stale. A refusal given before any index is read (arguments that do not parse, a base ref the checkout does not have) reads no state and names none.
+   - An answer that gives guidance in place of entries after it has read the index (the index is not caught up, or its query did not run) names its state like any other answer. In JSON it is one object, `{"message": "<the guidance>", "completeness": {...}, "indexState": [...], "staleFiles": [...]}`, with `completeness` only for the answers rule 45 names or from an incomplete index (rule 56), and `staleFiles` only when a file it used is stale. A refusal given before any index is read (arguments that do not parse, a base ref the checkout does not have) reads no state and names none.
 54. **One answer reads one state.** Every row an answer uses from one index comes from the same state. A write the builder finishes while the answer is being read is not seen by that answer; the next answer sees it.
 55. **Source and relationships come from the same state.** An answer that shows a file's source (`explore`, `node` with code, `symbol`) shows it as that state indexed it.
    - When the disk differs from the index for that file, the file is caught up first and then answered, as rule 36 does.
@@ -239,7 +239,10 @@ MISSION, Done, item 15.
    - A write may come before the mark only if a job stopped right after it would still leave the index at its last finished state, with nothing the next job needs to see lost. A row written or removed never qualifies, nor does a change to the recorded revision or scope digest (rule 11) in a job that writes or removes rows.
    - A job that writes no row to a complete index (rule 52) records the revision and scope digest it found in one write, which sets no mark and leaves the count as it was. The job has found that the rows already match that revision and scope. Stopped before the write, it leaves the last finished state; stopped after it, it leaves the same rows under the revision and scope they match.
    - An index made before this rule, or one no job has finished, has neither a count nor a mark, so nothing shows whether its last job finished. It is not read as complete: the first time it is opened, one sync is queued on it, and until that sync finishes its answers give `incomplete-index`.
-   - An answer from an incomplete index names its state and gives `incomplete-index` (rule 46).
+   - An answer from an incomplete index names its state and gives `incomplete-index` (rule 46). Every answer does, whether or not rule 45 names it.
+     - An answer rule 45 names gives it among its reasons.
+     - Any other answer gives it in rule 45's completeness line and object, holding that reason alone, in the places rule 45 gives them. From a complete index it gives neither, and it never prints `Complete.`.
+     - `status` never says an incomplete index is up to date.
    - The next build or sync on that index finishes the work or starts it again.
    - MISSION, Done, item 15 names the tests: an edit made while a query runs, a branch switch, a sibling copy, and a build or sync killed partway.
 
@@ -255,7 +258,7 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
      - A file whose disk differs from the index is caught up first, as rule 36 does.
      - A file still stale after the call's time bound is listed with `stale: true` and its disk hash, and the answer's completeness gives `stale` (rule 46).
      - `references` leaves out a stale file's places, because their lines may no longer be right, and `inline-check` leaves out its call sites. `reachable` and `orphaned-by` keep their entries.
-   - **Completeness.** `references`, `reachable` and `orphaned-by` say whether they are complete, as rule 45 says and with rule 46's reasons, and so does `inline-check` when it lists call sites. A place, a caller, an orphan or a call site the index cannot see is what they may be missing.
+   - **Completeness.** `references`, `reachable` and `orphaned-by` say whether they are complete, as rule 45 says and with rule 46's reasons, and so does `inline-check` when it lists call sites. A place, a caller, an orphan or a call site the index cannot see is what they may be missing. Every other Part A, B or C answer carries a completeness only from an incomplete index (rule 56).
    - **State.** Every answer names its index state (rule 53).
    - **Languages.** `module-path`, `imports` and `inline-check` answer for Rust and Python. For any other language they answer `{"unsupported": "not supported for <language> yet"}`, so that Xiu can pass the words on. Part B's three answers work for every language Tessera indexes.
 58. **Which functions are tests.** A function or method is a test when `orphans`' test rule says so (fork `orphans.ts` `isTest`; `crates/tool-orphans/src/orphans/is_test.rs`):
@@ -315,7 +318,7 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - `from` and `names` are as written: Tessera does not resolve them. Spaces and line breaks inside a path or name are dropped, except the spaces around `as`.
    - **A path not on disk** inside the index root has no bytes, so it answers `"hash": null` and `"imports": []`.
      - Its language is the one the index would give it from its path. A language other than Rust and Python answers rule 57's `unsupported`, and a path Tessera does not index answers rule 35's plain words with `"hash": null`.
-     - A path the index still holds is caught up first (rule 57). It is `stale: false` once the index holds no record of it, and `stale: true` while a record outlasts the time bound (rule 33).
+     - A path the index held when the call began is caught up first (rule 57): `stale: false` once the catch-up removes its record, `stale: true` if the record outlasts the time bound (rule 33).
    - **Rust** (`use` and `extern crate`, `pub` or not):
      - `from` is the path before the last segment or the brace group, and is empty when there is none.
      - `names` lists each path below `from`, with nested groups flattened. For example, `use a::{b::C, d::{E, F as G}, self}` gives `from: "a"` and `names: ["b::C", "d::E", "d::F as G", "self"]`, and `use regex;` gives `from: ""` and `names: ["regex"]`.
