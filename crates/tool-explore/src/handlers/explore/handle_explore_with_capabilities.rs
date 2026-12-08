@@ -8,8 +8,9 @@ use serde_json::{Map, Value};
 
 /// Explore's answer with no session record. A missing or empty `query` is refused before any read, with no `Index:`
 /// line; otherwise the answer is read in one state of the index and ends with its `Stale:` and `Index:` lines
-/// (`explore_parts`), with no sync lent, so a stale file is not caught up and is answered stale. `node_listed` says
-/// whether follow-up hints may name `codegraph_node`.
+/// (`explore_parts`), with no sync lent, so neither a stale file nor a moved revision is caught up: the stale files and,
+/// when the folder's revision has moved, the used files that differ from the recorded one are listed stale.
+/// `node_listed` says whether follow-up hints may name `codegraph_node`.
 pub(crate) fn handle_explore_with_capabilities(
     project: &IndexedProject,
     args: &Map<String, Value>,

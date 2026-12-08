@@ -17,7 +17,7 @@ use serde_json::{Map, Value};
 /// Answers the `symbol` argument, an id or a name, looked up as `symbol` looks it up (`lookup_target`, rule 57), as
 /// JSON. A missing, empty or non-string `symbol` is an error; a `format` other than `json` is guidance read from no
 /// state. A name matching several symbols or none answers `lookup_target`'s `candidates` or `not_found` object with
-/// the state it was read in and no completeness. One symbol answers `read_inline_check` in one state of the index,
+/// the state it was read in and no completeness of its own. One symbol answers `read_inline_check` in one state of the index,
 /// caught up once when it used a stale file and `fresh_sync` is lent (rules 54 and 55).
 pub fn answer_inline_check(
     project: &IndexedProject,

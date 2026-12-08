@@ -148,7 +148,7 @@ fn rit_a_missing_symbol_is_not_found() {
     // No golden runs this query: the fork's not-found sentence, not in queries.tsv.
     let repo = repo();
     let text = repo.text("codegraph_node", json!({"symbol": "zzzqqq"}));
-    assert_eq!(text, "Symbol \"zzzqqq\" not found in the codebase\n\nIndex: no revision write 1");
+    assert_eq!(text, "No symbol \"zzzqqq\" found in the index\n\nIndex: no revision write 1");
 }
 
 #[test]

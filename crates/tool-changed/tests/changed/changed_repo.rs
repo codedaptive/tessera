@@ -1,5 +1,6 @@
-//! A temp root with the given files on disk and an empty index (a fresh `Store`, no index run; project admission
-//! only needs an index file it can open), and a call that runs a tool bare or in a session with a lent `FreshSync`.
+//! A temp root with the given files on disk and an empty index recorded as one finished index job (no rows, write
+//! count 1, so it reads complete; project admission only needs an index file it can open), and a call that runs a
+//! tool bare or in a session with a lent `FreshSync`.
 
 use std::path::Path;
 use std::sync::{Arc, Mutex};
@@ -10,7 +11,7 @@ use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::server_core::protocol::{FreshSync, SessionCall, Tool, ToolCall, ToolResult};
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
-use ::store::Store;
+use ::store::{Store, StoreBatch};
 use ::tool_support::project::open_indexed_project;
 use serde_json::Value;
 
@@ -27,10 +28,11 @@ impl IndexedRepo {
             std::fs::create_dir_all(full.parent().unwrap()).unwrap();
             std::fs::write(full, text).unwrap();
         }
-        Store::open_writer(&database_path(&dir.path))
-            .unwrap()
-            .close()
+        let writer = Store::open_writer(&database_path(&dir.path)).unwrap();
+        writer
+            .finish_index_job(&StoreBatch::default(), &[], 1_000)
             .unwrap();
+        writer.close().unwrap();
         let opener: ProjectOpener = Arc::new(open_indexed_project);
         let projects = Arc::new(OpenProjects::new(opener, None));
         Self { dir, projects }

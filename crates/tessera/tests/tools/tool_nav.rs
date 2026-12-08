@@ -154,7 +154,7 @@ fn rit_a_mistyped_symbol_is_not_found_with_a_did_you_mean() {
     let repo = repo();
     let text = repo.text("codegraph_callers", json!({"symbol": "helpr"}));
     assert!(
-        text.starts_with("Symbol \"helpr\" not found in the codebase\n\n> **Note:** no symbol named \"helpr\". Did you mean: "),
+        text.starts_with("No symbol \"helpr\" found in the index\n\n> **Note:** no symbol named \"helpr\". Did you mean: "),
         "{text}"
     );
     assert!(text.contains("helper"), "{text}");

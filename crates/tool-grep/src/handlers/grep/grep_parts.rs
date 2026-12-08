@@ -34,7 +34,7 @@ enum Found {
 /// when it lies outside a partial folder (`is_outside_folder`), else how to pass a prefix; with `json` that `tail` is
 /// answered as the object `message` (`one_state_json`). `handle_grep` checks the pattern before the read; a pattern
 /// the search's regex compile still refuses is `Failed` with `pattern_refusal`'s success-shaped text, which names no
-/// state. A failed search is `Failed` (`error_result`). The answer has no completeness line.
+/// state. A failed search is `Failed` (`error_result`). The answer has no completeness line of its own.
 pub(crate) fn grep_parts(project: &IndexedProject, args: &Map<String, Value>, pattern: &str) -> OneStateAnswer {
     let answer = |body: String, tail: String, used| OneStateAnswer::Answer { body, tail, completeness: None, used };
     match search(project, args, pattern) {

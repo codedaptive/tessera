@@ -46,7 +46,7 @@ macro_rules! past_offset_test {
             let project = project(stringify!($name));
             assert_eq!(
                 text(&project, json!({"file": "src/a.rs", "offset": $offset})),
-                concat!("**src/a.rs** has 4 lines — offset ", $shown, " is past the end. no other indexed file depends on it\n\nIndex: no revision write 0")
+                concat!("**src/a.rs** has 4 lines — offset ", $shown, " is past the end. no other indexed file depends on it\n\nIndex: no revision write 1")
             );
         }
     };
@@ -80,7 +80,7 @@ macro_rules! past_suffix_test {
             let project = project(stringify!($name));
             assert_eq!(
                 text(&project, json!({"file": concat!("src/a.rs:", $suffix)})),
-                concat!("**src/a.rs** has 4 lines — offset ", $shown, " is past the end. no other indexed file depends on it\n\nIndex: no revision write 0")
+                concat!("**src/a.rs** has 4 lines — offset ", $shown, " is past the end. no other indexed file depends on it\n\nIndex: no revision write 1")
             );
         }
     };
@@ -102,11 +102,11 @@ fn rit_a_pinned_definition_is_its_section() {
     let project = project("node-pinned");
     assert_eq!(
         text(&project, json!({"symbol": "poll", "file": "b.rs", "includeCode": true})),
-        "**poll** (function)\n\n**Location:** src/b.rs:2\n\n```rust\n2\tfn poll() {\n3\t    2\n4\t}\n```\n\nIndex: no revision write 0"
+        "**poll** (function)\n\n**Location:** src/b.rs:2\n\n```rust\n2\tfn poll() {\n3\t    2\n4\t}\n```\n\nIndex: no revision write 1"
     );
     assert_eq!(
         text(&project, json!({"symbol": "poll", "line": 1})),
-        "**poll** (function)\n\n**Location:** src/a.rs:1\n\nIndex: no revision write 0"
+        "**poll** (function)\n\n**Location:** src/a.rs:1\n\nIndex: no revision write 1"
     );
 }
 
@@ -127,7 +127,7 @@ fn rit_a_file_alone_reads_the_file_and_a_missing_symbol_is_not_found() {
     assert!(read.starts_with("**src/a.rs** — 4 lines, 1 symbol · no other indexed file depends on it\n\n1\tfn poll() {"), "{read}");
     assert_eq!(
         text(&project, json!({"symbol": "zzzqqq"})),
-        "Symbol \"zzzqqq\" not found in the codebase\n\nIndex: no revision write 0"
+        "No symbol \"zzzqqq\" found in the index\n\nIndex: no revision write 1"
     );
     let refused = handle_node(&project.open(), &Map::new(), None);
     assert!(refused.is_error);

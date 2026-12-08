@@ -49,5 +49,8 @@ fn zit_xiu_module_path_wrong_language() { check_not_found("pkg/mod.py", "rust");
 fn zit_xiu_module_path_unsupported() {
     let repo = Repo::new();
     let args = json!({"file":"other.js", "language":"go"});
-    assert_eq!(json_answer(answer_module_path(&repo.project, args.as_object().unwrap())), json!({"unsupported":"not supported for go yet"}));
+    let result = json_answer(answer_module_path(&repo.project, args.as_object().unwrap()));
+    assert_eq!(result["unsupported"], "not supported for go yet");
+    assert!(result["indexState"].is_array(), "{result}");
+    assert_eq!(result.as_object().unwrap().len(), 2, "{result}");
 }

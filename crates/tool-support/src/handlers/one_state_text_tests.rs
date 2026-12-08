@@ -56,6 +56,16 @@ fn one_state_text_ends_an_answer_with_its_completeness_and_index_lines() {
              the index's last build or sync did not finish\nStale: src/a.rs\nIndex: no revision write 0",
         ),
         (
+            "no completeness from an unfinished layer gives incomplete-index alone",
+            StateRead::Read {
+                value: answer("Body", "\n\nnote", None),
+                states: vec![state(None, 0, IndexCompletion::Unrecorded)],
+            },
+            vec!["src/a.rs"],
+            "Body\n\nnote\n\nMay be missing edges: the index's last build or sync did not finish\n\
+             Stale: src/a.rs\nIndex: no revision write 0",
+        ),
+        (
             "two layers",
             StateRead::Read {
                 value: answer("Body", "", None),
@@ -84,13 +94,21 @@ fn one_state_text_ends_an_answer_with_its_completeness_and_index_lines() {
         (
             "complete",
             Some(Completeness::default()),
+            complete(),
             vec![],
             "\n\nMay be missing edges: cut short by the 15,000-unit output cap\nIndex: rev write 2",
         ),
-        ("a stale file", None, vec!["src/a.rs".to_string()], "\n\nStale: src/a.rs\nIndex: rev write 2"),
+        ("a stale file", None, complete(), vec!["src/a.rs".to_string()], "\n\nStale: src/a.rs\nIndex: rev write 2"),
+        (
+            "no completeness from an unfinished layer is not cut short",
+            None,
+            vec![state(None, 0, IndexCompletion::Incomplete)],
+            vec![],
+            "\n\nMay be missing edges: the index's last build or sync did not finish\nIndex: no revision write 0",
+        ),
     ];
-    for (name, completeness, stale, end) in cut_rows {
-        let long = StateRead::Read { value: answer(&body, "", completeness), states: complete() };
+    for (name, completeness, states, stale, end) in cut_rows {
+        let long = StateRead::Read { value: answer(&body, "", completeness), states };
         assert_eq!(one_state_text(long, &stale).content[0].text, format!("{kept}{end}"), "{name}");
     }
 }

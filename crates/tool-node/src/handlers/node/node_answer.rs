@@ -18,8 +18,8 @@ use super::read_node_args::read_node_args;
 /// read in one state of the index (`answer_in_one_state_caught_up`; SPEC-codegraph-server rules 53-55): when that
 /// read used a file that differs on disk and `fresh_sync` is lent, the root is caught up once and the answer is a
 /// single re-read, whose own `Stale:` lines list a file the catch-up did not bring level. The answer ends with a
-/// blank line, those `Stale:` lines and the `Index:` lines. A store read that failed is the fork's tool failure,
-/// with no `Index:` line.
+/// blank line, those `Stale:` lines and the `Index:` lines. A store read that failed, other than for a stale layer
+/// (`stale_layer_answer`'s guidance), is the fork's tool failure, with no `Index:` line.
 pub(crate) fn node_answer(
     project: &IndexedProject,
     args: &Map<String, Value>,

@@ -2,7 +2,8 @@
 
 use std::path::Path;
 
-use ::ccvcslib::{GitVcs, OwnRepository, Vcs};
+use ::ccvcslib::{OwnRepository, Vcs};
+use ::shared::git::default_vcs;
 
 use super::is_partial_folder;
 
@@ -14,7 +15,8 @@ use super::is_partial_folder;
 /// outside: git would walk up and list the enclosing repository, whose paths are not `root`'s. The path is read the
 /// way users write it: `\` as `/`, an absolute path under `root` (as given or canonicalized) made relative, then
 /// leading `./` and `/` dropped. An empty path is never outside. The checks run cheapest first: a path present in the
-/// folder costs one stat; a miss in a partial folder costs one whole-index listing.
+/// folder costs one stat; a miss in a partial git folder costs two uncached whole-index listings, one in
+/// `is_partial_folder` and one for the tracked paths.
 pub fn is_outside_folder(root: &Path, path: &str) -> bool {
     let forward = path.replace('\\', "/");
     let relative = relative_to(root, &forward);
@@ -27,7 +29,7 @@ pub fn is_outside_folder(root: &Path, path: &str) -> bool {
 /// Whether `root`'s own repository tracks `relative`, as a file or as a folder holding tracked paths. `starts_with`
 /// compares whole components, so `outsider/x` does not match `outside`.
 fn tracked_at(root: &Path, relative: &Path) -> bool {
-    let vcs = GitVcs::default();
+    let vcs = default_vcs();
     matches!(
         vcs.own_repository(root),
         Ok(OwnRepository::Embedded | OwnRepository::OtherWorkingCopy)

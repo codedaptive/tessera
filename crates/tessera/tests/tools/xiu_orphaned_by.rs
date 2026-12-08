@@ -13,6 +13,9 @@ fn check_orphaned(file: &str, source: &str, ids: &[&str], expected: Value) {
     assert_eq!(result["ids"], json!(ids));
     assert_eq!(result["orphaned"], expected, "{result}");
     assert_files(&result, &[file]);
+    if ids == ["src/chain.rs::root"] {
+        assert_eq!(result["completeness"], json!({"complete":true,"reasons":[]}));
+    }
 }
 
 macro_rules! rows {
@@ -37,6 +40,19 @@ rows!(
     ])),
     (zit_xiu_orphaned_python_mention, "chain.py", PYTHON, &["chain.py::root"], json!([])),
 );
+
+#[test]
+fn zit_xiu_orphaned_parse_failed_file() {
+    let repo = crate::xiu_b_fixture::repo();
+    let store = ::store::Store::open_writer(&::store::location::database_path(repo.root())).unwrap();
+    crate::tool_index_state::mark_parse_failure(&store, "src/a.rs", 1000, &[]);
+    let result = answer(&repo, answer_orphaned_by, json!({
+        "symbols":["src/reach.rs::unused"], "format":"json"
+    }));
+    assert_eq!(result["completeness"], json!({"complete":false,"reasons":[
+        {"kind":"not-indexed","detail":"1 file not in the index"}
+    ]}));
+}
 
 #[test]
 fn zit_xiu_orphaned_lookup() {

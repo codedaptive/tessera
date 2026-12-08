@@ -23,7 +23,7 @@ use super::normalize_path_filter::normalize_path_filter;
 /// `pattern` glob (`glob_matches`), laid out in the call's format as the `body`, which may be cut. No file indexed,
 /// and no file left after the filters, are the `tail` with an empty body: the fork's own sentences, except that no
 /// file left under a `path` filter outside a partial folder (`is_outside_folder`) gives `outside_folder_text` for the
-/// path as given. A failed store read is `Failed` (`tool_failure`). The answer has no completeness line, and its used
+/// path as given. A failed store read is `Failed` (`tool_failure`). The answer has no completeness line of its own, and its used
 /// files are none: a listing shows no file's content, so no listed file's staleness changes what it shows.
 pub(crate) fn files_parts(project: &IndexedProject, args: &FilesArgs) -> OneStateAnswer {
     let all = match project.graph().store().all_files() {

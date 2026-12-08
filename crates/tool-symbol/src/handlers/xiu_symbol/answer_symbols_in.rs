@@ -3,24 +3,24 @@
 use ::graph::disk::path_within_root;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, ToolResult};
+use ::shared::FileRecord;
+use ::tool_support::completeness::used_records;
 use ::tool_support::file_symbol_nodes;
-use ::tool_support::handlers::error_result;
 use ::tool_support::handlers::xiu::{
-    bytes_hash, catch_up, file_stale, indexes_path, is_stale, root_relative, symbol_answer_of,
-    SymbolsInAnswer, NOT_INDEXED,
+    bytes_hash, catch_up, indexes_path, is_stale, root_relative, symbol_answer_of, SymbolsInAnswer,
+    NOT_INDEXED,
 };
+use ::tool_support::handlers::{answer_json_in_one_state, error_result, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
 
-/// Answers the `file` argument, a repo-relative or absolute path, always as JSON (server spec rule 32). A path that
-/// leaves the root or is no regular file is a `not_found` miss. A file with no index record that Tessera does not
-/// index (`indexes_path`) answers `not_indexed` with its disk hash and no symbols, never stale (rule 35). Otherwise a
-/// stale file is caught up once when `fresh_sync` is lent (rule 36) and read again after it; still stale, it answers
-/// `stale: true` with its disk hash and no symbols. A fresh file answers each indexed symbol with its lines and byte
-/// span in the raw disk bytes.
-/// The hash and the byte spans always come from one read, the last one taken, so a write during the call never
-/// pairs one version's offsets with another's hash. Only a missing, non-string or empty `file` is an error.
+/// Answers the `file` argument, a repo-relative or absolute path, always as JSON (server spec rule 32). When
+/// `fresh_sync` is lent and the file is on disk inside the root, indexed or indexable (`indexes_path`), and stale
+/// against its record or without one, the root is caught up once first (rules 36, 55). The answer is then read
+/// whole in one state of the index (`symbols_in_read`, rule 54) and ends with that state, then the file when it is
+/// stale (`answer_json_in_one_state`, rule 53). Only a missing, non-string or empty `file` is an error, and it names
+/// no state.
 pub fn answer_symbols_in(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -34,30 +34,31 @@ pub fn answer_symbols_in(
         return error_result("file must be a non-empty string");
     };
     let root = project.root();
-    let Some((mut path, mut rel, mut bytes)) = on_disk(root, file) else {
-        return no_file(file, root);
+    if let (Some(fresh_sync), Some((path, rel, _))) = (fresh_sync, on_disk(root, file)) {
+        let record = project.graph().store().file_by_path(&rel).ok().flatten();
+        if (record.is_some() || indexes_path(root, &rel)) && is_stale(record.as_ref(), &path) {
+            catch_up(project, fresh_sync);
+        }
+    }
+    answer_json_in_one_state(project, |p| symbols_in_read(p, file))
+}
+
+/// The answer for `file` from the index as it is now. A path that leaves the root or is no regular file is the
+/// `no_file` miss. A file with no index record that Tessera does not index answers `not_indexed` with its disk hash
+/// and no symbols, never stale (rule 35). A stale file, or an indexable one with no record yet, answers `stale: true`
+/// with its disk hash and no symbols (rule 36). A fresh file answers each indexed symbol with its lines and byte span
+/// in the raw disk bytes. The hash and the byte spans come from one read, so a write during the call never pairs one
+/// version's offsets with another's hash. The file used is the file answered.
+fn symbols_in_read(project: &IndexedProject, file: &str) -> OneStateAnswer {
+    let root = project.root();
+    let Some((path, rel, bytes)) = on_disk(root, file) else {
+        return answered(&no_file(file, root), Vec::new());
     };
     let record = project.graph().store().file_by_path(&rel).ok().flatten();
-    if record.is_none() && !indexes_path(root, &rel) {
-        return answered(SymbolsInAnswer {
-            hash: bytes_hash(&bytes),
-            file: rel,
-            stale: false,
-            not_indexed: Some(NOT_INDEXED.into()),
-            symbols: Vec::new(),
-        });
-    }
-    let mut stale = is_stale(record.as_ref(), &path);
-    if let (true, Some(fresh_sync)) = (stale, fresh_sync) {
-        catch_up(project, fresh_sync);
-        let Some(reread) = on_disk(root, file) else {
-            return no_file(file, root);
-        };
-        (path, rel, bytes) = reread;
-        stale = file_stale(project, &rel, &path);
-    }
+    let not_indexed = record.is_none() && !indexes_path(root, &rel);
+    let stale = !not_indexed && is_stale(record.as_ref(), &path);
     let hash = bytes_hash(&bytes);
-    let symbols = if stale {
+    let symbols = if stale || not_indexed {
         Vec::new()
     } else {
         file_symbol_nodes(project.graph(), &rel)
@@ -65,13 +66,15 @@ pub fn answer_symbols_in(
             .map(|node| symbol_answer_of(node, Some(&bytes), &hash, false))
             .collect()
     };
-    answered(SymbolsInAnswer {
+    let used = used_records(project, [rel.as_str()]);
+    let answer = SymbolsInAnswer {
         file: rel,
         hash,
         stale,
-        not_indexed: None,
+        not_indexed: not_indexed.then(|| NOT_INDEXED.into()),
         symbols,
-    })
+    };
+    answered(&answer.to_json(), used)
 }
 
 /// The real path of `file` inside `root`, its path relative to the canonical root in the index's `/`-separated
@@ -83,20 +86,23 @@ fn on_disk(root: &Path, file: &str) -> Option<(PathBuf, String, Vec<u8>)> {
     Some((path, rel, bytes))
 }
 
-/// The miss for a `file` that is not a readable file inside `root`: JSON like every answer (server spec rule 32),
-/// the file as asked, no symbols and no hash (there are no bytes to hash), and the reason in plain words. An answer,
-/// not an error.
-fn no_file(file: &str, root: &Path) -> ToolResult {
-    ToolResult::text(
-        json!({
-            "file": file,
-            "symbols": [],
-            "not_found": format!("No file \"{file}\" in {}.", root.display()),
-        })
-        .to_string(),
-    )
+/// The miss for a `file` that is not a readable file inside `root`: the file as asked, no symbols and no hash (there
+/// are no bytes to hash), and the reason in plain words. An answer, not an error.
+fn no_file(file: &str, root: &Path) -> Value {
+    json!({
+        "file": file,
+        "symbols": [],
+        "not_found": format!("No file \"{file}\" in {}.", root.display()),
+    })
 }
 
-fn answered(answer: SymbolsInAnswer) -> ToolResult {
-    ToolResult::text(answer.to_json().to_string())
+/// `body` as the one-state answer, with no completeness of its own and `used` as its used files.
+fn answered(body: &Value, used: Vec<FileRecord>) -> OneStateAnswer {
+    OneStateAnswer::Answer {
+        // Serializing a `Value` cannot fail: every key is a string.
+        body: serde_json::to_string_pretty(body).unwrap_or_default(),
+        tail: String::new(),
+        completeness: None,
+        used,
+    }
 }

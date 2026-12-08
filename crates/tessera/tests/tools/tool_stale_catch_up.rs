@@ -1,4 +1,4 @@
-//! Source-bearing tool answers catch up stale files before returning one index state.
+//! Source-bearing tool answers, taken from the served registry, catch up stale files before returning one index state.
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -8,8 +8,6 @@ use ::cli::registry::tool_registry;
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, Tool, ToolCall};
-use ::tool_node::handlers::node::{handle_node::handle_node, node_definition::node_definition, NodeTool};
-use ::tool_support::registry::project_tool::ProjectTool;
 
 use crate::indexed_repo::IndexedRepo;
 use crate::tool_fresh::SyncingFreshSync;
@@ -42,11 +40,11 @@ fn answer(repo: &IndexedRepo, kind: &str, sync: &dyn FreshSync, bare: bool) -> S
         anchor: RepoAnchor { launch_dir: repo.root().to_path_buf(), root: repo.root().to_path_buf(), common_dir: None },
         projects: repo.projects.clone(),
     };
+    // Both tools come from the served registry, so the node rows prove that `codegraph_node` as registered
+    // catches a stale file up in a session (server spec rule 55).
     let registry = tool_registry();
-    let node = NodeTool {
-        project: ProjectTool { name: "codegraph_node", definition: node_definition, answer: handle_node, worktree_notice: true },
-    };
-    let tool: &dyn Tool = if kind == "explore" { registry.get("codegraph_explore").unwrap() } else { &node };
+    let name = if kind == "explore" { "codegraph_explore" } else { "codegraph_node" };
+    let tool: &dyn Tool = registry.get(name).unwrap();
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(sync);

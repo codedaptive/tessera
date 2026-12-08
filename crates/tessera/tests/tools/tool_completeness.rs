@@ -51,8 +51,8 @@ fn callers_completeness() {
         ("inherent", json!({"symbol":"Widget::action"}), "", "Complete."),
         ("dynamic", json!({"symbol":"Widget::speak"}), "", "May be missing edges: dynamic dispatch can reach speak"),
         ("unresolved", json!({"symbol":"LiteralStrategy::is_match"}), "", "May be missing edges: 3 unresolved references named is_match"),
-        ("missing unresolved", json!({"symbol":"never_defined"}), "Symbol \"never_defined\" not found in the codebase", "May be missing edges: 1 unresolved reference named never_defined"),
-        ("missing qualified unresolved", json!({"symbol":"LiteralStrategy::never_defined"}), "Symbol \"LiteralStrategy::never_defined\" not found in the codebase", "May be missing edges: 1 unresolved reference named LiteralStrategy::never_defined"),
+        ("missing unresolved", json!({"symbol":"never_defined"}), "No symbol \"never_defined\" found in the index", "May be missing edges: 1 unresolved reference named never_defined"),
+        ("missing qualified unresolved", json!({"symbol":"LiteralStrategy::never_defined"}), "No symbol \"LiteralStrategy::never_defined\" found in the index", "May be missing edges: 1 unresolved reference named LiteralStrategy::never_defined"),
         ("limit", json!({"symbol":"target", "limit":1}), "", "May be missing edges: cut short by the limit of 1"),
         ("name-only", json!({"symbol":"crossTarget"}), "", "May be missing edges: 1 edge bound by name only"),
         ("name-only cut", json!({"symbol":"crossTarget", "limit":1}), "", "May be missing edges: cut short by the limit of 1"),
@@ -82,8 +82,8 @@ fn impact_completeness() {
         ("inherent", json!({"symbol":"Widget::action"}), "", "Complete."),
         ("dynamic", json!({"symbol":"Widget::speak"}), "", "May be missing edges: dynamic dispatch can reach speak"),
         ("unresolved", json!({"symbol":"LiteralStrategy::is_match"}), "", "May be missing edges: 3 unresolved references named is_match"),
-        ("missing unresolved", json!({"symbol":"never_defined"}), "Symbol \"never_defined\" not found in the codebase", "May be missing edges: 1 unresolved reference named never_defined"),
-        ("missing qualified unresolved", json!({"symbol":"LiteralStrategy::never_defined"}), "Symbol \"LiteralStrategy::never_defined\" not found in the codebase", "May be missing edges: 1 unresolved reference named LiteralStrategy::never_defined"),
+        ("missing unresolved", json!({"symbol":"never_defined"}), "No symbol \"never_defined\" found in the index", "May be missing edges: 1 unresolved reference named never_defined"),
+        ("missing qualified unresolved", json!({"symbol":"LiteralStrategy::never_defined"}), "No symbol \"LiteralStrategy::never_defined\" found in the index", "May be missing edges: 1 unresolved reference named LiteralStrategy::never_defined"),
     ] {
         let result = handle_impact(&project, args.as_object().unwrap(), None);
         let text = &result.content[0].text;
@@ -128,7 +128,8 @@ fn orphans_completeness() {
     for (label, added, count, guessed, line, completeness) in [
         ("empty", "", 0, 0, "Complete.", json!({"complete":true,"reasons":[]})),
         ("complete", "pub fn orphaned_function() {}\n", 1, 0, "Complete.", json!({"complete":true,"reasons":[]})),
-        ("inherent", "impl Widget { pub fn action(&self) {} }\n", 1, 0, "Complete.", json!({"complete":true,"reasons":[]})),
+        ("inherent", "impl Widget { pub fn action(&self) {} }\n", 1, 0, "Complete.",
+            json!({"complete":true,"reasons":[]})),
         ("dynamic", "impl Widget { fn speak(&self) {} }\n", 1, 0, "May be missing edges: dynamic dispatch can reach speak", json!({"complete":false,"reasons":[{"kind":"dynamic","detail":"dynamic dispatch can reach speak"}]})),
         ("name-only", "", 0, 1, "May be missing edges: 1 edge bound by name only", json!({"complete":false,"reasons":[{"kind":"name-only","detail":"1 edge bound by name only"}]})),
         ("unresolved", "", 0, 1, "May be missing edges: 3 unresolved references named is_match", json!({"complete":false,"reasons":[{"kind":"unresolved","detail":"3 unresolved references named is_match"}]})),
@@ -190,7 +191,7 @@ fn tool_completeness_parse_failure() {
     let mut file = store.file_by_path("src/broken.rs").unwrap().unwrap();
     file.errors = Some(vec![::shared::ExtractionError {
         message: "extraction failed".into(), file_path: Some("src/broken.rs".into()),
-        line: None, column: None, severity: ::shared::Severity::Error, code: None,
+        line: None, column: None, severity: ::shared::Severity::Error, code: Some("parse_error".into()),
     }]);
     store.write_batch(&::store::StoreBatch { files: &[file], ..Default::default() }).unwrap();
     // The fixture starts a job it never finishes, so the answer also reads incomplete-index.
@@ -203,7 +204,7 @@ fn tool_completeness_parse_failure() {
         ("orphans", handle_orphans(&project, json!({"base":"base"}).as_object().unwrap(), None)),
     ] {
         let text = &result.content[0].text;
-        let line = "May be missing edges: 1 file failed to parse; the index's last build or sync did not finish";
+        let line = "May be missing edges: 1 file not in the index; the index's last build or sync did not finish";
         if result.is_error || !text.trim_end().ends_with(&format!("{line}\nIndex: no revision write 1")) {
             failures.push(format!("{label}: expected {line:?} and index state; got {text:?}"));
         }
@@ -211,8 +212,106 @@ fn tool_completeness_parse_failure() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+fn needs_reindex(tool: &str) {
+    let repo = BlastRepo::new("completeness-needs-reindex");
+    repo.write("src/lib.rs", "pub fn target() {}\n");
+    repo.write("src/empty.rs", "// no symbols\n");
+    repo.commit("base");
+    repo.git(&["tag", "base"]);
+    repo.write("src/lib.rs", "pub fn target() {}\npub fn orphaned_function() {}\n");
+    repo.commit("add symbol");
+    repo.index();
+    let store = ::store::Store::open_writer(&::store::location::database_path(&repo.root)).unwrap();
+    let mut file = store.file_by_path("src/empty.rs").unwrap().unwrap();
+    file.node_count = 0;
+    file.errors = None;
+    store.write_batch(&::store::StoreBatch { files: &[file], ..Default::default() }).unwrap();
+    let project = repo.project();
+    let result = match tool {
+        "callers" => handle_callers(&project, json!({"symbol":"target"}).as_object().unwrap(), None),
+        "impact" => handle_impact(&project, json!({"symbol":"target"}).as_object().unwrap(), None),
+        "orphans" => handle_orphans(&project, json!({"base":"base"}).as_object().unwrap(), None),
+        _ => unreachable!(),
+    };
+    assert!(!result.is_error, "{:?}", result.content);
+    assert!(result.content[0].text.trim_end().ends_with("May be missing edges: 1 file not in the index\nIndex: no revision write 1"), "{tool}: {}", result.content[0].text);
+}
+
+fn no_extractor(tool: &str, parse_failed: bool, line: &str) {
+    let repo = BlastRepo::new(&format!("completeness-no-extractor-{tool}-{parse_failed}"));
+    repo.write("src/lib.rs", "pub fn target() {}\n");
+    repo.write("notes/todo.txt", "Remember this.\n");
+    if parse_failed { repo.write("src/broken.rs", "}\n"); }
+    repo.commit("base");
+    repo.git(&["tag", "base"]);
+    repo.write("src/lib.rs", "pub fn target() {}\npub fn orphaned_function() {}\n");
+    repo.commit("add symbol");
+    let db = ::store::location::database_path(&repo.root);
+    let store = ::store::Store::open_writer(&db).unwrap();
+    let mut search = ::search::search::corpus::SearchWriter::open(&db).unwrap();
+    let options = ::index::IndexOptions {
+        scan: Some(::source_files::ScanConfig {
+            overrides: std::collections::HashMap::from([(".txt".to_string(), ::shared::Language::Unknown)]),
+            ..Default::default()
+        }),
+        threads: 1,
+        ..Default::default()
+    };
+    assert!(::index::index_repo(&repo.root, &store, &options, &mut search, &mut |_| {}, None).unwrap().success);
+    let file = store.file_by_path("notes/todo.txt").unwrap().unwrap();
+    assert_eq!(file.node_count, 0);
+    assert!(file.errors.unwrap().iter().any(|error| error.code.as_deref() == Some("no_extractor")));
+    store.close().unwrap();
+    let project = repo.project();
+    let result = match tool {
+        "callers" => handle_callers(&project, json!({"symbol":"target"}).as_object().unwrap(), None),
+        "impact" => handle_impact(&project, json!({"symbol":"target"}).as_object().unwrap(), None),
+        "orphans" => handle_orphans(&project, json!({"base":"base"}).as_object().unwrap(), None),
+        _ => unreachable!(),
+    };
+    assert!(!result.is_error, "{:?}", result.content);
+    assert!(result.content[0].text.trim_end().ends_with(&format!("{line}\nIndex: no revision write 1")), "{tool}: {}", result.content[0].text);
+}
+
+macro_rules! no_extractor_rows {
+    ($($name:ident: ($tool:expr, $parse_failed:expr, $line:expr)),+ $(,)?) => {
+        $(#[test] fn $name() { no_extractor($tool, $parse_failed, $line); })+
+    };
+}
+no_extractor_rows!(
+    zit_no_extractor_callers: ("callers", false, "May be missing edges: 1 file not in the index"),
+    zit_no_extractor_impact: ("impact", false, "May be missing edges: 1 file not in the index"),
+    zit_no_extractor_orphans: ("orphans", false, "May be missing edges: 1 file not in the index"),
+    zit_no_extractor_and_parse_failure: ("callers", true, "May be missing edges: 2 files not in the index"),
+);
+
 #[test]
-fn tool_completeness_warning_only() {
+fn zit_node_bearing_uncoded_error_is_not_missing() {
+    let repo = IndexedRepo::new("completeness-uncoded", &[("src/lib.rs", "pub fn target() {}\n")]);
+    let store = ::store::Store::open_writer(&::store::location::database_path(repo.root())).unwrap();
+    let mut file = store.file_by_path("src/lib.rs").unwrap().unwrap();
+    assert!(file.node_count > 0);
+    file.errors = Some(vec![::shared::ExtractionError {
+        message: "other error".into(), file_path: Some("src/lib.rs".into()),
+        line: None, column: None, severity: ::shared::Severity::Error, code: None,
+    }]);
+    store.write_batch(&::store::StoreBatch { files: &[file], ..Default::default() }).unwrap();
+    let result = handle_callers(&repo.project(), json!({"symbol":"target"}).as_object().unwrap(), None);
+    assert!(!result.is_error, "{:?}", result.content);
+    assert!(result.content[0].text.ends_with("\n\nComplete.\nIndex: no revision write 1"), "{}", result.content[0].text);
+}
+
+macro_rules! reindex_rows {
+    ($($name:ident: $tool:expr),+ $(,)?) => { $(#[test] fn $name() { needs_reindex($tool); })+ };
+}
+reindex_rows!(
+    zit_needs_reindex_callers: "callers",
+    zit_needs_reindex_impact: "impact",
+    zit_needs_reindex_orphans: "orphans",
+);
+
+#[test]
+fn tool_completeness_zero_node_parse_error_warning_is_not_indexed() {
     let repo = BlastRepo::new("completeness-warning-only");
     repo.write("src/lib.rs", "pub fn target() {}\n");
     repo.write("src/broken.rs", "}\n");
@@ -227,6 +326,7 @@ fn tool_completeness_warning_only() {
     let broken = project.graph().store().file_by_path("src/broken.rs").unwrap().unwrap();
     let errors = broken.errors.unwrap();
     assert!(!errors.is_empty() && errors.iter().all(|e| e.severity == ::shared::Severity::Warning), "{errors:?}");
+    assert!(errors.iter().any(|e| e.code.as_deref() == Some("parse_error")), "{errors:?}");
     let mut failures = Vec::new();
     for (label, result) in [
         ("callers", handle_callers(&project, json!({"symbol":"target"}).as_object().unwrap(), None)),
@@ -234,7 +334,10 @@ fn tool_completeness_warning_only() {
         ("orphans", handle_orphans(&project, json!({"base":"base"}).as_object().unwrap(), None)),
     ] {
         let text = &result.content[0].text;
-        if result.is_error || !text.trim_end().ends_with("May be missing edges: the index's last build or sync did not finish\nIndex: no revision write 1") {
+        if result.is_error || !text.trim_end().ends_with(concat!(
+            "May be missing edges: 1 file not in the index; ",
+            "the index's last build or sync did not finish\nIndex: no revision write 1"
+        )) {
             failures.push(format!("{label}: expected incomplete index and its state; got {text:?}"));
         }
     }

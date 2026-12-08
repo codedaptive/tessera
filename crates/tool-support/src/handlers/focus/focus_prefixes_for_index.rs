@@ -1,4 +1,5 @@
 //! Repo-relative session focus mapped into one index's file paths.
+//! No sibling test: the ZITs in crates/tessera/tests/tools/focus_prefixes.rs prove it over real git repositories.
 
 use ::server_core::focus::session_focus_entries;
 use ::shared::git::{canonical_with_missing_tail, git_root_by_stat};
@@ -17,7 +18,8 @@ pub(crate) fn focus_prefixes_for_index(
         return None;
     }
     let root = canonical_with_missing_tail(index_root);
-    // The worktree root comes from .git entry stats: no git subprocess on a tool call.
+    // The worktree root comes from shared's git_root_by_stat (ccvcslib's own_repository, file system only): no git
+    // subprocess on a tool call.
     let worktree = git_root_by_stat(&root).unwrap_or_else(|| root.clone());
     let mut directories = Vec::new();
     for entry in entries {

@@ -2,7 +2,8 @@
 
 use std::path::Path;
 
-use ::ccvcslib::{GitVcs, OwnRepository, Vcs, WorkTreeState};
+use ::ccvcslib::{OwnRepository, Vcs, WorkTreeState};
+use ::shared::git::default_vcs;
 
 /// Whether the folder `root`, holding a repository entry of its own (`Vcs::own_repository` is `Embedded` or
 /// `OtherWorkingCopy`), is a git sparse checkout: some path its index tracks is left out of the working tree
@@ -12,7 +13,7 @@ use ::ccvcslib::{GitVcs, OwnRepository, Vcs, WorkTreeState};
 /// false. Cost: a stat of the folder's entry, then, for a folder with a repository of its own, one whole-index
 /// listing (`Vcs::tracked_entries`).
 pub(crate) fn git_sparse_checkout(root: &Path) -> bool {
-    let vcs = GitVcs::default();
+    let vcs = default_vcs();
     matches!(
         vcs.own_repository(root),
         Ok(OwnRepository::Embedded | OwnRepository::OtherWorkingCopy)

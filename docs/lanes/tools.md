@@ -78,12 +78,12 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `SegmentMatch`, `IndexedProject::segment_matches()`: `project/segment_match.rs`,
   `project/indexed_project_segment_matches.rs`. Segment-vocabulary names for prompt words, each verified against the
   store with its representative definition, up to a limit.
-- `IndexedProject::open_overlay(overlay_root, bases)`: `project/indexed_project_open_overlay.rs`. Opens an overlay over its base stack `bases` (top first; the last is a full index) for reading. The bottom index opens with `Store::open_reader`, each base above it and then the overlay with `LayeredStore::open_reader` over the layer below, so the graph's store answers merged reads. Search uses the bottom index's sidecar plus the ids of the nodes the layers hold over it. An empty `bases` opens `overlay_root` as a plain index (`open`). Failures take `open`'s message form (`database_open_error`): a layer with no index file (`StoreError::NoIndex`), a bottom entry that is itself an overlay (`StoreError::OverlayNeedsBase`), an overlay or upper base that is not an overlay (`StoreError::NotAnOverlay`), or a layer of another format (`StoreError::SchemaVersion`). A read through a layer whose pin no longer matches the layer below fails with `StoreError::StaleLayer`'s text, which asks to rebuild the overlay.
+- `IndexedProject::open_overlay(overlay_root, bases)`: `project/indexed_project_open_overlay.rs`. Opens an overlay over its base stack `bases` (top first; the last is a full index) for reading. The bottom index opens with `Store::open_reader`, each base above it and then the overlay with `LayeredStore::open_reader` over the layer below, so the graph's store answers merged reads. Search uses the bottom index's sidecar plus the ids of the nodes the layers hold over it. An empty `bases` opens `overlay_root` as a plain index (`open`). Failures take `open`'s message form (`database_open_error`): a layer with no index file (`StoreError::NoIndex`), a bottom entry that is itself an overlay (`StoreError::OverlayNeedsBase`), an overlay or upper base that is not an overlay (`StoreError::NotAnOverlay`), or a layer of another format (`StoreError::SchemaVersion`). A read through a layer whose pin no longer matches the layer below fails with `StoreError::StaleLayer`, whose text asks to rebuild the overlay. A tool's one-state read (`read_one_state`, `explore_parts`, `orphans_text`) asks `IndexedProject::stale_layer_states` after the read, through `stale_layer_read`, and answers the catch-up guidance (`stale_layer_answer`) in place of entries (SPEC-codegraph-server rule 11). The guidance carries `not-run` completeness for the answers rule 45 names (callers, impact, orphans, references, reachable, orphaned-by) and none for the others. A library read such as `IndexedProject::search_nodes` still fails with the `StaleLayer` text.
 - `IndexedProject::has_base()`: `project/indexed_project_has_base.rs`. True on an overlay opened over its base (`open_overlay`), false on a plain index; `codegraph_reachable` reads it for `from_outside`.
 
 **Xiu helpers** (`handlers/xiu/`, exported as `::tool_support::handlers::xiu`)
 
-- `handlers/xiu` holds the Xiu helpers and the symbol lookup the answers share: `id_file`, `root_relative`, `symbol_lookup`, `file_stale`, `indexes_path` (with `NOT_INDEXED`), `symbol_answer_of`, `not_found`, `behind`, `answer_of`, `lookup_target` (the one symbol a Part B argument names, or the `candidates`/`not_found` object) and `files_json` (the `files` array of a Part B answer), beside `is_stale`, `catch_up`, `byte_range`, `bytes_hash`, `candidates_json` and `SymbolId`.
+- `handlers/xiu` holds the Xiu helpers and the symbol lookup the answers share: `id_file`, `root_relative`, `symbol_lookup`, `file_stale`, `indexes_path` (with `NOT_INDEXED`), `symbol_answer_of`, `not_found`, `behind`, `answer_of`, `lookup_target` (the one symbol a Part B argument names, or the `candidates`/`not_found` object) and `files_json` (the `files` array of a Part B answer), beside `is_stale`, `catch_up`, `byte_range`, `bytes_hash`, `candidates_json` and `SymbolId`. Explore's revision check uses `revision_moved(vcs, root, states) -> Option<RevisionMove>` (`RevisionMove { recorded, head }`) and `moved_files(vcs, root, recorded, used)`, asked of git by `folder_revision_moved` and `folder_moved_files`.
 - `bytes_hash(bytes: &[u8]) -> String`: the lowercase hex SHA-256 of a file's raw disk bytes, the answers' `hash`.
 - `is_stale(record: Option<&FileRecord>, path) -> bool`: the file is behind its index record; tool-node's
   `is_file_stale_on_disk` calls it.
@@ -125,8 +125,8 @@ server spec rules 33-36)
 
 **Xiu module path and imports** (`crates/tool-parse-check/src/handlers/xiu_module_path/` and `xiu_imports/`, C1 and C2)
 
-- `codegraph_module_path` (`handlers::xiu_module_path`, rule 62): `::resolve::module_path` over a `StoreContext` of the project's index, answered in one index state; `hash` null for a path not yet on disk; `not_found` for no module path or a file indexed as another language; `unsupported` for languages other than Rust and Python.
-- `codegraph_imports` (`handlers::xiu_imports`, rule 63): `::extract::imports` over the file's disk bytes; a stale file is caught up once, and still stale answers `stale: true` with no imports; `not_indexed` and `unsupported` as A2 and rule 57 give.
+- `codegraph_module_path` (`handlers::xiu_module_path`, rule 62): `::resolve::module_path` over a `StoreContext` of the project's index, answered in one index state; `hash` null for a path not yet on disk; `not_found` for no module path or a file indexed as another language; `unsupported` for languages other than Rust and Python; `unsupported` answers carry `indexState`.
+- `codegraph_imports` (`handlers::xiu_imports`, rules 57 and 63): a path that leaves the root, or is on disk but no readable file, is the `not_found` miss. A file Tessera does not index answers `not_indexed`; otherwise the language, from the file's index record or its name, is checked before any catch-up: any but Rust or Python answers `{"unsupported", "indexState"}` with no catch-up. A file on disk answers `::extract::imports` over its disk bytes; a stale file is caught up once, and still stale answers `stale: true` with no imports. A path inside the root that is not on disk answers `hash: null` and `imports: []`: `not_indexed` or `unsupported` as above, else `stale: true` while the index still holds a record for it, after one catch-up when a sync is lent.
 
 **Graph** (`graph/`)
 
@@ -162,48 +162,58 @@ server spec rules 33-36)
   <path>` line for each used file that differs on disk (`stale_file_lines`), then the `Index:` lines. A `format: json`
   callers answer is a JSON object (`callers_json_answer`), not text with trailing lines: it carries `completeness`,
   `indexState` and `staleFiles` as keys. Callees never
-  read the note and carry no completeness line, but end with the same `Stale:` and `Index:` lines. A symbol not found
+  read the note and carry no completeness line of their own (from an incomplete index they carry the `incomplete-index`
+  line alone), but end with the same `Stale:` and `Index:` lines. A symbol not found
   uses no files, so it has no `Stale:` lines.
 - Completeness (SPEC-codegraph-server rules 45-47; `::tool_support::completeness`): `Completeness`, `CompletenessReason`,
   `ReasonKind`, `reason_details`, `completeness_line` and `completeness_json` (`{"complete", "reasons": [{"kind",
   "detail"}]}`, in rule 46's order). `nodes_completeness(project, nodes, name_only, cut_short)` judges an answer over
   a set of nodes: `unresolved`, `name-only`, `dynamic` (`dispatch_reachable`, rule 46's dispatch set), `not-indexed`
-  (`failed_parse_count`: files with an Error-severity extraction error only, until sync's per-index counts are read)
+  (`stored_not_indexed_count`: store's failed-parse and needs-reindex files, `FileReads::failed_parse_count`, and the
+  files no extractor reads, `FileReads::no_extractor_count`, each once; plus `unheld_paths`, the paths a sparse folder
+  with no base does not hold; ignored, passed-over and fallback-walker files wait on sync's not-indexed counts)
   and, when given, `cut-short`. It does not judge `incomplete-index` (any layer whose last job did not finish) or
   `stale` (used files whose content hash differs from the index, rule 33): `Completeness::add_state` adds both when
   the answer finishes, so a shown answer has judged both. `not-run` (detail `query not run: <why>`; the index was
-  read but the query did not run) comes after `stale`; orphans' `ReadGuidance` is its only source. A body cut by the output cap gets `cut-short` too, in every
+  read but the query did not run) comes after `stale`; orphans' `ReadGuidance` and the stale-layer guidance (`stale_layer_answer`) are its only sources. A body cut by the output cap gets `cut-short` too, in every
   `one_state_text` answer that carries a completeness line.
   `callers_completeness(project, definitions, shown, edges, cut_at)` (name-only over the callers shown) and
   `::tool_nav::handlers::impact::impact_completeness(project, traverser, radii, depth)` are public for a CLI form;
   the MCP callers and impact answers call them. `not_found_completeness(project, symbol)` judges a symbol not found (callers and impact); `add_state` adds `incomplete-index`. An empty callers or impact answer names what was searched
   (`No callers found in the index for "X"`, `No impact found in the index for "X"`, rule 47) and still ends with the
-  completeness line. A callers or impact answer for a symbol not found carries `not_found_completeness`: `unresolved` (the failed references named the asked symbol or its name tail, `unlinked_reference_sites`), then `not-indexed` (`failed_parse_count`); then its `Index:` lines. `codegraph_orphans` ends its text with the line and its JSON carries a `completeness` key; its
+  completeness line. A callers or impact answer for a symbol not found says `No symbol "X" found in the index` (rule 47, node too) and carries `not_found_completeness`: `unresolved` (the failed references named the asked symbol or its name tail, `unlinked_reference_sites`), then `not-indexed` (`stored_not_indexed_count` plus `unheld_paths`); then its `Index:` lines. `codegraph_orphans` ends its text with the line and its JSON carries a `completeness` key; its
   headings read `symbols with no callers found (N)` and `symbols with no callers found unless the guess is right (N)`.
-- Index state (rules 53-55, ADR 0047; `::tool_support::completeness`, `::tool_support::handlers`):
+- Index state (rules 53-56; `::tool_support::completeness`, `::tool_support::handlers`):
   `IndexedProject::read_state` runs a read in one state of the index. `answer_in_one_state` ends a text answer, after a blank line, with the
-  completeness line when it has one, a `Stale: <path>` line for each used file that fails rule 33's hash test
+  completeness line when it has one (an answer with none of its own gets, from an incomplete index, the `incomplete-index`
+  line alone, `state_completeness`, rule 56, and never `Complete.`), a `Stale: <path>` line for each used file that fails rule 33's hash test
   (`stale_files`, `stale_file_lines`), then one `Index: <revision> write <count>` line per layer, top first, `no
   revision` when none is recorded (`index_state_line`). The callers, callees, impact, orphans, files, search, grep,
-  suspects, blast, node and explore text answers do this. A refusal before any read (a missing query, symbol or pattern, a bad
-  `strict`, an invalid regex) and `codegraph_changed` carry no `Index:` line; not-found, no-match and outside-folder
+  suspects, blast, node and explore text answers do this; callers and impact read through `answer_judged_in_one_state`. A refusal before any read (a missing query, symbol or pattern, a bad
+  `strict`, an invalid regex) carry no `Index:` line; not-found, no-match and outside-folder
   answers come after a read and have them. A read that never settled has no rows: `unsettled_completeness`'s line
   (`cut-short`) and the last states' `Index:` lines. In JSON, `indexState` (`index_state_json`) is followed by
   `staleFiles`, left out when no file is stale; orphans, callers (`format: json`), impact, grep (`json: true`), suspects
   (`format: json`) and blast (`format: json`) JSON have them. The answers other than orphans are read by
   `answer_json_in_one_state` (`read_state` + `one_state_json`), which splices the keys into the object as text and
-  never cuts it; JSON answered with guidance, such as grep's `in` naming
-  nothing indexed, is one object: `message`, then `indexState`, then `staleFiles` when a used file is stale. It has no
-  completeness. Orphans' guidance given after the read is, in JSON, the object of `message`, `completeness` (complete
-  false, reason `not-run`) and `indexState`, plus `staleFiles` when a file is stale. The other answers
-  (symbol, symbols_in, status) do not carry them yet.
+  never cuts it; callers and impact read through `answer_json_judged_in_one_state`, and references, reachable and
+  orphaned-by through `answer_json_in_one_state_caught_up`; JSON answered with guidance, such as grep's `in` naming
+  nothing indexed, is one object: `message`, then `indexState`, then `staleFiles` when a used file is stale. It has
+  `completeness` only from an incomplete index (`incomplete-index` alone). The catch-up guidance (`stale_layer_answer`)
+  is one object: `message`, `completeness` (judged answers only), `indexState`, no `staleFiles`. Orphans' guidance given after the read is, in JSON, the object of `message`, `completeness` (complete
+  false, reason `not-run`) and `indexState`, plus `staleFiles` when a file is stale. `codegraph_symbol`, `codegraph_symbols_in`
+  and `codegraph_changed` carry `completeness` only from an incomplete index and end their JSON with `indexState`, then `staleFiles` when a file they used is stale; `changed` names the state
+  after the builder's write. `codegraph_status` ends its text with its `Index:` lines, after the `incomplete-index` line when the index is incomplete. A checkpoint on an index that does not read
+  complete (cut short, or never finished) prints `pending=unknown` and is never fresh.
   Explore answers through `explore_parts`, which reads in one state, catches up once when a used file is stale and a
   sync is lent, and re-reads (`catch_up`). Node uses `answer_in_one_state_caught_up` (its `handle_file_view` keeps
   `answer_in_one_state`, with no catch-up). Node and explore on the session route catch a stale used file up once
   (`catch_up`, bounded by the fresh wait) and re-read; a file still behind after that has its source left out and is
   listed stale (rule 55's fallback). A bare call (no sync lent) leaves it out and lists it stale at once. Node's
   catch-up is served once the server registers `NodeTool` (`tool_registry` still registers `handle_node` as a plain
-  `ProjectTool`).
+  `ProjectTool`). Explore also catches up a folder whose checked-out revision moved from the one the index recorded, an
+  empty recorded revision included (`folder_revision_moved`, rule 55). When it cannot, it lists the used files that
+  differ from the recorded revision as `Stale:` (`folder_moved_files`). Node and symbol do not yet.
 - Edge marks (rules 49-51; `::tool_support::queries_shared`): `mark_edge(kind, metadata, source_file, target_file) ->
   EdgeMarks { name_only, low_confidence, confidence }`: name-only is `is_candidate_edge`; low-confidence is
   `edge_confidence` strictly below `SUSPECT_CONFIDENCE_CUTOFF` (0.8; absent confidence is 1, a NaN is not low), on any
@@ -266,6 +276,7 @@ server spec rules 33-36)
   `completeness` when it has one, `indexState`, then `staleFiles` when `stale` names a file; an `Answer` with an empty
   body is the object `{"message": tail}`, which then gets those keys; a store error is a tool failure.
 - `answer_json_in_one_state_caught_up(project, fresh_sync, read)`: `::tool_support::handlers`. A tool's JSON answer read in one state of the index, caught up once first when the read used a stale file and a fresh-sync handle is lent (rules 54, 55). It reads through `read_caught_up`, as `answer_in_one_state_caught_up` does for text.
+- `answer_judged_in_one_state(project, read)`, `answer_json_judged_in_one_state(project, read)`: `::tool_support::handlers`. The text and JSON forms of `answer_in_one_state` and `answer_json_in_one_state` for the answers rule 45 names: over a layer not caught up they answer the catch-up guidance with its `not-run` completeness. `stale_layer_answer(folder: &Path, states: Vec<LayerState>, judged: bool) -> StateRead<OneStateAnswer>` builds it, rendered by `one_state_text` or `one_state_json`; `stale_layer_read(project, judged) -> Option<StateRead<OneStateAnswer>>` asks `IndexedProject::stale_layer_states() -> Option<Vec<LayerState>>` and gives it when a layer is behind.
 - tool-support helpers of those answers: `format_refusal(got: Option<&str>) -> String` (`::tool_support::handlers`; the
   `format` refusal text, "Edge marks" above); `stale_block(stale)` (the `Stale:` lines with a closing newline, or
   empty), `unsettled_text(states)` and `unsettled_json(states)` (the answers of a read that never settled), all three in
@@ -302,7 +313,7 @@ server spec rules 33-36)
   one place; it is there for a CLI to call before it opens an index (fork index.ts:72-74); no CLI calls it yet. The MCP missing-base answer stays
   `read_orphans_args`'s own wording (`✗ base is required: ...`), as in the fork.
 - `tool_orphans::handlers::orphans::orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<String,
-  StoreError>`: `crates/tool-orphans`. `run_orphans` (returning `Result<OrphansAnswer, StoreError>`) inside
+  StoreError>`: `crates/tool-orphans`. `run_orphans` (returning `Result<OrphansAnswer, StoreError>`, given `unheld_paths` as its `unheld` count) inside
   `IndexedProject::read_state`, its `OrphansAnswer` rendered by `render_orphans_answer` with the state's `Stale:` lines,
   `Index:` lines and `indexState`; the text includes any guidance (`ReadGuidance` with its completeness line and its
   `Stale:` and `Index:` lines), and the only `Err` is a failed store read. `handle_orphans` calls it after reading its arguments; it is
@@ -440,8 +451,8 @@ come with tools-explore.
 | `explore/dynamic/` | Dynamic-boundary scanning for explore. |
 | `explore/session/` | `ExploreSessionState` and its bounds, view and recording (wired per session; "Trusted session context"). |
 | `explore/source/` | Source accounting: symbols between and outside delivered ranges, header symbols. |
-| `folder/` | Partial folders (a sparse working copy): `is_partial_folder` (partial when the folder has a repository entry of its own and some tracked path is left out of the working tree, skip-worktree; or, for jj, its sparse prefixes), `is_partial_index` (that answer for an open project, kept per root and index state, SPEC-codegraph-server rule 52; tool answers use it), `is_outside_folder` (a path not on disk that the folder's own repository tracks, as a file or as a folder), the partial-index sign and the outside-folder text. |
-| `completeness/` | The completeness judge: reasons, `Completeness`, its line and JSON, `nodes_completeness`, `callers_completeness`. |
+| `folder/` | Partial folders (a sparse working copy): `is_partial_folder` (partial when the folder has a repository entry of its own and some tracked path is left out of the working tree, skip-worktree; or, for jj, its sparse prefixes), `is_partial_index` (that answer for an open project, kept per root and index state, SPEC-codegraph-server rule 52; tool answers use it), `is_outside_folder` (a path not on disk that the folder's own repository tracks, as a file or as a folder), the partial-index sign and the outside-folder text, and `unheld_path_count` (the repository's paths a sparse folder does not hold; `not-indexed` counts them). |
+| `completeness/` | The completeness judge: reasons, `Completeness`, its line and JSON, `nodes_completeness`, `callers_completeness`, `state_completeness` (the `incomplete-index` reason alone, rule 56), `stored_not_indexed_count`, `unheld_paths`. |
 | `graph/reader/` | `GraphReader` and `InMemoryGraph`. |
 | `graph/store_reader/` | `StoreGraph`, the reader over the index database, and its symbol host. |
 | `graph/symbol_lookup/` | Exact and qualified name lookup, arity and scope text rules. |

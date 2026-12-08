@@ -2,7 +2,7 @@ use std::path::Path;
 use crate::handlers::orphans::OrphansArgs;
 use crate::orphans::{run_orphans, OrphansAnswer, OrphansIo, SearchHits};
 use crate::report::{OrphansOutput, OrphansReport};
-use tool_support::completeness::Completeness;
+use tool_support::completeness::{Completeness, CompletenessReason, ReasonKind};
 use std::cell::RefCell;
 use tool_support::queries_shared::ChangedFile;
 use vcs::Revision;
@@ -21,7 +21,11 @@ impl OrphansIo for BorrowedIo<'_> {
 }
 
 fn run(vcs: &FakeVcs, store: &FakeStore, io: &FakeIo, base: Option<&str>, format: Option<&str>) -> OrphansAnswer {
-    run_orphans(vcs, store, &FakeFileReads, &|_| Box::new(BorrowedIo(io)), Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: format.map(str::to_string) }).unwrap()
+    run_unheld(vcs, store, io, base, format, 0)
+}
+
+fn run_unheld(vcs: &FakeVcs, store: &FakeStore, io: &FakeIo, base: Option<&str>, format: Option<&str>, unheld: usize) -> OrphansAnswer {
+    run_orphans(vcs, store, &FakeFileReads, &|_| Box::new(BorrowedIo(io)), Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: format.map(str::to_string) }, unheld).unwrap()
 }
 
 #[test]
@@ -32,7 +36,7 @@ fn run_orphans_calls_factory_once_with_trimmed_merge_base() {
     let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &|revision: &Revision| {
         revisions.borrow_mut().push(revision.0.clone());
         Box::new(BorrowedIo(&io))
-    }, Path::new("/fixture"), &OrphansArgs { base: Some("base".into()), format: None }).unwrap();
+    }, Path::new("/fixture"), &OrphansArgs { base: Some("base".into()), format: None }, 0).unwrap();
     let OrphansAnswer::Report { output, .. } = result else { panic!("expected a report, got {result:?}") };
     assert_eq!((output.basis.as_str(), output.merge_base.as_str()), ("base...HEAD", "0123456789abcdef"));
     assert_eq!(*revisions.borrow(), ["0123456789abcdef"]);
@@ -53,7 +57,7 @@ fn run_orphans_does_not_call_factory_on_guidance_failures() {
         let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &|revision: &Revision| {
             calls.borrow_mut().push(revision.0.clone());
             Box::new(BorrowedIo(&io))
-        }, Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: None }).unwrap();
+        }, Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: None }, 0).unwrap();
         assert!(matches!(&result, OrphansAnswer::Guidance(text) if text.starts_with('✗')), "{result:?}");
         assert!(calls.borrow().is_empty());
     }
@@ -100,9 +104,11 @@ fn unread_ranges_in_modified_and_renamed_files_are_refused() {
 #[test]
 fn output_format_is_selected() {
     let vcs = FakeVcs::default(); let store = FakeStore::default(); let io = FakeIo::default();
-    let output = OrphansOutput { basis: "base...HEAD".into(), merge_base: "0123456789abcdef".into(), report: OrphansReport::default(), completeness: Completeness::default(), index_state: vec![], stale_files: vec![] };
-    for (format, json) in [(None, false), (Some("text"), false), (Some("json"), true)] {
-        assert_eq!(run(&vcs, &store, &io, Some("base"), format), OrphansAnswer::Report { output: output.clone(), json }, "{format:?}");
+    let output = |completeness: Completeness| OrphansOutput { basis: "base...HEAD".into(), merge_base: "0123456789abcdef".into(), report: OrphansReport::default(), completeness, index_state: vec![], stale_files: vec![] };
+    let unheld_two = Completeness { reasons: vec![CompletenessReason { kind: ReasonKind::NotIndexed, detail: "2 files not in the index".into() }] };
+    let rows = [(None, 0, false, Completeness::default()), (Some("text"), 0, false, Completeness::default()), (Some("json"), 0, true, Completeness::default()), (None, 2, false, unheld_two)];
+    for (format, unheld, json, completeness) in rows {
+        assert_eq!(run_unheld(&vcs, &store, &io, Some("base"), format, unheld), OrphansAnswer::Report { output: output(completeness), json }, "{format:?} unheld {unheld}");
     }
 }
 

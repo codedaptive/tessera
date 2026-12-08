@@ -296,7 +296,7 @@ fn rit_lookup_failures_are_errors_on_the_same_call_and_do_not_leak_after_repair(
         .unwrap();
     assert_eq!(
         repo.text("codegraph_callers", json!({"symbol":"zzzzqqqq"})),
-        "Symbol \"zzzzqqqq\" not found in the codebase\n\nComplete.\nIndex: no revision write 1"
+        "No symbol \"zzzzqqqq\" found in the index\n\nComplete.\nIndex: no revision write 1"
     );
     assert!(repo
         .text("codegraph_callers", json!({"symbol":"leaf"}))

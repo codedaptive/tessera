@@ -1,5 +1,5 @@
 //! `explore_parts`: explore's answer read in one state of the index, caught up once first when the read showed a
-//! stale file, with the emission of the read it answers from.
+//! stale file or a moved revision, with the emission of the read it answers from.
 use super::build_explore_with_capabilities::build_explore_with_capabilities;
 use super::rendering::ExploreAnswer;
 use crate::explore::session::ExploreEmission;
@@ -9,29 +9,38 @@ use ::server_core::protocol::{FreshSync, ToolResult};
 use ::shared::FileRecord;
 use ::store::{StateRead, StoreError};
 use ::tool_support::completeness::{stale_files, used_records};
-use ::tool_support::handlers::xiu::catch_up;
-use ::tool_support::handlers::{one_state_text, tool_failure, OneStateAnswer};
+use ::tool_support::handlers::xiu::{catch_up, folder_moved_files, folder_revision_moved, RevisionMove};
+use ::tool_support::handlers::{one_state_text, stale_layer_read, tool_failure, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
+use std::path::Path;
 
 /// One read of explore's answer in one state of the index, with the records of its used files and, when it settled
-/// with an answer, the used files that differ on disk.
-type ExploreRead = (StateRead<Result<(ExploreAnswer, Vec<FileRecord>), String>>, Vec<String>);
+/// with an answer, the used files that differ on disk and the move of the folder's revision from the one recorded.
+type ExploreRead =
+    (StateRead<Result<(ExploreAnswer, Vec<FileRecord>), String>>, Vec<String>, Option<RevisionMove>);
 
 /// Builds explore's answer to `query` in one state of `project`'s index (`IndexedProject::read_state`;
 /// SPEC-codegraph-server rule 54). The used files are those of the answer's file sections
 /// (`ExploreAnswer::section_paths`), their records read in the same state (`used_records`). When that read settled
-/// with a used file that differs on disk (`stale_files`, rule 53) and `fresh_sync` is lent, the root is caught up once
-/// (`catch_up`, rule 55) and the same read runs once more; the answer is then that second read's in full, its stale
-/// files, emission and diagnostics, so a file the catch-up did not bring level is still left out and listed stale.
-/// Otherwise the first read is answered, with no sync. The build may run up to `STATE_READ_TRIES` times in each read,
-/// so it changes nothing outside the call; its `CODEGRAPH_EXPLORE_DEBUG` diagnostics are written once, for the read
-/// answered. A settled answer ends, after a blank line, with a `Stale: <path>` line for each stale used file, then the
-/// `Index:` lines of the state it was read from; the emission it returns has `response_bytes` counting the whole text
-/// returned. The explore text goes to `one_state_text` as the `tail` it keeps whole, never as the `body` it cuts at the
-/// generic output cap: explore bounds its own text (`finish_explore`'s ceiling), and a cut would drop source the
-/// emission records as delivered. A failed build or store error is the call's failure, with no `Index:` line and no
-/// emission. A read that never settled answers `one_state_text`'s unsettled text, with no rows and no emission.
+/// with a used file that differs on disk (`stale_files`, rule 53) or with the folder's checked-out revision moved from
+/// the one its top layer records (`folder_revision_moved`: a branch switch or checkout, or an empty revision while a
+/// full write is in flight), and `fresh_sync` is lent, the root is caught up once (`catch_up`, rule 55) and the same
+/// read runs once more; the answer is then that second read's in full, its stale files, emission and diagnostics, so a
+/// file the catch-up did not bring level is still left out and listed stale. Otherwise the first read is answered,
+/// with no sync. When the read answered still shows the revision moved, its stale files are the used files that
+/// differ on disk, then the used files that differ from the recorded revision (`folder_moved_files`) not already
+/// listed. The build may run up to `STATE_READ_TRIES` times in each read, so it changes nothing outside the call; its
+/// `CODEGRAPH_EXPLORE_DEBUG` diagnostics are written once, for the read answered. A settled answer ends, after a blank
+/// line, with a `Stale: <path>` line for each stale used file, then the `Index:` lines of the state it was read from;
+/// the emission it returns has `response_bytes` counting the whole text returned. The explore text goes to
+/// `one_state_text` as the `tail` it keeps whole, never as the `body` it cuts at the generic output cap: explore bounds
+/// its own text (`finish_explore`'s ceiling), and a cut would drop source the emission records as delivered. When,
+/// after either read whatever it gave, an index layer is not caught up over its base's new revision
+/// (`stale_layer_read`; rule 11), the answer is `stale_layer_answer`'s guidance with the stack's states, no
+/// completeness of its own and no emission: never an answer from the layer as it stands or from the base alone.
+/// Otherwise a failed build or store error is the call's failure, with no `Index:` line and no emission. A read that
+/// never settled answers `one_state_text`'s unsettled text, with no rows and no emission.
 pub(crate) fn explore_parts(
     project: &IndexedProject,
     query: &str,
@@ -40,22 +49,36 @@ pub(crate) fn explore_parts(
     node_listed: bool,
     fresh_sync: Option<&dyn FreshSync>,
 ) -> (ToolResult, Option<ExploreEmission>) {
-    let read = || read_explore(project, query, args, prior, node_listed);
+    let read = || settled(project, read_explore(project, query, args, prior, node_listed));
     let first = match read() {
         Ok(first) => first,
-        Err(error) => return (tool_failure(&error.to_string()), None),
+        Err(done) => return done,
     };
-    let Some(fresh_sync) = fresh_sync.filter(|_| !first.1.is_empty()) else {
-        return answer(first);
+    let Some(fresh_sync) = fresh_sync.filter(|_| !first.1.is_empty() || first.2.is_some()) else {
+        return answer(project.root(), first);
     };
     catch_up(project, fresh_sync);
     match read() {
-        Ok(second) => answer(second),
-        Err(error) => (tool_failure(&error.to_string()), None),
+        Ok(second) => answer(project.root(), second),
+        Err(done) => done,
     }
 }
 
-/// One read of explore's answer in one state of `project`'s index, and its stale used files.
+/// A read of `explore_parts` to answer from, or the call's whole answer: the catch-up guidance when an index layer is
+/// not caught up over its base's new revision (`stale_layer_read`, asked whatever the read gave), or
+/// else the `tool_failure` of a store error.
+fn settled(
+    project: &IndexedProject,
+    read: Result<ExploreRead, StoreError>,
+) -> Result<ExploreRead, (ToolResult, Option<ExploreEmission>)> {
+    if let Some(guidance) = stale_layer_read(project, false) {
+        return Err((one_state_text(guidance, &[]), None));
+    }
+    read.map_err(|error| (tool_failure(&error.to_string()), None))
+}
+
+/// One read of explore's answer in one state of `project`'s index, its stale used files and the folder's revision
+/// move.
 fn read_explore(
     project: &IndexedProject,
     query: &str,
@@ -69,17 +92,20 @@ fn read_explore(
             (answer, used)
         }))
     })?;
-    let stale = match &outcome {
-        StateRead::Read { value: Ok((_, used)), .. } => stale_files(project.root(), used),
-        _ => Vec::new(),
+    let (stale, moved) = match &outcome {
+        StateRead::Read { value: Ok((_, used)), states } => {
+            (stale_files(project.root(), used), folder_revision_moved(project.root(), states))
+        }
+        _ => (Vec::new(), None),
     };
-    Ok((outcome, stale))
+    Ok((outcome, stale, moved))
 }
 
 /// The tool answer of the read `explore_parts` answers from, writing its pending diagnostics.
-fn answer((outcome, stale): ExploreRead) -> (ToolResult, Option<ExploreEmission>) {
+fn answer(root: &Path, (outcome, stale, moved): ExploreRead) -> (ToolResult, Option<ExploreEmission>) {
     match outcome {
         StateRead::Read { value: Ok((answer, used)), states } => {
+            let stale = with_moved_files(root, stale, moved, &used);
             if let Some((diagnostics, report)) = &answer.diagnostics {
                 diagnostics.emit(report);
             }
@@ -102,4 +128,21 @@ fn answer((outcome, stale): ExploreRead) -> (ToolResult, Option<ExploreEmission>
         StateRead::Read { value: Err(message), .. } => (tool_failure(&message), None),
         StateRead::Unsettled { states } => (one_state_text(StateRead::Unsettled { states }, &[]), None),
     }
+}
+
+/// `stale` followed by the used files that differ from the revision `moved` records and are not in `stale` already.
+fn with_moved_files(
+    root: &Path,
+    mut stale: Vec<String>,
+    moved: Option<RevisionMove>,
+    used: &[FileRecord],
+) -> Vec<String> {
+    if let Some(moved) = moved {
+        for path in folder_moved_files(root, &moved.recorded, used) {
+            if !stale.contains(&path) {
+                stale.push(path);
+            }
+        }
+    }
+    stale
 }

@@ -12,12 +12,12 @@ use crate::project::with_indexed_project;
 use crate::project::IndexedProject;
 use ::repo_state::detect_worktree_index_mismatch;
 use ::repo_state::worktree_mismatch_notice;
-use ::repo_state::GitVcs;
 use ::repo_state::WorktreeIndexMismatch;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::FreshSync;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
+use ::shared::git::default_vcs;
 use ::shared::sensitive_path::validate_project_path;
 use serde_json::{json, Map, Value};
 use std::path::Path;
@@ -66,8 +66,7 @@ impl ProjectTool {
             Ok(handle) => handle,
             Err(message) => return Ok(error_result(&format!("{message}{OPEN_FAILURE_GUIDANCE}"))),
         };
-        let mismatch =
-            detect_worktree_index_mismatch(&GitVcs::default(), &call.project_path, &root);
+        let mismatch = detect_worktree_index_mismatch(&default_vcs(), &call.project_path, &root);
         // Even an empty trusted focus overwrites any client-provided internal key.
         let mut args = call.args.clone();
         args.insert(SESSION_FOCUS_ARG.into(), json!(call.focus));
@@ -78,7 +77,7 @@ impl ProjectTool {
                 &args,
                 fresh,
                 || {
-                    read_checkpoint(ProjectHandle::root(project), &GitVcs::default(), || {
+                    read_checkpoint(ProjectHandle::root(project), &default_vcs(), || {
                         measure_pending(project)
                     })
                 },

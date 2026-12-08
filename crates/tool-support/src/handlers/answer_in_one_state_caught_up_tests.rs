@@ -39,13 +39,13 @@ fn answer_in_one_state_caught_up_catch_up_rows_and_stale_fallback() {
     let rows = [
         // (name, disk text, lent sync that catches up?, syncs asked, answer)
         ("stale with a sync: caught up, second read answered", "fn a() { edited }\n", Some(true), 1,
-         "read 2\n\nIndex: no revision write 0"),
+         "read 2\n\nIndex: no revision write 1"),
         ("stale with no sync: first read answered stale", "fn a() { edited }\n", None, 0,
-         "read 1\n\nStale: src/a.rs\nIndex: no revision write 0"),
+         "read 1\n\nStale: src/a.rs\nIndex: no revision write 1"),
         ("fresh with a sync: no catch-up", INDEXED, Some(true), 0,
-         "read 1\n\nIndex: no revision write 0"),
+         "read 1\n\nIndex: no revision write 1"),
         ("stale, catch-up not caught up: second read still stale", "fn a() { edited }\n", Some(false), 1,
-         "read 2\n\nStale: src/a.rs\nIndex: no revision write 0"),
+         "read 2\n\nStale: src/a.rs\nIndex: no revision write 1"),
     ];
     for (row, (name, on_disk, catches_up, syncs, expected)) in rows.into_iter().enumerate() {
         let (test_project, record) = project(&format!("caught-up-{row}"), on_disk);

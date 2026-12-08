@@ -26,7 +26,8 @@ mod integration {
     fn rit_empty_project_answers_no_suspects() {
         let root = empty_project("suspects-empty-text");
         let result = answer(&root, json!({}));
-        assert_eq!(result.content[0].text, "No suspect call edges.\n\nIndex: no revision write 0");
+        assert_eq!(result.content[0].text, "No suspect call edges.\n\n\
+            May be missing edges: the index's last build or sync did not finish\nIndex: no revision write 0");
         assert!(!result.is_error);
     }
 
@@ -46,7 +47,7 @@ mod integration {
         assert_eq!(
             result.content[0].text,
             format!(
-                "{{\n  \"version\": 1,\n  \"suspects\": [],\n  \"indexState\": [\n    {{\n      \"folder\": {folder},\n      \"revision\": null,\n      \"writes\": 0\n    }}\n  ]\n}}"
+                "{{\n  \"version\": 1,\n  \"suspects\": [],\n  \"completeness\": {{\n    \"complete\": false,\n    \"reasons\": [\n      {{\n        \"kind\": \"incomplete-index\",\n        \"detail\": \"the index's last build or sync did not finish\"\n      }}\n    ]\n  }},\n  \"indexState\": [\n    {{\n      \"folder\": {folder},\n      \"revision\": null,\n      \"writes\": 0\n    }}\n  ]\n}}"
             )
         );
         assert!(!result.is_error);
@@ -66,7 +67,8 @@ mod integration {
         let result = answer(&root, json!({}));
         assert_eq!(result.content[0].text, "1 suspect targets (1 call edges)\n\
             1. [score 1] Q::computeTotal  src/b.ts:3  1 call(s)  low-confidence  defs=1\n    \
-            run  src/a.ts:7  computeTotal  fuzzy 0.5\n\nIndex: no revision write 0");
+            run  src/a.ts:7  computeTotal  fuzzy 0.5\n\n\
+            May be missing edges: the index's last build or sync did not finish\nIndex: no revision write 0");
         assert!(!result.is_error);
     }
 }

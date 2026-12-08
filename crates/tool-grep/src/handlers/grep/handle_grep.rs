@@ -13,11 +13,13 @@ use serde_json::{Map, Value};
 /// any read, success-shaped, with no index state. So is a pattern that is not `fixed` and that the search's JS check
 /// (`js_pattern_error`, with `ignore_case`) refuses: `pattern_refusal`'s sentence. Otherwise the answer is `grep_parts`
 /// read in one state of the index (SPEC-codegraph-server rules 53 and 54). As text (`answer_in_one_state`): the hits
-/// or the guidance, then a blank line, a `Stale: <path>` line for each file with a hit in the answer that differs on
-/// disk and the `Index:` lines of the state read; the hits are cut at the fork's cap and that end follows the cut.
-/// With `json: true` (`answer_json_in_one_state`): the hits object, never cut, also carries `indexState`, and
+/// or the guidance, then a blank line, the completeness line `state_completeness` gives when the index is incomplete,
+/// a `Stale: <path>` line for each file with a hit in the answer that differs on disk and the `Index:` lines of the
+/// state read; the hits are cut at the fork's cap and that end follows the cut.
+/// With `json: true` (`answer_json_in_one_state`): the hits object, never cut, also carries `completeness` (the
+/// `incomplete-index` reason alone, only when the index is incomplete), `indexState`, and
 /// `staleFiles` when a file with a hit in the answer is stale; guidance with no hits object is the object of
-/// `message`, `indexState` and `staleFiles` when stale, with no `completeness`. A refused pattern and a failed search
+/// `message`, `completeness` when the index is incomplete, `indexState` and `staleFiles` when stale. A refused pattern and a failed search
 /// carry no index state.
 pub fn handle_grep(
     project: &IndexedProject,

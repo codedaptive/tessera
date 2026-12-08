@@ -23,6 +23,6 @@ fn rit_answers_the_callees_of_the_symbol() {
     let result = handle_callees(&project.open(), &args, None);
     assert_eq!(
         result.content[0].text,
-        "**Callees of run (1 found)**\n\n- helper (function) - src/cli.rs:30\n\nIndex: no revision write 0"
+        "**Callees of run (1 found)**\n\n- helper (function) - src/cli.rs:30\n\nIndex: no revision write 1"
     );
 }

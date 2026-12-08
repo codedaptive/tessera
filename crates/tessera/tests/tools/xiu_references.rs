@@ -16,10 +16,25 @@ fn check_references(id: &str, files: &[&str], expected: &[Value], no_place: (&st
     let positions: Vec<_> = places.iter().map(|p| (p["file"].as_str().unwrap(), p["line"].as_u64().unwrap(), p["col"].as_u64().unwrap())).collect();
     assert!(positions.windows(2).all(|pair| pair[0] < pair[1]), "{result}");
     assert_files(&result, files);
+    if id == "src/reach.rs::unused" {
+        assert_eq!(places.len(), expected.len(), "{result}");
+        assert_eq!(result["completeness"], json!({"complete":true,"reasons":[]}));
+    }
     if id == "src/a.rs::helper" {
         let file = result["files"].as_array().unwrap().iter().find(|f| f["file"] == "src/a.rs").unwrap();
         assert_eq!(file["hash"], "a71b4e7011437e954f1cfc5443b63234e9ed04e5d54c5544ca44734131686b74");
     }
+}
+
+#[test]
+fn zit_xiu_references_parse_failed_file() {
+    let repo = repo();
+    let store = ::store::Store::open_writer(&::store::location::database_path(repo.root())).unwrap();
+    crate::tool_index_state::mark_parse_failure(&store, "src/a.rs", 1000, &[]);
+    let result = answer(&repo, answer_references, json!({"symbol":"src/reach.rs::unused", "format":"json"}));
+    assert_eq!(result["completeness"], json!({"complete":false,"reasons":[
+        {"kind":"not-indexed","detail":"1 file not in the index"}
+    ]}));
 }
 
 #[test]
@@ -43,6 +58,9 @@ macro_rules! rows {
 }
 
 rows!(
+    (zit_xiu_references_unused_complete, "src/reach.rs::unused", &["src/reach.rs"], [
+        json!({"file":"src/reach.rs","line":5,"col":7,"end_col":13,"kind":"definition","verified":true})
+    ], ("", 0)),
     (zit_xiu_references_rust, "src/a.rs::helper", &["src/a.rs", "src/b.rs", "src/tests.rs"], [
         json!({"file":"src/a.rs","line":1,"col":7,"end_col":13,"kind":"definition","verified":true}),
         json!({"file":"src/a.rs","line":2,"col":15,"end_col":21,"kind":"use","verified":true}),

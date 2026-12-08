@@ -22,10 +22,10 @@ fn rit_hits_are_listed_and_no_hit_has_the_forks_sentence() {
     let found = call(&project, json!({"query": "renderPage"}));
     assert_eq!(
         found.content[0].text,
-        "**Search Results (1 found)**\n\n**renderPage** (function)\nsrc/a.rs:3\n\n\nIndex: no revision write 0"
+        "**Search Results (1 found)**\n\n**renderPage** (function)\nsrc/a.rs:3\n\n\nIndex: no revision write 1"
     );
     let none = call(&project, json!({"query": "zzzqqq"}));
-    assert_eq!(none.content[0].text, "No results found for \"zzzqqq\"\n\nIndex: no revision write 0");
+    assert_eq!(none.content[0].text, "No results found for \"zzzqqq\"\n\nIndex: no revision write 1");
 }
 
 #[test]

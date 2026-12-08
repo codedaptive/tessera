@@ -18,9 +18,10 @@ fn zut_imports_json() {
         statement(3, "import a.b", &["a.b"], None),
     ];
     let rust = [statement(2, "use regex;", &["regex"], Some(""))];
-    let rows: [(&str, bool, Option<&str>, &[ImportStatement], Value); 4] = [
+    let rows: [(&str, Option<&str>, bool, Option<&str>, &[ImportStatement], Value); 5] = [
         (
             "pkg/mod.py",
+            Some("ab12"),
             false,
             None,
             &python,
@@ -31,6 +32,7 @@ fn zut_imports_json() {
         ),
         (
             "src/lib.rs",
+            Some("ab12"),
             false,
             None,
             &rust,
@@ -40,6 +42,7 @@ fn zut_imports_json() {
         ),
         (
             "src/lib.rs",
+            Some("ab12"),
             true,
             None,
             &[],
@@ -47,13 +50,22 @@ fn zut_imports_json() {
         ),
         (
             "notes.txt",
+            Some("ab12"),
             false,
             Some("not indexed"),
             &[],
             json!({"file": "notes.txt", "hash": "ab12", "stale": false, "not_indexed": "not indexed", "imports": []}),
         ),
+        (
+            "src/gone.rs",
+            None,
+            true,
+            None,
+            &[],
+            json!({"file": "src/gone.rs", "hash": null, "stale": true, "imports": []}),
+        ),
     ];
-    for (file, stale, not_indexed, imports, expected) in rows {
-        assert_eq!(imports_json(file, "ab12", stale, not_indexed, imports), expected, "{file} stale {stale}");
+    for (file, hash, stale, not_indexed, imports, expected) in rows {
+        assert_eq!(imports_json(file, hash, stale, not_indexed, imports), expected, "{file} stale {stale}");
     }
 }

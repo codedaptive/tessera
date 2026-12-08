@@ -109,6 +109,37 @@ fn one_state_json_adds_the_state_keys_before_the_objects_last_brace() {
             .to_string(),
         ),
         (
+            "no completeness from an unfinished layer gives incomplete-index alone",
+            StateRead::Read {
+                value: answer("{\n  \"a\": 1\n}", "", None),
+                states: vec![state(None, 0, IndexCompletion::Unrecorded)],
+            },
+            vec!["src/a.rs"],
+            r#"{
+  "a": 1,
+  "completeness": {
+    "complete": false,
+    "reasons": [
+      {
+        "kind": "incomplete-index",
+        "detail": "the index's last build or sync did not finish"
+      }
+    ]
+  },
+  "indexState": [
+    {
+      "folder": "/repo",
+      "revision": null,
+      "writes": 0
+    }
+  ],
+  "staleFiles": [
+    "src/a.rs"
+  ]
+}"#
+            .to_string(),
+        ),
+        (
             "unsettled",
             StateRead::Unsettled { states: vec![state(Some("rev"), 5, IndexCompletion::Complete)] },
             vec![],

@@ -22,8 +22,8 @@ use super::caller_rows::CallerRows;
 /// `answer_json_in_one_state`: `callers_json` over every definition's call-site rows and their union, pretty-printed
 /// as `body`, never cut, with an empty `tail`. `limit` is the caller's, already read and clamped; `file` is read
 /// from `args` as the text answer reads it; session focus is not applied, as in the CLI. A `file` that matched no
-/// definition gives the CLI's `note`. A symbol not found has no definitions, the `note` `Symbol "X" not found in the
-/// codebase` with its did-you-mean note, the completeness `not_found_completeness` judges, and no used files. A found
+/// definition gives the CLI's `note`. A symbol not found has no definitions, the `note` `No symbol "X" found in the
+/// index` with its did-you-mean note, the completeness `not_found_completeness` judges, and no used files. A found
 /// symbol's completeness is
 /// `callers_completeness` over every definition, the callers listed anywhere in the answer and every collected edge,
 /// cut at `limit` when a list was cut; its used files are the definitions' files then the listed callers' files. A
@@ -40,7 +40,7 @@ pub(crate) fn callers_json_answer(
         return OneStateAnswer::Failed(tool_failure(&err.to_string()));
     }
     if matches.nodes.is_empty() {
-        let note = format!("Symbol \"{symbol}\" not found in the codebase{}", matches.note);
+        let note = format!("No symbol \"{symbol}\" found in the index{}", matches.note);
         let completeness = match not_found_completeness(project, symbol) {
             Ok(judged) => judged,
             Err(err) => return OneStateAnswer::Failed(tool_failure(&err.to_string())),

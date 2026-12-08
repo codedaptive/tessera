@@ -1,5 +1,6 @@
-//! `TestProject`: a project root in a fresh temp folder with an index written through the store's writer, and,
-//! when asked, a search sidecar. Test-only; the handlers' unit tests use it too.
+//! `TestProject`: a project root in a fresh temp folder with an index written through the store's writer as one
+//! finished index job (write count 1, no incomplete mark), and, when asked, a search sidecar. Test-only; the
+//! handlers' unit tests use it too.
 
 use std::path::Path;
 
@@ -23,8 +24,8 @@ pub struct TestProject {
 
 impl TestProject {
     /// Write `files` and, for each, one `file` node and `symbols - 1` function nodes (so a file's record and its
-    /// nodes agree), all in one batch; with `sidecar`, rebuild a search sidecar from those nodes. `label` names the
-    /// test in the folder name.
+    /// nodes agree), all in one finished index job; with `sidecar`, rebuild a search sidecar from those
+    /// nodes. `label` names the test in the folder name.
     pub fn new(label: &str, files: &[(&str, Language, u32)], sidecar: bool) -> TestProject {
         let records: Vec<FileRecord> = files
             .iter()
@@ -46,8 +47,9 @@ impl TestProject {
         TestProject::with_rows(label, &nodes, &[], &records, sidecar)
     }
 
-    /// Write `nodes`, `edges` and `files` as they are, in one batch; with `sidecar`, rebuild a search sidecar from
-    /// `nodes`. For handlers that read edges or files on disk (write those under `root()`).
+    /// Write `nodes`, `edges` and `files` as they are, in one finished index job at time 1,000
+    /// (`Store::finish_index_job`: the index reads complete, write count 1); with `sidecar`, rebuild a search sidecar
+    /// from `nodes`. For handlers that read edges or files on disk (write those under `root()`).
     pub fn with_rows(
         label: &str,
         nodes: &[Node],
@@ -64,7 +66,9 @@ impl TestProject {
             references: &[],
             files,
         };
-        writer.write_batch(&batch).expect("write the rows");
+        writer
+            .finish_index_job(&batch, &[], 1_000)
+            .expect("write the rows as a finished job");
         writer.close().expect("close the writer");
         if sidecar {
             let mut search = SearchWriter::open(&db).expect("open the sidecar");
