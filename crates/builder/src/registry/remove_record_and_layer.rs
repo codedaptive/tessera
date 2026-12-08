@@ -1,5 +1,5 @@
 //! Removing one root's record and then its layer record (fork 4fdda779 project-registry.ts:342-360).
-//! Proved by unregister_project_tests.rs, settle_project_if_unchanged_tests.rs and the teardown ZITs.
+//! Proved by unregister_project_tests.rs, settle_project_if_unchanged_tests.rs and the teardown integration tests.
 
 use super::{record_path, removal_outcome::removal_outcome, store_layer::store_layer};
 use std::io;

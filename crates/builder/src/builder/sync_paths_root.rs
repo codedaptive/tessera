@@ -1,5 +1,5 @@
-//! `sync_paths_root`: the `syncPaths` request. Lead allowance (sync-sync-paths): no sibling test, since it needs a
-//! live service and a real repo; the ZITs in `crates/tessera/tests/sync/builder_sync_paths.rs` prove it.
+//! `sync_paths_root`: the `syncPaths` request. Lead allowance: no sibling test, since it needs a
+//! live service and a real repo; the integration tests in `crates/tessera/tests/sync/builder_sync_paths.rs` prove it.
 
 use std::path::Path;
 use std::time::Duration;

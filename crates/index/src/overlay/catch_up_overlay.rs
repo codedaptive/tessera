@@ -1,7 +1,7 @@
 //! `catch_up_overlay`: the writer's catch-up of a layer, building, finishing or rebuilding its overlay as needed,
 //! against the revision its base claims (`base_claim`).
 //!
-//! Proven by the ZITs `zit_catch_up_treats_an_empty_claim_or_fold_mark_as_a_moved_base`,
+//! Proven by the tests `zit_catch_up_treats_an_empty_claim_or_fold_mark_as_a_moved_base`,
 //! `zit_overlay_plus_base_equals_one_index_synced_with_the_same_changes`,
 //! `zit_writer_open_finishes_a_stopped_overlay_build` and `zit_overlay_without_own_commit_reads_stale`
 //! (crates/tessera/tests/sync/overlay_wire.rs), and `zit_scope_layer_edit_rebuilds_the_merged_view`,

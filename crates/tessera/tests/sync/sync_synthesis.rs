@@ -3,8 +3,9 @@
 //! project: a Swift protocol whose extension's `draw` Circle overrides, which a cold build's synthesis turns into one
 //! edge, Drawable.swift:6 -> Circle.swift:2. A sync then edits Circle.swift, the implementing file, and its
 //! synthesized edges are compared with a fresh cold build of the edited tree, both ways: an edit that adds an
-//! implementation (an edge the sync must add) and one that drops the conformance (an edge the sync must remove). A sync that does not rerun synthesis keeps the old set.
-//! Joins a cold build (`index_repo`), a sync (`sync_repo`), the resolve lane's synthesis and the store.
+//! implementation (an edge the sync must add) and one that drops the conformance (an edge the sync must remove).
+//! A sync that does not rerun synthesis keeps the old set. Joins a cold build (`index_repo`), a sync (`sync_repo`), the resolve lane's
+//! synthesis and the store.
 
 use ::index::{index_repo, IndexOptions, NoSearchSink};
 use ::store::Store;

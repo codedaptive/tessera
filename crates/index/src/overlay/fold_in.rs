@@ -1,7 +1,7 @@
 //! `fold_in`: bring a base index up to the revision that landed, syncing the paths that changed (the whole tree
 //! when one of them is a scope file or, on a resumed fold, the scope digest differs).
 //!
-//! Proven by the ZITs `zit_fold_in_updates_only_the_landed_files` and
+//! Proven by the tests `zit_fold_in_updates_only_the_landed_files` and
 //! `zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_marks_and_folds_again`
 //! (crates/tessera/tests/sync/overlay_engine.rs), `zit_seed_catch_up_a_dirty_gitignore_drops_the_rows_it_excludes`
 //! and `zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path` (crates/tessera/tests/sync/seed_catch_up_fold.rs),

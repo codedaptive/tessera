@@ -1,4 +1,4 @@
-//! Lead allowance (sync-maintenance-job): a bridge allowed past 150 lines because it only
+//! Lead allowance: a bridge allowed past 150 lines because it only
 //! declares and re-exports this folder's files and their tests (small-files rule 3); maintenance files keep their
 //! own folder.
 //! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.

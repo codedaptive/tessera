@@ -1,5 +1,5 @@
-//! `path_scope`: the scope reading of named paths. Lead allowance (sync-sync-paths): no sibling test, since
-//! `build_scope_ignore` runs git; the sync ZITs prove it.
+//! `path_scope`: the scope reading of named paths. Lead allowance: no sibling test, since
+//! `build_scope_ignore` runs git; the sync integration tests prove it.
 
 use std::path::Path;
 

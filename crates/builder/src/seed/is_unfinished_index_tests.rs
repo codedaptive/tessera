@@ -1,4 +1,5 @@
-//! Tests of `is_unfinished_index`. They open a real SQLite database in a temporary folder, so they are ZITs.
+//! Tests of `is_unfinished_index`. They open a real SQLite database in a temporary folder, so
+//! they are integration tests.
 
 pub(super) mod integration {
     use std::path::Path;

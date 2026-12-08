@@ -1,4 +1,5 @@
-//! Tests of `discard_abandoned_root`. They write real lock files and a real SQLite database, so they are ZITs.
+//! Tests of `discard_abandoned_root`. They write real lock files and a real SQLite database, so
+//! they are integration tests.
 
 mod integration {
     use std::path::Path;

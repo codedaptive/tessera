@@ -1,6 +1,6 @@
 //! `folder_is_sparse`: whether a layer's folder is a sparse working copy.
 //!
-//! No ZUT: a stub with one constant answer; its test comes with the ccvcslib call.
+//! No unit test: a stub with one constant answer; its test comes with the ccvcslib call.
 
 use std::path::Path;
 

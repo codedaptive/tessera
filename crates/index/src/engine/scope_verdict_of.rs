@@ -1,6 +1,6 @@
-//! `ScopeVerdict::of`: the in-scope test for one named path. Lead allowance (sync-sync-paths): no sibling test, since
+//! `ScopeVerdict::of`: the in-scope test for one named path. Lead allowance: no sibling test, since
 //! outside source-files a `ScopeIgnore` comes only from `build_scope_ignore`, which reads the root and runs git;
-//! `sync_paths`' tests and the builder ZITs prove it.
+//! `sync_paths`' tests and the builder integration tests prove it.
 
 use std::collections::HashMap;
 use std::path::Path;

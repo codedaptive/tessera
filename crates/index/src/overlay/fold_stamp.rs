@@ -1,6 +1,6 @@
 //! `fold_stamp`: record the revision a fold landed, after its paths are synced.
 //!
-//! Proven by the ZITs `zit_fold_in_updates_only_the_landed_files` and
+//! Proven by the tests `zit_fold_in_updates_only_the_landed_files` and
 //! `zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_marks_and_folds_again`
 //! (crates/tessera/tests/sync/overlay_engine.rs), `zit_done15_seed_catch_up_closes_a_left_over_incomplete_mark`
 //! (crates/tessera/tests/sync/seed_catch_up_fold.rs), and

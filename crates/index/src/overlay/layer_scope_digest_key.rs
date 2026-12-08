@@ -1,6 +1,6 @@
 //! `LAYER_SCOPE_DIGEST_KEY`: the overlay's metadata key of the scope digest its build saw.
 //!
-//! Proven by the ZITs `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
+//! Proven by the tests `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
 //! (crates/tessera/tests/sync/layer_scope_catch_up.rs).
 
 /// The overlay store's metadata key holding the scope digest (`scope_digest` of its folder, server spec rule 11, Scope

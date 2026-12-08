@@ -2,7 +2,7 @@
 //! and recording its commit, its scope digest and, unless `folder_is_sparse` says its folder is sparse, its not-indexed
 //! counts.
 //!
-//! Proven by the ZITs `zit_overlay_build_writes_only_the_changed_files` and
+//! Proven by the tests `zit_overlay_build_writes_only_the_changed_files` and
 //! `zit_overlay_build_stopped_partway_is_finished_by_finish_overlay` (crates/tessera/tests/sync/overlay_engine.rs), and
 //! `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
 //! (crates/tessera/tests/sync/layer_scope_catch_up.rs), and `zit_full_tree_layer_rebuild_writes_both_counts`
@@ -69,9 +69,15 @@ pub(super) fn sync_overlay(
     let changes = overlay_changes(vcs, folder, base, &holds).map_err(OverlayError::Vcs)?;
     let whole = !folder_is_sparse(folder);
     let mut stats = ScanSkipStats::default();
-    let rescoped = scope_changes(handle, folder, &scan, &holds, &mut stats).map_err(OverlayError::Store)?;
     let changes = ChangeSet {
-        changed: changes.changed.iter().chain(&rescoped).cloned().collect::<BTreeSet<String>>().into_iter().collect(),
+        changed: changes
+            .changed
+            .iter()
+            .chain(&scope_changes(handle, folder, &scan, &holds, &mut stats).map_err(OverlayError::Store)?)
+            .cloned()
+            .collect::<BTreeSet<String>>()
+            .into_iter()
+            .collect(),
         ..changes
     };
     let sync_options =

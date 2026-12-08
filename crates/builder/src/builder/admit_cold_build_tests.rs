@@ -1,4 +1,4 @@
-//! Tests of `admit_cold_build`. They make real directories, and on unix a symlink, so they are ZITs.
+//! Tests of `admit_cold_build`. They make real directories, and on unix a symlink, so they are integration tests.
 
 mod integration {
     use std::path::{Path, PathBuf};

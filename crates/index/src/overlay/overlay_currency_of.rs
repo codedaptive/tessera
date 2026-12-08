@@ -1,6 +1,6 @@
 //! `overlay_currency_of`: read whether a layer is current, marked or stale, without writing.
 //!
-//! Proven by the ZITs `zit_catch_up_treats_an_empty_claim_or_fold_mark_as_a_moved_base`,
+//! Proven by the tests `zit_catch_up_treats_an_empty_claim_or_fold_mark_as_a_moved_base`,
 //! `zit_reader_over_a_marked_overlay_asks_the_builder_then_reads_current` and
 //! `zit_overlay_without_own_commit_reads_stale` (crates/tessera/tests/sync/overlay_wire.rs).
 

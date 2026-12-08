@@ -1,4 +1,4 @@
-//! `RefusalReason`: why a named-path sync did not take a path. Lead allowance (sync-sync-paths): no sibling test;
+//! `RefusalReason`: why a named-path sync did not take a path. Lead allowance: no sibling test;
 //! its wire shape is proven with `PathsSync`'s in `paths_sync_tests.rs`.
 
 use serde::{Deserialize, Serialize};

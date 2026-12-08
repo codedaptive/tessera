@@ -35,6 +35,7 @@ fn killed_build(root: &Path) {
 
 #[test]
 fn zit_is_abandoned_index_judges_a_killed_build() {
+    #[cfg_attr(not(unix), allow(unused_mut))]
     let mut rows: Vec<(&str, fn(&Path), bool, bool)> = vec![
         ("killed build", |_| {}, false, true),
         ("dead writer.pid holder", |root| put_lock(root, WRITER_LOCK_FILE, dead_pid()), false, true),

@@ -7,7 +7,7 @@ use super::{BuilderQueue, BuilderQueueError};
 
 impl BuilderQueue {
     /// Run `call` on the queue's backend. On a failure the connection is replaced before the error is returned, as a
-    /// safeguard: PersistenceKit rolls back a failed `COMMIT` itself (`nest_commit`, docs/MOOT-KIT-ISSUES.md item 4),
+    /// safeguard: PersistenceKit rolls back a failed `COMMIT` itself (`nest_commit`),
     /// but if that rollback failed too, SQLite's transaction stays open and keeps the file's write lock. Dropping the
     /// old connection closes it, which rolls the open transaction back. The table already exists, so the fresh
     /// connection skips `open_schema` (it writes, and would wait on that very lock if the old connection were still

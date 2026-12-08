@@ -24,11 +24,12 @@ fn finish_sync_finishes_a_marked_job_records_an_unmarked_one_in_one_write_and_a_
     // (row, job_step, marked, git clear owed, success, full, git, resolve, metadata stored before,
     //  returned, completion, write count, index state, commit, dirty set written, module-config snapshot written,
     //  scope digest recorded, not-indexed counts passed, counts stored after (ignored, passed over))
-    // Every row's options carry the scope digest "digest1": only a whole-tree sync that owns its job records it.
+    // Options carry "digest1" unless a row seeds a stored scope digest, in which case they carry None.
+    // Only a whole-tree sync that owns its job records the digest.
     // The seed store has finished one job (count 1); a marked or step row begins a job before the finish.
     // A row that passes counts passes 3 ignored paths and 5 passed over.
     #[rustfmt::skip]
-    let rows: [(&str, bool, bool, bool, bool, bool, bool, bool, &[(&str, &str)], bool, IndexCompletion, u64, &str, Option<&str>, bool, bool, Option<&str>, bool, Option<(&str, &str)>); 19] = [
+    let rows: [(&str, bool, bool, bool, bool, bool, bool, bool, &[(&str, &str)], bool, IndexCompletion, u64, &str, Option<&str>, bool, bool, Option<&str>, bool, Option<(&str, &str)>); 20] = [
         ("owned whole-tree sync: one finish with every pair, the scope digest included",
             false, true, false, true, true, true, true, &[], true, Complete, 2, "complete", Some("head1"), true, true, Some("digest1"), false, None),
         ("owned named sync: no index-state repair or digest, the stamp it started with kept",
@@ -43,6 +44,8 @@ fn finish_sync_finishes_a_marked_job_records_an_unmarked_one_in_one_write_and_a_
             false, false, false, true, false, true, true, &[], true, Complete, 1, "indexing", None, true, true, None, false, None),
         ("owned unmarked whole-tree sync: one write of the index-state repair, the digest and the snapshot, no finish",
             false, false, false, true, true, false, true, &[], true, Complete, 1, "complete", None, false, true, Some("digest1"), false, None),
+        ("owned unmarked whole-tree sync with git off clears the stored scope digest",
+            false, false, false, true, true, false, false, &[(SCOPE_DIGEST_KEY, "old-digest")], true, Complete, 1, "complete", None, false, false, Some(""), false, None),
         ("owned unmarked whole-tree sync owing the clear: HEAD replaces the emptied commit",
             false, false, true, true, true, true, false, &[], true, Complete, 1, "complete", Some("head1"), true, false, Some("digest1"), false, None),
         ("owned unmarked named sync owing the clear: the commit left empty",
@@ -83,7 +86,8 @@ fn finish_sync_finishes_a_marked_job_records_an_unmarked_one_in_one_write_and_a_
             store.begin_index_job(1).unwrap();
         }
         let revision = store.revision().unwrap();
-        let options = IndexOptions { job_step, resolve, scope_digest: Some("digest1".into()), ..IndexOptions::default() };
+        let scope_digest = (!stored.iter().any(|(key, _)| *key == SCOPE_DIGEST_KEY)).then(|| "digest1".into());
+        let options = IndexOptions { job_step, resolve, scope_digest, ..IndexOptions::default() };
         let root = dir.join("project");
         let run = SyncRun { root: &root, store: &store, options: &options, indexed_at: 7, cancel: None, started: Instant::now() };
         let result = crate::SyncResult { success, ..empty_sync_result(0) };

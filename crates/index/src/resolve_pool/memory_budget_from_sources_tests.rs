@@ -1,4 +1,4 @@
-//! ZUTs for the OS-specific memory budget using supplied source text.
+//! Unit tests for the OS-specific memory budget using supplied source text.
 
 use std::cell::Cell;
 

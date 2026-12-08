@@ -1,6 +1,6 @@
 //! `finish_overlay`: finish an overlay build that stopped partway, before the stack answers.
 //!
-//! Proven by the ZITs `zit_overlay_build_writes_only_the_changed_files` and
+//! Proven by the tests `zit_overlay_build_writes_only_the_changed_files` and
 //! `zit_overlay_build_stopped_partway_is_finished_by_finish_overlay` (crates/tessera/tests/sync/overlay_engine.rs).
 
 use std::path::Path;
