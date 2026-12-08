@@ -8,8 +8,9 @@ it never edits code. This file routes humans and AI agents to the maintained sou
 ## Status
 
 Pre-release, version 0.1.0. No published release. Still being compared with CodeGraph, answer for answer.
-Built from source, `tessera install` sets it up for the user and `tessera uninstall` removes it. The license is MIT. A fresh
-clone does not build until the path dependencies in the root Cargo.toml point at published sources.
+Built from source, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. A fresh
+clone builds only with read access to codedaptive/mootx01-ee, where Moot's Kits come from until Moot publishes them;
+every other dependency is public.
 
 ## Start here
 
@@ -33,12 +34,11 @@ README.md and CHANGELOG.md, or the code.
 
 ## The facts an agent needs
 
-- Binary: `tessera`. Short name: `ts`, a symlink to it. Use `tessera` in scripts, hooks and MCP configuration;
-  moreutils ships another `ts`.
+- Binary: `ccting`, its one name. Use `ccting` in scripts, hooks and MCP configuration.
 - Build: `make bin-release` (Rust, a C compiler, make, python3). macOS and Linux; not Windows.
-- Index a project: `tessera init .` then `tessera status`.
+- Index a project: `ccting init .` then `ccting status`.
 - Index location: `<project>/.codegraph/tessera.db`, git-ignored by a `.gitignore` inside the folder.
-- MCP: command `tessera`, args `["serve", "--mcp"]`, registered under the name `codegraph`.
+- MCP: command `ccting`, args `["serve", "--mcp"]`, registered under the name `codegraph`.
 - MCP tools: codegraph_explore, codegraph_search, codegraph_callers, codegraph_callees, codegraph_impact,
   codegraph_node, codegraph_status, codegraph_files, codegraph_grep, codegraph_blast, codegraph_orphans,
   codegraph_suspects. Only codegraph_explore is listed by default; CODEGRAPH_MCP_TOOLS lists others.
@@ -46,13 +46,13 @@ README.md and CHANGELOG.md, or the code.
   `missing argument: root path to the code you wish to query`
 - A session answers only for the repository it was launched in and that repository's git worktrees.
 - `fresh: true` on a tool call waits, bounded, until the index matches the working tree.
-- No MCP connection: `tessera botlink ping | list | call <tool> --<key> <value>... | rpc`. One JSON value on
+- No MCP connection: `ccting botlink ping | list | call <tool> --<key> <value>... | rpc`. One JSON value on
   stdout. Exit 0 result, 2 tool error, 1 transport failure, 64 bad arguments.
 - Server state: `~/.local/state/tessera` ($XDG_STATE_HOME/tessera when set), or the absolute path in
   CODEGRAPH_STATE_DIR. CodeGraph's default is `~/.codegraph`; both read CODEGRAPH_STATE_DIR, so keep them apart.
-- `tessera init --yes` can write git hooks (post-commit, post-merge, post-checkout) where live watching is
-  unavailable. `tessera uninit` deletes `.codegraph/`.
-- `tessera grep` needs ripgrep (`rg`), or CODEGRAPH_RG set to its path.
+- `ccting init --yes` can write git hooks (post-commit, post-merge, post-checkout) where live watching is
+  unavailable. `ccting uninit` deletes `.codegraph/`.
+- `ccting grep` needs ripgrep (`rg`), or CODEGRAPH_RG set to its path.
 - Output text is CodeGraph's, so messages say "CodeGraph".
 
 ## Source files that settle a question
@@ -75,7 +75,7 @@ README.md and CHANGELOG.md, or the code.
 
 ## Sibling tools
 
-Tessera (`ts`) reads the code, Mortar (`mr`) writes its history, and Temperare (`tm`) checks it. Each works alone.
+Tessera (`ccting`) reads the code, Mortar (`mr`) writes its history, and Temperare (`tm`) checks it. Each works alone.
 Temperare can ask Tessera the questions its rules need the code graph for. Tessera needs nothing from either.
 
 ## Third-party code
@@ -88,7 +88,7 @@ Temperare can ask Tessera the questions its rules need the code graph for. Tesse
 
 ## What not to infer
 
-- Do not run `tessera install` without the user's approval. It edits their AI clients' configuration.
+- Do not run `ccting install` without the user's approval. It edits their AI clients' configuration.
 - Do not present Tessera's answers as identical to CodeGraph's. The comparison is not finished.
-- Do not treat a name-matched call edge as proof. `tessera suspects` lists the edges bound by name only.
+- Do not treat a name-matched call edge as proof. `ccting suspects` lists the edges bound by name only.
 - Do not quote speed or size figures. None is published.

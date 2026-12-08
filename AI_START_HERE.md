@@ -12,11 +12,11 @@ user wants it, verify it, and leave the user knowing what changed. Use this docu
 Tessera is **pre-release**, version `0.1.0`. It is still being compared with CodeGraph, answer for answer.
 
 - There is no packaged release. The only way to get it is to build this repository.
-- Once built, `tessera install` sets the binary up for the user without root, and `tessera uninstall` removes
+- Once built, `ccting install` sets the binary up for the user without root, and `ccting uninstall` removes
   exactly what it placed ([`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md); options in the
   README). It edits the user's AI client configuration, so run it only with the user's approval.
-- A fresh clone does not build until the path dependencies in the root `Cargo.toml` point at published sources
-  (see [Build](#2-build)).
+- A fresh clone builds only with read access to `codedaptive/mootx01-ee`, where Moot's Kits come from until Moot
+  publishes them; every other dependency is public (see [Build](#2-build)).
 - The license is MIT ([`LICENSE`](LICENSE)); the third-party code it lists keeps its own licenses.
 
 ## What to read, in this order
@@ -28,7 +28,7 @@ Tessera is **pre-release**, version `0.1.0`. It is still being compared with Cod
 5. [`docs/README.md`](docs/README.md): the documents under `docs/` and what each is for.
 
 When a document and the code disagree, the code is right. The fastest checks are the program's own help
-(`tessera --help`, `tessera <command> --help`) and these files:
+(`ccting --help`, `ccting <command> --help`) and these files:
 
 | Question | File |
 |---|---|
@@ -51,7 +51,7 @@ by one. It is a Rust rewrite of CodeGraph that ships as one binary, and it only 
 
 The short version:
 
-- One binary, `tessera` (short name `ts`).
+- One binary, `ccting`.
 - One index per project, in the project's `.codegraph/` folder.
 - The same MCP tool names as CodeGraph (`codegraph_explore` and the rest).
 - Runs locally. No account, no hosted service.
@@ -61,15 +61,15 @@ The short version:
 | The work | Tessera's part |
 |---|---|
 | Understand how an area works before changing it | `codegraph_explore` returns the source of the relevant symbols and the call paths between them in one call |
-| Find every caller of a function before changing its signature | `codegraph_callers`, `tessera callers` |
-| Judge how far a change reaches | `codegraph_impact`, `tessera impact`; for a diff, `tessera blast --base <ref>` |
-| Pick the tests to run for changed files | `tessera affected <files...>` |
-| Find code a change added that nothing uses | `tessera orphans --base <ref>` |
-| Search text but see which symbol each hit sits in | `tessera grep <pattern>` |
-| Check whether the index matches the working tree | `tessera checkpoint`, or `fresh: true` on a tool call |
+| Find every caller of a function before changing its signature | `codegraph_callers`, `ccting callers` |
+| Judge how far a change reaches | `codegraph_impact`, `ccting impact`; for a diff, `ccting blast --base <ref>` |
+| Pick the tests to run for changed files | `ccting affected <files...>` |
+| Find code a change added that nothing uses | `ccting orphans --base <ref>` |
+| Search text but see which symbol each hit sits in | `ccting grep <pattern>` |
+| Check whether the index matches the working tree | `ccting checkpoint`, or `fresh: true` on a tool call |
 | Edit code, run tests, commit | Not Tessera. It reads and reports |
 | Search by meaning ("code that handles retries") | Not reliably. It matches names and indexed code words |
-| Prove a call graph edge is exact | Not always. Cross-file calls may be bound by name; `tessera suspects` lists them |
+| Prove a call graph edge is exact | Not always. Cross-file calls may be bound by name; `ccting suspects` lists them |
 | Configs, docs and other files that are not code | Use your own file tools |
 
 If the task is a small edit in a file you already have open, Tessera adds little. It earns its place when the
@@ -77,7 +77,7 @@ question spans files.
 
 ## What not to promise
 
-- That a harness is wired before `tessera install` has run for it, or that install replaced an existing `codegraph`
+- That a harness is wired before `ccting install` has run for it, or that install replaced an existing `codegraph`
   MCP entry: it leaves one it did not write, and says so.
 - That Tessera's answers equal CodeGraph's in every case. That comparison is not finished.
 - That every call edge is correct. Name-matched edges can be wrong.
@@ -89,17 +89,15 @@ question spans files.
 
 - Do not use `sudo`. Nothing here needs it.
 - Do not edit shell startup files or an AI client's configuration without the user's approval.
-- **`tessera init --yes` can write git hooks.** Where live file watching is unavailable and the project is a git
+- **`ccting init --yes` can write git hooks.** Where live file watching is unavailable and the project is a git
   repository, `--yes` installs a sync block in `post-commit`, `post-merge` and `post-checkout`. Tell the user
   before you pass `--yes`, or run `init` without it and relay the question.
 - Do not pass `--force` to `init` or `index` to get past the refusal of a home folder or filesystem root.
-- Do not run `tessera uninit`: it deletes the project's `.codegraph/` folder. Only on the user's request.
-- Do not run `tessera daemon --stop` on a machine where other sessions may be using the server, without asking.
+- Do not run `ccting uninit`: it deletes the project's `.codegraph/` folder. Only on the user's request.
+- Do not run `ccting daemon --stop` on a machine where other sessions may be using the server, without asking.
 - If CodeGraph is installed on the same machine, do not let Tessera share its server state folder. They are apart
   by default (Tessera `~/.local/state/tessera`, CodeGraph `~/.codegraph`), but both read `CODEGRAPH_STATE_DIR`:
   if it is set for CodeGraph, give Tessera a different absolute path.
-- In anything unattended (scripts, hooks, MCP configuration) call `tessera`, never `ts`: another program named
-  `ts` may come first on `PATH`.
 - Do not claim the build or the wiring succeeded until you have verified it.
 
 ## Flow
@@ -116,45 +114,44 @@ Needs a recent stable Rust toolchain, a C compiler, `make`, `python3` and `git`.
 
     make bin-release
 
-The result is `tessera` in cargo's release folder (`target/release/` by default) with a `ts` symlink beside it.
+The result is `ccting` in cargo's release folder (`target/release/` by default).
 
-If the build stops because a path dependency does not exist, read the `[workspace.dependencies]` and `[patch]`
-sections of the root `Cargo.toml`: until they point at the in-repository `kernel-grammars/` crate and at published
-Moot kit sources, the build works only on a machine that has those paths. Tell the user; do not rewrite the
-manifest unless they ask.
+If the build stops while fetching `https://github.com/codedaptive/mootx01-ee` (git asks for a username), the machine
+has no read access to it: the Moot Kits in `[workspace.dependencies]` of the root `Cargo.toml` come from there until
+Moot publishes them. Tell the user; do not rewrite the manifest unless they ask.
 
 ### 3. Verify the binary
 
-    tessera --version
-    tessera --help
+    ccting --version
+    ccting --help
 
-`--version` prints `0.1.0 (<commit>)`, the build's commit in brackets. If `tessera` is not found, the release folder is not on `PATH`; say so and let the user
+`--version` prints `0.1.0 (<commit>)`, the build's commit in brackets. If `ccting` is not found, the release folder is not on `PATH`; say so and let the user
 choose how to add it.
 
 ### 4. Index a project
 
     cd <project>
-    tessera init .
-    tessera status
+    ccting init .
+    ccting status
 
 `status` ends with `Index is up to date` when the index matches the files.
 
 ### 5. Try it
 
-    tessera query <name>
-    tessera node <name>
-    tessera callers <name>
-    tessera affected <a source file>
+    ccting query <name>
+    ccting node <name>
+    ccting callers <name>
+    ccting affected <a source file>
 
 ### 6. Wire an MCP client, if the user wants one
 
-With the user's approval, `tessera install --target <claude|codex|cursor> --mode mcp` writes the entry for you. By
+With the user's approval, `ccting install --target <claude|codex|cursor> --mode mcp` writes the entry for you. By
 hand, add this entry to the client's MCP configuration:
 
     {
       "mcpServers": {
         "codegraph": {
-          "command": "tessera",
+          "command": "ccting",
           "args": ["serve", "--mcp"]
         }
       }
@@ -165,11 +162,11 @@ If the client already has a `codegraph` entry that points at CodeGraph, do not r
 
 Restart the client, then confirm it lists `codegraph_explore`. To verify without a client:
 
-    tessera botlink ping
-    tessera botlink call codegraph_explore --projectPath "$PWD" --query "<name>"
+    ccting botlink ping
+    ccting botlink call codegraph_explore --projectPath "$PWD" --query "<name>"
 
 `ping` prints one JSON object with `"ok":true`. It starts the background server if none is running;
-`tessera daemon` shows it and `tessera daemon --stop` stops it.
+`ccting daemon` shows it and `ccting daemon --stop` stops it.
 
 ## Using the tools well
 
@@ -185,31 +182,30 @@ Restart the client, then confirm it lists `codegraph_explore`. To verify without
   directly.
 - **Let the server build a missing index.** When an answer says an index is being built, use your own tools for
   that code and retry later.
-- **No MCP connection?** `tessera botlink call <tool> --projectPath <path> --<key> <value>` runs one call and
+- **No MCP connection?** `ccting botlink call <tool> --projectPath <path> --<key> <value>` runs one call and
   prints one JSON value. Exit 0 is a result, 2 a tool error, 1 a transport failure, 64 bad arguments.
 
 ## Explain what changed
 
 After a successful setup, tell the user:
 
-- where the binary is, and that `ts` is a symlink to it;
-- that the project now has a `.codegraph/` folder, which git ignores, and that `tessera uninit` removes it;
+- where the binary is;
+- that the project now has a `.codegraph/` folder, which git ignores, and that `ccting uninit` removes it;
 - whether git hooks were installed, and in which repository;
 - which client configuration you changed, if any;
-- that a background server may be running (`tessera daemon`), and where its state folder is.
+- that a background server may be running (`ccting daemon`), and where its state folder is.
 
 ## Troubleshooting
 
 | What you see | What to do |
 |---|---|
-| `tessera: command not found` | The release folder is not on `PATH` |
+| `ccting: command not found` | The release folder is not on `PATH` |
 | `error: unknown command 'install'` | The binary is older than install. Rebuild from source |
-| `ts` does something else | Another `ts` (moreutils) is first on `PATH`. Use `tessera` |
 | `missing argument: root path to the code you wish to query` | Add `projectPath` to the tool call |
 | `ripgrep not found ... install rg or set CODEGRAPH_RG to its path` | `grep` needs ripgrep |
-| `tessera checkpoint` exits 3 | The index is behind the working tree. Run `tessera sync`, or `tessera checkpoint --fresh` |
-| Indexing is blocked by a lock left by a dead process | `tessera unlock` |
-| `No CodeGraph server running.` from `tessera daemon` | Nothing is wrong: the next MCP session or `botlink` call starts one |
+| `ccting checkpoint` exits 3 | The index is behind the working tree. Run `ccting sync`, or `ccting checkpoint --fresh` |
+| Indexing is blocked by a lock left by a dead process | `ccting unlock` |
+| `No CodeGraph server running.` from `ccting daemon` | Nothing is wrong: the next MCP session or `botlink` call starts one |
 | `--help` is an unknown option for `grep`, `blast`, `orphans`, `suspects`, `daemon` or `botlink` | Their options are in the README |
 | The output says "CodeGraph" | Tessera prints CodeGraph's messages unchanged |
 | A document and the code disagree | Trust the code, and tell the user which you used |
@@ -218,8 +214,8 @@ After a successful setup, tell the user:
 
 Before you say Tessera is set up:
 
-- `tessera --version` ran and printed a version.
-- `tessera status` ran in the project and reported an index.
+- `ccting --version` ran and printed a version.
+- `ccting status` ran in the project and reported an index.
 - One question (`query`, `callers` or an `explore` call) returned an answer from the project's own code.
 - Any client configuration was changed only where the user agreed.
 - The user knows about `.codegraph/`, any git hooks, and the background server.

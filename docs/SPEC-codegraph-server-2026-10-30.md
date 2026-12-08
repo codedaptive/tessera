@@ -12,7 +12,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 
 ## Launch settings (headers over HTTP, flags on `serve --mcp`; rule 21)
 
-4. **Repo anchor.** The session's launch directory fixes its repo. A call whose path is outside that repo is rejected.
+4. **Repo anchor.** The session's launch directory fixes its repo. A call whose path is outside that repo is rejected. A `ccting` command's anchor is the repo of the index it picked (rule 39).
 5. **Focus.** `--focus <dir>` (repeatable) applies to the session and all its subagents.
    - Finding tools (search, explore, grep) default to the focus directories, and the caller can ask for the whole repo.
    - Impact tools (callers, impact, blast) always cover the whole repo, and list results outside the focus separately.
@@ -161,6 +161,7 @@ MISSION, Done, item 7: `ccting` sends each question to the one server, and no co
      - The choice includes the index folder's name, which `CODEGRAPH_DIR` sets in the command's own shell, as the fork reads it (a plain folder name; `.codegraph` when it is unset or invalid). It travels as a field of the request, not as the server's environment.
      - The server opens, and the builder writes, the index in that folder. Open indexes and builder holds are kept per root and folder, so one root's indexes under two folder names never share a handle, and rule 2's idle close applies to each on its own.
      - The file walk and the watcher for that index skip that folder, as the fork's skip the folder its own process names. `.codegraph` and every `.codegraph-*` folder are always skipped.
+     - A command has no launch directory of its own, so the index root it picked stands as one. Rule 4's anchor for its requests, control requests and tool calls alike, is the repo of that root, and the builder's hold on the root is asked under that anchor. A path at or below the root is never refused, one in a nested repo included, so a command answers wherever the fork's would.
 40. **Index writes go to the builder through the server** (rule 9). `init`, `index`, `sync` and `checkpoint --fresh` ask the server, which queues the work on the builder and answers when it is done. The builder takes any root it is asked for. No command writes an index itself, not even as a fallback when the builder does not answer.
 41. **`serve --mcp` never answers from an index it opens itself.** It reaches or starts the machine server (rule 22). If it cannot, each tool call is answered with an error that says why in plain words. Requests that read no index, such as `initialize`, `ping` and `tools/list`, are still answered, so the session sees its tools and gets the reason when it calls one.
 42. **`CODEGRAPH_NO_DAEMON` changes nothing.** A command or `serve --mcp` that finds it set writes one line on stderr saying the variable is ignored, and goes on through the server.
@@ -171,7 +172,7 @@ MISSION, Done, item 7: `ccting` sends each question to the one server, and no co
 
 MISSION, Done, item 13. These rules add lines and fields to answers; they change no entry, so the entries still match the fork's (MISSION, Done, item 1: output text and JSON fields are not compared).
 
-45. **Every `callers`, `impact`, `orphans` and `affected` answer says whether it is complete,** and so does every `references`, `reachable` and `orphaned-by` answer (rule 57). It is complete only when none of the reasons in rule 46 applies to it. Otherwise it may be missing edges, and it names each reason that applies, with the files, names or counts behind it.
+45. **Every `callers`, `impact`, `orphans` and `affected` answer says whether it is complete,** and so does every `references`, `reachable` and `orphaned-by` answer, and every `inline-check` answer that lists call sites (rules 57 and 64). It is complete only when none of the reasons in rule 46 applies to it. Otherwise it may be missing edges, and it names each reason that applies, with the files, names or counts behind it.
    - In text: after the entries, and before the index lines (rule 53), one line: `Complete.` or `May be missing edges: <reason>; <reason>`. Each reason is its plain words from rule 46 followed by what it applies to (for example `3 unresolved references named parse`).
    - In JSON: `"completeness": {"complete": <bool>, "reasons": [{"kind": "<kind>", "detail": "<plain words>"}]}`.
    - The CLI command and the MCP tool give the same line and the same object.
@@ -250,8 +251,8 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - **Files and hashes.** Each answer that names files carries `"files": [{"file": "<path>", "hash": "<disk hash>", "stale": <bool>}]`, one entry for each file it names, in path order (rule 33's hash and `stale`).
      - A file whose disk differs from the index is caught up first, as rule 36 does.
      - A file still stale after the call's time bound is listed with `stale: true` and its disk hash, and the answer's completeness gives `stale` (rule 46).
-     - `references` leaves out a stale file's places, because their lines may no longer be right. `reachable` and `orphaned-by` keep their entries.
-   - **Completeness.** `references`, `reachable` and `orphaned-by` say whether they are complete, as rule 45 says and with rule 46's reasons. A place, a caller or an orphan the index cannot see is what they may be missing.
+     - `references` leaves out a stale file's places, because their lines may no longer be right, and `inline-check` leaves out its call sites. `reachable` and `orphaned-by` keep their entries.
+   - **Completeness.** `references`, `reachable` and `orphaned-by` say whether they are complete, as rule 45 says and with rule 46's reasons, and so does `inline-check` when it lists call sites. A place, a caller, an orphan or a call site the index cannot see is what they may be missing.
    - **State.** Every answer names its index state (rule 53).
    - **Languages.** `module-path`, `imports` and `inline-check` answer for Rust and Python. For any other language they answer `{"unsupported": "not supported for <language> yet"}`, so that Xiu can pass the words on. Part B's three answers work for every language Tessera indexes.
 58. **Which functions are tests.** A function or method is a test when `orphans`' test rule says so (fork `orphans.ts` `isTest`; `crates/tool-orphans/src/orphans/is_test.rs`):
@@ -321,19 +322,24 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - **`inlinable: true`** gives `body` and `params`.
      - `body` is the one expression the function returns, or its one expression statement, as written, without `return` and without a trailing `;`.
      - `params` lists each parameter in order as `{name, text}`. `name` is the name it binds: `self` and Python's `cls` included, and `null` for a Rust pattern. `text` is the parameter as written, with any type or default.
-   - **`inlinable: false`** gives `reason`, the first that applies, in the contract's order. It also gives `call_sites`: B1's `use` places that come from `calls` edges, each with `"side_effects": <bool>`, beside `files`.
+   - **`inlinable: false`** gives `reason`, the first that applies, in the contract's order.
      1. `defer`: the function is `async`.
         - Rust: the body binds a name with `let`, at any depth (the value then drops at a point inlining would move), or invokes a macro whose last path segment is `defer`.
         - Python: the body yields (a generator), or holds a `try` with `finally`, or a `with` or `async with`.
      2. `spawn`: the body calls a function or macro whose last path segment is one of these:
         - Rust: `spawn`, `spawn_blocking`, `spawn_local`, `scope`;
         - Python: `Thread`, `Process`, `Timer`, `start_new_thread`, `create_task`, `ensure_future`, `run_in_executor`, `submit`, `spawn`.
-     3. `captures`: the function is declared inside another function or method, and its body reads a name that the enclosing one binds (a parameter or a local). Python's `nonlocal` and `global` also count.
+     3. `captures`: the function is declared inside another function or method, and its body reads a name that the enclosing one binds (a parameter or a local). Python's `nonlocal` also counts, and so does `global` in any function, nested or not.
      4. `multi-return`: the body returns from more than one place, or returns several values.
         - More than one place: a `return` inside the expression (other than the leading one), Rust's `?`, or a Python `return` inside a compound statement.
         - Several values: a tuple, Rust `(a, b)`, Python `a, b` or `(a, b)`.
      5. `side-effect-arg`: a call site passes an argument with side effects.
-        - An argument has none when it is a literal, a name or path, a field, attribute, index or subscript of one, a borrow of one (`&x`, `&mut x`), or an operator applied to these.
+        - An argument has none when it is a literal, a name or path, a field, attribute, index or subscript of one, a borrow of one (`&x`, `&mut x`), or an operator applied to these. Rust's `()` and Python's `...`, `None`, `True` and `False` are literals.
+        - A Python splat (`*xs`, `**kw`) or keyword argument (`k=v`) has side effects only when the expression it holds does.
         - Anything else has side effects: a call, a method or macro call, `await`, an assignment (Python's `:=` too), `yield`, a closure or lambda.
-     6. `not-single-statement`: the body is not exactly one statement or expression. A Python docstring that opens the body is not counted. A Rust tail expression, or one statement ending in `;`, is one statement.
+        - A call site whose arguments cannot be read counts as passing one with side effects. That is a place where the name cannot be found on its line, where no argument list follows the name as written, or where the argument list holds a parse error.
+     6. `not-single-statement`: the body is not exactly one statement or expression, or its one statement is not an expression, so there is no `body` to give. A Python docstring that opens the body is not counted. A Rust tail expression, or one statement ending in `;`, is one statement.
+        - Not expressions: Python's `pass`, `raise`, `assert`, `del`, `import`, `global` and `nonlocal`, its assignments (`x = 1`, `x += 1`, `x: int = 1`) and its compound statements (`if`, `for`, `while`, `try`, `match`); a Rust `let` or an item declared in the body; and a bare `return` in either language. Where an earlier reason also applies, it is the one given: `let` answers `defer`, and `global` and `nonlocal` answer `captures`.
+        - In Rust, `if`, `match`, `loop`, `while`, `for` and a block are expressions.
+   - **`call_sites`.** Both answers list the function's call sites, beside `files` and the completeness rule 45 gives. They are B1's `use` places that come from `calls` edges, each with `"side_effects": <bool>`, true when the call site passes an argument with side effects (reason 5). In an `inlinable: true` answer every call site has `side_effects: false`, since reason 5 would apply otherwise.
 

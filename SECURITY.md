@@ -15,7 +15,7 @@ what it touches, what it does not defend against, and how to report a problem.
 
 ### Refuses
 
-- **System and credential folders.** `tessera init` and `tessera index` refuse your home folder, a parent of it,
+- **System and credential folders.** `ccting init` and `ccting index` refuse your home folder, a parent of it,
   or the filesystem root, unless you pass `--force`. A tool call is refused when its `projectPath` is one of the
   system roots themselves (`/`, `/etc`, `/usr`, `/var`, `/tmp` and the like), or is `~/.ssh`, `~/.gnupg`, `~/.aws`
   or `~/.config` or anything under them.
@@ -30,15 +30,15 @@ what it touches, what it does not defend against, and how to report a problem.
 - **The server's state folder,** `~/.local/state/tessera` (`$XDG_STATE_HOME/tessera` when set) or the absolute
   path in `CODEGRAPH_STATE_DIR`: among other files,
   the server's lock, its Unix socket, its log, the builder's log and the build queue.
-- **Git hooks, only when you agree.** Where live file watching is unavailable, `tessera init` offers to add a
-  block that runs `tessera sync` to the repository's `post-commit`, `post-merge` and `post-checkout` hooks. It is
+- **Git hooks, only when you agree.** Where live file watching is unavailable, `ccting init` offers to add a
+  block that runs `ccting sync` to the repository's `post-commit`, `post-merge` and `post-checkout` hooks. It is
   written when you accept the offer or pass `--yes`. Existing hook content is kept, and a hook that is not a shell
   script is left alone. This is the only write into a repository's git folder.
 
 ### Runs
 
 - **`git`,** for the reads above.
-- **`rg` (ripgrep),** for `tessera grep` and the `codegraph_grep` tool.
+- **`rg` (ripgrep),** for `ccting grep` and the `codegraph_grep` tool.
 - **Itself,** as the background server and as the index builder.
 - **On macOS, `ps`, `/usr/bin/vm_stat` and `/bin/cp`,** to tell a lock's holder from a later process with the same
   pid, to size the indexing work, and to copy an index between worktrees.
@@ -46,7 +46,7 @@ what it touches, what it does not defend against, and how to report a problem.
 ### The network
 
 - **The server does not listen on the network.** It listens on a Unix socket in its state folder, which it makes
-  readable and writable by its owner only. `tessera botlink` accepts only a local socket path and refuses an
+  readable and writable by its owner only. `ccting botlink` accepts only a local socket path and refuses an
   `--http` address.
 - **One step can reach a remote.** The server's daily maintenance asks git for the release tags of the Moot kit
   repositories recorded when the binary was built (`git ls-remote --tags origin`, run in those checkouts). On a
@@ -72,8 +72,8 @@ if it had read the file itself.
 **Answers are not proof.** Call edges across files may be bound by name, and one can be wrong. Do not use a
 Tessera answer as the only evidence that code is unreachable or that a change is safe.
 
-**Hooks run with your privileges.** A git hook Tessera installs runs `tessera sync` as you after a commit, merge
-or checkout. It runs whichever `tessera` comes first on `PATH`.
+**Hooks run with your privileges.** A git hook Tessera installs runs `ccting sync` as you after a commit, merge
+or checkout. It runs whichever `ccting` comes first on `PATH`.
 
 **Two tools, two folders.** Tessera's server keeps its state in `~/.local/state/tessera`, CodeGraph's in
 `~/.codegraph`. Both read `CODEGRAPH_STATE_DIR`, so when it is set for one, give the other a different absolute path.
@@ -90,7 +90,7 @@ run. When releases begin, this section will say how they are signed and how to c
 Use GitHub's "Report a vulnerability" form under this repository's Security tab, or email
 <security@codedaptive.com>.
 
-A useful report names the command or MCP tool involved, the version (`tessera --version`) or commit, the platform,
+A useful report names the command or MCP tool involved, the version (`ccting --version`) or commit, the platform,
 and enough detail to reproduce what you saw.
 
 ## What counts

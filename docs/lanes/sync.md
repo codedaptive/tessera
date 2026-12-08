@@ -157,7 +157,7 @@ Test-only items are not listed.
   (`stamp_indexed_frameworks`); a sync follows the
   frameworks (`follow_sync_frameworks`). Health follows S-142 (fork index.ts:3000-3006): a `parser_error` row needs a re-index; a zero-node row with
   a parse error, `kernel_cancelled` included, has parse errors; a zero-node row with no error needs a re-index.
-  Called by cli-index's `status`, in both output formats (`status_command.rs`); tool-status does not read it yet (S-134).
+  Called by cli-index's `status`, in both output formats (`with_index_facts.rs`, under `status_cli_command.rs`, answered by the machine server); tool-status does not read it yet (S-134).
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
   `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count,
   shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
@@ -217,8 +217,9 @@ Test-only items are not listed.
   `GitEnvPolicy`, `VcsError`, `VcsFailure` and the answer types, and keeps its own copy of the spawn kernel ccvcslib
   keeps private (`git_output` over `git_run`, `wait_bounded`, `read_child_activity`, `git_env_removes`, under
   ccvcslib's env rule) for tool-support's calls (and `shared::git`'s re-export) until they move onto ccvcslib. Every
-  other version-control question sync's production code asks goes through ccvcslib's public calls, with two
-  exceptions: `repo-state::locate_repository` reads a worktree's `.git` file and its `commondir` itself, and builder's
+  other version-control question sync's production code asks goes through ccvcslib's public calls, except two that
+  do not yet (spec rule 19 allows no exception; MISSION Done 9 stays open on them until ccvcslib has a no-spawn call
+  for them): `repo-state::locate_repository` reads a worktree's `.git` file and its `commondir` itself, and builder's
   `judged_worktree` finds a root's repository by an lstat of each `.git` from the root up, as the fork's
   judgedWorktree does, so a dangling `.git` link counts as present and the root is judged indeterminate. The
   watcher's `.git` name tests are path filters, not version-control reads. `VcsError::Failed`
@@ -517,7 +518,9 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
    (`builder/cold_build_root.rs`, the fork's `seedOrBuild`, seed.ts:1095-1106) after the admission (`admit_cold_build`,
    seed.ts:781-811), which refuses with nothing queued; a failed build answers `none` and is not tried again until the builder restarts.
    A worktree's own abandoned index (`is_abandoned_index`, seed.ts:280-303) is discarded right before its seed or cold
-   build is queued. With `CODEGRAPH_NO_AUTO_SEED=1` (read per call from the service's `env`, `seedingDisabled`,
+   build is queued. Whether the root has a `.git` entry is asked through ccvcslib's `own_repository`; it differs from
+   the fork's `existsSync` only for a `.git` that is a device, FIFO or socket, which ccvcslib answers as no repository
+   (its test `symlink_to_neither_file_nor_folder_is_none`), so such a root's index is never judged abandoned. With `CODEGRAPH_NO_AUTO_SEED=1` (read per call from the service's `env`, `seedingDisabled`,
    seed.ts:150-153) nothing is seeded, cold-built or discarded: a root whose index is not abandoned is held as usual,
    any other answers `none`. An explicit `seedWorktree` that seeds ok also holds its root
    (`builder/seed_worktree.rs` `seed_from`, `hold_root`), so its catch-up follows as after an `ensure`'s seed (spec

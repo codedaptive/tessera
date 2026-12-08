@@ -18,9 +18,9 @@ A good issue includes:
 - the command or MCP tool and its arguments;
 - what Tessera answered and what you expected;
 - the smallest piece of code that shows it, and its language;
-- `tessera --version`, or the commit you built, and your platform.
+- `ccting --version`, or the commit you built, and your platform.
 
-A missed or wrong call edge is worth reporting even when `tessera suspects` already lists it.
+A missed or wrong call edge is worth reporting even when `ccting suspects` already lists it.
 
 ---
 
@@ -57,8 +57,8 @@ You need a recent stable Rust toolchain, a C compiler, `make` and `python3`. Eve
 | The release binary | `make bin-release` |
 | Files over the size guideline | `make lines DIR=crates/<crate>` |
 
-A fresh clone does not build until the path dependencies in the root `Cargo.toml` point at published sources; the
-README's [Install](README.md#install) section says where that stands.
+A fresh clone builds only with read access to `codedaptive/mootx01-ee`, where Moot's Kits come from until Moot
+publishes them; every other dependency is public. The README's [Install](README.md#install) section has the details.
 
 ### Three kinds of test
 
