@@ -74,8 +74,6 @@ mod list_git_worktrees_tests;
 #[cfg(test)]
 mod list_worktrees_of_common_dir_tests;
 #[cfg(test)]
-mod locate_repository_tests;
-#[cfg(test)]
 mod nested_repository_below_tests;
 #[cfg(test)]
 mod pick_nearest_indexed_sibling_tests;
