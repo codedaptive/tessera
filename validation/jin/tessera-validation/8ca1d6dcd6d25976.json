@@ -1,5 +1,5 @@
 {
-  "build": "src+62d5eb19c8b4",
+  "build": "src+adaa891e96db",
   "check": {
     "definition": {
       "also": [],
@@ -8,12 +8,12 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/server/jin.toml",
+      "file": "crates/tessera/tests/validation/jin.toml",
       "fresh": null,
-      "id": "tessera-server",
+      "id": "tessera-validation",
       "ignore": [],
       "kind": "test",
-      "level": "integration",
+      "level": "validation",
       "limit_secs": null,
       "numbers": [],
       "outside": [],
@@ -25,32 +25,30 @@
         "test",
         "--manifest-path",
         "../../Cargo.toml",
+        "--release",
         "--test",
-        "server",
-        "--",
-        "--skip",
-        "unit::"
+        "validation"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "a74d6e77ebb0f6946d49104d0b67740ace77af7b558ef53c5eae2c927ec7c9a9",
-    "id": "tessera-server",
+    "definition_hash": "3bd698e98100905d9ae45a841005ca2254c832337650f29593ceec5cbade880d",
+    "id": "tessera-validation",
     "kind": "test",
-    "level": "integration"
+    "level": "validation"
   },
   "code": {
-    "after": "de084f93c1724b385e605e93a6a94660946f8801625c623e4479e5d7bf7a0c35",
-    "before": "de084f93c1724b385e605e93a6a94660946f8801625c623e4479e5d7bf7a0c35",
+    "after": "861630390e4b05b6a120623c9f9a597a08d5e73e631066f3c46372259609e351",
+    "before": "861630390e4b05b6a120623c9f9a597a08d5e73e631066f3c46372259609e351",
     "clean": false,
-    "commit": "fcbe5ada5d7907258833c572887db8228f879cdd",
+    "commit": "18a30907922c6841ff24c4e258686ffd3a914cf7",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
       ".gitignore": "a13a30bbc8045080235b4003056a035b81032ba6a075bf70f63aa461d62890e1",
       "Cargo.lock": "013dfee60241fe022759e1f01adec6243c163ebcd23915048ddcea133586402e",
-      "Cargo.toml": "2e70e90540f65742e78a0a262613d4544c84f36ee52ed4393b9f585bfdad2802",
+      "Cargo.toml": "a5118208cf59867b9ec6b3fed976bbfed3fe1adfc2cc0b645f6138d1041a4715",
       "LICENSE": "3ca62d355c9c84319d0e0f210d1f3df46bed2269a1fd54a7a8078086377d7c3f",
       "Makefile": "c6c7ea43813ce2c92b8a54a4200a344d203ba351741f14271d310378fa79747d",
       "crates/builder-process/Cargo.toml": "5e36c28fe483e8956c29c206e7c166a7d254993a81b9b855314a99fc00ca3b57",
@@ -15902,10 +15900,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "6cefe9d63f269af1",
+  "id": "8ca1d6dcd6d25976",
   "log": {
-    "chars": 8477,
-    "hash": "0defd0189af25ce9bfe35b5185c2a46373449627c786877481350100852b8266"
+    "chars": 24282,
+    "hash": "f9f3344cbaef2875d480f891a0a99097ec81f4f94e1393bb46de4defb8f210bc"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -15915,22 +15913,38 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "e244c8eb3eee0b10a41c4754b10944ce1178016e39630fa29aad70e393d05ae5",
+  "signature": "8890a0339397b08c4a5f78fc55ca3b64b36ba26c889a9beea14ef23e1b01b7ba",
   "tests": {
-    "earlier_list": "1e0dcfd6af573e82",
+    "earlier_list": "190148d343988928",
     "failed": 0,
     "failures": [],
-    "list": "1e0dcfd6af573e82",
+    "list": "190148d343988928",
     "missing": [],
-    "passed": 39,
-    "skipped": 0
+    "passed": 139,
+    "skipped": 14,
+    "skipped_names": [
+      "resolve::frameworks_detection::the_default_detectors_on_the_pin_name_swiftui_then_uikit",
+      "resolve::frameworks_detection::the_rust_detector_is_false_at_the_pin_which_has_no_root_manifest",
+      "resolve::frameworks_detection::the_swift_objc_bridge_detector_is_false_at_the_pin_which_has_no_objc_implementation",
+      "resolve::frameworks_detection::the_swiftui_witness_at_the_pin_is_the_setup_app_import_on_line_seven",
+      "resolve::frameworks_detection::the_uikit_witness_at_the_pin_is_the_share_controller_import_on_line_five",
+      "resolve::frameworks_detection::the_vapor_detector_is_false_at_the_pin",
+      "resolve::three_min_js_census::rit_three_min_js_interface_impl_census",
+      "server::nav::query::validation_unknown_kind_and_infinite_limit_report_the_forks_datatype_mismatch",
+      "server::nav::query::validation_unknown_kind_and_nan_limit_report_the_forks_datatype_mismatch",
+      "store_perf::store_perf_with_memos",
+      "store_perf::store_perf_without_memos",
+      "sync::index_measurement::rit_cold_build_of_src",
+      "sync::sync_measurement::rit_one_file_sync_of_src",
+      "sync::watch_sync_measurement::rit_edit_to_store_latency_on_src"
+    ]
   },
   "time": {
-    "build_seconds": 23.73,
-    "cpu_seconds": 7.61,
+    "build_seconds": 20.2,
+    "cpu_seconds": 57.87,
     "load": null,
-    "started_ms": 1796696920339,
-    "wall_seconds": 41.414154042
+    "started_ms": 1796701452005,
+    "wall_seconds": 99.315189791
   },
   "tools": {
     "cargo": "1.95.0",
