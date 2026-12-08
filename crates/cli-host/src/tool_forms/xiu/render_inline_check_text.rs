@@ -8,11 +8,12 @@ use super::xiu_state_lines::xiu_state_lines;
 use serde_json::Value;
 
 /// The answer's lines, then `xiu_state_lines`. A `candidates` list is `lookup_miss_text`'s lines. An `unsupported`
-/// answer is its words, after `<id>` when it has one (an unsupported language has none); a stale target is `<id>`,
-/// `<file>` and `hash <hash>` (`none` when null), its file a `Stale:` line. Otherwise `<id>` then the verdict
-/// (`verdict_text`), then `Call sites:` and `  <file>:<line>:<col>-<end_col>` per call site, `  side effects` added
-/// when it has them and `  unverified` when its `verified` is false, or `No call sites found in the index` in their
-/// place when there are none; then `xiu_files_text`'s block, whose stale files are `Stale:` lines.
+/// answer is its words, after `<id>` when it has one (spec rule 57: an unsupported language has none); a stale
+/// target is `<id>`, `<file>` and `hash <hash>` (`none` when null), its file a `Stale:` line. Otherwise `<id>` then
+/// the verdict (`verdict_text`), then `Call sites:` and `  <file>:<line>:<col>-<end_col>` per call site,
+/// `  side effects` added when it has them and `  unverified` when its `verified` is false, or
+/// `No call sites found in the index` in their place when there are none; then `xiu_files_text`'s block, whose stale
+/// files are `Stale:` lines.
 pub(crate) fn render_inline_check_text(answer: &Value) -> String {
     if let Some((text, stale)) = lookup_miss_text(answer) {
         return text + &xiu_state_lines(&stale, answer);
