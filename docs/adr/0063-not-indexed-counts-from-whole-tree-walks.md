@@ -35,6 +35,17 @@
   it walks its whole folder) would undercount a sparse folder: its counts would leave out every path the base answers
   for.
 
+## Addendum (Orc-Tessera #21008, from sync #21006, same day)
+
+- **A sparse walk removes the layer's earlier counts.** A layer whose walk finds its folder sparse deletes its own
+  counts in that walk's closing write, and a layer emptied for a rebuild loses them with its rows.
+  - The counts are then absent, not `0`, so readers fall through to the base.
+  - Otherwise a layer rebuilt sparse after a full walk would keep counts its folder no longer matches, and readers
+    would take them as the topmost layer's.
+- **A folder narrowed by sparse-checkout, with no walk, keeps its last counts.** The narrowing arrives as deletions.
+  The counts still come from that folder's last whole-tree walk, and they age as the rule says any count does
+  between such walks.
+
 ## Consequences
 
 - Sync writes the two counts in the closing write of a cold build, a whole-tree sync and a whole-tree fold
