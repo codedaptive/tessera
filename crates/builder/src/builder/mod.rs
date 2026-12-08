@@ -9,7 +9,8 @@
 //! `register` request the registry's `RegisteredProject`, the `init` request an `InitAnswer`, the `index` request a
 //! `BuildAnswer`, and the `sync` request a `SyncAnswer` beside its file count; `format_job_line` writes its job-log
 //! lines.
-//! `REBUILD_IN_PROGRESS_MESSAGE` is the `seedWorktree` failure for a root another process's rebuild holds.
+//! `REBUILD_IN_PROGRESS_MESSAGE` is the `seedWorktree`, `init` and `removeIndex` failure for a root another
+//! process's rebuild holds.
 //! `open_layer_base` opens a layer's base read-only and `read_layer_currency` (`read_layer_currency_in` for a named
 //! index folder) reads whether a layer root's overlay is current, for readers that must not answer from a stale layer.
 //! Holds, jobs and their lock files are kept per root and index folder (SPEC rule 39); `BuilderService::freshness_in`
@@ -128,6 +129,7 @@ mod sync_paths_root;
 mod sync_root;
 mod sync_answer;
 mod sync_answer_from;
+mod take_writer_in;
 mod unbuilt_directory;
 pub use builder_freshness::BuilderFreshness;
 pub use build_answer::BuildAnswer;
