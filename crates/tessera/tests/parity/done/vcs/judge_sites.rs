@@ -7,17 +7,13 @@ use crate::done::Assertion;
 const NAME_FILTER: &str = "a name test on a path: reads no version-control file or state";
 const TEST: &str = "test code: listed apart, not judged (server spec rule 19 exempts the test helpers that build real repos)";
 const BUILD: &str = "build script: not production code, not judged";
-const OPEN: &str = "an open question, not a new finding";
 
-/// Assertion 9a over `sites`, with `classes` (site_classes.tsv) naming the production sites that are name tests and
-/// the production sites that wait on an open question. Production sites only are judged, each by
-/// judge_production_site: a NameFilter goes to name_filters; a Failure is a failure line,
-/// `path:line [owner] <reason>: text`, to which a matching `open-question` row adds
-/// ` (an open question, not a new finding: <why>)`, so the report names the question while the site still fails,
-/// and lane_note's note, when it has one, adds ` (<note>)`. Test and build sites are listed, not judged; a class row
-/// matching no site is listed as stale, not a failure (a moved site shows up as a failure anyway). 9a passes with no
-/// failure; its evidence is the failure count and the failure lines joined by "; ", its owner the failures' distinct
-/// owners joined ", ", its site the first failure's.
+/// Assertion 9a over `sites`, with `classes` (site_classes.tsv) naming the production sites that are name tests.
+/// Production sites only are judged, each by judge_production_site: a NameFilter goes to name_filters; a Failure is a
+/// failure line, `path:line [owner] <reason>: text`, to which lane_note's note, when it has one, adds ` (<note>)`.
+/// Test and build sites are listed, not judged; a class row matching no site is listed as stale, not a failure (a
+/// moved site shows up as a failure anyway). 9a passes with no failure; its evidence is the failure count and the
+/// failure lines joined by "; ", its owner the failures' distinct owners joined ", ", its site the first failure's.
 pub fn judge_sites(sites: &[Site], classes: &[SiteClass]) -> SiteJudgement {
     let mut judgement = SiteJudgement {
         assertion: Assertion { id: "9a".into(), pass: true, evidence: String::new(), owner: String::new(), site: String::new() },
@@ -48,14 +44,10 @@ pub fn judge_sites(sites: &[Site], classes: &[SiteClass]) -> SiteJudgement {
                 used[index] = true;
                 judgement.name_filters.push(format!("{at}: {} ({NAME_FILTER}; {})", site.text, classes[index].why));
             }
-            ProductionVerdict::Failure { reason, question } => {
-                let open = question.map_or(String::new(), |index| {
-                    used[index] = true;
-                    format!(" ({OPEN}: {})", classes[index].why)
-                });
+            ProductionVerdict::Failure { reason } => {
                 let lane = lane_note(&site.path).map_or(String::new(), |note| format!(" ({note})"));
                 let owner = owning_lane(&site.path);
-                failures.push(format!("{at} [{owner}] {reason}: {}{open}{lane}", site.text));
+                failures.push(format!("{at} [{owner}] {reason}: {}{lane}", site.text));
                 first_failure.get_or_insert(at);
                 if !owners.contains(&owner) {
                     owners.push(owner);
