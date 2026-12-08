@@ -17,11 +17,11 @@ use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 use std::path::Path;
 
-/// One read of explore's answer in one state of the index, with the records of its used files and, when it settled
-/// with an answer, the used files that differ on disk or are gone from it and the move of the folder's revision from
-/// the one recorded.
+/// One read of explore's answer in one state of the index, with the records of its used files and whether the index's
+/// copied-in mark is set and, when it settled with an answer, the used files that differ on disk or are gone from it
+/// and the move of the folder's revision from the one recorded.
 type ExploreRead =
-    (StateRead<Result<(ExploreAnswer, Vec<FileRecord>), String>>, Vec<String>, Option<RevisionMove>);
+    (StateRead<Result<(ExploreAnswer, Vec<FileRecord>, bool), String>>, Vec<String>, Option<RevisionMove>);
 
 /// Builds explore's answer to `query` in one state of `project`'s index (`IndexedProject::read_state`;
 /// SPEC-codegraph-server rule 54). The used files are those of the answer's file sections
@@ -29,8 +29,9 @@ type ExploreRead =
 /// with a used file that differs on disk or is gone from it (`stale_files`, rule 53) or with the folder's
 /// checked-out revision moved from the one its top layer records (`folder_revision_moved`: a branch switch or
 /// checkout, a folder that has no revision beside a recorded one, or an empty revision while a full write is in
-/// flight), and `fresh_sync` is lent, the root is caught up once (`catch_up`, rule 55) and the same read runs once
-/// more; the answer is then that second read's in full, its stale files, emission and diagnostics, so a file the
+/// flight; never while the index's copied-in mark, read in the same state with `Store::copied_in`, is set: then no
+/// `Folder:` line, no moved files and no catch-up for the revision), and `fresh_sync` is lent, the root is caught up
+/// once (`catch_up`, rule 55) and the same read runs once more; the answer is then that second read's in full, its stale files, emission and diagnostics, so a file the
 /// catch-up did not bring level (a gone file the sync did not drop included) is still left out and listed stale.
 /// Otherwise the first read is answered, with no sync. When the read answered still shows the revision moved, its
 /// stale files are the used files that differ on disk or are gone from it, then the used files that differ from the
@@ -83,8 +84,8 @@ fn settled(
     read.map_err(|error| (tool_failure(&error.to_string()), None))
 }
 
-/// One read of explore's answer in one state of `project`'s index, its stale used files and the folder's revision
-/// move.
+/// One read of explore's answer in one state of `project`'s index, with whether the index's copied-in mark is set
+/// (`Store::copied_in`), its stale used files and the folder's revision move, none while the mark is set.
 fn read_explore(
     project: &IndexedProject,
     query: &str,
@@ -93,15 +94,17 @@ fn read_explore(
     node_listed: bool,
 ) -> Result<ExploreRead, StoreError> {
     let outcome = project.read_state(|p| {
+        let copied_in = p.graph().store().copied_in()?;
         Ok(build_explore_with_capabilities(p, query, args, prior, node_listed).map(|answer| {
             let used = used_records(p, answer.section_paths.iter().map(String::as_str));
-            (answer, used)
+            (answer, used, copied_in)
         }))
     })?;
     let (stale, moved) = match &outcome {
-        StateRead::Read { value: Ok((_, used)), states } => {
-            (stale_files(project.root(), used), folder_revision_moved(project.root(), states))
-        }
+        StateRead::Read { value: Ok((_, used, copied_in)), states } => (
+            stale_files(project.root(), used),
+            if *copied_in { None } else { folder_revision_moved(project.root(), states) },
+        ),
         _ => (Vec::new(), None),
     };
     Ok((outcome, stale, moved))
@@ -110,7 +113,7 @@ fn read_explore(
 /// The tool answer of the read `explore_parts` answers from, writing its pending diagnostics.
 fn answer(root: &Path, (outcome, stale, moved): ExploreRead) -> (ToolResult, Option<ExploreEmission>) {
     match outcome {
-        StateRead::Read { value: Ok((answer, used)), states } => {
+        StateRead::Read { value: Ok((answer, used, _)), states } => {
             let stale = with_moved_files(root, stale, moved.as_ref(), &used);
             if let Some((diagnostics, report)) = &answer.diagnostics {
                 diagnostics.emit(report);

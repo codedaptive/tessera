@@ -1,8 +1,9 @@
 //! Shared helpers for Xiu's answers: the hash of a file's bytes as read from disk, whether it is stale against its
 //! index record (`is_stale`, and `file_stale` against the record the index holds now), the one bounded sync that
 //! catches a stale file up (`catch_up`), whether the folder's checked-out revision has moved since the index recorded
-//! one (`revision_moved`, git's answer `folder_revision_moved`, its `RevisionMove`) and which used files differ since
-//! the recorded revision (`moved_files`, git's answer `folder_moved_files`), the byte span of a stored line and column range in raw disk bytes, the
+//! one (`revision_moved`, asked of the folder's working copy through the program's `Vcs` by `folder_revision_moved`,
+//! its `RevisionMove`) and which used files differ since the recorded revision (`moved_files`, asked the same way by
+//! `folder_moved_files`), the byte span of a stored line and column range in raw disk bytes, the
 //! symbol id, and the answers' shapes and JSON. It also holds the symbol lookup the answers share: a query read as an
 //! id (`id_file`, with `root_relative`), the nodes it names (`symbol_lookup`), whether a catch-up may change the
 //! answer (`behind`), one node as an answer (`symbol_answer_of`), the miss (`not_found`), the not-indexed
