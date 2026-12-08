@@ -1,33 +1,7 @@
+use super::test_lock_records::{identity, put, record};
 use super::test_project::project;
-use super::{is_rebuild_in_progress_at_path, IndexIdentity, WriterLockInfo};
+use super::{is_rebuild_in_progress_at_path, WriterLockInfo};
 use ::shared::test_pids::dead_pid;
-use std::path::Path;
-
-fn record(pid: u32) -> WriterLockInfo {
-    WriterLockInfo {
-        pid,
-        mode: "rebuild".into(),
-        started_at: 1,
-        ready: None,
-        root: None,
-        dir_id: None,
-        db_id: None,
-        pid_start: None,
-    }
-}
-
-fn put(pid_path: &Path, info: &WriterLockInfo) {
-    std::fs::create_dir_all(pid_path.parent().unwrap()).unwrap();
-    std::fs::write(pid_path, serde_json::to_string(info).unwrap()).unwrap();
-}
-
-fn identity(dir: &str, db: &str) -> Option<IndexIdentity> {
-    Some(IndexIdentity {
-        dir_id: dir.into(),
-        db_id: db.into(),
-        db_links: 1,
-    })
-}
 
 #[test]
 fn only_another_live_holder_at_the_given_path_is_a_rebuild() {
@@ -44,6 +18,14 @@ fn only_another_live_holder_at_the_given_path_is_a_rebuild() {
         ("own pid", Some(record(std::process::id())), false),
         ("dead pid", Some(record(dead_pid())), false),
         ("copied", Some(copied), false),
+        (
+            "reused pid",
+            Some(WriterLockInfo {
+                pid_start: Some("another start".into()),
+                ..record(1)
+            }),
+            false,
+        ),
         ("missing", None, false),
     ];
     for (case, on_disk, expected) in cases {
@@ -51,7 +33,7 @@ fn only_another_live_holder_at_the_given_path_is_a_rebuild() {
         if let Some(info) = &on_disk {
             put(&pid_path, info);
         }
-        let got = is_rebuild_in_progress_at_path(&pid_path, &root, || identity("11:12", "11:13"));
+        let got = is_rebuild_in_progress_at_path(&root, &pid_path, || identity("11:12", "11:13"));
         assert_eq!(got, expected, "{case}");
     }
     assert!(!root.join(".codegraph/rebuild.pid").exists());

@@ -9,8 +9,8 @@ use std::path::Path;
 /// `is_rebuild_in_progress_at_path` on that file, judged against the root-based index identity.
 pub fn is_rebuild_in_progress(project_root: &Path) -> bool {
     is_rebuild_in_progress_at_path(
-        &writer_pid_path(project_root, REBUILD_LOCK_FILE),
         project_root,
+        &writer_pid_path(project_root, REBUILD_LOCK_FILE),
         || read_index_identity(project_root),
     )
 }
