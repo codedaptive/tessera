@@ -5,14 +5,16 @@
 //! indexes and reused PIDs. CLI selected-target calls use that database's identity; root-based public APIs
 //! use `<root>/.codegraph/codegraph.db`, which need not be the selected database.
 //! The copied-index rule checks the recorded root and identities against the caller-selected identity,
-//! including the recorded root's current `.codegraph` directory and database. Matching identities exempt
-//! a record because a holder can follow replacements behind aliases even when its stamp is out of date.
+//! including the recorded root's current index directory and database (in the caller's index folder,
+//! `.codegraph` by default). Matching identities exempt a record because a holder can follow replacements
+//! behind aliases even when its stamp is out of date.
 //! So a copy at another path (cp -R, rsync, clonefile: new inodes, a one-link database) has foreign records,
 //! while a `.codegraph` symlink to the selected index, two `codegraph.db` symlinks to one file, a project
 //! moved within one filesystem and a hard-linked database do not.
 //! A detected reused PID is foreign regardless of those exemptions.
-//! The `_at_path` forms read, mark and test a lock at an explicit path, judged against a caller-supplied
-//! index identity (a named index folder); the root-based forms call them with the default folder's.
+//! The `_at_path` forms that judge a holder at an explicit path (read, mark, test, and
+//! `try_acquire_writer_lock_at_path_in` to take) take the caller's index folder name with its index identity
+//! (None: the default folder); `try_acquire_writer_lock_at_path` and the root-based forms pass None.
 
 #[cfg(test)]
 mod with_rebuild_locks_tests;
@@ -38,6 +40,7 @@ mod is_foreign_lock_record_with_identity;
 pub mod read_index_identity_at_database;
 pub mod release_writer_lock_at_path;
 pub mod try_acquire_writer_lock_at_path;
+pub mod try_acquire_writer_lock_at_path_in;
 pub mod read_writer_lock_at_path;
 pub mod mark_writer_ready_at_path;
 pub mod is_rebuild_in_progress_at_path;
@@ -47,6 +50,7 @@ pub(crate) use is_foreign_lock_record_with_identity::is_foreign_lock_record_with
 pub use read_index_identity_at_database::read_index_identity_at_database;
 pub use release_writer_lock_at_path::release_writer_lock_at_path;
 pub use try_acquire_writer_lock_at_path::try_acquire_writer_lock_at_path;
+pub use try_acquire_writer_lock_at_path_in::try_acquire_writer_lock_at_path_in;
 pub use read_writer_lock_at_path::read_writer_lock_at_path;
 pub use mark_writer_ready_at_path::mark_writer_ready_at_path;
 pub use is_rebuild_in_progress_at_path::is_rebuild_in_progress_at_path;
@@ -104,6 +108,8 @@ mod writer_lock_info_tests;
 mod writer_pid_path_tests;
 #[cfg(test)]
 mod try_acquire_writer_lock_at_path_tests;
+#[cfg(test)]
+mod try_acquire_writer_lock_at_path_in_tests;
 #[cfg(test)]
 mod release_writer_lock_at_path_tests;
 #[cfg(test)]

@@ -1,6 +1,7 @@
 //! Classifying a writer record against a caller-selected index identity.
 
-use super::{read_index_identity, IndexIdentity, WriterLockInfo};
+use super::{read_index_identity, read_index_identity_at_database, IndexIdentity, WriterLockInfo};
+use ::store::location::{code_graph_dir_in, database_path_in};
 use crate::lockfile::is_process_alive;
 use crate::lockfile::process_start_time;
 #[cfg(unix)]
@@ -14,14 +15,17 @@ use std::path::Path;
 ///   canonicalization fails);
 /// - both non-empty recorded identities, each differing from the caller-selected identity;
 /// - a caller-selected identity whose database has exactly one hard link;
-/// - the recorded root's index identity, read now, absent or having a different database identity;
-/// - the recorded root's `.codegraph` directory, stat'd now, absent or differing from the selected dir_id
+/// - the recorded root's index identity in the caller's `folder`, read now, absent or having a different
+///   database identity;
+/// - the recorded root's `folder` directory, stat'd now, absent or differing from the selected dir_id
 ///   (off unix it has no identity, so this always holds).
+/// `folder` None probes the default `.codegraph` folder and its `codegraph.db`.
 /// These checks exempt a matching root, either matching recorded identity, a multiply linked selected
 /// database, and a recorded root whose current directory or database identity matches the selected identity.
 pub(crate) fn is_foreign_lock_record_with_identity(
     record: &WriterLockInfo,
     project_root: &Path,
+    folder: Option<&str>,
     identity: impl FnOnce() -> Option<IndexIdentity>,
 ) -> bool {
     if record
@@ -47,11 +51,21 @@ pub(crate) fn is_foreign_lock_record_with_identity(
         current.db_links == 1
             && *dir_id != current.dir_id
             && *db_id != current.db_id
-            && !read_index_identity(Path::new(root))
-                .is_some_and(|recorded| recorded.db_id == current.db_id)
-            && !dir_identity(&Path::new(root).join(".codegraph"))
-                .is_some_and(|id| id == current.dir_id)
+            && !recorded_root_matches(Path::new(root), folder, &current)
     })
+}
+
+/// Whether the recorded root's index in `folder` is the selected one now: its database or its directory.
+fn recorded_root_matches(root: &Path, folder: Option<&str>, current: &IndexIdentity) -> bool {
+    let (recorded, dir) = match folder {
+        None => (read_index_identity(root), root.join(".codegraph")),
+        Some(name) => (
+            read_index_identity_at_database(&database_path_in(root, Some(name))),
+            code_graph_dir_in(root, Some(name)),
+        ),
+    };
+    recorded.is_some_and(|recorded| recorded.db_id == current.db_id)
+        || dir_identity(&dir).is_some_and(|id| id == current.dir_id)
 }
 
 /// The `dev:ino` of `path`, None when it cannot be stat'd.

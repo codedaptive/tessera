@@ -9,6 +9,7 @@ pub fn read_writer_lock(project_root: &Path, lock_file: &str) -> Option<WriterLo
     read_writer_lock_at_path(
         project_root,
         &writer_pid_path(project_root, lock_file),
+        None,
         || read_index_identity(project_root),
     )
 }

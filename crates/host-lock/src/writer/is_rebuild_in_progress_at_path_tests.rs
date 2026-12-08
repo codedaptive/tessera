@@ -33,7 +33,7 @@ fn only_another_live_holder_at_the_given_path_is_a_rebuild() {
         if let Some(info) = &on_disk {
             put(&pid_path, info);
         }
-        let got = is_rebuild_in_progress_at_path(&root, &pid_path, || identity("11:12", "11:13"));
+        let got = is_rebuild_in_progress_at_path(&root, &pid_path, None, || identity("11:12", "11:13"));
         assert_eq!(got, expected, "{case}");
     }
     assert!(!root.join(".codegraph/rebuild.pid").exists());

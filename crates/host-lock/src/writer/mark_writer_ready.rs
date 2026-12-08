@@ -9,6 +9,7 @@ pub fn mark_writer_ready(project_root: &Path) -> std::io::Result<()> {
     mark_writer_ready_at_path(
         project_root,
         &writer_pid_path(project_root, WRITER_LOCK_FILE),
+        None,
         || read_index_identity(project_root),
     )
 }

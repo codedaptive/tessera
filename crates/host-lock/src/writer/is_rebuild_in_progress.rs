@@ -11,6 +11,7 @@ pub fn is_rebuild_in_progress(project_root: &Path) -> bool {
     is_rebuild_in_progress_at_path(
         project_root,
         &writer_pid_path(project_root, REBUILD_LOCK_FILE),
+        None,
         || read_index_identity(project_root),
     )
 }

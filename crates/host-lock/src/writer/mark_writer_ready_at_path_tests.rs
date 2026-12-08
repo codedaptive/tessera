@@ -12,7 +12,7 @@ fn marks_only_this_process_s_unready_record_at_the_given_path() {
         ..record(std::process::id())
     };
     put(&pid_path, &own);
-    mark_writer_ready_at_path(&root, &pid_path, || identity("11:12", "11:13")).unwrap();
+    mark_writer_ready_at_path(&root, &pid_path, None, || identity("11:12", "11:13")).unwrap();
     let on_disk: WriterLockInfo =
         serde_json::from_str(&std::fs::read_to_string(&pid_path).unwrap()).unwrap();
     assert_eq!(
@@ -45,7 +45,7 @@ fn marks_only_this_process_s_unready_record_at_the_given_path() {
     ] {
         put(&pid_path, &unchanged);
         let before = std::fs::read(&pid_path).unwrap();
-        mark_writer_ready_at_path(&root, &pid_path, || identity("11:12", "11:13")).unwrap();
+        mark_writer_ready_at_path(&root, &pid_path, None, || identity("11:12", "11:13")).unwrap();
         assert_eq!(std::fs::read(&pid_path).unwrap(), before, "{case}");
     }
     assert!(!root.join(".codegraph/writer.pid").exists());

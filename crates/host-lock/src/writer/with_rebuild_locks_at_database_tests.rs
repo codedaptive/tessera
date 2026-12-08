@@ -39,6 +39,7 @@ fn selected_db_fences_then_holds_the_writer_in_its_folder_and_cleans_both() {
     let result = with_rebuild_locks_at_database(
         &root,
         &db,
+        None,
         fixed,
         |path| {
             assert_eq!(path, real);
@@ -69,6 +70,7 @@ fn selected_db_failed_release_refuses_before_writer_or_work_and_releases_the_fen
     let result = with_rebuild_locks_at_database(
         &root,
         &db,
+        None,
         || None,
         |_| ReleaseOutcome::Failed,
         || -> Result<(), String> { panic!("must not rebuild"); },
@@ -96,6 +98,7 @@ fn selected_db_refuses_a_live_fence_or_writer_in_its_folder_without_deleting_it(
     let err = with_rebuild_locks_at_database(
         &root,
         &db,
+        None,
         || None,
         release,
         || -> Result<(), String> { panic!("must not rebuild"); },
@@ -109,6 +112,7 @@ fn selected_db_refuses_a_live_fence_or_writer_in_its_folder_without_deleting_it(
     let err = with_rebuild_locks_at_database(
         &root,
         &db,
+        None,
         || None,
         release,
         || -> Result<(), String> { panic!("must not rebuild"); },
@@ -127,6 +131,7 @@ fn selected_db_cleans_both_locks_after_a_failed_rebuild() {
     let result = with_rebuild_locks_at_database(
         &root,
         &db,
+        None,
         || None,
         |_| ReleaseOutcome::NoServer,
         || -> Result<(), String> { Err("build failed".into()) },
@@ -144,6 +149,7 @@ fn selected_db_cleans_both_locks_when_the_rebuild_unwinds() {
         with_rebuild_locks_at_database(
             &root,
             &db,
+            None,
             || None,
             |_| ReleaseOutcome::NoServer,
             || -> Result<(), String> { panic!("rebuild unwinds") },
@@ -174,6 +180,7 @@ fn selected_db_keeps_its_exact_paths_when_the_root_is_retargeted() {
     let result = with_rebuild_locks_at_database(
         &link,
         &db,
+        None,
         || None,
         |_| ReleaseOutcome::Released,
         || {

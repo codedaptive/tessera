@@ -16,6 +16,7 @@ pub fn with_rebuild_locks<T>(
     with_rebuild_locks_at_database(
         root,
         &database_path(&std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf())),
+        None,
         || read_index_identity(root),
         release,
         rebuild,
