@@ -5,8 +5,11 @@
 # passes, no-location and no-sample are skipped, any other state (index-failed, a failed stop) fails. Its exit is
 # non-zero when a language failed. harness_compare and harness_scenarios print an empty run's summary line.
 # harness_score prints a three-line stand-in SCORECARD text naming PARITY_SCORE_RUN and PARITY_SCORE_COMMIT, and
-# writes it to PARITY_SCORECARD when that is set. harness_done-6 and harness_done-9 print an empty run's summary line.
-# Each step prints its summary line (parity:, lang-samples:, scenarios:, scorecard:, done-6:, done-9:) as the Rust
+# writes it to PARITY_SCORECARD when that is set. harness_done-6, -7, -9, -11, -13, -14 and -15 print an empty run's
+# summary line in the Rust step's form, and harness_done-4 a summary of 4 runs with 1 PASS; with FAKE_JUDGED_FAIL set,
+# a summary counting 1 failure and exit 1 (the step panics after a FAIL); with FAKE_NOT_RUN set, done-4, 7, 13, 14
+# and 15 print a summary counting 0 FAIL and 1 NOT RUN.
+# Each step prints its summary line (parity:, lang-samples:, scenarios:, scorecard:, done-<n>:) as the Rust
 # step does; with FAKE_NO_SUMMARY set, none does and each exits 0, as a command check whose filter matched no test
 # does (normalise still copies the answers, score still writes its text).
 summary() {
@@ -38,8 +41,20 @@ case "$1" in
     echo "$card"
     [ -z "${PARITY_SCORECARD:-}" ] || echo "$card" >"$PARITY_SCORECARD"
     summary "scorecard: scored $(ls crates/tessera/tests/parity/scorecard/labels/*.tsv | wc -l | tr -d ' ') examples" ;;
-  harness_done-6)
-    summary "done-6: judged 0 assertions, 0 failed" ;;
-  harness_done-9)
-    summary "done-9: judged 0 assertions, 0 failed" ;;
+  harness_done-4)
+    if [ -n "${FAKE_JUDGED_FAIL:-}" ]; then summary "done-4: judged 4 runs, 0 PASS, 1 FAIL, 0 NOT RUN"; exit 1; fi
+    if [ -n "${FAKE_NOT_RUN:-}" ]; then summary "done-4: judged 0 runs, 0 PASS, 0 FAIL, 1 NOT RUN"; exit 0; fi
+    summary "done-4: judged 4 runs, 1 PASS, 0 FAIL, 0 NOT RUN" ;;
+  harness_done-6 | harness_done-9)
+    if [ -n "${FAKE_JUDGED_FAIL:-}" ]; then summary "${1#harness_}: judged 1 assertions, 1 failed"; exit 1; fi
+    summary "${1#harness_}: judged 0 assertions, 0 failed" ;;
+  harness_done-11)
+    if [ -n "${FAKE_JUDGED_FAIL:-}" ]; then
+      summary "done-11: judged 1 requirements: 0 PASS, 1 FAIL, 0 by review; 0 diagnostic"; exit 1
+    fi
+    summary "done-11: judged 0 requirements: 0 PASS, 0 FAIL, 0 by review; 0 diagnostic" ;;
+  harness_done-7 | harness_done-13 | harness_done-14 | harness_done-15)
+    if [ -n "${FAKE_JUDGED_FAIL:-}" ]; then summary "${1#harness_}: judged 1 answers, 0 PASS, 1 FAIL, 0 NOT RUN"; exit 1; fi
+    if [ -n "${FAKE_NOT_RUN:-}" ]; then summary "${1#harness_}: judged 1 answers, 0 PASS, 0 FAIL, 1 NOT RUN"; exit 0; fi
+    summary "${1#harness_}: judged 0 answers, 0 PASS, 0 FAIL, 0 NOT RUN" ;;
 esac

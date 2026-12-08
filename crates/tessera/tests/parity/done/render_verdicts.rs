@@ -1,4 +1,4 @@
-//! The text a Done 13, 14 or 15 run prints: one line per verdict, each naming where the judged shape is printed,
+//! The text a Done 7, 13, 14 or 15 run prints: one line per verdict, each naming where the judged shape is printed,
 //! then a tally.
 use std::collections::BTreeSet;
 

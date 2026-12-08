@@ -4,14 +4,15 @@
 //! Ignored so the plain test run never needs a harness run's answers. `PARITY_DONE_ANSWERS` names the folder of raw
 //! answers, `<tool>/<name>.txt` in lib.sh's capture form, each judged as `<tool>/<name>` (kind_of_answer; a tool part
 //! forms.tsv does not use is skipped), and `confidences.txt`, every distinct confidence the clone's index records,
-//! one per line. `PARITY_DONE_DOCS` names docs/lanes/resolve.md. Every answer is judged on the
-//! rules its kind carries: explore on 49, 50 (against suspects) and 51's wording; impact and affected text on 49 and
+//! one per line. `PARITY_DONE_DOCS` names the judged commit's docs/lanes/resolve.md, which bin/done-14.sh extracts,
+//! or the caller's own file. Every answer is judged on the rules its kind carries: explore on 49, 50 (against suspects) and 51's wording; impact and affected text on 49 and
 //! 51's wording, and on 50 against the JSON answer of the same query (`<id>-json`) when there is one; impact JSON on
 //! 49, 50 and 51's wording; affected JSON on 49; each help on 51; the document on 51, against the index's values (a
 //! missing or empty confidences.txt leaves that verdict NOT RUN). A suspects answer that is not
 //! a suspects JSON object is a rule 50 FAIL, and explore is then not judged against it. It prints
-//! render_verdicts(14, ..) and writes it to `PARITY_DONE_REPORT` when that is set. It panics only on an input error
-//! (an unset variable, an unreadable file, no answers); a rule that FAILs is a verdict, never a panic.
+//! render_verdicts(14, ..) and writes it to `PARITY_DONE_REPORT` when that is set. It panics on an input error before
+//! the summary (an unset variable, an unreadable file, no answers); after writing and printing, it fails when any
+//! verdict is a FAIL.
 
 #[cfg(test)]
 mod entry {
@@ -20,7 +21,7 @@ mod entry {
     use std::path::Path;
 
     use crate::done::uncertainty::*;
-    use crate::done::{render_verdicts, RuleOutcome, RuleVerdict};
+    use crate::done::{fail_judged, render_verdicts, RuleOutcome, RuleVerdict};
 
     /// Every answer under `dir`, by id `<tool>/<name>`.
     fn read_answers(dir: &Path) -> BTreeMap<String, String> {
@@ -99,5 +100,6 @@ mod entry {
         if let Ok(path) = std::env::var("PARITY_DONE_REPORT") {
             fs::write(&path, &report).unwrap_or_else(|e| panic!("{path}: {e}"));
         }
+        fail_judged("done-14", verdicts.iter().filter(|v| matches!(v.outcome, RuleOutcome::Fail(_))).count());
     }
 }

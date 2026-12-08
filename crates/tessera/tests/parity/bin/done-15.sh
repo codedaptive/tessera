@@ -17,10 +17,11 @@
 #     hits and with none, and callers of a missing symbol (guidance), text and JSON;
 #   done/freshness/cases/edit-while-query.sh, branch-switch.sh, copied-in.sh, cut-short.sh: the four cases (each
 #     script's header says what it does).
-# Then harness_done_15, once, through `ccjin run --live tessera-parity-done-15` (a receipt under validation/jin/): one
-# line per rule verdict,
+# Then harness_done_15, once, through bin/rust-step.sh (`ccjin run --live tessera-parity-done-15`, a receipt under
+# validation/jin/): one line per rule verdict,
 # `rule <n> <answer>: PASS|FAIL: <why>|NOT RUN: <why> ([line <l>; ]<zone> <file>:<line>)`, then
-# `done-15: judged <a> answers, <p> PASS, <f> FAIL, <n> NOT RUN`.
+# `done-15: judged <a> answers, <p> PASS, <f> FAIL, <n> NOT RUN`, which rust-step.sh prints and maps to this script's
+# exit.
 #
 # Writes, under PARITY_WORK/done-15 (refused, exit 2, when it exists, so a run never mixes with an earlier run's
 # answers: move the earlier folder away first): answers/<tool>/<id>.txt, answers/facts.tsv and answers/skipped.tsv
@@ -28,12 +29,13 @@
 # done-15.log (the Rust step's output); and the verdicts at --out FILE (its folder is made; default REPORT.md there),
 # whose path ends the last line printed.
 #
-# Exit codes: 0 every verdict PASS; 1 a rule FAILs or is NOT RUN, a step failed (a clone or index, a case script, the
-# Rust step), or the Rust step printed no summary line; 2 a usage error (any argument but --out FILE, or CORPUS_SOURCE
-# not set when the corpus cache must be made) or an existing folder; 3 a TESSERA_BIN that is not a release build.
+# Exit codes (rust-step.sh's rule): 0 every verdict PASS; 1 a step failed (a clone or index, a Rust step that broke or
+# printed no summary line), or a case script failed (after the summary and the verdicts' path are printed, whatever
+# was judged); 2 a usage error (any argument but --out FILE, or CORPUS_SOURCE not set when the corpus cache must be
+# made) or an existing folder; 3 a TESSERA_BIN that is not a release build; 4 a verdict FAILs; 6 no verdict FAILs but
+# one is NOT RUN.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
-REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
 usage='usage: bin/done-15.sh [--out FILE]'
 out=""
 while [ $# -gt 0 ]; do
@@ -68,13 +70,12 @@ for c in edit-while-query branch-switch copied-in cut-short; do
   sh "$PARITY_DIR/done/freshness/cases/$c.sh" "$run/case-$c" "$answers" || step_rc=1
 done
 
-# The Rust step. A command check whose filter matched no test still exits 0, so the summary line is the proof it ran.
-log="$dir/done-15.log"
-(cd "$REPO_ROOT" && env -u CARGO_TARGET_DIR PARITY_DONE_ANSWERS="$answers" PARITY_DONE_REPORT="$out" \
-  ccjin run --live tessera-parity-done-15) >"$log" 2>&1 || {
-  echo "done-15: the judge step failed; see $log" >&2; tail -20 "$log" >&2; exit 1; }
-summary=$(grep '^done-15: judged' "$log") || {
-  echo "done-15: the judge step did not run; see $log" >&2; tail -20 "$log" >&2; exit 1; }
-echo "$summary"
+# The Rust step; rust-step.sh prints its summary line and maps its outcome to this script's exit.
+PARITY_DONE_ANSWERS=$answers PARITY_DONE_REPORT=$out
+export PARITY_DONE_ANSWERS PARITY_DONE_REPORT
+sh "$PARITY_DIR/bin/rust-step.sh" done-15 tessera-parity-done-15 "$dir/done-15.log"
+rc=$?
+case "$rc" in 0|4|6) ;; *) exit 1 ;; esac
 echo "done-15: verdicts in $out"
-case "$summary" in *", 0 FAIL, 0 NOT RUN") exit "$step_rc" ;; *) exit 1 ;; esac
+[ "$step_rc" -eq 0 ] || exit 1
+exit "$rc"

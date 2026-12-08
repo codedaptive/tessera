@@ -40,7 +40,7 @@ fn zit_checked_in_normalise_rows_give_twelve_mappings_in_order_row_26() {
                 "v1.6.2 (extraction ".to_string(),
             ),
             (
-                "**Total edges:** 1061".to_string(),
+                "**Total edges:** 1060".to_string(),
                 "**Total edges:** 951".to_string(),
             ),
             (

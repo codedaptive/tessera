@@ -7,7 +7,7 @@
 //! (the worktree answers, equal to a fresh index's), and 6c1 to 6c3 (the landing's write touched the landed files
 //! only), prints render_assertions("done-6", ..) and writes the same text to `PARITY_DONE_6_VERDICT` when that is
 //! set; its last line, `done-6: judged 8 assertions, <f> failed`, is the line the script takes as proof the step ran.
-//! A FAIL is a result: the test fails only on an input error.
+//! It panics on an input error before the summary; after writing and printing, it fails when any assertion FAILed.
 
 #[cfg(test)]
 mod entry {
@@ -18,7 +18,7 @@ mod entry {
         judge_answers, judge_base_untouched, judge_fold, judge_no_copy, judge_overlay_bound, read_file_stamps, read_meta,
         read_state_listing,
     };
-    use crate::done::render_assertions;
+    use crate::done::{fail_judged, render_assertions};
 
     fn read(ev: &Path, name: &str) -> String {
         let path = ev.join(name);
@@ -110,5 +110,6 @@ mod entry {
         if let Ok(path) = std::env::var("PARITY_DONE_6_VERDICT") {
             fs::write(&path, &verdict).unwrap_or_else(|e| panic!("{path}: {e}"));
         }
+        fail_judged("done-6", assertions.iter().filter(|assertion| !assertion.pass).count());
     }
 }

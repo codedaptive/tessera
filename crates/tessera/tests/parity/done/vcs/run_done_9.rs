@@ -1,21 +1,21 @@
 //! Done 9's Rust step (one VCS library): bin/done-9.sh runs it once as
 //! `ccjin run --live tessera-parity-done-9` (jin.toml) on the git trace its shim wrote.
 //!
-//! Ignored so the plain test run never needs a drive's trace. The source is `PARITY_DONE_9_SOURCE` (default the repo
-//! root of this build): every *.rs and Cargo.toml under its crates/ (skipping `target`, `.codegraph` and hidden
-//! folders) is searched for sites (find_sites_in_text) and judged against done/vcs/site_classes.tsv (9a). The trace
+//! Ignored so the plain test run never needs a drive's trace. The source is `PARITY_DONE_9_SOURCE`, required: the
+//! judged commit's tree, which bin/done-9.sh extracts. Every *.rs and Cargo.toml under its crates/ (skipping
+//! `target`, `.codegraph` and hidden folders) is searched for sites (find_sites_in_text) and judged against done/vcs/site_classes.tsv (9a). The trace
 //! is `PARITY_DONE_9_TRACE` (9b1, 9b2); 9b takes crates/vcs's production git spawn sites from the same scan. It
 //! prints the four lists it does not judge, then render_assertions("done-9"), writes the same text to
 //! `PARITY_DONE_9_VERDICT` when that is set, and its last line is the summary
-//! `done-9: judged 3 assertions, <f> failed`, the line the script takes as proof the step ran. A FAIL is a result:
-//! the test panics only on an input error.
+//! `done-9: judged 3 assertions, <f> failed`, the line the script takes as proof the step ran. It panics on an input
+//! error before the summary; after writing and printing, it fails when any assertion FAILed.
 
 #[cfg(test)]
 mod entry {
     use std::fs;
     use std::path::{Path, PathBuf};
 
-    use crate::done::render_assertions;
+    use crate::done::{fail_judged, render_assertions};
     use crate::done::vcs::{find_sites_in_text, judge_git_calls, judge_sites, read_git_trace, read_site_classes, Site};
 
     /// Every *.rs and Cargo.toml file under `dir`, recursively, skipping `target`, `.codegraph` and hidden folders.
@@ -68,7 +68,9 @@ mod entry {
     #[ignore = "a harness step: bin/done-9.sh runs it once"]
     fn harness_done_9() {
         let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let root = std::env::var("PARITY_DONE_9_SOURCE").map_or_else(|_| manifest.join("../.."), PathBuf::from);
+        let root = PathBuf::from(std::env::var("PARITY_DONE_9_SOURCE").expect(
+            "PARITY_DONE_9_SOURCE is not set: it names the judged commit's tree, which bin/done-9.sh extracts",
+        ));
         let classes_path = manifest.join("tests/parity/done/vcs/site_classes.tsv");
         let classes_text =
             fs::read_to_string(&classes_path).unwrap_or_else(|e| panic!("{}: {e}", classes_path.display()));
@@ -92,5 +94,6 @@ mod entry {
         if let Ok(path) = std::env::var("PARITY_DONE_9_VERDICT") {
             fs::write(&path, &verdict).unwrap_or_else(|e| panic!("{path}: {e}"));
         }
+        fail_judged("done-9", assertions.iter().filter(|assertion| !assertion.pass).count());
     }
 }

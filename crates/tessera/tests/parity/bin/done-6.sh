@@ -39,13 +39,14 @@
 #      (EV/copy-in-query.txt), `ccting daemon --stop` (EV/stop-3.txt) and EV/copy-in-state.tsv.
 #  10. Unless --drive-only: the Rust step, harness_done_6, once through bin/rust-step.sh (`ccjin run --live
 #      tessera-parity-done-6`, a receipt under validation/jin/), logged to DIR/step.log; it judges 8 assertions,
-#      prints `done-6: judged 8 assertions, <f> failed` and writes DIR/VERDICT-done-6.txt, which is printed.
+#      writes DIR/VERDICT-done-6.txt and prints `done-6: judged 8 assertions, <f> failed`, which rust-step.sh prints
+#      and maps to this script's exit; then the verdict is printed.
 # On any exit the daemon is stopped once and DIR/repos, DIR/state and DIR/home are removed; DIR/evidence, the log and
 # the verdict stay.
 #
-# Exit codes: 0 every assertion PASS (or --drive-only, after step 9); 1 a step failed (a repo or index set-up, a Rust
-# step that failed or printed no summary line); 2 a usage error or an existing DIR; 3 a TESSERA_BIN that is not a
-# release build; 4 judged with a FAIL.
+# Exit codes (rust-step.sh's rule): 0 every assertion PASS (or --drive-only, after step 9); 1 a step failed (a repo or
+# index set-up, a Rust step that broke or printed no summary line); 2 a usage error or an existing DIR; 3 a TESSERA_BIN
+# that is not a release build; 4 judged with a FAIL.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 usage='usage: bin/done-6.sh [--drive-only] [--work DIR]'
@@ -226,7 +227,8 @@ echo "done-6: evidence in $ev"
 verdict="$dir/VERDICT-done-6.txt"
 PARITY_DONE_6_EVIDENCE=$ev PARITY_DONE_6_VERDICT=$verdict
 export PARITY_DONE_6_EVIDENCE PARITY_DONE_6_VERDICT
-sh "$PARITY_DIR/bin/rust-step.sh" done-6 tessera-parity-done-6 "$dir/step.log" || exit 1
-cat "$verdict"
-grep -q '^done-6: judged [0-9]* assertions, 0 failed$' "$verdict" || exit 4
-exit 0
+sh "$PARITY_DIR/bin/rust-step.sh" done-6 tessera-parity-done-6 "$dir/step.log"
+rc=$?
+case "$rc" in 0|4|6) ;; *) exit 1 ;; esac
+[ ! -f "$verdict" ] || cat "$verdict"
+exit "$rc"
