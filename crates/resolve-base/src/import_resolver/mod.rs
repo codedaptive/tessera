@@ -10,8 +10,9 @@
 //! `JsImportResolver` implements the driver's `ImportStrategy`, which answers a Java or Kotlin import first, by its
 //! qualified name (`jvm`).
 //!
-//! Left to later features: ambient module declarations, object-literal members, imported instance members, and the
-//! imports of every other language but Java, Kotlin, C, C++, COBOL and Python.
+//! Left to later features: ambient module declarations, a member read through an imported object (`d.f()` after
+//! `import { d }`), imported instance members, and the imports of every other language but Java, Kotlin, C, C++, COBOL
+//! and Python.
 
 mod binding_kinds;
 mod blank_js_comments;
@@ -31,7 +32,6 @@ mod file_imports;
 mod file_node_of;
 mod file_re_exports;
 mod find_exported_symbol;
-mod first_binding;
 mod follow_re_exports;
 mod has_esm_default_export;
 mod import_strategy_impl;

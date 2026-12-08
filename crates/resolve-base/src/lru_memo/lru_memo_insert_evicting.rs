@@ -1,12 +1,13 @@
 //! `LruMemo::insert_evicting`.
 
-use super::lru_memo::{LruMemo, Slot};
+use super::lru_memo::LruMemo;
+use super::lru_memo_slot::Slot;
 use std::sync::Arc;
 
 impl<V> LruMemo<V> {
-    /// Remembers `value` for `key` as the most recently used entry, replacing an earlier answer; when that makes the
-    /// memo hold more than its capacity, the least recently used entry goes and is handed back with its key. A
-    /// capacity of 0 keeps nothing and hands back nothing.
+    /// Remembers `value` for `key` as the most recently used entry, replacing an earlier answer;
+    /// when that makes the memo hold more than its capacity, the least recently used entry goes and
+    /// is handed back with its key. A capacity of 0 keeps nothing and hands back nothing.
     pub(crate) fn insert_evicting(&mut self, key: &str, value: V) -> Option<(Arc<str>, V)> {
         if self.capacity == 0 {
             return None;
@@ -30,7 +31,8 @@ impl<V> LruMemo<V> {
         None
     }
 
-    /// Removes and hands back the least recently used entry: the first log line whose stamp is still its entry's.
+    /// Removes and hands back the least recently used entry: the first log line whose stamp is
+    /// still its entry's.
     fn evict_oldest(&mut self) -> Option<(Arc<str>, V)> {
         while let Some((stamp, key)) = self.log.pop_front() {
             if self.entries.get(&key).is_some_and(|slot| slot.stamp == stamp) {

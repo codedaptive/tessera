@@ -5,7 +5,7 @@
 //! boundary and the answers are the fork's. The fork's `\s` (in `trim`, `CAST_AT`, `NAME_PATH` and the `[\s?]` it
 //! removes) is JavaScript's, read here with `is_js_space`; its `\w` and `\d` are ASCII, written as ASCII classes.
 
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 use regex::Regex;
 
@@ -20,15 +20,11 @@ const NOT_A_BINDING: [&str; 8] = ["true", "false", "null", "undefined", "this", 
 const MAX_NESTING: usize = 8;
 
 /// The fork's `NAME_PATH` (:49); `[[\s\x{FEFF}]&&[^\x{85}]]` is JavaScript's `\s`, as `is_js_space` reads it.
-fn name_path_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(
-            r"^[A-Za-z_$][A-Za-z0-9_$]*(?:[[\s\x{FEFF}]&&[^\x{85}]]*\??\.[[\s\x{FEFF}]&&[^\x{85}]]*[A-Za-z_$][A-Za-z0-9_$]*)*$",
-        )
-        .expect("literal regex")
-    })
-}
+static NAME_PATH: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
+    Regex::new(
+        r"^[A-Za-z_$][A-Za-z0-9_$]*(?:[[\s\x{FEFF}]&&[^\x{85}]]*\??\.[[\s\x{FEFF}]&&[^\x{85}]]*[A-Za-z_$][A-Za-z0-9_$]*)*$",
+    )
+});
 
 /// What an initializer does at its own top level (the fork's `TopLevel`, :70-75).
 enum TopLevel<'a> {
@@ -69,34 +65,53 @@ fn split_operand<'a>(code: &'a str, i: usize, question: Option<usize>, operands:
     }
 }
 
+/// The conditional `read_top_level` is inside: where its `?` is, and how many conditionals its arms open.
+#[derive(Default)]
+struct Conditional {
+    question: Option<usize>,
+    nested: usize,
+}
+
+/// A `?` or `:` at `i` that is not part of a `??` (fork :105-110): a `?` opens the conditional or one nested in its
+/// arms, a `:` closes a nested one, and the outer conditional's `:` gives its two arms. `?.` is optional chaining
+/// unless a digit follows (`a?.5:b` is a conditional), fork :105.
+fn conditional_step<'a>(code: &'a str, i: usize, cond: &mut Conditional) -> Option<TopLevel<'a>> {
+    let b = code.as_bytes();
+    let chains = b.get(i + 1) == Some(&b'.') && !b.get(i + 2).is_some_and(u8::is_ascii_digit);
+    match (b[i], cond.question) {
+        (b'?', _) if chains => {}
+        (b'?', None) => cond.question = Some(i),
+        (b'?', Some(_)) => cond.nested += 1,
+        (b':', Some(q)) if cond.nested == 0 => return Some(TopLevel::Operands(vec![&code[q + 1..i], &code[i + 1..]])),
+        (b':', Some(_)) => cond.nested -= 1,
+        _ => {}
+    }
+    None
+}
+
 /// `code` read past its strings and brackets (fork :82-127). `None` when it can't be read that way, or is an arrow
 /// function. The loop steps past a skipped string or bracket the way the fork's `i++` does.
 fn read_top_level(code: &str) -> Option<TopLevel<'_>> {
     let b = code.as_bytes();
     let mut operands = Vec::new();
-    let mut question: Option<usize> = None;
-    let mut nested = 0usize;
+    let mut cond = Conditional::default();
     let mut start = 0;
     let mut cast = None;
     let mut i = 0;
     while i < b.len() && cast.is_none() {
         let next = b.get(i + 1).copied();
-        match (b[i], question) {
+        match (b[i], cond.question) {
             (b'"' | b'\'' | b'`', _) => i = skip_string(code, i)?,
             (b'(' | b'[' | b'{', _) => i = match_bracket(code, i)?,
             (b')' | b']' | b'}', _) => return None,
-            (b'?', _) if next == Some(b'?') => {
+            (b'?' | b'|', question) if next == Some(b[i]) => {
                 split_operand(code, i, question, &mut operands, &mut start);
                 i += 1;
             }
-            // `?.` is optional chaining unless a digit follows (`a?.5:b` is a conditional), fork :105.
-            (b'?', None) if next != Some(b'.') || b.get(i + 2).is_some_and(u8::is_ascii_digit) => question = Some(i),
-            (b'?', Some(_)) if next != Some(b'.') || b.get(i + 2).is_some_and(u8::is_ascii_digit) => nested += 1,
-            (b':', Some(q)) if nested == 0 => return Some(TopLevel::Operands(vec![&code[q + 1..i], &code[i + 1..]])),
-            (b':', Some(_)) => nested -= 1,
-            (b'|', _) if next == Some(b'|') => {
-                split_operand(code, i, question, &mut operands, &mut start);
-                i += 1;
+            (b'?' | b':', _) => {
+                if let Some(arms) = conditional_step(code, i, &mut cond) {
+                    return Some(arms);
+                }
             }
             (b'=', None) if next == Some(b'>') && operands.is_empty() => return None,
             (_, None) if cast_at(code, i) => cast = Some(i),
@@ -104,7 +119,7 @@ fn read_top_level(code: &str) -> Option<TopLevel<'_>> {
         }
         i += 1;
     }
-    if question.is_some() {
+    if cond.question.is_some() {
         return None;
     }
     if operands.is_empty() {
@@ -141,7 +156,7 @@ fn plain_path(text: &str, nesting: usize) -> Vec<String> {
             Vec::new()
         };
     }
-    if !name_path_re().is_match(text) {
+    if !NAME_PATH.as_ref().is_ok_and(|re| re.is_match(text)) {
         return Vec::new();
     }
     let path: String = text.chars().filter(|&c| c != '?' && !is_js_space(c)).collect();

@@ -1,5 +1,5 @@
 //! Rust's module tree, walked as Rust does (fork `name-matcher.ts`'s module walk): the module a file or an offset is,
-//! a crate's root, what `crate::`, `self::`, `super::` and a crate's name start from, the items a module declares, the
+//! a file's module path and declaring file, a crate's root, what `crate::`, `self::`, `super::` and a crate's name start from, the items a module declares, the
 //! ones its `use`s and globs pass on, the `use`s that bind a name where a reference is, and who can name a private
 //! item.
 
@@ -9,6 +9,7 @@ mod is_rust_target_root;
 mod rust_attributes_before;
 mod rust_crate_root_module;
 mod rust_declared_items;
+mod rust_declaring_parent;
 mod rust_enum_variants;
 mod rust_file_module;
 mod rust_file_under;
@@ -23,6 +24,7 @@ mod rust_module;
 mod rust_module_at;
 mod rust_module_dir;
 mod rust_module_items;
+mod rust_module_path;
 mod rust_module_name;
 mod rust_module_within;
 mod rust_nearest_root_module;
@@ -48,6 +50,7 @@ mod walked;
 pub(crate) use is_rust_item_visible_from::is_rust_item_visible_from;
 pub(crate) use is_rust_module_item_kind::is_rust_module_item_kind;
 pub(crate) use rust_crate_root_module::rust_crate_root_module;
+pub(crate) use rust_declaring_parent::rust_declaring_parent;
 pub(crate) use rust_enum_variants::rust_enum_variants;
 pub(crate) use rust_file_under::rust_file_under;
 pub(crate) use rust_glob_covers::rust_glob_covers;
@@ -55,6 +58,7 @@ pub(crate) use rust_glob_scope::rust_glob_scope;
 pub(crate) use rust_module_at::rust_module_at;
 pub(crate) use rust_module_dir::rust_module_dir;
 pub(crate) use rust_module_name::rust_module_name;
+pub(crate) use rust_module_path::rust_module_path;
 pub(crate) use rust_node_offset::rust_node_offset;
 pub(crate) use rust_path_decl::RustPathDecl;
 pub(crate) use rust_ref_offset::rust_ref_offset;
@@ -73,6 +77,8 @@ mod is_rust_target_root_tests;
 mod rust_crate_root_module_tests;
 #[cfg(test)]
 mod rust_declared_items_tests;
+#[cfg(test)]
+mod rust_declaring_parent_tests;
 #[cfg(test)]
 mod rust_enum_variants_tests;
 #[cfg(test)]
@@ -97,6 +103,8 @@ mod rust_module_at_tests;
 mod rust_module_dir_tests;
 #[cfg(test)]
 mod rust_module_items_tests;
+#[cfg(test)]
+mod rust_module_path_tests;
 #[cfg(test)]
 mod rust_module_name_tests;
 #[cfg(test)]

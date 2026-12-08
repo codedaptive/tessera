@@ -9,8 +9,8 @@ use ::shared::NodeKind;
 /// module-level def is importable and the extractor flags none, so a file ending `.py` also gives its module-level
 /// functions, classes, variables and constants, those whose qualified name holds no `::` (import-resolver.ts:296-300,
 /// 607-608, 660 at 4fdda779). In a JS-family file only the file's own bindings (qualified name equal to the name) are
-/// given: a flagged member of an object (`d::f`) is no export by its name, and `exported_member` answers for it
-/// (import-resolver.ts:301-310 at 4fdda779).
+/// given: a flagged member of an object (`d::f`) is no export by its name; a local export clause naming it
+/// (`exported_by_name`) or `exported_member` answers for it (import-resolver.ts:301-310 at 4fdda779).
 pub fn exported_nodes(file: &str, ctx: &dyn ResolutionContext) -> Vec<Node> {
     let python = file.ends_with(".py");
     let js_family = is_js_family_file(file);

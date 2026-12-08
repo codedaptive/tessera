@@ -4,14 +4,16 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
+use super::binding_kinds::BINDING_KINDS;
 use super::blank_js_comments::blank_js_comments;
 use super::default_value::DefaultValue;
-use super::first_binding::first_binding;
 use super::is_js_family_file::is_js_family_file;
+use super::module_bindings_first::module_bindings_first;
 use super::nodes_in_file_named::nodes_in_file_named;
 use super::read_default_export::read_default_export;
 use super::stated_default::StatedDefault;
 use crate::context::ResolutionContext;
+use ::shared::Node;
 use ::shared::NodeKind;
 
 fn head_re() -> &'static Regex {
@@ -29,7 +31,9 @@ fn line_at(code: &str, offset: usize) -> u32 {
 /// only guess:
 /// - `export default function Vans() {...}` / `export default class Store`: the declaration the statement writes,
 ///   found by position (a data-router page exports its `loader` above it).
-/// - `export default Home`: the binding it names, exported at its declaration or not.
+/// - `export default Home`: the binding it names, exported at its declaration or not: of the file's nodes of that name
+///   whose kind is in `BINDING_KINDS`, earliest (by line, then column) first, the module's own binding ahead of an
+///   object's member of the same name (`module_bindings_first`; import-resolver.ts:253-255 at 4fdda779).
 /// - `export default function () {...}`, `class {...}`, `() => ...`: anonymous.
 /// Anything else is `Unstated`. Comments are blanked first. Strings are not masked: a statement must name a node of
 /// the file, so one only written as text in a template names none, and of several statements one that does wins.
@@ -65,7 +69,12 @@ pub fn stated_default_export(file: &str, ctx: &dyn ResolutionContext) -> StatedD
                 DECLARATION_KINDS.contains(&n.kind) && n.start_line >= from && n.start_line <= to
             })
         } else {
-            first_binding(named)
+            let mut bound: Vec<Node> = named
+                .into_iter()
+                .filter(|n| BINDING_KINDS.contains(&n.kind))
+                .collect();
+            bound.sort_by_key(|n| (n.start_line, n.start_column));
+            module_bindings_first(file, bound).into_iter().next()
         };
         if let Some(node) = node {
             return StatedDefault::Node(node);

@@ -118,8 +118,7 @@ fn zit_class_member_type_reads_the_line_that_declares_the_name() {
     }
 }
 
-/// A remembered answer stands only for the lines it was read from: the file changed under the same class range answers
-/// the new member type.
+/// Outside a run nothing is remembered, so a changed file answers its new member type.
 #[test]
 fn a_changed_file_answers_its_new_member_type() {
     let mut ctx = MemoryContext::default();
@@ -134,5 +133,38 @@ fn a_changed_file_answers_its_new_member_type() {
     {
         ctx.add_file("a/K.kt", source);
         assert_eq!(class_member_type(&k, "foo", &ctx).as_deref(), Some(expected), "row {row}");
+    }
+}
+
+mod integration {
+    use super::*;
+    use crate::driver::{next_run_id, RunScope};
+    use ::resolve_base::store_context::StoreContext;
+    use ::resolve_base::test_support::TempStore;
+
+    #[test]
+    fn zit_class_member_type_memo_is_scoped_to_a_run() {
+        let t = TempStore::new("member-type-run");
+        t.write("a/K.kt", "class K {\n val foo: Foo\n}\n");
+        let ctx = StoreContext::new(&t.store, t.root());
+        let mut cls = node("k", NodeKind::Class, "K", "K", "a/K.kt", Language::Kotlin, 1);
+        cls.end_line = 3;
+        let ask = |calls| {
+            assert_eq!(class_member_type(&cls, "foo", &ctx).as_deref(), Some("Foo"));
+            assert_eq!(ctx.profile().methods["read_lines"].calls, calls);
+        };
+        {
+            let _run = RunScope::enter(next_run_id());
+            for calls in [2, 3] {
+                ask(calls);
+            }
+        }
+        {
+            let _run = RunScope::enter(next_run_id());
+            ask(5);
+        }
+        for calls in [7, 9] {
+            ask(calls);
+        }
     }
 }

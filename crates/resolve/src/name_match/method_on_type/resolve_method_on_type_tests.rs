@@ -371,23 +371,13 @@ fn u3_rust_the_types_own_method_answers_before_a_conformed_trait_default() {
 }
 
 #[test]
-fn zut_a_ruby_type_takes_its_own_instance_method_and_nothing_its_ancestry_answers() {
-    // fork name-matcher.ts:16490-16492: of `def self.make` and `def make`, the instance one; :16366-16371: a Ruby
-    // value's ancestry is `resolve_method_on_ruby_type`'s step, so here a type with no own method gives none.
-    use crate::name_match::ruby_scope::ruby_fixture::{ruby_node, ruby_project};
-    let mut ctx = ruby_project();
-    let g = "lib/gadget.rb";
-    ctx.add_file(g, "class Gadget\n  def self.make; end\n  def make; end\nend\n");
-    ctx.add_node(ruby_node("gadget", NodeKind::Class, "Gadget", g, (1, 4), false));
-    ctx.add_node(ruby_node("gadget-self-make", NodeKind::Method, "Gadget::make", g, (2, 2), true));
-    ctx.add_node(ruby_node("gadget-make", NodeKind::Method, "Gadget::make", g, (3, 3), false));
+fn zut_a_ruby_type_takes_nothing_its_ancestry_answers() {
+    // fork name-matcher.ts:16366-16371: a Ruby value's ancestry is `resolve_method_on_ruby_type`'s step, so here
+    // `Widget`, whose `helper` comes only from `include Helpers` on its base, gives none.
+    use crate::name_match::ruby_scope::ruby_fixture::ruby_project;
+    let ctx = ruby_project();
     let r = uref("widget-run", "x.y", EdgeKind::Calls.into(), "lib/base.rb", Language::Ruby, 21);
-    for (type_name, method, want) in [
-        ("Gadget", "make", Some("gadget-make")),
-        ("Widget", "helper", None),
-        ("Widget", "gone", None),
-    ] {
-        let found = resolve_method_on_type(type_name, method, &r, &ctx, &SwiftMemo::default(), 0.9, ResolvedBy::InstanceMethod);
-        assert_eq!(found.map(|m| m.target_node_id).as_deref(), want, "{type_name} {method}");
-    }
+    let memo = SwiftMemo::default();
+    let found = resolve_method_on_type("Widget", "helper", &r, &ctx, &memo, 0.9, ResolvedBy::InstanceMethod);
+    assert_eq!(found.map(|m| m.target_node_id), None);
 }

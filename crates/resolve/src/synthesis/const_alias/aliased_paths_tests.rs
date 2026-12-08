@@ -1,4 +1,4 @@
-use super::aliased_paths;
+use super::aliased_paths::aliased_paths;
 
 #[test]
 fn zut_the_initializers_that_hand_a_function_on() {

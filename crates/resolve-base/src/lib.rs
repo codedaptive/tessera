@@ -1,19 +1,24 @@
 //! Resolve: linking calls, imports and inheritance to their definitions.
 //!
-//! The framework over an in-memory graph: `types` (the resolver's types), `context` (the read interface the
-//! resolvers call, and its in-memory implementation), and `driver`. The `::resolve` crate supplies `name_match`
-//! and the resolution drivers, including `store_driver`, which resolves pending references batch by batch
-//! and writes the outcome back: the core of the fork's `resolveAndPersistBatched`.
-//! ES-module import resolution includes `import_text`, `path_aliases`, `workspace_packages`, `project_config`,
-//! `import_path` and `import_resolver`. Over the index database, `store_context` supplies the read interface
-//! over the store and the project root on disk. The lane guide (docs/lanes/resolve.md) maps the resolvers
-//! to the fork. `module_config` snapshots the module-config files so a sync can tell which config edits move
-//! imports. `cargo_manifest` reads Cargo manifests: their dependencies, targets and the workspace's crate
-//! map. `python` reads Python source for the resolvers: a file at module scope, how a dotted reference binds its
-//! receiver, and the imports in scope at a reference. The framework also supplies path and type-parameter helpers,
-//! memoization, compiled regexes cached per thread (`cached_regex`), and reference resurrection.
+//! The framework over an in-memory graph: `types` (the resolver's types), `context` (the read
+//! interface the resolvers call, and its in-memory implementation), and `driver`. The `::resolve`
+//! crate supplies `name_match` and the resolution drivers, including `store_driver`, which resolves
+//! pending references batch by batch and writes the outcome back: the core of the fork's
+//! `resolveAndPersistBatched`.
+//! ES-module import resolution includes `import_text`, `path_aliases`, `workspace_packages`,
+//! `project_config`, `import_path` and `import_resolver`. Over the index database, `store_context`
+//! supplies the read interface over the store and the project root on disk. The lane guide
+//! (docs/lanes/resolve.md) maps the resolvers to the fork. `module_config` snapshots the
+//! module-config files so a sync can tell which config edits move imports. `cargo_manifest` reads
+//! Cargo manifests: their dependencies, targets and the workspace's crate map. `python` reads
+//! Python source for the resolvers: a file at module scope, how a dotted reference binds its
+//! receiver, and the imports in scope at a reference. The framework also supplies path and
+//! type-parameter helpers, memoization, compiled regexes cached per thread (`cached_regex`), and
+//! reference resurrection.
 
 pub mod cached_regex;
+mod cached_regex_segments;
+mod cached_regex_segments_lookup;
 pub mod cargo_manifest;
 pub mod context;
 pub mod driver;
@@ -39,5 +44,7 @@ pub use import_resolver::default_export_binding;
 pub use import_resolver::local_export_aliases;
 #[cfg(test)]
 mod cached_regex_tests;
+#[cfg(test)]
+mod cached_regex_segments_lookup_tests;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;

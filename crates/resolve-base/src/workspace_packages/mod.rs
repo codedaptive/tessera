@@ -28,7 +28,6 @@ mod resolve_workspace_import;
 mod workspace_fingerprint;
 mod workspace_glob_matches;
 mod workspace_import_targets;
-mod workspace_package_dir_of;
 mod workspace_packages;
 mod workspace_targets_of;
 pub use load_workspace_packages::load_workspace_packages;
@@ -36,7 +35,6 @@ pub use package_entries::PackageEntries;
 pub use resolve_workspace_import::resolve_workspace_import;
 pub use workspace_fingerprint::workspace_fingerprint;
 pub use workspace_import_targets::WorkspaceImportTargets;
-pub use workspace_package_dir_of::workspace_package_dir_of;
 pub use workspace_packages::WorkspacePackages;
 pub use workspace_targets_of::workspace_targets_of;
 #[cfg(test)]
@@ -67,7 +65,5 @@ mod read_ohpm_main_tests;
 mod resolve_workspace_import_tests;
 #[cfg(test)]
 mod workspace_fingerprint_tests;
-#[cfg(test)]
-mod workspace_package_dir_of_tests;
 #[cfg(test)]
 mod workspace_targets_of_tests;

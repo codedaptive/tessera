@@ -2,7 +2,7 @@
 
 use super::stated_default::StatedDefault;
 use super::stated_default_export::stated_default_export;
-use super::test_fixture::{decl, project};
+use super::test_fixture::{decl, member, project};
 use ::shared::NodeKind;
 
 fn stated(src: &str, nodes: Vec<::shared::Node>) -> StatedDefault {
@@ -21,12 +21,27 @@ fn a_declaration_is_found_by_position_not_by_the_first_export() {
     assert!(matches!(stated(src, nodes), StatedDefault::Node(n) if n.name == "Page"));
 }
 
-#[test]
-fn a_named_binding_is_found_exported_or_not() {
-    let src = "const Home = () => 1;\nexport default Home;\n";
-    let nodes = vec![decl(NodeKind::Function, "Home", "a.ts", 1, false)];
-    assert!(matches!(stated(src, nodes), StatedDefault::Node(n) if n.name == "Home"));
+macro_rules! named_binding_case {
+    ($test:ident, $file:expr, $src:expr, $nodes:expr, $expected:expr) => {
+        #[test]
+        fn $test() {
+            let ctx = project(&[($file, $src)], $nodes);
+            let actual = match stated_default_export($file, &ctx) {
+                StatedDefault::Node(n) => Some((n.qualified_name, n.start_line)),
+                _ => None,
+            };
+            assert_eq!(actual.as_ref().map(|(name, line)| (name.as_str(), *line)), Some($expected));
+        }
+    };
 }
+
+named_binding_case!(a_named_binding_is_found_exported_or_not, "a.ts",
+    "const Home = () => 1;\nexport default Home;\n",
+    vec![decl(NodeKind::Function, "Home", "a.ts", 1, false)], ("Home", 1));
+// fork import-object-member-namesake.test.ts:209 'links what `export default f` names, not an object's method declared first'
+named_binding_case!(a_named_default_is_the_module_binding_not_an_object_member, "m.ts",
+    "const d = { f() { return 1; } };\nfunction f() { return d; }\nexport default f;\n",
+    vec![decl(NodeKind::Constant, "d", "m.ts", 1, false), member(NodeKind::Function, "d", "f", "m.ts", 1, false), decl(NodeKind::Function, "f", "m.ts", 2, false)], ("f", 2));
 
 #[test]
 fn an_anonymous_function_class_or_arrow_is_anonymous() {

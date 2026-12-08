@@ -40,6 +40,8 @@ mod match_rust_type_path_method_tests;
 #[cfg(test)]
 mod rust_impl_self_items_tests;
 #[cfg(test)]
+mod rust_use_binding_tests;
+#[cfg(test)]
 mod rust_use_bindings_tests;
 #[cfg(test)]
 mod rust_use_path_tests;
