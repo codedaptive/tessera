@@ -80,7 +80,7 @@ mod integration {
 
     // is_initialized and has_foreign_db_file each open a Kit connection against the held EXCLUSIVE lock,
     // waiting out READER_BUSY_TIMEOUT_SECS twice (about 10 s); has_schemaless_db hits the memo. The 5 s reader
-    // busy timeout is kept by S-49 because a shorter wait would turn a busy read into version 0.
+    // busy timeout is kept because a shorter wait would turn a busy read into version 0.
     #[test]
     fn zit_an_exclusively_locked_tableless_database_is_unknown_not_proven_schemaless() {
         let root = TestDir::new("initialized-locked");

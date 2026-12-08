@@ -93,7 +93,7 @@ mod integration {
                     match case {
                         "overlay commit" => { stack.overlay.write_batch(&StoreBatch::default())?; }
                         "base commit" => { base_writer.write_batch(&StoreBatch::default())?; }
-                        "pin commit" => stack.pin_base(base_writer.content_revision()?)?,
+                        "pin commit" => { stack.write_batch_pinned(&StoreBatch::default(), base_writer.content_revision()?)?; }
                         "indexed_at_commit" => MetadataWrites::set_metadata(stack, "indexed_at_commit", "", 1)?,
                         "write_count" => { stack.finish_index_job(&StoreBatch::default(), &[], 1)?; }
                         "pin by set_metadata" => {

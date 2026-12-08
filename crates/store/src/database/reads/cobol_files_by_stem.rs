@@ -15,7 +15,7 @@ use crate::row::node_from_row;
 
 impl Store {
     /// The COBOL `file` nodes whose name is `member` followed by a dot and an extension, ignoring ASCII case on both
-    /// sides (`member.cpy`, `MEMBER.CBL`; ruling S-4), ordered by file path (the fork's `getCobolFilesByStem`).
+    /// sides (`member.cpy`, `MEMBER.CBL`), ordered by file path (the fork's `getCobolFilesByStem`).
     /// Every such name lowered sorts in the half-open range [`member.`, `member/`) because `/` is the byte after
     /// `.`, so this is a range seek on `idx_nodes_name_lower`, then a kind and language check.
     /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view (`FileReads

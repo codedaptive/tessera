@@ -6,7 +6,7 @@ use super::overlay_base::OverlayBase;
 use super::shadowed_reads::ShadowedReads;
 use crate::database::base::store::Store;
 
-/// An overlay over a base (design D1-D4). The overlay is its own store file, marked `LAYER_KIND_OVERLAY` and opened
+/// An overlay over a base. The overlay is its own store file, marked `LAYER_KIND_OVERLAY` and opened
 /// as its writer (`LayeredStore::create`, `LayeredStore::open`) or read-only (`LayeredStore::open_reader`); it holds
 /// the rows written over the base, the paths it deletes from the base (`path_tombstones`) and the base edges and
 /// references it hides (`edge_overrides`, `reference_overrides`). It is pinned to the base

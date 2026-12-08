@@ -11,7 +11,7 @@ use crate::row::node_from_row;
 
 impl Store {
     /// The nodes whose name equals `name` with ASCII letters lowered on both sides (the fork's `getNodesByLowerName`,
-    /// whose SQLite `lower()` folds ASCII only; ruling S-4). Seeks the store-written `name_lower` column; ordered by
+    /// whose SQLite `lower()` folds ASCII only). Seeks the store-written `name_lower` column; ordered by
     /// file, start line and id.
     /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view (`NodeReads
     /// for LayeredStore`).

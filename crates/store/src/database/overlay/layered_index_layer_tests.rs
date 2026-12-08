@@ -36,7 +36,7 @@ mod integration {
                 layer.clear_overlay().unwrap();
                 assert!(matches!(IndexLayer::$method(&layer),
                     Err(StoreError::StaleLayer { pinned: None, base: b }) if b == new));
-                layer.pin_base(new).unwrap();
+                layer.write_batch_pinned(&StoreBatch::default(), new).unwrap();
                 assert!(IndexLayer::$method(&layer).is_ok());
             }
         };

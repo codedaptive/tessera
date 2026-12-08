@@ -40,15 +40,17 @@ mod integration {
 
     #[test]
     fn zit_read_one_state_reads_again_after_a_commit() {
-        for case in ["rows-only batch", "recorded revision"] {
+        for case in ["rows-only batch", "recorded revision", "incomplete mark"] {
             let (_dir, store) = writer("read-one-state-commit");
             let mut reads = 0;
             let answer = store.read_one_state(|s| {
                 reads += 1;
                 let value = if case == "rows-only batch" {
                     s.nodes_by_file("a.ts")?.first().map(|n| n.id.clone())
-                } else {
+                } else if case == "recorded revision" {
                     s.metadata("indexed_at_commit")?
+                } else {
+                    None
                 };
                 if reads == 1 {
                     if case == "rows-only batch" {
@@ -59,8 +61,10 @@ mod integration {
                             files: &files,
                             ..Default::default()
                         })?;
-                    } else {
+                    } else if case == "recorded revision" {
                         store.set_metadata("indexed_at_commit", "def456", 1)?;
+                    } else {
+                        store.begin_index_job(1)?;
                     }
                 }
                 Ok(value)
@@ -74,6 +78,9 @@ mod integration {
                 "recorded revision" => {
                     assert_eq!(value.as_deref(), Some("def456"), "{case}");
                     assert_eq!(states[0].recorded_revision.as_deref(), Some("def456"), "{case}");
+                }
+                "incomplete mark" => {
+                    assert_eq!(states[0].completion, IndexCompletion::Incomplete, "{case}");
                 }
                 _ => unreachable!(),
             }

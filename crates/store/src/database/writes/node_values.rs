@@ -10,7 +10,7 @@ use crate::row::node_to_columns;
 use crate::row::storage_values;
 
 /// `node_to_columns` plus `name_lower`, the name with ASCII letters lowered (the fork's SQLite `lower()` folds ASCII
-/// only; ruling S-4).
+/// only).
 pub(in crate::database) fn node_values(
     node: &Node,
 ) -> Result<BTreeMap<String, TypedValue>, StoreError> {

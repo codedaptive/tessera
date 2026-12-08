@@ -8,7 +8,7 @@ use crate::database::layered::StatsReads;
 use crate::database::node_search_tokens;
 use crate::database::search_counts::search_totals::SearchTotals;
 
-/// Layers combine by addition (S-94): each answer is the base's, net of `shadowed` and of this overlay's own
+/// Layers combine by addition: each answer is the base's, net of `shadowed` and of this overlay's own
 /// content-shadowed paths (a stat path keeps the base's counts, `ShadowedReads::hides_content`), plus the overlay's,
 /// net of `shadowed`; maps add entry by entry. A base node row the overlay replaces
 /// (`ShadowedReads::replaced`) at a path not in `shadowed` is counted out of the base's answer by its own tokens

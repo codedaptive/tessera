@@ -1,4 +1,4 @@
-//! Derive WAL bytes only from PersistenceKit's public statistics (R-13).
+//! Derive WAL bytes only from PersistenceKit's public statistics.
 //!
 //! Kit `introspection.rs:64-79` defines frames as `(length - 32) / (page_size + 24)`;
 //! `sqlite.rs:2004-2022` floors partial frames and stores the count's low 32 bits in an `i32`.

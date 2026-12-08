@@ -11,9 +11,9 @@ use crate::database::base::store_error::StoreError;
 use crate::database::layered::FileWrites;
 use crate::database::writes::{BatchReport, ReplaceReport, StoreBatch};
 
-/// Each write is one overlay transaction and answers what a single index answers after the same writes (design
-/// D3): rows go into the overlay, a deleted base path is tombstoned, and the base is never written. Writes do not
-/// check the pin (`write_shadow`).
+/// Each write is one overlay transaction and answers what a single index answers after the same writes: rows go
+/// into the overlay, a deleted base path is tombstoned, and the base is never written. Writes do not check the pin
+/// (`write_shadow`).
 impl FileWrites for LayeredStore {
     /// The batch's rows into the overlay (`write_merged_rows`).
     fn write_batch(&self, batch: &StoreBatch) -> Result<BatchReport, StoreError> {

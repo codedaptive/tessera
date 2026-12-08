@@ -9,7 +9,7 @@ use crate::database::base::store_error::StoreError;
 use crate::database::keys::ReferenceKey;
 
 /// Insert-or-ignore the `reference_overrides` row of `key` on `rows` (the caller's overlay transaction), its columns
-/// as `unresolved_refs` stores them. It hides every base row of the key: identical duplicates go together (S-120).
+/// as `unresolved_refs` stores them. It hides every base row of the key: identical duplicates go together.
 /// Returns whether a row was inserted.
 pub(in crate::database) fn hide_base_reference(rows: &dyn RowStore, key: &ReferenceKey) -> Result<bool, StoreError> {
     let values = BTreeMap::from([

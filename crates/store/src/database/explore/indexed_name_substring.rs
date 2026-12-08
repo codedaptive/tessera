@@ -1,4 +1,4 @@
-//! `indexed_name_substring`: S-16 reader-only revision cache, including unsupported-name states.
+//! `indexed_name_substring`: reader-only revision cache, including unsupported-name states.
 
 use super::build_name_substring_index::build_name_substring_index;
 use super::name_substring_kinds::NAME_SUBSTRING_KINDS;

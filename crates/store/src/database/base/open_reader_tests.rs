@@ -21,7 +21,7 @@ mod integration {
         assert!(!path.exists());
     }
 
-    // The Kit's connection may switch these files to WAL (a known difference under S-49): only the answer is pinned.
+    // The Kit's connection may switch these files to WAL (a known difference from the fork): only the answer is pinned.
     #[test]
     fn zit_an_empty_file_and_a_rollback_mode_sqlite_file_without_a_store_are_version_zero() {
         let dir = TestDir::new("reader-foreign");
@@ -70,7 +70,7 @@ mod integration {
         }
     }
 
-    // Known difference under S-49: the Kit's connection fails on this file with a SQLite error that is neither
+    // Known difference from the fork: the Kit's connection fails on this file with a SQLite error that is neither
     // NOTADB nor busy, and the reader reports that as unreadable rather than as version 0.
     #[test]
     fn zit_a_store_with_a_corrupt_first_page_is_unreadable() {

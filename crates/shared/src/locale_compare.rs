@@ -1,6 +1,6 @@
 //! `locale_compare`: the fork's `localeCompare`, the order its answers sort names and paths in. Shared because tools
-//! (file lists, type hierarchy, explore headers) and sync (the build's top unsupported extensions) sort with it
-//! (charter rule 6). Its reach is printable ASCII; other characters are known difference 12 of the parity list.
+//! (file lists, type hierarchy, explore headers) and sync (the build's top unsupported extensions) sort with it.
+//! Its reach is printable ASCII; other characters sort differently from the fork.
 
 use std::cmp::Ordering;
 

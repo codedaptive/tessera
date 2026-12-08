@@ -1,29 +1,15 @@
 //! `LayeredStore::clear_overlay`: empty the overlay and drop its pin, for a rebuild.
 
-use persistence_kit::StoragePredicate;
-
 use super::layered_store::LayeredStore;
 use crate::database::base::store_error::StoreError;
-use crate::database::query::text_eq::text_eq;
-use crate::schema::{BASE_CONTENT_REVISION_KEY, OVERLAY_TABLES};
 
 impl LayeredStore {
-    /// Delete every row of the overlay's nodes, edges, references, files, BM25 counts, synthesis inputs, path
-    /// tombstones, edge and reference overrides and segment vocabulary, and its pin, in one overlay write transaction: all of it or
-    /// none. The layer kind stays, so the file is still an overlay, now unpinned, and reads are
-    /// `StoreError::StaleLayer` until `LayeredStore::pin_base`. The base is not touched.
+    /// `LayeredStore::clear_overlay_removing` with nothing removed: delete every row of the overlay's nodes, edges,
+    /// references, files, BM25 counts, synthesis inputs, path tombstones, edge and reference overrides and segment
+    /// vocabulary, and its pin, in one overlay write transaction: all of it or none. The layer kind stays, so the
+    /// file is still an overlay, now unpinned, and reads are `StoreError::StaleLayer` until `write_batch_pinned` (or a
+    /// `write_batch_with_metadata` carrying the pin) sets a pin. The base is not touched.
     pub fn clear_overlay(&self) -> Result<(), StoreError> {
-        self.overlay.write_transaction(|rows| {
-            for table in OVERLAY_TABLES {
-                rows.delete(table, &StoragePredicate::IsTrue)
-                    .map_err(StoreError::Kit)?;
-            }
-            rows.delete(
-                "project_metadata",
-                &text_eq("project_metadata", "key", BASE_CONTENT_REVISION_KEY),
-            )
-            .map_err(StoreError::Kit)?;
-            Ok(())
-        })
+        self.clear_overlay_removing(&[])
     }
 }

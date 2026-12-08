@@ -45,7 +45,7 @@ mod integration {
         let (dir, base) = writer("overlay-existing-layer");
         let path = dir.join("overlay.db");
         let layer = LayeredStore::create(&path, Box::new(base)).unwrap();
-        layer.pin_base(73).unwrap();
+        layer.write_batch_pinned(&StoreBatch::default(), 73).unwrap();
         drop(layer);
         let (_other_dir, other) = writer("overlay-existing-other");
         assert!(matches!(LayeredStore::create(&path, Box::new(other)),

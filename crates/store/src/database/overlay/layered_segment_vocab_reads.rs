@@ -5,7 +5,7 @@ use crate::database::base::store_error::StoreError;
 use crate::database::layered::SegmentVocabReads;
 
 /// The pin check, then the union of the base's page and the overlay's, duplicate pairs dropped, in
-/// `(segment, name)` order (S-167). Each side's first `limit` pairs after `after` hold the union's first `limit`, so
+/// `(segment, name)` order. Each side's first `limit` pairs after `after` hold the union's first `limit`, so
 /// one page of each is enough. Nothing is shadowed: the vocabulary has no file key to shadow by, and a base pair
 /// whose nodes the overlay hides acts as a stale row does in the fork, which the node checks that follow drop.
 impl SegmentVocabReads for LayeredStore {

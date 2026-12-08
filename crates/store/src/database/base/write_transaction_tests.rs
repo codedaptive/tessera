@@ -1,5 +1,5 @@
 //! `Store::write_transaction`: after a failed `COMMIT` the store is out of the transaction and the next write
-//! commits (PersistenceKit issue 4 in `docs/MOOT-KIT-ISSUES.md`).
+//! commits (the Kit lowers its transaction depth before `COMMIT` runs).
 
 mod integration {
     use crate::database::test_store::file;

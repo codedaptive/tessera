@@ -1,7 +1,7 @@
-//! Test-only fixtures shared by the lanes' unit tests: a temporary directory removed on drop, and real git
+//! Test-only fixtures shared by the crates' unit tests: a temporary directory removed on drop, and real git
 //! repositories inside it. Real `git` because the anchor, the hook and the worktree logic are defined by what git
-//! answers. Moved from src/server/test_repo.rs with src/shared/git; the server lane repoints to this one. Several
-//! small helpers in one test-only file on purpose (charter rule 1 counts source files; test fixtures stay together).
+//! answers. Several small helpers in one test-only file on purpose (the one-symbol-per-file rule applies to source
+//! files; test fixtures stay together).
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};

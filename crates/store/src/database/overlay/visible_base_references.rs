@@ -8,7 +8,7 @@ use crate::database::base::store_error::StoreError;
 use crate::database::keys::ReferenceKey;
 
 /// The base's references with `key`'s columns that `shadow` does not hide, in the base's `references_from` order:
-/// every identical duplicate of the key (S-120), or none.
+/// every identical duplicate of the key, or none.
 pub(in crate::database) fn visible_base_references(
     base: &dyn OverlayBase,
     shadow: &ShadowedReads,

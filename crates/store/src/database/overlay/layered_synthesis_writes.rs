@@ -19,7 +19,7 @@ use crate::database::writes::delete_edge_rows_by_key::delete_edge_rows_by_key;
 use crate::database::writes::insert_edges::insert_edges;
 
 /// One overlay transaction answering what `Store::replace_synthesized_edges` answers on a single index holding the
-/// merged view (design D3). Every synthesized edge the base shows (`made_by_synthesis` over its `edges_of_kind`) is
+/// merged view. Every synthesized edge the base shows (`made_by_synthesis` over its `edges_of_kind`) is
 /// hidden by an `edge_overrides` row and the overlay's own are deleted: `removed_edges` counts the synthesized edges
 /// the merged view showed. A new edge whose key a remaining base edge shows is a duplicate, as is one the overlay
 /// already holds (`insert_edges`); the rest go into the overlay. `synthesis_inputs` is rewritten with the distinct

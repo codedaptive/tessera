@@ -11,7 +11,7 @@ use crate::schema::STORE_KIT_ID;
 use super::schema_probe_result::SchemaProbeResult;
 
 /// The Kit uses SQLite's own descriptors, so a live connection's POSIX locks survive this connection's close.
-/// The Kit refuses symlinked paths and switches non-WAL SQLite files to WAL, a known difference (S-49).
+/// The Kit refuses symlinked paths and switches non-WAL SQLite files to WAL, a known difference from the fork.
 /// Version 0 means the Kit found no recorded store version (no ledger table, or no row for the store), not proof of
 /// no schema; a failed read is an error, which is `Unknown`.
 /// Check for an existing file first because the Kit would create a missing one; a concurrent removal after the

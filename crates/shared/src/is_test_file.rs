@@ -1,5 +1,5 @@
-//! `is_test_file`: the fork's `isTestFile` and `matchesNonProductionDir` (query-utils.ts:347-431). Moved up from
-//! `src/tools/search/scoring` (charter rule 6, S-15): search ranking, explore and graph's `is_test_code` (tools)
+//! `is_test_file`: the fork's `isTestFile` and `matchesNonProductionDir` (query-utils.ts:347-431), from the
+//! fork's `src/tools/search/scoring`. In shared because search ranking, explore and graph's `is_test_code` (tools)
 //! and the dominant-file filter (store) read it.
 
 use super::is_test_path;

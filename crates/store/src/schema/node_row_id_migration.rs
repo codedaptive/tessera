@@ -4,7 +4,7 @@ use persistence_kit::{ColumnDeclaration as Col, IndexDeclaration, Migration, Sch
 
 /// Version 6 to 7, after `search_terms_file_index_migration` (5 to 6): adds the nullable `nodes.row_id`, fills it
 /// with each row's SQLite rowid, and indexes it unique. The EE Kit refuses to project a column the table
-/// declaration does not name (S-190), so the catalog reads `row_id`, never `rowid`; `insert_nodes` keeps it equal to
+/// declaration does not name, so the catalog reads `row_id`, never `rowid`; `insert_nodes` keeps it equal to
 /// the rowid on every later write. The index is made here, not in `store_indices`; the Kit creates declared
 /// indices after it replays migrations, so `row_id` exists by then either way. The column
 /// add finds the column present on a file the declared table created, and the fill touches only rows still NULL.

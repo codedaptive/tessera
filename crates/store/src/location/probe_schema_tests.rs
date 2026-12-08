@@ -68,7 +68,7 @@ mod integration {
         assert_eq!(probe_schema(&newer), SchemaProbeResult::Schema);
     }
 
-    // Known difference under S-49 (Orc #5296): the Kit refuses a symlinked path, so the probe cannot inspect it.
+    // Known difference from the fork: the Kit refuses a symlinked path, so the probe cannot inspect it.
     #[cfg(unix)]
     #[test]
     fn zit_a_symlinked_path_is_unknown_whatever_it_points_to() {

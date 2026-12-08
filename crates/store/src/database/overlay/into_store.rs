@@ -18,7 +18,8 @@ impl LayeredStore {
     /// resolution-edge reads `resolution_edges_by_source_language`, `resolution_edges_by_target_name`,
     /// `resolution_edges_through`), take and hand out layered row ids and act on the merged view, writing the overlay
     /// only: a base reference they write is copied into the overlay with its key hidden, a base edge they delete is
-    /// hidden by its key, and no base row id is written into the overlay. Any other `Store` method answers
+    /// hidden by its key, and no base row id is written into the overlay. `Store::completion`, with no counterpart on
+    /// the layered read traits, folds the stack (`LayeredStore::completion`). Any other `Store` method answers
     /// the overlay file alone. The handle has the overlay's path, writability and busy timeout, and its connection is
     /// the overlay's (`Store::lock_connection`); it starts no WAL heal of its own. `Store::close` on it closes the
     /// overlay.

@@ -1,6 +1,6 @@
-//! `checkpoint_wal_only`: PersistenceKit's maintenance pass stopped after its WAL checkpoint, before VACUUM (R-12,
-//! R-13). Store's WAL heal uses this adapter; it is also public for callers that need the TRUNCATE checkpoint alone.
-//! Each caller keeps its own reading of the result (Kong K-39).
+//! `checkpoint_wal_only`: PersistenceKit's maintenance pass stopped after its WAL checkpoint, before VACUUM.
+//! Store's WAL heal uses this adapter; it is also public for callers that need the TRUNCATE checkpoint alone.
+//! Each caller keeps its own reading of the result.
 //!
 //! Kit `sqlite.rs:1603-1615` checks cancellation before each phase's progress callback. The callback marks
 //! WalCheckpoint; cancellation then stops at Vacuum (`sqlite.rs:1664-1677`), after TRUNCATE.

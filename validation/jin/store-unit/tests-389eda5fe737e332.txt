@@ -36,6 +36,7 @@ database::base::store_error_tests::messages_say_what_failed
 database::base::store_error_tests::not_an_overlay_display_names_the_path
 database::base::store_error_tests::overlay_needs_base_display_names_the_path
 database::base::store_error_tests::pin_by_set_metadata_names_the_remedies
+database::base::store_error_tests::removing_metadata_errors_display_the_key
 database::base::store_error_tests::stale_layer_display_names_both_revisions
 database::base::store_error_tests::version_one_also_names_the_sync_remedy
 database::base::update_changes_content_tests::a_files_update_of_only_stat_columns_is_not_a_change
@@ -93,6 +94,7 @@ database::overlay::shadowed_reads_with_in_place_tests::replaces_an_earlier_in_pl
 database::overlay::shadowed_reads_with_in_place_tests::sets_in_place_and_keeps_every_other_part
 database::overlay::shadowed_reads_with_replaced_tests::a_node_already_hidden_by_its_path_is_not_also_replaced
 database::overlay::shadowed_reads_with_stat_paths_tests::sets_the_stat_paths_and_keeps_the_rest
+database::overlay::stack_completion_tests::stack_completion_folds_layers
 database::query::kinds_in_tests::no_kinds_is_no_filter_and_kinds_are_their_text
 database::query::prerequisite_kinds_term_tests::false_excludes_the_prerequisite_kinds
 database::query::prerequisite_kinds_term_tests::none_gives_no_predicate
@@ -154,6 +156,7 @@ database::wal::wal_heal_thread_tests::a_guard_without_a_thread_drops_and_joins_t
 database::wal::wal_heal_threshold_bytes_tests::configured_child
 database::wal::wal_heal_threshold_bytes_tests::is_the_environment_resolved
 database::wal::wal_heal_threshold_bytes_tests::reads_codegraph_wal_heal_mb
+database::writes::check_removed_metadata_tests::removing_metadata_checks_keys
 database::writes::max_node_row_id_tests::zut_a_null_top_row_id_gives_zero
 database::writes::max_node_row_id_tests::zut_a_storage_error_comes_back_as_a_kit_error
 database::writes::max_node_row_id_tests::zut_a_top_row_id_of_nine_gives_nine

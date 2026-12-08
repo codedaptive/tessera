@@ -3,7 +3,7 @@
 use ::shared::ReferenceKind;
 
 /// The `unresolved_refs` columns that identify a reference: `(from_node_id, reference_name, reference_kind, line,
-/// col)`. The table has no unique constraint on them (S-120), so identical duplicate rows can exist, and a key
+/// col)`. The table has no unique constraint on them, so identical duplicate rows can exist, and a key
 /// matches every one of them together.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ReferenceKey {

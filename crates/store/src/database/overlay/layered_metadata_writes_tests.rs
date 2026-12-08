@@ -49,8 +49,6 @@ mod integration {
             let error = result.expect_err(&format!("{case}: pin write must be refused"));
             assert!(matches!(error, StoreError::PinBySetMetadata), "{case}");
             assert_eq!(after, Some(pin.to_string()), "{case}: pin unchanged");
-            assert!(error.to_string().contains("pin_base"), "{case}: pin_base remedy");
-            assert!(error.to_string().contains("write_batch_pinned"), "{case}: write_batch_pinned remedy");
         }
     }
 }

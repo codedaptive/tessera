@@ -3,11 +3,13 @@
 //! deletions and parkings in one transaction, metadata.
 
 pub(super) mod batch_report;
+pub(super) mod check_removed_metadata;
 pub(super) mod delete_edge_rows;
 pub(super) mod delete_edge_rows_by_key;
 pub(super) mod delete_edges_by_id;
 pub(super) mod delete_edges_by_key;
 pub(super) mod delete_file_rows;
+pub(super) mod delete_metadata;
 pub(super) mod delete_reference_rows;
 pub(super) mod delete_references_by_key;
 pub(super) mod delete_references_by_row_id;
@@ -44,6 +46,8 @@ pub use batch_report::BatchReport;
 pub use replace_report::ReplaceReport;
 pub use resolve_batch_report::ResolveBatchReport;
 pub use store_batch::StoreBatch;
+#[cfg(test)]
+mod check_removed_metadata_tests;
 #[cfg(test)]
 mod delete_edges_by_key_tests;
 #[cfg(test)]

@@ -1,4 +1,4 @@
-//! Run only PersistenceKit's TRUNCATE checkpoint, stopping maintenance before VACUUM (R-12, R-13).
+//! Run only PersistenceKit's TRUNCATE checkpoint, stopping maintenance before VACUUM.
 //!
 //! The checkpoint-only protocol is in the sibling `checkpoint_wal_only` module, whose comment cites the Kit lines.
 

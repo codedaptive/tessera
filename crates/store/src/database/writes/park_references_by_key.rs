@@ -11,7 +11,7 @@ use crate::database::writes::reference_key_rows::reference_key_rows;
 impl Store {
     /// Mark every `unresolved_refs` row each of `keys` names failed, in one transaction; the key-named twin of
     /// `park_references`, with the same values (`parked_values`). The table has no unique constraint on the key's
-    /// columns (S-120), so a key parks all its identical duplicate rows together, and a sibling with any key column
+    /// columns, so a key parks all its identical duplicate rows together, and a sibling with any key column
     /// different is not parked. Returns the number of rows changed.
     /// On an overlay write handle (`LayeredStore::into_store`) it writes the overlay only, never the base
     /// (`ReferenceWrites for LayeredStore`).

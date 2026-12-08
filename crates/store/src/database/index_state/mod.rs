@@ -1,8 +1,9 @@
 //! An index's state (server spec rules 52 and 56): its write count, the number of index jobs finished on it, and
 //! its incomplete mark, set while a job runs. `Store::begin_index_job` sets the mark in a job's first write;
-//! `Store::finish_index_job` lands the job's last rows, raises the count and clears the mark in one write;
+//! `Store::finish_index_job` lands the job's last rows, raises the count and clears the mark in one write
+//! (`Store::finish_index_job_removing` also deletes the metadata keys it is given);
 //! `Store::write_count` and `Store::completion` (an `IndexCompletion`) read them back. On an overlay write handle
-//! each answers for the overlay's own file, never the base's.
+//! `write_count` answers for the overlay's own file, never the base's, and `completion` folds every layer's.
 //! `Store::read_one_state` runs a read wholly within one state of the index (rule 54): `read_settled` brackets it
 //! between two readings of every layer's stamps (`LayerStamps`), and tries again, up to `STATE_READ_TRIES` times,
 //! when a commit landed while it read. It answers a `StateRead`: the value with each layer's `LayerState`, or
@@ -11,6 +12,7 @@
 mod begin_index_job;
 mod completion;
 mod finish_index_job;
+mod finish_index_job_removing;
 mod index_completion;
 mod layer_stamps;
 mod layer_state;
@@ -28,6 +30,8 @@ pub use state_read_tries::STATE_READ_TRIES;
 mod begin_index_job_tests;
 #[cfg(test)]
 mod completion_tests;
+#[cfg(test)]
+mod finish_index_job_removing_tests;
 #[cfg(test)]
 mod finish_index_job_tests;
 #[cfg(test)]

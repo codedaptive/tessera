@@ -6,7 +6,7 @@ mod integration {
 
     use crate::database::test_store::{edge, file, node, reference, writer};
     use crate::test_dir::TestDir;
-    use crate::{LayeredStore, Store, StoreBatch};
+    use crate::{IndexCompletion, LayeredStore, Store, StoreBatch};
 
     fn base(label: &str) -> (TestDir, Store) {
         let (dir, base) = writer(label);
@@ -17,6 +17,24 @@ mod integration {
             nodes: &nodes, edges: &edges, references: &refs, files: &[file("a.ts", "h1")],
         }).unwrap();
         (dir, base)
+    }
+
+    #[test]
+    fn zit_handle_completion_folds_stack() {
+        for (case, incomplete, expected) in [
+            ("handle-complete", false, IndexCompletion::Complete),
+            ("handle-incomplete", true, IndexCompletion::Incomplete),
+        ] {
+            let (dir, base) = writer(case);
+            if incomplete {
+                base.begin_index_job(1).unwrap();
+            } else {
+                base.set_metadata("write_count", "1", 1).unwrap();
+            }
+            let handle = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap().into_store();
+            handle.set_metadata("write_count", "2", 1).unwrap();
+            assert_eq!(handle.completion().unwrap(), expected, "{case}");
+        }
     }
 
     #[test]

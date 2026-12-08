@@ -20,14 +20,14 @@ pub trait FileReads {
     fn dominant_file(&self) -> Result<Option<DominantFileResult>, StoreError>;
 
     /// The number of files the fork's `getIndexHealth` lists, as needing a re-index or as having parse errors
-    /// (`::shared::missing_symbols`): SPEC rule 46's `not-indexed` files, whose symbols are missing. This default
+    /// (`::shared::missing_symbols`): the `not-indexed` files, whose symbols are missing. This default
     /// decodes every file of `all_files`, so implementors outside store compile unchanged; `Store` decodes only the
     /// rows its prefilter keeps, and `LayeredStore` merges its layers' counts.
     fn failed_parse_count(&self) -> Result<usize, StoreError> {
         Ok(self.all_files()?.iter().filter(|file| ::shared::missing_symbols(file).is_some()).count())
     }
 
-    /// The number of files SPEC rule 46 (b) counts, stored with no symbols because no extractor reads them
+    /// The number of files stored with no symbols because no extractor reads them
     /// (`is_no_extractor`), disjoint from `failed_parse_count`. This default decodes every file of `all_files`, so
     /// implementors outside store compile unchanged; `Store` decodes only the rows its prefilter keeps, and
     /// `LayeredStore` merges its layers' counts.
