@@ -21,6 +21,20 @@
   Both belong to the reason. Counting either once keeps the detail's number true.
 - Writing `0` tells an index that measured none from one that never measured.
 
+## Addendum (Orc-Tessera #20915, from sync #20913, same day)
+
+- **Names with no extension.** A name with no extension (`Makefile`) or only a leading dot (`.env`) is not counted
+  as passed over. The rule counts files passed over for their extension, and the fork's tally (Node's
+  `path.extname`, ported in `tally_skip.rs`) gives these names none.
+- **Layers.** When a layer's folder holds the whole tree, the layer's walk of that folder is a whole-tree walk, and
+  the layer writes its own counts. Its scope files may differ from the base's (rule 11), and its own walk is the true
+  count for the paths it answers for. A sparse folder's walk covers only the paths it holds, so its layer writes no
+  counts. The base's whole-tree walk also covers the paths the sparse folder leaves to it (rule 3).
+- **Readers.** An answer takes the counts from the topmost layer that wrote them, or else from the base.
+- Sync's pick (always the base's) missed a full layer whose scope differs. Orc's (a layer writes its counts whenever
+  it walks its whole folder) would undercount a sparse folder: its counts would leave out every path the base answers
+  for.
+
 ## Consequences
 
 - Sync writes the two counts in the closing write of a cold build, a whole-tree sync and a whole-tree fold

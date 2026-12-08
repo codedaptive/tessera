@@ -250,11 +250,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `SchemaVersion`, contention past the busy timeout the retryable `StoreError::Kit`; every write is `ReadOnly`,
   refused before any base read), `base_pin`, `pin_base` and `clear_overlay` (clears and unpins in one transaction),
   `write_batch_with_metadata` (a batch and metadata in one overlay transaction), `write_batch_pinned` (a batch and the
-  pin in one) and `into_store` (below). `OverlayBase` (`IndexRead + SegmentVocabReads + SyncReads`), sealed by
+  pin in one), `own_metadata(key)` (the overlay's own value for the key, `None` when the overlay has none, never the
+  base's; pin checked, `StoreError::StaleLayer`) and `into_store` (below). `OverlayBase` (`IndexRead + SegmentVocabReads + SyncReads`), sealed by
   `LayerDepth` and `LayeredRowIds`, implemented by `Store` and `LayeredStore`. `SyncReads` (`metadata`,
   `distinct_node_names`, `pending_references_in_files_after`, `has_synthesized_edges_touching_file`,
   `was_synthesis_input`) is the reads a sync makes beyond `IndexRead`; `Store` calls its inherent methods and
-  `LayeredStore` answers the merged view (`metadata`: the overlay's key, else the base's).
+  `LayeredStore` answers the merged view (`metadata`: the overlay's key, else the base's); `LayeredStore::own_metadata`
+  reads the top layer alone.
   `LayeredStore` implements `IndexRead` and `IndexWrite` as a stack: reads merge the
   layers and hide what the overlay shadows, writes go to the overlay by key. The segment vocab is the union of base and overlay rows, each pair once, in
   `(segment, name)` order, with nothing shadowed (S-167: it has no file key); the pin is checked first, as for every
@@ -317,7 +319,12 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   readable nonempty file the Kit refuses to open over an estate key; on the EE Kit a non-SQLite file and an encrypted
   index whose `db.key` is lost answer the same,
   `create_directory(project_root) -> io::Result<()>` (with the fork's ensureGitignore),
-  `remove_directory(project_root) -> io::Result<()>`; and (store-dir-name-public) `code_graph_dir_name() -> String`,
+  `remove_directory(project_root) -> io::Result<()>`. Each of `database_path`, `code_graph_dir`, `is_initialized`,
+  `has_schemaless_db`, `has_foreign_db_file`, `has_key_refused_db_file`, `create_directory` and `remove_directory` has
+  an `_in(project_root, folder: Option<&str>)` form (spec rule 39: a CLI request's own index folder) that takes the
+  data-folder name as `CODEGRAPH_DIR` would carry it. None or blank gives the default folder (`.codegraph`, or
+  `.codegraph-wsl` for a fresh project on a Windows drive under WSL); an invalid name falls back to `.codegraph` with the
+  one warning. The plain form is its `_in` form called with `CODEGRAPH_DIR`; and (store-dir-name-public) `code_graph_dir_name() -> String`,
   the fork's `codeGraphDirName()`: `CODEGRAPH_DIR` read on every call and validated as `database_path` validates it,
   without the per-project WSL choice, and `DEFAULT_CODEGRAPH_DIR` (`.codegraph`).
   And (store-subproject-roots, ordered in S-150 item 2) `find_indexed_subproject_roots(root, home, SubprojectScanOptions) -> Vec<PathBuf>`,

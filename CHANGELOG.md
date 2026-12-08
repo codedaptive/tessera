@@ -10,7 +10,7 @@ finished, treat it as a preview.
 
 ### What is in the source
 
-- **One binary, two names.** `make bin-release` builds `tessera` and a `ts` symlink to it.
+- **One binary, one name.** `make bin-release` builds `ccting`, with no link and no second name.
 - **Index commands:** `init`, `index`, `sync`, `status`, `checkpoint` (with `--fresh`), `unlock`, `uninit`.
 - **Question commands:** `explore`, `context`, `query`, `node`, `callers`, `callees`, `impact`, `implementations`,
   `affected`, `files`, `cycles`.
@@ -18,8 +18,7 @@ finished, treat it as a preview.
 - **Server commands:** `serve --mcp` (with `--focus` and `-p, --path`), `daemon` (with `--stop`), `project`
   (`list`, `pin`, `unpin`, `remove`), `botlink` (`ping`, `list`, `call`, `rpc`).
 - **Hook commands:** `worktree-hook` and `prompt-hook`, for Claude Code.
-- **Setup commands:** `install` places the built binary in `~/.local/bin` without root, links `ts` and
-  `tessera-botLink`, and wires Claude, Codex or Cursor (skill file, MCP entry or both); `uninstall` removes exactly
+- **Setup commands:** `install` places the built binary at `~/.local/bin/ccting` without root, with no link, and wires Claude, Codex or Cursor (skill file, MCP entry or both); `uninstall` removes exactly
   what install recorded. `--version` prints the version and the build's commit.
 - **MCP tools,** under CodeGraph's names: `codegraph_explore`, `codegraph_search`, `codegraph_callers`,
   `codegraph_callees`, `codegraph_impact`, `codegraph_node`, `codegraph_status`, `codegraph_files`,
@@ -41,6 +40,6 @@ finished, treat it as a preview.
 
 ### Known gaps
 
-- A fresh clone does not build: the root `Cargo.toml` names the grammar crate and Moot's kits by a path on the
-  build machine.
+- A fresh clone builds only with read access to `codedaptive/mootx01-ee`, the pinned source of Moot's kits; every
+  other dependency is public. This ends when Moot publishes the kit calls Tessera uses.
 - CodeGraph's web UI, `telemetry` and `upgrade` are left out by design.

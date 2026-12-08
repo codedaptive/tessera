@@ -14,7 +14,7 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 - `src/context/` into `crates/tool-explore/src/explore/context/`: context assembly and formatting for explore.
 - The tool handlers in `src/mcp/tools.ts` into `crates/{tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src/handlers/`, one folder per tool.
 
-Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast, orphans and suspects are on main. `codegraph_symbol`, `codegraph_symbols_in` (crate `tool-symbol`) and `codegraph_changed` (crate `tool-changed`), and `codegraph_parse_check` (crate `tool-parse-check`) are handlers and tools in their own crates, not yet registered by `tool_registry()`. "Tools served" has the table.
+Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast, orphans and suspects are on main. `codegraph_symbol`, `codegraph_symbols_in` (crate `tool-symbol`) and `codegraph_changed` (crate `tool-changed`) are registered by `tool_registry()` (`crates/cli/src/registry/tool_registry.rs`); `codegraph_parse_check` (crate `tool-parse-check`) is a handler and tool in its own crate, not yet registered. "Tools served" has the table.
 
 ## Boundary
 
