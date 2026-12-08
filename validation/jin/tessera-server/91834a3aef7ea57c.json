@@ -1,5 +1,5 @@
 {
-  "build": "src+adaa891e96db",
+  "build": "src+e72b5eefcfdd",
   "check": {
     "definition": {
       "also": [],
@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/tools/jin.toml",
+      "file": "crates/tessera/tests/server/jin.toml",
       "fresh": null,
-      "id": "tessera-tools",
+      "id": "tessera-server",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,7 +26,7 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "tools",
+        "server",
         "--",
         "--skip",
         "unit::"
@@ -35,8 +35,8 @@
       "starts": null,
       "tools": []
     },
-    "definition_hash": "c7182ba252a6e8ccef4d9f1f76f9b122f732e63b564ae2a9309abb63f71ea95e",
-    "id": "tessera-tools",
+    "definition_hash": "a74d6e77ebb0f6946d49104d0b67740ace77af7b558ef53c5eae2c927ec7c9a9",
+    "id": "tessera-server",
     "kind": "test",
     "level": "integration"
   },
@@ -44,7 +44,7 @@
     "after": "c74fc7cd3d980349447798d41bea1e54248304fc595291c28999d309a07948ac",
     "before": "c74fc7cd3d980349447798d41bea1e54248304fc595291c28999d309a07948ac",
     "clean": false,
-    "commit": "2cae46fb238eee0ab47a259caa5346e42f1244ad",
+    "commit": "c1eceb755256ec961419cb57a349233539ae689f",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -16012,10 +16012,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "fc52c1a9e4bcec15",
+  "id": "91834a3aef7ea57c",
   "log": {
-    "chars": 49108,
-    "hash": "1522c6ee767453aa266ff8e746a15da23b54bcb15daffb70bc8283e18c9f5bc1"
+    "chars": 8471,
+    "hash": "fdef5521b14cee8cd15b1d98517b8af42c9cb0e79bd1c408dffac1ad71ea2247"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16025,26 +16025,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "6b955b1572578d70f27ea33617db2726177be738fce9134087a18e914389c557",
+  "signature": "e514bd8ce98f51a764d51d2cd7aa98f803ccce6d3306f3cfbb70350f43a7f6b3",
   "tests": {
-    "earlier_list": null,
+    "earlier_list": "1e0dcfd6af573e82",
     "failed": 0,
     "failures": [],
-    "list": "1a1869c63d379ce7",
+    "list": "1e0dcfd6af573e82",
     "missing": [],
-    "passed": 505,
-    "skipped": 2,
-    "skipped_names": [
-      "search_rank_timing::rit_search_nodes_at_twenty_thousand_nodes",
-      "search_sidecar::measure_rebuild_and_replace_at_twenty_thousand_nodes"
-    ]
+    "passed": 39,
+    "skipped": 0
   },
   "time": {
-    "build_seconds": 29.61,
-    "cpu_seconds": 46.14,
+    "build_seconds": 3.85,
+    "cpu_seconds": 4.35,
     "load": null,
-    "started_ms": 1796709077981,
-    "wall_seconds": 64.311544209
+    "started_ms": 1796711284786,
+    "wall_seconds": 18.625590375
   },
   "tools": {
     "cargo": "1.95.0",

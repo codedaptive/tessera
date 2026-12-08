@@ -1,5 +1,5 @@
 {
-  "build": "src+adaa891e96db",
+  "build": "src+e72b5eefcfdd",
   "check": {
     "definition": {
       "also": [],
@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/server/jin.toml",
+      "file": "crates/tessera/tests/cli/jin.toml",
       "fresh": null,
-      "id": "tessera-server",
+      "id": "tessera-cli",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,7 +26,7 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "server",
+        "cli",
         "--",
         "--skip",
         "unit::"
@@ -35,8 +35,8 @@
       "starts": null,
       "tools": []
     },
-    "definition_hash": "a74d6e77ebb0f6946d49104d0b67740ace77af7b558ef53c5eae2c927ec7c9a9",
-    "id": "tessera-server",
+    "definition_hash": "4d5dd212d7d23af8929647697e1878001c23070c213a598e18e7391d87513b1d",
+    "id": "tessera-cli",
     "kind": "test",
     "level": "integration"
   },
@@ -44,7 +44,7 @@
     "after": "c74fc7cd3d980349447798d41bea1e54248304fc595291c28999d309a07948ac",
     "before": "c74fc7cd3d980349447798d41bea1e54248304fc595291c28999d309a07948ac",
     "clean": false,
-    "commit": "2cae46fb238eee0ab47a259caa5346e42f1244ad",
+    "commit": "c1eceb755256ec961419cb57a349233539ae689f",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -16012,10 +16012,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "8478809006801387",
+  "id": "8b22385c06d30dd3",
   "log": {
-    "chars": 8574,
-    "hash": "c4accd5858d570d6ac28489f550cd364225c13de374f6ddef13625f1e2c94e7a"
+    "chars": 38794,
+    "hash": "a883be6ff2e72c1454dcaa1e1ae74975b1d0f1132c0e0a62f515516a34175378"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16025,22 +16025,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "72bd1a906b933e230d97804ce4c91a006bc7f664634044ac2d76cba357c3c27b",
+  "signature": "8975531b755a58ec2880618485d3d8cd70e353367d694c9c164487340f19cac5",
   "tests": {
-    "earlier_list": "1e0dcfd6af573e82",
+    "earlier_list": "b3b399f39906a8b2",
     "failed": 0,
     "failures": [],
-    "list": "1e0dcfd6af573e82",
+    "list": "b3b399f39906a8b2",
     "missing": [],
-    "passed": 39,
+    "passed": 153,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 22.91,
-    "cpu_seconds": 7.33,
+    "build_seconds": 52.99,
+    "cpu_seconds": 27.19,
     "load": null,
-    "started_ms": 1796708842237,
-    "wall_seconds": 34.0030035
+    "started_ms": 1796710611248,
+    "wall_seconds": 94.663755083
   },
   "tools": {
     "cargo": "1.95.0",

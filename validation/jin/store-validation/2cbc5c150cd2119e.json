@@ -1251,10 +1251,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "3b39c6f06ae17966",
+  "id": "2cbc5c150cd2119e",
   "log": {
     "chars": 761,
-    "hash": "79a8a5a08f02745fecb374607d715df4dcc1728738aaca77b6d68d18d706672e"
+    "hash": "f71deaffa371492fc2c8bff99ddb972d8e98d1cbec5546639ee6bc5025f82040"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -1264,7 +1264,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "5a6fe2f36024d519d173e10e31546b935127a21eb758a6e7c05d3675ea42b0ef",
+  "signature": "259fc713148b0ef64761f63492fbd47469474792d24aff7dfab11bc416ea852d",
   "tests": {
     "earlier_list": "cb92e7118cb886f5",
     "failed": 0,
@@ -1284,11 +1284,11 @@
     ]
   },
   "time": {
-    "build_seconds": 0.63,
-    "cpu_seconds": 0.67,
+    "build_seconds": 0.75,
+    "cpu_seconds": 0.59,
     "load": null,
-    "started_ms": 1796706361082,
-    "wall_seconds": 3.470227709
+    "started_ms": 1796709022213,
+    "wall_seconds": 3.711313583
   },
   "tools": {
     "cargo": "1.95.0",
