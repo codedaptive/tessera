@@ -4,8 +4,8 @@
 //! UTF-16 (a non-BMP character in a directory name), the static prefix and the dot-walk boundary. A few positive and
 //! negative names per family, not a suite.
 //!
-//! Each expectation is picomatch 4.0.7's answer with `{ dot: false }` (the oracle at
-//! `team-codegraph/integration/codegraph-ours-integration/node_modules/picomatch`, run 2026-11-04 as
+//! Each expectation is picomatch 4.0.7's answer with `{ dot: false }` (the oracle is
+//! the fork's own picomatch in `node_modules/picomatch`, run 2026-11-04 as
 //! `pm(member, { dot: false })(path)`; the cited value is beside each case), combined with the fork's walk
 //! (`cargo-workspace.ts`: the static prefix, the five-level depth-first walk, `SKIP_DIRS`, dot directories never walked,
 //! lines 192–221). A walked path never ends in `/`. The manifest's backslashes are consumed by its string reader

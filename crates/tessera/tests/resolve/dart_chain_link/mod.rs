@@ -1,5 +1,5 @@
-//! FO-9d joins real Dart extraction and the public resolver's typed chain-link dispatch (Orc #12669).
-//! These are the five cases in resolve's fo-9d-dart-chain-link-handback.md, not fabricated zone graphs.
+//! Real Dart extraction joined with the public resolver's typed chain-link dispatch.
+//! These are five Dart chain-link cases, not fabricated graphs.
 
 use crate::support::e2e::Graph;
 use ::shared::{Edge, EdgeKind, NodeKind, ReferenceKind};

@@ -1,5 +1,5 @@
-//! Callback-edge synthesis, the interface-impl pass (U2) on real indexed Rust and Swift fixtures
-//! (`support::synth_index`). Every expected value is read off the fork (codegraph-ours at 4fdda779):
+//! Callback-edge synthesis, the interface-impl pass on real indexed Rust and Swift fixtures
+//! (`support::synth_index`). Every expected value is read off the fork at 4fdda779:
 //! src/resolution/callback-synthesizer.ts `interfaceOverrideEdges` (1740-1921) and override-parameters.ts.
 //!
 //! Ported fork tests: __tests__/resolution.test.ts 1145-1189 (a Rust union implementor), 1191-1242 (a generic impl,

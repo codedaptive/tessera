@@ -26,7 +26,7 @@ fn reference_impl_is_distinct_and_non_path_self_is_unread() {
     assert!(rust_impl_self_type("impl Open for (Cache, Cache)").is_none());
 }
 
-/// Review U2 (where substring): `Somewhere` is a name, not a `where` clause, so the self type keeps its whole name, bare
+/// Where substring: `Somewhere` is a name, not a `where` clause, so the self type keeps its whole name, bare
 /// or under a path.
 #[test]
 fn review_u2_a_self_name_containing_where_is_kept_whole() {
@@ -45,7 +45,7 @@ fn review_u2_a_self_name_containing_where_is_kept_whole() {
     );
 }
 
-/// Review U2 control (real where clause): a `where` clause is still cut from the self type.
+/// Control (real where clause): a `where` clause is still cut from the self type.
 #[test]
 fn review_u2_a_real_where_clause_is_still_cut_control() {
     assert_eq!(

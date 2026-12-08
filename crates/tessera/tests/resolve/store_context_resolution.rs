@@ -1,7 +1,6 @@
 //! `ResolutionContext` for `StoreContext` over a real store: graph reads through the store, each answer remembered
-//! (a second call reads nothing) unless the memos are off. Moved from
-//! crates/resolve-base/src/store_context/store_context_resolution_tests.rs (Orc #11685); `project` and its helpers are
-//! copied, as the tests left there use them too.
+//! (a second call reads nothing) unless the memos are off. The unit-test file
+//! crates/resolve-base/src/store_context/store_context_resolution_tests.rs points here.
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::store_context::{ContextProfile, MemoBounds, StoreContext};

@@ -14,7 +14,7 @@ impl JsImportResolver {
     ///
     /// Memoized by the file alone, as the fork's re-export memo is (index.ts:1260-1277 at 4fdda779): a barrel that
     /// is neither script nor `.py` is read in the language of the first importer that asks, and every later importer
-    /// gets that reading. A fork bug kept for parity (R-5, S-7 item 3);
+    /// gets that reading. A fork bug kept for parity;
     /// `zut_correct_a_non_script_barrel_is_read_in_each_importers_language` holds the correct answer.
     pub fn file_re_exports(
         &self,

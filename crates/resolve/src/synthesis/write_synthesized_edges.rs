@@ -5,7 +5,7 @@ use ::store::{Store, StoreError};
 
 /// Replace every synthesized edge with `edges` and the recorded synthesis inputs with `input_files`, in one store
 /// transaction that inserts in chunks of 2000 (`Store::replace_synthesized_edges`). Returns `edges.len()`, which
-/// counts the duplicates the store ignores (S-65, fork callback-synthesizer.ts:5712-5719).
+/// counts the duplicates the store ignores (fork callback-synthesizer.ts:5712-5719).
 pub fn write_synthesized_edges(
     store: &Store,
     edges: &[Edge],

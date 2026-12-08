@@ -1,6 +1,7 @@
-//! #14330: real discovery/extraction -> Vue Router resolution -> persisted Store graph outcomes.
-//! Pinned fork4fdda779 vue-router.test.ts routed/admin/vben fixtures; recorded.json is the owner's extra app.
-//! Excludes router-link synthesis (:275), Nuxt pages (:440), and buildScreens/UI-server (MISSION:49; Orc #14335).
+//! Real discovery/extraction -> Vue Router resolution -> persisted Store graph outcomes.
+//! Pinned fork4fdda779 vue-router.test.ts routed/admin/vben fixtures; recorded.json is one more app beside the fork's
+//! fixtures.
+//! Excludes router-link synthesis (:275), Nuxt pages (:440), and buildScreens/UI-server (outside Tessera's scope).
 //! These graph outcomes are not a stand-in for the excluded Screens assertion.
 
 #[rustfmt::skip]
@@ -290,7 +291,7 @@ fn rit_vue_recorded_app_keeps_route_identity_and_resolves_named_dynamic_and_repl
         &index,
         "src/views/Home.vue",
         "toProfile",
-        &[("/profile/:username", "/profile/bob", "push", None)],
+        &[("/profile/:username", "/profile/alice", "push", None)],
     );
     navigation(
         &index,

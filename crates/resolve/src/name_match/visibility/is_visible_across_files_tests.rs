@@ -158,7 +158,8 @@ fn zut_private_is_file_local_in_every_language_of_the_forks_set_only() {
             "{language:?}"
         );
     }
-    // A TypeScript `private` member is no file-local declaration (its ES-module rules are resolve-js-ts's).
+    // A TypeScript `private` member is no file-local declaration (its ES-module rules are the TypeScript/JS
+    // import resolution's).
     let ts = private(decl(
         NodeKind::Method,
         "apply",

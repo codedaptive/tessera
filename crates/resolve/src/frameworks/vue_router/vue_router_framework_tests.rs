@@ -66,7 +66,7 @@ fn zut_navigation_by_name_has_name_metadata() {
 
 #[test]
 fn zut_navigation_matches_dynamic_path_and_object_path() {
-    let result = nav("router.push('/profile/bob')", "router.push").unwrap();
+    let result = nav("router.push('/profile/alice')", "router.push").unwrap();
     assert_eq!(result.target_node_id, "route:src/router/index.ts:8:/profile/:username:vue");
     let result = nav("router.replace({ path: '/admin/users', query: { a: 1 } })", "router.replace").unwrap();
     assert_eq!(result.target_node_id, "route:src/router/index.ts:14:/admin/users:vue");
@@ -106,7 +106,7 @@ fn zut_fork_bug_conditional_vue_path_object_arm_is_dropped() {
 
 /// The correct answer for the fork bug above: both arms are retained in source order.
 #[test]
-#[ignore = "fork bug (conditional Vue path object arm is dropped, vue-router.ts:529 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+#[ignore = "fork bug (conditional Vue path object arm is dropped, vue-router.ts:529 at 4fdda779): correct answer"]
 fn zut_correct_conditional_vue_path_object_keeps_both_arms() {
     let result = nav("router.push(ok ? { path: '/login' } : '/')", "router.push").unwrap();
     assert_eq!(result.target_node_id, "route:src/router/index.ts:7:/login:vue");
@@ -129,7 +129,7 @@ fn zut_fork_bug_local_vue_path_object_does_not_resolve() {
 
 /// The correct answer for the fork bug above: the local Vue path object reaches login.
 #[test]
-#[ignore = "fork bug (local Vue path object is unreadable, vue-router.ts:529-533 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+#[ignore = "fork bug (local Vue path object is unreadable, vue-router.ts:529-533 at 4fdda779): correct answer"]
 fn zut_correct_local_vue_path_object_resolves() {
     assert_eq!(local_object_destination().map(|r| r.target_node_id), Some("route:src/router/index.ts:7:/login:vue".into()));
 }

@@ -1,4 +1,4 @@
-//! A real cold index for the promoted-feature RITs: source-files discovers files, extract parses them, resolve
+//! A real cold index for the promoted-feature integration tests: source-files discovers files, extract parses them, resolve
 //! links their references, and index writes the result through store. No nodes or references are fabricated.
 
 use std::path::PathBuf;

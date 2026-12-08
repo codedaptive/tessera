@@ -1,5 +1,5 @@
-//! FO-6c joins Python extraction, the member-function-ref resolver and stored edges. Cases are from
-//! fo-6c-python-member-function-ref-handback.md:21-25 (Orc #11964), not a mock member catalog.
+//! Python extraction, the member-function-ref resolver and stored edges, joined. Cases are the Python
+//! member-function-ref cases below, not a mock member catalog.
 
 use super::fixture::Indexed;
 use ::shared::{EdgeKind, ReferenceKind};

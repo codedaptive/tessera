@@ -2,17 +2,16 @@
 //! objc-file-scope-variables and objc-declaration-types tests, their indexed-project halves).
 //!
 //! Objective-C is not a kernel language, so each project here is the nodes and references the fork's extractor makes
-//! for its files, written by hand (the indexed versions, over real Objective-C source and a store, are left to Nagatha
-//! as RITs, S-174; no test here covers them): a class node per `@interface` and per `@implementation`, a method node
-//! `Class::selector` per declaration and definition, and a `calls` reference named by the selector at the send.
+//! for its files, written by hand (the indexed versions, over real Objective-C source and a store, are not tested
+//! here): a class node per `@interface` and per `@implementation`, a method node `Class::selector` per declaration
+//! and definition, and a `calls` reference named by the selector at the send.
 //!
 //! Typed receivers (objc-typed-receivers, and `[rs next]` in objc-message-scope) are in `objc_typed_receivers`.
 //! Chained class-message sends `[[X alloc] init]`: fork :21029-21042, routed at :32891-32906.
 //!
 //! Not ported: every extraction half (objc-implementation-docs, objc-lone-macro-lines' blanking, the declaration-type
-//! and file-scope-variable extraction cases): the extract lane's. objc-same-name-protocol (a class implementing its
-//! namesake protocol in its own header): its indexed version, which indexes the real header, is left to Nagatha as a
-//! RIT (S-174); not tested here.
+//! and file-scope-variable extraction cases): extraction's. objc-same-name-protocol (a class implementing its
+//! namesake protocol in its own header): its indexed version, which indexes the real header, is not tested here.
 
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;

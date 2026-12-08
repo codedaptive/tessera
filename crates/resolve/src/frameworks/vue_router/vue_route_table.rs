@@ -1,5 +1,5 @@
 //! `VueRouteTable`: the Vue routes by app, by path and by name (fork frameworks/vue-router.ts:224-230).
-//! A type-only unit: it has no function of its own, so no sibling test (S-9, S-198).
+//! A type-only unit: it has no function of its own, so no sibling test.
 
 use crate::frameworks::route_table::RootedRouteTable;
 use ::shared::Node;

@@ -3,7 +3,7 @@
 //! The kernel extracts a qualified entry as its dotted path (`Kit.Runner`), as the fork does, so a qualified entry lands
 //! on the nested type on its path (a-d) and a module-qualified one never lands on a project namesake (g, h); the
 //! resolution of a dotted entry is unit-tested in `crates/resolve/src/driver/resolve_one_qualified_supertype_tests.rs`.
-//! Not ported: j (the extraction itself, the extract lane's) and the wasm/kernel arms (one extractor here).
+//! Not ported: j (the extraction itself, extraction's) and the wasm/kernel arms (one extractor here).
 
 use std::sync::OnceLock;
 

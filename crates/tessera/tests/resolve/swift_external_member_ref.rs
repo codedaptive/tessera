@@ -2,7 +2,7 @@
 //! project type, while the call stays unresolved (fork `swift-external-member-ref.test.ts`).
 //!
 //! Not ported: the sync halves ("keeps the reference through a sync", the two "across a sync" cases past their cold
-//! index): they need the sync lane. Their cold indexes are ported (`a_cold_index_*`).
+//! index): they need sync. Their cold indexes are ported (`a_cold_index_*`).
 
 use ::shared::EdgeKind;
 

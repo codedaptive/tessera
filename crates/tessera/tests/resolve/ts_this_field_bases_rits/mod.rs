@@ -1,6 +1,6 @@
-//! #14583 / #14788: real extraction -> index/resolve -> Store, for two TS this-field base-walk calls.
+//! Real extraction -> index/resolve -> Store, for two TS this-field base-walk calls.
 //! Owner fixture preserved verbatim; fork 4fdda779 name-matcher.ts:30892–30909 and :30600–30626.
-//! Imported field types, outside packages, wrapper returns and property-shadow fallbacks are outside this RIT.
+//! Imported field types, outside packages, wrapper returns and property-shadow fallbacks are outside this test.
 
 #[rustfmt::skip]
 #[path = "../promoted_rits/fixture.rs"]

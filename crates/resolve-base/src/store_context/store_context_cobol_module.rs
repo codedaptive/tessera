@@ -1,5 +1,6 @@
 //! `StoreContext::cobol_module`: `has_cobol_module`'s answer from the file records and the module nodes.
-//! It reads a real store, so the ZITs in crates/tessera/tests/resolve/promoted_rits/cobol_context_reads.rs test it.
+//! It reads a real store, so the integration tests in
+//! crates/tessera/tests/resolve/promoted_rits/cobol_context_reads.rs test it.
 
 use super::StoreContext;
 use ::shared::Language;

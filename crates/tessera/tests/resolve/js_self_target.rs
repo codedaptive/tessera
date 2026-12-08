@@ -1,12 +1,10 @@
 //! Resolve's JS-family self-target rule over the whole extractor and resolver (`Graph`): a call written on something
 //! other than the caller's own object does not bind to the caller (fork 4fdda779 `isCollapsedNonRecursion`
-//! name-matcher.ts:4423-4427; `isJsGlobalSelf` :4352). S-157 item 3, case 5 of
-//! workcrews/resolve/ledger/reports/js-self-target-for-orc.md, "RIT cases for Nagatha". A `rit_` (rule 11, S-155):
-//! extract's JavaScript extractor makes the nodes and references, and resolve binds them.
+//! name-matcher.ts:4423-4427; `isJsGlobalSelf` :4352). Case 5 is the JavaScript `self` case. Each test is an
+//! integration test: extract's JavaScript extractor makes the nodes and references, and resolve binds them.
 //!
 //! Cases 1 and 4 (TypeScript receivers that are not the caller) are below, and cases 2 and 3 (`this.<field>` calls),
-//! which a real index binds since resolve-ts-this-field-call (fork `matchTsThisFieldCall`, name-matcher.ts:30821-30881,
-//! instance-method at 0.85; workcrews/resolve/ledger/reports/ts-this-field-call-handback.md, Orc #11597).
+//! which a real index binds (fork `matchTsThisFieldCall`, name-matcher.ts:30821-30881, instance-method at 0.85).
 
 use crate::support::e2e::Graph;
 use ::shared::EdgeKind;

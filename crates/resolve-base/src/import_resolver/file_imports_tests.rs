@@ -78,7 +78,7 @@ fn zut_a_barrel_that_is_not_script_is_read_in_the_importers_language() {
         .is_empty());
 }
 
-/// Fork bug, ported as the fork has it (R-5, S-7 item 3): the re-export memo is keyed by file alone
+/// Fork bug, ported as the fork has it: the re-export memo is keyed by file alone
 /// (index.ts:1260-1277 at 4fdda779), so a non-script barrel keeps the first importer's reading.
 #[test]
 fn zut_fork_bug_a_non_script_barrel_keeps_the_first_importers_reading() {
@@ -101,7 +101,7 @@ fn zut_fork_bug_a_non_script_barrel_keeps_the_first_importers_reading() {
 
 /// The correct answer for the fork bug above: each importer's language gets its own reading, in either order.
 #[test]
-#[ignore = "fork bug (re-export memo keyed by file alone, index.ts:1260-1277 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+#[ignore = "fork bug (re-export memo keyed by file alone, index.ts:1260-1277 at 4fdda779): correct answer"]
 fn zut_correct_a_non_script_barrel_is_read_in_each_importers_language() {
     let ctx = project(&[("lib/x.vue", "export { a } from './a';\n")], vec![]);
     let resolver = JsImportResolver::new();

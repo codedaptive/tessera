@@ -1,6 +1,5 @@
-//! Orc #12356: 11 groups / 14 RITs from fileexists-test-groups-handback.md:21-49.
+//! File-existence checks in 11 groups / 14 integration tests.
 //! Public StoreContext reads join resolve-base to a real Store file catalogue and real root-relative files.
-//! These copies land with resolve's removal WO agent-a336d0d53999ab652; no zone test is edited here.
 
 mod disk;
 mod known_files;

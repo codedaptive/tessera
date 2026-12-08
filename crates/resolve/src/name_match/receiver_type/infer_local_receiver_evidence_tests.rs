@@ -116,7 +116,8 @@ fn zut_python_evidence_django_manager_before_constructor() {
     assert_eq!(python_evidence("def run():\n    g = Group.objects.create(name=x)\n    g.save()", "g", 3, 1), Some(("Group".into(), 2)));
 }
 
-// Fork bug row 13, name-matcher.ts:22791,22796: its comment promises `pkg.Logger`, but the regex cannot read a lowercase prefix.
+// Fork bug, name-matcher.ts:22791,22796: its comment promises `pkg.Logger`, but the regex cannot read a
+// lowercase prefix.
 #[test]
 fn zut_python_evidence_quoted_annotations() {
     for source in ["def run():\n    lg: \"Logger\"\n    lg.info()", "def run():\n    lg: 'Pkg.Logger'\n    lg.info()"] {

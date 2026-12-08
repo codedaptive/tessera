@@ -1,5 +1,5 @@
-//! #14265: real extraction -> resolver driver -> Store outcomes for the JS built-in/external drop.
-//! Six handback cases, fork 4fdda779 src/resolution/index.ts:3743–3771; no fabricated graph or resolver seam.
+//! Real extraction -> resolver driver -> Store outcomes for the JS built-in/external drop.
+//! Six cases, fork 4fdda779 src/resolution/index.ts:3743–3771; no fabricated graph or resolver seam.
 //! `new Map()` emits Instantiates, not Calls (fork src/extraction/tree-sitter.ts:6733–6740).
 
 #[rustfmt::skip]

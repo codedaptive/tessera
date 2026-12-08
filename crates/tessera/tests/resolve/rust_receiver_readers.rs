@@ -1,11 +1,10 @@
-//! Resolve's FO-5d receiver readers over the whole extractor and resolver (`Graph`): five calls the fork reads from
-//! what is written before the dot (S-157 item 3; the case list is workcrews/resolve/ledger/reports/
-//! fork-bug-rows-2026-11-14.md, "RIT cases for Nagatha"). Each is a `rit_` (rule 11, S-155): extract's Rust extractor
-//! makes the nodes and references, and resolve's name matcher binds them.
+//! Resolve's Rust receiver readers over the whole extractor and resolver (`Graph`): five calls the fork reads from
+//! what is written before the dot. Each is an integration test: extract's Rust extractor makes the nodes and
+//! references, and resolve's name matcher binds them.
 //!
 //! Cases 1 and 5 pin the fork's answer (4fdda779), which is wrong: a std range's `contains` and a `String`'s
-//! `as_bytes` are not project methods. Fork-bug rows 6 and 7 in the same report hold the correct answer, no edge, as
-//! resolve's ignored tests; these two change with them when the fork bugs are fixed after parity.
+//! `as_bytes` are not project methods. Resolve's ignored tests hold the correct answer, no edge; these two change
+//! with them when the fork bugs are fixed after parity.
 
 use crate::support::e2e::Graph;
 use ::shared::EdgeKind;
@@ -52,7 +51,7 @@ fn edge(target: &str, confidence: f64, resolved_by: &str) -> (String, Option<f64
 
 /// Case 1 (fork rustFieldChainAt, name-matcher.ts:29720-29731; exact name :14766). A paren group that is not a whole
 /// field chain gives no receiver, so the call falls to name matching and takes the lone project `contains`.
-/// Fork-bug row 6: the correct answer is no edge.
+/// Fork bug: the correct answer is no edge.
 #[test]
 fn rit_a_range_in_parens_binds_contains_by_exact_name_as_the_fork_does() {
     let g = Graph::index(&[
@@ -113,7 +112,7 @@ fn rit_a_value_from_a_called_field_binds_by_receiver_word() {
 }
 
 /// Case 5 (fork rustValueType, name-matcher.ts:12481). The fork types only a whole literal, so `"x".to_string()`
-/// leaves `content` untyped and the receiver word picks `ContentHash::as_bytes` at 0.65. Fork-bug row 7: the correct
+/// leaves `content` untyped and the receiver word picks `ContentHash::as_bytes` at 0.65. Fork bug: the correct
 /// answer is no edge, since `content` is a `String`.
 #[test]
 fn rit_a_string_from_to_string_binds_as_bytes_by_receiver_word_as_the_fork_does() {

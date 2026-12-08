@@ -1,4 +1,4 @@
-//! Handback groups 8-11: root-relative disk reads, lexical guards, unguarded reads and root identity.
+//! Groups 8-11: root-relative disk reads, lexical guards, unguarded reads and root identity.
 
 use super::indexed;
 use ::resolve_base::context::ResolutionContext;

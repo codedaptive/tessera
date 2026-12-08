@@ -1,6 +1,7 @@
-//! Test-only reads for the rust-receivers U2 suites, over `Graph`: the fork's `callsFrom` shape (the `file@line` of each
-//! `calls` target out of the nodes of a file named as given), its `callsAt` shapes (each `calls` edge made on a line,
-//! read as its target's qualified name with `resolvedBy` and, where asked, `refName`; or as `qualifiedName@file:line`).
+//! Test-only reads for the typed-receiver suites (`rust_receivers_*.rs`), over `Graph`: the fork's `callsFrom` shape
+//! (the `file@line` of each `calls` target out of the nodes of a file named as given), its `callsAt` shapes (each
+//! `calls` edge made on a line, read as its target's qualified name with `resolvedBy` and, where asked, `refName`; or
+//! as `qualifiedName@file:line`).
 
 use ::shared::EdgeKind;
 use ::shared::Provenance;

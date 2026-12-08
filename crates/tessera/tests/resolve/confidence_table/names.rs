@@ -93,6 +93,54 @@ fn zit_confidence_names() {
             imports: false,
         },
         Row {
+            method: "EM", case: "single exact name across families", value: 0.5,
+            by: "exact-match", fork: "NM:14709", rust: "r/name_match/match_by_exact_name.rs:152",
+            files: &[("query.cfm", "BuildURL();\n"), ("helper.cfc", "function BuildURL() {}\n")],
+            from: "query.cfm", target: "BuildURL", imports: false,
+        },
+        Row {
+            method: "Fuzzy", case: "case-folded name across families", value: 0.3,
+            by: "fuzzy", fork: "NM:32209", rust: "r/name_match/fuzzy/match_fuzzy.rs:112",
+            files: &[("query.cfm", "buildUrl();\n"), ("helper.cfc", "function BuildURL() {}\n")],
+            from: "query.cfm", target: "BuildURL", imports: false,
+        },
+        Row {
+            method: "QN", case: "qualified name only hit", value: 0.95,
+            by: "qualified-name", fork: "NM:15275", rust: "r/name_match/match_by_qualified_name.rs:84",
+            files: &[("caller.ts", "Thing.run();\n"), ("target.ts", "class Thing {}\n")],
+            from: "caller.ts", target: "Thing.run", imports: false,
+        },
+        Row {
+            method: "QN", case: "qualified name own file among hits", value: 0.95,
+            by: "qualified-name", fork: "NM:15290", rust: "r/name_match/match_by_qualified_name.rs:89",
+            files: &[("caller.ts", "Thing.run();\n"), ("target.ts", "class Thing {}\n")],
+            from: "caller.ts", target: "Thing.run", imports: false,
+        },
+        Row {
+            method: "QN", case: "qualified suffix at scope boundary", value: 0.85,
+            by: "qualified-name", fork: "NM:15344", rust: "r/name_match/match_by_qualified_name.rs:120",
+            files: &[("caller.ts", "Thing.run();\n"), ("target.ts", "class Thing {}\n")],
+            from: "caller.ts", target: "Outer::Thing.run", imports: false,
+        },
+        Row {
+            method: "QN", case: "qualified Erlang one arity", value: 0.85,
+            by: "qualified-name", fork: "NM:15318", rust: "r/name_match/match_by_qualified_name/erlang/match_erlang_qualified.rs:37",
+            files: &[("main.erl", "caller() -> apply(wanted, f, Args).\n"), ("wanted.erl", "f(A, B) -> A + B.\n")],
+            from: "main.erl", target: "wanted::f/2", imports: false,
+        },
+        Row {
+            method: "EM", case: "ArkUI decorated attribute", value: 0.85,
+            by: "exact-match", fork: "NM:32660", rust: "r/name_match/match_arkui_attribute.rs:42",
+            files: &[("call.ets", "Text().cardStyle()\n"), ("helpers.ets", "@Styles function cardStyle() {}\n")],
+            from: "call.ets", target: "cardStyle", imports: false,
+        },
+        Row {
+            method: "QN", case: "other supertype named", value: 0.8,
+            by: "qualified-name", fork: "NM:32344", rust: "r/name_match/other_supertype_named.rs:74",
+            files: &[("a/Base.scala", "class Same extends Same {}\n"), ("b/Other.scala", "class Same {}\n")],
+            from: "a/Base.scala", target: "Same", imports: false,
+        },
+        Row {
             method: "Fuzzy",
             case: "Lua method in same language family",
             value: 0.5,
@@ -114,6 +162,46 @@ fn zit_confidence_names() {
         use ::resolve_base::test_support::{node, uref};
         use ::shared::{EdgeKind, Language, NodeKind};
 
+        if matches!(row.case,
+            "single exact name across families" | "case-folded name across families"
+            | "qualified name only hit" | "qualified name own file among hits"
+            | "qualified suffix at scope boundary" | "qualified Erlang one arity"
+            | "ArkUI decorated attribute" | "other supertype named") {
+            let mut ctx = MemoryContext::default();
+            for (file, text) in row.files {
+                ctx.add_file(file, text);
+            }
+            let (language, name, kind, caller_kind, caller_name, target_name, target_kind, target_language) = match row.case {
+                "single exact name across families" => (Language::Cfquery, "BuildURL", EdgeKind::Calls, NodeKind::Function, "caller", "BuildURL", NodeKind::Function, Language::Cfml),
+                "case-folded name across families" => (Language::Cfquery, "buildUrl", EdgeKind::Calls, NodeKind::Function, "caller", "BuildURL", NodeKind::Function, Language::Cfml),
+                "qualified Erlang one arity" => (Language::Erlang, "wanted::f", EdgeKind::Calls, NodeKind::Function, "caller", "f", NodeKind::Function, Language::Erlang),
+                "ArkUI decorated attribute" => (Language::Arkts, ".cardStyle", EdgeKind::Calls, NodeKind::Function, "caller", "cardStyle", NodeKind::Function, Language::Arkts),
+                "other supertype named" => (Language::Scala, "Same", EdgeKind::Extends, NodeKind::Class, "Same", "Same", NodeKind::Class, Language::Scala),
+                _ => (Language::Typescript, "Thing.run", EdgeKind::Calls, NodeKind::Function, "caller", "run", NodeKind::Method, Language::Typescript),
+            };
+            ctx.add_node(node("caller", caller_kind, caller_name, caller_name, row.from, language, 1));
+            let target_file = if row.case == "qualified name own file among hits" { row.from } else { row.files[1].0 };
+            let mut target = node("target", target_kind, target_name, row.target, target_file, target_language, 1);
+            if row.case == "ArkUI decorated attribute" {
+                target.decorators = Some(vec!["Styles".into()]);
+            }
+            ctx.add_node(target);
+            if row.case == "qualified name own file among hits" {
+                ctx.add_node(node("other", NodeKind::Method, "run", row.target, row.files[1].0, Language::Typescript, 1));
+            }
+            let mut reference = uref("caller", name, kind.into(), row.from, language, 1);
+            if row.case == "other supertype named" {
+                reference.column = 19;
+            }
+            let resolver = ReferenceResolver::new(&ctx);
+            let Some(resolved) = resolver.resolve_one(&reference) else { return vec![]; };
+            return resolver.create_edges(&[resolved]).into_iter()
+                .filter(|edge| edge.target == "target")
+                .filter_map(|edge| {
+                    let metadata = edge.metadata?;
+                    Some((metadata.get("confidence")?.as_f64()?, metadata.get("resolvedBy")?.as_str()?.to_owned()))
+                }).collect();
+        }
         if row.case.starts_with("Erlang ") {
             let mut ctx = MemoryContext::default();
             ctx.add_node(node(

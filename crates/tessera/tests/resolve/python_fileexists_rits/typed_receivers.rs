@@ -1,6 +1,6 @@
-//! FO-6e-1 handback:58-64 and S-172 rework:94-103, through real extraction/index/store.
-//! Its self-attribute case advances to FO-6e-2's Handler::execute answer at 0.85.
-//! #13499: an outside write drops the global type, but the fork's lone-method guess still binds at 0.7.
+//! Python typed-receiver cases, through real extraction/index/store.
+//! Its self-attribute case gives the Handler::execute answer at 0.85.
+//! An outside write drops the global type, but the fork's lone-method guess still binds at 0.7.
 
 use super::{assert_call, assert_method, assert_unresolved, calls_at, indexed, node};
 
@@ -143,7 +143,7 @@ fn rit_resolve_python_typed_receiver_reexport_backend_write_is_dropped_but_compl
 }
 
 #[test]
-#[ignore = "fork-bug row 12 / S-172: driver drops write; restricted typed-local re-export recovery belongs to FO-6h"]
+#[ignore = "fork bug: driver drops write; correct answer needs restricted typed-local re-export recovery"]
 fn rit_resolve_python_typed_receiver_reexport_backend_write_correct_answer() {
     let (_repo, store) = indexed("py-backend-correct", &BACKEND_FILES);
     assert_method(

@@ -1,6 +1,5 @@
 //! `StoreContext` joined to a real `Store` and project disk: separate read/method profiles, failed reads,
 //! first-error retention, an empty initial profile, rooted disk reads and uncached file-catalogue lookups.
-//! Cases N1, N3, N5, N6, N7 and N9 from resolve's store-tests-s174 handback (Orc #12472).
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::store_context::{ContextProfile, MemoBounds, StoreContext};

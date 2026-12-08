@@ -8,7 +8,7 @@
 //! Package-dependency discovery and post-extraction/cross-file processing are outside these tests. The registry API
 //! exercised here is registration, lookup, enumeration and detection, with extraction/resolution on `FrameworkResolver`.
 //!
-//! The fork's two Markdown import guards are omitted under S-37: the pinned fork never produces Markdown-language nodes,
+//! The fork's two Markdown import guards are omitted: the pinned fork never produces Markdown-language nodes,
 //! so the guards cannot fire and their omission changes no answer. The code-family gate remains active; any future
 //! Markdown language support must include its guards.
 

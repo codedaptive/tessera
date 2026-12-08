@@ -1,4 +1,4 @@
-//! Handback groups 1-7: StoreContext's indexed-first answers over the real Store catalogue.
+//! Groups 1-7: StoreContext's indexed-first answers over the real Store catalogue.
 
 use super::{disk_probes, file_exists_hits, indexed};
 use ::resolve_base::context::ResolutionContext;

@@ -1,5 +1,6 @@
-//! Review regressions for U1: valid non-ASCII impl headers cannot panic a qualified associated-type lookup, and an
-//! aliased cfg-duplicate follows discovery order, not the lexical order of hashed node IDs. Neither needs U2/U3.
+//! Regressions for the first Rust suites (crate-path calls, reference contracts, nested functions): valid non-ASCII
+//! impl headers cannot panic a qualified associated-type lookup, and an aliased cfg-duplicate follows discovery order,
+//! not the lexical order of hashed node IDs. Neither needs the typed-receiver readers.
 
 use crate::support::e2e::Graph;
 use ::shared::EdgeKind;

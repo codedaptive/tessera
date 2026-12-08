@@ -1,4 +1,5 @@
-//! Repo integration tests requested in Orc #11964 after FO-6a, FO-6c, FO-18 and COBOL/VB.NET extraction promoted.
+//! Integration tests for Python module imports, Python member-function refs, Express/chi routes and COBOL/VB.NET
+//! extraction.
 //! These join real discovery/extraction, resolution, index/sync and store; every test proves an outcome, not a speed.
 
 mod cobol_context_reads;

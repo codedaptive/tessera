@@ -1,6 +1,6 @@
 //! A Swift type with a composition typealias continued on `&` lines resolves whole (fork
 //! `swift-composition-continuation.test.ts`, its indexed-project half). Not ported: the `joinSwiftCompositionContinuations`
-//! rewrite itself, which is extraction (the extract lane's).
+//! rewrite itself, which is extraction (extraction's).
 
 use ::shared::EdgeKind;
 

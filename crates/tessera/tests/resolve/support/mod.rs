@@ -4,7 +4,7 @@
 pub mod e2e;
 pub mod pending_index;
 pub mod rust_e2e;
-pub mod rust_u2_reads;
+pub mod rust_receiver_reads;
 mod scan;
 pub mod store_index;
 pub mod synth_index;

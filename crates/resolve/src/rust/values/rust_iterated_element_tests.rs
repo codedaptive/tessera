@@ -87,13 +87,13 @@ fn a_non_collection_has_no_element() {
     assert_eq!(element_of("x"), None);
 }
 
-/// Review U2 control (std collection): with no project type named `Vec`, the std `Vec` yields its items.
+/// Control (std collection): with no project type named `Vec`, the std `Vec` yields its items.
 #[test]
 fn review_u2_a_std_vec_without_a_project_vec_yields_its_items_control() {
     assert_eq!(element_of("v").as_deref(), Some("Inner"));
 }
 
-/// Review U2 (project collection): a project's own `Vec<T>` is not std's, so the fork declines to infer an item for a
+/// Project collection: a project's own `Vec<T>` is not std's, so the fork declines to infer an item for a
 /// binding of it.
 #[test]
 fn review_u2_a_project_vec_declines_an_inferred_item() {
@@ -101,7 +101,7 @@ fn review_u2_a_project_vec_declines_an_inferred_item() {
     assert_eq!(element_in(src, "v"), None);
 }
 
-/// Review U2 (project collection): a project's own `HashMap<K, V>` is not std's, so `iter` infers no pair.
+/// Project collection: a project's own `HashMap<K, V>` is not std's, so `iter` infers no pair.
 #[test]
 fn review_u2_a_project_hashmap_declines_an_inferred_pair() {
     let src = "pub struct HashMap<K, V>(pub K, pub V);\nimpl<K, V> HashMap<K, V> {\n    pub fn spurious(&self) -> u8 {\n        1\n    }\n}\npub struct Key;\npub struct Val;\nfn f(m: HashMap<Key, Val>) {\n    let _last = 0;\n}\n";

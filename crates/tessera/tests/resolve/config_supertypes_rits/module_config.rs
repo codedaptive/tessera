@@ -1,4 +1,4 @@
-//! Cold index -> resolve-base config snapshot -> real sync -> Store, handback cases 1 and 3–5 (#14043).
+//! Cold index -> resolve-base config snapshot -> real sync -> Store, cases 1 and 3–5.
 
 use std::collections::BTreeMap;
 

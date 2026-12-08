@@ -1,8 +1,8 @@
 //! Sibling unit tests of `match_rust_call`: the dispatcher that gives a Rust call its exclusive answer. A reference that is no
-//! Rust call has none, and a self call answers the caller's own method. The enhanced contracts go through the dispatcher:
-//! an external trait alias (`W::flush`), an external type alias namesake (`J::from`), and a `Pin` receiver whose blanket
-//! `&self` method answers before the held trait. The expectations are the pinned fork's (written-receivers 376 and 77,
-//! wrapped-self-calls `src/copy.rs`).
+//! Rust call has none, and a self call answers the caller's own method. An external type alias namesake (`J::from`), a
+//! `Pin` receiver whose blanket `&self` method answers before the held trait, an unread shadowing binding and derived
+//! provided methods go through the dispatcher; an outside trait's alias path (`W::flush`) and a multi-segment type path
+//! are left to the shared strategies.
 
 use super::match_rust_call::match_rust_call;
 use ::resolve_base::context::MemoryContext;
@@ -93,29 +93,6 @@ fn a_self_call_answers_the_callers_own_method() {
     assert_eq!(target_of(match_rust_call(&r, cx)), Some(get.id));
 }
 
-/// The fork's `W::flush(s)` under `use std::io::Write as W;` is `Sink`'s `flush`, the impl the argument's type writes.
-#[test]
-fn an_external_trait_alias_call_matches_the_impl_for_its_argument_type() {
-    let src = "use std::io::Write as W;\npub struct Sink;\nimpl std::io::Write for Sink {\n    fn flush(&mut self) -> std::io::Result<()> {\n        Ok(())\n    }\n}\nfn drain(s: &mut Sink) {\n    let _ = W::flush(s);\n}\n";
-    let ctx = rust_project(&[("src/lib.rs", src)]);
-    let memo = RustMemo::default();
-    let cx = RustCx {
-        ctx: &ctx,
-        memo: &memo,
-    };
-    let drain = declared(&ctx, "src/lib.rs", "drain");
-    let sink_flush = declared(&ctx, "src/lib.rs", "flush");
-    let r = source_ref(
-        src,
-        "W::flush(s)",
-        "W::flush",
-        &drain.id,
-        "src/lib.rs",
-        CALLS,
-    );
-    assert_eq!(target_of(match_rust_call(&r, cx)), Some(sink_flush.id));
-}
-
 /// A `heap` bound twice: `let heap= TopKHeap::new();` (line 10, the spelling fork name-matcher.ts:20264 reads), then
 /// `let heap = spare();` (line 11). `spare` is declared nowhere, so the later binding's initializer is unread: the
 /// call sees that binding, and the reader answers its line (`Unread`), never the earlier type.
@@ -186,56 +163,6 @@ fn u3_a_known_return_binding_answers_its_types_method_authoritatively() {
     );
     let result = match_rust_typed_receiver_call("heap", "frobnicate", &r, cx);
     assert_eq!(target_of(result), Some(frobnicate.id));
-}
-
-/// Enhanced contract (two implementing types): each argument selects the impl its own type writes, never the other's.
-#[test]
-fn an_external_trait_alias_call_with_two_implementing_types_selects_by_argument() {
-    let src = "use std::io::Write as W;\npub struct Sink;\npub struct Other;\nimpl std::io::Write for Sink {\n    fn flush(&mut self) -> std::io::Result<()> {\n        Ok(())\n    }\n}\nimpl std::io::Write for Other {\n    fn flush(&mut self) -> std::io::Result<()> {\n        Ok(())\n    }\n}\nfn drain(o: &mut Other) {\n    let _ = W::flush(o);\n}\n";
-    let ctx = rust_project(&[("src/lib.rs", src)]);
-    let memo = RustMemo::default();
-    let cx = RustCx {
-        ctx: &ctx,
-        memo: &memo,
-    };
-    let drain = declared(&ctx, "src/lib.rs", "drain");
-    let other_flush = ctx
-        .get_nodes_in_file("src/lib.rs")
-        .into_iter()
-        .find(|n| n.name == "flush" && n.qualified_name == "Other::flush")
-        .expect("Other's flush");
-    let r = source_ref(
-        src,
-        "W::flush(o)",
-        "W::flush",
-        &drain.id,
-        "src/lib.rs",
-        CALLS,
-    );
-    assert_eq!(target_of(match_rust_call(&r, cx)), Some(other_flush.id));
-}
-
-/// Enhanced contract (wrong argument): `W::flush(o)` never answers `Sink`'s `flush`, whichever impl the alias reaches.
-#[test]
-fn an_external_trait_alias_call_never_answers_an_impl_for_another_argument_type() {
-    let src = "use std::io::Write as W;\npub struct Sink;\npub struct Other;\nimpl std::io::Write for Sink {\n    fn flush(&mut self) -> std::io::Result<()> {\n        Ok(())\n    }\n}\nfn drain(o: &mut Other) {\n    let _ = W::flush(o);\n}\n";
-    let ctx = rust_project(&[("src/lib.rs", src)]);
-    let memo = RustMemo::default();
-    let cx = RustCx {
-        ctx: &ctx,
-        memo: &memo,
-    };
-    let drain = declared(&ctx, "src/lib.rs", "drain");
-    let sink_flush = declared(&ctx, "src/lib.rs", "flush");
-    let r = source_ref(
-        src,
-        "W::flush(o)",
-        "W::flush",
-        &drain.id,
-        "src/lib.rs",
-        CALLS,
-    );
-    assert_ne!(target_of(match_rust_call(&r, cx)), Some(sink_flush.id));
 }
 
 /// Guard (external type alias namesake): `J::from` under `use serde_json::Value as J;` is std's, never the project's
@@ -435,4 +362,56 @@ fn review_u2_retry_two_glob_owners_that_both_derive_give_no_answer() {
         "Item {}",
     );
     assert_eq!(target, None);
+}
+
+/// One impl of the aliased outside trait (the fork's 'keeps' crate, rust-written-receivers.test.ts:376).
+const ONE_FLUSH: &str = "use std::io::Write as W;\npub struct Sink;\nimpl std::io::Write for Sink {\n    fn flush(&mut self) -> std::io::Result<()> {\n        Ok(())\n    }\n}\nfn drain(o: &mut u8) {\n    let _ = W::flush(o);\n}\n";
+/// Two impls of the aliased outside trait; the first argument is `Other`'s.
+const TWO_FLUSH: &str = "use std::io::Write as W;\npub struct Sink;\npub struct Other;\nimpl std::io::Write for Sink {\n    fn flush(&mut self) -> std::io::Result<()> {\n        Ok(())\n    }\n}\nimpl std::io::Write for Other {\n    fn flush(&mut self) -> std::io::Result<()> {\n        Ok(())\n    }\n}\nfn drain(o: &mut Other) {\n    let _ = W::flush(o);\n}\n";
+/// An alias with a lowercase letter, which the fork reads as an outside type (name-matcher.ts:31752).
+const LOWER_ALIAS: &str = "use std::io::Write as IoW;\npub struct Sink;\nimpl std::io::Write for Sink {\n    fn flush(&mut self) -> std::io::Result<()> {\n        Ok(())\n    }\n}\nfn drain(s: &mut Sink) {\n    let _ = IoW::flush(s);\n}\n";
+const TYPE_PATH_LIB: &str = "pub mod util;\npub fn drain() {\n    crate::util::Thing::make();\n    crate::util::Thing::missing();\n}\n";
+const TYPE_PATH_UTIL: &str = "pub struct Thing;\nimpl Thing {\n    pub fn make() -> Thing {\n        Thing\n    }\n}\n";
+
+/// The fork has no Rust-exclusive matcher for an outside trait's alias path or a multi-segment type path: the
+/// dispatcher leaves them to the shared strategies (an alias's call to `matchMethodCall`, name-matcher.ts:25211-25225
+/// and :25438-25540; a type path to the import step, `resolveRustPathReference`, then name matching). Whatever the
+/// first argument and however many impls, and whether the type declares the method or not, the answer is not here.
+#[test]
+fn outside_trait_alias_and_type_paths_are_left_to_the_shared_strategies() {
+    let util = ("src/util.rs", TYPE_PATH_UTIL);
+    let rows: [(&str, &[(&str, &str)], &str, &str); 5] = [
+        ("one impl, first argument of no impl's type", &[("src/lib.rs", ONE_FLUSH)], "W::flush(o)", "W::flush"),
+        ("two impls", &[("src/lib.rs", TWO_FLUSH)], "W::flush(o)", "W::flush"),
+        ("lowercase alias", &[("src/lib.rs", LOWER_ALIAS)], "IoW::flush(s)", "IoW::flush"),
+        (
+            "type path, declared method",
+            &[("src/lib.rs", TYPE_PATH_LIB), util],
+            "crate::util::Thing::make()",
+            "crate::util::Thing::make",
+        ),
+        (
+            "type path, undeclared method",
+            &[("src/lib.rs", TYPE_PATH_LIB), util],
+            "crate::util::Thing::missing()",
+            "crate::util::Thing::missing",
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for (row, files, at, name) in rows {
+        let ctx = rust_project(files);
+        let memo = RustMemo::default();
+        let cx = RustCx {
+            ctx: &ctx,
+            memo: &memo,
+        };
+        let drain = declared(&ctx, "src/lib.rs", "drain");
+        let src = files[0].1;
+        let r = source_ref(src, at, name, &drain.id, "src/lib.rs", CALLS);
+        let result = match_rust_call(&r, cx);
+        if !matches!(result, RustCallResult::NotApplicable) {
+            wrong.push(format!("{row}: {result:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }

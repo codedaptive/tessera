@@ -1,6 +1,6 @@
-//! RITs joining resolve-base's import/config readers and `StoreContext` with a real store and disk files.
-//! Orc #12134, lexical-root handback cases 1–2. The relative-import reader is reached through public
-//! `resolve_import_path`; outside-root config reads intentionally differ from import existence probes.
+//! Integration tests joining resolve-base's import/config readers and `StoreContext` with a real store and disk
+//! files, for two lexical-root cases. The relative-import reader is reached through public `resolve_import_path`;
+//! outside-root config reads intentionally differ from import existence probes.
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_path::resolve_import_path;

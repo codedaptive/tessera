@@ -1,9 +1,9 @@
-//! Fork rust-enum-variant-reference.test.ts (#2328), the U2 part U1 deferred: the associated-function positive target
-//! control (fork `it` at 228-262, "an associated const or function read through a type is not a variant path"). The
-//! U1 file (`rust_enum_variant_reference.rs`) holds that suite's reference contracts; this file holds the call-target
-//! control: `Limits::new()` and `Limits::new` link the function `new`, never the type, and `Limits::MAX`, `Mode::ALL`
-//! and `Self::ALL` are no variant reference. Fixture as in the fork's `it`. `referencers` is the fork's helper, the
-//! `file:name` of each reference source, sorted.
+//! Fork rust-enum-variant-reference.test.ts (#2328), the typed-receiver part `rust_enum_variant_reference.rs` leaves
+//! out: the associated-function positive target control (fork `it` at 228-262, "an associated const or function read
+//! through a type is not a variant path"). `rust_enum_variant_reference.rs` holds that suite's reference contracts;
+//! this file holds the call-target control: `Limits::new()` and `Limits::new` link the function `new`, never the type,
+//! and `Limits::MAX`, `Mode::ALL` and `Self::ALL` are no variant reference. Fixture as in the fork's `it`.
+//! `referencers` is the fork's helper, the `file:name` of each reference source, sorted.
 
 use crate::support::e2e::Graph;
 use ::shared::EdgeKind;

@@ -1,4 +1,4 @@
-//! The `.csproj` branches of C#'s exact-name filter (FO-9b, bb3151c9) over a real index: the files on disk under a
+//! The `.csproj` branches of C#'s exact-name filter (bb3151c9) over a real index: the files on disk under a
 //! root, extracted into a temp-folder store and resolved by `resolve_store_references` over a `StoreContext`
 //! (`support::store_index`), whose project root is where the C# rules list `.csproj` and `.props` files. Two types
 //! share a name in two namespaces; which one a bare name in `App` lands on is decided by the project files alone:
@@ -6,8 +6,8 @@
 //! `<Using … Static="true">` for a bare static call. Also the C# `using X.Y;` rule of qualified-name matching: a
 //! project namespace, or no edge.
 //!
-//! Each test is a `rit_` (S-151, Orc #10545): it runs three lane zones' code for real: extract's `extract_file`,
-//! the store lane's real database, and resolve's `resolve_store_references` over it.
+//! Each test is an integration test: it runs three crates' code for real: extract's `extract_file`, the store's real
+//! database, and resolve's `resolve_store_references` over it.
 
 use crate::razor_usings::targets;
 use crate::support::store_index::store_index;

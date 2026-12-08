@@ -3,7 +3,7 @@ use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;
 use ::shared::{Language, NodeKind};
 
-// Fork name-matcher.ts:4961-4975; real import and binding readers are in this zone.
+// Fork name-matcher.ts:4961-4975; real import and binding readers are in this crate.
 mod integration {
     use super::*;
 

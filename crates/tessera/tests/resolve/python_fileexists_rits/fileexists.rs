@@ -1,6 +1,6 @@
-//! Fileexists handback:33-39: StoreContext's indexed-first/directory probes and out-of-root extends.
-//! The existing store_context_resolution::rit_a_second_call_is_a_memo_hit_and_reads_nothing pins
-//! the unchanged disk:is_file profile key and its new zero count; #12305 also requires checking it.
+//! Fileexists cases: StoreContext's indexed-first/directory probes and out-of-root extends.
+//! store_context_resolution::rit_a_second_call_is_a_memo_hit_and_reads_nothing pins
+//! the disk:is_file profile key and its zero count.
 
 use super::indexed;
 use ::resolve_base::context::ResolutionContext;

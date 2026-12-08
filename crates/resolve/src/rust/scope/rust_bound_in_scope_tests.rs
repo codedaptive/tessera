@@ -19,7 +19,7 @@ fn another_files_item_is_in_scope_through_a_use_that_binds_it() {
     assert!(!rust_bound_in_scope(&private, &r, cx, Some("    private_helper();")));
 }
 
-/// Fork-wrong (R-5), the fork's answer: `use crate::util::other as renamed;` binds `other` as well as `renamed` (the
+/// Fork-wrong, the fork's answer: `use crate::util::other as renamed;` binds `other` as well as `renamed` (the
 /// fork's `leaves` reads the name before `as` too), so a bare `other()` is in scope.
 #[test]
 fn fork_a_renamed_uses_original_name_stays_in_scope() {
@@ -32,7 +32,7 @@ fn fork_a_renamed_uses_original_name_stays_in_scope() {
 
 /// Correct: a rename binds the alias alone; `other` is no name in the caller's scope.
 #[test]
-#[ignore = "fork-wrong (R-5): the fork binds a renamed use's original name too"]
+#[ignore = "fork-wrong: the fork binds a renamed use's original name too"]
 fn correct_a_renamed_uses_original_name_is_out_of_scope() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

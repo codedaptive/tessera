@@ -1,6 +1,6 @@
-//! FO-6a: Python extraction, resolve's module-import strategy, and index/store agree on module file edges.
-//! Cases: fo-6a-python-module-imports-handback.md:16-20 (Orc #11964). The scoped-sync case pins the documented
-//! current limit, not a promise to reopen imports when Python roots change.
+//! Python extraction, resolve's module-import strategy, and index/store agree on module file edges.
+//! Cases: the Python module-import cases below. The scoped-sync case pins the documented current limit, not a
+//! promise to reopen imports when Python roots change.
 
 use super::fixture::Indexed;
 use ::index::{sync_paths, IndexOptions, NoSearchSink};

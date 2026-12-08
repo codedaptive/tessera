@@ -4,7 +4,7 @@
 //!
 //! Not ported, each for its reason:
 //! - fork 'Rust call references keep their receiver chain' (190-245, the `extractFromSource` cases at 218, 227 and 234):
-//!   extraction-only, the extract lane's (they read the unresolved `calls` names, not any resolver result);
+//!   extraction-only, extraction's (they read the unresolved `calls` names, not any resolver result);
 //! - fork 253's sync half (273-279: the file edit and `cg.sync()` that resolves the parked call): sync, not resolution.
 //!
 //! The fork's `callsAt(name, file, line)` with its `refName` is `Graph::calls_on_line_with_ref`.
@@ -219,7 +219,7 @@ fn rit_a_call_on_a_method_calls_std_value_is_no_project_method() {
 #[test]
 fn rit_cold_index_parks_a_chain_under_its_full_receiver_name_until_a_sync_adds_the_method() {
     // fork :253-271, the cold half only: `disk.rs` has no `flush`, so the `calls` reference stays unresolved under the
-    // chain's name. The fork's sync half (the file edit, `cg.sync()`, 273-279) is the sync lane's.
+    // chain's name. The fork's sync half (the file edit, `cg.sync()`, 273-279) is sync's.
     let g = Graph::index(COLD);
     let parked: Vec<&str> = g
         .failed()

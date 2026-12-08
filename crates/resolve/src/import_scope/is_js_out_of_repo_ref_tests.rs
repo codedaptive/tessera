@@ -36,7 +36,7 @@ fn zut_a_name_bound_from_an_out_of_repo_package_is_narrowed_by_kind_and_shape() 
         ("var request = require('supertest');\nuse(request);\n", "request", references, 2, "request)", &[], Some(&[])),
         ("var request = require('supertest');\nuse(request);\n", "request", ReferenceKind::FunctionRef, 2, "request)", &[], Some(&[])),
         ("const { load } = require('./m');\nload();\n", "load", calls, 2, "load(", &[], None),
-        // S-168: an undeclared package is the project's namesake.
+        // An undeclared package is the project's namesake.
         ("const pad = require('left-pad');\npad();\n", "pad", calls, 2, "pad(", &[], None),
         ("var request = require('supertest');\nx.request();\n", "request", calls, 2, "request(", &[], None),
         ("const debug = require('debug');\nfunction f(){\n function debug(){}\n debug()\n}\n", "debug", calls, 4, "debug(", &[("f", (2, 5)), ("debug", (3, 3))], Some(&["debug"])),

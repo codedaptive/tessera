@@ -1,4 +1,4 @@
-//! Orc #12305 and FO-6e-2: fileexists, FO-6b and Python receiver/S-172 cross-zone handback outcomes.
+//! Fileexists, Python bare-call filtering and Python receiver outcomes across crates.
 //! Four groups. The Python cases (call_shape, typed_receivers, attr_receivers) and fileexists' two TypeScript import cases
 //! (`src/main.ts`) join real index_repo extraction, resolve and Store reads; fileexists' two tsconfig `extends`
 //! cases join resolve-base and StoreContext over real config files.

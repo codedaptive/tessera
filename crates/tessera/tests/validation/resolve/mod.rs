@@ -1,4 +1,4 @@
-//! The resolve lane's validation tests, both ignored and run by hand: `frameworks_detection`, the parity-pin
+//! Resolve's validation tests, both ignored and run by hand: `frameworks_detection`, the parity-pin
 //! detector harness step, and `three_min_js_census`, the interface-impl edge census over three.min.js.
 //! `synth_index` is tests/resolve's store-keeping index, included by path for the census.
 

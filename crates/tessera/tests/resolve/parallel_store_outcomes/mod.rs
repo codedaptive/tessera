@@ -1,5 +1,5 @@
-//! Orc #13871/#13889, amended S-197: public resolve driver + real Store outcomes.
-//! Private worker messages, failure injection and start/read counters remain resolve's recorded debt.
+//! Public resolve driver + real Store outcomes.
+//! Private worker messages, failure injection and start/read counters are not tested here.
 
 mod fallback;
 mod fold_wal;
@@ -69,7 +69,7 @@ fn seed(label: &str, references: &[UnresolvedReference]) -> TempStore {
     t
 }
 
-// The literal calls-only fixture in persist-one-txn-handback.md:32–39.
+// The literal calls-only fixture.
 fn mixed(label: &str) -> TempStore {
     seed(
         label,

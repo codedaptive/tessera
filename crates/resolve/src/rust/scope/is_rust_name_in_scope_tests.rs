@@ -26,7 +26,7 @@ fn a_private_item_is_out_of_scope_outside_its_module() {
     assert!(!is_rust_name_in_scope(&private, &p.at("private_helper", CALLS, 9, 4), cx));
 }
 
-/// Fork-wrong (R-5), the fork's answer: a renamed `use` (`other as renamed`) leaves `other` in scope.
+/// Fork-wrong, the fork's answer: a renamed `use` (`other as renamed`) leaves `other` in scope.
 #[test]
 fn fork_a_renamed_uses_original_name_stays_in_scope() {
     let p = RustCaller::new();
@@ -37,7 +37,7 @@ fn fork_a_renamed_uses_original_name_stays_in_scope() {
 
 /// Correct: only the alias is bound, so a bare `other()` names nothing the caller brings in.
 #[test]
-#[ignore = "fork-wrong (R-5): the fork binds a renamed use's original name too"]
+#[ignore = "fork-wrong: the fork binds a renamed use's original name too"]
 fn correct_a_renamed_uses_original_name_is_out_of_scope() {
     let p = RustCaller::new();
     let memo = RustMemo::default();

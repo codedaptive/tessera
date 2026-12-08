@@ -1,4 +1,4 @@
-//! Real extract -> index/resolve -> Store outcomes for the promoted O3, O4 and S1 receiver guesses.
+//! Real extract -> index/resolve -> Store outcomes for promoted untyped-receiver guesses.
 
 #[rustfmt::skip]
 #[path = "promoted_rits/fixture.rs"]

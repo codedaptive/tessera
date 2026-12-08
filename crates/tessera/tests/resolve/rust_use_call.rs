@@ -2,8 +2,8 @@
 //! before its module's, a rename `use crate::util::take as consume`, an enum's variant), and nothing when a local (a
 //! parameter, a `let`) binds the name there (fork `rust-use-call.test.ts`, cases from PR #2308).
 //!
-//! Not ported: the second half of "refreshes the exact binding after a source edit and sync" (`cg.sync()`, the sync
-//! lane's); its first assertion, before the edit, is.
+//! Not ported: the second half of "refreshes the exact binding after a source edit and sync" (`cg.sync()`,
+//! sync's); its first assertion, before the edit, is.
 
 use std::sync::OnceLock;
 

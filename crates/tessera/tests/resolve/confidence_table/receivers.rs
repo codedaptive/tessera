@@ -185,8 +185,107 @@ fn zit_confidence_receivers() {
             files: &[("include/argparse.hpp", "namespace argparse {\nclass Argument {\npublic:\n  Argument &flag() { return *this; }\n};\nclass ArgumentParser {\npublic:\n  Argument &add_argument(const char *name) { return argument; }\n};\n}\n"), ("samples/main.cpp", "#include \"../include/argparse.hpp\"\nint main() {\n  argparse::ArgumentParser program;\n  program.add_argument(\"--foo\").flag();\n}\n")],
             from: "samples/main.cpp", target: "argparse::Argument::flag", imports: false,
         },
+        Row {
+            method: "IM", case: "Java static field receiver", value: 0.9, by: "instance-method",
+            fork: "NM:21734", rust: "r/name_match/jvm_receiver/match_java_static_field_call.rs:25,118",
+            files: &[("Service.java", "class Service {\n  void execute() {}\n}\n"), ("Registry.java", "class Registry {\n  static Service INSTANCE = new Service();\n}\n"), ("Client.java", "class Client {\n  void go() {\n    Registry.INSTANCE.execute();\n  }\n}\n")],
+            from: "Client.java", target: "Service::execute", imports: false,
+        },
+        Row {
+            method: "IM", case: "JVM receiver declared type", value: 0.9, by: "instance-method",
+            fork: "NM:25066", rust: "r/name_match/jvm_receiver/match_jvm_receiver_call.rs:24,83",
+            files: &[("Service.java", "class Service {\n  void execute() {}\n}\n"), ("Client.java", "class Client {\n  void go(Service service) {\n    service.execute();\n  }\n}\n")],
+            from: "Client.java", target: "Service::execute", imports: false,
+        },
+        Row {
+            method: "IM", case: "Python subclass-only method", value: 0.8, by: "instance-method",
+            fork: "NM:28533", rust: "r/python/attr_call/python_subclass_method.rs:31",
+            files: &[("classes.py", "class Base:\n    pass\n\nclass Child(Base):\n    def execute(self):\n        pass\n\nclass Owner:\n    h: Base\n    def invoke(self):\n        self.h.execute()\n")],
+            from: "classes.py", target: "Child::execute", imports: false,
+        },
+        Row {
+            method: "IM", case: "Python fixture typed receiver", value: 0.9, by: "instance-method",
+            fork: "NM:24639,24839", rust: "r/name_match/receiver_type/python_receiver_call.rs:51",
+            files: &[("tests/conftest.py", "import pytest\n\n@pytest.fixture\ndef runner():\n    return CliRunner()\n"), ("tests/test_cli.py", "def test_x(runner):\n    runner.invoke()\n"), ("cli.py", "class CliRunner:\n    def invoke(self):\n        pass\n")],
+            from: "tests/test_cli.py", target: "CliRunner::invoke", imports: false,
+        },
+        Row {
+            method: "IM", case: "C++ implicit this", value: 0.9, by: "instance-method",
+            fork: "NM:18742", rust: "r/cpp/receiver/match_cpp_receiver_call.rs:55",
+            files: &[("parser.hpp", "class Parser {\npublic:\n  void help() {}\n  Parser() {\n    help();\n  }\n};\n")],
+            from: "parser.hpp", target: "Parser::help", imports: false,
+        },
+        Row {
+            method: "QN", case: "C++ local constructor", value: 0.9, by: "qualified-name",
+            fork: "cpp-constructor.ts:138", rust: "r/cpp/receiver/match_cpp_constructor.rs:170",
+            files: &[("string.cpp", "namespace doctest {\nclass String { public: String(); };\nString::String() {}\nbool parse() {\n  String parsedValue;\n  return false;\n}\n}\n")],
+            from: "string.cpp", target: "doctest::String::String", imports: false,
+        },
+        Row {
+            method: "Exact", case: "C sole visible tail", value: 0.7, by: "exact-match",
+            fork: "cpp-supertypes.ts:186", rust: "r/cpp/match_cpp_declared_type.rs:56",
+            files: &[("a.c", "struct Holder { struct T *value; };\n"), ("b.h", "struct Outer { struct T { int value; } inner; };\n")],
+            from: "a.c", target: "Outer::T", imports: false,
+        },
+        Row {
+            method: "IM", case: "PHP typed receiver fallback", value: 0.9, by: "instance-method",
+            fork: "NM:24839", rust: "r/name_match/php/php_typed_receiver.rs:50",
+            files: &[("caller.php", "<?php\nnamespace App;\nclass C {\n    function run(Magic $magic) {\n        $magic->go();\n    }\n}\n"), ("magic.php", "<?php\nnamespace App;\nclass Magic {\n    function __call($n, $a) {}\n}\n"), ("other.php", "<?php\nnamespace Other;\nclass Magic {\n    function go() {}\n}\n")],
+            from: "caller.php", target: "Other::Magic::go", imports: false,
+        },
+        Row {
+            method: "IM", case: "PHP this property fallback", value: 0.9, by: "instance-method",
+            fork: "NM:24442", rust: "r/name_match/php/php_this_property_call.rs:36",
+            files: &[("caller.php", "<?php\nnamespace App;\nclass A {\n    public function __construct(private Logger $logger) {}\n    function run() {\n        $this->logger->log();\n    }\n}\n"), ("logger.php", "<?php\nnamespace Lib;\nclass Logger {\n    function log() {}\n}\n")],
+            from: "caller.php", target: "Lib::Logger::log", imports: false,
+        },
+        Row {
+            method: "IM", case: "Python typed local receiver", value: 0.9, by: "instance-method",
+            fork: "NM:24588,24839", rust: "r/name_match/receiver_type/python_receiver_call.rs:46; r/name_match/method_call/typed_receiver_call.rs:137",
+            files: &[("handler.py", "class Handler:\n    def execute(self):\n        pass\n"), ("use.py", "from handler import Handler\n\ndef invoke():\n    handler = Handler()\n    handler.execute()\n")],
+            from: "use.py", target: "Handler::execute", imports: false,
+        },
+        Row {
+            method: "Exact", case: "C includer's declared type", value: 0.7, by: "exact-match",
+            fork: "cpp-supertypes.ts:186", rust: "r/cpp/match_cpp_declared_type.rs:61",
+            files: &[("src/kvstore.h", "typedef struct _kvstore kvstore;\n"), ("src/kvstore.c", "#include \"kvstore.h\"\nstruct _kvstore {};\n")],
+            from: "src/kvstore.h", target: "_kvstore", imports: false,
+        },
     ];
     check(rows, |row| {
+        if matches!(row.case, "C++ local constructor" | "C sole visible tail") {
+            use ::resolve::driver::ReferenceResolver;
+            use ::resolve_base::context::{MemoryContext, ResolutionContext};
+            use ::resolve_base::test_support::{node, uref};
+            use ::shared::{EdgeKind, Language, NodeKind};
+
+            let mut ctx = MemoryContext::default();
+            for (path, text) in row.files {
+                ctx.add_file(path, text);
+            }
+            let (language, kind, name, line) = if row.case == "C++ local constructor" {
+                ctx.add_node(node("owner", NodeKind::Class, "String", "doctest::String", row.from, Language::Cpp, 2));
+                let mut constructor = node("target", NodeKind::Method, "String", row.target, row.from, Language::Cpp, 3);
+                constructor.signature = Some("()".into());
+                ctx.add_node(constructor);
+                ctx.add_node(node("caller", NodeKind::Function, "parse", "doctest::parse", row.from, Language::Cpp, 4));
+                (Language::Cpp, EdgeKind::Calls, "String::String/0", 5)
+            } else {
+                ctx.add_node(node("caller", NodeKind::Struct, "Holder", "Holder", row.from, Language::C, 1));
+                ctx.add_node(node("target", NodeKind::Struct, "T", row.target, "b.h", Language::C, 1));
+                (Language::C, EdgeKind::References, "T", 1)
+            };
+            let reference = uref("caller", name, kind.into(), row.from, language, line);
+            let resolver = ReferenceResolver::new(&ctx);
+            return resolver.create_edges(&resolver.resolve_one(&reference).into_iter().collect::<Vec<_>>())
+                .into_iter()
+                .filter(|edge| ctx.get_node_by_id(&edge.target).is_some_and(|n| n.qualified_name == row.target))
+                .filter_map(|edge| {
+                    let metadata = edge.metadata?;
+                    Some((metadata.get("confidence")?.as_f64()?, metadata.get("resolvedBy")?.as_str()?.to_owned()))
+                })
+                .collect();
+        }
         if !row.files.iter().any(|(path, _)| path.ends_with(".m")) {
             return store_found(row);
         }

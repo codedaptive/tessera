@@ -1,12 +1,12 @@
 //! The default framework detectors on mootx01-ce at commit `4e076e80da2779acfb84086b17f6173b0df5568e`.
-//! The ignored test is a parity harness step (S-79); it reads `$PARITY_WORK/corpus`, or
-//! `~/.cache/tessera-parity/corpus` when `PARITY_WORK` is unset. The pin is read, never checked out: the file list
-//! comes from `git ls-tree` and file text from one long-lived `git cat-file --batch` process, both read-only. The
+//! The ignored test is a parity harness step; it reads `$PARITY_WORK/corpus`, or
+//! `<checkout>/target/parity-work/corpus` when `PARITY_WORK` is unset. The pin is read, never checked out: the file
+//! list comes from `git ls-tree` and file text from one long-lived `git cat-file --batch` process, both read-only. The
 //! sample's working tree is not read. A missing sample fails the test.
 //! Run: `make zone-test-one DIR=crates/tessera/tests/validation CARGO_TEST_ARGS='frameworks_detection -- --include-ignored'`.
 //!
 //! What this proves: the fifteen default detectors, run on the pin, name `swiftui` and `uikit` in registry order, and the
-//! two files that make that so say what the lane cites. It does not prove the TypeScript runtime's answer: the fork
+//! two files that make that so say what they cite. It does not prove the TypeScript runtime's answer: the fork
 //! did not run here, and no runtime comparison is claimed.
 
 use std::cell::RefCell;
@@ -38,10 +38,7 @@ impl PinContext {
     fn open() -> PinContext {
         let repo = std::env::var_os("PARITY_WORK")
             .map(std::path::PathBuf::from)
-            .unwrap_or_else(|| {
-                let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"));
-                std::path::PathBuf::from(home.expect("HOME or USERPROFILE")).join(".cache/tessera-parity")
-            })
+            .unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/parity-work"))
             .join("corpus");
         let listing = Command::new("git")
             .arg("-C").arg(&repo).args(["ls-tree", "-r", "-z", "--name-only", PIN])

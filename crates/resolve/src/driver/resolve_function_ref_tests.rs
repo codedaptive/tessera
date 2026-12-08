@@ -515,8 +515,8 @@ fn a_member_pointer_resolves_on_its_scope() {
 #[test]
 fn zut_an_out_of_repo_import_leaves_the_same_file_function_value_answer() {
     // Fork name-matcher.ts:1662-1698: the out-of-repo guard refuses only the lone cross-file answer; a same-file
-    // function still answers (0.95). The declared and undeclared package rows are the ZIT's
-    // (js_over_links_d3::zit_function_value_from_package_is_not_a_project_function).
+    // function still answers (0.95). The declared and undeclared package rows are the integration test's
+    // (js_over_links::zit_function_value_from_package_is_not_a_project_function).
     let rows: [(&str, &str, Option<(&str, f64)>); 1] = [
         ("import { noop } from 'lodash';\nfunction noop() {}\nrun(p => p.then(noop));\n", "src/use.js", Some(("local", 0.95))),
     ];

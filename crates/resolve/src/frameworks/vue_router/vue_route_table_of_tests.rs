@@ -33,7 +33,7 @@ fn zut_fork_bug_same_path_names_both_bind_to_last_node() {
 
 /// The correct answer for the fork bug above: each name identifies its own declaration's node.
 #[test]
-#[ignore = "fork bug (same-path names use the last node, vue-router.ts:280-285 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+#[ignore = "fork bug (same-path names use the last node, vue-router.ts:280-285 at 4fdda779): correct answer"]
 fn zut_correct_same_path_names_bind_to_their_own_nodes() {
     let table = same_path_table();
     assert_eq!(table.by_name[""]["first"].id, "route:src/router/index.ts:2:/same:vue");

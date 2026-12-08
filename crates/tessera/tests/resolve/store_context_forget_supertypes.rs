@@ -1,6 +1,6 @@
 //! `StoreContext::forget_supertypes`: a remembered supertype answer outlives a store write until it is forgotten,
-//! and only the named nodes' answers go. These RITs join resolve's StoreContext with the real store, including
-//! its generation contract (pinned fork resolution/index.ts:436-443, :1106-1145).
+//! and only the named nodes' answers go. These integration tests join resolve's StoreContext with the real store,
+//! including its generation contract (pinned fork resolution/index.ts:436-443, :1106-1145).
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::store_context::StoreContext;

@@ -1,10 +1,10 @@
 //! `resolve_store_references_in_files_with_progress` over a real store (`support::pending_index`): small TypeScript
 //! and Swift projects extracted into a temp-folder store with every reference pending, then resolved for a set of
-//! files. Checked against the entry point's contract (its doc, and the resolve lane's hand-back for S-91): only the
-//! named files' references are tried; the prerequisite phase runs before the calls, so a call stored before the
-//! `extends` it depends on still binds in the same run; progress is the references tried so far after each batch,
-//! both phases together; empty `files` writes nothing; a store error stops the run after the batches before it were
-//! persisted. Joins the store driver, the store's in-files read and writes, `StoreContext` and the resolvers.
+//! files. Checked against the entry point's contract (its doc): only the named files' references are tried; the
+//! prerequisite phase runs before the calls, so a call stored before the `extends` it depends on still binds in the
+//! same run; progress is the references tried so far after each batch, both phases together; empty `files` writes
+//! nothing; a store error stops the run after the batches before it were persisted. Joins the store driver, the
+//! store's in-files read and writes, `StoreContext` and the resolvers.
 
 use ::resolve::store_driver::{resolve_store_references_in_files_with_progress, StoreResolution};
 use ::resolve_base::import_resolver::JsImportResolver;

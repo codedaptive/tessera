@@ -20,7 +20,7 @@ use ::shared::Language;
 /// languages of the fork's `stdMethodNames` (:6818-6833) answer no until their lists come with them, and the JS family
 /// has none there. Returns true when `name` is on `language`'s list. `method_name_strategy` (the by-name method
 /// guess), `capitalized_receiver_strategy` (a C# class's own method for such a name) and the VB.NET typed and path
-/// calls (`match_receiver`, `resolve_framework_or_ordinary`) call it; it is public for the tools lane's
+/// calls (`match_receiver`, `resolve_framework_or_ordinary`) call it; it is public for the tools crates'
 /// `tool-suspects` (its std-collision flag).
 pub fn is_std_method_name(language: Language, name: &str) -> bool {
     match language {

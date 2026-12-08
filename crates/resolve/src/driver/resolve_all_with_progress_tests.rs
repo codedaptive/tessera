@@ -1,5 +1,5 @@
 //! `resolve_all_with_progress`: intermediate counts and the unchanged resolution result.
-//! ZITs: they run a real `ReferenceResolver` (`frameworks_for`'s RefCell cache, `initialize`'s cache clear).
+//! They run a real `ReferenceResolver` (`frameworks_for`'s RefCell cache, `initialize`'s cache clear).
 
 use super::ReferenceResolver;
 use ::resolve_base::context::MemoryContext;

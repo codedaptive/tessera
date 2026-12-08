@@ -1,5 +1,5 @@
 //! Ports fork 4fdda779 __tests__/cobol-sequence-area-period.test.ts:86-117: a short final fixed-format line must
-//! be indexed with its symbols, not stored as a parse error. Joins source-files, extract, index and store (Orc #11964).
+//! be indexed with its symbols, not stored as a parse error. Joins source-files, extract, index and store.
 //! This checks the outcome only; there is no machine-speed or elapsed-time assertion.
 
 use super::fixture::Indexed;

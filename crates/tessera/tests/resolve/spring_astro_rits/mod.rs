@@ -1,5 +1,4 @@
-//! Orc #13816: real index/extract/resolve/Store outcomes for Spring and Astro.
-//! Cases 1–5 of spring-framework-handback.md:103–120; no D3 corpus measurement.
+//! Real index/extract/resolve/Store outcomes for Spring and Astro; no corpus measurement.
 
 mod astro;
 mod detection;

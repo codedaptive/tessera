@@ -23,7 +23,7 @@ fn zut_attributes_macros_and_qualifiers_pass() {
     );
 }
 
-/// Fork bug, ported as the fork has it (R-5, S-7 item 3): with no attribute list, the attribute-macro part
+/// Fork bug, ported as the fork has it: with no attribute list, the attribute-macro part
 /// (`(?:[A-Z][A-Z0-9_]+\s*)*`, name-matcher.ts:8491 at 4fdda779) takes a class's leading capitals as a macro when the
 /// rest still reads as a class, so `@property OFArray *a;` declares an `Array`.
 #[test]
@@ -35,7 +35,7 @@ fn zut_fork_bug_a_class_s_leading_capitals_read_as_a_macro_without_an_attribute_
 
 /// The correct answer for the fork bug above: a class keeps its leading capitals.
 #[test]
-#[ignore = "fork bug (attribute-macro part takes a class's capitals, nm:8491 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+#[ignore = "fork bug (attribute-macro part takes a class's capitals, nm:8491 at 4fdda779): correct answer"]
 fn zut_correct_a_class_keeps_its_leading_capitals_without_an_attribute_list() {
     assert_eq!(read("@property OFArray *a;"), Some(("a".into(), "OFArray".into())));
     assert_eq!(read("@property NSString *name;"), Some(("name".into(), "NSString".into())));

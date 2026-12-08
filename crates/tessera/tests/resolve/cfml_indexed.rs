@@ -2,16 +2,16 @@
 //! by file and methods by component, as in the fork's CFML extractor. A method's same-directory include reaches its
 //! file rather than an import node. The relative namesake, missing mapped path and self-inclusion assertions check only
 //! that particular edges do not exist; they can pass without resolving the written paths. The relative namesake test
-//! passes on no edge today; its positive counterpart is ignored until resolve-cfml-includes-receivers lands.
+//! passes on no edge today; its positive counterpart is ignored until relative include receivers are ported.
 //! Other ports cover negative inheritance, a negative inferred call, tag calls and implements. The fork's
 //! cfml-receiver-inference.test.ts:173 calls `destroyEverything`, which no component declares, so it cannot fail on the
-//! type rule; the port calls `cancel`, which OrderService declares, so it can (S-174 (3)).
+//! type rule; the port calls `cancel`, which OrderService declares, so it can.
 //!
 //! Dotted and relative component paths, construction, inferred receivers and component-scope call filtering are in
 //! `cfml_receivers`. Include paths beyond the cases above need resolver code not yet ported; in particular the fork's
 //! resolution of an include's written path from the including file's directory or the web root. Runtime-built paths and extraction-only node,
 //! reference and warning assertions belong to extract; index health belongs to sync. Extraction and a real
-//! store cross zone boundaries.
+//! store cross crate boundaries.
 
 use ::resolve::driver::ReferenceResolver;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
@@ -140,7 +140,7 @@ fn zit_relative_include_not_namesake() {
 
 // cfml-include.test.ts:118
 #[test]
-#[ignore = "gap: relative include not ported (fork cfml-include.test.ts:118; order resolve-cfml-includes-receivers)"]
+#[ignore = "gap: relative include not ported (fork cfml-include.test.ts:118)"]
 fn zit_relative_include_reaches_its_target() {
     let text = "<cfcomponent output=\"false\">\n\t<cffunction name=\"init\"><cfreturn this></cffunction>\n\t<cfinclude template=\"formlistshared.cfm\">\n\t<cfinclude template=\"../shared/helpers.cfm\">\n\t<CFINCLUDE TEMPLATE=\"Upper.cfm\">\n\t<cfinclude template=bare.cfm>\n</cfcomponent>\n";
     let targets = [("app/shared/helpers.cfm", "<cfset x = 1>\n"), ("other/shared/helpers.cfm", "<cfset x = 1>\n")];

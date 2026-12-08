@@ -7,7 +7,7 @@
 //! `resolveAndPersistBatched`.
 //! ES-module import resolution includes `import_text`, `path_aliases`, `workspace_packages`,
 //! `project_config`, `import_path` and `import_resolver`. Over the index database, `store_context`
-//! supplies the read interface over the store and the project root on disk. The lane guide
+//! supplies the read interface over the store and the project root on disk. The resolver guide
 //! (docs/lanes/resolve.md) maps the resolvers to the fork. `module_config` snapshots the
 //! module-config files so a sync can tell which config edits move imports. `cargo_manifest` reads
 //! Cargo manifests: their dependencies, targets and the workspace's crate map. `python` reads

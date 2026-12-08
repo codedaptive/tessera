@@ -22,7 +22,7 @@ mod integration {
     use ::shared::Language;
     use ::shared::NodeKind;
 
-    /// Runs the resolver's import resolution (context reads, its memos), so it is a zone integration test.
+    /// It runs the resolver's real import resolution (context reads, its memos).
     #[test]
     fn zit_config_keeps_the_aliases_import_resolution_loaded() {
         let mut ctx = project(

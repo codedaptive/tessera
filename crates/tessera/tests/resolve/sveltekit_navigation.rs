@@ -1,6 +1,6 @@
-//! SvelteKit navigation. Three RITs index a small SvelteKit project into a real store with extract's extraction
-//! for the detected frameworks (`support::synth_index::SynthIndex::with_frameworks`), resolve it with the default
-//! registry, then synthesize by `synthesize_store`; one ZIT runs detection in memory. They cover detection of
+//! SvelteKit navigation. Three integration tests index a small SvelteKit project into a real store with extract's
+//! extraction for the detected frameworks (`support::synth_index::SynthIndex::with_frameworks`), resolve it with the
+//! default registry, then synthesize by `synthesize_store`; one test runs detection in memory. They cover detection of
 //! `@sveltejs/kit` (fork 4fdda779 frameworks/sveltekit-router.ts:130-132, package-deps.ts:122-125), `goto` and
 //! `redirect` claimed and resolved to the route nodes svelte.ts:154-190 extracts, with a conditional's other arm as
 //! an extra edge (sveltekit-router.ts:144-180, index.ts:2204-2215), and the three SvelteKit synthesis rows

@@ -1,5 +1,5 @@
 //! Fork name-matcher.ts f2b04c92:13006-13007: lexical eligibility precedes exact-name ranking. These fixtures have
-//! no methods, isolating U1's nested-function prerequisite from U3's bare-call/method filtering.
+//! no methods, isolating the nested-function prerequisite from the shared Rust routing's bare-call/method filtering.
 
 use crate::support::e2e::Graph;
 

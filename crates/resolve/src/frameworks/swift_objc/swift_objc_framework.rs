@@ -13,7 +13,8 @@ use ::shared::Node;
 
 #[derive(Default)]
 pub(crate) struct SwiftObjcFramework {
-    // One ordered method snapshot and map pair, emptied by clear_caches; this diverges from the fork per S-54.
+    // One ordered method snapshot and map pair, emptied by clear_caches; the fork keeps one entry per context, with the
+    // same answers.
     pub(super) objc_cache: Mutex<(Vec<Node>, BTreeMap<String, Vec<Node>>)>,
 }
 

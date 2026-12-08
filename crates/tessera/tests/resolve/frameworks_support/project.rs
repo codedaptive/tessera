@@ -1,4 +1,4 @@
-//! `Project`: a set of files run through an explicit composition of the parts the lane exposes. Each source file goes
+//! `Project`: a set of files run through an explicit composition of the parts resolve exposes. Each source file goes
 //! through the parsing kernel's extractor (`extract_file`); the framework registry detects over the indexed files and
 //! `extract_frameworks` runs over each source file; the references the kernel and the framework extraction made are
 //! resolved by a `ReferenceResolver` with the framework registry. This is test composition, not product wiring: the

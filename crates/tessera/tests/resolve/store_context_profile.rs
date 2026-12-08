@@ -1,5 +1,5 @@
 //! `StoreContext::profile` over a real store: each trait call and the store read behind it counted, a nested call
-//! without time. Moved from crates/resolve-base/src/store_context/store_context_profile_tests.rs (Orc #11685).
+//! without time.
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::store_context::StoreContext;

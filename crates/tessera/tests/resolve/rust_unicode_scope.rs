@@ -57,7 +57,7 @@ fn rit_fork_a_missing_crate_root_path_still_reaches_the_inline_item() {
 }
 
 #[test]
-#[ignore = "fork-wrong (R-5): f2b04c92:9418 accepts crate:: without verifying the root module's item"]
+#[ignore = "fork-wrong: f2b04c92:9418 accepts crate:: without verifying the root module's item"]
 fn rit_correct_a_missing_crate_root_path_does_not_reach_an_inline_item() {
     let g = inline_graph();
     let targets = |name: &str| {
