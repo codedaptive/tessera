@@ -1,5 +1,5 @@
 {
-  "build": "src+62d5eb19c8b4",
+  "build": "src+adaa891e96db",
   "check": {
     "definition": {
       "also": [],
@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/cli/jin.toml",
+      "file": "crates/tessera/tests/tools/jin.toml",
       "fresh": null,
-      "id": "tessera-cli",
+      "id": "tessera-tools",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,7 +26,7 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "cli",
+        "tools",
         "--",
         "--skip",
         "unit::"
@@ -35,8 +35,8 @@
       "starts": null,
       "tools": []
     },
-    "definition_hash": "4d5dd212d7d23af8929647697e1878001c23070c213a598e18e7391d87513b1d",
-    "id": "tessera-cli",
+    "definition_hash": "c7182ba252a6e8ccef4d9f1f76f9b122f732e63b564ae2a9309abb63f71ea95e",
+    "id": "tessera-tools",
     "kind": "test",
     "level": "integration"
   },
@@ -15902,10 +15902,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "b608df74c1bad096",
+  "id": "a2663cb805919256",
   "log": {
-    "chars": 40278,
-    "hash": "4aee67faaf5ac3f1cdb9fee97875b8d0b31a05daba8c4cbf6d94f843651ea49d"
+    "chars": 47693,
+    "hash": "3f2cedcdc0521e7601f288fbf2750b6b6995241e2e54c68577ec1ce1aa0b052c"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -15915,22 +15915,26 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "79db584f0a3207a716f9b7136c1bfba133cb371c45a5ce281d150dcf87f2ce59",
+  "signature": "ef7afc1d535123e37059fe8707da27121f8dc14adf5b6fbe76608ecf03947bca",
   "tests": {
-    "earlier_list": "b3b399f39906a8b2",
+    "earlier_list": "c09c58380a565e53",
     "failed": 0,
     "failures": [],
-    "list": "b3b399f39906a8b2",
+    "list": "c09c58380a565e53",
     "missing": [],
-    "passed": 153,
-    "skipped": 0
+    "passed": 485,
+    "skipped": 2,
+    "skipped_names": [
+      "search_rank_timing::rit_search_nodes_at_twenty_thousand_nodes",
+      "search_sidecar::measure_rebuild_and_replace_at_twenty_thousand_nodes"
+    ]
   },
   "time": {
-    "build_seconds": 11.34,
-    "cpu_seconds": 21.21,
+    "build_seconds": 0.63,
+    "cpu_seconds": 35.77,
     "load": null,
-    "started_ms": 1796699806968,
-    "wall_seconds": 44.619598458
+    "started_ms": 1796704294182,
+    "wall_seconds": 21.998144458
   },
   "tools": {
     "cargo": "1.95.0",
