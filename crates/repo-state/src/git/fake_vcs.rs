@@ -24,5 +24,5 @@ pub struct FakeVcs {
 
 /// The one place tests build a `SiblingWorkingCopy`, so a field the vcs library adds is set here once.
 pub fn sibling(root: PathBuf, revision: Option<Revision>) -> SiblingWorkingCopy {
-    SiblingWorkingCopy { root, revision }
+    SiblingWorkingCopy { root, revision, branch: None }
 }
