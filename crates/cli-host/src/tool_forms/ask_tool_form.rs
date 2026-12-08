@@ -1,4 +1,4 @@
-//! `ask_tool_form`: the index pick and server call the blast and orphans forms share.
+//! `ask_tool_form`: the index pick and server call the blast, orphans, symbol, symbols-in and changed forms share.
 //!
 //! Owed no unit test of its own: its no-index line and everything else it does need a real server, which
 //! crates/tessera/tests/cli/tool_form_commands.rs and crates/tessera/tests/server/orphans_cli.rs run.

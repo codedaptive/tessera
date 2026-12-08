@@ -1,6 +1,6 @@
 //! `write_tool_form_result`: the result writer the tool forms share, a tool's answer to the streams and the exit
 //! code (`<program> blast` and `<program> orphans`; fork blast/extension.ts:59-63 and orphans/extension.ts:61-65, the
-//! same writes).
+//! same writes), and the last step of `write_xiu_answer` for `symbol`, `symbols-in` and `changed`.
 
 use ::cli_support::write_partial_index_sign;
 use ::server_core::protocol::ToolResult;

@@ -73,6 +73,17 @@ Commands:
                                       (std-collision (Rust and Swift),
                                       missing-import, several-definitions,
                                       low-confidence)
+  symbol [options] <symbol>           One symbol's place, byte span, file hash
+                                      and source, by id or name (same answer as
+                                      the codegraph_symbol MCP tool)
+  symbols-in [options] <file>         Every symbol of one file with its lines
+                                      and byte spans, and the file's hash (same
+                                      answer as the codegraph_symbols_in MCP
+                                      tool)
+  changed [options] <paths...>        Re-read changed files into the index now
+                                      and list the paths accepted and refused
+                                      (same answer as the codegraph_changed MCP
+                                      tool)
 "#
         + &format!("  install [options]                   Place the {PROGRAM_NAME} binary in ~/.local/bin\n")
         + r#"                                      and wire it into the detected harnesses
