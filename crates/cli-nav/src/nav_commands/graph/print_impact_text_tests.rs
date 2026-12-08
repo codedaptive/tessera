@@ -1,5 +1,5 @@
 //! Impact section spans and file grouping (`codegraph.ts:2828-2847` at `4fdda779`), with entries reached only through
-//! uncertain edges marked after their location (SPEC-codegraph-server rule 49).
+//! uncertain edges marked after their location (SPEC-codegraph-server rule 49), and the empty-radius line (rule 47).
 
 use super::print_graph_text_tests::{entry, node};
 use super::{print_impact_text, CollectedDefinition, GraphAnswer};
@@ -33,4 +33,20 @@ fn impact_groups_each_radius_by_file_in_first_seen_order() {
          t.ts\n  function    t:1\n  variable    t3:3 [reached only through uncertain edges]\n\n\
          a.ts\n  method      a:2\n  file        F\n\n"
     );
+}
+
+#[test]
+fn an_empty_radius_says_it_searched_the_index() {
+    // SPEC-codegraph-server rule 47: an empty answer says what was searched, never what exists.
+    let rows = [
+        (false, "\nImpact of changing \"t\" — 0 affected symbols:\n\nfunction t (typescript) — t.ts:1\nℹ No impact found in the index for \"t\"\n"),
+        (true, "\nfunction t (typescript) — t.ts:1 — 0 affected symbols:\n\n  (no impact found in the index)\n"),
+    ];
+    for (ambiguous, want) in rows {
+        let empty = entry(vec![node("t", "function", "t.ts", 1)], vec![], vec![]);
+        let answer = GraphAnswer { command: "impact", symbol: "t", file: None, filtered_out: false, note: None, collected: vec![empty], union: CollectedDefinition::default(), number: 2.0 };
+        let mut out = Vec::new();
+        print_impact_text(&answer, &answer.collected[0], ambiguous, &G, &mut out).unwrap();
+        assert_eq!(String::from_utf8(out).unwrap(), want, "ambiguous: {ambiguous}");
+    }
 }

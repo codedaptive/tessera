@@ -2,17 +2,23 @@
 
 use super::backend_label::backend_label;
 use super::log_message::log_message;
+use super::status_completeness::status_completeness;
 use super::status_facts::StatusFacts;
 use crate::index_support::format_number;
 use ::cli_support::Glyphs;
 use ::repo_state::worktree_mismatch_warning;
 use ::shared::PROGRAM_NAME;
+use ::tool_support::completeness::{completeness_line, index_state_line};
 use ::tool_support::text::megabytes_fixed_two;
 use std::io::{self, Write};
 
 /// Writes the report: the title and project, its warnings, the index statistics, nodes by kind and files by
-/// language. During a rebuild it stops there; otherwise it ends with the pending changes or "up to date". The fork's
-/// index-state, re-index and framework warnings, language coverage and missing-symbols lines are left out.
+/// language. Then the completeness line when a layer is not complete (rule 56: its last job did not finish, or none is
+/// recorded finished), rebuild or not; then, unless a rebuild is running, the pending changes (or "up to date" when
+/// every layer is complete and nothing changed); then
+/// an empty line when either was written. The `Index:` lines of the states it was read from end the report
+/// (SPEC-codegraph-server rule 53). The fork's index-state, re-index and framework warnings, language coverage and
+/// missing-symbols lines are left out.
 pub(crate) fn render_status_text(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
     writeln!(out, "\n{}\n", c.paint(c.bold, "CodeGraph Status"))?;
@@ -22,11 +28,17 @@ pub(crate) fn render_status_text(facts: &StatusFacts, g: &Glyphs, out: &mut dyn 
     write_statistics(facts, g, out)?;
     write_breakdown("Nodes by Kind:", &facts.nodes_by_kind, g, out)?;
     write_breakdown("Files by Language:", &facts.files_by_language, g, out)?;
-    if facts.rebuild_in_progress {
-        return Ok(());
+    let completeness = status_completeness(&facts.layer_states);
+    if let Some(completeness) = &completeness {
+        log_message(out, g, c.yellow, g.warn, &completeness_line(completeness))?;
     }
-    write_changes(facts, g, out)?;
-    writeln!(out)
+    if !facts.rebuild_in_progress {
+        write_changes(facts, completeness.is_none(), g, out)?;
+    }
+    if completeness.is_some() || !facts.rebuild_in_progress {
+        writeln!(out)?;
+    }
+    writeln!(out, "{}", index_state_line(&facts.layer_states))
 }
 
 fn write_project_warnings(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
@@ -97,14 +109,14 @@ fn write_breakdown(title: &str, rows: &[(String, usize)], g: &Glyphs, out: &mut 
     writeln!(out)
 }
 
-/// The pending changes, nonzero counts unformatted as the fork prints them, and the sync advice; or "up to date".
-/// "Up to date" means only that no file changed: the index's health (`filesNeedingReindex`, `filesWithParseErrors`;
-/// sync's `index-status-facts`) is not checked yet.
-fn write_changes(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+/// The pending changes, nonzero counts unformatted as the fork prints them, and the sync advice. "Up to date" is
+/// printed only when every layer is `complete` (SPEC-codegraph-server rules 46 and 56) and no file changed; the
+/// index's health (`filesNeedingReindex`, `filesWithParseErrors`; sync's `index-status-facts`) is not checked yet.
+fn write_changes(facts: &StatusFacts, complete: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
     let changes = &facts.changes;
     if changes.added + changes.modified + changes.removed == 0 {
-        return log_message(out, g, c.green, g.ok, "Index is up to date");
+        return if complete { log_message(out, g, c.green, g.ok, "Index is up to date") } else { Ok(()) };
     }
     writeln!(out, "{}", c.paint(c.bold, "Pending Changes:"))?;
     for (label, n) in [("Added:    ", changes.added), ("Modified: ", changes.modified), ("Removed:  ", changes.removed)] {

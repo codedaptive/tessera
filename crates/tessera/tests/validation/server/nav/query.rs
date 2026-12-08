@@ -1,6 +1,6 @@
 //! Query through the binary, against the shared indexed fixture.
 
-use super::support::{fixture, tessera, Outcome};
+use super::support::{fixture, masked, tessera, Outcome};
 use crate::process_slot::process_slot;
 use serde_json::Value;
 use ::cli_support::UNICODE_GLYPHS;
@@ -63,8 +63,11 @@ fn validation_json_limit_cuts_hits_and_reports_truncation_on_stderr() {
 #[test]
 fn validation_no_hit_prints_the_info_message() {
     let _slot = process_slot(false);
-    let r = fixture().run(&["query", "unlikely_missing_symbol_92837"]);
-    assert_eq!((r.code, r.out.as_str(), r.err.as_str()), (0, "ℹ No results found for \"unlikely_missing_symbol_92837\"\n", ""));
+    let r = masked(fixture().run(&["query", "unlikely_missing_symbol_92837"]));
+    assert_eq!(
+        (r.code, r.out.as_str(), r.err.as_str()),
+        (0, "ℹ No results found for \"unlikely_missing_symbol_92837\"\n\nIndex: [state]\n", "")
+    );
 }
 
 #[test]
@@ -78,8 +81,8 @@ fn validation_unknown_kind_does_not_override_a_kind_in_the_query_text() {
 #[test]
 fn validation_unknown_kind_without_a_text_kind_returns_no_results() {
     let _slot = process_slot(false);
-    let r = fixture().run(&["query", "zzz", "--kind", "bogus"]);
-    assert_eq!((r.code, r.out.as_str(), r.err.as_str()), (0, "ℹ No results found for \"zzz\"\n", ""));
+    let r = masked(fixture().run(&["query", "zzz", "--kind", "bogus"]));
+    assert_eq!((r.code, r.out.as_str(), r.err.as_str()), (0, "ℹ No results found for \"zzz\"\n\nIndex: [state]\n", ""));
     let json = fixture().run(&["query", "zzz", "--kind", "bogus", "--json"]);
     assert_eq!((json.code, json.out.as_str(), json.err.as_str()), (0, "[]\n", ""));
 }

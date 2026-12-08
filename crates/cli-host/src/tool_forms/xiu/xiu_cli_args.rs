@@ -1,6 +1,5 @@
 //! `XiuCliArgs`: a parsed Xiu command line.
-//!
-//! Data only, with no behaviour of its own, so owed no unit test.
+//! Data only, so it has no sibling test (charter exemption for data-only types).
 
 /// The operands as typed, in order, and the options; `None` or `false` when absent.
 #[derive(Debug, Clone, PartialEq, Eq)]

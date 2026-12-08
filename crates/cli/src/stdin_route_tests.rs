@@ -48,4 +48,14 @@ mod integration {
         assert_eq!(code, 1);
         assert!(err.contains("Affected analysis failed: stdin probe"), "{err}");
     }
+
+    /// The missing operand is refused before stdin is read, so the failing stdin never shows.
+    #[test]
+    fn rit_parse_check_reaches_the_parse_check_command() {
+        let (code, out, err) = routed("parse-check", &[], Path::new("/"), &mut FailingStdin);
+        assert_eq!(
+            (code, out.as_str(), err.as_str()),
+            (1, "", "error: missing required argument 'path'\n")
+        );
+    }
 }

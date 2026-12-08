@@ -3,7 +3,9 @@ use crate::index_state_masked::masked_json;
 use crate::process_slot::process_slot;
 use crate::routed_tool_commands::{started, Server};
 use serde_json::{json, Value};
+use std::io::Write;
 use std::path::Path;
+use std::process::Stdio;
 
 fn fixture() -> ::shared::test_support::TempDir {
     let dir = ::shared::test_support::TempDir::new("cli-xiu-commands");
@@ -41,6 +43,14 @@ fn run(server: &Server, root: &Path, args: &[&str]) -> String {
     assert!(!body.ends_with('\n'), "{stdout:?}");
     let _: Value = serde_json::from_str(body).unwrap();
     stdout
+}
+
+fn run_with_stdin(server: &Server, root: &Path, args: &[&str], content: &[u8]) -> String {
+    let mut child = server.command(root).args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(content).unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert_eq!(output.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
+    String::from_utf8(output.stdout).unwrap()
 }
 
 fn symbol_case(command: &str, operand: &str, tool: &str, args: Value, expected: &str) {
@@ -88,6 +98,35 @@ cases! {
     zit_xiu_symbol_by_id: ("symbol", "src/a.ts::alpha", "codegraph_symbol", json!({"symbol": "src/a.ts::alpha"}), "symbol"),
     zit_xiu_symbol_not_found: ("symbol", "missing_xiu_symbol", "codegraph_symbol", json!({"symbol": "missing_xiu_symbol"}), "missing"),
     zit_xiu_symbols_in_file: ("symbols-in", "src/a.ts", "codegraph_symbols_in", json!({"file": "src/a.ts"}), "file"),
+}
+
+#[test]
+fn zit_xiu_parse_check_reports_stdin_content() {
+    let _slot = process_slot(false);
+    let fixture = fixture();
+    let root = fixture.path.as_path();
+    let server = settled_server(root);
+    let path = "src/a.ts";
+    for (content, parses) in [("export function ok() {}\n", true), ("export function (\n", false)] {
+        let args = json!({"projectPath": root.to_str().unwrap(), "path": path, "content": content}).to_string();
+        let mcp = run(&server, root, &["botlink", "call", "codegraph_parse_check", &args]);
+        let mcp: Value = serde_json::from_str(&mcp).unwrap();
+        let output = run_with_stdin(&server, root, &["parse-check", path, "--json"], content.as_bytes());
+        assert_eq!(masked_json(&output), masked_json(mcp["content"][0]["text"].as_str().unwrap()), "{content:?}");
+        let value: Value = serde_json::from_str(&output).unwrap();
+        let text = run_with_stdin(&server, root, &["parse-check", path], content.as_bytes());
+        if parses {
+            assert_eq!(value, json!({"parses": true}));
+            assert_eq!(text, "src/a.ts  parses\n");
+        } else {
+            assert_eq!(value["parses"], false);
+            let errors = value["errors"].as_array().unwrap();
+            assert!(!errors.is_empty());
+            let mut lines = text.lines();
+            assert_eq!(lines.next(), Some("src/a.ts  does not parse"));
+            assert!(lines.next().unwrap().starts_with(&format!("  {}:{}  ", errors[0]["line"], errors[0]["col"])));
+        }
+    }
 }
 
 #[test]

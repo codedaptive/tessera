@@ -84,6 +84,10 @@ Commands:
                                       and list the paths accepted and refused
                                       (same answer as the codegraph_changed MCP
                                       tool)
+  parse-check [options] <path>        Check whether the text on stdin parses as
+                                      the given file, and where each error is
+                                      (same answer as the codegraph_parse_check
+                                      MCP tool)
 "#
         + &format!("  install [options]                   Place the {PROGRAM_NAME} binary in ~/.local/bin\n")
         + r#"                                      and wire it into the detected harnesses

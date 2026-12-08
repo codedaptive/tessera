@@ -2,6 +2,7 @@
 
 mod callees_answer;
 mod callers_answer;
+mod callers_cut;
 mod cli_definition;
 mod collect_graph_definitions;
 mod collected_definition;
@@ -33,6 +34,7 @@ pub(crate) use graph_command::graph_command;
 pub(crate) use graph_options::graph_options;
 use callees_answer::callees_answer;
 use callers_answer::callers_answer;
+use callers_cut::callers_cut;
 pub(super) use cli_definition::cli_definition;
 use collect_graph_definitions::collect_graph_definitions;
 use collected_definition::CollectedDefinition;
@@ -62,6 +64,8 @@ pub(super) use write_answer_end::write_answer_end;
 mod callees_answer_tests;
 #[cfg(test)]
 mod callers_answer_tests;
+#[cfg(test)]
+mod callers_cut_tests;
 #[cfg(test)]
 mod cli_definition_tests;
 #[cfg(test)]

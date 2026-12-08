@@ -1,5 +1,5 @@
 //! Command-line server and builder startup, supervision, worktree hooks, the project registry command, install and
-//! uninstall, and the CLI forms of the grep, blast, suspects, orphans, symbol, symbols-in and changed tools.
+//! uninstall, and the CLI forms of the grep, blast, suspects, orphans, symbol, symbols-in, changed and parse-check tools.
 
 pub mod tool_forms;
 pub mod builder_command;

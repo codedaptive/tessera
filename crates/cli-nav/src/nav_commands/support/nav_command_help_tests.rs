@@ -35,11 +35,13 @@ fn callers_and_callees_list_path_file_limit_json_and_help() {
 
 #[test]
 fn impact_lists_a_depth_with_its_default() {
-    // commander 14 documented behaviour (inferred, not in the fork): padding, default and wrapping as above.
+    // commander 14 documented behaviour (inferred, not in the fork): padding, default and wrapping as above. The
+    // edge-confidence paragraph is SPEC-codegraph-server rule 51's one line, not the fork's.
     assert_eq!(
         nav_command_help("impact"),
         expected(
-            "Usage: P impact [options] <symbol>\n\nAnalyze what code is affected by changing a symbol\n\nOptions:\n\
+            "Usage: P impact [options] <symbol>\n\nAnalyze what code is affected by changing a symbol\n\n\
+             Edge confidence is a ranking of how the edge was bound, not a probability.\n\nOptions:\n\
              \x20 -p, --path <path>     Project path\n\
              \x20 -f, --file <path>     Narrow definitions by file path or suffix (no match:\n\
              \x20                       show all with a note)\n\

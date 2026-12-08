@@ -156,6 +156,27 @@ pub fn fixture() -> &'static Project {
     FIXTURE.get_or_init(|| Project::indexed_once("cli-nav-fixture", FIXTURE_FILES))
 }
 
+/// `outcome` with the rest of every stdout line that starts with `Index: ` replaced by `[state]`: the fixture's
+/// revision and write count may differ between runs, so a text answer is compared with its `Index:` lines masked.
+pub fn masked(outcome: Outcome) -> Outcome {
+    let out = outcome
+        .out
+        .split_inclusive('\n')
+        .map(|line| match line.strip_prefix("Index: ") {
+            Some(rest) if rest.ends_with('\n') => "Index: [state]\n".to_string(),
+            Some(_) => "Index: [state]".to_string(),
+            None => line.to_string(),
+        })
+        .collect();
+    Outcome { out, ..outcome }
+}
+
+/// `answer` as a text answer of `files` or `query` ends on a fresh index (SPEC-codegraph-server rule 53): without
+/// its trailing newlines, one blank line, then the one layer's `Index:` line, masked as `masked` masks it.
+pub fn with_state(answer: &str) -> String {
+    format!("{}\n\nIndex: [state]\n", answer.trim_end_matches('\n'))
+}
+
 /// The binary with `args` from `cwd`, its machine server (which `explore`, `node` and `suspects` start when none
 /// runs) at `state`: no watchdog or watcher, `CODEGRAPH_NO_DAEMON` unset (set, it adds a stderr line to routed
 /// runs), the glyphs pinned to Unicode, and no colour signal from the environment unless `env` gives one. A

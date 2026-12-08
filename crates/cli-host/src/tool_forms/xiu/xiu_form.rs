@@ -1,6 +1,5 @@
 //! `XiuForm`: what one Xiu command needs to run, as data.
-//!
-//! Data only, with no behaviour of its own, so owed no unit test.
+//! Data only, so it has no sibling test (charter exemption for data-only types).
 
 use serde_json::{Map, Value};
 

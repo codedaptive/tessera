@@ -1,56 +1,103 @@
 use super::{checkpoint_args::CheckpointArgs, print_checkpoint::print_checkpoint};
+use store::{IndexCompletion, LayerId, LayerState, StateRead};
 use tool_support::checkpoint::{AnswerCheckpoint, Dirty};
 
 fn timed_out() -> AnswerCheckpoint {
     AnswerCheckpoint { head: Some("abc123".into()), dirty: Dirty::None, pending: Some(2), fresh: false, waited_ms: 5, timed_out: true, sync_error: None }
 }
 
-fn print(cp: &AnswerCheckpoint, fresh: bool, json: bool) -> (Result<i32, String>, String, String) {
+fn fresh() -> AnswerCheckpoint {
+    AnswerCheckpoint { head: Some("4e076e80da2779acfb84086b17f6173b0df5568e".into()), dirty: Dirty::None, pending: Some(0), fresh: true, waited_ms: 0, timed_out: false, sync_error: None }
+}
+
+/// An overlay layer that records no revision over a base at revision `abc`, top first.
+fn states() -> Vec<LayerState> {
+    let layer = |db: &str, revision: Option<&str>, writes| LayerState {
+        layer: LayerId::new(db),
+        recorded_revision: revision.map(str::to_string),
+        writes,
+        completion: IndexCompletion::Complete,
+    };
+    vec![layer("/wt/.tessera/tessera.db", None, 1), layer("/repo/.tessera/tessera.db", Some("abc"), 4)]
+}
+
+const INDEX: &str = "Index: no revision write 1\nIndex: abc write 4\n";
+const INDEX_STATE: &str =
+    "\"indexState\":[{\"folder\":\"/wt\",\"revision\":null,\"writes\":1},{\"folder\":\"/repo\",\"revision\":\"abc\",\"writes\":4}]";
+const NOTE: &str = "Note: the index did not catch up within the time bound; 2 files are pending, and this answer may not reflect them.\n";
+
+fn print(read: &StateRead<AnswerCheckpoint>, fresh: bool, json: bool) -> (Result<i32, String>, String, String) {
     let args = CheckpointArgs { path: None, fresh, json, help: false };
     let (mut out, mut err) = (Vec::new(), Vec::new());
-    let result = print_checkpoint(cp, &args, &mut out, &mut err);
+    let result = print_checkpoint(read, &args, &mut out, &mut err);
     (result, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 
 #[test]
-fn rit_text_not_fresh_prints_both_lines_on_stdout() {
-    assert_eq!(
-        print(&timed_out(), true, false),
-        (Ok(3), "Checkpoint: head=abc123 dirty=none pending=2 fresh=no\nNote: the index did not catch up within the time bound; 2 files are pending, and this answer may not reflect them.\n".into(), String::new())
-    );
+fn print_checkpoint_ends_with_the_index_state() {
+    let read = |cp| StateRead::Read { value: cp, states: states() };
+    let mut dirty = timed_out();
+    dirty.dirty = Dirty::Hash("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef".to_string());
+    let rows: [(&str, AnswerCheckpoint, bool, bool, i32, String, &str); 5] = [
+        (
+            "text not fresh: both lines then the Index lines on stdout",
+            timed_out(),
+            true,
+            false,
+            3,
+            format!("Checkpoint: head=abc123 dirty=none pending=2 fresh=no\n{NOTE}{INDEX}"),
+            "",
+        ),
+        (
+            "json --fresh not fresh: indexState last, the note alone on stderr",
+            timed_out(),
+            true,
+            true,
+            3,
+            format!("{{\"head\":\"abc123\",\"dirtyHash\":null,\"pending\":2,\"fresh\":false,\"waitedMs\":5,\"timedOut\":true,{INDEX_STATE}}}\n"),
+            NOTE,
+        ),
+        (
+            "json without --fresh writes no note",
+            timed_out(),
+            false,
+            true,
+            3,
+            format!("{{\"head\":\"abc123\",\"dirtyHash\":null,\"pending\":2,\"fresh\":false,\"waitedMs\":5,\"timedOut\":true,{INDEX_STATE}}}\n"),
+            "",
+        ),
+        (
+            "json writes the dirty hash",
+            dirty,
+            false,
+            true,
+            3,
+            format!("{{\"head\":\"abc123\",\"dirtyHash\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"pending\":2,\"fresh\":false,\"waitedMs\":5,\"timedOut\":true,{INDEX_STATE}}}\n"),
+            "",
+        ),
+        (
+            "fresh text: the golden line then the Index lines, exit 0",
+            fresh(),
+            false,
+            false,
+            0,
+            format!("Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes\n{INDEX}"),
+            "",
+        ),
+    ];
+    for (name, cp, fresh, json, code, out, err) in rows {
+        assert_eq!(print(&read(cp), fresh, json), (Ok(code), out, err.to_string()), "{name}");
+    }
 }
 
 #[test]
-fn rit_json_fresh_not_fresh_puts_note_alone_on_stderr() {
-    assert_eq!(
-        print(&timed_out(), true, true),
-        (Ok(3), "{\"head\":\"abc123\",\"dirtyHash\":null,\"pending\":2,\"fresh\":false,\"waitedMs\":5,\"timedOut\":true}\n".into(), "Note: the index did not catch up within the time bound; 2 files are pending, and this answer may not reflect them.\n".into())
-    );
-}
-
-#[test]
-fn json_without_fresh_writes_no_note() {
-    assert_eq!(
-        print(&timed_out(), false, true),
-        (Ok(3), "{\"head\":\"abc123\",\"dirtyHash\":null,\"pending\":2,\"fresh\":false,\"waitedMs\":5,\"timedOut\":true}\n".into(), String::new())
-    );
-}
-
-#[test]
-fn json_without_fresh_writes_dirty_hash_and_no_note() {
-    let mut cp = timed_out();
-    cp.dirty = Dirty::Hash("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef".to_string());
-    assert_eq!(
-        print(&cp, false, true),
-        (Ok(3), "{\"head\":\"abc123\",\"dirtyHash\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"pending\":2,\"fresh\":false,\"waitedMs\":5,\"timedOut\":true}\n".into(), String::new())
-    );
-}
-
-#[test]
-fn rit_fresh_text_is_the_golden_line_and_exit_zero() {
-    let cp = AnswerCheckpoint { head: Some("4e076e80da2779acfb84086b17f6173b0df5568e".into()), dirty: Dirty::None, pending: Some(0), fresh: true, waited_ms: 0, timed_out: false, sync_error: None };
-    assert_eq!(
-        print(&cp, false, false),
-        (Ok(0), "Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes\n".into(), String::new())
-    );
+fn an_unsettled_read_is_not_fresh() {
+    let read = StateRead::Unsettled { states: states() };
+    let text = format!("May be missing edges: cut short by the index changing during all 3 reads\n{INDEX}");
+    assert_eq!(print(&read, false, false), (Ok(3), text, String::new()));
+    let (code, out, err) = print(&read, true, true);
+    let json: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!((code, err.as_str()), (Ok(3), ""));
+    assert_eq!(json["indexState"][1], serde_json::json!({"folder": "/repo", "revision": "abc", "writes": 4}));
+    assert_eq!(json["completeness"]["reasons"][0]["kind"], "cut-short");
 }

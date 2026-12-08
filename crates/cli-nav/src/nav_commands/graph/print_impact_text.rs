@@ -9,7 +9,8 @@ use std::io::{self, Write};
 
 /// Paints impact titles, descriptions, files, kinds and locations; affected-node names stay plain. An entry in
 /// `entry.uncertain` carries ` [reached only through uncertain edges]` after its location, painted dim like it
-/// (SPEC-codegraph-server rule 49).
+/// (SPEC-codegraph-server rule 49). An empty radius says where it looked (rule 47): after the heading, one blue info
+/// line `No impact found in the index for "X"`, or, among several definitions, a dim `  (no impact found in the index)`.
 pub(super) fn print_impact_text(
     answer: &GraphAnswer<'_>,
     entry: &CollectedDefinition,
@@ -33,6 +34,18 @@ pub(super) fn print_impact_text(
             c.paint(c.bold, &format!("\nImpact of changing \"{}\" — {count} affected symbols:\n", answer.symbol))
         )?;
         writeln!(out, "{}", c.paint(c.dim, &description))?;
+    }
+    if count == 0 {
+        if ambiguous {
+            writeln!(out, "{}", c.paint(c.dim, "  (no impact found in the index)"))?;
+        } else {
+            writeln!(
+                out,
+                "{} No impact found in the index for \"{}\"",
+                c.paint(c.blue, glyphs.info),
+                answer.symbol
+            )?;
+        }
     }
     let mut by_file: Vec<(&str, Vec<&Node>)> = Vec::new();
     for node in &entry.nodes {

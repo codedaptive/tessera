@@ -130,7 +130,7 @@ fn zut_print_affected() {
                 uncertain edges]\n  z.test\n\nComplete.\n{INDEX}"), String::new()),
         ("text: no tests, cut short, a stale file",
             read(&[], &[], Some((ReasonKind::CutShort, 0, "depth 2")), &["src/a.ts"]), false, false,
-            format!("{OPENING}{info} No test files affected by the changed files.\n\n\
+            format!("{OPENING}{info} No test files reached through the code graph from the changed files.\n\n\
                 May be missing edges: cut short by depth 2\nStale: src/a.ts\n{INDEX}"),
             String::new()),
         ("quiet: paths on stdout; mark, completeness, Stale and Index lines on stderr",

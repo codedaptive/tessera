@@ -1,8 +1,8 @@
 //! The `callers` command, read in one state of the index (SPEC-codegraph-server rule 54).
 
-use super::super::support::{js_slice_end, NavArgs};
+use super::super::support::NavArgs;
 use super::{
-    graph_json, guidance_answer, not_found_line, print_graph_json, print_graph_text,
+    callers_cut, graph_json, guidance_answer, not_found_line, print_graph_json, print_graph_text,
     read_graph_answer, state_member_lines, state_members, suggested_names, unlinked_callers_text,
     unsettled_answer, write_answer_end, GraphAnswer,
 };
@@ -21,7 +21,8 @@ use std::path::Path;
 /// Reads the callers answer (`read_graph_answer`), its completeness and the records of the files it
 /// uses in one state of the index, then adds the state's reasons and the used files that differ on
 /// disk (rules 45, 53 and 54). For a symbol not found, the same read also takes the search's names
-/// (`suggested_names`). Text: the fork's callers text and the unlinked-callers note, or
+/// (`suggested_names`). Text: the fork's callers text, but for its empty lines, which name the index (rule 47), and the
+/// unlinked-callers note, or
 /// `not_found_line` over those names for a symbol not found, then one blank line and the end lines
 /// (`state_member_lines`). `--json`: `graph_json`'s object with `completeness`, `indexState` and,
 /// when any, `staleFiles` appended (`state_members`); for a symbol not found, one object of
@@ -42,7 +43,7 @@ pub(super) fn callers_answer(
             let completeness = not_found_completeness(p, symbol)?;
             return Ok((Err(suggested_names(p, symbol)), completeness, Vec::new()));
         };
-        let (completeness, used) = judge(p, &answer);
+        let (completeness, used) = judge(p, &answer, json);
         Ok((Ok((answer, targets)), completeness, used))
     });
     let (found, mut completeness, used, states) = match read.map_err(|error| error.to_string())? {
@@ -82,23 +83,15 @@ pub(super) fn callers_answer(
     Ok(0)
 }
 
-/// The answer's completeness (`callers_completeness`) over every definition of every group, the callers each
-/// definition shows within the limit, and all their edges, cut at the limit when some definition's total passes it
-/// (JavaScript's `total > limit`, as the text compares them); and the records of the definitions' files, then the
-/// shown callers' files.
-fn judge(project: &IndexedProject, answer: &GraphAnswer<'_>) -> (Completeness, Vec<FileRecord>) {
+/// The answer's completeness (`callers_completeness`) over every definition of every group, the callers the answer
+/// shows within the limit, and all their edges, cut at the limit (`callers_cut`): the JSON answer when the union of
+/// every definition's callers passes the limit, the text when some definition's list does; and the records of the
+/// definitions' files, then the shown callers' files.
+fn judge(project: &IndexedProject, answer: &GraphAnswer<'_>, json: bool) -> (Completeness, Vec<FileRecord>) {
     let definitions: Vec<&Node> = answer.collected.iter().flat_map(|entry| &entry.group).collect();
-    let shown: Vec<&Node> = answer
-        .collected
-        .iter()
-        .flat_map(|entry| &entry.nodes[..js_slice_end(entry.nodes.len(), answer.number)])
-        .collect();
+    let (shown, cut) = callers_cut(answer, json);
     let edges = answer.collected.iter().flat_map(|entry| &entry.edges);
-    let cut = answer.collected.iter().any(|entry| {
-        entry.nodes.len().to_string().parse::<f64>().unwrap_or(f64::INFINITY) > answer.number
-    });
-    let completeness =
-        callers_completeness(project, definitions.iter().copied(), shown.iter().copied(), edges, cut.then_some(answer.number));
+    let completeness = callers_completeness(project, definitions.iter().copied(), shown.iter().copied(), edges, cut);
     let used = used_records(project, definitions.iter().chain(&shown).map(|node| node.file_path.as_str()));
     (completeness, used)
 }

@@ -1,11 +1,15 @@
 //! `ContextCliCommand`: the `context` command answered in the machine server (server spec rule 39).
 
 use super::build_context_text::build_context_text;
+use super::context_answer::context_answer;
 use super::context_args::ContextArgs;
 use super::parse_context_command::{parse_context_command, FAILURE};
 use crate::nav_commands::support::{nav_error, warn_rebuild_in_progress};
 use ::cli_support::{write_partial_index_sign, GlyphChoice, Glyphs, ASCII_GLYPHS};
+use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
+use ::store::StateRead;
+use ::tool_support::completeness::stale_files;
 use ::tool_support::folder::is_partial_folder;
 use ::tool_support::project::{with_indexed_project, IndexedProject};
 use std::io::Write;
@@ -17,9 +21,10 @@ pub struct ContextCliCommand;
 impl CliCommand for ContextCliCommand {
     /// What `context_command` prints for the request's words (`parse_context_command`), computed on the index at
     /// the call's `index_root`, opened through the server's table (never closed here: the table holds it): the warning of
-    /// a rebuild in progress on stderr, then the task's context (`build_context_text`) and a newline on stdout,
-    /// followed for a partial folder by `PARTIAL_INDEX_SIGN` (`write_partial_index_sign`: on stderr for
-    /// `--format json`, after a blank line on stdout for markdown). A failure to open, build or write is
+    /// a rebuild in progress on stderr, then on stdout the task's context (`build_context_text`) naming the index
+    /// state it was read from (`context_answer`), followed for a partial folder by `PARTIAL_INDEX_SIGN`
+    /// (`write_partial_index_sign`: on stderr for `--format json`, after a blank line on stdout for markdown). A read
+    /// every try of which saw a write is the unsettled answer, exit 0. A failure to open, build or write is
     /// `Context build failed: <why>` after the error glyph, exit 1. Glyphs are the request's.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let request = call.request;
@@ -53,7 +58,9 @@ fn answer_context(call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Writ
     }
 }
 
-/// The rebuild warning, the context text and its newline, and a partial folder's sign.
+/// The rebuild warning, then the context text built in one state of the index (`read_state` over
+/// `build_context_text`) with that state and the named files that differ on disk (`stale_files`), as
+/// `context_answer` writes it, and a partial folder's sign.
 fn print_context(
     project: &IndexedProject,
     root: &Path,
@@ -63,10 +70,17 @@ fn print_context(
     err: &mut dyn Write,
 ) -> Result<(), String> {
     warn_rebuild_in_progress(root, glyphs, err)?;
-    let answer = format!(
-        "{}\n",
-        build_context_text(project, &parsed.task, parsed.max_nodes, parsed.include_code, parsed.json)?
-    );
+    let read = project
+        .read_state(|p| Ok(build_context_text(p, &parsed.task, parsed.max_nodes, parsed.include_code, parsed.json)))
+        .map_err(|error| error.to_string())?;
+    let read = match read {
+        StateRead::Read { value, states } => {
+            let (text, used) = value?;
+            StateRead::Read { value: (text, stale_files(project.root(), &used)), states }
+        }
+        StateRead::Unsettled { states } => StateRead::Unsettled { states },
+    };
+    let answer = context_answer(&read, parsed.json)?;
     out.write_all(answer.as_bytes()).map_err(|error| error.to_string())?;
     if !is_partial_folder(root) {
         return Ok(());

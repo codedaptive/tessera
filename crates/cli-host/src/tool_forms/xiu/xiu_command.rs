@@ -1,9 +1,11 @@
 //! `xiu_command`: one Xiu command run from the working directory, the body `symbol`, `symbols-in` and `changed`
 //! share.
 //!
-//! Owed no unit test of its own: its refusals are `parse_xiu_cli_args`', tested there and, for each command's
-//! missing operand, through the command's function; its answers need a real server, which
-//! crates/tessera/tests/cli/xiu_commands.rs runs.
+//! It needs the real machine server, so it is owed no unit test (rule 11); its ZITs in
+//! crates/tessera/tests/cli/xiu_commands.rs cover it.
+//!
+//! Its refusals are `parse_xiu_cli_args`', tested there and, for each command's missing operand, through the
+//! command's function; its answers need a real server, which crates/tessera/tests/cli/xiu_commands.rs runs.
 
 use super::super::ask_tool_form::ask_tool_form;
 use super::parse_xiu_cli_args::parse_xiu_cli_args;
@@ -33,7 +35,7 @@ pub(crate) fn xiu_command(
     };
     let start = resolve_path(cwd, Path::new(parsed.path.as_deref().unwrap_or(".")));
     match ask_tool_form(form.tool, (form.tool_args)(&parsed.operands), &start, err) {
-        Ok(result) => write_xiu_answer(&result, parsed.json, form.render, out, err),
+        Ok(result) => write_xiu_answer(&result, parsed.json, &form.render, out, err),
         Err(line) => {
             let _ = writeln!(err, "{line}");
             1

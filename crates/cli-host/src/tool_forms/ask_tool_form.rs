@@ -1,7 +1,8 @@
-//! `ask_tool_form`: the index pick and server call the blast, orphans, symbol, symbols-in and changed forms share.
+//! `ask_tool_form`: the index pick and server call the blast, orphans, symbol, symbols-in, changed and parse-check forms share.
 //!
-//! Owed no unit test of its own: its no-index line and everything else it does need a real server, which
-//! crates/tessera/tests/cli/tool_form_commands.rs and crates/tessera/tests/server/orphans_cli.rs run.
+//! It needs the real machine server, so it is owed no unit test (rule 11): its no-index line and everything else it
+//! does are covered by the ZITs crates/tessera/tests/cli/tool_form_commands.rs and
+//! crates/tessera/tests/server/orphans_cli.rs.
 
 use ::cli_support::{ask_server_tool, ControlFailure};
 use ::server_core::protocol::ToolResult;

@@ -1,14 +1,18 @@
 //! `render_status_json`: the fork's `status --json` object of an initialized project.
 
 use super::backend_label::backend_label;
+use super::status_completeness::status_completeness;
 use super::status_facts::StatusFacts;
 use ::serde_json::{json, Map, Value};
 use ::shared::iso_utc;
+use ::tool_support::completeness::{completeness_json, index_state_json};
 
 /// The JSON line, every key of the fork's in its order, without a trailing newline. `nodesByKind` holds the node
 /// counts of the kinds with a count above zero; `languages` the names of the languages with a file; `filesByLanguage`
 /// the file count of every language read; `parsedFilesByLanguage` how many files yielded a symbol, per language
-/// expected to yield symbols; `unparsedLanguages` those of them where no file did.
+/// expected to yield symbols; `unparsedLanguages` those of them where no file did. `completeness`, after `index`, is
+/// present only when a layer is not complete (SPEC-codegraph-server rules 45, 46 and 56: its last job did not finish,
+/// or none is recorded finished); `indexState`, last, names the states the facts were read from (rule 53).
 pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
     let languages: Vec<&str> =
         facts.files_by_language.iter().filter(|(_, n)| *n > 0).map(|(name, _)| name.as_str()).collect();
@@ -18,7 +22,7 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
     let mismatch = facts.mismatch.as_ref().map(|m| {
         json!({ "worktreeRoot": m.worktree_root.display().to_string(), "indexRoot": m.index_root.display().to_string() })
     });
-    json!({
+    let mut value = json!({
         "initialized": true,
         "version": facts.version,
         "projectPath": facts.project_path.display().to_string(),
@@ -54,8 +58,12 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
             "filesNeedingReindex": facts.health.needs_reindex.len(),
             "filesWithParseErrors": facts.health.parse_errors.len(),
         },
-    })
-    .to_string()
+    });
+    if let Some(completeness) = status_completeness(&facts.layer_states) {
+        value["completeness"] = completeness_json(&completeness);
+    }
+    value["indexState"] = index_state_json(&facts.layer_states);
+    value.to_string()
 }
 
 fn counts_object<'a>(rows: impl Iterator<Item = &'a (String, usize)>) -> Value {

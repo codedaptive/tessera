@@ -1,6 +1,7 @@
-//! The CLI forms of the grep, blast, suspects, orphans, symbol, symbols-in and changed tools: `<program> grep`,
-//! `<program> blast`, `<program> suspects`, `<program> orphans`, `<program> symbol`, `<program> symbols-in`,
-//! `<program> changed`, and the server's nested-repo check for blast and orphans (`ToolFormIndexGate`).
+//! The CLI forms of the grep, blast, suspects, orphans, symbol, symbols-in, changed and parse-check tools:
+//! `<program> grep`, `<program> blast`, `<program> suspects`, `<program> orphans`, `<program> symbol`,
+//! `<program> symbols-in`, `<program> changed`, `<program> parse-check`, and the server's nested-repo check for
+//! blast and orphans (`ToolFormIndexGate`).
 
 pub mod grep;
 pub mod blast;
@@ -29,4 +30,4 @@ pub use grep::grep_command;
 pub use orphans::orphans_command;
 pub use suspects::suspects_command;
 pub use tool_form_index_gate::ToolFormIndexGate;
-pub use xiu::{changed_command, symbol_command, symbols_in_command};
+pub use xiu::{changed_command, parse_check_command, symbol_command, symbols_in_command};

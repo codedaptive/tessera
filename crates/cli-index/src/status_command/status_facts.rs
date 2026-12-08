@@ -4,7 +4,8 @@ use ::repo_state::{PendingChangeCounts, WorktreeIndexMismatch};
 use std::path::PathBuf;
 
 /// The facts `status` prints: `StatusCliCommand` assembles them, `read_status_facts` fills the graph statistics and
-/// `with_index_facts` folds in the index's own status facts (build stamps, state, re-index advice, health).
+/// `with_index_facts` folds in the index's own status facts (build stamps, state, re-index advice, health), and
+/// `layer_states` holds the index state the read saw.
 /// Reading the store's public reads is calling the owner, not copying tool-status, whose facts are MCP-shaped, use the bounded count and have no WAL or threshold.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct StatusFacts {
@@ -55,4 +56,6 @@ pub(crate) struct StatusFacts {
     pub index_state: Option<::index::IndexState>,
     /// Files stored without their symbols, needing a re-index or carrying a parse error.
     pub health: ::shared::IndexHealth,
+    /// The state of each layer the facts were read from, top layer first (SPEC-codegraph-server rule 53).
+    pub layer_states: Vec<::store::LayerState>,
 }

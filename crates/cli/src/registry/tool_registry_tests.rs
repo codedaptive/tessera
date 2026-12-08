@@ -24,7 +24,8 @@ fn zit_grep_blast_orphans_and_suspects_register_in_fork_order_with_project_paths
             "codegraph_suspects",
             "codegraph_symbol",
             "codegraph_symbols_in",
-            "codegraph_changed"
+            "codegraph_changed",
+            "codegraph_parse_check"
         ]
     );
     for definition in &definitions {

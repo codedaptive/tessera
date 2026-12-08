@@ -44,7 +44,9 @@ fn zut_missing_max_files_value_is_reported_on_stderr() {
 fn zut_both_help_flags_print_commander_help() {
     let help = format!("Usage: {PROGRAM_NAME} explore [options] <query...>\n\n\
         Explore an area: relevant symbols' source + call paths in one shot (same output\n\
-        as the codegraph_explore MCP tool)\n\nOptions:\n\
+        as the codegraph_explore MCP tool)\n\n\
+        Edge confidence is a ranking of how the edge was bound, not a probability.\n\n\
+        Options:\n\
         \x20 -p, --path <path>     Project path\n\
         \x20 --max-files <number>  Maximum number of files to include source from\n\
         \x20 -h, --help            display help for command\n");
