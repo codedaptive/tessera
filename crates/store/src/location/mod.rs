@@ -97,6 +97,8 @@ mod ensure_gitignore_tests;
 #[cfg(test)]
 mod find_indexed_subproject_roots_tests;
 #[cfg(test)]
+mod find_indexed_subproject_roots_in_tests;
+#[cfg(test)]
 mod has_code_graph_schema_tests;
 #[cfg(test)]
 mod has_foreign_db_file_in_tests;
