@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/index/jin.toml",
+      "file": "crates/watcher/jin.toml",
       "fresh": null,
-      "id": "index-unit",
+      "id": "watcher-unit",
       "ignore": [],
       "kind": "test",
       "level": "unit",
@@ -35,15 +35,15 @@
       "tools": []
     },
     "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
-    "id": "index-unit",
+    "id": "watcher-unit",
     "kind": "test",
     "level": "unit"
   },
   "code": {
-    "after": "3a402f106c52618d88eb7d3e5f8977c890377cf438b213d19931d4a2c1191dd4",
-    "before": "3a402f106c52618d88eb7d3e5f8977c890377cf438b213d19931d4a2c1191dd4",
+    "after": "f15a2e9aed4dffd45a6d1cebfc96217cbee042ccb8f9ebd0132ff042a5a10ee2",
+    "before": "f15a2e9aed4dffd45a6d1cebfc96217cbee042ccb8f9ebd0132ff042a5a10ee2",
     "clean": false,
-    "commit": "eecc8947b825192bbb52354a1221a5d6e5c97297",
+    "commit": "fc77f9a79f2c6d86bf18c2748054e5e35d431655",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -3698,10 +3698,9 @@
       "crates/repo-state/src/worktree/list_worktrees_of_common_dir.rs": "5284a52792e24bfdf9fbeb339e2fdab7458b965aa353c82bfc1a014f688dd215",
       "crates/repo-state/src/worktree/list_worktrees_of_common_dir_tests.rs": "c4c6887df7643085acb88db575833b5a8f4b673505ddb61f73572cacf54badf5",
       "crates/repo-state/src/worktree/listing_verdict.rs": "42e1146cf2e38aa39146639e12356c4c350d7b22df6e1952d61c786c530368f8",
-      "crates/repo-state/src/worktree/locate_repository.rs": "8f98e2c2cd80fbe74ae6420c36c3875c99a88ff020ab4b844d933a2296f9bfcd",
-      "crates/repo-state/src/worktree/locate_repository_tests.rs": "48e52b92bba53ca52d2bb3134b922da5620e2ae3842ce8b859c593b80d4c5bbe",
-      "crates/repo-state/src/worktree/located_repository.rs": "c8946532fa92ff0ff5e117d81dbacc72994050c5f76fe0ffa0f80c0de85831b4",
-      "crates/repo-state/src/worktree/mod.rs": "42691b0898d8598c1d3d71b54c5db5de4444bb8f588c3b17bb46c49383aaee93",
+      "crates/repo-state/src/worktree/locate_repository.rs": "d14d71583b55581e28360498cc2bd742975a5e504882f008541adc0b12e47447",
+      "crates/repo-state/src/worktree/located_repository.rs": "9a96e2154567a01fca81fdf7916805e09fdc5858bb60c10bd6d458e03c399ad1",
+      "crates/repo-state/src/worktree/mod.rs": "5072d02b433129f15932a171e47e6941578c33b79bcef1210df8eed30c115b56",
       "crates/repo-state/src/worktree/nested_repository.rs": "6dead80b3b4ca54238a7d59689520605a634f1f2bc577087f113080f1ad747e1",
       "crates/repo-state/src/worktree/nested_repository_below.rs": "5a7dfe129167487472676e5c58738befc11843d1bd56cdaa9d3391522028ea95",
       "crates/repo-state/src/worktree/nested_repository_below_tests.rs": "1e79a01647b351c41e1130031dbee2edb1cb4158ade2d0e61b57d64e6b348138",
@@ -10497,10 +10496,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "ba1784f220be08f5",
+  "id": "6a6a57190588eddc",
   "log": {
-    "chars": 50452,
-    "hash": "103801580f433066473194e3c79fe697f5a32bf4ead481bf22fe02f37a99600a"
+    "chars": 9902,
+    "hash": "18fb04d2df04154123f3a1402c51a2f137c03968de8c4a2aef49da10f2079cd4"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -10510,22 +10509,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "fb508a812178b43419ad3480f6f8f8fee54a99fa101fcaf4ba3341fa38345d16",
+  "signature": "2719cda8196c103f91b5936d300f47dbb1809a009b0955a5f86906cdb65de7b0",
   "tests": {
-    "earlier_list": "77b7490abbc191b6",
+    "earlier_list": "a782b446c83cf3ac",
     "failed": 0,
     "failures": [],
-    "list": "77b7490abbc191b6",
+    "list": "a782b446c83cf3ac",
     "missing": [],
-    "passed": 496,
+    "passed": 99,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 2.46,
-    "cpu_seconds": 6.14,
+    "build_seconds": 0.35,
+    "cpu_seconds": 1.18,
     "load": null,
-    "started_ms": 1796771651175,
-    "wall_seconds": 6.783926541
+    "started_ms": 1796772826400,
+    "wall_seconds": 4.488453292
   },
   "tools": {
     "cargo": "1.95.0",
