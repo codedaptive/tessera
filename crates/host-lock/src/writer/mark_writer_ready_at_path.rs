@@ -8,12 +8,14 @@ use std::path::Path;
 /// `markWriterReady`: through a private temp file renamed over the lock, so no reader sees it partly written.
 /// Nothing is written when the record (read by `read_writer_lock_at_path` against `identity`) is absent, not
 /// this process's, or already marked ready.
+/// The copied-index exemption probes the recorded root's default `.codegraph` folder and database
+/// (`is_foreign_lock_record_with_identity`), not a named folder.
 pub fn mark_writer_ready_at_path(
-    lock_path: &Path,
     project_root: &Path,
+    lock_path: &Path,
     identity: impl FnOnce() -> Option<IndexIdentity>,
 ) -> std::io::Result<()> {
-    let Some(mut info) = read_writer_lock_at_path(lock_path, project_root, identity) else {
+    let Some(mut info) = read_writer_lock_at_path(project_root, lock_path, identity) else {
         return Ok(());
     };
     if info.pid != std::process::id() {
