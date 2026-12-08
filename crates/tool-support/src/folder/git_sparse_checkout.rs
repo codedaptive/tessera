@@ -2,31 +2,23 @@
 
 use std::path::Path;
 
-use ::vcs::{git_output, GitEnvPolicy};
+use ::ccvcslib::{GitVcs, OwnRepository, Vcs, WorkTreeState};
 
-/// Whether the git working tree at `root` (its own `.git` directory, or a linked worktree's `.git` file naming its
-/// git directory) has sparse checkout on. The pattern file `<gitdir>/info/sparse-checkout` is looked for first, so
-/// a full checkout costs a few stats; only when it exists does one git process read `core.sparseCheckout`, since
-/// `git sparse-checkout disable` turns the setting off and leaves the file behind.
+/// Whether the folder `root`, holding a repository entry of its own (`Vcs::own_repository` is `Embedded` or
+/// `OtherWorkingCopy`), is a git sparse checkout: some path its index tracks is left out of the working tree
+/// (skip-worktree, `WorkTreeState::LeftOut`). A sparse checkout whose patterns cover every path leaves nothing out and
+/// answers false. The own-repository check comes first because git walks up: a plain folder nested in a sparse
+/// repository would otherwise be answered from the parent's listing. Any error, or no repository entry, answers
+/// false. Cost: a stat of the folder's entry, then, for a folder with a repository of its own, one whole-index
+/// listing (`Vcs::tracked_entries`).
 pub(crate) fn git_sparse_checkout(root: &Path) -> bool {
-    let dot_git = root.join(".git");
-    let git_dir = if dot_git.is_dir() {
-        dot_git
-    } else {
-        let Ok(text) = std::fs::read_to_string(&dot_git) else {
-            return false;
-        };
-        let Some(target) = text.trim().strip_prefix("gitdir:") else {
-            return false;
-        };
-        root.join(target.trim())
-    };
-    git_dir.join("info/sparse-checkout").exists()
-        && git_output(
-            root,
-            &["config", "--bool", "core.sparseCheckout"],
-            GitEnvPolicy::Lifecycle,
-        )
-        .as_deref()
-            == Some("true")
+    let vcs = GitVcs::default();
+    matches!(
+        vcs.own_repository(root),
+        Ok(OwnRepository::Embedded | OwnRepository::OtherWorkingCopy)
+    ) && vcs.tracked_entries(root).is_ok_and(|entries| {
+        entries
+            .iter()
+            .any(|entry| entry.state == WorkTreeState::LeftOut)
+    })
 }

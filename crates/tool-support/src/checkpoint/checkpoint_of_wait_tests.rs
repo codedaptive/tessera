@@ -1,6 +1,6 @@
 use super::{checkpoint_of_wait, format_checkpoint_text, AnswerCheckpoint, Dirty, FreshWait};
 use ::repo_state::{ChangedPath, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
-use ::vcs::{PathContent, UncommittedPath};
+use ::ccvcslib::{PathContent, UncommittedPath};
 use std::path::{Path, PathBuf};
 
 struct FakeVcs;

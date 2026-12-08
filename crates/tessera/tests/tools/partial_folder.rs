@@ -8,6 +8,8 @@ use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::server_core::protocol::{ToolCall, ToolResult};
 use ::shared::test_support::TempDir;
 use ::shared::{Language, NodeKind};
+use ::store::location::database_path;
+use ::store::{Store, StoreBatch};
 use ::tool_explore::handlers::explore::handle_explore;
 use ::tool_grep::handlers::grep::handle_grep;
 use ::tool_nav::handlers::callers::handle_callers::handle_callers;
@@ -15,7 +17,7 @@ use ::tool_nav::handlers::files::{files_definition, handle_files};
 use ::tool_nav::handlers::impact::handle_impact::handle_impact;
 use ::tool_node::handlers::node::handle_file_view;
 use ::tool_support::folder::{
-    is_outside_folder, is_partial_folder, outside_folder_text, PARTIAL_INDEX_SIGN,
+    is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, PARTIAL_INDEX_SIGN,
 };
 use ::tool_support::handlers::test_graph::symbol;
 use ::tool_support::project::open_indexed_project;
@@ -118,6 +120,11 @@ fn detection(case: &str) {
             git(&dir.path, &["sparse-checkout", "set", "inside"]);
             true
         }
+        "git-sparse-all" => {
+            init_git(&dir.path);
+            git(&dir.path, &["sparse-checkout", "set", "inside", "outside"]);
+            false
+        }
         "git-disabled" => {
             init_git(&dir.path);
             git(&dir.path, &["sparse-checkout", "set", "inside"]);
@@ -144,11 +151,30 @@ cases!(detection;
     partial_folder_detect_plain: "plain",
     partial_folder_detect_git_full: "git-full",
     partial_folder_detect_git_sparse: "git-sparse",
+    partial_folder_detect_git_sparse_all: "git-sparse-all",
     partial_folder_detect_git_disabled: "git-disabled",
     partial_folder_detect_jj_sparse: "jj-sparse",
     partial_folder_detect_jj_full: "jj-full",
     partial_folder_detect_jj_garbage: "jj-garbage",
 );
+
+#[test]
+fn partial_folder_index_answer_follows_state() {
+    let fixture = project(false);
+    let p = fixture.open();
+    assert!(!is_partial_index(&p));
+
+    git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    assert!(is_partial_folder(fixture.root()));
+    assert!(!is_partial_index(&p));
+
+    let writer = Store::open_writer(&database_path(fixture.root())).unwrap();
+    let writes = writer.write_count().unwrap();
+    writer.begin_index_job(1000).unwrap();
+    writer.finish_index_job(&StoreBatch::default(), &[], 1000).unwrap();
+    assert_eq!(writer.write_count().unwrap(), writes + 1);
+    assert!(is_partial_index(&p));
+}
 
 fn outside_path(case: &str) {
     let project = project(case != "full");
@@ -182,16 +208,41 @@ cases!(outside_path;
     partial_folder_outside_nowhere: "nowhere",
 );
 
-// A jj-only folder (no `.git`) has no tracked-path list tools can read, so it calls nothing outside: these rows pin
-// that interim. When sync's `Vcs` answers whether the checked-out revision holds a path, `outside/b.rs` flips to true.
+// A folder with no repository entry of its own (jj-only, or nested in a git repository) calls nothing outside: git
+// would list the enclosing repository, whose paths are not the folder's.
 fn jj_only_path(path: &str) {
     let dir = TempDir::new("partial-jj-outside");
-    tree_state(&dir.path, &jj_field(3, &jj_field(1, b"inside")));
-    assert!(!is_outside_folder(&dir.path, path), "{path}");
+    let root = if path == "nested" {
+        init_git(&dir.path);
+        let sub = dir.path.join("sub");
+        std::fs::create_dir_all(sub.join("outside")).unwrap();
+        std::fs::write(sub.join("outside/b.rs"), "pub fn nested() {}\n").unwrap();
+        git(&dir.path, &["add", "sub/outside/b.rs"]);
+        git(
+            &dir.path,
+            &[
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "commit",
+                "-qm",
+                "nested fixture",
+            ],
+        );
+        std::fs::remove_file(sub.join("outside/b.rs")).unwrap();
+        sub
+    } else {
+        dir.path.clone()
+    };
+    tree_state(&root, &jj_field(3, &jj_field(1, b"inside")));
+    let query = if path == "nested" { "outside/b.rs" } else { path };
+    assert!(!is_outside_folder(&root, query), "{path}");
 }
 cases!(jj_only_path;
     partial_folder_jj_outside_not_called_outside: "outside/b.rs",
     partial_folder_jj_nowhere_not_called_outside: "nowhere/x.rs",
+    partial_folder_jj_nested_git_not_called_outside: "nested",
 );
 
 fn shared_answer(case: &str) {

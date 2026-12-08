@@ -27,10 +27,12 @@ Status in one line: status, files, search, node, callers, callees, impact, explo
 - `crate::server`: `Tool`, `ToolCall`, `SessionCall`, `ToolRegistry` (`crates/{server-core,server-host}/src/protocol/`); `OpenProjects`
   and `ProjectHandle` (`crates/server-core/src/projects/`); `project_as_any`; `index_root_admission`; `ToolAllowlist`.
 - `crate::sync`: `detect_worktree_index_mismatch`, `worktree_mismatch_notice`, `WorktreeIndexMismatch`,
-  `GitVcs` (re-exported from `vcs`; `crates/tool-support/src/registry/project_tool_answer_call.rs`), `git_output` and
-  `GitEnvPolicy` (`::vcs`; `crates/tool-support/src/folder/{git_sparse_checkout,is_outside_folder}.rs`), `SearchSink`, and `changes_since_index`
+  `GitVcs` (re-exported from `repo_state`; `crates/tool-support/src/registry/project_tool_answer_call.rs`), `SearchSink`, and `changes_since_index`
   with `ChangesSinceIndexOptions` and `PendingChangeCounts` (`handlers/status/read_status_changes.rs`). Sync owns
   the builder, every index write and the change measurement.
+- `ccvcslib` (a direct dependency): the `Vcs` trait, `GitVcs`, `OwnRepository`, `WorkTreeState` and the change and
+  checkpoint types. `crates/tool-support/src/folder/{git_sparse_checkout,is_outside_folder}.rs` ask `Vcs::own_repository`
+  and `Vcs::tracked_entries`. `queries_shared/` and `checkpoint/` take a `&dyn Vcs`.
 - `crate::shared`: `Node`, `Edge`, `NodeKind`, `EdgeKind`, `Language`, `FileRecord`, `is_test_path`,
   `is_generated_file`, `iso_utc`, `PROGRAM_NAME` and the git helpers.
 - `crate::extract` and `crate::resolve`: a few helpers (`stat_of`, `hash_content`, `utf`, `strip_comments`).
@@ -423,7 +425,7 @@ come with tools-explore.
 | `explore/dynamic/` | Dynamic-boundary scanning for explore. |
 | `explore/session/` | `ExploreSessionState` and its bounds, view and recording (wired per session; "Trusted session context"). |
 | `explore/source/` | Source accounting: symbols between and outside delivered ranges, header symbols. |
-| `folder/` | Partial folders (a sparse working copy): `is_partial_folder`, `is_outside_folder`, the partial-index sign and the outside-folder text. |
+| `folder/` | Partial folders (a sparse working copy): `is_partial_folder` (partial when the folder has a repository entry of its own and some tracked path is left out of the working tree, skip-worktree; or, for jj, its sparse prefixes), `is_partial_index` (that answer for an open project, kept per root and index state, SPEC-codegraph-server rule 52; tool answers use it), `is_outside_folder` (a path not on disk that the folder's own repository tracks, as a file or as a folder), the partial-index sign and the outside-folder text. |
 | `completeness/` | The completeness judge: reasons, `Completeness`, its line and JSON, `nodes_completeness`, `callers_completeness`. |
 | `graph/reader/` | `GraphReader` and `InMemoryGraph`. |
 | `graph/store_reader/` | `StoreGraph`, the reader over the index database, and its symbol host. |

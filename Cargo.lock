@@ -2462,6 +2462,7 @@ dependencies = [
 name = "tool-support"
 version = "0.1.0"
 dependencies = [
+ "ccvcslib",
  "fts-tokens",
  "graph",
  "persistence-kit",
@@ -2475,7 +2476,6 @@ dependencies = [
  "shared",
  "source-files",
  "store",
- "vcs",
 ]
 
 [[package]]

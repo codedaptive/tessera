@@ -2,7 +2,7 @@
 //! computeUncommittedHash).
 
 use ::sha2::{Digest, Sha256};
-use ::vcs::{PathContent, UncommittedPath};
+use ::ccvcslib::{PathContent, UncommittedPath};
 
 /// The blob of a path whose working-tree file is gone: git's null object id, which no real blob hashes to, so a
 /// deletion never collides with content (fork :55-59, DELETED_BLOB).
