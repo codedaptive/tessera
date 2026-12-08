@@ -1,9 +1,10 @@
 //! `init_root`: the `init` request, building the index of a root that has none and answering when it is done.
-//! It needs the zone's real builder and index, so it has no sibling test: proved by
-//! zit_init_builds_a_new_root_and_answers_when_done, zit_init_makes_the_folder_and_its_gitignore,
-//! zit_init_on_an_initialized_root_answers_already_initialized, zit_init_rebuilds_a_database_left_without_its_schema
-//! and zit_init_leaves_a_database_that_is_not_an_index_untouched in
-//! crates/tessera/tests/sync/builder_index_requests.rs.
+//! It needs the zone's real builder and index, so it has no sibling test: proved in
+//! crates/tessera/tests/sync/builder_index_requests.rs by zit_init_builds_a_new_root_and_answers_when_done,
+//! zit_init_makes_the_folder_and_its_gitignore, zit_init_on_an_initialized_root_answers_already_initialized,
+//! zit_init_rebuilds_a_database_left_without_its_schema, zit_init_leaves_a_database_that_is_not_an_index_untouched,
+//! zit_init_releases_named_folder_locks, zit_init_holds_named_writer_during_build, zit_init_refuses_foreign_rebuild,
+//! zit_init_writes_errors_log and zit_init_removes_clean_errors_log.
 
 use std::io::ErrorKind;
 use std::path::Path;
@@ -39,10 +40,11 @@ const RECHECK: Duration = Duration::from_secs(1);
 /// `LockUnavailable` with `REBUILD_IN_PROGRESS_MESSAGE`. A claimed root is readied
 /// (`ready_root`: a database file there that is not an index and not left without its schema is `Failed`, with
 /// nothing touched); any answer it gives takes the key out of `building` and announces it. Then the build is an
-/// explicit one (`await_explicit_build`) with the key already in `building`: no cold-build admission, as the builder
-/// takes any root it is asked for (spec rule 40), the server having refused an unsafe root before asking unless
-/// `--force` overrode it (cli-index run_init.rs:37, as the fork does). The root is not held afterwards; the next
-/// `ensure` holds it.
+/// explicit one (`await_explicit_build`) with the key already in `building`: it takes `writer.pid` only now, after
+/// the data folder is made, holds it through the build and the `errors.log` step, and frees it. No cold-build
+/// admission runs, as the builder takes any root it is asked for (spec rule 40), the server having refused an unsafe
+/// root before asking unless `--force` overrode it (cli-index run_init.rs:37, as the fork does). The root is not held
+/// afterwards; the next `ensure` holds it.
 pub(super) fn init_root(shared: &ServiceShared, root: &str, folder: Option<&str>) -> Result<InitAnswer, WatchSyncError> {
     let root = canonical_path(Path::new(root));
     let key = HoldKey::of(&root, folder);
@@ -62,7 +64,7 @@ pub(super) fn init_root(shared: &ServiceShared, root: &str, folder: Option<&str>
             return answer;
         }
     };
-    let result = await_explicit_build(shared, &root, key, false)?;
+    let result = await_explicit_build(shared, &root, key, false, false)?;
     Ok(InitAnswer::Built { build: (&result).into(), schemaless_rebuilt })
 }
 
