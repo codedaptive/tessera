@@ -1,19 +1,10 @@
 //! The initialized index shared by server selection and CLI upward path resolution.
 
-use ::shared::git::resolve_path;
-use ::store::location::is_initialized;
+use super::nearest_index_root_in::nearest_index_root_in;
 use std::path::{Path, PathBuf};
 
-/// The fork's `findNearestCodeGraphRoot`: checks the starting directory, then each parent including
-/// the filesystem root. Only the owner's schema-aware initialization probe admits an index;
-/// an empty data folder, interrupted schema-less database, or foreign file does not capture the walk.
-/// Lexical normalization keeps symlink spellings and their ancestor chain, even with a missing tail.
+/// `nearest_index_root_in` for the data folder the server's own `CODEGRAPH_DIR` names (read on every call; a
+/// value that is not valid UTF-8 counts as unset), as the store's `is_initialized` reads it.
 pub fn nearest_index_root(path: &Path) -> Option<PathBuf> {
-    resolve_path(
-        &std::env::current_dir().unwrap_or_else(|_| PathBuf::from("/")),
-        path,
-    )
-    .ancestors()
-    .find(|dir| is_initialized(dir))
-    .map(Path::to_path_buf)
+    nearest_index_root_in(path, std::env::var("CODEGRAPH_DIR").ok().as_deref())
 }
