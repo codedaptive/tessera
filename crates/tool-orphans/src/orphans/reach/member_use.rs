@@ -1,7 +1,7 @@
 //! `member_use`: the entry naming the interface member a reached implementation implements (server spec rule 60).
 //!
-//! It reads the store's symbols, so it has no unit test, and no ZIT reaches it yet: it runs only for an indexed
-//! conformance, which the `xiu_reachable.rs` rows do not hold.
+//! It reads the store's symbols, so it has no unit test, and no integration test reaches it yet: it runs only for an
+//! indexed conformance, which the `xiu_reachable.rs` rows do not hold.
 
 use super::super::span_lines::span_lines;
 use super::super::with_details::with_details;

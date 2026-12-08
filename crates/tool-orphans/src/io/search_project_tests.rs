@@ -1,4 +1,4 @@
-// A real indexed project and its files on disk: integration (rule 11).
+// A real indexed project and its files on disk: integration.
 mod integration {
     use super::super::search_project;
     use crate::orphans::{SearchHits, TextHit};

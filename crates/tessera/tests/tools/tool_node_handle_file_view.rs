@@ -12,7 +12,7 @@ use ::tool_support::project::test_project::TestProject;
 
 use ::tool_node::handlers::node::handle_file_view;
 
-// Every test reads a TestProject written to disk: integration (rule 11, Orc #9153).
+// Every test reads a TestProject written to disk: integration.
 mod integration {
     use super::*;
 

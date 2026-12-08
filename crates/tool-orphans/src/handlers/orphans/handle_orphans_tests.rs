@@ -1,4 +1,4 @@
-// Real git repositories and a real store: integration (rule 11).
+// Real git repositories and a real store: integration.
 mod integration {
     use super::super::handle_orphans;
     use ::server_core::protocol::ToolResult;

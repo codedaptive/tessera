@@ -1,7 +1,7 @@
 //! `set_candidates`: the symbols one orphaned-by step judges (server spec rule 61).
 //!
-//! It reads the index's graph, so it has no unit test. The ZITs in crates/tessera/tests/tools/xiu_orphaned_by.rs
-//! prove it.
+//! It reads the index's graph, so it has no unit test. The integration tests in
+//! crates/tessera/tests/tools/xiu_orphaned_by.rs prove it.
 
 use ::graph::graph::reader::GraphReader;
 use ::shared::Node;

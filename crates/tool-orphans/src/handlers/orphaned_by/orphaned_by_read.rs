@@ -1,6 +1,6 @@
 //! `orphaned_by_read`: one orphaned-by answer read in one state of the index (server spec rules 57 and 61).
 //!
-//! It reads the index and the files on disk, so it has no unit test. The ZITs in
+//! It reads the index and the files on disk, so it has no unit test. The integration tests in
 //! crates/tessera/tests/tools/xiu_orphaned_by.rs prove it.
 
 use super::set_candidates::set_candidates;

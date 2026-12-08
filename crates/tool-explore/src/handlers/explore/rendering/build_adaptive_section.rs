@@ -1,4 +1,4 @@
-//! Adaptive signatures use S-21 whitespace; full and windowed body parts remain disk-exact.
+//! Adaptive signatures use normalised whitespace; full and windowed body parts remain disk-exact.
 use super::super::rank::ExploreFileGroup;
 use super::{
     build_adaptive_source, dedupe_source_parts, wanted_from_nodes, BuiltSource, FileBudget,

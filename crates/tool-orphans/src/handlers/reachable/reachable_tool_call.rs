@@ -1,7 +1,7 @@
 //! `Tool` methods: shared admission, then `answer_reachable` on the project it opened.
 //!
-//! No sibling test: it only hands the opened project to `handle_reachable` or `answer_reachable`; no test calls it,
-//! since `tool_registry()` does not register the tool yet and the ZIT calls `answer_reachable` directly.
+//! No sibling test: it only hands the opened project to `handle_reachable` or `answer_reachable`, and the integration
+//! test calls `answer_reachable` directly.
 
 use super::{answer_reachable, handle_reachable, ReachableTool};
 use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};

@@ -1,8 +1,8 @@
 //! The `checkpoint` footer of `ProjectTool::call_with_answer` over a real index: `IndexedRepo` indexes a temp folder
 //! outside any git work tree, so the revision and dirty-path reads fail (`head=none dirty=none`), and the pending
 //! count is the real inline measurement on disk (no deadline, so load cannot make it unknown). The footer's count takes
-//! no measurement timeout (S-130), so these tests share no lock with the status tests, and a default timeout of 0
-//! still gives a count.
+//! no measurement timeout, so these tests share no lock with the status tests, and a default timeout of 0 still gives
+//! a count.
 
 use serde_json::{json, Map, Value};
 use ::repo_state::WorktreeIndexMismatch;
@@ -96,7 +96,7 @@ fn rit_tools_checkpoint_the_served_files_tool_ends_with_the_measured_checkpoint(
 
 #[test]
 fn rit_tools_checkpoint_a_zero_measurement_timeout_still_counts_the_pending_file() {
-    // S-130: the footer counts inline with no deadline. The status tests' lock is held while the process-wide default
+    // The footer counts inline with no deadline. The status tests' lock is held while the process-wide default
     // measurement timeout is 0 (each status test sets its own bound when it takes the lock).
     let repo = one_file_repo("checkpoint-zero-timeout");
     std::fs::remove_file(repo.root().join("src/a.rs")).unwrap();

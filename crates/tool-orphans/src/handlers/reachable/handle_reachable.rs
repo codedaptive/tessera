@@ -1,7 +1,7 @@
 //! `handle_reachable`: B2's answer for a caller with no fresh-sync handle.
 //!
-//! No sibling test: it only calls `answer_reachable`, which the ZIT crates/tessera/tests/tools/xiu_reachable.rs
-//! proves; no test calls this handler, since `tool_registry()` does not register the tool yet.
+//! No sibling test: it only calls `answer_reachable`, which the integration test
+//! crates/tessera/tests/tools/xiu_reachable.rs proves.
 
 use super::answer_reachable;
 use ::repo_state::WorktreeIndexMismatch;

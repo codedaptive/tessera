@@ -1,6 +1,6 @@
 //! `reachable_json`: B2's JSON body (server spec rule 60).
 //!
-//! It reads the index's nodes and files on disk, so it has no unit test. The ZIT
+//! It reads the index's nodes and files on disk, so it has no unit test. The integration test
 //! `crates/tessera/tests/tools/xiu_reachable.rs` proves it through `answer_reachable`.
 
 use crate::orphans::reach::Reach;

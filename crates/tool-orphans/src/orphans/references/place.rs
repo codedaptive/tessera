@@ -1,7 +1,7 @@
 //! `Place`: one place where a symbol's name is written (server spec rule 59).
 //!
-//! A plain data type, so it has no test; the ZITs in crates/tessera/tests/tools/xiu_references.rs read it through
-//! `answer_references`.
+//! A plain data type, so it has no test; the integration tests in crates/tessera/tests/tools/xiu_references.rs read it
+//! through `answer_references`.
 
 /// A place of `references`: the name's span on one line and what wrote it there.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,4 +20,6 @@ pub struct Place {
     pub verified: bool,
     /// True when its edge is a `calls` edge bound by name only (rule 50), which the completeness counts.
     pub name_only: bool,
+    /// True when its edge is a `calls` edge: inline-check's call sites (server spec rule 64) are these.
+    pub call: bool,
 }

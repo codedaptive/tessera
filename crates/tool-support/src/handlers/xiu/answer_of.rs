@@ -1,6 +1,6 @@
 //! `answer_of`: one matched node as a Xiu symbol answer, read from its file on disk.
 //!
-//! It reads files on disk and the index's store, so it has no unit test. The ZITs in
+//! It reads files on disk and the index's store, so it has no unit test. The integration tests in
 //! `crates/tool-symbol/tests/tool_symbol/xiu_symbol.rs` prove it through A1: `zit_symbol_single_match`,
 //! `zit_symbol_candidates`, `zit_symbol_stale_caught_up`, `zit_symbol_stale_past_bound` and
 //! `zit_symbol_non_utf8_raw_offsets`.

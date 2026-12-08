@@ -1,4 +1,4 @@
-// Real files and a real store: integration (rule 11).
+// Real files and a real store: integration.
 mod integration {
     use ::tool_orphans::freshness::check_index_currency;
     use ::server_core::projects::ProjectHandle;

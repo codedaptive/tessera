@@ -35,6 +35,7 @@ pub(super) fn test_name_places(st: &mut RunState<'_>, place: &Place, name: &str)
             kind: "test-name",
             verified: true,
             name_only: false,
+            call: false,
         });
     }
     Ok(places)

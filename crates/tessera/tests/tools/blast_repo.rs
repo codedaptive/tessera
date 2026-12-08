@@ -116,7 +116,7 @@ pub fn index_at(root: &Path) {
     store.close().unwrap();
 }
 
-/// The tool as tools-blast's hand-back registers it (`codegraph_blast`, with the worktree notice).
+/// The tool as the server registers it (`codegraph_blast`, with the worktree notice).
 fn blast_tool() -> BlastTool {
     BlastTool {
         project: ProjectTool {

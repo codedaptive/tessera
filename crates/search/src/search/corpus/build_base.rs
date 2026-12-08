@@ -23,7 +23,7 @@ pub(super) const BASE_SHARD_DOCS: usize = 2_500;
 /// this-many-th document is added to a shard (counted per shard) or inserted as a row. A pulse per 1,000 keeps the gap
 /// short for a caller that passes the CLI watchdog's progress pulse (the watchdog stops init after 60 s with no
 /// progress and no change to the database or its WAL; a 5,000-reference batch with one report each is what killed
-/// init in docs/lanes/sync.md, K-28).
+/// init, unresolved).
 pub(super) const PROGRESS_PULSE_EVERY: usize = 1_000;
 
 type Failed<'a> = &'a dyn Fn(&str, &dyn Display) -> String;

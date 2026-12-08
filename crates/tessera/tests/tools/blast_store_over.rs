@@ -1,5 +1,5 @@
-//! tool-support's `store_over` over a real index (Orc #8969): the blast walk's `BlastStore` queries answered from the
-//! rows `index_repo` wrote for a small Rust repository, whose spans and calls are known from its source.
+//! tool-support's `store_over` over a real index: the blast walk's `BlastStore` queries answered from the rows
+//! `index_repo` wrote for a small Rust repository, whose spans and calls are known from its source.
 
 use ::tool_support::queries_shared::{store_over, BlastStore};
 

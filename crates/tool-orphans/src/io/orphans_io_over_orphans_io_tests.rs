@@ -63,7 +63,7 @@ fn search_forwards_pattern_and_limit_and_returns_error() {
     assert_eq!(*calls.borrow(), [("x+".into(), 19)]);
 }
 
-// Real files on disk: integration (rule 11).
+// Real files on disk: integration.
 mod integration {
     use super::*;
     use ::shared::test_support::TempDir;

@@ -1,7 +1,8 @@
 //! `symbol_lookup`: the nodes a Xiu answer's symbol argument names, as an id or as a name.
 //!
-//! It reads the index's store, so it has no unit test. The ZITs in `crates/tool-symbol/tests/tool_symbol/xiu_symbol.rs`
-//! prove it through A1: `zit_symbol_id_and_qualified_name` (an id) and `zit_symbol_candidates` (a name).
+//! It reads the index's store, so it has no unit test. The integration tests in
+//! `crates/tool-symbol/tests/tool_symbol/xiu_symbol.rs` prove it through A1: `zit_symbol_id_and_qualified_name` (an id)
+//! and `zit_symbol_candidates` (a name).
 
 use super::SymbolId;
 use crate::file_symbol_nodes;

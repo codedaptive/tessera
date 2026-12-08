@@ -1,8 +1,8 @@
 //! `GraphQueryManager::find_circular_dependencies` over a real index: each test writes a small project, indexes it
 //! with sync's `index_repo` (extract's extraction, resolve's resolution, the store lane's real database, through
 //! `indexed_repo`), opens it as the tools do and asks the graph for its groups of mutually importing files. Each is
-//! a `rit_` (rule 11, S-155): it runs the sync, extract, resolve and store lanes' code for real under the tools' query.
-//! The cases and their fixtures are the fork's (4fdda779 `__tests__/file-cycles.test.ts`, `__tests__/cli-cycles.test.ts`).
+//! a `rit_`: it runs the sync, extract, resolve and store lanes' code for real under the tools' query. The cases and
+//! their fixtures are the fork's (4fdda779 `__tests__/file-cycles.test.ts`, `__tests__/cli-cycles.test.ts`).
 //! For the test fake, where the fork expects no group although the files reach each other, the test first shows the
 //! edges that join the two files both ways, so an answer that counted any edge but `imports` would fail it. The Next
 //! pages (this index does not join them yet) and the Go package (the fork shows no edges either,

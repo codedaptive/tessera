@@ -6,7 +6,7 @@ use ::repo_state::PendingChangeCounts;
 use ::store::location::database_path;
 use ::store::StoreError;
 
-// Every test opens a real project on disk (TestProject), so all are in the integration group (rule 11).
+// Every test opens a real project on disk (TestProject), so all are in the integration group.
 mod integration {
     use super::*;
 

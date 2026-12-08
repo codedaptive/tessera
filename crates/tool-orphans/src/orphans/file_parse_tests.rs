@@ -1,5 +1,5 @@
 //! Tests for file_parse.
-// The crate's own real parser (file_parse -> crate::parse): integration (S-153).
+// The crate's own real parser (file_parse -> crate::parse): integration.
 mod integration {
     use super::super::fake_orphans_io_tests::FakeIo;
     use super::super::fake_orphans_store_tests::FakeStore;
