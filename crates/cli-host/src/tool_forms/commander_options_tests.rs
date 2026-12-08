@@ -38,3 +38,9 @@ fn zut_missing_value_fails_before_an_earlier_unknown() {
 fn zut_value_flag_takes_the_next_token_whatever_it_is() {
     assert_eq!(scan(&["-v", "--flag"]), Ok(vec![("-v, --value <v>", Some("--flag".into()))]));
 }
+
+#[test]
+fn zut_declared_help_skips_the_too_many_arguments_check() {
+    let args: Vec<String> = ["x", "--help"].iter().map(|s| s.to_string()).collect();
+    assert_eq!(commander_options(&["--flag", "-h, --help"], "cmd", &args), Ok(vec![("-h, --help", None)]), "args [\"x\", \"--help\"]");
+}

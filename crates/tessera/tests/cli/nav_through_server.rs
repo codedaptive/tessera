@@ -4,7 +4,7 @@
 
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
-use crate::routed_tool_commands::Server;
+use crate::cli_server::Server;
 use ::shared::{Edge, EdgeKind, Language, NodeKind};
 use ::tool_support::handlers::test_graph::symbol;
 use ::tool_support::project::test_project::{file_record, TestProject};

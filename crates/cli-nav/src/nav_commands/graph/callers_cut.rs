@@ -25,7 +25,7 @@ pub(super) fn callers_cut<'a>(answer: &'a GraphAnswer<'_>, json: bool) -> (Vec<&
     (shown, passes(answer.union.nodes.len(), limit).then_some(limit))
 }
 
-/// JavaScript's `total > limit`.
+/// JavaScript's `total > limit`: the count as a number, compared as a double.
 fn passes(total: usize, limit: f64) -> bool {
-    total.to_string().parse::<f64>().unwrap_or(f64::INFINITY) > limit
+    total as f64 > limit
 }

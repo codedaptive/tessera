@@ -25,7 +25,13 @@ fn zit_grep_blast_orphans_and_suspects_register_in_fork_order_with_project_paths
             "codegraph_symbol",
             "codegraph_symbols_in",
             "codegraph_changed",
-            "codegraph_parse_check"
+            "codegraph_parse_check",
+            "codegraph_references",
+            "codegraph_reachable",
+            "codegraph_orphaned_by",
+            "codegraph_module_path",
+            "codegraph_imports",
+            "codegraph_inline_check"
         ]
     );
     for definition in &definitions {
@@ -41,4 +47,21 @@ fn zit_grep_blast_orphans_and_suspects_register_in_fork_order_with_project_paths
     assert!(registry.get("codegraph_suspects").is_some());
     assert!(registry.get("codegraph_files").is_some());
     assert!(registry.get("codegraph_explore").is_some());
+    assert!(registry.get("codegraph_references").is_some());
+    assert!(registry.get("codegraph_reachable").is_some());
+    assert!(registry.get("codegraph_orphaned_by").is_some());
+    assert!(registry.get("codegraph_module_path").is_some());
+    assert!(registry.get("codegraph_imports").is_some());
+    assert!(registry.get("codegraph_inline_check").is_some());
+}
+
+mod integration {
+    use super::super::tool_registry::tool_registry;
+
+    #[test]
+    fn zit_prompt_hook_is_a_cli_command_that_picks_its_own_index() {
+        let registry = tool_registry();
+        let command = registry.cli_command("prompt-hook").expect("prompt-hook is registered");
+        assert!(command.picks_its_own_index());
+    }
 }

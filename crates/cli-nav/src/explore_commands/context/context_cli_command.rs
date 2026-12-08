@@ -10,7 +10,7 @@ use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::store::StateRead;
 use ::tool_support::completeness::stale_files;
-use ::tool_support::folder::is_partial_folder;
+use ::tool_support::folder::is_partial_index;
 use ::tool_support::project::{with_indexed_project, IndexedProject};
 use std::io::Write;
 use std::path::Path;
@@ -82,7 +82,7 @@ fn print_context(
     };
     let answer = context_answer(&read, parsed.json)?;
     out.write_all(answer.as_bytes()).map_err(|error| error.to_string())?;
-    if !is_partial_folder(root) {
+    if !is_partial_index(project) {
         return Ok(());
     }
     write_partial_index_sign(&answer, parsed.json, out, err).map_err(|error| error.to_string())

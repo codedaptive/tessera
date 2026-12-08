@@ -3,15 +3,19 @@ use super::Session;
 use crate::builder::test_builder::RecordingBuilder;
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
-use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, ToolRegistry};
+use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, ToolRegistry};
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-/// Answers with the request it was given and whether it has a fresh-sync handle, and counts its calls.
+/// Answers with the request it was given and whether it has a fresh-sync handle, and counts its calls; picks its
+/// own index when `own_index`, and then picks `own_root`.
 struct RequestProbe {
     calls: Arc<AtomicUsize>,
+    own_index: bool,
+    own_root: Option<PathBuf>,
 }
 
 impl CliCommand for RequestProbe {
@@ -24,12 +28,20 @@ impl CliCommand for RequestProbe {
             exit_code: 3,
         }
     }
+
+    fn picks_its_own_index(&self) -> bool {
+        self.own_index
+    }
+
+    fn own_index_root(&self, _request: &CliCommandRequest) -> Option<PathBuf> {
+        self.own_root.clone()
+    }
 }
 
 fn session(control: bool) -> (Session, Arc<AtomicUsize>) {
     let calls = Arc::new(AtomicUsize::new(0));
     let mut registry = ToolRegistry::new();
-    registry.register_cli_command("callers", Box::new(RequestProbe { calls: calls.clone() }));
+    registry.register_cli_command("callers", Box::new(RequestProbe { calls: calls.clone(), own_index: false, own_root: None }));
     let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
     (Session::shared(None, &[], Arc::new(engine)).with_control_client(control), calls)
 }
@@ -131,7 +143,7 @@ mod integration {
         for (case, held, expected_ensures) in rows {
             let builder = Arc::new(RecordingBuilder::default());
             let mut registry = ToolRegistry::new();
-            registry.register_cli_command("callers", Box::new(RequestProbe { calls: Arc::new(AtomicUsize::new(0)) }));
+            registry.register_cli_command("callers", Box::new(RequestProbe { calls: Arc::new(AtomicUsize::new(0)), own_index: false, own_root: None }));
             let projects = OpenProjects::new(open_fake_project(), None);
             let engine = Engine::new(registry, projects).with_builder(builder.clone());
             if held {
@@ -144,6 +156,42 @@ mod integration {
                 json!({"stdout": format!("callers [] {root}\n"), "stderr": "fresh sync: true\n", "exitCode": 3}),
                 "{case}"
             );
+            assert_eq!(ensures(&builder), expected_ensures, "{case}");
+        }
+    }
+
+    /// A command that picks its own index is never answered `NOT_INITIALIZED`. The root it picks, indexed or a
+    /// plain folder, is ensured once under its own anchor and is the command's root; when it picks none, the builder
+    /// is asked for no hold and the command's root is its start.
+    #[test]
+    fn zit_cli_command_that_picks_its_own_index_is_given_its_root() {
+        let start = TempDir::new("cli-command-own-start");
+        let indexed = TempDir::new("cli-command-own-indexed");
+        marker(&indexed.path);
+        let plain = TempDir::new("cli-command-own-plain");
+        let start_path = start.path.to_str().unwrap();
+        let (indexed_path, plain_path) = (indexed.path.to_str().unwrap(), plain.path.to_str().unwrap());
+        // (case, the root the command picks, the root it is given, ensures asked)
+        let rows = [
+            ("indexed root", Some(&indexed.path), indexed_path, vec![format!("ensure {indexed_path} {indexed_path}")]),
+            ("plain folder root", Some(&plain.path), plain_path, vec![format!("ensure {plain_path} {plain_path}")]),
+            ("no root", None, start_path, Vec::new()),
+        ];
+        for (case, own_root, given, expected_ensures) in rows {
+            let builder = Arc::new(RecordingBuilder::default());
+            let calls = Arc::new(AtomicUsize::new(0));
+            let probe = RequestProbe { calls: calls.clone(), own_index: true, own_root: own_root.cloned() };
+            let mut registry = ToolRegistry::new();
+            registry.register_cli_command("prompt-hook", Box::new(probe));
+            let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            let params = json!({"command": "prompt-hook", "args": [], "launchDir": "/launch", "start": start_path});
+            assert_eq!(
+                reply(&session, params)["result"],
+                json!({"stdout": format!("prompt-hook [] {given}\n"), "stderr": "fresh sync: true\n", "exitCode": 3}),
+                "{case}"
+            );
+            assert_eq!(calls.load(Ordering::SeqCst), 1, "{case}");
             assert_eq!(ensures(&builder), expected_ensures, "{case}");
         }
     }

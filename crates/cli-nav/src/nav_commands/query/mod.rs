@@ -21,6 +21,8 @@ mod print_query_json_tests;
 #[cfg(test)]
 mod print_query_text_tests;
 #[cfg(test)]
+mod query_command_tests;
+#[cfg(test)]
 mod query_limit_tests;
 #[cfg(test)]
 mod query_options_tests;

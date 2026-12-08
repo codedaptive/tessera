@@ -1,0 +1,84 @@
+//! `query` read from a real index (SPEC-codegraph-server rules 53 and 56): the text answer ends with the completeness
+//! line from an unfinished index only, then a `Stale:` line per hit file that differs on disk, then the `Index:` line;
+//! `--json` is one object of `results`, `completeness` (unfinished only), `indexState` and `staleFiles` (stale only).
+
+use super::query_command;
+use crate::nav_commands::support::NavArgs;
+use ::cli_support::UNICODE_GLYPHS as G;
+use ::shared::{Language, NodeKind};
+use ::store::StateRead;
+use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support::project::test_project::{file_record, TestProject};
+use serde_json::{json, Value};
+
+/// `query alpha` (with `--json` when `json`) on a project of one function `alpha` in `src/a.rs`, whose index job is
+/// `finished` or begun and not finished, and whose `src/a.rs` differs on disk when `stale`; with the write count its
+/// index shows, read back.
+fn answer(finished: bool, stale: bool, json: bool) -> (String, u64) {
+    let p = TestProject::with_rows(
+        "nav-query-state",
+        &[symbol("alpha", NodeKind::Function, "alpha", "src/a.rs", 1)],
+        &[],
+        &[file_record("src/a.rs", Language::Rust, 1)],
+        true,
+    );
+    let writer = ::store::Store::open_writer(&::store::location::database_path(p.root())).unwrap();
+    if finished {
+        writer.finish_index_job(&::store::StoreBatch::default(), &[], 1_000).unwrap();
+    } else {
+        writer.begin_index_job(1_000).unwrap();
+    }
+    writer.close().unwrap();
+    if stale {
+        std::fs::create_dir_all(p.root().join("src")).unwrap();
+        std::fs::write(p.root().join("src/a.rs"), "pub fn alpha() {}\n").unwrap();
+    }
+    let project = p.open();
+    let options = if json { [("--json".to_string(), "true".to_string())].into_iter().collect() } else { Default::default() };
+    let args = NavArgs { options, positionals: vec!["alpha".to_string()] };
+    let mut out = Vec::new();
+    assert_eq!(query_command(&project, &args, &G, &mut out, &mut Vec::new()), Ok(0));
+    let StateRead::Read { states, .. } = project.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+    project.close().unwrap();
+    (String::from_utf8(out).unwrap(), states[0].writes)
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_query_carries_incomplete_index_alone_from_an_unfinished_index_and_nothing_from_a_finished_one() {
+        let missing = "May be missing edges: the index's last build or sync did not finish\n";
+        let rows: [(&str, bool, bool, &str); 4] = [
+            ("unfinished", false, false, missing),
+            ("finished: no completeness line and never Complete.", true, false, ""),
+            ("unfinished and stale", false, true, "May be missing edges: the index's last build or sync did not finish\nStale: src/a.rs\n"),
+            ("finished and stale", true, true, "Stale: src/a.rs\n"),
+        ];
+        for (name, finished, stale, end) in rows {
+            let (text, count) = answer(finished, stale, false);
+            let hits = "\nSearch Results for \"alpha\":\n\nfunction    alpha\n  src/a.rs:1\n\n";
+            assert_eq!(text, format!("{hits}{end}Index: no revision write {count}\n"), "{name}");
+        }
+        let incomplete = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish"}]});
+        let json_rows: [(&str, bool, bool, &[&str]); 4] = [
+            ("unfinished", false, false, &["results", "completeness", "indexState"]),
+            ("finished", true, false, &["results", "indexState"]),
+            ("unfinished and stale", false, true, &["results", "completeness", "indexState", "staleFiles"]),
+            ("finished and stale", true, true, &["results", "indexState", "staleFiles"]),
+        ];
+        for (name, finished, stale, keys) in json_rows {
+            let (out, count) = answer(finished, stale, true);
+            let value: Value = serde_json::from_str(&out).unwrap();
+            assert_eq!(value.as_object().unwrap().keys().collect::<Vec<_>>(), keys, "{name}");
+            assert_eq!(value["results"][0]["node"]["name"], "alpha", "{name}");
+            if !finished {
+                assert_eq!(value["completeness"], incomplete, "{name}");
+            }
+            assert_eq!((&value["indexState"][0]["revision"], &value["indexState"][0]["writes"]), (&Value::Null, &json!(count)), "{name}");
+            if stale {
+                assert_eq!(value["staleFiles"], json!(["src/a.rs"]), "{name}");
+            }
+        }
+    }
+}

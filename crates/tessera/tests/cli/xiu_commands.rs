@@ -1,7 +1,7 @@
 //! Xiu tool-form commands answered by the machine server against a real index.
 use crate::index_state_masked::masked_json;
 use crate::process_slot::process_slot;
-use crate::routed_tool_commands::{started, Server};
+use crate::cli_server::{started, Server};
 use serde_json::{json, Value};
 use std::io::Write;
 use std::path::Path;
@@ -136,11 +136,18 @@ fn zit_xiu_changed_accepts_indexed_paths_and_refuses_others() {
     let root = fixture.path.as_path();
     let server = settled_server(root);
     let output = run(&server, root, &["changed", "src/a.ts", "notes.txt", "--json"]);
-    assert_eq!(serde_json::from_str::<Value>(&output).unwrap(), json!({
-        "accepted": ["src/a.ts"],
-        "refused": [{"path": "notes.txt", "reason": "Tessera does not index this kind of file."}],
-        "changed": 0
-    }));
+    let value: Value = serde_json::from_str(&output).unwrap();
+    assert_eq!(value["accepted"], json!(["src/a.ts"]));
+    assert_eq!(value["refused"], json!([{"path": "notes.txt", "reason": "Tessera does not index this kind of file."}]));
+    assert_eq!(value["changed"], 0);
+    // Every JSON answer ends with its `indexState` (server spec rule 53); `staleFiles` would follow only for a stale
+    // accepted file, and `src/a.ts` was just re-read.
+    let keys: Vec<&str> = value.as_object().unwrap().keys().map(String::as_str).collect();
+    assert_eq!(keys, ["accepted", "refused", "changed", "indexState"]);
+    let layers = value["indexState"].as_array().unwrap();
+    assert_eq!(layers.len(), 1, "{value}");
+    assert!(layers[0]["folder"].as_str().unwrap().ends_with(root.to_str().unwrap()), "{value}");
+    assert!(layers[0]["writes"].is_u64(), "{value}");
     let args = json!({"projectPath": root.to_str().unwrap(), "paths": ["src/a.ts", "notes.txt"]}).to_string();
     let mcp = run(&server, root, &["botlink", "call", "codegraph_changed", &args]);
     let mcp: Value = serde_json::from_str(&mcp).unwrap();

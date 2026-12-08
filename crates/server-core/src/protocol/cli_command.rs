@@ -1,6 +1,7 @@
 //! The trait a CLI-only command implements to be answered by the server.
 
-use super::{CliCommandAnswer, CliCommandCall};
+use super::{CliCommandAnswer, CliCommandCall, CliCommandRequest};
+use std::path::PathBuf;
 
 /// One CLI-only command (server spec rule 39, third bullet): the server computes its whole output and exit code,
 /// with the command's own renderers, and the CLI prints them. Registered in the `ToolRegistry` by name
@@ -10,4 +11,19 @@ pub trait CliCommand: Send + Sync {
     /// The command's output and exit code for `call`. A failure the command reports is an answer too: its text on
     /// `stderr` and its exit code.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer;
+
+    /// True for a command that picks its own index from the request, as `prompt-hook`'s front-load plan does (server
+    /// spec rule 39: each command answers from the index it picks today). The server then skips its own root pick and
+    /// answers no `NOT_INITIALIZED`; the root is `own_index_root`'s.
+    fn picks_its_own_index(&self) -> bool {
+        false
+    }
+
+    /// For a command that picks its own index, the root it picks for `request`, or `None` when it picks none. The
+    /// server treats a picked root as any command's (rule 39): anchored by that root's repository, held by the builder
+    /// under that anchor, and the call's `index_root`; with none, nothing is held and `index_root` is the request's
+    /// `start`. Not asked of a command that does not pick its own index.
+    fn own_index_root(&self, _request: &CliCommandRequest) -> Option<PathBuf> {
+        None
+    }
 }

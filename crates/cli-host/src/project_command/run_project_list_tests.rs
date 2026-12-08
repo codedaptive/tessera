@@ -11,10 +11,10 @@ mod integration {
     }
 
     #[test]
-    fn rit_empty_registry_lists_the_info_line_or_an_empty_array() {
+    fn rit_empty_registry_lists_the_info_line_or_an_empty_projects_array() {
         let state = TempDir::new("project-list-empty");
         assert_eq!(list(&state, false), (0, "[i] No registered projects.\n".into()));
-        assert_eq!(list(&state, true), (0, "[]\n".into()));
+        assert_eq!(list(&state, true), (0, "{\n  \"projects\": []\n}\n".into()));
     }
 
     #[test]
@@ -33,9 +33,9 @@ mod integration {
             (0, format!("{a}  pinned  registered {a_at}\n{b}  seeded  registered {b_at}  repo /repo/.git\n"))
         );
         let json = format!(
-            "[\n  {{\n    \"root\": \"{a}\",\n    \"commonDir\": null,\n    \"flags\": 1,\n    \"registeredAt\": \
-             \"{a_at}\"\n  }},\n  {{\n    \"root\": \"{b}\",\n    \"commonDir\": \"/repo/.git\",\n    \"flags\": 2,\n    \
-             \"registeredAt\": \"{b_at}\"\n  }}\n]\n"
+            "{{\n  \"projects\": [\n    {{\n      \"root\": \"{a}\",\n      \"commonDir\": null,\n      \"flags\": 1,\n      \
+             \"registeredAt\": \"{a_at}\"\n    }},\n    {{\n      \"root\": \"{b}\",\n      \"commonDir\": \"/repo/.git\",\n      \
+             \"flags\": 2,\n      \"registeredAt\": \"{b_at}\"\n    }}\n  ]\n}}\n"
         );
         assert_eq!(list(&state, true), (0, json));
     }

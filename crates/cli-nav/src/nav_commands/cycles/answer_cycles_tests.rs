@@ -1,5 +1,5 @@
 //! The cycles answer over an opened index: report, its index state and status, read through the real store
-//! (SPEC-codegraph-server rules 53 and 54).
+//! (SPEC-codegraph-server rules 53, 54 and 56).
 
 use super::answer_cycles;
 
@@ -8,12 +8,14 @@ mod integration {
     use super::super::super::support::NavArgs;
     use ::cli_support::UNICODE_GLYPHS;
     use ::shared::{Edge, Language, NodeKind};
+    use ::store::{StateRead, Store, StoreBatch};
     use ::tool_support::project::test_project::{file_record, node, TestProject};
     use serde_json::json;
 
     /// `src/a.ts` and `src/b.ts`, with import edges both ways when `cycle`; only `src/a.ts` has a file record,
-    /// and its file on disk differs from it.
-    fn project(label: &str, cycle: bool) -> TestProject {
+    /// and its file on disk differs from it. The index's last job finished or, when not `finished`, was begun and
+    /// never finished.
+    fn project(label: &str, cycle: bool, finished: bool) -> TestProject {
         let ts = Language::Typescript;
         let nodes = [node("a", NodeKind::File, "src/a.ts", ts), node("b", NodeKind::File, "src/b.ts", ts)];
         let edge = |source: &str, target: &str| -> Edge {
@@ -23,7 +25,23 @@ mod integration {
         let p = TestProject::with_rows(label, &nodes, &edges, &[file_record("src/a.ts", ts, 1)], false);
         std::fs::create_dir(p.root().join("src")).unwrap();
         std::fs::write(p.root().join("src/a.ts"), "import './b';\n").unwrap();
+        let writer = Store::open_writer(&::store::location::database_path(p.root())).unwrap();
+        if finished {
+            writer.finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
+        } else {
+            writer.begin_index_job(1_000).unwrap();
+        }
+        writer.close().unwrap();
         p
+    }
+
+    /// The write count of `p`'s one layer, read from its index, which records no revision.
+    fn writes(p: &TestProject) -> u64 {
+        let opened = p.open();
+        let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+        opened.close().unwrap();
+        assert_eq!(states[0].recorded_revision, None);
+        states[0].writes
     }
 
     fn answer(p: &TestProject, json: bool) -> (Result<i32, String>, String) {
@@ -41,24 +59,38 @@ mod integration {
     #[test]
     fn rit_answer_cycles() {
         // fork 4fdda779 src/bin/codegraph.ts:3176-3192: the report, exit 1 with cycles and 0 without; rule 53's
-        // state of a test store (no revision, write 0), and the named file that differs on disk.
-        let none = project("cycles-answer-none", false);
-        let cycle = project("cycles-answer-cycle", true);
-        let state = |p: &TestProject| {
-            format!("\"indexState\": [\n    {{\n      \"folder\": {},\n      \"revision\": null,\n      \"writes\": 0\n    }}\n  ]",
-                json!(p.root().to_string_lossy()))
-        };
-        let rows: Vec<(&str, &TestProject, bool, i32, String)> = vec![
-            ("text none", &none, false, 0, "✓ No circular imports found\n\nIndex: no revision write 0\n".into()),
-            ("json none", &none, true, 0, format!("{{\n  \"count\": 0,\n  \"cycles\": [],\n  {}\n}}\n", state(&none))),
-            ("text cycle", &cycle, false, 1,
-                "\nCircular imports: 1 group, 2 files\n\n1. 2 files\n   src/a.ts\n   src/b.ts\n\nStale: src/a.ts\nIndex: no revision write 0\n".into()),
-            ("json cycle", &cycle, true, 1, format!(
-                "{{\n  \"count\": 1,\n  \"cycles\": [\n    [\n      \"src/a.ts\",\n      \"src/b.ts\"\n    ]\n  ],\n  {},\n  \"staleFiles\": [\n    \"src/a.ts\"\n  ]\n}}\n",
-                state(&cycle))),
+        // state of the test store (no revision, its write count), and the named file that differs on disk; rule 56's
+        // `incomplete-index` alone from an unfinished index, and no completeness from a finished one.
+        let detail = "the index's last build or sync did not finish";
+        let indexes = [
+            ("finished", true, String::new(), String::new()),
+            (
+                "unfinished",
+                false,
+                format!("May be missing edges: {detail}\n"),
+                format!("\"completeness\": {{\n    \"complete\": false,\n    \"reasons\": [\n      {{\n        \"kind\": \"incomplete-index\",\n        \"detail\": \"{detail}\"\n      }}\n    ]\n  }},\n  "),
+            ),
         ];
-        for (name, p, json, status, expected) in rows {
-            assert_eq!(answer(p, json), (Ok(status), expected), "{name}");
+        for (index, finished, line, member) in indexes {
+            let none = project(&format!("cycles-answer-none-{index}"), false, finished);
+            let cycle = project(&format!("cycles-answer-cycle-{index}"), true, finished);
+            let state = |p: &TestProject| {
+                format!("\"indexState\": [\n    {{\n      \"folder\": {},\n      \"revision\": null,\n      \"writes\": {}\n    }}\n  ]",
+                    json!(p.root().to_string_lossy()), writes(p))
+            };
+            let rows: Vec<(&str, &TestProject, bool, i32, String)> = vec![
+                ("text none", &none, false, 0, format!("✓ No circular imports found\n\n{line}Index: no revision write {}\n", writes(&none))),
+                ("json none", &none, true, 0, format!("{{\n  \"count\": 0,\n  \"cycles\": [],\n  {member}{}\n}}\n", state(&none))),
+                ("text cycle", &cycle, false, 1, format!(
+                    "\nCircular imports: 1 group, 2 files\n\n1. 2 files\n   src/a.ts\n   src/b.ts\n\n{line}Stale: src/a.ts\nIndex: no revision write {}\n",
+                    writes(&cycle))),
+                ("json cycle", &cycle, true, 1, format!(
+                    "{{\n  \"count\": 1,\n  \"cycles\": [\n    [\n      \"src/a.ts\",\n      \"src/b.ts\"\n    ]\n  ],\n  {member}{},\n  \"staleFiles\": [\n    \"src/a.ts\"\n  ]\n}}\n",
+                    state(&cycle))),
+            ];
+            for (name, p, json, status, expected) in rows {
+                assert_eq!(answer(p, json), (Ok(status), expected), "{index}: {name}");
+            }
         }
     }
 }

@@ -1,32 +1,31 @@
 //! CLI-specific filtering and output for indexed files, read in one state of the index.
 
-use super::super::graph::write_answer_end;
+use super::super::graph::{
+    guidance_answer, state_member_lines, state_members, write_answer_end,
+};
 use super::super::support::NavArgs;
 use super::{print_files_json, render_files};
-use ::cli_support::Glyphs;
+use ::cli_support::{incomplete_index_alone, Glyphs};
 use ::shared::FileRecord;
 use ::server_core::projects::ProjectHandle;
 use ::shared::PROGRAM_NAME;
 use ::store::{LayerState, StateRead, StoreError};
 use ::tool_nav::handlers::files::glob_matches;
-use ::tool_support::completeness::{
-    index_state_line, stale_block, stale_files, unsettled_json, unsettled_text,
-};
+use ::tool_support::completeness::{stale_files, unsettled_json, unsettled_text};
 use ::tool_support::folder::{
-    is_outside_folder, is_partial_folder, outside_folder_text, PARTIAL_INDEX_SIGN,
+    is_outside_folder, is_partial_index, outside_folder_text, PARTIAL_INDEX_SIGN,
 };
 use ::tool_support::project::IndexedProject;
-use std::io::{self, Write};
+use serde_json::Value;
+use std::io::Write;
 
 /// Lists indexed records with the fork's info glyphs and text formatting
 /// (`codegraph.ts:1979-2087` at `4fdda779`), distinct from the MCP tool's output. The records and the listing are read
 /// in one state of the index (`IndexedProject::read_state`; SPEC-codegraph-server rule 54). A set `--filter` that
 /// matches nothing and lies outside the partial folder answers `outside_folder_text` in place of the no-match line.
-/// Every text answer, the info answers included, ends with one blank line, a `Stale:` line per listed file that
-/// differs on disk (`stale_files`) and the `Index:` lines of that state (rule 53); under `--json` the answer is the
-/// fork's alone. A read that never settled is `unsettled_text` (`unsettled_json` under `--json`). Every answer from
-/// a partial folder is followed by `PARTIAL_INDEX_SIGN`: on stderr after the JSON list, after a blank line on stdout
-/// after a text answer.
+/// Every answer ends with the state it was read from (`write_answer`). A read that never settled is `unsettled_text`
+/// (`unsettled_json` under `--json`). Every answer from a partial folder is followed by `PARTIAL_INDEX_SIGN`: on
+/// stderr after a JSON answer, after a blank line on stdout after a text answer.
 pub(crate) fn files_command(
     project: &IndexedProject,
     options: &NavArgs,
@@ -43,18 +42,17 @@ pub(crate) fn files_command(
         .read_state(|p| listed_files(p, filter, options))
         .map_err(|error| error.to_string())?;
     let json = options.options.contains_key("--json");
-    let json_list = match read {
+    match read {
         StateRead::Read { value, states } => {
-            write_answer(project, value.as_deref(), &states, filter, options, glyphs, out)
+            write_answer(project, value.as_deref(), &states, filter, options, glyphs, out)?
         }
         StateRead::Unsettled { states } => {
             let text = if json { unsettled_json(&states) } else { unsettled_text(&states) };
-            writeln!(out, "{text}").map(|()| json)
+            writeln!(out, "{text}").map_err(|error| error.to_string())?
         }
     }
-    .map_err(|error| error.to_string())?;
-    if is_partial_folder(project.root()) {
-        let signed = if json_list {
+    if is_partial_index(project) {
+        let signed = if json {
             writeln!(err, "{PARTIAL_INDEX_SIGN}")
         } else {
             writeln!(out, "\n{PARTIAL_INDEX_SIGN}")
@@ -91,7 +89,12 @@ fn listed_files(
     ))
 }
 
-/// Writes the answer on `out` and returns whether it is the JSON list.
+/// Writes the answer on `out`, ending with the state members of `states` (`state_members`, SPEC-codegraph-server
+/// rules 53 and 56): `completeness` holding `incomplete-index` alone from an unfinished or unrecorded index
+/// (`incomplete_index_alone`), the listed files that differ on disk (`stale_files`) and the index state. Nothing
+/// indexed, and a `--filter` outside the partial folder, are guidance (`guidance_answer`); so is nothing matching in
+/// text, while under `--json` it is the empty list. The listing is `render_files` then one blank line and the state's
+/// lines (`state_member_lines`), or under `--json` the object `print_files_json` writes.
 fn write_answer(
     project: &IndexedProject,
     listed: Option<&[FileRecord]>,
@@ -100,38 +103,29 @@ fn write_answer(
     options: &NavArgs,
     glyphs: &Glyphs,
     out: &mut dyn Write,
-) -> io::Result<bool> {
-    let c = &glyphs.colors;
-    let info = c.paint(c.blue, glyphs.info);
+) -> Result<(), String> {
     let json = options.options.contains_key("--json");
-    let files: Vec<&FileRecord> = listed.unwrap_or_default().iter().collect();
-    let mut body = Vec::new();
-    match listed {
-        None => writeln!(
-            body,
-            "{info} No files indexed. Run \"{PROGRAM_NAME} index\" first."
-        )?,
-        Some([]) => {
-            let text = match filter {
-                Some(filter) if is_outside_folder(project.root(), filter) => {
-                    outside_folder_text(filter)
-                }
-                _ => "No files found matching the criteria.".to_string(),
-            };
-            writeln!(body, "{info} {text}")?;
-        }
-        Some(_) if json => {
-            print_files_json(&files, out)?;
-            return Ok(true);
-        }
-        Some(_) => render_files(&files, options, glyphs, &mut body)?,
-    }
-    if json {
-        out.write_all(&body)?;
-        return Ok(false);
-    }
     let stale = stale_files(project.root(), listed.unwrap_or_default());
-    let end = format!("{}{}\n", stale_block(&stale), index_state_line(states));
-    write_answer_end(&String::from_utf8_lossy(&body), &end, out)?;
-    Ok(false)
+    let members = state_members(incomplete_index_alone(states).as_ref(), states, &stale);
+    let guidance = match (listed, filter) {
+        (None, _) => Some(format!("No files indexed. Run \"{PROGRAM_NAME} index\" first.")),
+        (Some([]), Some(filter)) if is_outside_folder(project.root(), filter) => Some(outside_folder_text(filter)),
+        (Some([]), _) if !json => Some("No files found matching the criteria.".to_string()),
+        _ => None,
+    };
+    if let Some(text) = guidance {
+        let line = |g: &Glyphs| Ok(format!("{} {text}", g.colors.paint(g.colors.blue, g.info)));
+        return guidance_answer(line, glyphs, members, json, out).map(drop);
+    }
+    let files: Vec<&FileRecord> = listed.unwrap_or_default().iter().collect();
+    let written = if json {
+        print_files_json(&files, members, out)
+    } else {
+        let mut body = Vec::new();
+        render_files(&files, options, glyphs, &mut body).and_then(|()| {
+            let end = state_member_lines(&Value::Object(members));
+            write_answer_end(&String::from_utf8_lossy(&body), &end, out)
+        })
+    };
+    written.map_err(|error| error.to_string())
 }

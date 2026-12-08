@@ -23,7 +23,7 @@ pub fn call_tool(
     start: &Path,
 ) -> Result<(ToolResult, PathBuf), ControlFailure> {
     let params = json!({"name": name, "arguments": arguments, "start": start});
-    let result = control_request(state_dir, "codegraph/cliToolCall", CALL_ID, params)?;
+    let result = control_request(state_dir, "codegraph/cliToolCall", CALL_ID, params, true)?;
     let not_a_result = || ControlFailure::Failed(NOT_A_TOOL_RESULT.to_string());
     let index_root = result.get("indexRoot").and_then(Value::as_str).map(PathBuf::from).ok_or_else(not_a_result)?;
     let answer = serde_json::from_value(result).map_err(|_| not_a_result())?;

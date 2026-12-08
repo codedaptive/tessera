@@ -6,7 +6,24 @@
 //! `botlink_no_stderr` that botlink never writes stderr, whether it fails or succeeds.
 //! `serve_mcp_ping_without_server` that `serve --mcp` answers `ping` while no server has said hello.
 //! `local_ipc_round_trip` drives the server's local connection (Unix socket, Windows named pipe).
+//! `xiu_part_b` and `xiu_part_c` compare Xiu CLI and MCP answers over a real index.
 //! `cli_command_first_open_sync` checks catch-up of an old index opened by a CLI control request.
+
+// These CLI fixtures are shared with this binary; some of their other helpers are unused here.
+#[allow(dead_code)]
+#[path = "../cli/catch_up_ends.rs"] mod catch_up_ends;
+#[allow(dead_code)]
+#[path = "../cli/cli_server.rs"] mod cli_server;
+#[allow(dead_code)]
+#[path = "../cli/hold_slot.rs"] mod hold_slot;
+#[allow(dead_code)]
+#[path = "../cli/index_state_masked.rs"] mod index_state_masked;
+#[allow(dead_code)]
+#[path = "../cli/process_slot.rs"] mod process_slot;
+#[allow(dead_code)]
+#[path = "../cli/wait_for_catch_up.rs"] mod wait_for_catch_up;
+mod xiu_part_b;
+mod xiu_part_c;
 
 mod botlink_no_stderr;
 mod botlink_starts_server;

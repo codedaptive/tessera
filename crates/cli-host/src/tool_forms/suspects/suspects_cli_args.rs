@@ -11,4 +11,6 @@ pub(crate) struct SuspectsCliArgs {
     pub limit: Option<String>,
     /// `-e|--edges`: sample edges per target.
     pub edges: Option<String>,
+    /// `-h|--help`: print the help instead of running.
+    pub help: bool,
 }

@@ -21,6 +21,21 @@ fn zut_xiu_state_lines() {
             json!({"staleFiles": ["b.ts"], "indexState": [{"folder": "/r", "revision": "r1", "writes": 3}]}),
             "Stale: a.ts\nStale: b.ts\nIndex: r1 write 3\n",
         ),
+        (vec![], json!({"completeness": {"complete": true, "reasons": []}}), "Complete.\n"),
+        (
+            vec![],
+            json!({"completeness": {"complete": false, "reasons": [
+                {"kind": "unresolved", "detail": "3 unresolved references named parse"},
+                {"kind": "stale", "detail": "1 stale file"}
+            ]}}),
+            "May be missing edges: 3 unresolved references named parse; 1 stale file\n",
+        ),
+        (
+            vec!["a.ts"],
+            json!({"indexState": [{"folder": "/r", "revision": "r2", "writes": 5}],
+                   "completeness": {"complete": false, "reasons": [{"kind": "stale", "detail": "1 stale file"}]}}),
+            "May be missing edges: 1 stale file\nStale: a.ts\nIndex: r2 write 5\n",
+        ),
     ];
     for (stale, answer, want) in rows {
         let stale: Vec<String> = stale.into_iter().map(String::from).collect();

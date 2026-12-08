@@ -19,6 +19,11 @@ use ::server_core::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
 use ::server_host::daemon::{Daemon, ServerPaths};
 use ::server_host::engine::Engine;
 
+// Below the default ephemeral ranges, so bind(0) and outgoing connections do not take these ports unless the
+// machine's range is changed; no test in this zone binds a fixed port here, so the post-stop rebind tests the
+// server alone (another program on the port makes the test try the next port, up to 32 times).
+const HTTP_TEST_PORTS: std::ops::Range<u32> = 20000..32768;
+
 struct StatusTool;
 
 impl Tool for StatusTool {
@@ -141,9 +146,18 @@ fn initialize(port: u16, launch: &Path, focus: &str, tools: &str) -> Response {
 
 #[test]
 fn zit_http_port_is_recorded_loopback_only_and_released_on_stop() {
-    let tmp = TempDir::new("http-port");
-    let server = Server::start(&tmp.path);
-    let port = server.port(&tmp.path);
+    let width = HTTP_TEST_PORTS.end - HTTP_TEST_PORTS.start;
+    let (tmp, server, port) = (0..32).find_map(|attempt| {
+        let port = u16::try_from(HTTP_TEST_PORTS.start + (std::process::id() % width + attempt) % width).unwrap();
+        let tmp = TempDir::new("http-port");
+        std::fs::write(tmp.path.join("http-port"), format!("{port}\n")).unwrap();
+        let server = Server::start(&tmp.path);
+        if server.0.http_port.is_none() {
+            return None;
+        }
+        Some((tmp, server, port))
+    }).expect("HTTP server could not bind a non-ephemeral port after 32 attempts");
+    assert_eq!(server.port(&tmp.path), port);
     assert!(TcpStream::connect(("127.0.0.1", port)).is_ok());
     let non_loopback = UdpSocket::bind("0.0.0.0:0")
         .and_then(|socket| {

@@ -7,6 +7,7 @@ use super::callers_answer;
 use crate::nav_commands::support::NavArgs;
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Edge, Node};
+use ::store::{IndexCompletion, LayerState, StateRead, Store};
 use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -30,6 +31,14 @@ fn project(name: &str, functions: &[(&str, &str, &str)], calls: &[(&str, &str)])
     TestProject::with_rows(name, &nodes, &edges, &[], true)
 }
 
+/// The project's one layer state, read from its index.
+fn layer_state(project: &TestProject) -> LayerState {
+    let opened = project.open();
+    let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+    opened.close().unwrap();
+    states[0].clone()
+}
+
 fn run(project: &TestProject, symbol: &str, options: &[(&str, &str)]) -> String {
     let opened = project.open();
     let args = NavArgs {
@@ -50,7 +59,13 @@ mod integration {
         // `parseToken` (lex.ts) called by `caller` (main.ts).
         let p = project("nav-callers-answer", &[("p", "parseToken", "lex.ts"), ("c", "caller", "main.ts")], &[("c", "p")]);
         let unfinished = "the index's last build or sync did not finish";
-        let index = "Index: no revision write 0\n";
+        // The fixture's index records no revision; whether its last job finished and its write count come from it.
+        let state = layer_state(&p);
+        assert_eq!(state.recorded_revision, None);
+        let finished = state.completion == IndexCompletion::Complete;
+        let index = format!("Index: no revision write {}\n", state.writes);
+        let complete = if finished { "Complete.".to_string() } else { format!("May be missing edges: {unfinished}") };
+        let cut = if finished { String::new() } else { format!("; {unfinished}") };
         let rows = [
             (
                 "found",
@@ -58,7 +73,7 @@ mod integration {
                 vec![],
                 format!(
                     "\nCallers of \"parseToken\" (1):\n\nfunction parseToken (typescript) — lex.ts:1\n\
-                     function    caller\n  main.ts:1\n\nMay be missing edges: {unfinished}\n{index}"
+                     function    caller\n  main.ts:1\n\n{complete}\n{index}"
                 ),
             ),
             (
@@ -68,10 +83,10 @@ mod integration {
                 format!(
                     "\nCallers of \"parseToken\" (0 of 1):\n\nfunction parseToken (typescript) — lex.ts:1\n\
                      Showing 0 of 1; pass --limit to widen.\n\n\
-                     May be missing edges: cut short by the limit of 0; {unfinished}\n{index}"
+                     May be missing edges: cut short by the limit of 0{cut}\n{index}"
                 ),
             ),
-            ("not found", "zzzq", vec![], format!("{} Symbol \"zzzq\" not found\n\nMay be missing edges: {unfinished}\n{index}", G.info)),
+            ("not found", "zzzq", vec![], format!("{} Symbol \"zzzq\" not found in the index\n\n{complete}\n{index}", G.info)),
         ];
         for (case, symbol, options, expected) in rows {
             assert_eq!(run(&p, symbol, &options), expected, "{case}");
@@ -82,20 +97,27 @@ mod integration {
             keys,
             ["symbol", "targets", "ambiguous", "aggregation", "filteredOut", "definitions", "callers", "total", "limit", "truncated", "completeness", "indexState"]
         );
-        let incomplete =
-            json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": unfinished}]});
-        assert_eq!(value["completeness"], incomplete);
+        let completeness = if finished {
+            json!({"complete": true, "reasons": []})
+        } else {
+            json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": unfinished}]})
+        };
+        assert_eq!(value["completeness"], completeness);
         let layer = &value["indexState"][0];
-        assert_eq!((&layer["revision"], &layer["writes"]), (&Value::Null, &json!(0)));
+        assert_eq!((&layer["revision"], &layer["writes"]), (&Value::Null, &json!(state.writes)));
         assert!(Path::new(layer["folder"].as_str().unwrap()).ends_with(p.root().file_name().unwrap()), "{layer}");
 
-        // Two `parseToken` definitions with one caller each: under `--limit 1` the JSON union of 2 callers is cut
-        // short, while each definition's text list of 1 is not.
+        // Two `parseToken` definitions with one caller each, in an index whose job was begun and never finished:
+        // under `--limit 1` the JSON union of 2 callers is cut short, while each definition's text list of 1 is not.
         let two = project(
             "nav-callers-answer-two",
             &[("p", "parseToken", "lex.ts"), ("c", "caller", "main.ts"), ("q", "parseToken", "lex2.ts"), ("d", "other", "use.ts")],
             &[("c", "p"), ("d", "q")],
         );
+        let writer = Store::open_writer(&::store::location::database_path(two.root())).unwrap();
+        writer.begin_index_job(1_000).unwrap();
+        writer.close().unwrap();
+        let index = format!("Index: no revision write {}\n", layer_state(&two).writes);
         let value: Value = serde_json::from_str(&run(&two, "parseToken", &[("--json", "true"), ("--limit", "1")])).unwrap();
         let cut = json!({"complete": false, "reasons": [
             {"kind": "cut-short", "detail": "cut short by the limit of 1"},

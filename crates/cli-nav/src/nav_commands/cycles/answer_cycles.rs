@@ -1,9 +1,9 @@
 //! The `cycles` answer over an opened index (fork 4fdda779 src/bin/codegraph.ts:3174-3192), read in one
-//! state of the index and naming it (SPEC-codegraph-server rules 53 and 54).
+//! state of the index and naming it (SPEC-codegraph-server rules 53, 54 and 56).
 
 use super::super::support::NavArgs;
 use super::{print_cycles_json, print_cycles_text};
-use ::cli_support::Glyphs;
+use ::cli_support::{incomplete_index_alone, Glyphs};
 use ::graph::graph::queries::GraphQueryManager;
 use ::server_core::projects::ProjectHandle;
 use ::store::StateRead;
@@ -12,8 +12,10 @@ use ::tool_support::project::IndexedProject;
 use std::io::Write;
 
 /// Reads the project's import cycles and the records of the files they name in one state of the index
-/// (`read_state`), then prints them as JSON (`--json`) or text with that state and the named files that
-/// differ on disk (`stale_files`), and returns 1 when there are any cycles and 0 when there are none, so the
+/// (`read_state`), then prints them as JSON (`--json`) or text with that state, the named files that
+/// differ on disk (`stale_files`) and, from an unfinished or unrecorded index, rule 56's `incomplete-index`
+/// completeness alone (`incomplete_index_alone`; none from a finished one, since rule 45 does not name
+/// cycles), and returns 1 when there are any cycles and 0 when there are none, so the
 /// whole report is written before the status (the fork sets `process.exitCode`, 3192). A read every try of
 /// which saw a write prints `unsettled_json` or `unsettled_text` and a newline, status 0. A store error the
 /// read met is an `Err`, never an empty report.
@@ -40,10 +42,11 @@ pub(in crate::nav_commands) fn answer_cycles(
         }
     };
     let stale = stale_files(project.root(), &used);
+    let completeness = incomplete_index_alone(&states);
     if json {
-        print_cycles_json(&cycles, &states, &stale, out)
+        print_cycles_json(&cycles, completeness.as_ref(), &states, &stale, out)
     } else {
-        print_cycles_text(&cycles, &states, &stale, glyphs, out)
+        print_cycles_text(&cycles, completeness.as_ref(), &states, &stale, glyphs, out)
     }
     .map_err(|error| error.to_string())?;
     Ok(i32::from(!cycles.is_empty()))

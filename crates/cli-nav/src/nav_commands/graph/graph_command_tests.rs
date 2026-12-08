@@ -2,13 +2,15 @@
 //! '20'`, and for impact the tool's depth of 2 when `--depth` is absent, empty or not a number),
 //! the not-found answer from the top five search names, and the file note. Callers and impact text
 //! answers end with one blank line and the end lines of SPEC-codegraph-server rules 45 and 53;
-//! callees answers end with one blank line and the `Index:` lines alone.
+//! callees answers end with one blank line, the `incomplete-index` completeness line only from an
+//! unfinished or unrecorded index (rule 56), and the `Index:` lines.
 
 use super::graph_command;
 use crate::nav_commands::support::NavArgs;
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::Edge;
 use ::shared::Node;
+use ::store::{IndexCompletion, StateRead};
 use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Value};
 
@@ -49,17 +51,31 @@ fn json_answer(command: &str, symbol: &str, options: &[(&str, &str)]) -> Value {
     serde_json::from_str(&out).unwrap_or_else(|e| panic!("{e}: {out}"))
 }
 
-/// The end lines of an answer from the fixture's index: written by the store's writer, so no build or sync
-/// finished (write 0, no revision).
-const END: &str = "\nMay be missing edges: the index's last build or sync did not finish\nIndex: no revision write 0\n";
-/// The end lines of a callees answer from the fixture's index: no completeness line (rule 45 does
-/// not cover it).
-const CALLEES_END: &str = "\nIndex: no revision write 0\n";
+/// The end lines of an answer from the fixture's index, taken from its one layer's state, which records no revision:
+/// for callers and impact the completeness line (`incomplete-index` alone when its last build or sync did not
+/// finish, else `Complete.`) and the `Index:` line; for callees, which rule 45 does not name, the `incomplete-index`
+/// line only when the job did not finish (rule 56), then the `Index:` line.
+fn ends() -> (String, String) {
+    let p = project();
+    let opened = p.open();
+    let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+    opened.close().unwrap();
+    assert_eq!(states[0].recorded_revision, None);
+    let index = format!("Index: no revision write {}\n", states[0].writes);
+    match states[0].completion {
+        IndexCompletion::Complete => (format!("\nComplete.\n{index}"), format!("\n{index}")),
+        _ => {
+            let line = "May be missing edges: the index's last build or sync did not finish";
+            (format!("\n{line}\n{index}"), format!("\n{line}\n{index}"))
+        }
+    }
+}
 
 #[test]
 fn rit_an_unknown_symbol_is_an_info_answer_that_succeeds() {
-    for (command, end) in [("callers", END), ("callees", CALLEES_END), ("impact", END)] {
-        assert_eq!(run(command, "zzzq", &[]), (0, format!("{} Symbol \"zzzq\" not found\n{end}", G.info)), "{command}");
+    let (end, callees_end) = ends();
+    for (command, end) in [("callers", &end), ("callees", &callees_end), ("impact", &end)] {
+        assert_eq!(run(command, "zzzq", &[]), (0, format!("{} Symbol \"zzzq\" not found in the index\n{end}", G.info)), "{command}");
     }
 }
 
@@ -67,7 +83,7 @@ fn rit_an_unknown_symbol_is_an_info_answer_that_succeeds() {
 fn rit_a_near_miss_suggests_the_searchs_names() {
     assert_eq!(
         run("callers", "parseTok", &[]),
-        (0, format!("{} Symbol \"parseTok\" not found — did you mean: parseToken?\n{END}", G.info))
+        (0, format!("{} Symbol \"parseTok\" not found in the index — did you mean: parseToken?\n{}", G.info, ends().0))
     );
 }
 

@@ -1,18 +1,20 @@
 //! The callees command read in one state of the index: the fork's text, or the not-found line, then
-//! one blank line and the `Index:` lines with no completeness line, as `codegraph_callees` ends
-//! (SPEC-codegraph-server rules 53 and 54); `--json` is the fork's object with `indexState` last,
-//! or for a symbol not found one object of `message` and `indexState`.
+//! one blank line, the `incomplete-index` completeness line only from an unfinished index, and the
+//! `Index:` lines (SPEC-codegraph-server rules 53, 54 and 56); `--json` is the fork's object, or for
+//! a symbol not found one object of `message`, with that `completeness` and `indexState` last.
 
 use super::callees_answer;
 use crate::nav_commands::support::NavArgs;
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Edge, Node};
+use ::store::{IndexCompletion, LayerState, StateRead, Store, StoreBatch};
 use ::tool_nav::handlers::callees::handle_callees;
 use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Map, Value};
 
-/// `caller` (main.ts) calls `parseToken` (lex.ts).
-fn project() -> TestProject {
+/// `caller` (main.ts) calls `parseToken` (lex.ts), in an index whose last job finished or, when not
+/// `finished`, was begun and never finished.
+fn project(label: &str, finished: bool) -> TestProject {
     let node = |id: &str, name: &str, path: &str| -> Node {
         serde_json::from_value(json!({
             "id": id, "kind": "function", "name": name, "qualifiedName": name, "filePath": path,
@@ -24,7 +26,23 @@ fn project() -> TestProject {
     let edge: Edge =
         serde_json::from_value(json!({"source": "c", "target": "p", "kind": "calls"})).unwrap();
     let nodes = [node("p", "parseToken", "lex.ts"), node("c", "caller", "main.ts")];
-    TestProject::with_rows("nav-callees-answer", &nodes, &[edge], &[], true)
+    let p = TestProject::with_rows(label, &nodes, &[edge], &[], true);
+    let writer = Store::open_writer(&::store::location::database_path(p.root())).unwrap();
+    if finished {
+        writer.finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
+    } else {
+        writer.begin_index_job(1_000).unwrap();
+    }
+    writer.close().unwrap();
+    p
+}
+
+/// The project's one layer state, read from its index.
+fn layer_state(project: &TestProject) -> LayerState {
+    let opened = project.open();
+    let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+    opened.close().unwrap();
+    states[0].clone()
 }
 
 fn run(project: &TestProject, symbol: &str, options: &[(&str, &str)]) -> String {
@@ -51,47 +69,61 @@ mod integration {
 
     #[test]
     fn zit_callees_answer() {
-        let p = project();
-        let index = "Index: no revision write 0\n";
-        let rows = [
+        let unfinished = "the index's last build or sync did not finish";
+        let indexes = [
+            ("finished", project("nav-callees-answer-finished", true), IndexCompletion::Complete, String::new(), None),
             (
-                "found",
-                "caller",
-                format!(
-                    "\nCallees of \"caller\" (1):\n\nfunction caller (typescript) — main.ts:1\n\
-                     function    parseToken\n  lex.ts:1\n\n{index}"
-                ),
-            ),
-            ("not found", "zzzq", format!("{} Symbol \"zzzq\" not found\n\n{index}", G.info)),
-            (
-                "not found, near",
-                "parseTok",
-                format!(
-                    "{} Symbol \"parseTok\" not found — did you mean: parseToken?\n\n{index}",
-                    G.info
-                ),
+                "unfinished",
+                project("nav-callees-answer-unfinished", false),
+                IndexCompletion::Incomplete,
+                format!("May be missing edges: {unfinished}\n"),
+                Some(json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": unfinished}]})),
             ),
         ];
-        for (case, symbol, expected) in rows {
-            assert_eq!(run(&p, symbol, &[]), expected, "{case}");
-        }
-        let json = [("--json", "true")];
-        let (found, found_keys) = keys(&run(&p, "caller", &json));
-        assert_eq!(found_keys.last().map(String::as_str), Some("indexState"), "{found}");
-        assert!(found.get("completeness").is_none() && found.get("staleFiles").is_none(), "{found}");
-        assert_eq!(found["callees"][0]["name"], "parseToken", "{found}");
-        let (missing, missing_keys) = keys(&run(&p, "zzzq", &json));
-        assert_eq!(missing_keys, ["message", "indexState"], "{missing}");
-        assert_eq!(missing["message"], json!(format!("{} Symbol \"zzzq\" not found", G.info)));
-        for (case, answer) in [("found", &found), ("not found", &missing)] {
-            let layer = &answer["indexState"][0];
-            assert_eq!((&layer["revision"], &layer["writes"]), (&Value::Null, &json!(0)), "{case}");
+        for (index_case, p, completion, line, completeness) in indexes {
+            // The fixture's index records no revision; its write count comes from it.
+            let state = layer_state(&p);
+            assert_eq!((state.recorded_revision.as_deref(), state.completion), (None, completion), "{index_case}");
+            let end = format!("{line}Index: no revision write {}\n", state.writes);
+            let rows = [
+                (
+                    "found",
+                    "caller",
+                    format!(
+                        "\nCallees of \"caller\" (1):\n\nfunction caller (typescript) — main.ts:1\n\
+                         function    parseToken\n  lex.ts:1\n\n{end}"
+                    ),
+                ),
+                ("not found", "zzzq", format!("{} Symbol \"zzzq\" not found in the index\n\n{end}", G.info)),
+                (
+                    "not found, near",
+                    "parseTok",
+                    format!("{} Symbol \"parseTok\" not found in the index — did you mean: parseToken?\n\n{end}", G.info),
+                ),
+            ];
+            for (case, symbol, expected) in rows {
+                assert_eq!(run(&p, symbol, &[]), expected, "{index_case}: {case}");
+            }
+            let json = [("--json", "true")];
+            let tail: &[&str] = if completeness.is_some() { &["completeness", "indexState"] } else { &["indexState"] };
+            let (found, found_keys) = keys(&run(&p, "caller", &json));
+            assert_eq!(&found_keys[found_keys.len() - tail.len()..], tail, "{index_case}: {found}");
+            assert_eq!(found["callees"][0]["name"], "parseToken", "{found}");
+            let (missing, missing_keys) = keys(&run(&p, "zzzq", &json));
+            assert_eq!(missing_keys, [&["message"][..], tail].concat(), "{index_case}: {missing}");
+            assert_eq!(missing["message"], json!(format!("{} Symbol \"zzzq\" not found in the index", G.info)));
+            for (case, answer) in [("found", &found), ("not found", &missing)] {
+                assert_eq!(answer.get("completeness"), completeness.as_ref(), "{index_case}: {case}");
+                let layer = &answer["indexState"][0];
+                assert_eq!((&layer["revision"], &layer["writes"]), (&Value::Null, &json!(state.writes)), "{case}");
+            }
         }
     }
 
+    /// From a finished index, where neither gives a completeness line, the CLI ends as the tool does.
     #[test]
     fn zit_callees_answer_ends_as_the_tool_does() {
-        let p = project();
+        let p = project("nav-callees-answer-tool", true);
         let opened = p.open();
         for symbol in ["caller", "zzzq"] {
             let args = Map::from_iter([("symbol".to_string(), json!(symbol))]);

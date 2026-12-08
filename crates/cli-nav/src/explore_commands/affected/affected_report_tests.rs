@@ -6,6 +6,7 @@ use crate::nav_commands::support::NavArgs;
 use ::cli_support::ASCII_GLYPHS;
 use ::server_core::projects::ProjectHandle;
 use ::shared::{Edge, EdgeKind, Language, NodeKind};
+use ::store::{IndexCompletion, StateRead};
 use ::tool_support::project::test_project::{file_record, node, TestProject};
 use serde_json::{json, Value};
 use std::sync::Arc;
@@ -87,8 +88,17 @@ fn zut_affected_report_reads_one_state() {
     let open = || Ok(Arc::new(project.open()) as Arc<dyn ProjectHandle>);
     let opening = "Tests reached through the code graph, not tests shown to cover the change.\n";
     let uncertain = " [reached only through uncertain edges]";
-    let end = "May be missing edges: 2 edges bound by name only; the index's last build or sync did not finish\n\
-               Index: no revision write 0\n";
+    // The index records no revision; whether its last job finished and its write count come from it.
+    let opened = project.open();
+    let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+    opened.close().unwrap();
+    let state = &states[0];
+    assert_eq!(state.recorded_revision, None);
+    let unfinished = match state.completion {
+        IndexCompletion::Complete => "",
+        _ => "; the index's last build or sync did not finish",
+    };
+    let end = format!("May be missing edges: 2 edges bound by name only{unfinished}\nIndex: no revision write {}\n", state.writes);
     let heading = format!("{opening}\nAffected test files (2):\n\n");
     // (row, options, expected stdout, expected stderr)
     let rows: Vec<(&str, &[(&str, &str)], String, String)> = vec![
@@ -119,6 +129,6 @@ fn zut_affected_report_reads_one_state() {
         (&answer["affectedTests"], &answer["totalDependentsTraversed"], &answer["basis"], &answer["completeness"]["complete"]),
         (&json!(["tests/both.test.ts", "tests/fuzzy.test.ts"]), &json!(3), &json!("graph-reachability"), &json!(false))
     );
-    assert_eq!(answer["indexState"][0]["writes"], json!(0));
+    assert_eq!(answer["indexState"][0]["writes"], json!(state.writes));
     assert_eq!(answer["uncertainTests"], json!(["tests/fuzzy.test.ts"]));
 }

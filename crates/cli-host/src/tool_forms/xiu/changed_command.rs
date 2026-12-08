@@ -11,7 +11,7 @@ use std::path::Path;
 const FORM: XiuForm = XiuForm {
     command: "changed",
     tool: "codegraph_changed",
-    operand: "paths",
+    operands: &["paths"],
     variadic: true,
     tool_args,
     render: render_changed_text,

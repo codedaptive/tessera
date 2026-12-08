@@ -9,20 +9,20 @@ fn zut_not_found_line() {
     let painted = Glyphs { colors: ANSI_COLORS, ..G };
     let suggested = ["parseToken".to_string()];
     let rows: [(&str, &str, &[String], &Glyphs, String); 3] = [
-        ("no suggestion", "zzzq", &[], &G, format!("{} Symbol \"zzzq\" not found\n", G.info)),
+        ("no suggestion", "zzzq", &[], &G, format!("{} Symbol \"zzzq\" not found in the index\n", G.info)),
         (
             "a suggestion",
             "parseTok",
             &suggested,
             &G,
-            format!("{} Symbol \"parseTok\" not found — did you mean: parseToken?\n", G.info),
+            format!("{} Symbol \"parseTok\" not found in the index — did you mean: parseToken?\n", G.info),
         ),
         (
             "painted",
             "zzzq",
             &[],
             &painted,
-            format!("\x1b[34m{}\x1b[0m Symbol \"zzzq\" not found\n", G.info),
+            format!("\x1b[34m{}\x1b[0m Symbol \"zzzq\" not found in the index\n", G.info),
         ),
     ];
     for (case, symbol, names, glyphs, expected) in rows {

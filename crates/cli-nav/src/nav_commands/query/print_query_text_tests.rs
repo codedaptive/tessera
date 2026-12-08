@@ -1,17 +1,11 @@
 use super::print_query_text;
 use ::cli_support::{Glyphs, ANSI_COLORS, ASCII_GLYPHS, UNICODE_GLYPHS};
 use ::search::search::rank::SearchResult;
-use ::store::{IndexCompletion, LayerId, LayerState};
-use serde_json::json;
+use serde_json::{json, Map, Value};
 
-/// The one layer most rows are read from: its `Index:` line is `INDEX`.
-fn states() -> Vec<LayerState> {
-    vec![LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
-        recorded_revision: Some("abc".to_string()),
-        writes: 4,
-        completion: IndexCompletion::Complete,
-    }]
+/// The state members of a finished index of one layer: its `Index:` line is `INDEX`.
+fn members() -> Map<String, Value> {
+    json!({"indexState": [{"folder": "/repo", "revision": "abc", "writes": 4}]}).as_object().unwrap().clone()
 }
 
 const INDEX: &str = "Index: abc write 4\n";
@@ -29,7 +23,7 @@ fn hit(name: &str, kind: &str, path: &str, line: u32, signature: Option<&str>) -
 
 fn print_with(results: &[SearchResult], cut_at: Option<f64>, glyphs: &Glyphs) -> String {
     let mut out = Vec::new();
-    print_query_text("q", results, cut_at, &[], &states(), glyphs, &mut out).unwrap();
+    print_query_text("q", results, cut_at, members(), glyphs, &mut out).unwrap();
     String::from_utf8(out).unwrap()
 }
 
@@ -87,23 +81,23 @@ fn print_query_text_is_the_fork_answer_then_one_blank_line_and_the_state() {
 }
 
 #[test]
-fn stale_lines_come_before_the_index_lines_one_per_layer_top_first() {
-    let layers = vec![
-        LayerState {
-            layer: LayerId::new("/wt/.tessera/tessera.db"),
-            recorded_revision: None,
-            writes: 2,
-            completion: IndexCompletion::Complete,
-        },
-        states().remove(0),
+fn the_completeness_line_then_stale_lines_come_before_the_index_lines_one_per_layer_top_first() {
+    let layers = json!([{"folder": "/wt", "revision": null, "writes": 2}, {"folder": "/repo", "revision": "abc", "writes": 4}]);
+    let incomplete = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": "the index's last build or sync did not finish"}]});
+    let stale = json!(["src/lex.ts", "src/b.ts"]);
+    let missing = "May be missing edges: the index's last build or sync did not finish\n";
+    let stale_lines = "Stale: src/lex.ts\nStale: src/b.ts\n";
+    let index = "Index: no revision write 2\nIndex: abc write 4\n";
+    let rows = [
+        ("unfinished", json!({"completeness": incomplete, "indexState": layers}), format!("{missing}{index}")),
+        ("finished", json!({"indexState": layers}), index.to_string()),
+        ("unfinished and stale", json!({"completeness": incomplete, "indexState": layers, "staleFiles": stale}), format!("{missing}{stale_lines}{index}")),
+        ("finished and stale", json!({"indexState": layers, "staleFiles": stale}), format!("{stale_lines}{index}")),
     ];
-    let stale = ["src/lex.ts".to_string(), "src/b.ts".to_string()];
-    let mut out = Vec::new();
-    print_query_text("q", &[hit("p", "function", "src/lex.ts", 1, None)], None, &stale, &layers, &UNICODE_GLYPHS, &mut out)
-        .unwrap();
-    assert_eq!(
-        String::from_utf8(out).unwrap(),
-        "\nSearch Results for \"q\":\n\nfunction    p\n  src/lex.ts:1\n\n\
-         Stale: src/lex.ts\nStale: src/b.ts\nIndex: no revision write 2\nIndex: abc write 4\n"
-    );
+    for (name, members, end) in rows {
+        let mut out = Vec::new();
+        let members = members.as_object().unwrap().clone();
+        print_query_text("q", &[hit("p", "function", "src/lex.ts", 1, None)], None, members, &UNICODE_GLYPHS, &mut out).unwrap();
+        assert_eq!(String::from_utf8(out).unwrap(), format!("\nSearch Results for \"q\":\n\nfunction    p\n  src/lex.ts:1\n\n{end}"), "{name}");
+    }
 }

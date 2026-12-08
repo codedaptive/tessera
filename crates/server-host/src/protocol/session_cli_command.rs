@@ -5,10 +5,12 @@ use super::not_initialized_error::not_initialized_error;
 use super::seed_worktree_index::seed_worktree_index;
 use super::Session;
 use crate::builder::BuilderFreshSync;
+use crate::engine::Engine;
 use ::server_core::anchor::{nearest_index_root, resolve_repo_anchor};
 use ::server_core::protocol::{CliCommandCall, CliCommandRequest, ErrorCode, FreshSync};
 use ::store::location::is_initialized;
 use serde_json::Value;
+use std::path::PathBuf;
 use std::sync::Arc;
 
 impl Session {
@@ -24,8 +26,12 @@ impl Session {
     /// builder, the builder is asked to hold the picked root before the command answers, anchored by the root's own
     /// repository anchor (`resolve_repo_anchor`), as a CLI tool call's is (`seed_worktree_index`; not asked when the
     /// root is already open and held with no rebuild fence), so a first open queues its sync (spec rule 56).
-    /// The result is the command's `CliCommandAnswer`, given the picked root, the engine's open-project table
-    /// and, when the engine has a builder, a fresh-sync handle that syncs through it.
+    /// A command that picks its own index (`picks_its_own_index`) skips the server's pick and is never answered
+    /// `NOT_INITIALIZED`: the root it picks (`own_index_root`) is held and given to it as any picked root is,
+    /// anchored by that root's own repository anchor; when it picks none, the builder is asked for no hold and the
+    /// command is given `start` as its root.
+    /// The result is the command's `CliCommandAnswer`, given the root, the engine's open-project table and, when
+    /// the engine has a builder, a fresh-sync handle that syncs through it.
     pub(super) fn cli_command(
         &self,
         params: Option<&Value>,
@@ -43,15 +49,13 @@ impl Session {
             let message = format!("Unknown CLI command: {}", request.command);
             return Err((ErrorCode::InvalidParams, message, None));
         };
-        let index_root = if request.start_is_root {
-            is_initialized(&request.start).then(|| request.start.clone())
+        let index_root = if command.picks_its_own_index() {
+            command
+                .own_index_root(&request)
+                .map_or_else(|| request.start.clone(), |root| held_root(&self.engine, root))
         } else {
-            nearest_index_root(&request.start)
+            held_root(&self.engine, server_picked_root(&request).ok_or_else(|| not_initialized_error(&request.start))?)
         };
-        let Some(index_root) = index_root else {
-            return Err(not_initialized_error(&request.start));
-        };
-        seed_worktree_index(&self.engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root));
         let call = CliCommandCall {
             request: &request,
             index_root,
@@ -60,5 +64,22 @@ impl Session {
         };
         serde_json::to_value(command.answer(&call))
             .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
+    }
+}
+
+/// `index_root`, after `engine`'s builder is asked to hold it under its own repository anchor
+/// (`seed_worktree_index`).
+fn held_root(engine: &Engine, index_root: PathBuf) -> PathBuf {
+    seed_worktree_index(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root));
+    index_root
+}
+
+/// The root the server picks for `request`: `start` itself when `startIsRoot` and initialized there, else the
+/// nearest initialized index at or above `start`; None when there is none.
+fn server_picked_root(request: &CliCommandRequest) -> Option<PathBuf> {
+    if request.start_is_root {
+        is_initialized(&request.start).then(|| request.start.clone())
+    } else {
+        nearest_index_root(&request.start)
     }
 }

@@ -1,10 +1,11 @@
-//! CLI file JSON keeps the fork's field order (path, isTest, language, nodeCount, size, errors) and optional
-//! error fields.
+//! CLI file JSON: one object whose `files` entries keep the fork's field order (path, isTest, language, nodeCount,
+//! size, errors) and optional error fields, followed by the answer's state members (SPEC-codegraph-server rules 53 and 56).
 
 use ::shared::FileRecord;
 use ::shared::is_test_path;
 use ::shared::Severity;
 use serde::Serialize;
+use serde_json::{Map, Value};
 use std::io::{self, Write};
 
 #[derive(Serialize)]
@@ -28,8 +29,13 @@ struct ErrorView<'a> {
     line: Option<u32>,
 }
 
-/// Prints the CLI projection as a two-space-indented array, in the store's order.
-pub(crate) fn print_files_json(files: &[&FileRecord], out: &mut dyn Write) -> io::Result<()> {
+/// Prints the two-space-indented object of `files` (the CLI projection of `files`, in the store's order) and then
+/// `members`, in their order.
+pub(crate) fn print_files_json(
+    files: &[&FileRecord],
+    members: Map<String, Value>,
+    out: &mut dyn Write,
+) -> io::Result<()> {
     let records: Vec<FileView<'_>> = files
         .iter()
         .map(|file| FileView {
@@ -51,6 +57,8 @@ pub(crate) fn print_files_json(files: &[&FileRecord], out: &mut dyn Write) -> io
                 .collect(),
         })
         .collect();
-    serde_json::to_writer_pretty(&mut *out, &records).map_err(io::Error::other)?;
+    let mut object = Map::from_iter([("files".to_string(), serde_json::to_value(records).map_err(io::Error::other)?)]);
+    object.extend(members);
+    serde_json::to_writer_pretty(&mut *out, &Value::Object(object)).map_err(io::Error::other)?;
     writeln!(out)
 }

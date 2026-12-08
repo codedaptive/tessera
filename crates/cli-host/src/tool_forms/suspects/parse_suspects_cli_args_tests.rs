@@ -7,7 +7,7 @@ fn parse(args: &[&str]) -> Result<SuspectsCliArgs, String> {
 #[test]
 fn zut_no_options_are_unset() {
     let args = parse(&[]).unwrap();
-    assert_eq!((args.path, args.limit, args.edges, args.json), (None, None, None, false));
+    assert_eq!((args.path, args.limit, args.edges, args.json, args.help), (None, None, None, false, false));
 }
 
 #[test]
@@ -60,4 +60,13 @@ fn zut_positional_arguments_are_counted() {
 #[test]
 fn zut_separator_makes_option_looking_token_positional() {
     assert_eq!(parse(&["--", "--json"]).err().as_deref(), Some("error: too many arguments for 'suspects'. Expected 0 arguments but got 1."));
+}
+
+#[test]
+fn zut_help_is_a_switch_unless_taken_as_a_value() {
+    let rows: [(&[&str], (Option<&str>, bool)); 2] = [(&["-h"], (None, true)), (&["-p", "-h"], (Some("-h"), false))];
+    for (args, expected) in rows {
+        let parsed = parse(args).unwrap();
+        assert_eq!((parsed.path.as_deref(), parsed.help), expected, "args {args:?}");
+    }
 }

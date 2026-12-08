@@ -36,7 +36,9 @@ fn validation_json_answer_matches_the_owner_search_results() {
     assert!(!hits.is_empty() && hits.len() <= 10, "vacuity and no cut: {}", hits.len());
     let expected: Value = serde_json::from_str(&search_results_json(&hits)).unwrap();
     let actual: Value = serde_json::from_str(&r.out).unwrap();
-    assert_eq!(actual, expected);
+    // One object (SPEC-codegraph-server rule 53): the results, then the finished fixture index's state.
+    assert_eq!(actual.as_object().unwrap().keys().collect::<Vec<_>>(), ["results", "indexState"], "{actual}");
+    assert_eq!(actual["results"], expected);
     assert!(r.out.find("\"node\"").unwrap() < r.out.find("\"score\"").unwrap());
     project.close().unwrap();
 }
@@ -56,7 +58,7 @@ fn validation_json_limit_cuts_hits_and_reports_truncation_on_stderr() {
     let r = fixture().run(&["query", "setState", "--limit", "1", "--json"]);
     assert_eq!(r.code, 0, "{r:?}");
     let value: Value = serde_json::from_str(&r.out).unwrap();
-    assert_eq!(value.as_array().unwrap().len(), 1);
+    assert_eq!(value["results"].as_array().unwrap().len(), 1);
     assert_eq!(r.err, "Results truncated at 1; pass --limit to widen.\n");
 }
 
@@ -84,7 +86,11 @@ fn validation_unknown_kind_without_a_text_kind_returns_no_results() {
     let r = masked(fixture().run(&["query", "zzz", "--kind", "bogus"]));
     assert_eq!((r.code, r.out.as_str(), r.err.as_str()), (0, "ℹ No results found for \"zzz\"\n\nIndex: [state]\n", ""));
     let json = fixture().run(&["query", "zzz", "--kind", "bogus", "--json"]);
-    assert_eq!((json.code, json.out.as_str(), json.err.as_str()), (0, "[]\n", ""));
+    assert_eq!((json.code, json.err.as_str()), (0, ""), "{json:?}");
+    let value: Value = serde_json::from_str(&json.out).unwrap();
+    assert_eq!(value.as_object().unwrap().keys().collect::<Vec<_>>(), ["results", "indexState"], "{value}");
+    assert_eq!(value["results"], serde_json::json!([]));
+    assert!(!value["indexState"].as_array().unwrap().is_empty(), "{value}");
 }
 
 #[test]

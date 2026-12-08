@@ -5,14 +5,14 @@ use super::commander_scan::commander_scan;
 
 /// Reads `args` (the words after `command`) against `declarations` with `commander_scan` and returns each option
 /// read, in order, as its declaration and its value (`None` for a switch). The scan's errors come back as they
-/// are; then any positional is the error, worded as Commander words it.
+/// are; then, unless the scan read a help option, any positional is the error, worded as Commander words it.
 pub(crate) fn commander_options<'d>(
     declarations: &[&'d str],
     command: &str,
     args: &[String],
 ) -> Result<Vec<(&'d str, Option<String>)>, String> {
     let scan = commander_scan(declarations, args)?;
-    if !scan.positionals.is_empty() {
+    if !scan.help && !scan.positionals.is_empty() {
         return Err(format!(
             "error: too many arguments for '{command}'. Expected 0 arguments but got {}.",
             scan.positionals.len()

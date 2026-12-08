@@ -4,7 +4,7 @@
 
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
-use crate::routed_tool_commands::Server;
+use crate::cli_server::Server;
 use std::io::Write;
 use std::process::Stdio;
 

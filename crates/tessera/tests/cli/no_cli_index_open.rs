@@ -5,7 +5,10 @@
 //! file under the fixture's `.codegraph` folder; its metadata stays readable. The machine server is started
 //! outside the sandbox first, so it reads the index as usual. A command that opens the index in the CLI process
 //! (the database or a probe of its schema) fails to read it; a command the server answers prints index data, and
-//! `changed` prints the paths the server accepted for re-read. The `status` answers, sandboxed and plain, are
+//! `changed` prints the paths the server accepted for re-read. The commands to cover are not listed by hand: every
+//! name the `ToolRegistry` holds as a CLI command (`prompt-hook` among them) and every tool's command name must have
+//! a row in `ROWS`, except `status`, which is checked on its own below. `prompt-hook`'s row is given a payload on
+//! stdin. The `status` answers, sandboxed and plain, are
 //! checked first, before `changed` moves the index: to be byte-equal, to carry the fixture's project path (and, in
 //! JSON, its `indexPath`), and against fixed text and JSON pins with only paths, sizes, times, versions and write
 //! counts masked, the text's WAL size line dropped and the index revision set to the fixture's HEAD; the text kind
@@ -15,11 +18,14 @@ use crate::masked_status_json::masked_status_json;
 use crate::masked_status_text::masked_status_text;
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
-use crate::routed_tool_commands::{started, Server};
+use crate::cli_server::{started, Server};
+use std::io::Write;
 use std::path::Path;
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
 
 const SANDBOX_EXEC: &str = "/usr/bin/sandbox-exec";
+const SEPARATELY_CHECKED_COMMAND: &str = "status";
+const TOOL_ALIASES: &[(&str, &str)] = &[("codegraph_search", "query")];
 
 /// The fixture holds `Repo`'s `src/app/a.ts` (one exported constant) and `src/a.rs`: two file nodes, five Rust
 /// functions, one trait, one struct and the constant make 10 nodes, with 13 edges.
@@ -62,9 +68,12 @@ impl Shape for Square {}\npub fn ping() { pong(); }\npub fn pong() { ping(); }\n
 const SECOND: &str = "pub fn gamma() { beta(); }\n";
 
 /// Each command with its arguments and a token in stdout that only the server's answer has: for the reading
-/// commands, one read from the fixture's index; for `changed`, its accepted-path list; for `parse-check`, its check
-/// of the empty stdin, which reads no index rows. `checkpoint`'s token is `head=` followed by the fixture's HEAD,
-/// added where the rows are checked.
+/// commands, one read from the fixture's index, or for the Xiu commands words only the server's answer carries: an id
+/// line such as `src/a.rs::alpha`, which the CLI, holding only the bare name, cannot make; `imports`' `No import
+/// statements found in src/a.rs`; `module-path`'s not_found words (the fixture has no crate root). For
+/// `prompt-hook`, its injected context; for `changed`, its `accepted` key, whose list is parsed and must be
+/// `["src/a.rs"]` (`accepts_a_rs`), since the spec fixes no print style for it; for `parse-check`, its check of
+/// empty stdin. `checkpoint`'s token is `head=` followed by the fixture's HEAD, added where the rows are checked.
 const ROWS: &[(&[&str], &str)] = &[
     (&["query", "alpha"], "src/a.rs:1"),
     (&["callers", "beta"], "gamma"),
@@ -82,13 +91,25 @@ const ROWS: &[(&[&str], &str)] = &[
     (&["symbol", "alpha", "--json"], "pub fn alpha()"),
     (&["symbols-in", "src/a.rs", "--json"], "alpha"),
     (&["parse-check", "src/a.rs", "--json"], "\"parses\":true"),
+    (&["references", "alpha"], "src/a.rs::alpha"),
+    (&["reachable", "beta"], "src/a.rs::gamma"),
+    (&["orphaned-by", "gamma"], "src/a.rs::gamma"),
+    (&["module-path", "src/a.rs", "rust"], "src/a.rs has no rust module path"),
+    (&["imports", "src/a.rs"], "No import statements found in src/a.rs"),
+    (&["inline-check", "alpha"], "src/a.rs::alpha"),
     (&["node", "alpha"], "pub fn alpha()"),
     (&["node", "-f", "src/a.rs", "--symbols-only", "--json"], "gamma"),
     (&["explore", "alpha"], "pub fn alpha()"),
     (&["suspects"], "No suspect call edges."),
+    (&["prompt-hook"], "<codegraph_context"),
     // Last: `changed` has the server re-read the file, so no row after it reads an index it moved.
-    (&["changed", "src/a.rs", "--json"], "\"accepted\":[\"src/a.rs\"]"),
+    (&["changed", "src/a.rs", "--json"], "\"accepted\""),
 ];
+
+/// Whether `stdout` is one JSON object whose `accepted` list is exactly `["src/a.rs"]`, in whatever print style.
+fn accepts_a_rs(stdout: &str) -> bool {
+    serde_json::from_str::<serde_json::Value>(stdout).is_ok_and(|value| value["accepted"] == serde_json::json!(["src/a.rs"]))
+}
 
 fn git(root: &Path, args: &[&str]) -> String {
     let output = Command::new("git")
@@ -121,8 +142,8 @@ fn profile(root: &Path) -> String {
     )
 }
 
-/// The binary with `args` and extra environment, run with the server's environment inside the sandbox.
-fn sandboxed(server: &Server, root: &Path, profile: &str, args: &[&str], env: &[(&str, &str)]) -> Output {
+/// The binary with `args`, optional stdin and extra environment, inside the sandbox.
+fn sandboxed(server: &Server, root: &Path, profile: &str, args: &[&str], env: &[(&str, &str)], stdin: Option<&str>) -> Output {
     let plain = server.command(root);
     let mut command = Command::new(SANDBOX_EXEC);
     command.args(["-p", profile]).arg(plain.get_program()).args(args).current_dir(root);
@@ -132,7 +153,15 @@ fn sandboxed(server: &Server, root: &Path, profile: &str, args: &[&str], env: &[
             None => command.env_remove(key),
         };
     }
-    command.envs(env.iter().copied()).output().unwrap()
+    command.envs(env.iter().copied());
+    if let Some(input) = stdin {
+        command.env_remove("CODEGRAPH_NO_PROMPT_HOOK").env_remove("CODEGRAPH_PROMPT_HOOK");
+        let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
+        child.wait_with_output().unwrap()
+    } else {
+        command.output().unwrap()
+    }
 }
 
 fn assert_project_path(path: &str, root: &Path, canonical: &Path) {
@@ -161,6 +190,21 @@ fn assert_json_status(text: &str, root: &Path, canonical: &Path, expected: &serd
 /// Every command answers from a CLI process that cannot read the index, so none opens it itself.
 #[test]
 fn zit_no_cli_command_opens_the_index_the_server_answers() {
+    let registry = ::cli::registry::tool_registry();
+    let mut names: Vec<String> = registry.cli_command_names().into_iter().map(str::to_owned).collect();
+    assert!(names.iter().any(|name| name == "prompt-hook"), "prompt-hook is not registered");
+    names.extend(registry.definitions().into_iter().map(|definition| {
+        let name = definition["name"].as_str().unwrap();
+        TOOL_ALIASES.iter().find(|(tool, _)| *tool == name).map_or_else(
+            || name.strip_prefix("codegraph_").unwrap().replace('_', "-"),
+            |(_, command)| (*command).to_owned(),
+        )
+    }));
+    let missing: Vec<_> = names.iter().filter(|name| {
+        name.as_str() != SEPARATELY_CHECKED_COMMAND && !ROWS.iter().any(|(args, _)| args[0] == name.as_str())
+    }).collect();
+    assert!(missing.is_empty(), "commands missing sandbox rows: {missing:?}");
+
     let _slot = process_slot(false);
     let fixture = Repo::new("no-cli-index-open");
     let root = fixture.repo();
@@ -193,7 +237,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     let env = [("CODEGRAPH_ASCII", "1"), ("NO_COLOR", "1")];
     for args in [&["status"][..], &["status", "-j"][..]] {
         let plain = server.command(&root).args(args).envs(env).output().unwrap();
-        let confined = sandboxed(&server, &root, &profile, args, &env);
+        let confined = sandboxed(&server, &root, &profile, args, &env, None);
         assert_eq!(plain.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&plain.stderr));
         assert_eq!(confined.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&confined.stderr));
         assert_eq!(confined.stdout, plain.stdout, "{args:?}");
@@ -208,8 +252,10 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     }
 
     let mut failures = Vec::new();
+    let hook_input = serde_json::json!({"prompt": "how does alpha work?", "cwd": root}).to_string();
     for (args, token) in ROWS {
-        let output = sandboxed(&server, &root, &profile, args, &[]);
+        let stdin = (args[0] == "prompt-hook").then_some(hook_input.as_str());
+        let output = sandboxed(&server, &root, &profile, args, &[], stdin);
         let stdout = String::from_utf8_lossy(&output.stdout);
         let token = if args[0] == "checkpoint" { format!("{token}{head}") } else { token.to_string() };
         // checkpoint exits 3 when the index is behind the tree; 1 is a failure.
@@ -217,12 +263,13 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
             "checkpoint" => matches!(output.status.code(), Some(0 | 3)),
             _ => output.status.code() == Some(0),
         };
-        if !code_ok || !stdout.contains(&token) {
+        let answered = stdout.contains(&token) && (args[0] != "changed" || accepts_a_rs(&stdout));
+        if !code_ok || !answered {
             failures.push(format!(
                 "{}: exit {:?}, stdout has {token:?}: {}; stderr: {}",
                 args.join(" "),
                 output.status.code(),
-                stdout.contains(&token),
+                answered,
                 String::from_utf8_lossy(&output.stderr).trim_end()
             ));
         }

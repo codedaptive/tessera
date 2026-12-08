@@ -7,6 +7,7 @@ mod integration {
     use shared::test_repo::{add_worktree, init_repo};
     use shared::test_support::TempDir;
     use std::path::Path;
+    use std::sync::Arc;
     use std::time::Duration;
     use store::location::database_path;
     use shared::{NodeKind, PROGRAM_NAME};
@@ -25,7 +26,7 @@ mod integration {
 
     fn opened(root: &Path) -> IndexedHookIndex {
         built(root);
-        IndexedHookIndex { project: IndexedProject::open(root).unwrap() }
+        IndexedHookIndex { project: Arc::new(IndexedProject::open(root).unwrap()) }
     }
 
     /// An index built as `opened` builds it, its segment vocab then emptied through a writer, as an index from
@@ -35,7 +36,7 @@ mod integration {
         let writer = store::Store::open_writer(&database_path(root)).unwrap();
         writer.clear_name_segment_vocab().unwrap();
         writer.close().unwrap();
-        let index = IndexedHookIndex { project: IndexedProject::open(root).unwrap() };
+        let index = IndexedHookIndex { project: Arc::new(IndexedProject::open(root).unwrap()) };
         assert!(vocab_empty(&index));
         index
     }

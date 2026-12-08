@@ -6,12 +6,15 @@ use std::path::Path;
 
 /// Rewrites this process's `writer.pid` on `project_root` with `ready: true`, keeping its stamp, as the fork's
 /// `markWriterReady`: through a private temp file renamed over the lock, so no reader sees it partly written.
-/// Nothing when the lock is not this process's.
+/// Nothing is written when the lock is not this process's or is already marked ready.
 pub fn mark_writer_ready(project_root: &Path) -> std::io::Result<()> {
     let Some(mut info) = read_writer_lock(project_root, WRITER_LOCK_FILE) else {
         return Ok(());
     };
     if info.pid != std::process::id() {
+        return Ok(());
+    }
+    if info.ready == Some(true) {
         return Ok(());
     }
     info.ready = Some(true);

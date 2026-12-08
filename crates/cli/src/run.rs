@@ -34,8 +34,11 @@ use std::io::IsTerminal;
 /// `sync` maintain a project's index through owner APIs. `node`, `files`, `callers`, `callees`, `impact` and `query`
 /// navigate an existing index; `status` reports an index's statistics, `checkpoint` its freshness and `unlock` repairs
 /// its lock file; each accepts `-h` or `--help` for command help. `grep`, `blast`, `suspects` and `orphans` are the CLI
-/// forms of those tools, and `symbol`, `symbols-in` and `changed` the CLI forms of `codegraph_symbol`,
-/// `codegraph_symbols_in` and `codegraph_changed`, and `parse-check` the CLI form of `codegraph_parse_check`,
+/// forms of those tools, and `symbol`, `symbols-in`, `changed`, `references`, `reachable`, `orphaned-by`,
+/// `module-path`, `imports` and `inline-check` the CLI forms of `codegraph_symbol`, `codegraph_symbols_in`,
+/// `codegraph_changed`, `codegraph_references`, `codegraph_reachable`, `codegraph_orphaned_by`,
+/// `codegraph_module_path`, `codegraph_imports` and `codegraph_inline_check`, and `parse-check` the CLI form of
+/// `codegraph_parse_check`,
 /// reading the file's text from stdin; `implementations` and `cycles` navigate an existing index, `explore` and `context` print the
 /// explore tool's and the context builder's answers, and `affected` lists the test files changed files reach (reading
 /// more changed files from stdin under `--stdin`). `project` lists, pins, unpins and unregisters registered projects. The hidden `prompt-hook` is Claude Code's

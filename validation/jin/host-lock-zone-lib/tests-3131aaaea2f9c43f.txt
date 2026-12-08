@@ -1,0 +1,3 @@
+lockfile::is_process_alive_tests::integration::this_process_and_init_are_alive_and_a_reaped_child_is_not
+writer::mark_writer_ready_tests::integration::rit_the_holder_marks_its_record_ready_keeping_its_stamp
+writer::mark_writer_ready_tests::integration::zit_marking_an_already_ready_writer_writes_nothing

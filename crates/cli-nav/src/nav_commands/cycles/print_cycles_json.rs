@@ -1,27 +1,32 @@
-//! The `cycles --json` report (fork 4fdda779 src/bin/codegraph.ts:3176), naming its index state
-//! (SPEC-codegraph-server rule 53).
+//! The `cycles --json` report (fork 4fdda779 src/bin/codegraph.ts:3176), with its completeness and
+//! index state (SPEC-codegraph-server rules 53 and 56).
 
 use ::store::LayerState;
-use ::tool_support::completeness::index_state_json;
+use ::tool_support::completeness::{completeness_json, index_state_json, Completeness};
 use serde::Serialize;
 use serde_json::Value;
 use std::io::{self, Write};
 
-/// `{ count, cycles, indexState, staleFiles }`, in that key order; `staleFiles` only when any.
+/// `{ count, cycles, completeness, indexState, staleFiles }`, in that key order; `completeness` only
+/// when given, `staleFiles` only when any.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct CyclesReport<'a> {
     count: usize,
     cycles: &'a [Vec<String>],
+    #[serde(skip_serializing_if = "Option::is_none")]
+    completeness: Option<Value>,
     index_state: Value,
     #[serde(skip_serializing_if = "<[String]>::is_empty")]
     stale_files: &'a [String],
 }
 
 /// Prints the fork's `JSON.stringify({ count, cycles }, null, 2)`, every file of every group, with
-/// `indexState` (`states`) and `staleFiles` (`stale`) appended, and a newline.
+/// `completeness` (`completeness_json`, when given), `indexState` (`states`) and `staleFiles`
+/// (`stale`) appended, and a newline.
 pub(super) fn print_cycles_json(
     cycles: &[Vec<String>],
+    completeness: Option<&Completeness>,
     states: &[LayerState],
     stale: &[String],
     out: &mut dyn Write,
@@ -29,6 +34,7 @@ pub(super) fn print_cycles_json(
     let report = CyclesReport {
         count: cycles.len(),
         cycles,
+        completeness: completeness.map(completeness_json),
         index_state: index_state_json(states),
         stale_files: stale,
     };

@@ -3,10 +3,11 @@
 //! the server's builder runs when it first holds the root re-extracts nothing. Each compared flow starts its
 //! server with a tool-form call (`suspects -p <root>`,
 //! or the `explore`, `node` text or `suspects` call a case proves starts the server) and waits for the builder's
-//! catch-up-end line (`started`, `wait_for_catch_up`) before the answer, and the in-process answer it is compared
+//! catch-up-end line (`cli_server::started`, `wait_for_catch_up`) before the answer, and the in-process answer it is compared
 //! with, are read. The explore, guidance and `suspects` text comparisons mask the index state
 //! (`index_state_masked`), which is not their point; the `suspects` JSON comparisons mask only the write count
 //! (`count_masked`); the `node -f` answers are compared exactly.
+use crate::cli_server::{started, Server};
 use crate::index_state_masked::masked;
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
@@ -18,69 +19,6 @@ use ::tool_support::handlers::test_graph::symbol;
 use ::tool_support::project::test_project::node;
 use ::tool_support::project::test_project::{file_record, TestProject};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
-use std::time::{Duration, Instant};
-
-pub(crate) struct Server {
-    state: PathBuf,
-    /// The folder `outside_root` made for `state`, removed after `drop` has stopped the server.
-    _state_dir: Option<::shared::test_support::TempDir>,
-}
-
-impl Server {
-    pub(crate) fn new(state: PathBuf) -> Self {
-        Self { state, _state_dir: None }
-    }
-
-    /// A server whose state folder is a fresh temp folder of its own, outside every fixture root. A state folder
-    /// inside a root the server holds keeps that root's watcher busy: the builder renews its drain lease there every
-    /// second by writing and renaming a file, each event queues a whole-root watch-sync job, and each such job sets
-    /// the index's incomplete mark while it runs, so an answer read after the catch-up can still say "did not
-    /// finish". Use it wherever the server holds a root its state would otherwise sit in.
-    pub(crate) fn outside_root() -> Self {
-        let dir = ::shared::test_support::TempDir::new("cli-server-state");
-        Self { state: dir.path.clone(), _state_dir: Some(dir) }
-    }
-
-    pub(crate) fn command(&self, cwd: &Path) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_ccting"));
-        command.current_dir(cwd)
-            .env("CODEGRAPH_STATE_DIR", &self.state)
-            .env("CODEGRAPH_NO_WATCHDOG", "1")
-            .env("CODEGRAPH_PPID_POLL_MS", "0")
-            .env_remove("CODEGRAPH_NO_DAEMON")
-            .env_remove("CODEGRAPH_MCP_TOOLS");
-        command
-    }
-}
-
-impl Drop for Server {
-    /// Stops this test's machine server, waiting at most 60 seconds for `daemon --stop`; one that hangs is killed
-    /// and fails the test instead of hanging it (when the test has not already failed).
-    fn drop(&mut self) {
-        let mut child = self
-            .command(std::env::temp_dir().as_path())
-            .args(["daemon", "--stop"])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .expect("start daemon --stop");
-        let deadline = Instant::now() + Duration::from_secs(60);
-        while child.try_wait().expect("poll daemon --stop").is_none() {
-            if Instant::now() >= deadline {
-                let _ = child.kill();
-                let _ = child.wait();
-                // A test already failing is unwinding: a second panic would abort the whole binary.
-                if !std::thread::panicking() {
-                    panic!("daemon --stop did not exit within 60 seconds");
-                }
-                return;
-            }
-            std::thread::sleep(Duration::from_millis(10));
-        }
-    }
-}
 
 fn indexed_file(path: &str, language: Language, source: &str) -> FileRecord {
     let mut file = file_record(path, language, 1);
@@ -95,16 +33,6 @@ fn write_sources(project: &TestProject, sources: &[(&str, &str)]) {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, source).unwrap();
     }
-}
-
-/// Runs `args` from `cwd` as the call that starts `server` and has its builder hold the index under `root`, then
-/// waits for the catch-up that hold queued (`wait_for_catch_up`), so what is read next is read from a settled index.
-/// The tests pass a tool-form call (`suspects`, `explore`, `node` text). Returns the call's output.
-pub(crate) fn started(server: &Server, cwd: &Path, root: &Path, args: &[&str]) -> Output {
-    let before = catch_up_ends(&server.state, root);
-    let output = server.command(cwd).args(args).output().unwrap();
-    wait_for_catch_up(&server.state, root, before);
-    output
 }
 
 fn explore_answer(project: &TestProject, max_files: Option<u32>) -> String {
@@ -522,7 +450,7 @@ fn zit_no_daemon_is_ignored_for_explore() {
     let project = fixture();
     let server = Server::outside_root();
     let explore = || server.command(project.root()).env("CODEGRAPH_NO_DAEMON", "").args(["explore", "alpha"]).output().unwrap();
-    let before = catch_up_ends(&server.state, project.root());
+    let before = catch_up_ends(&server.state, project.root()).len();
     let start = explore();
     wait_for_catch_up(&server.state, project.root(), before);
     let output = explore();

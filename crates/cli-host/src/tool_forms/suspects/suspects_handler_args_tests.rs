@@ -2,7 +2,7 @@ use super::{suspects_cli_args::SuspectsCliArgs, suspects_handler_args::suspects_
 use serde_json::json;
 
 fn defaults() -> SuspectsCliArgs {
-    SuspectsCliArgs { path: None, json: false, limit: None, edges: None }
+    SuspectsCliArgs { path: None, json: false, limit: None, edges: None, help: false }
 }
 
 #[test]
@@ -12,7 +12,7 @@ fn zut_defaults_use_cli_limit_edges_and_text() {
 
 #[test]
 fn zut_provided_values_remain_strings_and_json_is_selected() {
-    let args = SuspectsCliArgs { path: Some("repo".into()), limit: Some("all".into()), edges: Some("0".into()), json: true };
+    let args = SuspectsCliArgs { path: Some("repo".into()), limit: Some("all".into()), edges: Some("0".into()), json: true, help: false };
     assert_eq!(suspects_handler_args(&args).unwrap(), json!({"limit": "all", "maxEdgesPerTarget": "0", "format": "json"}).as_object().unwrap().clone());
 }
 

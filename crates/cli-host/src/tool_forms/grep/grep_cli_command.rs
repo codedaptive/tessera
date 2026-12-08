@@ -9,7 +9,7 @@ use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::tool_grep::grep::grep_index;
 use ::store::StateRead;
 use ::tool_support::completeness::{stale_files, used_records};
-use ::tool_support::folder::{is_outside_folder, is_partial_folder, outside_folder_text};
+use ::tool_support::folder::{is_outside_folder, is_partial_index, outside_folder_text};
 use ::tool_support::project::{with_indexed_project, IndexedProject};
 use ::tool_support::text_search::{GrepError, GrepOptions};
 use std::io::Write;
@@ -21,15 +21,17 @@ impl CliCommand for GrepCliCommand {
     /// What `grep_command` prints for the request's words, searched in one state of the index at the call's
     /// `index_root` (SPEC-codegraph-server rule 54), opened through the server's table: exit 0 for an answer, zero hits
     /// included; 1 with `✗` lines on stderr for bad arguments (plus the usage), a failed open, a store error from the
-    /// read, a bad pattern or scope, or a failed search. An answer ends with rule 53's lines: a `Stale:` line for each
+    /// read, a bad pattern or scope, or a failed search. An answer ends with rule 53's and rule 56's lines: the
+    /// `incomplete-index` completeness line when the index is incomplete or unrecorded, a `Stale:` line for each
     /// file of its hits that differs on disk and the `Index:` lines of the state read, after the hits on stdout or
-    /// after the zero-hit note on stderr; in `--json` they are the `indexState` and `staleFiles` members. A read whose
+    /// after the zero-hit note on stderr; in `--json` they are the `completeness` (only then), `indexState` and
+    /// `staleFiles` members. A read whose
     /// every try saw the index change is cut short, exit 0: the `cut-short` completeness line and the `Index:` lines.
     /// It calls `grep_index` and the grep formatters rather than the MCP handler, which answers a bad pattern, a bad
     /// scope and zero hits alike as success text, where the exit codes tell them apart. An `--in` scope with nothing
     /// indexed under it that lies outside a partial folder (`is_outside_folder`) is reported as
     /// `outside_folder_text`, still exit 1: the CLI says it cannot search there, where the MCP form answers it as
-    /// success text since MCP has no exit code. An answer from a partial folder (`is_partial_folder`) carries the
+    /// success text since MCP has no exit code. An answer from a partial folder (`is_partial_index`) carries the
     /// partial-index sign after the whole answer. A CLI command has no session focus.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let (mut out, mut err) = (Vec::new(), Vec::new());
@@ -98,6 +100,6 @@ fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, e
         }
     };
     let answered = !matches!(read, StateRead::Read { value: Err(_), .. });
-    let partial = answered && is_partial_folder(project.root());
+    let partial = answered && is_partial_index(project);
     write_grep_answer(read, &stale, &parsed.pattern, parsed.json, partial, out, err)
 }

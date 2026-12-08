@@ -1,19 +1,24 @@
 //! `write_grep_answer`: a grep answer read in one state of the index to the streams and the exit code (fork
-//! grep-command.ts `runGrepCommand`, the result and its catch, plus the lines of SPEC-codegraph-server rules 53 and 54).
+//! grep-command.ts `runGrepCommand`, the result and its catch, plus the lines of SPEC-codegraph-server rules 53, 54 and 56).
 
-use ::cli_support::write_partial_index_sign;
-use ::store::StateRead;
+use ::cli_support::{incomplete_index_alone, write_partial_index_sign};
+use ::store::{LayerState, StateRead};
 use ::tool_grep::grep::format::{format_grep_result, grep_result_json, zero_hit_note};
 use ::tool_grep::grep::result::GrepResult;
-use ::tool_support::completeness::{completeness_line, index_state_line, stale_file_lines, unsettled_completeness};
+use ::tool_support::completeness::{
+    completeness_line, index_state_line, stale_file_lines, unsettled_completeness,
+};
 use ::tool_support::handlers::{one_state_json, OneStateAnswer};
 use ::tool_support::text_search::GrepError;
 use std::io::Write;
 
 /// The answer of `read`, the search run in one state of the index, with `stale` the used files that differ on disk.
-/// Hits: the formatted result on `out`, a blank line, a `Stale:` line per stale file, then the `Index:` lines of the
-/// state read. Zero hits: the note on `err`, a blank line, then the same lines; `out` empty. `--json`: the result as
-/// JSON on `out`, zero hits included, with `indexState` and (when any) `staleFiles` as its last members. An unsettled
+/// Hits: the formatted result on `out`, a blank line, the completeness line when the index the state read shows is
+/// incomplete or unrecorded (`incomplete-index` alone; never `Complete.`), a `Stale:` line per stale file, then the
+/// `Index:` lines of the state read. Zero hits: the note on `err`, a blank line, then the same lines; `out` empty.
+/// `--json`: the result as JSON on `out`, zero hits included, with `completeness` (only from such an index),
+/// `indexState` and (when any) `staleFiles` as its last members, in that order (SPEC-codegraph-server rules 53 and
+/// 56). An unsettled
 /// read (every try saw a write) is cut short: the `cut-short` completeness line and the last `Index:` lines, or in
 /// JSON an object of `completeness` and `indexState`. Each is exit 0, and when `partial` carries the partial-index
 /// sign after the whole answer through `write_partial_index_sign`: the JSON's on `err`, the hits' and the unsettled
@@ -34,6 +39,7 @@ pub(crate) fn write_grep_answer(
             return 1;
         }
         StateRead::Read { value: Ok(result), states } if json => {
+            // `one_state_json` gives the rule 56 completeness (`incomplete-index` alone) to an answer that has none.
             let body = grep_result_json(&result);
             let answer = OneStateAnswer::Answer { body, tail: String::new(), completeness: None, used: Vec::new() };
             (json_text(StateRead::Read { value: answer, states }, stale), false)
@@ -66,13 +72,15 @@ pub(crate) fn write_grep_answer(
     0
 }
 
-/// The `Stale:` lines of `stale` (none when it is empty) and the `Index:` lines of `states`, each ending in "\n".
-fn state_lines(stale: &[String], states: &[::store::LayerState]) -> String {
+/// The completeness line of `states` (none from a complete index), the `Stale:` lines of `stale` (none when it is
+/// empty) and the `Index:` lines of `states`, each ending in "\n".
+fn state_lines(stale: &[String], states: &[LayerState]) -> String {
+    let line = incomplete_index_alone(states).map(|c| format!("{}\n", completeness_line(&c))).unwrap_or_default();
     let stale_lines = match stale {
         [] => String::new(),
         _ => format!("{}\n", stale_file_lines(stale)),
     };
-    format!("{stale_lines}{}\n", index_state_line(states))
+    format!("{line}{stale_lines}{}\n", index_state_line(states))
 }
 
 /// The one-state JSON answer of `read` (`one_state_json`) as one document ending in "\n".

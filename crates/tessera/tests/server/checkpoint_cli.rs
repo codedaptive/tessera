@@ -53,7 +53,7 @@ fn indexed(tag: &str) -> TempDir {
 }
 
 /// As `indexed`, with `git` the version control the build records its revision through (`codegraph index` passes
-/// `GitVcs`); `None` records no revision.
+/// `default_vcs()`); `None` records no revision.
 fn indexed_with(tag: &str, git: Option<&dyn ::repo_state::Vcs>) -> TempDir {
     let tmp = TempDir::new(tag);
     let root = init_repo(&tmp.path.join("repo"));
@@ -98,7 +98,7 @@ fn json_line(out: &str) -> Value {
 #[test]
 fn rit_a_synced_tree_counts_no_file_pending_and_is_fresh() {
     // Built as `codegraph index` builds, recording HEAD, so the answer's state names that revision.
-    let tmp = indexed_with("checkpoint-synced", Some(&::repo_state::GitVcs::default()));
+    let tmp = indexed_with("checkpoint-synced", Some(&::shared::git::default_vcs()));
     let root = tmp.path.join("repo");
     let (code, out, err) = checkpoint(&tmp, &["-j"], &root, &[]);
     assert_eq!(code, 0, "{out}{err}");

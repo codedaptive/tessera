@@ -1,12 +1,14 @@
 //! `IndexedHookIndex`: the real `HookIndex`, an `IndexedProject` read by its symbol lookup, its segment matches and the explore tool.
 
 use std::path::Path;
+use std::sync::Arc;
 
 use ::graph::graph::symbol_lookup::SymbolLookupHost;
-use ::repo_state::{detect_worktree_index_mismatch, worktree_mismatch_notice, GitVcs};
+use ::repo_state::{detect_worktree_index_mismatch, worktree_mismatch_notice};
 use ::server_core::projects::ProjectHandle;
+use ::shared::git::default_vcs;
 use ::tool_explore::handlers::explore::handle_explore;
-use ::tool_support::{folder::{is_partial_folder, PARTIAL_INDEX_SIGN}, text::trim_js_whitespace};
+use ::tool_support::{folder::{is_partial_index, PARTIAL_INDEX_SIGN}, text::trim_js_whitespace};
 use ::tool_support::project::{IndexedProject, SegmentMatch};
 use serde_json::{Map, Value};
 
@@ -17,13 +19,14 @@ use super::hook_index::HookIndex;
 /// `4fdda779`), which its hook relies on, so a prose prompt injects a short list rather than every related name.
 const SEGMENT_MATCH_LIMIT: usize = 6;
 
-/// An open project. Its explore answer carries the worktree notice the server's tool call adds (the fork's
+/// A project open in the machine server's table, shared with it: the store closes once the table and every call
+/// holding the project have let go of it. Its explore answer carries the worktree notice the server's tool call adds (the fork's
 /// `withWorktreeNotice`), which `handle_explore` itself does not write, and, when the answer is neither an error nor
 /// blank and the project root is a partial folder, `PARTIAL_INDEX_SIGN` and a blank line in front of it all: the hook
 /// caps its injection by cutting the end (`cap_prompt_hook_injection`), so a sign at the end of a long answer would
 /// be lost.
 pub(super) struct IndexedHookIndex {
-    pub(super) project: IndexedProject,
+    pub(super) project: Arc<IndexedProject>,
 }
 
 impl HookIndex for IndexedHookIndex {
@@ -32,7 +35,7 @@ impl HookIndex for IndexedHookIndex {
     }
 
     fn explore(&self, query: &str, cwd: &Path) -> HookAnswer {
-        let mismatch = detect_worktree_index_mismatch(&GitVcs::default(), cwd, self.project.root());
+        let mismatch = detect_worktree_index_mismatch(&default_vcs(), cwd, self.project.root());
         let args = Map::from_iter([("query".to_string(), Value::String(query.to_string()))]);
         let result = handle_explore(&self.project, &args, mismatch.as_ref());
         let is_error = result.is_error;
@@ -46,7 +49,7 @@ impl HookIndex for IndexedHookIndex {
         // Blank as `front_load` judges it, so a blank answer stays blank and injects nothing.
         if is_error
             || trim_js_whitespace(&text).is_empty()
-            || !is_partial_folder(self.project.root())
+            || !is_partial_index(&self.project)
         {
             return HookAnswer { is_error, text };
         }
@@ -69,7 +72,6 @@ impl HookIndex for IndexedHookIndex {
     }
 
     fn close(self: Box<Self>) {
-        // The hook has already answered; a store that fails to close has nothing to tell it.
-        let _ = self.project.close();
+        // Dropping the box lets go of this share; the server's table holds the project open for later calls.
     }
 }
