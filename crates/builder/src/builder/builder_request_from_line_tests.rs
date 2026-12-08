@@ -106,7 +106,15 @@ fn each_root_naming_op_reads_its_folder_and_an_absent_or_null_one_as_the_default
         ),
         (
             r#"{"id":10,"op":"index","root":"/p","folder":"cg-alt"}"#,
-            BuilderRequest::Index { id: 10, root: "/p".into(), folder: alt() },
+            BuilderRequest::Index { id: 10, root: "/p".into(), folder: alt(), quiet: false },
+        ),
+        (
+            r#"{"id":14,"op":"index","root":"/p","quiet":true}"#,
+            BuilderRequest::Index { id: 14, root: "/p".into(), folder: None, quiet: true },
+        ),
+        (
+            r#"{"id":15,"op":"index","root":"/p"}"#,
+            BuilderRequest::Index { id: 15, root: "/p".into(), folder: None, quiet: false },
         ),
         (
             r#"{"id":11,"op":"removeIndex","root":"/p","folder":"cg-alt"}"#,
@@ -129,6 +137,10 @@ fn each_root_naming_op_reads_its_folder_and_an_absent_or_null_one_as_the_default
     assert_eq!(written, r#"{"op":"sync","id":4,"root":"/p","folder":"cg-alt"}"#);
     let default = BuilderRequest::Sync { id: 4, root: "/p".into(), folder: None };
     assert_eq!(serde_json::to_string(&default).unwrap(), r#"{"op":"sync","id":4,"root":"/p"}"#);
+    let quiet = BuilderRequest::Index { id: 4, root: "/p".into(), folder: None, quiet: true };
+    assert_eq!(serde_json::to_string(&quiet).unwrap(), r#"{"op":"index","id":4,"root":"/p","quiet":true}"#);
+    let loud = BuilderRequest::Index { id: 4, root: "/p".into(), folder: None, quiet: false };
+    assert_eq!(serde_json::to_string(&loud).unwrap(), r#"{"op":"index","id":4,"root":"/p"}"#);
 }
 
 #[test]
