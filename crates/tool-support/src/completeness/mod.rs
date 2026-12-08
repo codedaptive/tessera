@@ -1,8 +1,9 @@
 //! Whether an answer is complete (SPEC-codegraph-server rules 45-47): the reasons an answer may be missing edges
 //! (`ReasonKind`, `CompletenessReason`), their plain words (`reason_details`), the judgement an answer collects
 //! (`Completeness`), its text line (`completeness_line`) and JSON object (`completeness_json`), and the reads the
-//! reasons share (`dispatch_reachable`, `unheld_paths`, and `stored_not_indexed_count`, the indexed files the
-//! `not-indexed` reason counts: store's failed-parse, needs-reindex, no-extractor and fallback-read files), the
+//! reasons share (`dispatch_reachable`, `unheld_paths`, and `stored_not_indexed_count`, what the `not-indexed`
+//! reason counts from the index: store's failed-parse, needs-reindex, no-extractor and fallback-read files, and the
+//! last whole-tree walk's ignored paths and passed-over files), the
 //! judgement of an answer over a set of nodes that the callers and impact answers share (`nodes_completeness`), the
 //! callers answer's judgement, called today by the MCP callers answer only (`callers_completeness`), and the judgement the callers
 //! and impact answers share for a symbol not found (`not_found_completeness`). The state an answer was read from

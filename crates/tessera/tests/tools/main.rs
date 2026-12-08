@@ -18,6 +18,8 @@
 //! and its diff and store seams are checked on their own (`blast_changed_files`, `blast_store_over`).
 //! CLI-chosen roots replace tool index selection and skip the worktree notice, while `codegraph_status` keeps its own
 //! worktree warning (`tool_cli_index_root`).
+//! The `not-indexed` reason adds the last whole-tree walk's ignored and passed-over counts from metadata, the
+//! topmost layer that holds them winning over the base (`tool_not_indexed_walk_counts`).
 //! Xiu Part B and C answers over indexed Rust and Python fixtures (`xiu_references`, `xiu_reachable`, `xiu_orphaned_by`, `xiu_inline_check`).
 
 mod blast_changed_files;
@@ -101,6 +103,7 @@ mod tool_node_handle_node_js_offset;
 mod tool_node_is_file_stale_on_disk;
 mod tool_node_render_node_section;
 mod tool_node_stale_node_section;
+mod tool_not_indexed_walk_counts;
 mod tool_orphans_check_index_currency;
 mod tool_orphans_completeness;
 mod tool_orphans_decl;
