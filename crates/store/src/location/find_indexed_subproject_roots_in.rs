@@ -25,7 +25,7 @@ const SUBPROJECT_SCAN_SKIP: [&str; 24] = [
 /// filesystem-root one, so a caller should pass `Some(home)`.
 ///
 /// `folder` is the data-folder name as `CODEGRAPH_DIR` would carry it (see `is_initialized_in`); `None` is
-/// `.codegraph`.
+/// the unset case (`database_path_in` gives the default name).
 pub fn find_indexed_subproject_roots_in(
     root: &Path,
     home: Option<&Path>,
