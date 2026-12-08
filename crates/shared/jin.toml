@@ -7,3 +7,9 @@ id     = "shared-unit"
 run    = "cargo test --manifest-path Cargo.toml --lib -- --skip integration::"
 covers = "package"
 level  = "unit"
+
+[[check]]
+id     = "shared-zone-lib"
+run    = "cargo test --manifest-path Cargo.toml --lib -- integration::"
+covers = "package"
+level  = "zone"

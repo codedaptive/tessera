@@ -15,7 +15,7 @@ impl LayeredStore {
     /// `StoreError::ReservedMetadataKey` before anything is deleted. The layer kind and other metadata stay, so the
     /// file is still an overlay, now unpinned, and reads are `StoreError::StaleLayer` until `write_batch_pinned` (or a
     /// `write_batch_with_metadata` carrying the pin) sets a pin. The base is not touched, so a removed key's merged
-    /// read falls through to the base (server spec rule 46).
+    /// read falls through to the base (server spec rule 11: the sync writes only to the overlay).
     pub fn clear_overlay_removing(&self, removed: &[&str]) -> Result<(), StoreError> {
         check_removed_metadata(&[], removed)?;
         self.overlay.write_transaction(|rows| {

@@ -1,0 +1,2 @@
+git::default_vcs_tests::integration::zit_default_vcs_answers_from_the_fixture_repository
+git::working_copy_root_tests::integration::zit_working_copy_root_resolves_fixture_paths
