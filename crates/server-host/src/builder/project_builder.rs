@@ -9,7 +9,8 @@ use std::path::Path;
 /// named paths of one through the session's fresh-sync handle, a CLI's `project seed` routed through the
 /// server asks it to `seed` a worktree, and a CLI's `project register` routed through the server asks it to
 /// `register` a root over a base.
-/// The engine's table asks it to `release` roots it lets go of; the maintenance timer asks it to `run_maintenance`.
+/// The engine's table asks it to `release` each root whose row in the server's own data folder it lets go of; the
+/// maintenance timer asks it to `run_maintenance`.
 /// Whoever made the engine `stop`s it once the engine has shut down.
 /// A builder that cannot help answers `None`.
 pub trait ProjectBuilder: Send + Sync {

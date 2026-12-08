@@ -5,8 +5,9 @@ use ::store::location::is_initialized_in;
 use std::path::{Path, PathBuf};
 
 /// The fork's `findNearestCodeGraphRoot`, for the data folder `folder` names (a request's raw `CODEGRAPH_DIR`;
-/// None is unset, so `.codegraph` by the store's policy, never the server's own environment): checks the starting
-/// directory, then each parent including the filesystem root. Only the owner's schema-aware initialization probe
+/// None is unset, so the store's default folder (`.codegraph`, or `.codegraph-wsl` on a Windows drive under WSL),
+/// never the server's own environment): checks the starting directory, then each parent including the filesystem
+/// root. Only the owner's schema-aware initialization probe
 /// admits an index; an empty data folder, interrupted schema-less database, or foreign file does not capture the
 /// walk. Lexical normalization keeps symlink spellings and their ancestor chain, even with a missing tail.
 pub fn nearest_index_root_in(path: &Path, folder: Option<&str>) -> Option<PathBuf> {
