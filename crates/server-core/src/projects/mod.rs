@@ -3,8 +3,10 @@
 //! (`set_pin_check`), or when a client asks for its release, pinned or not.
 //! The project handle is a trait: the server serves `::tool_support::project::IndexedProject` (opened by
 //! `::tool_support::project::open_indexed_project`, given by the CLI), and the stand-in `FakeProject` serves the tests.
-//! A table may tell a hook each root it lets go of (`with_release_hook`): the server's releases it from the
-//! index builder.
+//! Rows are keyed by canonical root and data folder (spec rule 39): `open_in` opens a request's folder, `open` the
+//! server's own, and a table opens another folder only with `with_opener_in`. A table may tell a hook the root and
+//! folder of each row it lets go of (`with_release_hook_in`, or `with_release_hook` for the root alone): the
+//! server's releases the root from the index builder.
 
 mod fake_project;
 mod fake_project_handle;
@@ -15,20 +17,26 @@ mod open_projects;
 mod open_projects_ask_pin_check;
 mod open_projects_close_all;
 mod open_projects_close_idle;
+mod open_projects_folder_key;
 mod open_projects_idle_timeout;
 mod open_projects_new;
 mod open_projects_next_due;
 mod open_projects_open;
+mod open_projects_open_in;
 mod open_projects_release;
+mod open_projects_release_in;
 mod open_projects_roots;
 mod open_projects_set_pin_check;
 mod open_projects_tell_released;
+mod open_projects_with_opener_in;
 mod open_projects_with_release_hook;
+mod open_projects_with_release_hook_in;
 pub mod project_as_any;
 mod project_handle;
 mod project_idle_env;
 pub mod project_idle_timeout;
 mod project_opener;
+mod project_opener_in;
 mod project_table;
 pub mod spawn_idle_closer;
 pub use fake_project::FakeProject;
@@ -39,6 +47,7 @@ pub use project_handle::ProjectHandle;
 pub use project_idle_env::PROJECT_IDLE_ENV;
 pub use project_idle_timeout::project_idle_timeout;
 pub use project_opener::ProjectOpener;
+pub use project_opener_in::ProjectOpenerIn;
 pub use spawn_idle_closer::spawn_idle_closer;
 use open_project::OpenProject;
 use project_table::ProjectTable;
@@ -61,6 +70,8 @@ mod open_projects_close_all_tests;
 #[cfg(test)]
 mod open_projects_close_idle_tests;
 #[cfg(test)]
+mod open_projects_folder_key_tests;
+#[cfg(test)]
 mod open_projects_idle_timeout_tests;
 #[cfg(test)]
 mod open_projects_new_tests;
@@ -69,7 +80,11 @@ mod open_projects_next_due_tests;
 #[cfg(test)]
 mod open_projects_open_tests;
 #[cfg(test)]
+mod open_projects_open_in_tests;
+#[cfg(test)]
 mod open_projects_release_tests;
+#[cfg(test)]
+mod open_projects_release_in_tests;
 #[cfg(test)]
 mod open_projects_set_pin_check_tests;
 #[cfg(test)]
@@ -79,7 +94,11 @@ mod open_projects_tell_released_tests;
 #[cfg(test)]
 mod open_projects_tests;
 #[cfg(test)]
+mod open_projects_with_opener_in_tests;
+#[cfg(test)]
 mod open_projects_with_release_hook_tests;
+#[cfg(test)]
+mod open_projects_with_release_hook_in_tests;
 #[cfg(test)]
 mod project_as_any_tests;
 #[cfg(test)]
@@ -90,6 +109,8 @@ mod project_idle_env_tests;
 mod project_idle_timeout_tests;
 #[cfg(test)]
 mod project_opener_tests;
+#[cfg(test)]
+mod project_opener_in_tests;
 #[cfg(test)]
 mod project_table_tests;
 #[cfg(test)]

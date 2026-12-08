@@ -1,4 +1,4 @@
-use super::test_opener::{counting_opener, Counts};
+use super::test_opener::{counting_opener, counting_opener_in, Counts};
 use super::OpenProjects;
 use ::shared::test_repo::TempDir;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -26,6 +26,24 @@ fn closes_the_projects_idle_past_the_timeout_and_keeps_the_rest() {
     let closed = table.close_idle(a_used + Duration::from_secs(600));
     assert_eq!(closed, vec![a.clone()]);
     assert_eq!(table.roots(), vec![b.clone()]);
+    assert_eq!(counts.get(), (2, 1));
+}
+
+/// With `CODEGRAPH_DIR` unset in the test process, the server's own folder is `.codegraph` (key None).
+#[test]
+fn an_idle_folders_row_closes_and_the_same_roots_row_in_another_folder_stays() {
+    let tmp = TempDir::new("proj-idle-folder");
+    let counts = Arc::new(Counts::default());
+    let table = OpenProjects::new(counting_opener(counts.clone()), Some(Duration::from_secs(600)))
+        .with_opener_in(counting_opener_in(counts.clone(), Arc::new(Mutex::new(Vec::new()))));
+    drop(table.open_in(&tmp.path, Some(".codegraph-x")).unwrap());
+    let x_used = Instant::now();
+    std::thread::sleep(Duration::from_millis(20));
+    drop(table.open(&tmp.path).unwrap());
+    assert_eq!(table.close_idle(x_used + Duration::from_secs(600)), vec![tmp.path.clone()]);
+    let folders: Vec<Option<String>> =
+        table.table.lock().unwrap().rows.iter().map(|r| r.folder.clone()).collect();
+    assert_eq!(folders, [None]);
     assert_eq!(counts.get(), (2, 1));
 }
 
