@@ -16,11 +16,11 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 
 Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast, orphans and suspects are on main. `codegraph_symbol`, `codegraph_symbols_in` (crate `tool-symbol`) and `codegraph_changed` (crate `tool-changed`) are registered by `tool_registry()` (`crates/cli/src/registry/tool_registry.rs`); `codegraph_parse_check` (crate `tool-parse-check`) is a handler and tool in its own crate, not yet registered. "Tools served" has the table.
 
-`codegraph_references`, `codegraph_reachable` and `codegraph_orphaned_by` are built in tool-orphans and proven by the `xiu_*` ZITs in `crates/tessera/tests/tools`. `tool_registry()` does not register them yet. `from_outside` lacks rule 60's workspace-boundary condition until order `tools-xiu-part-c` adds it (resolve's `workspace_unit` API is on develop, d1d3cd76c).
+`codegraph_references`, `codegraph_reachable` and `codegraph_orphaned_by` are built in tool-orphans and proven by the `xiu_*` ZITs in `crates/tessera/tests/tools`. `tool_registry()` does not register them yet.
 
 ## Boundary
 
-**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-symbol`, `tool-changed`, `tool-parse-check`, `tool-nav`, `tool-status`, `tool-blast`, `tool-orphans` (also `orphans/{references,reach,orphaned_by}` and `handlers/{references,reachable,orphaned_by}`), `tool-suspects`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
+**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-symbol`, `tool-changed`, `tool-parse-check` (also `handlers/{xiu_parse_check,xiu_module_path,xiu_imports}`), `tool-nav`, `tool-status`, `tool-blast`, `tool-orphans` (also `orphans/{references,reach,orphaned_by}` and `handlers/{references,reachable,orphaned_by,inline_check}`), `tool-suspects`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
 
 **Consumes, by import (counted with grep over `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src`, not every use reviewed):**
 
@@ -60,6 +60,9 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `ProjectTool`: `registry/project_tool.rs`. A handler served as the server's `Tool`; shares the admission path in
   `registry/project_tool_answer_call.rs`.
 - `ProjectAnswer`: `registry/project_answer.rs`. The answer function a project tool is served by.
+- `admit_call_root()`: `registry/admit_call_root.rs`. Picks the call's root (CLI root, selection, else the caller's
+  no-index fallback), then refuses, in order: a root outside the anchor, the named path arguments, a sensitive
+  `projectPath` or picked root.
 - `refuse_path_argument()`, `not_indexed_text()`: `registry/`. Refusal and not-indexed answers.
 - `OPEN_FAILURE_GUIDANCE`: `handlers/open_failure_guidance.rs`. The text appended to the message when a project's
   index cannot be opened, by the admission path and by grep's nearest-root open.
@@ -112,12 +115,18 @@ server spec rules 33-36)
 **Xiu parse check** (`crates/tool-parse-check/src/handlers/xiu_parse_check/`, A3 `codegraph_parse_check`; server spec rule 37)
 
 - `ParseCheckTool` (plain and session calls), `parse_check_definition()`, `handle_parse_check(args, root)`,
-  `parse_check_json(answer)`: pick the call's project root as the other tools do (no index: `projectPath`) and check
+  `parse_check_json(answer)`: admit the call's root with tool-support's `admit_call_root` as the other tools do (no index: `projectPath`; a root
+  outside the repository gets the admission guidance, a sensitive path an error) and check
   the `content` argument as the text of `path` with extract's `parse_check`, with the language picked as the indexer
   picks it, the root's codegraph.json extension mappings included (`source_files::load_extension_overrides(root)`).
   Answers `{"parses": true}`, or `{"parses": false, "errors": [{"line", "col", "message"}]}` (1-based line, 0-based
   UTF-16 col); a file with no tree to check answers `parses: false`, `errors: []` and `unsupported` in plain words.
   It opens no project, answers from no index and writes nothing of its own.
+
+**Xiu module path and imports** (`crates/tool-parse-check/src/handlers/xiu_module_path/` and `xiu_imports/`, C1 and C2)
+
+- `codegraph_module_path` (`handlers::xiu_module_path`, rule 62): `::resolve::module_path` over a `StoreContext` of the project's index, answered in one index state; `hash` null for a path not yet on disk; `not_found` for no module path or a file indexed as another language; `unsupported` for languages other than Rust and Python.
+- `codegraph_imports` (`handlers::xiu_imports`, rule 63): `::extract::imports` over the file's disk bytes; a stale file is caught up once, and still stale answers `stale: true` with no imports; `not_indexed` and `unsupported` as A2 and rule 57 give.
 
 **Graph** (`graph/`)
 
@@ -285,7 +294,8 @@ server spec rules 33-36)
   and the `Index:` lines; in JSON it is the object of `message`, `completeness` (complete false, reason `not-run` with
   its detail), `indexState`, and `staleFiles` when a file is stale; guidance
   given before any read (`Guidance`) has none, in either format.
-- tool-orphans also holds Xiu's B1 `codegraph_references` (`handlers/references`, rules 57 and 59, rules in `orphans/references`), B2 `codegraph_reachable` (`handlers/reachable`, rules 57 and 60, rules in `orphans/reach`) and B3 `codegraph_orphaned_by` (`handlers/orphaned_by`, rules 57 and 61, rules in `orphans/orphaned_by`). They read through `ProjectIo`, which is `OrphansIo` with no diff. `orphans/exclusion.rs` holds the exclusion chain; `classify` runs the orphan rule after it.
+- tool-orphans also holds Xiu's B1 `codegraph_references` (`handlers/references`, rules 57 and 59, rules in `orphans/references`), B2 `codegraph_reachable` (`handlers/reachable`, rules 57 and 60, rules in `orphans/reach`) and B3 `codegraph_orphaned_by` (`handlers/orphaned_by`, rules 57 and 61, rules in `orphans/orphaned_by`). `from_outside` includes rule 60's workspace boundary: a use in another `::resolve::workspace_unit` than the symbol's file (`orphans/reach/crosses_unit.rs`). They read through `ProjectIo`, which is `OrphansIo` with no diff. `orphans/exclusion.rs` holds the exclusion chain; `classify` runs the orphan rule after it.
+- tool-orphans also holds Xiu's C3 `codegraph_inline_check` (`handlers/inline_check`, rule 64): extract's `inline_facts` gives reasons 1-4 and 6, and `inline_verdict` slots side-effect-arg between multi-return and not-single-statement. Call sites are B1's `use` places from `calls` edges (`Place.call`), stale files' left out, each with `side_effects` from `arg_side_effects` (no call found or unsupported counts as true). Both answers carry `call_sites`, `files` and completeness (`nodes_completeness` with the name-only call sites counted).
 - `tool_orphans::orphans::base_required(base: Option<&str>) -> Option<&'static str>`: `crates/tool-orphans`. The
   orphans CLI line `✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and
   HEAD` when `base` is missing or empty, else `None`. `run_orphans` makes its first check with it, so the text lives in
@@ -408,7 +418,8 @@ tool-session context").
   on only when one connection holds one durable context (tools-explore-dedup-optin, 2026-11-03; Kong K-15).
 - **Builder presence.** `SessionCall.has_builder` reports the engine's configuration, not readiness. It is set
   only from the engine. Tools pass it, through `call_in_session`, to the server's
-  `select_index_root_for_call` for every project tool and explore (`registry/project_tool_answer_call.rs`), unless the
+  `select_index_root_for_call`, called from `admit_call_root` (`registry/admit_call_root.rs`) for every project tool and
+  explore (through `registry/project_tool_answer_call.rs`) and for `codegraph_parse_check`, unless the
   session carries a CLI-chosen root (`SessionCall.cli_index_root`), which replaces that selection; `codegraph_grep`
   applies the same root in place of its nearest-index rule; a bare `call` uses the no-builder rules. The plain `ToolCall` carries no such flag.
 
@@ -448,6 +459,8 @@ come with tools-explore.
 | `handlers/xiu_symbol/` (`tool-symbol`) | A1 `codegraph_symbol` and A2 `codegraph_symbols_in`, their definitions, answers and tools. The lookup, staleness and not-indexed helpers come from tool-support `handlers/xiu`. Reads tool-support, server-core, graph, repo-state and serde_json. |
 | `handlers/xiu_changed/` (`tool-changed`) | `codegraph_changed`: the accepted and refused paths, re-read through the lent builder. |
 | `handlers/xiu_parse_check/` (`tool-parse-check`) | `codegraph_parse_check`: a file's given text checked with the grammar the indexer would use, project mappings included; errors, or why there is no tree. |
+| `handlers/xiu_module_path/` (`tool-parse-check`) | `codegraph_module_path`: its definition, answer and tool. |
+| `handlers/xiu_imports/` (`tool-parse-check`) | `codegraph_imports`: its definition, answer and tool. |
 | `handlers/search/` | `codegraph_search`: hits and their formatting. |
 | `handlers/status/` | `codegraph_status`: facts, the changes since the index (measured by sync), rendering. |
 | `handlers/symbols/` | `find_all_symbols` and the did-you-mean and aggregation notes; shared neighbour and node-list text. |
@@ -480,7 +493,7 @@ Fork paths are from the lane's breakdown (`workcrews/tools/ledger/reports/tools-
 | grep's text stage (indexed files in scope, in-process regex search, hit cap, JS pattern check) | tool-support `text_search/` | On main: moved down from tool-grep for grep and orphans (S-129). |
 | `blast` (blast, diff, focus, render) | `crates/tool-blast` (`blast/`, `focus/`, `render/`); the diff in `queries_shared/changed_files.rs` over `Vcs` | On main (tools-blast). |
 | `suspects` (`findSuspectsInDb`, the suspects report) | `crates/tool-suspects` (`suspects/`, `handlers/suspects/`) | On main (tools-suspects). |
-| `orphans` | `crates/tool-orphans` (`orphans/` with `references/`, `reach/` and `orphaned_by/`, `parse/`, `io/`, `store/`, `freshness/`, `report/`, `render/`, `handlers/{orphans,references,reachable,orphaned_by}/`) | On main (tools-orphans); its text search goes through tool-support `text_search/` (S-129) and its pre-images through `Vcs::file_at_revision` (S-121). |
+| `orphans` | `crates/tool-orphans` (`orphans/` with `references/`, `reach/` and `orphaned_by/`, `parse/`, `io/`, `store/`, `freshness/`, `report/`, `render/`, `handlers/{orphans,references,reachable,orphaned_by,inline_check}/`) | On main (tools-orphans); its text search goes through tool-support `text_search/` (S-129) and its pre-images through `Vcs::file_at_revision` (S-121). |
 | `fresh` (answer and index freshness) | `checkpoint/` | On main: the checkpoint footer (S-112) with the fork's dirty hash, and the bounded fresh wait (tools-fresh). |
 | `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
 | `db/queries.ts` (dominant file, name substring) | store lane | Store's, not tools'. |
@@ -582,9 +595,10 @@ unit test: the lib test binary would race sync's two 8 s default assertions.
   - The fork's win32 path branch is not ported.
 - **Sensitive paths.** The fork's sensitive-directory refusal at grep's two checks (grep-mcp.ts:45, 50) landed with
   tools-sensitive-path (7e310da1). The checks live in `shared::sensitive_path` (S-71 step 2): `validate_project_path`,
-  `validate_project_path_with_home`, `sensitive_directory_refusal` and `sensitive_directory_refusal_with_home`. Both
-  callers pass `shared`'s `validate_project_path` to the registry's `refuse_sensitive_path`: the admission path
-  (`project_tool_answer_call.rs`) and grep's nearest-root check (`grep_tool_call.rs`); tool-support's own
+  `validate_project_path_with_home`, `sensitive_directory_refusal` and `sensitive_directory_refusal_with_home`. Callers
+  pass `shared`'s `validate_project_path` to the registry's `refuse_sensitive_path`: `admit_call_root`
+  (`registry/admit_call_root.rs`), which `project_tool_answer_call.rs` and `codegraph_parse_check` call, and grep's
+  nearest-root check (`grep_tool_call.rs`); tool-support's own
   `sensitive_path/` copy is gone. The tests stay beside the code in
   `shared` (S-75: no fixture above it).
 

@@ -19,7 +19,7 @@ fn orphans_definition_includes_answer_checkpoint_properties() {
     assert_eq!(tool.definition(), expected);
 }
 
-// Real git repositories and a real store: integration (rule 11).
+// Real git repositories and a real store: integration.
 mod integration {
     use super::*;
     use ::server_core::allowlist::ToolAllowlist;

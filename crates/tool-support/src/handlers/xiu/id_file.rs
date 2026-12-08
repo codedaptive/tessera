@@ -1,6 +1,6 @@
 //! `id_file`: the file a symbol id names, when a Xiu answer's symbol argument is one.
 //!
-//! It reads the index's store and the disk, so it has no unit test. The ZITs in
+//! It reads the index's store and the disk, so it has no unit test. The integration tests in
 //! `crates/tool-symbol/tests/tool_symbol/xiu_symbol.rs` prove it through A1: `zit_symbol_id_and_qualified_name`,
 //! `zit_symbol_id_dot_relative_reads_as_name`, `zit_symbol_id_absolute_reads_as_name` and `zit_symbol_id_unindexed_file`.
 

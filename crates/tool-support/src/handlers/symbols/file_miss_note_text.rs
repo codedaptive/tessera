@@ -4,7 +4,7 @@ use super::file_filter_note_text::file_filter_note_text;
 use crate::folder::outside_folder_text;
 
 /// The note text alone, with no prefix, for a `file` hint that matched no definition: when the hint is a path outside
-/// a partial folder (`outside`, S-640 item 2), `outside_folder_text` and that every definition is shown instead;
+/// a partial folder (`outside`, spec rule 3), `outside_folder_text` and that every definition is shown instead;
 /// otherwise `file_filter_note_text`. `file_filter_note` wraps it as a quoted note, and it is public so other crates can
 /// print the same words.
 pub fn file_miss_note_text(symbol: &str, file: &str, outside: bool) -> String {

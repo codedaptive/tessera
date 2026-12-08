@@ -1,6 +1,6 @@
 //! `files_json`: the `files` array of a Xiu Part B answer (server spec rule 57).
 //!
-//! It reads files on disk and the index's store, so it has no unit test. The ZITs in
+//! It reads files on disk and the index's store, so it has no unit test. The integration tests in
 //! `crates/tessera/tests/tools/xiu_references.rs` (`zit_xiu_references_rust`, `zit_xiu_references_python`,
 //! `zit_xiu_references_stale_file_omits_places`), `xiu_reachable.rs` and `xiu_orphaned_by.rs` prove it through B1-B3.
 

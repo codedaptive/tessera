@@ -3,8 +3,9 @@
 //! blast already shares are tool-support's `queries_shared`. The rules read the index and the files through the
 //! `OrphansStore` and `OrphansIo` traits; `store` and `io` implement them over the index's read traits, git and the
 //! indexed-text search, and `handlers::orphans` serves the tool. The crate also serves Xiu's `codegraph_references`,
-//! `codegraph_reachable` and `codegraph_orphaned_by` (`handlers::{references, reachable, orphaned_by}`), which read the
-//! index and the files through `ProjectIo`, the same reads with no diff.
+//! `codegraph_reachable`, `codegraph_orphaned_by` and `codegraph_inline_check`
+//! (`handlers::{references, reachable, orphaned_by, inline_check}`), which read the index and the files through
+//! `ProjectIo`, the same reads with no diff.
 
 pub mod freshness;
 pub mod handlers;

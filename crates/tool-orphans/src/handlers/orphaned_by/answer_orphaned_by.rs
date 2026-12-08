@@ -1,6 +1,6 @@
 //! `answer_orphaned_by`: Xiu's B3 answer, the symbols a set would leave unreached (server spec rules 57 and 61).
 //!
-//! It opens the index and reads files on disk, so it has no unit test. The ZITs in
+//! It opens the index and reads files on disk, so it has no unit test. The integration tests in
 //! crates/tessera/tests/tools/xiu_orphaned_by.rs prove it.
 
 use super::orphaned_by_read::orphaned_by_read;

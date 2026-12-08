@@ -7,7 +7,7 @@ use ::store::{Store, StoreBatch};
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Value};
 
-// Every test opens a real Store on disk: integration (rule 11, agent-ae17dfe0d1e1e0d78#3).
+// Every test opens a real Store on disk: integration.
 mod integration {
     use super::*;
 

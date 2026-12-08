@@ -1,6 +1,6 @@
 //! `answer_reachable`: Xiu's B2 answer, who reaches one symbol (server spec rules 57 and 60).
 //!
-//! It opens the index and reads files on disk, so it has no unit test. The ZIT
+//! It opens the index and reads files on disk, so it has no unit test. The integration test
 //! `crates/tessera/tests/tools/xiu_reachable.rs` proves it.
 
 use super::read_reachable::read_reachable;

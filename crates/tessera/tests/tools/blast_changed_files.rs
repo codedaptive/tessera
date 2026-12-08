@@ -1,7 +1,7 @@
-//! tool-support's `changed_files` over real git through `GitVcs` (Orc #8969): renames, deletion hunks, a C-quoted
-//! path and a project root below the repository's. The expected values are the fork's (blast/diff.ts
-//! `changedFiles`, `diffFiles`, `applyHunks` at 4fdda779): post-image ranges, a pure deletion as the line before
-//! the gap (0 at the top), paths relative to the project root and limited to it.
+//! tool-support's `changed_files` over real git through `GitVcs`: renames, deletion hunks, a C-quoted path and a
+//! project root below the repository's. The expected values are the fork's (blast/diff.ts `changedFiles`, `diffFiles`,
+//! `applyHunks` at 4fdda779): post-image ranges, a pure deletion as the line before the gap (0 at the top), paths
+//! relative to the project root and limited to it.
 
 use ::tool_support::queries_shared::{changed_files, ChangeStatus, ChangedFile, LineRange};
 use ::vcs::GitVcs;

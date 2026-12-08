@@ -2,6 +2,7 @@
 //! symbol's `Reach`, its `by` entries (`ReachUse`, each `use_kind`), and `from_outside` as judged for the asker's
 //! `FolderShape`.
 
+mod crosses_unit;
 mod find_reach;
 mod folder_shape;
 mod from_outside;
@@ -18,6 +19,8 @@ pub use from_outside::from_outside;
 pub use reach_type::Reach;
 pub use reach_use::ReachUse;
 pub use use_kind::use_kind;
+#[cfg(test)]
+mod crosses_unit_tests;
 #[cfg(test)]
 mod from_outside_tests;
 #[cfg(test)]

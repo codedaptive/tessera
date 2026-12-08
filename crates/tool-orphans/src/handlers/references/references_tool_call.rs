@@ -1,7 +1,7 @@
 //! `Tool` methods: shared admission, then `answer_references` on the project it opened.
 //!
-//! No sibling test: it only hands the opened project to `handle_references` or `answer_references`; no test calls
-//! it, since `tool_registry()` does not register the tool yet and the ZITs call `answer_references` directly.
+//! No sibling test: it only hands the opened project to `handle_references` or `answer_references`, and the integration
+//! tests call `answer_references` directly.
 
 use super::{answer_references, handle_references, references_tool::ReferencesTool};
 use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};

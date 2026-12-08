@@ -1,6 +1,6 @@
 //! `file_stale`: whether a file on disk is behind the index, read from its record now.
 //!
-//! It reads the index's store and a file on disk, so it has no unit test. The ZITs prove it:
+//! It reads the index's store and a file on disk, so it has no unit test. The integration tests prove it:
 //! `zit_xiu_references_stale_file_omits_places` (crates/tessera/tests/tools/xiu_references.rs) and
 //! `zit_symbol_stale_caught_up` and `zit_symbol_stale_past_bound` (crates/tool-symbol/tests/tool_symbol/xiu_symbol.rs).
 

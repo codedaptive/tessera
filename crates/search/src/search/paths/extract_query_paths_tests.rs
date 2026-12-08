@@ -179,7 +179,7 @@ fn resolves_a_route_group_path() {
 
 #[test]
 fn resolves_an_absolute_path_by_walking_suffixes() {
-    let out = run("fix /Users/colby/dev/beads-live-dashboard/src/lib/chat-manager.ts");
+    let out = run("fix /home/dev/beads-live-dashboard/src/lib/chat-manager.ts");
     assert_eq!(out.pinned_files, vec![CHAT]);
 }
 

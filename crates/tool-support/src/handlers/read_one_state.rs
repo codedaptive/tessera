@@ -1,5 +1,6 @@
 //! `read_one_state`: a tool's read in one state of the index, with the used files that differ on disk.
-//! No sibling test: it reads a real store. The ZITs of crates/tessera/tests/tools/tool_index_state_all.rs prove it.
+//! No sibling test: it reads a real store. The integration tests of crates/tessera/tests/tools/tool_index_state_all.rs
+//! prove it.
 
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolResult;

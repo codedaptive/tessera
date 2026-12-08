@@ -39,6 +39,7 @@ pub(super) fn use_places(
         kind,
         verified,
         name_only: guess && u.kind == "calls",
+        call: u.kind == "calls",
     };
     let Some(line) = u.recorded_line else {
         let language = cached_nodes(st, std::slice::from_ref(&u.source))?.pop().map(|n| n.language).unwrap_or_default();

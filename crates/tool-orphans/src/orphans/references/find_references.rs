@@ -23,7 +23,7 @@ use store::StoreError;
 ///   `exports`; uses from inside its own lines too, so a recursive call is a place), by `use_places`.
 /// - `test-name`: per verified place, the tests named after it that hold it (`test_name_places`).
 ///
-/// Two places at one position are one: it is verified, or name-only, when either is; its kind is the first found.
+/// Two places at one position are one: it is verified, name-only, or a call, when either is; its kind is the first found.
 pub fn find_references(
     store: &dyn OrphansStore,
     io: &dyn OrphansIo,
@@ -45,6 +45,7 @@ pub fn find_references(
             kind: "definition",
             verified: true,
             name_only: false,
+            call: false,
         })
         .into_iter()
         .collect();
@@ -63,6 +64,7 @@ pub fn find_references(
             .and_modify(|kept| {
                 kept.verified |= place.verified;
                 kept.name_only |= place.name_only;
+                kept.call |= place.call;
             })
             .or_insert(place);
     }

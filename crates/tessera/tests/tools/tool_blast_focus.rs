@@ -1,6 +1,6 @@
-//! `codegraph_blast` from a session with a focus, and its json report, over a real git repository and index
-//! (Orc #8969). The fork's split: dependents inside the focus are listed first, the rest under `## Outside focus (N)`
-//! (render.ts `textReport`), and json carries them as `outsideFocus` (blast.ts `BlastReport`, at 4fdda779).
+//! `codegraph_blast` from a session with a focus, and its json report, over a real git repository and index. The fork's
+//! split: dependents inside the focus are listed first, the rest under `## Outside focus (N)` (render.ts `textReport`),
+//! and json carries them as `outsideFocus` (blast.ts `BlastReport`, at 4fdda779).
 
 use serde_json::{json, Value};
 

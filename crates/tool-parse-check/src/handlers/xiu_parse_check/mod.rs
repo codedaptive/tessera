@@ -5,14 +5,12 @@
 mod handle_parse_check;
 mod parse_check_definition;
 mod parse_check_json;
-mod parse_check_root;
 mod parse_check_tool;
 mod parse_check_tool_call;
 pub use handle_parse_check::handle_parse_check;
 pub use parse_check_definition::parse_check_definition;
 pub use parse_check_json::parse_check_json;
 pub use parse_check_tool::ParseCheckTool;
-use parse_check_root::parse_check_root;
 #[cfg(test)]
 mod handle_parse_check_tests;
 #[cfg(test)]

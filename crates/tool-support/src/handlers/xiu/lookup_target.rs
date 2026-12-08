@@ -1,6 +1,6 @@
 //! `lookup_target`: the one symbol a Xiu Part B answer's symbol argument names (server spec rule 57).
 //!
-//! It opens the index and reads files on disk, so it has no unit test. The ZITs in
+//! It opens the index and reads files on disk, so it has no unit test. The integration tests in
 //! `crates/tessera/tests/tools/xiu_references.rs`, `xiu_reachable.rs` and `xiu_orphaned_by.rs` prove it through
 //! B1-B3.
 

@@ -1,9 +1,6 @@
 //! `ProjectTool::answer_call`: the shared project admission and answer execution behind `call_with_answer` and
 //! `call_with_session_answer`.
-use super::{
-    not_indexed_text::not_indexed_text, project_tool::ProjectTool,
-    refuse_path_argument::refuse_path_argument, refuse_sensitive_path,
-};
+use super::{admit_call_root, not_indexed_text::not_indexed_text, project_tool::ProjectTool};
 use crate::checkpoint::{
     append_checkpoint_footer, fresh_asked, fresh_checkpoint, measure_pending, read_checkpoint,
 };
@@ -17,8 +14,6 @@ use ::repo_state::detect_worktree_index_mismatch;
 use ::repo_state::worktree_mismatch_notice;
 use ::repo_state::GitVcs;
 use ::repo_state::WorktreeIndexMismatch;
-use ::server_core::anchor::index_root_admission;
-use ::server_core::anchor::select_index_root_for_call;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::FreshSync;
 use ::server_core::protocol::ToolCall;
@@ -53,28 +48,17 @@ impl ProjectTool {
             Option<&WorktreeIndexMismatch>,
         ) -> ToolResult,
     ) -> Result<ToolResult, String> {
-        let root = match cli_index_root {
-            Some(root) => Some(root.to_path_buf()),
-            None => select_index_root_for_call(&call.project_path, has_builder),
+        let root = match admit_call_root(
+            call,
+            has_builder,
+            cli_index_root,
+            None,
+            &["path", "pattern"],
+            validate_project_path,
+        ) {
+            Ok(root) => root,
+            Err(refusal) => return Ok(refusal),
         };
-        if let Some(refusal) = root
-            .as_deref()
-            .and_then(|r| index_root_admission(&call.anchor, r))
-        {
-            return Ok(ToolResult::text(refusal));
-        }
-        for name in ["path", "pattern"] {
-            if let Some(refused) = refuse_path_argument(&call.args, name) {
-                return Ok(refused);
-            }
-        }
-        // Fork src/mcp/tools.ts:3695-3727 runs path checks before getCodeGraph, which selects and
-        // refuses at :2735-2736. PathRefusalError uses errorResult (:3843-3844, :10153-10157).
-        if let Some(message) =
-            refuse_sensitive_path(&call.project_path, root.as_deref(), validate_project_path)
-        {
-            return Ok(error_result(&message));
-        }
         let Some(root) = root else {
             return Ok(ToolResult::text(not_indexed_text(&call.project_path)));
         };

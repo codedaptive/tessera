@@ -26,7 +26,7 @@ pub(super) fn context_rerank(
             r.score *= 0.3;
         }
     }
-    // Store owns all dominant-file filtering, floor, runner-up selection and memoization (S-15/S-16).
+    // Store owns all dominant-file filtering, floor, runner-up selection and memoization.
     if let Some(d) = project
         .graph()
         .store()

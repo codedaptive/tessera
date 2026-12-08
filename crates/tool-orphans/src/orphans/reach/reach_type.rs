@@ -1,7 +1,7 @@
 //! `Reach`: what `find_reach` found for one symbol. Named `reach_type.rs` because the folder is `reach`.
 //!
-//! A plain data type, so it has no test; the ZIT crates/tessera/tests/tools/xiu_reachable.rs reads it through
-//! `answer_reachable`.
+//! A plain data type, so it has no test; the integration test crates/tessera/tests/tools/xiu_reachable.rs reads it
+//! through `answer_reachable`.
 
 use super::ReachUse;
 

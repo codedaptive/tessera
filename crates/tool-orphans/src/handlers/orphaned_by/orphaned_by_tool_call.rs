@@ -1,7 +1,7 @@
 //! `Tool` methods: shared admission, then `answer_orphaned_by` on the project it opened.
 //!
-//! No sibling test: it only hands the opened project to `handle_orphaned_by` or `answer_orphaned_by`; no test calls
-//! it, since `tool_registry()` does not register the tool yet and the ZITs call `answer_orphaned_by` directly.
+//! No sibling test: it only hands the opened project to `handle_orphaned_by` or `answer_orphaned_by`, and the
+//! integration tests call `answer_orphaned_by` directly.
 
 use super::{answer_orphaned_by, handle_orphaned_by, OrphanedByTool};
 use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};

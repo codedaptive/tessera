@@ -120,7 +120,7 @@ fn rit_tools_status_changes_seam_renders_the_counts_or_the_unknown_line() {
     assert!(status_text(failed).contains(&format!("\n{UNKNOWN_LINE}\n")));
 }
 
-// Real project and real measurement: integration (rule 11).
+// Real project and real measurement: integration.
 mod integration {
     use super::*;
 

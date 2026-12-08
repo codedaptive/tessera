@@ -2415,10 +2415,13 @@ dependencies = [
 name = "tool-orphans"
 version = "0.1.0"
 dependencies = [
+ "extract",
  "extract-base",
  "graph",
  "regex",
  "repo-state",
+ "resolve",
+ "resolve-base",
  "serde_json",
  "server-core",
  "shared",
@@ -2435,6 +2438,12 @@ name = "tool-parse-check"
 version = "0.1.0"
 dependencies = [
  "extract",
+ "graph",
+ "index",
+ "repo-state",
+ "resolve",
+ "resolve-base",
+ "search",
  "serde_json",
  "server-core",
  "shared",

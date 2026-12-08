@@ -1,8 +1,8 @@
-//! S-25: explore's two texts name `codegraph_node` only when the session's own allowlist lists it. The dynamic-boundary
-//! hint and the trimmed-section note both ask `session.allowlist.is_listed("codegraph_node")`. The trusted context
-//! arrives through the registered `Tool::call_in_session`; wire keys cannot alter either text. Explore records its
-//! answer into the session slot, but the listing text never reads that history, so each policy comparison below uses
-//! a fresh session slot per call.
+//! Explore's two texts name `codegraph_node` only when the session's own allowlist lists it. The dynamic-boundary hint
+//! and the trimmed-section note both ask `session.allowlist.is_listed("codegraph_node")`. The trusted context arrives
+//! through the registered `Tool::call_in_session`; wire keys cannot alter either text. Explore records its answer
+//! into the session slot, but the listing text never reads that history, so each policy comparison below uses a fresh
+//! session slot per call.
 use std::any::Any;
 use std::sync::Mutex;
 

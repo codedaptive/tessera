@@ -1,6 +1,6 @@
 //! `answer_json_in_one_state_caught_up`: a tool's JSON answer read in one state of the index, caught up once first
 //! when the read used a stale file.
-//! No sibling test: it reads a real store. The Xiu Part B ZITs prove it through B1-B3:
+//! No sibling test: it reads a real store. The Xiu Part B integration tests prove it through B1-B3:
 //! crates/tessera/tests/tools/xiu_references.rs (`zit_xiu_references_stale_file_omits_places` among them),
 //! xiu_reachable.rs and xiu_orphaned_by.rs.
 

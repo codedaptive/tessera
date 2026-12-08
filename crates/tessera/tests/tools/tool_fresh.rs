@@ -1,8 +1,7 @@
-//! `fresh: true` through a served tool in a session (tools-fresh hand-back, "Nagatha's tests"): the registered
-//! `codegraph_files` tool, a real index (`IndexedRepo`) and a `FreshSync` lent through `SessionCall::with_fresh_sync`
-//! that really syncs the root with `sync_repo`. The wait runs before the answer, so the answer lists the file the sync
-//! added and ends `pending=0 fresh=yes`, though the call asks for no `checkpoint`; `fresh: false` neither syncs nor adds
-//! a footer.
+//! `fresh: true` through a served tool in a session: the registered `codegraph_files` tool, a real index
+//! (`IndexedRepo`) and a `FreshSync` lent through `SessionCall::with_fresh_sync` that really syncs the root with
+//! `sync_repo`. The wait runs before the answer, so the answer lists the file the sync added and ends
+//! `pending=0 fresh=yes`, though the call asks for no `checkpoint`; `fresh: false` neither syncs nor adds a footer.
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
