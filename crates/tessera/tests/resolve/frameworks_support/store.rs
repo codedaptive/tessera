@@ -149,6 +149,10 @@ pub fn store_run_with_refs(
     for (path, content) in src {
         write_file(&root, path, content);
         let language = detect_language(path, Some(content), None, None);
+        // A manifest (`package.json`, `Cargo.toml`) has no extracted language: it is on disk only, as in the fork's index.
+        if matches!(language, Language::Unknown | Language::Yaml) {
+            continue;
+        }
         let mut found = extract_file(path, content, language)
             .unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
         for r in &mut found.unresolved_references {
