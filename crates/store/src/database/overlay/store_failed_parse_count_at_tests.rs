@@ -11,6 +11,35 @@ mod integration {
     use crate::{StoreBatch, StoreError};
 
     #[test]
+    fn zit_store_fallback_only_count_at() {
+        let (_dir, store) = writer("store-fallback-only-count-at");
+        let error = |code: &str| ExtractionError {
+            message: "extraction".into(), file_path: None, line: None, column: None,
+            severity: Severity::Warning, code: Some(code.into()),
+        };
+        let mut marked = file("marked.ts", "marked");
+        marked.errors = Some(vec![error("fallback_only")]);
+        let mut parse = file("parse.ts", "parse");
+        parse.errors = Some(vec![error("fallback_only"), error("parse_error")]);
+        let mut no_extractor = file("no-extractor.ts", "no-extractor");
+        no_extractor.node_count = 0;
+        no_extractor.errors = Some(vec![error("fallback_only"), error("no_extractor")]);
+        store.write_batch(&StoreBatch { files: &[marked, parse, no_extractor], ..Default::default() }).unwrap();
+        let cases: [(&[&str], usize); 5] = [
+            (&[], 0), (&["missing.ts"], 0), (&["parse.ts"], 0),
+            (&["no-extractor.ts"], 0), (&["marked.ts", "marked.ts", "missing.ts"], 1),
+        ];
+        let mut failures = Vec::new();
+        for (paths, expected) in cases {
+            match store.fallback_only_count_at(paths) {
+                Ok(count) if count == expected => {},
+                other => failures.push(format!("{paths:?}: expected {expected}, got {other:?}")),
+            }
+        }
+        assert!(failures.is_empty(), "failed rows: {failures:?}");
+    }
+
+    #[test]
     fn zit_store_no_extractor_count_at() {
         let (_dir, store) = writer("store-no-extractor-count-at");
         let error = |code: &str| ExtractionError {

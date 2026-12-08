@@ -40,16 +40,16 @@
     "level": "unit"
   },
   "code": {
-    "after": "29f54e1ef22eada362f8f018f44308cb864cfe9bd5e1b6dd1a5d93703746aec7",
-    "before": "29f54e1ef22eada362f8f018f44308cb864cfe9bd5e1b6dd1a5d93703746aec7",
+    "after": "4f4355a178c2f70affdddb192bfd2b4e36a6ed13c7c78d71f62d653221bc9315",
+    "before": "4f4355a178c2f70affdddb192bfd2b4e36a6ed13c7c78d71f62d653221bc9315",
     "clean": false,
-    "commit": "50abffdd9e47b8b436f58751aa06c41eb26fdf75",
+    "commit": "a36e3def7d9fa926073b9fecec06b226679d077d",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
       ".gitignore": "a13a30bbc8045080235b4003056a035b81032ba6a075bf70f63aa461d62890e1",
-      "Cargo.lock": "805a0c06fe758eed7b0d9dd05830ca8a5753f2d220bb285f198824333b01a595",
-      "Cargo.toml": "a5118208cf59867b9ec6b3fed976bbfed3fe1adfc2cc0b645f6138d1041a4715",
+      "Cargo.lock": "29f8aed14223dcc95779d494731b1a7bdad7b190e935baad4e7737bda6be25b6",
+      "Cargo.toml": "5b3c97aa10ee60aa8123c48d3714fac241966ff6459a823e2d9730fbb84a8dd5",
       "LICENSE": "3ca62d355c9c84319d0e0f210d1f3df46bed2269a1fd54a7a8078086377d7c3f",
       "Makefile": "c6c7ea43813ce2c92b8a54a4200a344d203ba351741f14271d310378fa79747d",
       "crates/kernel/Cargo.toml": "e012c93071810cc66a0cdb826d1803f9e73f76bfd9b1bcb6165cef40ccfc2e05",
@@ -71,7 +71,7 @@
       "crates/shared/src/git/canonical_path_tests.rs": "77277eb58e346e008e3c7bc81302368885a90f7ab75af1c7b73776ca56411580",
       "crates/shared/src/git/canonical_with_missing_tail.rs": "53fe6763e7a0877aed5e4ec05b81a254faf1f16ba2ed3d8b254cdd95f72f5cf9",
       "crates/shared/src/git/canonical_with_missing_tail_tests.rs": "ed64f927a0b6af9d86cd7358c74c35887e01a0d3b73e7f31362e023d5eafb1a8",
-      "crates/shared/src/git/default_vcs.rs": "371c5089f5971ee443f42c314092694a31b08ce07f4bcf84076992a67651f6bd",
+      "crates/shared/src/git/default_vcs.rs": "e4d2a5719ce99584e5efc69893fdd0375c46168c1555644ea95301b1b18fe235",
       "crates/shared/src/git/default_vcs_tests.rs": "b507a9c127afde0238cb374c66c1c3a7c69b47fc830e73367ef71da492942042",
       "crates/shared/src/git/git_common_dir.rs": "9d3e9326738ba754d65d54a05e513bd9ebcb1c5fcec7c7db9b4b57c89b763dba",
       "crates/shared/src/git/git_root_by_stat.rs": "3daa747ad4744d0649cc4b27c322436babbd010248889d0ce0acd920c799c4b9",
@@ -239,7 +239,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "e79fb7318d1e184bffe03c9e2626be2e62af4086ae12ccc511d0d10cfd26bb94",
-      "llms.txt": "ce6913d674b347fb0b25677a7ea2c565f2287f6d518268b96cc3224e0b7eaaee",
+      "llms.txt": "ad47202f56f042dfc0cd3bc673ff219e7c280e279b5007c3132a959e54cf6ed0",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -250,10 +250,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "1841946e5d541d8c",
+  "id": "8d8e5fd320ef18af",
   "log": {
-    "chars": 15765,
-    "hash": "4373b19a2c391589f733ac6b3f573f941654805452ee59d0f4ed7114a1c3b0ce"
+    "chars": 14650,
+    "hash": "0e8ca42b2d9cbabb5498096c2f3eeae5bf48703dab6c1802e4de2868bece4d6b"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -263,7 +263,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "0567f05aba1ba2521889d528fb7e47b60ad3954b77711b5cf9ebe1e101e466bd",
+  "signature": "acc163dcc2180070f6ac9f6e178c157830952ba24be1e20193c6d5440386c499",
   "tests": {
     "earlier_list": "24a3f01ae231b0c8",
     "failed": 0,
@@ -274,11 +274,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 13.93,
-    "cpu_seconds": 3.43,
+    "build_seconds": 5.16,
+    "cpu_seconds": 1.1400000000000001,
     "load": null,
-    "started_ms": 1796726661466,
-    "wall_seconds": 17.44567175
+    "started_ms": 1796732179788,
+    "wall_seconds": 10.133825041
   },
   "tools": {
     "cargo": "1.95.0",

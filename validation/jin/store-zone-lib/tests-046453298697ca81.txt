@@ -71,6 +71,7 @@ database::base::write_transaction_tests::integration::zit_a_rolled_back_or_faile
 database::base::write_transaction_tests::integration::zit_the_write_after_a_failed_commit_succeeds_and_the_failed_one_is_undone
 database::counts::counts_tests::integration::zit_counts_each_table
 database::counts::edge_kind_counts_tests::integration::zit_counts_the_kinds_present
+database::counts::fallback_only_count_tests::integration::zit_fallback_only_count_counts_each_marked_row_once
 database::counts::file_language_counts_tests::integration::zit_counts_the_languages_present
 database::counts::missing_symbols_count_tests::integration::zit_missing_symbols_count_counts_the_marked_rows_of_the_matching_paths
 database::counts::no_extractor_count_tests::integration::zit_no_extractor_count_counts_each_no_extractor_row_once
@@ -111,6 +112,7 @@ database::index_state::completion_tests::integration::zit_completion
 database::index_state::finish_index_job_removing_tests::integration::zit_finish_index_job_removing
 database::index_state::finish_index_job_tests::integration::zit_finish_index_job
 database::index_state::layer_stamps_tests::integration::zit_layer_stamps
+database::index_state::own_completion_tests::integration::zit_own_completion
 database::index_state::read_one_state_tests::integration::zit_read_one_state
 database::index_state::read_one_state_tests::integration::zit_read_one_state_reads_again_after_a_commit
 database::index_state::record_finished_job_tests::integration::zit_record_finished_job
@@ -232,6 +234,7 @@ database::overlay::layered_file_reads_tests::integration::zit_merged_dominant_fi
 database::overlay::layered_file_reads_tests::integration::zit_merged_failed_parse_count_drops_a_corrupt_shadowed_base_row
 database::overlay::layered_file_reads_tests::integration::zit_merged_failed_parse_count_missing_symbols_cases
 database::overlay::layered_file_reads_tests::integration::zit_merged_failed_parse_count_shadows_both_ways
+database::overlay::layered_file_reads_tests::integration::zit_merged_fallback_only_count_shadows_both_ways
 database::overlay::layered_file_reads_tests::integration::zit_merged_file_hashes_match_the_oracle
 database::overlay::layered_file_reads_tests::integration::zit_merged_files_match_the_oracle_in_path_order
 database::overlay::layered_file_reads_tests::integration::zit_merged_no_extractor_count_shadows_both_ways
@@ -255,6 +258,7 @@ database::overlay::layered_node_reads_tests::integration::zit_node_lookups_match
 database::overlay::layered_node_reads_tests::integration::zit_prefix_limit_is_filled_after_hidden_rows_are_filtered
 database::overlay::layered_node_reads_tests::integration::zit_replaced_and_deleted_nodes_are_absent
 database::overlay::layered_node_reads_tests::integration::zit_substring_limit_is_filled_after_hidden_rows_are_filtered
+database::overlay::layered_own_completion_tests::integration::zit_layered_own_completion
 database::overlay::layered_own_metadata_tests::integration::zit_own_metadata_reads_only_the_overlay
 database::overlay::layered_park_references_tests::integration::zit_handle_parks_a_copied_sibling_by_the_same_id_in_a_later_call
 database::overlay::layered_park_references_tests::integration::zit_handle_parks_the_row_each_layered_id_names
@@ -332,6 +336,7 @@ database::overlay::layered_store_equality_tests::integration::zit_three_deep_wri
 database::overlay::layered_store_equality_tests::integration::zit_upserting_base_node_id_at_unshadowed_path_matches_full_store
 database::overlay::layered_store_equality_tests::integration::zit_whole_graph_synthesis_replace_matches_full_store
 database::overlay::layered_store_failed_parse_count_at_tests::integration::zit_layered_store_failed_parse_count_at
+database::overlay::layered_store_failed_parse_count_at_tests::integration::zit_layered_store_fallback_only_count_at
 database::overlay::layered_store_failed_parse_count_at_tests::integration::zit_layered_store_no_extractor_count_at
 database::overlay::layered_store_layered_row_ids_tests::integration::zit_a_top_layer_answers_a_middle_layer_row_by_its_middle_id
 database::overlay::layered_store_layered_row_ids_tests::integration::zit_the_edge_lists_answer_the_merged_view_in_layered_ids
@@ -372,6 +377,7 @@ database::overlay::shadowed_paths_tests::integration::zit_an_empty_overlay_shado
 database::overlay::shadowed_paths_tests::integration::zit_held_files_and_tombstones_are_both_shadowed
 database::overlay::stat_paths_tests::integration::zit_only_same_hash_files_only_untombstoned_rows_are_stat_paths
 database::overlay::store_failed_parse_count_at_tests::integration::zit_store_failed_parse_count_at
+database::overlay::store_failed_parse_count_at_tests::integration::zit_store_fallback_only_count_at
 database::overlay::store_failed_parse_count_at_tests::integration::zit_store_no_extractor_count_at
 database::overlay::store_layered_row_ids_tests::integration::zit_a_full_index_answers_its_own_rows_by_their_row_ids
 database::overlay::store_overlay_base_tests::integration::zit_a_store_is_depth_zero
