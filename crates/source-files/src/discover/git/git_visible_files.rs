@@ -58,8 +58,8 @@ pub(in crate::discover) fn git_visible_files(
 /// The paths the scope prunes, in the walk's form: git's ignored listing reduced to what the walk counts, and for
 /// each dropped file its topmost dropped folder, else the file. The listing gives every ignored entry a trailing `/`,
 /// files too, so each path takes its form from disk (a folder ends in `/`, a file does not) and one missing there
-/// is left out, as the walk leaves out a broken symlink. A path inside a pruned folder is left out. `folder` names
-/// the index folders the listing drops.
+/// is left out, as the walk leaves out a broken symlink. A path inside a pruned folder is left out. The listing drops
+/// the index folders (`.codegraph`, every `.codegraph-*`, and `folder`).
 fn pruned_paths(root: &Path, scope: &ScopeIgnore, dropped: &[String], folder: &str) -> BTreeSet<String> {
     let listed = collapse_ignored_listing(scope.git_ignored_dirs.iter().map(String::as_str), folder);
     let tops = dropped.iter().map(|file| {
