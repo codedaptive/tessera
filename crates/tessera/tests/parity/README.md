@@ -1,6 +1,6 @@
 # Parity harness
 
-The harness for the parity checks Done 1-3, 6, 9, 11 and 13-15. For Done 1-3 it compares the core answers (where a name
+The harness for the parity checks Done 1-4, 6, 7, 9, 11 and 13-15. For Done 1-3 it compares the core answers (where a name
 is defined, what calls it, what it calls, what a change reaches) of the TypeScript fork and Tessera as (symbol, file,
 line) entries, over the same queries and the same scripted-edit scenarios. The corpus query run supports Tessera
 through `TESSERA_BIN`; unsupported queries are explicitly skipped, never counted equal.
@@ -160,12 +160,15 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `bin/compare.sh` | the comparer on two answer sets (with the default left set, also the fork's CLI goldens for CLI-only rows); prints the step's output after it ends and exits 1 when the `parity: ` summary line is missing; the step also fails when both answer sets are empty |
 | `bin/judge-scenarios.sh` | the scenario judge on two scenario folders; exits 1 when the step printed no `scenarios: ` line; the step also fails when the golden folder has no `.txt` scenario |
 | `bin/scorecard-harness.sh` | the scorecard run: both tools on every labelled example, scored once, written as the SCORECARD text |
+| `bin/done-4.sh` | Done 4, the cold index: four cold `init -y .` runs of the pinned corpus, each on its own copy of one clone, interleaved fork, tessera, tessera, fork, each with a fresh HOME and state dir and the same sandbox settings on both sides (telemetry and update check off); records wall, user and sys, peak RSS, load before and after, exit, and files, nodes and edges in `PARITY_WORK/done-4/runs.tsv`; macOS only (NOT RUN elsewhere); Rust step `tessera-parity-done-4` |
 | `bin/done-6.sh [--drive-only] [--work DIR]` | Done 6, the overlay index: registers a worktree over a base, has the server build its overlay, compares its answers with a fresh full index, lands it and reads the base's fold; reads the base's file stamps right after init and judges that the overlay build restamps none; ends with a copy-in step (a fresh worktree, no registration) that done-9's trace covers and done-6 does not judge; Rust step `tessera-parity-done-6` |
-| `bin/done-9.sh [--work DIR]` | Done 9, one VCS library: scans production code under crates/ for git spawns, git2/gix use, `.git` reads and git-state reads (`.git` pointer content, `commondir`, `HEAD`, `packed-refs`, `refs`); build.rs and its `build/` modules and test code are listed apart. Any git write fails 9b2, ccvcslib's included. It drives done-6.sh with a git shim on PATH to see every git child of ccting; Rust step `tessera-parity-done-9`; `PARITY_DONE_9_SOURCE` names the tree it scans |
+| `bin/done-7.sh [--drive-only] [--work DIR]` | Done 7, the CLI through the server: runs every ccting command of `done/served/commands.tsv` (a not-run row is skipped) plain and under `sandbox-exec` with `done/served/deny-codegraph.sb`, denying the fixture's `.codegraph` by logical and physical path; a `cat` control proves the profile denies; the Rust step `tessera-parity-done-7` judges each command against server spec rule 39; off macOS every command is NOT RUN with the reason. Exits 0 PASS, 4 FAIL, 6 NOT RUN only, 1 broke, 2 usage or an existing folder, 3 not a release build |
+| `bin/done-9.sh [--work DIR]` | Done 9, one VCS library: scans production code under crates/ for git spawns, git2/gix use, `.git` reads and git-state reads (`.git` pointer content, `commondir`, `HEAD`, `packed-refs`, `refs`); build.rs and its `build/` modules and test code are listed apart. Any git write fails 9b2, ccvcslib's included. It drives done-6.sh with a git shim on PATH to see every git child of ccting; Rust step `tessera-parity-done-9`; `PARITY_DONE_9_SOURCE` (optional) names the tree it scans, by default the judged commit's `crates/`, copied by `bin/judged-tree.sh` from the commit in `$TESSERA_BIN version` (else `TESSERA_BUILD_COMMIT`) and removed after the Rust step; a missing, unknown or absent commit is a usage error, exit 2 |
 | `bin/done-11.sh [--out FILE]` | Done 11, the Xiu contract: see "Tests"; Rust step `tessera-parity-done-11` |
 | `bin/done-13.sh`, `bin/done-14.sh`, `bin/done-15.sh` (each `[--out FILE]`) | Done 13, 14 and 15, server spec rules 45-48, 49-51 and 52-56: see "Tests"; Rust steps `tessera-parity-done-13`, `-14`, `-15` |
-| `bin/rust-step.sh <name> <check-id> <log>` | runs a done drive's Rust step as `ccjin run --live <check-id>` and fails when the step printed no `<name>: judged` line; done-6.sh and done-9.sh use it |
-| `bin/prepare-fork.sh`, `bin/prepare-corpus.sh` | build the fork, cache the corpus (run-harness calls both) |
+| `bin/rust-step.sh <name> <check-id> <log>` | runs a done drive's Rust step as `ccjin run --live <check-id>`, prints the step's last `<name>: judged` line, and exits 0 when nothing failed, 4 when the summary counts a FAIL, 6 when it counts only NOT RUN, 1 when the step broke or printed no summary, 2 for a usage error; every done-*.sh uses it |
+| `bin/judged-tree.sh <dest> <path>...` | copies paths of the judged commit (the parenthesised commit in `$TESSERA_BIN version`, else `TESSERA_BUILD_COMMIT`) out of git into `<dest>` and prints the commit; exit 2, nothing made, when there is no such commit, a path is absent, or `<dest>` exists |
+| `bin/prepare-fork.sh`, `bin/prepare-corpus.sh` | build the fork, cache the corpus (run-harness calls both); prepare-fork.sh appends `[workspace]` to the clone's `codegraph-kernel/Cargo.toml` (restored first in an existing clone), so cargo builds the kernel as its own workspace when PARITY_WORK sits inside another one, such as the default `<checkout>/target/parity-work`; FORK_SOURCE is never written |
 | `bin/lib.sh` | shell helpers shared by bin/ and scenarios/ |
 | `bin/own_run.sh`, `bin/owned_paths.mjs`, `bin/safe_path.mjs` | exit ownership, root identity and link-free path checks |
 | `bin/archive_tool_logs.mjs` | log-set preparation, exclusive archive ownership and all-files proof before disposal |
@@ -337,9 +340,8 @@ handled one of two ways (`known_difference.rs`):
   `"builtWithVersion":"1.6.2"`; both `<from>` values follow the workspace version, which
   `read_known_differences_tests` checks; they are normalise rows, not an `answers:` row, so the answer's node, edge
   and per-kind counts are still compared; the language samples compare no `status -j` answer today), and row 21, the
-  Rust sample's status edge total (`**Total edges:** 1061` to `**Total edges:** 951`, Tessera better: we improve and fix only Swift, Rust and the Apple languages (Objective-C). It keeps the calls inside macro bodies that extract's Tessera-side reader adds
-  (crates/extract/src/rust_macro_calls/), which the fork's kernel skips, and it resolves
-  `Display::fmt(self, formatter)` in dtolnay/semver's src/error.rs, which the fork declines, and it links the two function-value references `.map(Prerelease::new)` and `.map(BuildMetadata::new)` in `three_versions` (fuzz/sort_version.rs), which the kernel pin reads and the fork's kernel does not, a known difference because it comes only from the kernel pin), and row 22, the unlinked-callers note Tessera appends after a blank line to a
+  Rust sample's status edge total (`**Total edges:** 1060` to `**Total edges:** 951`, Tessera better: we improve and fix only Swift, Rust and the Apple languages (Objective-C). It keeps the calls inside macro bodies that extract's Tessera-side reader adds
+  (crates/extract/src/rust_macro_calls/), which the fork's kernel skips, and it links the two function-value references `.map(Prerelease::new)` and `.map(BuildMetadata::new)` in `three_versions` (fuzz/sort_version.rs), which the kernel pin reads and the fork's kernel does not, a known difference because it comes only from the kernel pin), and row 22, the unlinked-callers note Tessera appends after a blank line to a
   `callers` answer with no callers. Row 22 is a `\R` regex mapped to nothing and run on every Tessera answer, any
   tool and any language sample; it drops only a block of the note's shape, which shows in `codegraph_callers`
   answers (MCP text, and the CLI `callers` text once server's cli-nav prints it) that print
@@ -506,22 +508,31 @@ exercise ownership refusal, partial clones, signals and unwind, and verify real 
 The `ps` fixtures cover transient/persistent timeouts, identity changes, atomic reservations and direct free-path
 execution without Node startup. These tests need local git, Node and OS process tools, but neither the real fork
 nor the network. The ignored tests
-`harness_normalise`, `harness_compare`, `harness_scenarios`, `harness_lang`, `harness_score`, `harness_done_6`,
+`harness_normalise`, `harness_compare`, `harness_scenarios`, `harness_lang`, `harness_score`, `harness_done_4`, `harness_done_6`, `harness_done_7`,
 `harness_done_9`, `harness_done_11`, `harness_done_13`, `harness_done_14` and `harness_done_15` are the harness's
 steps, each run by its bin script (`run-harness.sh`, `compare.sh`, `judge-scenarios.sh`, `lang-harness.sh`,
-`scorecard-harness.sh`, `done-6.sh`, `done-9.sh`, `done-11.sh`, `done-13.sh`, `done-14.sh`, `done-15.sh`). Each script
-starts its step as its ccjin check, `tessera-parity-<step>` (`normalise`, `compare`, `scenarios`, `lang`, `score`,
-`done-6`, `done-9`, `done-11`, `done-13`, `done-14`, `done-15`; `ccjin run --live <id>` passes `--ignored --exact`), so
-the step leaves a receipt under `validation/jin/`. The eleven checks are in `jin.toml` at level `harness` (kind
-command, fresh, limit 30m); always run them by id. `jin.toml` holds 14 checks: these eleven, the validation check below,
-and the `unit` and `integration` checks of the zone test; `harness_check_paths_tests.rs` asserts the twelve
-`--ignored --exact` paths, the eleven and the validation test. Each script exits 1 when its step printed no summary
-line.
+`scorecard-harness.sh`, `done-4.sh`, `done-6.sh`, `done-7.sh`, `done-9.sh`, `done-11.sh`, `done-13.sh`, `done-14.sh`,
+`done-15.sh`). Each script starts its step as its ccjin check, `tessera-parity-<step>` (`normalise`, `compare`,
+`scenarios`, `lang`, `score`, `done-4`, `done-6`, `done-7`, `done-9`, `done-11`, `done-13`, `done-14`, `done-15`;
+`ccjin run --live <id>` passes `--ignored --exact`), so the step leaves a receipt under `validation/jin/`. The thirteen
+checks are in `jin.toml` at level `harness` (kind command, fresh, limit 30m); always run them by id. `jin.toml` holds 16
+checks: these thirteen, the validation check below, and the `unit` and `integration` checks of the zone test;
+`harness_check_paths_tests.rs` asserts the fourteen `--ignored --exact` paths, the thirteen and the validation test.
+The done scripts (done-4, 6, 7, 9, 11, 13, 14 and 15) start their step through `bin/rust-step.sh` and map its outcome:
+0 PASS, 4 a judged FAIL, 6 NOT RUN only, 1 the step broke or printed no summary. Every other script exits 1 when its
+step printed no summary line.
 
 One more test is ignored:
 `cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget`
 (a real 21 s SIGSTOP stall). The zone check skips it. It runs as the
 `tessera-parity-validation` check in `jin.toml`, level `validation`.
+
+    TESSERA_BIN=<release ccting> crates/tessera/tests/parity/bin/done-4.sh
+
+checks Done 4: Tessera's total wall over its two cold indexes is no more than the fork's total over its two, from the
+same run; equal passes. Either side exiting non-zero, or a files count that is unread or differs, is a FAIL. It writes
+under `PARITY_WORK/done-4`, which must not exist. Exit 0 PASS, 4 FAIL, 6 NOT RUN, 1 a step broke, 2 usage or an
+existing folder, 3 not a release build.
 
     TESSERA_BIN=<release ccting> crates/tessera/tests/parity/bin/done-11.sh [--out FILE]
 
@@ -532,7 +543,7 @@ which must not exist, with the report in `DONE-11.md` there or at `--out`. One r
 owner at file:line, by review with the reason, or diagnostic (the index-write row, reported but never failed). The
 summary line is `done-11: judged <n> requirements: <p> PASS, <f> FAIL, <r> by review; <d> diagnostic`. Exit 0 when
 nothing fails, 1 when a step failed, 2 for a usage error or an existing folder, 3 when `TESSERA_BIN` is not a release
-build, 5 when a requirement failed.
+build, 4 when a requirement failed.
 
     TESSERA_BIN=<release ccting> crates/tessera/tests/parity/bin/done-13.sh [--out FILE]
 
@@ -544,10 +555,12 @@ plus the four freshness cases in `done/freshness/cases/` (edit-while-query, bran
 Answers go under `PARITY_WORK/done-1N`, which must not exist. The script then runs its step as
 `ccjin run --live tessera-parity-done-1N` (`harness_done_13`, `_14`, `_15`; level harness, kind command, fresh, limit
 30m). The step prints one line per rule and answer, `rule <n> <answer>: PASS (<zone> <file:line>)` or
-`rule <n> <answer>: FAIL: <why> (line <n>; <zone> <file:line>)` (the `line <n>; ` part only when one line decides it),
-then `done-1N: judged <a> answers, <p> PASS, <f> FAIL`. Exit codes: 0 when nothing fails; 1 when a rule fails or the step
-failed or printed no summary; 2 for a usage error or an existing folder; 3 for a `TESSERA_BIN` that is not a release
-build.
+`rule <n> <answer>: FAIL: <why> (line <n>; <zone> <file:line>)` (the `line <n>; ` part only when one line decides it; a
+verdict can also read `NOT RUN: <why>`), then `done-1N: judged <a> answers, <p> PASS, <f> FAIL, <n> NOT RUN`. Unless
+`PARITY_DONE_DOCS` is set, done-14 copies `docs/lanes/resolve.md` from the judged commit into
+`PARITY_WORK/done-14/judged/` and keeps it as evidence. Exit codes: 0 every verdict PASS; 1 a step broke or printed no
+summary (done-15 also a case script failed); 2 usage, an existing folder, or (done-14) no judged commit; 3 not a release
+build; 4 a verdict FAILs; 6 none FAILs but one is NOT RUN.
 
     TESSERA_BIN=<release ccting> crates/tessera/tests/parity/bin/scorecard-harness.sh [--out FILE]
 

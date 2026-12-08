@@ -6,9 +6,9 @@
 //! `cli/<spec name>.out`, `cli/<spec name>.err` and `manifest/<digest key>.txt` (a missing `calls`, `bytes`, `cli` or
 //! `manifest` folder or file reads as empty, and the rows that need it fail). It judges every requirement, renders the
 //! report (render_done_11) with the `version` fact, writes it to `PARITY_DONE11_REPORT` when that is set, prints it,
-//! prints the summary line and then fails when any requirement failed (a diagnostic or by-review row never does), so
-//! the receipt is red exactly then. A missing or unparseable `facts.tsv` or `list.json` fails before the
-//! summary line.
+//! and prints the summary line. It panics on an input error before the summary (a missing or unparseable `facts.tsv`
+//! or `list.json`); after writing and printing, it fails when any requirement was judged FAIL (a diagnostic or
+//! by-review row never is), so the receipt is red exactly then.
 
 #[cfg(test)]
 mod entry {
@@ -16,6 +16,7 @@ mod entry {
     use std::fs;
     use std::path::{Path, PathBuf};
 
+    use crate::done::fail_judged;
     use crate::done::xiu::{
         judge_candidates, judge_changed, judge_cli_forms, judge_index_writes, judge_listing, judge_stale, judge_symbol,
         judge_symbols_in, judge_unserved, judge_writes, listed_tools, read_facts, render_done_11, review_items,
@@ -108,7 +109,6 @@ mod entry {
         }
         println!("{report}");
         println!("{}", summary_line(&verdicts));
-        let failed = verdicts.iter().filter(|verdict| verdict.outcome == XiuOutcome::Fail).count();
-        assert_eq!(failed, 0, "done-11: {failed} requirements failed");
+        fail_judged("done-11", verdicts.iter().filter(|verdict| verdict.outcome == XiuOutcome::Fail).count());
     }
 }

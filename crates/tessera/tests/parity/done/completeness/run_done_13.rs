@@ -5,8 +5,8 @@
 //! answers, `<tool>/<id>.txt` for each row of done/completeness/forms.tsv, in lib.sh's capture form. It judges every
 //! answer (judge_done_13), prints the verdicts (render_verdicts), whose last line `done-13: judged <a> answers, <p>
 //! PASS, <f> FAIL, <n> NOT RUN` the script takes as proof the step ran, and writes them to `PARITY_DONE_REPORT` when
-//! that is set. A rule's FAIL is a verdict, not a test failure: it panics only on an input error (no folder, a missing
-//! answer, a forms.tsv row it cannot read).
+//! that is set. It panics on an input error before the summary (no folder, a missing answer, a forms.tsv row it
+//! cannot read); after writing and printing, it fails when any verdict is a FAIL.
 
 #[cfg(test)]
 mod entry {
@@ -14,7 +14,7 @@ mod entry {
     use std::path::{Path, PathBuf};
 
     use crate::done::completeness::{judge_done_13, read_done_answer};
-    use crate::done::render_verdicts;
+    use crate::done::{fail_judged, render_verdicts, RuleOutcome};
 
     #[test]
     #[ignore = "a harness step: bin/done-13.sh runs it once"]
@@ -34,10 +34,12 @@ mod entry {
                 read_done_answer(row, &text).unwrap_or_else(|e| panic!("{}: {e}", forms.display()))
             })
             .collect();
-        let report = render_verdicts(13, &judge_done_13(&read));
+        let verdicts = judge_done_13(&read);
+        let report = render_verdicts(13, &verdicts);
         print!("{report}");
         if let Ok(path) = std::env::var("PARITY_DONE_REPORT") {
             fs::write(&path, &report).unwrap_or_else(|e| panic!("{path}: {e}"));
         }
+        fail_judged("done-13", verdicts.iter().filter(|v| matches!(v.outcome, RuleOutcome::Fail(_))).count());
     }
 }

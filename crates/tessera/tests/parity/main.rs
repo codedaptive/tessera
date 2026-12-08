@@ -1,12 +1,13 @@
-//! The parity harness's Rust half (the Done checks 1, 2, 6, 9, 11, 12, 13, 14 and 15;
+//! The parity harness's Rust half (the Done checks 1, 2, 4, 6, 7, 9, 11, 12, 13, 14 and 15;
 //! crates/tessera/tests/parity/README.md).
 //!
 //! The shell half (`bin/run-harness.sh` and the other `bin/` scripts, `tool/`, `scenarios/`) runs a tool and keeps
 //! its raw answers outside the repo; this half turns raw answers into goldens with the one normaliser, compares two
-//! answer sets, judges scenario transcripts, scores answers against the scorecard labels, judges the Done 6
-//! (overlay index), Done 9 (one VCS library) and Done 11 (Xiu contract) evidence, and judges Tessera's raw answers on
-//! completeness, uncertainty and freshness (Done 13, 14 and 15). The harness reaches it through eleven ignored tests,
-//! `harness_normalise`, `harness_compare`, `harness_lang`, `harness_scenarios`, `harness_score`, `harness_done_6`,
+//! answer sets, judges scenario transcripts, scores answers against the scorecard labels, judges the Done 4
+//! (cold index), Done 6 (overlay index), Done 7 (CLI through the server), Done 9 (one VCS library) and Done 11 (Xiu
+//! contract) evidence, and judges Tessera's raw answers on completeness, uncertainty and freshness (Done 13, 14 and
+//! 15). The harness reaches it through thirteen ignored tests, `harness_normalise`, `harness_compare`,
+//! `harness_lang`, `harness_scenarios`, `harness_score`, `harness_done_4`, `harness_done_6`, `harness_done_7`,
 //! `harness_done_9`, `harness_done_11`, `harness_done_13`, `harness_done_14` and `harness_done_15`, which read inputs
 //! from the environment. Other tests use hand-made answers or local cleanup fixtures, not the real fork or network.
 //!
@@ -196,6 +197,9 @@ mod compare_sh_tests;
 #[cfg(test)] mod release_bin_tests;
 #[cfg(test)] mod errors_log_tests;
 #[cfg(test)] mod target_dir_tests;
+#[cfg(test)] mod harness_conf_usage_tests;
+#[cfg(test)] mod judged_tree_sh_tests;
+#[cfg(test)] mod done_4_sh_tests;
 #[cfg(test)] mod golden_fork_rows_tests;
 mod verdict_judgement;
 mod judge_scenario;

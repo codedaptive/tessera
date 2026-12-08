@@ -22,8 +22,8 @@
 #     then the ten CLI forms with --json, after every digest, so a form that writes cannot touch a window.
 #   A tree digest covers every file outside .codegraph/ (.git/ included); an index digest covers .codegraph/ without
 #   its *-shm files.
-# Then harness_done_11, once, through `ccjin run --live tessera-parity-done-11` (a receipt under validation/jin/): it
-# judges every requirement and writes the DONE-11 report.
+# Then harness_done_11, once, through bin/rust-step.sh (`ccjin run --live tessera-parity-done-11`, a receipt under
+# validation/jin/): it judges every requirement and writes the DONE-11 report.
 #
 # Writes, under PARITY_WORK/done-11 (refused, exit 2, when it exists, so a run never mixes with an earlier run's
 # answers: move the earlier folder away first): answers/ (facts.tsv, list.json, calls/<case>.json,
@@ -34,13 +34,12 @@
 # The last lines printed are the Rust step's summary, `done-11: judged <n> requirements: <p> PASS, <f> FAIL, <r> by
 # review; <d> diagnostic`, then the report's path.
 #
-# Exit codes: 0 no requirement failed (each passed, is judged by review or is a diagnostic); 1 a step failed (the
-# copy, the index, or a Rust step that printed no summary line); 2 a usage error (any argument but --out FILE) or an
-# existing folder; 3 a TESSERA_BIN that is not a release build; 5 a requirement failed (the report names it and its
-# owner).
+# Exit codes (rust-step.sh's rule): 0 no requirement failed (each passed, is judged by review or is a diagnostic); 1 a
+# step failed (the copy, the index, or a Rust step that broke or printed no summary line); 2 a usage error (any
+# argument but --out FILE) or an existing folder; 3 a TESSERA_BIN that is not a release build; 4 a requirement failed
+# (the report names it and its owner).
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
-REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
 usage='usage: bin/done-11.sh [--out FILE]'
 out=""
 while [ $# -gt 0 ]; do
@@ -191,13 +190,11 @@ ask() (
 
 ask || exit $?
 
-# The Rust step. A command check whose filter matched no test still exits 0, so the summary line is the proof it ran;
-# with the line, a failed step is a failed requirement (harness_done_11 panics after the line when one fails).
-log="$dir/done-11.log"
-(cd "$REPO_ROOT" && env -u CARGO_TARGET_DIR PARITY_DONE11_ANSWERS="$answers" PARITY_DONE11_REPORT="$out" \
-  ccjin run --live tessera-parity-done-11) >"$log" 2>&1
+# The Rust step; rust-step.sh prints its summary line and maps its outcome to this script's exit.
+PARITY_DONE11_ANSWERS=$answers PARITY_DONE11_REPORT=$out
+export PARITY_DONE11_ANSWERS PARITY_DONE11_REPORT
+sh "$PARITY_DIR/bin/rust-step.sh" done-11 tessera-parity-done-11 "$dir/done-11.log"
 rc=$?
-grep '^done-11: judged' "$log" || {
-  echo "done-11: the done-11 step did not run; see $log" >&2; tail -20 "$log" >&2; exit 1; }
+case "$rc" in 0|4|6) ;; *) exit 1 ;; esac
 echo "done-11: report in $out"
-[ "$rc" -eq 0 ] || exit 5
+exit "$rc"

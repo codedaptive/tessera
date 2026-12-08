@@ -8,7 +8,9 @@ step=
 if [ "$#" -eq 3 ] && [ "$1" = run ] && [ "$2" = --live ]; then
   case "$3" in
     tessera-parity-normalise | tessera-parity-compare | tessera-parity-scenarios | tessera-parity-lang | \
-      tessera-parity-score | tessera-parity-done-6 | tessera-parity-done-9)
+      tessera-parity-score | tessera-parity-done-4 | tessera-parity-done-6 | tessera-parity-done-7 | \
+      tessera-parity-done-9 | tessera-parity-done-11 | tessera-parity-done-13 | tessera-parity-done-14 | \
+      tessera-parity-done-15)
       step=${3#tessera-parity-} ;;
   esac
 fi

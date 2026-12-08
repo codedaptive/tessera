@@ -7,8 +7,8 @@
 //! edit-while-query case by two: rule 55's judge_edit_while_query, then rule 54's judge_edit_one_state); the
 //! verdicts are rendered by render_verdicts(15, ..), printed, and written to `PARITY_DONE_REPORT` when that is set.
 //! The last line printed, `done-15: judged <a> answers, <p> PASS, <f> FAIL, <n> NOT RUN`, is the line the script takes
-//! as proof the step ran. A product FAIL is a verdict, never a panic: it panics only on an input error (no answers
-//! folder, no `head`, a file it cannot read).
+//! as proof the step ran. It panics on an input error before the summary (no answers folder, no `head`, a file it
+//! cannot read); after writing and printing, it fails when any verdict is a FAIL.
 
 #[cfg(test)]
 mod entry {
@@ -19,7 +19,7 @@ mod entry {
         judge_branch_switch, judge_copied_in, judge_cut_short, judge_edit_one_state, judge_edit_while_query,
         judge_query_answer, read_case_files, CaseFiles,
     };
-    use crate::done::{render_verdicts, RuleVerdict};
+    use crate::done::{fail_judged, render_verdicts, RuleOutcome, RuleVerdict};
 
     /// The cases, each with its judges, in the order the script runs them.
     const CASES: [(&str, fn(&CaseFiles) -> Vec<RuleVerdict>); 5] = [
@@ -84,5 +84,6 @@ mod entry {
         if let Ok(path) = std::env::var("PARITY_DONE_REPORT") {
             fs::write(&path, &report).unwrap_or_else(|e| panic!("{path}: {e}"));
         }
+        fail_judged("done-15", verdicts.iter().filter(|v| matches!(v.outcome, RuleOutcome::Fail(_))).count());
     }
 }

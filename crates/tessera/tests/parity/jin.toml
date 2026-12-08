@@ -87,12 +87,32 @@ level  = "harness"
 limit  = "30m"
 fresh  = true
 
-# The Done checks' Rust steps: bin/done-6.sh runs tessera-parity-done-6 (the overlay index, MISSION Done 6) and
-# bin/done-9.sh runs tessera-parity-done-9 (one VCS library, MISSION Done 9), each on the evidence its drive gathered.
+# The Done checks' Rust steps, each started by its bin/done-<n>.sh through bin/rust-step.sh on the evidence its drive
+# gathered: tessera-parity-done-4 (the cold index, MISSION Done 4), done-6 (the overlay index, MISSION Done 6), done-7
+# (the CLI through the server, MISSION Done 7), done-9 (one VCS library, MISSION Done 9) and done-13, 14 and 15
+# (server spec rules 45-56). Each step fails when any item was judged FAIL (done::fail_judged).
+
+[[check]]
+id     = "tessera-parity-done-4"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact --nocapture done::cold_index::run_done_4::entry::harness_done_4"
+covers = "package"
+kind   = "command"
+level  = "harness"
+limit  = "30m"
+fresh  = true
 
 [[check]]
 id     = "tessera-parity-done-6"
 run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact --nocapture done::overlay::run_done_6::entry::harness_done_6"
+covers = "package"
+kind   = "command"
+level  = "harness"
+limit  = "30m"
+fresh  = true
+
+[[check]]
+id     = "tessera-parity-done-7"
+run    = "cargo test --manifest-path ../../Cargo.toml --test parity -- --ignored --exact --nocapture done::served::run_done_7::entry::harness_done_7"
 covers = "package"
 kind   = "command"
 level  = "harness"

@@ -1,0 +1,3 @@
+pub fn alpha() { beta(); }
+pub fn beta() {}
+pub fn gamma() { beta(); }

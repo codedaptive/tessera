@@ -13,21 +13,22 @@
 # the PARITY_WORK/corpus cache, which this script does not make: bin/prepare-corpus.sh does; a missing cache fails the
 # clone, exit 1), build its index, and ask every row of done/completeness/forms.tsv (its header gives the routes) as
 # raw answers.
-# Then the judges, once, through `ccjin run --live tessera-parity-done-13` (a receipt under validation/jin/): the
-# ignored test done::completeness::run_done_13::entry::harness_done_13 reads the answers and prints one verdict per rule
-# and answer, `rule <n> <answer>: PASS|FAIL: <why>|NOT RUN: <why> ([line <l>; ]<zone> <file>:<line>)`, then
-# `done-13: judged <a> answers, <p> PASS, <f> FAIL, <n> NOT RUN`.
+# Then the judges, once, through bin/rust-step.sh (`ccjin run --live tessera-parity-done-13`, a receipt under
+# validation/jin/): the ignored test done::completeness::run_done_13::entry::harness_done_13 reads the answers and
+# prints one verdict per rule and answer, `rule <n> <answer>: PASS|FAIL: <why>|NOT RUN: <why> ([line <l>; ]<zone>
+# <file>:<line>)`, then `done-13: judged <a> answers, <p> PASS, <f> FAIL, <n> NOT RUN`, which rust-step.sh prints and
+# maps to this script's exit.
 #
 # Writes, under PARITY_WORK/done-13 (refused, exit 2, when it exists, so a run never mixes with an earlier run's
 # answers: move the earlier folder away first): answers/<tool>/<id>.txt (lib.sh's capture form), index.txt and
-# judge.log; and the verdicts at --out FILE (its folder is made; default DONE-13.txt there).
+# judge.log; and the verdicts at --out FILE (its folder is made; default DONE-13.txt there), whose path ends the last
+# line printed.
 #
-# Exit codes: 0 every verdict PASS; 1 a rule FAILs or is NOT RUN, a step failed (the clone, the index, the judge step)
-# or the judge step printed no summary line; 2 a usage error (any argument but --out FILE) or an existing folder; 3 a
-# TESSERA_BIN that is not a release build.
+# Exit codes (rust-step.sh's rule): 0 every verdict PASS; 1 a step failed (the clone, the index, a judge step that
+# broke or printed no summary line); 2 a usage error (any argument but --out FILE) or an existing folder; 3 a
+# TESSERA_BIN that is not a release build; 4 a verdict FAILs; 6 no verdict FAILs but one is NOT RUN.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
-REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
 usage='usage: bin/done-13.sh [--out FILE]'
 out=""
 while [ $# -gt 0 ]; do
@@ -80,13 +81,11 @@ ask_forms() {
   echo "done-13: $(find "$answers" -name '*.txt' | wc -l | tr -d ' ') answers"
 ) || exit 1
 
-# The judge step. A command check whose filter matched no test still exits 0, so the summary line is the proof it ran.
-log="$dir/judge.log"
-(cd "$REPO_ROOT" && env -u CARGO_TARGET_DIR PARITY_DONE_ANSWERS="$answers" PARITY_DONE_REPORT="$out" \
-  ccjin run --live tessera-parity-done-13) >"$log" 2>&1 || {
-  echo "done-13: the judge step failed; see $log" >&2; tail -20 "$log" >&2; exit 1; }
-summary=$(grep '^done-13: judged' "$log") || {
-  echo "done-13: the judge step did not run; see $log" >&2; tail -20 "$log" >&2; exit 1; }
-echo "$summary"
+# The judge step; rust-step.sh prints its summary line and maps its outcome to this script's exit.
+PARITY_DONE_ANSWERS=$answers PARITY_DONE_REPORT=$out
+export PARITY_DONE_ANSWERS PARITY_DONE_REPORT
+sh "$PARITY_DIR/bin/rust-step.sh" done-13 tessera-parity-done-13 "$dir/judge.log"
+rc=$?
+case "$rc" in 0|4|6) ;; *) exit 1 ;; esac
 echo "done-13: verdicts in $out"
-case "$summary" in *", 0 FAIL, 0 NOT RUN") exit 0 ;; *) exit 1 ;; esac
+exit "$rc"

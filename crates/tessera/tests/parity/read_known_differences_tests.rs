@@ -77,7 +77,7 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
     assert!(rows[13].answers.is_empty());
     assert_eq!(
         rows[16].normalise,
-        Some(("**Total edges:** 1061".into(), "**Total edges:** 951".into()))
+        Some(("**Total edges:** 1060".into(), "**Total edges:** 951".into()))
     );
     assert!(rows[16].answers.is_empty());
     assert_eq!(
@@ -114,16 +114,16 @@ fn zit_rust_status_edge_total_normalises_only_on_tesseras_side() {
     for (side, input, expected) in [
         (
             &tessera_subs,
-            "**Total nodes:** 278\n**Total edges:** 1061\n",
+            "**Total nodes:** 278\n**Total edges:** 1060\n",
             "**Total nodes:** 278\n**Total edges:** 951\n",
         ),
         (&tessera_subs, "**Total edges:** 952\n", "**Total edges:** 952\n"),
-        (&fork_subs, "**Total edges:** 1061\n", "**Total edges:** 1061\n"),
+        (&fork_subs, "**Total edges:** 1060\n", "**Total edges:** 1060\n"),
     ] {
         assert_eq!(normalise_text(input, side), expected, "input: {input}");
     }
     let tessera = normalise_text(
-        "**Total nodes:** 278\n**Total edges:** 1061\n",
+        "**Total nodes:** 278\n**Total edges:** 1060\n",
         &tessera_subs,
     );
     let fork = normalise_text(
