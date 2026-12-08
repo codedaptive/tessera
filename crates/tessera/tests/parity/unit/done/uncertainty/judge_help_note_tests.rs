@@ -1,3 +1,4 @@
+use crate::done::RuleOutcome;
 use crate::done::uncertainty::judge_help_note;
 
 /// Rule 51: every tool's help that shows the number says, in one line, that it is a ranking of how the edge was
@@ -9,10 +10,13 @@ fn zut_judge_help_note() {
     let explore = "server crates/cli-nav/src/explore_commands/explore/explore_command.rs:20";
     let impact = "server crates/cli-nav/src/nav_commands/support/nav_command_help.rs:48";
     let affected = "server crates/cli-nav/src/explore_commands/affected/parse_affected_command.rs:23";
+    let suspects = "server crates/cli-support/src/program_help.rs:81";
     for (case, id, text, want) in [
         ("impact with the note", "help/impact", help(note), Some((None, false, impact))),
         ("impact without it", "help/impact", help(""), Some((None, true, impact))),
         ("explore without it", "help/explore", help(""), Some((None, true, explore))),
+        ("suspects without it", "help/suspects", help(""), Some((None, true, suspects))),
+        ("suspects with the note", "help/suspects", help(note), Some((None, false, suspects))),
         ("affected shows no number: no note owed", "help/affected", help(""), Some((None, false, affected))),
         ("calling it a probability", "help/affected", help("the probability an edge is right"), Some((Some(4), true, affected))),
         ("a command not listed", "help/status", help(""), None),
@@ -20,7 +24,7 @@ fn zut_judge_help_note() {
     ] {
         let got = judge_help_note(id, &text);
         assert!(got.iter().all(|v| v.rule == 51 && v.answer == id), "{case}");
-        let got = got.map(|v| (v.line, v.failure.is_some(), v.owner));
+        let got = got.map(|v| (v.line, matches!(v.outcome, RuleOutcome::Fail(_)), v.owner));
         assert_eq!(got, want.map(|(line, fails, owner)| (line, fails, owner.to_string())), "{case}");
     }
 }

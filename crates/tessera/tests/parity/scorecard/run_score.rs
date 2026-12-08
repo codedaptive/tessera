@@ -1,4 +1,4 @@
-//! The scorecard's Rust step (MISSION Done 12): bin/scorecard-harness.sh runs it once as
+//! The scorecard's Rust step: bin/scorecard-harness.sh runs it once as
 //! `ccjin run --live tessera-parity-score` (jin.toml) on its answers.
 //!
 //! Ignored so the plain test run never needs a harness run's answers. `PARITY_SCORE_ANSWERS` names a folder holding

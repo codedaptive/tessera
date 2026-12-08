@@ -1,5 +1,6 @@
 //! Done 6, the overlay index: judges the evidence `bin/done-6.sh` gathered.
 mod judge_answers;
+mod judge_base_untouched;
 mod judge_fold;
 mod judge_no_copy;
 mod judge_overlay_bound;
@@ -12,6 +13,7 @@ mod run_done_6;
 mod state_file;
 
 pub use judge_answers::judge_answers;
+pub use judge_base_untouched::judge_base_untouched;
 pub use judge_fold::judge_fold;
 pub use judge_no_copy::judge_no_copy;
 pub use judge_overlay_bound::judge_overlay_bound;

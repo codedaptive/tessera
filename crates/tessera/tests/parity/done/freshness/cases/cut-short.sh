@@ -6,16 +6,17 @@
 #
 #   done/freshness/cases/cut-short.sh <scenario-dir> <answers-dir>     (bin/done-15.sh runs it)
 #
-# Writes <answers-dir>/case/cut-short/{index,callers-text,callers-json}.txt (capture form) and facts.tsv: killed (yes
-# when at least one proved pid was killed and gone), why (when not), pids (those killed).
-# Exit codes: 0 asked, whether or not the kill could be made (the judge fails a case it could not script); 1 the
-# clone failed; the adapter's code when Tessera is not built.
+# Writes <answers-dir>/case/cut-short/{index,callers-text,callers-json}.txt (capture form) and facts.tsv: head (the
+# clone's HEAD), killed (yes when at least one proved pid was killed and gone), why (when not), pids (those killed).
+# Exit codes: 0 asked, whether or not the kill could be made (the judge gives NOT RUN for a case it could not
+# script); 1 the clone failed; the adapter's code when Tessera is not built.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/../../.." && pwd)
 SIDE=tessera
 . "$PARITY_DIR/bin/lib.sh"
 . "$PARITY_DIR/done/freshness/cases/case_lib.sh"
 case_start "$1" "$2" cut-short repo
+fact head "$(git -C "$repo" rev-parse HEAD)"
 db="$repo/.codegraph/$(tool db-name)"
 # writing: the database exists and is past 1 MiB, so the build has begun writing rows.
 writing() { [ -f "$db" ] && [ "$(wc -c <"$db")" -gt 1048576 ]; }

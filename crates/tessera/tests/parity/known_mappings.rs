@@ -1,4 +1,4 @@
-//! The spellings and counts the normaliser maps in Tessera's answers (the R-1 rows handled by normalising).
+//! The spellings and counts the normaliser maps in Tessera's answers (the known-differences rows handled by normalising).
 use crate::known_difference::KnownDifference;
 
 /// The `(literal, replacement)` pairs of the `normalise` rows of `known`, Tessera's spelling or count first, in the

@@ -1,10 +1,10 @@
 //! Rule 49 on a text answer: its marks have the spec's form where they appear.
 use super::{answer_owner, explore_edge_lines, mark_form_failure, AnswerKind};
-use crate::done::RuleVerdict;
+use crate::done::{RuleOutcome, RuleVerdict};
 use crate::transcript_body::transcript_body;
 use crate::uncertain_mark::UNCERTAIN_MARK;
 
-/// Where explore prints a Flow arrow with its marks (develop 0913bf9e6).
+/// Where explore prints a Flow arrow with its marks (develop d85cb7bfa).
 const FLOW_OWNER: &str = "tools crates/tool-explore/src/handlers/explore/flow/build_flow_narrative.rs:90";
 
 /// Rule 49's text form on answer `id` of `kind` (SPEC-codegraph-server rule 49). Explore: one verdict for its
@@ -62,9 +62,11 @@ fn verdict(id: &str, failures: Vec<(usize, String)>, owner: &str) -> RuleVerdict
         rule: 49,
         answer: id.to_string(),
         line: first.map(|(line, _)| *line),
-        failure: first.map(|(_, why)| match failures.len() {
-            1 => why.clone(),
-            n => format!("{why} (and {} more lines)", n - 1),
+        outcome: first.map_or(RuleOutcome::Pass, |(_, why)| {
+            RuleOutcome::Fail(match failures.len() {
+                1 => why.clone(),
+                n => format!("{why} (and {} more lines)", n - 1),
+            })
         }),
         owner: owner.to_string(),
     }

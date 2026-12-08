@@ -5,7 +5,7 @@ use crate::scorecard::LabelSet;
 
 const ANSWERS: [&str; 6] = ["def", "callers", "callees", "reach", "reasons:callers", "reasons:reach"];
 
-/// The labels in `text` (MISSION Done 12). The first non-blank line is the header
+/// The labels in `text`. The first non-blank line is the header
 /// `# example <name>; language <l>; kind <k>`, `k` one of CASE_KINDS. Every later line that is not blank and does not
 /// start with `#` is a row of five tab-separated fields `id`, `answer`, `symbol`, `file`, `line`, `answer` one of
 /// ANSWERS and `line` a number or `-`. Any other shape is an error naming its 1-based line, so a typo never becomes

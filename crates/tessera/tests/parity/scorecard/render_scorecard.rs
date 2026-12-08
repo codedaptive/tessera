@@ -7,7 +7,7 @@ use crate::scorecard::SideTotals;
 
 const ANSWERS: [&str; 4] = ["def", "callers", "callees", "reach"];
 
-/// The scorecard at `commit` (MISSION Done 12): Tessera and the fork side by side, never summed or
+/// The scorecard at `commit`: Tessera and the fork side by side, never summed or
 /// averaged together. The answer table, the band table, the reading of the score (server spec rule
 /// 51), then the completeness reasons each side named (rule 45). A blank line follows each table, so
 /// the lines after the band table read as prose, not table rows. The misses are not listed here:

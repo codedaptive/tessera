@@ -1,4 +1,4 @@
-//! The R-1 list on hand-made differences: a difference in an answer a row names is known, anything else is a
+//! The known-differences list on hand-made differences: a difference in an answer a row names is known, anything else is a
 //! failure, and a row handled by normalising excuses nothing at comparison time.
 use crate::known_difference::KnownDifference;
 use crate::missing::missing;

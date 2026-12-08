@@ -6,8 +6,8 @@ use std::path::Path;
 use super::CaseFiles;
 
 /// The case `case` from `<answers>/case/<case>/`: every `*.txt` there by its stem, and facts.tsv's
-/// `<key>\t<value>` lines. A missing folder is a case with no answers, which its judge fails; a file that cannot be
-/// read, or a facts line with no tab, is Err.
+/// `<key>\t<value>` lines. A missing folder is a case with no answers, which its judge reports NOT RUN; a file that
+/// cannot be read, or a facts line with no tab, is Err.
 pub fn read_case_files(answers: &Path, case: &str) -> Result<CaseFiles, String> {
     let dir = answers.join("case").join(case);
     let mut files = CaseFiles { case: case.to_string(), ..CaseFiles::default() };

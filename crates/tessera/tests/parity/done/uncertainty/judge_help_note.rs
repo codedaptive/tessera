@@ -1,15 +1,17 @@
 //! Rule 51 on a CLI help text: it says what the confidence number is.
 use super::probability_claim;
-use crate::done::RuleVerdict;
+use crate::done::{RuleOutcome, RuleVerdict};
 use crate::transcript_body::transcript_body;
 
 /// Each helped command, whether its answers show the confidence number, and where its help text is written
-/// (develop 0913bf9e6). explore shows `[low confidence <n>]` and impact's JSON `confidence` (rule 49); affected's
-/// answers mark entries only, never with the number.
-const HELPS: [(&str, bool, &str); 3] = [
+/// (develop d85cb7bfa). explore shows `[low confidence <n>]` and impact's JSON `confidence` (rule 49); suspects' JSON
+/// edges carry `confidence`; affected's answers mark entries only, never with the number. suspects has no help of
+/// its own: its one description is the program help's row.
+const HELPS: [(&str, bool, &str); 4] = [
     ("explore", true, "server crates/cli-nav/src/explore_commands/explore/explore_command.rs:20"),
     ("impact", true, "server crates/cli-nav/src/nav_commands/support/nav_command_help.rs:48"),
     ("affected", false, "server crates/cli-nav/src/explore_commands/affected/parse_affected_command.rs:23"),
+    ("suspects", true, "server crates/cli-support/src/program_help.rs:81"),
 ];
 
 /// One rule 51 verdict on the help answer `id` (`help/<command>`; SPEC-codegraph-server rule 51): the help of a
@@ -23,13 +25,13 @@ pub fn judge_help_note(id: &str, text: &str) -> Option<RuleVerdict> {
         let line = line.to_lowercase();
         line.contains("rank") && line.contains("bound") && line.contains("not a probability")
     });
-    let (line, failure) = match probability_claim(text) {
-        Some(line) => (Some(line), Some("the help calls the confidence number a probability".to_string())),
+    let (line, outcome) = match probability_claim(text) {
+        Some(line) => (Some(line), RuleOutcome::Fail("the help calls the confidence number a probability".to_string())),
         None if *shows_number && !noted => (
             None,
-            Some("no line says the confidence number ranks how an edge was bound and is not a probability".into()),
+            RuleOutcome::Fail("no line says the confidence number ranks how an edge was bound and is not a probability".into()),
         ),
-        None => (None, None),
+        None => (None, RuleOutcome::Pass),
     };
-    Some(RuleVerdict { rule: 51, answer: id.to_string(), line, failure, owner: owner.to_string() })
+    Some(RuleVerdict { rule: 51, answer: id.to_string(), line, outcome, owner: owner.to_string() })
 }

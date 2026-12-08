@@ -2,20 +2,34 @@
 //! then a tally.
 use std::collections::BTreeSet;
 
-use super::RuleVerdict;
+use super::{RuleOutcome, RuleVerdict};
 
-/// One line per verdict in the given order, then `done-<item>: judged <a> answers, <p> PASS, <f> FAIL`, where `a`
-/// counts distinct answer ids and `p` and `f` count verdicts.
+/// One line per verdict in the given order, `rule <rule> <answer>: PASS`, `FAIL: <why>` or `NOT RUN: <why>`, then
+/// `(line <line>; <owner>)`, or `(<owner>)` when no line decides it. Then the tally `done-<item>: judged <a>
+/// answers, <p> PASS, <f> FAIL, <n> NOT RUN`, where `a` counts distinct answer ids and `p`, `f` and `n` count
+/// verdicts.
 pub fn render_verdicts(item: u8, verdicts: &[RuleVerdict]) -> String {
     let mut text = String::new();
+    let (mut passed, mut failed, mut not_run) = (0, 0, 0);
     for verdict in verdicts {
-        let (rule, answer, owner) = (verdict.rule, &verdict.answer, &verdict.owner);
-        let entry = match (&verdict.failure, verdict.line) {
-            (None, _) => format!("rule {rule} {answer}: PASS ({owner})\n"),
-            (Some(failure), Some(line)) => {
-                format!("rule {rule} {answer}: FAIL: {failure} (line {line}; {owner})\n")
+        let said = match &verdict.outcome {
+            RuleOutcome::Pass => {
+                passed += 1;
+                "PASS".to_string()
             }
-            (Some(failure), None) => format!("rule {rule} {answer}: FAIL: {failure} ({owner})\n"),
+            RuleOutcome::Fail(why) => {
+                failed += 1;
+                format!("FAIL: {why}")
+            }
+            RuleOutcome::NotRun(why) => {
+                not_run += 1;
+                format!("NOT RUN: {why}")
+            }
+        };
+        let (rule, answer, owner) = (verdict.rule, &verdict.answer, &verdict.owner);
+        let entry = match verdict.line {
+            Some(line) => format!("rule {rule} {answer}: {said} (line {line}; {owner})\n"),
+            None => format!("rule {rule} {answer}: {said} ({owner})\n"),
         };
         text.push_str(&entry);
     }
@@ -23,14 +37,9 @@ pub fn render_verdicts(item: u8, verdicts: &[RuleVerdict]) -> String {
         .iter()
         .map(|verdict| verdict.answer.as_str())
         .collect();
-    let failed = verdicts
-        .iter()
-        .filter(|verdict| verdict.failure.is_some())
-        .count();
     text.push_str(&format!(
-        "done-{item}: judged {} answers, {} PASS, {failed} FAIL\n",
-        answers.len(),
-        verdicts.len() - failed
+        "done-{item}: judged {} answers, {passed} PASS, {failed} FAIL, {not_run} NOT RUN\n",
+        answers.len()
     ));
     text
 }

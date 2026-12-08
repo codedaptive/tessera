@@ -1,6 +1,6 @@
 //! The judge of one query answer on Done 15's settled clone (SPEC-codegraph-server rules 52 and 53).
 use super::{answer_state, same_revision, state_owner};
-use crate::done::RuleVerdict;
+use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Where an index's recorded revision and write count are set, in the write that finishes a job (rule 52).
 const STATE_OWNER: &str = "store crates/store/src/database/index_state/finish_index_job.rs:19";
@@ -15,7 +15,7 @@ pub fn judge_query_answer(answer: &str, raw: &str, head: &str) -> Vec<RuleVerdic
         rule,
         answer: answer.to_string(),
         line,
-        failure,
+        outcome: failure.map_or(RuleOutcome::Pass, RuleOutcome::Fail),
         owner: owner.to_string(),
     };
     let owner = state_owner(answer, json);

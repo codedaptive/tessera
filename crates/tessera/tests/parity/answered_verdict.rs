@@ -2,7 +2,7 @@
 use crate::lang_outcome::LangOutcome;
 
 /// Passed only when there are no `problems` and no `unchecked` correct facts. Any unchecked fact fails the
-/// language with "correctness not checked" (S-116: until a language's correct rows are all checked, the language
+/// language with "correctness not checked" (until a language's correct rows are all checked, the language
 /// is failed); problems are counted in the reason, and the two reasons are joined with "; " when both apply.
 pub fn answered_verdict(problems: usize, unchecked: usize) -> LangOutcome {
     match (problems, unchecked) {

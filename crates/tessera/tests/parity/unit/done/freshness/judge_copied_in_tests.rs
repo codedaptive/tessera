@@ -1,3 +1,4 @@
+use crate::done::RuleOutcome;
 use crate::done::freshness::{judge_copied_in, CaseFiles};
 
 const A: &str = "4e076e80da2779acfb84086b17f6173b0df5568e";
@@ -42,11 +43,15 @@ fn zut_judge_copied_in() {
         let answers: Vec<&str> = verdicts.iter().map(|verdict| verdict.answer.as_str()).collect();
         assert_eq!(answers, ["case/copied-in/main", "case/copied-in/first", "case/copied-in/fresh"], "{name}");
         for (verdict, want) in verdicts.iter().zip(expected) {
-            match (&verdict.failure, want) {
-                (None, None) => {}
-                (Some(why), Some(words)) => assert!(why.starts_with(words), "{name}: {why}"),
-                (got, want) => panic!("{name}: {}: failure {got:?}, expected {want:?}", verdict.answer),
+            match (&verdict.outcome, want) {
+                (RuleOutcome::Pass, None) => {}
+                (RuleOutcome::Fail(why), Some(words)) => assert!(why.starts_with(words), "{name}: {why}"),
+                (got, want) => panic!("{name}: {}: outcome {got:?}, expected {want:?}", verdict.answer),
             }
         }
     }
+    let unrun = judge_copied_in(&CaseFiles { case: "copied-in".into(), ..CaseFiles::default() });
+    assert_eq!(unrun.len(), 1, "a case that did not run");
+    assert_eq!(unrun[0].answer, "case/copied-in/facts");
+    assert!(matches!(&unrun[0].outcome, RuleOutcome::NotRun(why) if why.starts_with("facts.tsv lacks")), "{unrun:?}");
 }

@@ -1,4 +1,4 @@
-//! MISSION Done 13 (SPEC-codegraph-server rules 45 to 48): every `callers`, `impact`, `orphans` and `affected` answer
+//! Done 13 (SPEC-codegraph-server rules 45 to 48): every `callers`, `impact`, `orphans` and `affected` answer
 //! says whether it is complete and names each reason it may be missing edges, an empty answer says what was searched
 //! and never what exists, and `affected` says it measures graph reachability, not test coverage.
 //! forms.tsv lists the answers bin/done-13.sh asks; run_done_13 judges them.

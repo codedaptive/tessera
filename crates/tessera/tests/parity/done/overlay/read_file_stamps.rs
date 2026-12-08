@@ -1,4 +1,4 @@
-//! Reads the base db's file stamps (`EV/stamps-before.txt`, `EV/stamps-after.txt`).
+//! Reads the base db's file stamps (`EV/stamps-init.txt`, `EV/stamps-before.txt`, `EV/stamps-after.txt`).
 use std::collections::BTreeMap;
 
 /// Each line `path|indexed_at|content_hash` (sqlite3's default output) as path -> (indexed_at, content_hash). The

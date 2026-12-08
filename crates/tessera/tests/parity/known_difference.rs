@@ -1,4 +1,4 @@
-//! One known difference (docs/RULINGS.md R-1), a row of known-differences.tsv.
+//! One known difference, a row of known-differences.tsv.
 
 /// A difference between the fork and Tessera caused only by the kernel or by a ruling, so not a failure. Each row
 /// is handled one of two ways:

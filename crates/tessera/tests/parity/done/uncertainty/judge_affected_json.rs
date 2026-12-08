@@ -1,7 +1,7 @@
 //! Rule 49 on an affected JSON answer: its `uncertainTests`.
 use super::{answer_owner, AnswerKind};
 use crate::answer_json::answer_json;
-use crate::done::RuleVerdict;
+use crate::done::{RuleOutcome, RuleVerdict};
 
 /// One rule 49 verdict on the affected JSON answer `id` (SPEC-codegraph-server rule 49): `affectedTests` is an array
 /// of paths, and `uncertainTests` is left out or is a non-empty array of paths each listed in `affectedTests`.
@@ -28,7 +28,7 @@ pub fn judge_affected_json(id: &str, text: &str) -> RuleVerdict {
         rule: 49,
         answer: id.to_string(),
         line: None,
-        failure,
+        outcome: failure.map_or(RuleOutcome::Pass, RuleOutcome::Fail),
         owner: answer_owner(AnswerKind::AffectedJson).to_string(),
     }
 }

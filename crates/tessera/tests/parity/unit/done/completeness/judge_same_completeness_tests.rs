@@ -1,3 +1,4 @@
+use crate::done::RuleOutcome;
 use crate::done::completeness::{judge_same_completeness, read_done_answer, DoneAnswer};
 
 const CLI_TEXT_OWNER: &str = "server crates/cli-nav/src/nav_commands/graph/state_member_lines.rs:37";
@@ -47,10 +48,10 @@ fn zut_judge_same_completeness() {
             .into_iter()
             .map(|v| {
                 assert_eq!((v.rule, v.line), (45, None), "{case}");
-                (v.answer, v.failure, v.owner)
+                (v.answer, v.outcome, v.owner)
             })
             .collect();
-        let expected: Vec<_> = expected.into_iter().map(|(id, failure, owner)| (id.to_string(), failure, owner.to_string())).collect();
+        let expected: Vec<_> = expected.into_iter().map(|(id, failure, owner)| (id.to_string(), failure.map_or(RuleOutcome::Pass, RuleOutcome::Fail), owner.to_string())).collect();
         assert_eq!(got, expected, "{case}");
     }
 }

@@ -1,4 +1,4 @@
-//! Each side's substitutions: the run's paths for both; the R-1 mappings and then the output text strips for
+//! Each side's substitutions: the run's paths for both; the known-differences mappings and then the output text strips for
 //! Tessera's alone, after the paths.
 
 use crate::normalise_text::normalise_text;

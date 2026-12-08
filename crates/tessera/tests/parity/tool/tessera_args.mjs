@@ -1,6 +1,6 @@
 // Tessera serves twelve MCP tools, checkpoint and the five CLI-only rows; an unserved tool's row is skipped
 // (`not served: <tool>`) before any routing.
-// Every checkpoint row goes to Tessera's CLI `checkpoint` command (its --fresh syncs in process, S-135).
+// Every checkpoint row goes to Tessera's CLI `checkpoint` command (its --fresh syncs in process).
 // The CLI-only rows (cli-explore, context, affected, implementations, cycles) have no MCP tool: each goes to the
 // Tessera CLI command cli_only.tsv names (cliOnly), compared CLI to CLI; the comparer reads the same file.
 // A `-j` row of a tool Tessera's CLI also answers with -j goes to that CLI command, so the fork's CLI golden is
@@ -23,7 +23,7 @@ const cliOnly = new Map(
     .map((line) => line.split('\t')),
 );
 
-// Tool -> Tessera CLI command for `-j` rows; status -j goes to `status -j` (S-134), status text stays MCP.
+// Tool -> Tessera CLI command for `-j` rows; status -j goes to `status -j`, status text stays MCP.
 const jsonCli = new Map([['search', 'query'], ['callers', 'callers'], ['impact', 'impact'], ['files', 'files'], ['status', 'status']]);
 
 // The Tessera CLI call for a CLI-only row; undefined for any other tool.

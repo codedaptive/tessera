@@ -1,4 +1,4 @@
-//! MISSION Done 14 (SPEC-codegraph-server rules 49 to 51): `explore`, `impact` and `affected` mark each
+//! Done 14 (SPEC-codegraph-server rules 49 to 51): `explore`, `impact` and `affected` mark each
 //! low-confidence or name-only edge where it appears, the marked edges are the ones `suspects` lists, and the
 //! confidence number is a ranking of how an edge was bound, never shown as a probability.
 mod answer_kind;
@@ -21,7 +21,6 @@ mod mark_form_failure;
 mod probability_claim;
 mod read_suspect_edges;
 mod run_done_14;
-mod shown_confidences;
 mod suspect_edges;
 
 pub use answer_kind::AnswerKind;
@@ -43,5 +42,4 @@ pub use kind_of_answer::kind_of_answer;
 pub use mark_form_failure::mark_form_failure;
 pub use probability_claim::probability_claim;
 pub use read_suspect_edges::read_suspect_edges;
-pub use shown_confidences::shown_confidences;
 pub use suspect_edges::SuspectEdges;

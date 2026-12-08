@@ -1,7 +1,7 @@
 //! The per-tool tally over a hand-made comparison outcome: every key either set answers counts once for its tool, as
-//! skipped (not compared) or compared, and a compared one as equal, known, better, reported or different (judged); a
-//! K-28 tag counts as K-28 and still as different (a tag labels, it excuses nothing). One row per tool, in tool name
-//! order.
+//! skipped (not compared) or compared, and a compared one as equal, known, better, reported or different (judged); an
+//! unresolved tag counts as unresolved and still as different (a tag labels, it excuses nothing). One row per tool,
+//! in tool name order.
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;
 use crate::difference::Difference;
@@ -38,9 +38,9 @@ fn differs(tool: &str, query: &str) -> Difference {
     Difference::Differs { key: key(tool, query), line: 1, left: "l".into(), right: "r".into() }
 }
 
-/// callers: a differs (K-28), b equal, c missing on the right but known. node: n skipped. search: s differs (K-28,
-/// empty right), t missing on the right (not skipped), u only on the right. status: text equal, json reported.
-/// callees: x better.
+/// callers: a differs (unresolved), b equal, c missing on the right but known. node: n skipped. search: s differs
+/// (unresolved, empty right), t missing on the right (not skipped), u only on the right. status: text equal, json
+/// reported. callees: x better.
 fn outcome() -> ParityOutcome {
     let left = set(&[
         ("callers", "a", "x\ny\n"),
@@ -73,7 +73,7 @@ fn outcome() -> ParityOutcome {
                     left: "y".into(),
                     right: String::new(),
                 },
-                Some("K-28 (unresolved references)"),
+                Some("unresolved (unresolved references)"),
             ),
             (
                 Difference::Differs {
@@ -82,7 +82,7 @@ fn outcome() -> ParityOutcome {
                     left: "r1".into(),
                     right: String::new(),
                 },
-                Some("K-28 (search missing results)"),
+                Some("unresolved (search missing results)"),
             ),
             (
                 Difference::MissingRight {

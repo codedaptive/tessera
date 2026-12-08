@@ -1,6 +1,6 @@
-//! Keep skipped answers out of the denominator and K-28 within differences.
+//! Keep skipped answers out of the denominator and unresolved within differences.
 /// One tool's counts over a comparison. Each compared answer counts once, as `different` (judged), `known`,
-/// `better`, `reported` (not judged) or `equal`; `k28` counts the judged ones with a K-28 tag.
+/// `better`, `reported` (not judged) or `equal`; `k28` counts the judged ones with an unresolved tag.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ToolTally {
     pub tool: String,

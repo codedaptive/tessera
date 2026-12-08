@@ -11,7 +11,7 @@ use crate::scorecard::ExampleScore;
 use crate::scorecard::LabelRow;
 use crate::scorecard::LabelSet;
 
-/// The score of `set` on `labels` (MISSION Done 12). Rows are grouped by (answer, id) in first-seen
+/// The score of `set` on `labels`. Rows are grouped by (answer, id) in first-seen
 /// order. A core group's answer is read by answer_entries and matched with match_entries; its tally
 /// adds into `answers[answer]`, and for callers, callees and reach its right and wrong entries, by
 /// band, into `bands` (a `def` answer has no edge to band; a band reads an edge's confidence,

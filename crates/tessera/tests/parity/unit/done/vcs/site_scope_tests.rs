@@ -4,6 +4,11 @@ use crate::done::vcs::{site_scope, Scope};
 fn zut_site_scope() {
     for (path, want) in [
         ("crates/cli-index/build.rs", Scope::Build),
+        ("crates/cli-index/build/watched_ref.rs", Scope::Build),
+        ("crates/cli-index/build/a/b.rs", Scope::Build),
+        ("crates/cli-index/src/build/a.rs", Scope::Production),
+        ("build/a.rs", Scope::Production),
+        ("crates/build/a.rs", Scope::Production),
         ("crates/store/tests/open.rs", Scope::Test),
         ("crates/tessera/tests/parity/done/vcs/judge_sites.rs", Scope::Test),
         ("crates/index/src/hooks/root_key_tests.rs", Scope::Test),

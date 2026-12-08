@@ -30,7 +30,7 @@ pub fn guard_stop(
             ));
         }
     }
-    // Command and inspection reaping share a 20 s S-34 hang guard; only kernel-exit observation gets 60 s.
+    // Command and inspection reaping share a 20 s hang guard; only kernel-exit observation gets 60 s.
     // ClaimSuccess sends no kill and keeps its short fixture-wide deadline starting before command reaping.
     let allowance = match fixture.signal {
         // A test override covers one Kill teardown only, so a recovery teardown gets the full 60 s guard.

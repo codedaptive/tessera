@@ -1,7 +1,7 @@
 //! Assemble a parity outcome with known-difference classification (ADR 0001), both skip lists, the core-answer verdict
-//! and K-28 tags. Its CLI key list starts empty; `compare_answer_dirs` fills it when the reference was completed from
-//! the fork's CLI goldens. Its better list starts empty: split_better needs the correctness facts, which the step that
-//! has them applies.
+//! and unresolved tags. Its CLI key list starts empty; `compare_answer_dirs` fills it when the reference was completed
+//! from the fork's CLI goldens. Its better list starts empty: split_better needs the correctness facts, which the step
+//! that has them applies.
 use std::collections::BTreeMap;
 
 use crate::answer_key::AnswerKey;

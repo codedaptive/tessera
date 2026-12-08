@@ -1,4 +1,4 @@
-//! The checked-in R-1 list carrying Orc-Tessera's rows.
+//! The checked-in known-differences list.
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;
 use crate::compare_answer_sets::compare_answer_sets;

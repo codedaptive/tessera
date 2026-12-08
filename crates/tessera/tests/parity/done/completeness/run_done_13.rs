@@ -4,9 +4,9 @@
 //! Ignored so the plain test run never needs a harness run's answers. `PARITY_DONE_ANSWERS` names the folder of raw
 //! answers, `<tool>/<id>.txt` for each row of done/completeness/forms.tsv, in lib.sh's capture form. It judges every
 //! answer (judge_done_13), prints the verdicts (render_verdicts), whose last line `done-13: judged <a> answers, <p>
-//! PASS, <f> FAIL` the script takes as proof the step ran, and writes them to `PARITY_DONE_REPORT` when that is set.
-//! A rule's FAIL is a verdict, not a test failure: it panics only on an input error (no folder, a missing answer, a
-//! forms.tsv row it cannot read).
+//! PASS, <f> FAIL, <n> NOT RUN` the script takes as proof the step ran, and writes them to `PARITY_DONE_REPORT` when
+//! that is set. A rule's FAIL is a verdict, not a test failure: it panics only on an input error (no folder, a missing
+//! answer, a forms.tsv row it cannot read).
 
 #[cfg(test)]
 mod entry {

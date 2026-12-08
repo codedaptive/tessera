@@ -16,7 +16,7 @@ fn zut_split_better() {
     let key = AnswerKey::new("callers", "x");
     let left: AnswerSet = [(key.clone(), "- main (function) - m.rs:44\n".to_string())].into_iter().collect();
     let right: AnswerSet = [(key.clone(), "- main (function) - m.rs:45\n".to_string())].into_iter().collect();
-    let diff = (Difference::MissingRight { key }, Some("K-28 (unresolved references)"));
+    let diff = (Difference::MissingRight { key }, Some("unresolved (unresolved references)"));
     for (case, facts, better) in [
         ("shown only right", vec![fact("c1", "x", "45")], Some("better: correct c1")),
         ("second fact shown only right", vec![fact("c1", "x", "44"), fact("c2", "x", "45")], Some("better: correct c2")),

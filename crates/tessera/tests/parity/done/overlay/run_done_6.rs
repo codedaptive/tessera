@@ -1,12 +1,13 @@
-//! Done 6's Rust step (MISSION Done 6, the overlay index): bin/done-6.sh runs it once as
+//! Done 6's Rust step (the overlay index): bin/done-6.sh runs it once as
 //! `ccjin run --live tessera-parity-done-6` (jin.toml) on the evidence its drive gathered.
 //!
 //! Ignored so the plain test run never needs a drive's evidence. `PARITY_DONE_6_EVIDENCE` names the evidence folder
 //! (bin/done-6.sh's header lists its files). It judges 6a1 and 6a2 (no copy of the base's index; the overlay bounded
-//! to the changed paths), 6b1 and 6b2 (the worktree answers, equal to a fresh index's), and 6c1 to 6c3 (the landing's
-//! write touched the landed files only), prints render_assertions("done-6", ..) and writes the same text to
-//! `PARITY_DONE_6_VERDICT` when that is set; its last line, `done-6: judged 7 assertions, <f> failed`, is the line the
-//! script takes as proof the step ran. A FAIL is a result: the test fails only on an input error.
+//! to the changed paths), 6a3 (the base's files rows unchanged from init to just before the landing), 6b1 and 6b2
+//! (the worktree answers, equal to a fresh index's), and 6c1 to 6c3 (the landing's write touched the landed files
+//! only), prints render_assertions("done-6", ..) and writes the same text to `PARITY_DONE_6_VERDICT` when that is
+//! set; its last line, `done-6: judged 8 assertions, <f> failed`, is the line the script takes as proof the step ran.
+//! A FAIL is a result: the test fails only on an input error.
 
 #[cfg(test)]
 mod entry {
@@ -14,7 +15,8 @@ mod entry {
     use std::path::{Path, PathBuf};
 
     use crate::done::overlay::{
-        judge_answers, judge_fold, judge_no_copy, judge_overlay_bound, read_file_stamps, read_meta, read_state_listing,
+        judge_answers, judge_base_untouched, judge_fold, judge_no_copy, judge_overlay_bound, read_file_stamps, read_meta,
+        read_state_listing,
     };
     use crate::done::render_assertions;
 
@@ -92,6 +94,7 @@ mod entry {
                 bytes(ev, "base"),
                 bytes(ev, "overlay"),
             ),
+            judge_base_untouched(&stamps("stamps-init.txt"), &stamps("stamps-before.txt")),
         ];
         let (worktree_root, fresh_root) = (keyed(ev, "roots.txt", "worktree"), keyed(ev, "roots.txt", "fresh"));
         assertions.extend(judge_answers(&answers(ev), &worktree_root, &fresh_root));

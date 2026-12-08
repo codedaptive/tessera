@@ -12,7 +12,7 @@ use crate::split_unchecked_correct::split_unchecked_correct;
 /// Judges `set` for `lang`. With `correct` (the language's correct entries and the run's skip list), each fact
 /// the run could not check is printed as NOT CHECKED and each failed correct answer is printed and counted as a
 /// problem. Then `compare` adds its differences, and its error is returned as is. Any unchecked fact fails the
-/// language with "correctness not checked" (S-116: until a language's correct rows are all checked, the language
+/// language with "correctness not checked" (until a language's correct rows are all checked, the language
 /// is failed), alongside the problem count when there are problems.
 pub fn answered_set_verdict(
     lang: &str,

@@ -1,6 +1,6 @@
 //! Runs `sh crates/tessera/tests/parity/tool/tool.sh tessera <args...>` in place, from `<root>` (never the repo dir, so the adapter
 //! must change directory itself), with exactly `env`. A 60 s hang guard fails the test instead of hanging the suite;
-//! it is far above every bound the tests inject (S-34: evidence comes from the fake's log, not timing).
+//! it is far above every bound the tests inject (evidence comes from the fake's log, not timing).
 use std::fs::{self, File};
 use std::path::Path;
 use std::process::{Command, Stdio};

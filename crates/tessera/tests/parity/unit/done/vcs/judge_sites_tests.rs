@@ -16,24 +16,33 @@ fn strings(lines: &[&str]) -> Vec<String> {
 #[test]
 fn zut_judge_sites() {
     let walk = "crates/source-files/src/walk.rs";
+    let locate = "crates/repo-state/src/locate.rs";
     let spawn = site("crates/vcs/src/run.rs", 42, "Command::new(\"git\")", SiteKind::Spawn);
     let stat = site("crates/shared/src/root.rs", 11, "dir.join(\".git\").exists()", SiteKind::DotGit);
     let filter = site(walk, 96, "if name == \".git\" {", SiteKind::DotGit);
     let test = site("crates/store/tests/a.rs", 3, "p.join(\".git\")", SiteKind::DotGit);
     let build = site("crates/cli-index/build.rs", 14, "Command::new(\"git\")", SiteKind::Spawn);
+    let build_module = site("crates/cli-index/build/watched_ref.rs", 14, "let refs = common.join(\"refs\");", SiteKind::GitState);
     let lib = site("crates/brand-new/src/a.rs", 2, "use gix::open;", SiteKind::Gix);
+    let pointer = site(locate, 20, "read_line(&dot_git, \"gitdir: \")", SiteKind::GitState);
     for (case, sites, classes, want) in [
-        ("a name filter, a test and a build site pass", vec![filter.clone(), test.clone(), build.clone()],
+        ("a name filter, a test and two build sites pass",
+            vec![filter.clone(), test.clone(), build.clone(), build_module.clone()],
             vec![class(walk, "name == \".git\"", "name-filter")],
             SiteJudgement {
                 assertion: Assertion { id: "9a".into(), pass: true, evidence: "0 failures".into(), owner: "".into(), site: "".into() },
                 name_filters: strings(&["crates/source-files/src/walk.rs:96: if name == \".git\" { (a name test on a path: \
                     reads no version-control file or state; skips .git)"]),
-                tests: strings(&["crates/store/tests/a.rs:3 test code: exempt under server spec rule 19, not judged: p.join(\".git\")"]),
-                builds: strings(&["crates/cli-index/build.rs:14 build script: not production code, not judged: Command::new(\"git\")"]),
+                tests: strings(&["crates/store/tests/a.rs:3 test code: listed apart, not judged (server spec rule 19 \
+                    exempts the test helpers that build real repos): p.join(\".git\")"]),
+                builds: strings(&[
+                    "crates/cli-index/build.rs:14 build script: not production code, not judged: Command::new(\"git\")",
+                    "crates/cli-index/build/watched_ref.rs:14 build script: not production code, not judged: let refs = \
+                        common.join(\"refs\");",
+                ]),
                 stale: vec![],
             }),
-        ("spawn, read and library failures; owners distinct; unmatched rows stale",
+        ("spawn, read and library failures; owners distinct; lane notes; unmatched rows stale",
             vec![spawn.clone(), stat.clone(), lib.clone(), site("crates/vcs/src/b.rs", 7, "Command::new(\"git\")", SiteKind::Spawn)],
             vec![class("crates/shared/src/root.rs", "name == \".git\"", "name-filter"), class(walk, "x", "name-filter")],
             SiteJudgement {
@@ -41,10 +50,13 @@ fn zut_judge_sites() {
                     id: "9a".into(),
                     pass: false,
                     evidence: "4 failures: crates/vcs/src/run.rs:42 [sync] a question to version control: a git spawn: \
-                        Command::new(\"git\"); crates/shared/src/root.rs:11 [store] a question to version control: reads \
-                        version control's files or state: dir.join(\".git\").exists(); crates/brand-new/src/a.rs:2 \
+                        Command::new(\"git\") (product.md lists no lane for crates/vcs; the zone guard places it with sync); \
+                        crates/shared/src/root.rs:11 [store] a question to version control: reads \
+                        version control's files or state: dir.join(\".git\").exists() (product.md lists crates/shared with \
+                        the orchestrator; the zone guard places it with store); crates/brand-new/src/a.rs:2 \
                         [orchestrator] a question to version control: a git spawn: use gix::open;; crates/vcs/src/b.rs:7 \
-                        [sync] a question to version control: a git spawn: Command::new(\"git\")".into(),
+                        [sync] a question to version control: a git spawn: Command::new(\"git\") (product.md lists no lane \
+                        for crates/vcs; the zone guard places it with sync)".into(),
                     owner: "sync, store, orchestrator".into(),
                     site: "crates/vcs/src/run.rs:42".into(),
                 },
@@ -71,16 +83,19 @@ fn zut_judge_sites() {
                 builds: vec![],
                 stale: strings(&["crates/source-files/src/walk.rs name == \".git\""]),
             }),
-        ("an open-question row names the question and the site still fails", vec![stat.clone()],
-            vec![class("crates/shared/src/root.rs", "dir.join", "open-question")],
+        ("open-question rows name the question and the sites still fail", vec![stat.clone(), pointer.clone()],
+            vec![class("crates/shared/src/root.rs", "dir.join", "open-question"), class(locate, "\"gitdir: \"", "open-question")],
             SiteJudgement {
                 assertion: Assertion {
                     id: "9a".into(),
                     pass: false,
-                    evidence: "1 failures: crates/shared/src/root.rs:11 [store] a question to version control: reads \
+                    evidence: "2 failures: crates/shared/src/root.rs:11 [store] a question to version control: reads \
                         version control's files or state: dir.join(\".git\").exists() (an open question, not a new \
-                        finding: skips .git)".into(),
-                    owner: "store".into(),
+                        finding: skips .git) (product.md lists crates/shared with the orchestrator; the zone guard \
+                        places it with store); crates/repo-state/src/locate.rs:20 [sync] a question to version control: \
+                        reads version control's files or state: read_line(&dot_git, \"gitdir: \") (an open question, \
+                        not a new finding: skips .git)".into(),
+                    owner: "store, sync".into(),
                     site: "crates/shared/src/root.rs:11".into(),
                 },
                 name_filters: vec![],

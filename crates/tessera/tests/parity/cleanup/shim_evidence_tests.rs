@@ -25,7 +25,7 @@ use super::{
 
 /// Two lookups, at most four stage lines each.
 const MAX_TRACE_LINES: usize = 8;
-// The S-34 stop budget is a hang guard: the held path may be slow, and readiness is the event, not elapsed time.
+// The stop budget is a hang guard: the held path may be slow, and readiness is the event, not elapsed time.
 const STARTUP_HANG_GUARD_SECS: u64 = 20;
 /// Stage lines carry an event, invocation number and optional hold/free or latency detail, never argv or environment.
 const MAX_TRACE_LINE: usize = 80;

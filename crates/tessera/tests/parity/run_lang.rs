@@ -7,7 +7,7 @@
 //! substitutions) and judges the set (judge_lang_run) from its status answer: `status/json`, else the MCP
 //! `status/text`. answered_set_verdict then checks correct/<language>.tsv when there is one, one form per fact
 //! (split_unchecked_correct); a fact whose forms the run's own `<out>/skipped.tsv` all names is printed as NOT CHECKED
-//! and fails the language with "correctness not checked" (answered_verdict, S-116). When `left` names a reference set
+//! and fails the language with "correctness not checked" (answered_verdict). When `left` names a reference set
 //! it compares the two folders with compare_answer_dirs, which reads both skipped.tsv files and excuses the known
 //! differences (known-differences.tsv, ADR 0001), judges the core answers (ADR 0029, for languages ADR 0028) and moves
 //! a judged difference to better when the language's correctness facts show Tessera right where the fork is not
@@ -40,7 +40,7 @@ mod entry {
     }
 
     /// Compares `out` with the reference set `left`, printing each known, better (split_better with the language's
-    /// correctness `facts`) and reported difference with its reason, each judged difference (with its K-28 tag on
+    /// correctness `facts`) and reported difference with its reason, each judged difference (with its unresolved tag on
     /// the heading) and skip; returns the number of judged differences. No CLI reference fills the left set's
     /// skipped rows: the language CLI goldens are at an older fork pin than the MCP set.
     fn compare(lang: &str, left: &str, out: &str, known: &[KnownDifference], facts: &[CorrectAnswer])
@@ -107,8 +107,8 @@ mod entry {
         let path = std::env::var("PARITY_OUTCOMES")
             .expect("PARITY_OUTCOMES is not set: run bin/lang-harness.sh");
         let known_text =
-            fs::read_to_string(parity_dir().join("known-differences.tsv")).expect("the R-1 list");
-        let known = read_known_differences(&known_text).expect("a well-formed R-1 list");
+            fs::read_to_string(parity_dir().join("known-differences.tsv")).expect("the known-differences list");
+        let known = read_known_differences(&known_text).expect("a well-formed known-differences list");
         let mut outcomes = Vec::new();
         for line in fs::read_to_string(&path)
             .expect("the outcome file")

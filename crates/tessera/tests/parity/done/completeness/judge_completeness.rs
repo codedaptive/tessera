@@ -2,7 +2,7 @@
 use serde_json::Value;
 
 use super::{completeness_line_details, completeness_owner, completeness_stream, stdout_json, DoneAnswer};
-use crate::done::RuleVerdict;
+use crate::done::{RuleOutcome, RuleVerdict};
 
 /// The index lines a completeness line comes before (SPEC-codegraph-server rules 45 and 53).
 fn is_state_line(line: &str) -> bool {
@@ -30,7 +30,7 @@ pub fn judge_completeness(answer: &DoneAnswer) -> RuleVerdict {
         rule: 45,
         answer: answer.id.clone(),
         line,
-        failure,
+        outcome: failure.map_or(RuleOutcome::Pass, RuleOutcome::Fail),
         owner: completeness_owner(answer, json.is_some()).to_string(),
     }
 }

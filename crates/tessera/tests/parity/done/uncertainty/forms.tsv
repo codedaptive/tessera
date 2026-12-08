@@ -1,12 +1,13 @@
 # The answers the Done 14 check asks (SPEC-codegraph-server rules 49 to 51), read by bin/done-14.sh. One per line,
 # tab-separated: <route>	<answer id>	<args...>. The answer is answers/<answer id>.txt, in lib.sh's capture form.
-# route query: <args> is a queries.tsv row's tool and arguments, asked through `tool query` (the D1 routing);
+# route query: <args> is a queries.tsv row's tool and arguments, asked through `tool query` (the queries.tsv routing);
 # route cli: <args> is Tessera's own CLI arguments, through `tool cli`;
 # route call: <args> is an MCP tool name and its JSON arguments, through `tool call`; the token <repo> in the JSON is
 # the clone's path.
 # The answer id's first part names the kind the judges read: explore and cli-explore (text), impact and cli-impact
 # (text, or JSON when the answer is a JSON object), affected (text or JSON alike), suspects (JSON, the reference list
-# of rule 50) and help (a tool's CLI --help). The MCP tools' descriptions are not asked: the adapter has no
+# of rule 50) and help (a tool's CLI --help; one row per command judge_help_note knows: explore, impact and suspects
+# show the confidence number, affected does not). The MCP tools' descriptions are not asked: the adapter has no
 # tools/list verb (`tool cli <repo> botlink list` is read as a tools/call answer).
 # The rows that are not queries.tsv's: the suspect-save rows ask about CodexMemoryStore.save, whose call edges from
 # reenroll and seedSampleCalendarEvents suspects lists (instance-method, 0.65), so marks must appear;
@@ -38,3 +39,4 @@ call	suspects/all-json	codegraph_suspects	{"projectPath":"<repo>","limit":100000
 cli	help/explore	explore	--help
 cli	help/impact	impact	--help
 cli	help/affected	affected	--help
+cli	help/suspects	suspects	--help

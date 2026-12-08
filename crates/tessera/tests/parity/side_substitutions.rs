@@ -8,9 +8,9 @@ use crate::read_known_differences::read_known_differences;
 use crate::read_substitutions::read_substitutions;
 
 /// The run's path substitutions (`subst_text`, read_substitutions's format), and for side `tessera` after them the
-/// R-1 spellings the normaliser maps (known_mappings, from crates/tessera/tests/parity/known-differences.tsv), then
-/// the output text strips (output_text_strips). The fork's side gets the paths alone. An unreadable or malformed R-1
-/// list is an error.
+/// known-differences spellings the normaliser maps (known_mappings, from crates/tessera/tests/parity/known-differences.tsv), then
+/// the output text strips (output_text_strips). The fork's side gets the paths alone. An unreadable or malformed
+/// known-differences list is an error.
 pub fn side_substitutions(subst_text: &str, side: &str) -> Result<Vec<(String, String)>, String> {
     let mut subs = read_substitutions(subst_text);
     if side == "tessera" {

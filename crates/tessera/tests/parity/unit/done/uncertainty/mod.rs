@@ -16,4 +16,3 @@ mod kind_of_answer_tests;
 mod mark_form_failure_tests;
 mod probability_claim_tests;
 mod read_suspect_edges_tests;
-mod shown_confidences_tests;

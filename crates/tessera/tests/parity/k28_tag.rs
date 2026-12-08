@@ -9,8 +9,8 @@ pub fn k28_tag(diff: &Difference, left: &AnswerSet, right: &AnswerSet) -> Option
     let evidence = |needle: &str| right.iter().any(|(key, text)| key.tool == "status" && text.contains(needle));
     let unresolved = evidence("**Pending resolution:**");
     match key.tool.as_str() {
-        "callers" | "callees" | "impact" if unresolved => Some("K-28 (unresolved references)"),
-        "search" if unresolved || evidence("no search sidecar") => Some("K-28 (search missing results)"),
+        "callers" | "callees" | "impact" if unresolved => Some("unresolved (unresolved references)"),
+        "search" if unresolved || evidence("no search sidecar") => Some("unresolved (search missing results)"),
         _ => None,
     }
 }

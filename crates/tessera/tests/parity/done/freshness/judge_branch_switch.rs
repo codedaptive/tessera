@@ -1,6 +1,6 @@
 //! The judge of Done 15's branch-switch case (SPEC-codegraph-server rule 55, its branch-switch bullet).
 use super::{case_verdict, is_source_line, same_revision, split_raw, step_state, CaseFiles};
-use crate::done::RuleVerdict;
+use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Explore's read: caught up once, and read again, only when the read used a file that differs on disk.
 const OWNER_EXPLORE: &str = "tools crates/tool-explore/src/handlers/explore/explore_parts.rs:48";
@@ -11,44 +11,47 @@ const OWNER_NODE: &str = "tools crates/tool-node/src/handlers/node/render_node_s
 /// the two answers asked at once (`at-once-explore` on the differing `file`, `at-once-node` on `symbol`, the function
 /// only the pin's copy defines) passes when its read was unsettled, when it caught up (its top revision is `old` and no
 /// source line shows `symbol`), or when it names both revisions and lists `file` as `Stale:`. The fresh answer
-/// (`fresh-explore`) passes when its top revision is `old`.
+/// (`fresh-explore`) passes when its top revision is `old`. A case whose facts.tsv lacks pin, old, file or symbol did
+/// not run: one NOT RUN verdict.
 pub fn judge_branch_switch(case: &CaseFiles) -> Vec<RuleVerdict> {
     let facts = ["pin", "old", "file", "symbol"].map(|key| case.facts.get(key).map(String::as_str));
     let [Some(pin), Some(old), Some(file), Some(symbol)] = facts else {
         let why = "facts.tsv lacks pin, old, file or symbol: the case did not run".to_string();
-        return vec![case_verdict(55, &case.case, "facts", Err((None, why)), OWNER_EXPLORE)];
+        return vec![case_verdict(55, &case.case, "facts", (None, RuleOutcome::NotRun(why)), OWNER_EXPLORE)];
     };
     let short = |commit: &str| commit.chars().take(7).collect::<String>();
     let at_once = |step: &str| {
-        let outcome = step_state(case, step).map_err(|why| (None, why)).and_then(|(text, state)| {
-            let top = state.layers[0].revision.as_deref().unwrap_or("no revision");
-            let lines = split_raw(text).stdout;
-            if state.unsettled {
-                return Ok(Some(state.line));
-            }
-            if same_revision(top, old) {
-                return match lines.iter().position(|line| is_source_line(line) && line.contains(symbol)) {
-                    None => Ok(Some(state.line)),
-                    Some(at) => Err((Some(at + 1), format!("names {} but shows `{symbol}`, which only {} has", short(old), short(pin)))),
-                };
-            }
-            let both = [pin, old].iter().all(|commit| text.contains(&short(commit)));
-            let listed = state.stale.iter().any(|path| path == file);
-            if same_revision(top, pin) && both && listed {
-                return Ok(Some(state.line));
-            }
-            Err((Some(state.line), format!("names {top} after the checkout to {}, without both revisions and {file} listed stale", short(old))))
-        });
         let owner = if step.ends_with("node") { OWNER_NODE } else { OWNER_EXPLORE };
-        case_verdict(55, &case.case, step, outcome, owner)
-    };
-    let fresh = step_state(case, "fresh-explore").map_err(|why| (None, why)).and_then(|(_, state)| {
+        let (text, state) = match step_state(case, step) {
+            Ok(found) => found,
+            Err(why) => return case_verdict(55, &case.case, step, (None, RuleOutcome::Fail(why)), owner),
+        };
         let top = state.layers[0].revision.as_deref().unwrap_or("no revision");
-        if same_revision(top, old) {
-            Ok(Some(state.line))
+        let lines = split_raw(text).stdout;
+        let pass = (Some(state.line), RuleOutcome::Pass);
+        let judged = if state.unsettled {
+            pass
+        } else if same_revision(top, old) {
+            match lines.iter().position(|line| is_source_line(line) && line.contains(symbol)) {
+                None => pass,
+                Some(at) => (Some(at + 1), RuleOutcome::Fail(format!("names {} but shows `{symbol}`, which only {} has", short(old), short(pin)))),
+            }
+        } else if same_revision(top, pin)
+            && [pin, old].iter().all(|commit| text.contains(&short(commit)))
+            && state.stale.iter().any(|path| path == file)
+        {
+            pass
         } else {
-            Err((Some(state.line), format!("the fresh answer names {top}, not the checked-out {}", short(old))))
-        }
-    });
+            (Some(state.line), RuleOutcome::Fail(format!("names {top} after the checkout to {}, without both revisions and {file} listed stale", short(old))))
+        };
+        case_verdict(55, &case.case, step, judged, owner)
+    };
+    let fresh = match step_state(case, "fresh-explore") {
+        Err(why) => (None, RuleOutcome::Fail(why)),
+        Ok((_, state)) => match state.layers[0].revision.as_deref().unwrap_or("no revision") {
+            top if same_revision(top, old) => (Some(state.line), RuleOutcome::Pass),
+            top => (Some(state.line), RuleOutcome::Fail(format!("the fresh answer names {top}, not the checked-out {}", short(old)))),
+        },
+    };
     vec![at_once("at-once-explore"), at_once("at-once-node"), case_verdict(55, &case.case, "fresh-explore", fresh, OWNER_EXPLORE)]
 }

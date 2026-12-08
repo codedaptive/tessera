@@ -1,6 +1,6 @@
 //! Rule 48 on one answer: affected says it measures graph reachability, not test coverage.
 use super::{stdout_json, DoneAnswer};
-use crate::done::RuleVerdict;
+use crate::done::{RuleOutcome, RuleVerdict};
 
 /// The line affected's text opens with (SPEC-codegraph-server rule 48).
 const BASIS_LINE: &str = "Tests reached through the code graph, not tests shown to cover the change.";
@@ -28,7 +28,7 @@ pub fn judge_affected_basis(answer: &DoneAnswer) -> Option<RuleVerdict> {
         rule: 48,
         answer: answer.id.clone(),
         line,
-        failure,
+        outcome: failure.map_or(RuleOutcome::Pass, RuleOutcome::Fail),
         owner: format!("server crates/cli-nav/src/explore_commands/affected/{owner}"),
     })
 }

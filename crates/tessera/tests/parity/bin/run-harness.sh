@@ -48,11 +48,11 @@ if [ "$SIDE" = tessera ] && [ -n "${PARITY_BURNDOWN:-}" ]; then require_release_
 [ -n "$out" ] || { [ "$SIDE" = fork ] && out="$PARITY_DIR/golden/$mode" || out="$PARITY_WORK/answers/$SIDE"; }
 mkdir -p "$PARITY_WORK"
 
-if [ "$SIDE" = fork ]; then sh "$PARITY_DIR/bin/prepare-fork.sh" || exit 1; fi
+if [ "$SIDE" = fork ]; then sh "$PARITY_DIR/bin/prepare-fork.sh" || exit $?; fi
 run="$PARITY_WORK/runs/$mode"
 side_env "$run"
 tool version >/dev/null || { rc=$?; echo "run-harness: $SIDE: not built (adapter exit $rc); nothing written" >&2; exit "$rc"; }
-sh "$PARITY_DIR/bin/prepare-corpus.sh" || exit 1
+sh "$PARITY_DIR/bin/prepare-corpus.sh" || exit $?
 
 # --only-scenarios makes no repo of its own: each scenario clones and owns its repos.
 repo_name=repo

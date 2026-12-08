@@ -1,5 +1,5 @@
 //! One PARITY_BURNDOWN row: date, commit, matched over total, judged and reported, each excluding scenarios, then
-//! `<tool> d/q` (judged over compared) for the seven C2 tools in order, with 0/0 for a missing tool, and the K-28
+//! `<tool> d/q` (judged over compared) for the seven C2 tools in order, with 0/0 for a missing tool, and the unresolved
 //! count over every tool, including scenarios.
 use crate::burndown_row::burndown_row;
 use crate::tool_tally::ToolTally;
@@ -30,7 +30,7 @@ fn burndown_row_writes_the_seven_tools_in_c2_order_with_the_k28_count() {
     ];
     assert_eq!(
         burndown_row(&tallies, "2026-11-04", "7e5457a"),
-        "| 2026-11-04 | 7e5457a | matched 8/27 | judged 13 | reported 0 | status 0/1 | files 0/0 | search 3/4 | callers 1/3 | callees 0/0 | impact 3/3 | node 2/6 | K-28 4 |\n"
+        "| 2026-11-04 | 7e5457a | matched 8/27 | judged 13 | reported 0 | status 0/1 | files 0/0 | search 3/4 | callers 1/3 | callees 0/0 | impact 3/3 | node 2/6 | unresolved 4 |\n"
     );
 }
 
@@ -62,7 +62,7 @@ fn burndown_row_matches_known_better_and_reported_and_excludes_scenarios_but_cou
     ];
     assert_eq!(
         burndown_row(&tallies, "2026-11-12", "abc123"),
-        "| 2026-11-12 | abc123 | matched 4/5 | judged 1 | reported 1 | status 1/5 | files 0/0 | search 0/0 | callers 0/0 | callees 0/0 | impact 0/0 | node 0/0 | K-28 3 |\n"
+        "| 2026-11-12 | abc123 | matched 4/5 | judged 1 | reported 1 | status 1/5 | files 0/0 | search 0/0 | callers 0/0 | callees 0/0 | impact 0/0 | node 0/0 | unresolved 3 |\n"
     );
 }
 
@@ -81,6 +81,6 @@ fn burndown_row_counts_skipped_only_tool_in_total_not_matched() {
     }];
     assert_eq!(
         burndown_row(&tallies, "2026-11-12", "abc123"),
-        "| 2026-11-12 | abc123 | matched 0/4 | judged 0 | reported 0 | status 0/0 | files 0/0 | search 0/0 | callers 0/0 | callees 0/0 | impact 0/0 | node 0/0 | K-28 0 |\n"
+        "| 2026-11-12 | abc123 | matched 0/4 | judged 0 | reported 0 | status 0/0 | files 0/0 | search 0/0 | callers 0/0 | callees 0/0 | impact 0/0 | node 0/0 | unresolved 0 |\n"
     );
 }

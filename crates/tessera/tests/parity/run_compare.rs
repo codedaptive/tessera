@@ -9,7 +9,7 @@
 //! with that set's answer instead (CLI to CLI). Any other missing left answer stays a difference (MCP to MCP).
 //! `compare_answer_dirs` loads the sets and skips, excuses known differences (ADR 0001), judges the core answers (ADR
 //! 0029: a difference outside the core four, or the same core entries in other wording, is reported, not judged)
-//! and tags eligible judged differences with K-28. The corpus's correctness facts, correct/corpus.tsv when it
+//! and tags eligible judged differences unresolved. The corpus's correctness facts, correct/corpus.tsv when it
 //! exists, are checked on the right set (each failure fails the step) and move a judged difference to better when
 //! Tessera's answer shows a fact for it that the fork's does not (split_better).
 //! Optional PARITY_REPORT and PARITY_BURNDOWN retain evidence and tallies.
@@ -72,7 +72,7 @@ mod entry {
             .unwrap_or_else(|e| panic!("{}: {e}", path.display()))
     }
 
-    /// A judged difference, its K-28 tag on the heading; a core one whose texts differ is followed by the entries
+    /// A judged difference, its unresolved tag on the heading; a core one whose texts differ is followed by the entries
     /// only one side shows, or by `no entries in either answer`.
     fn print_judged(outcome: &ParityOutcome, diff: &Difference, tag: Option<&str>) {
         let text = diff.to_string();
@@ -114,8 +114,8 @@ mod entry {
         }));
         let language = std::env::var("PARITY_LANGUAGE").unwrap_or_else(|_| "corpus".into());
         let list = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/known-differences.tsv");
-        let known = read_known_differences(&std::fs::read_to_string(&list).expect("the R-1 list"))
-            .expect("R-1 list");
+        let known = read_known_differences(&std::fs::read_to_string(&list).expect("the known-differences list"))
+            .expect("a well-formed known-differences list");
         let left_cli = std::env::var_os("PARITY_LEFT_CLI").filter(|dir| !dir.is_empty()).map(PathBuf::from);
         let mut outcome = compare_answer_dirs(&left, &right, &known, &language, left_cli.as_deref())
             .unwrap_or_else(|e| panic!("{e}"));
@@ -138,7 +138,7 @@ mod entry {
         for (key, reason) in &outcome.skipped {
             println!("SKIPPED {key} ({reason})");
         }
-        println!("parity: {} left, {} right, {} differences, {} known, {} skipped, {} K-28, {} better, {} reported",
+        println!("parity: {} left, {} right, {} differences, {} known, {} skipped, {} unresolved, {} better, {} reported",
             outcome.left.len(), outcome.right.len(), outcome.differences.len(), outcome.known.len(),
             outcome.skipped.len(), outcome.differences.iter().filter(|(_, tag)| tag.is_some()).count(),
             outcome.better.len(), outcome.reported.len());

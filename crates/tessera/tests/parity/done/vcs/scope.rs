@@ -5,8 +5,8 @@
 pub enum Scope {
     /// Code the product ships: judged.
     Production,
-    /// Test code and test helpers: exempt under server spec rule 19, listed, not judged.
+    /// Test code: listed apart, not judged (server spec rule 19 exempts the test helpers that build real repos).
     Test,
-    /// A build script: not production code, listed, not judged.
+    /// A build script or a module it includes: not production code, listed apart, not judged.
     Build,
 }

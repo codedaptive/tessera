@@ -1,7 +1,8 @@
 //! The lane that owns a source path: the lane that can change the code there.
 
-/// Each lane's crates, as the zone guard draws the walls (rules/product.md's lanes; the guard also places `vcs` with
-/// sync, `shared`, `fts-tokens` and `name-segments` with store, `kernel` with extract and `cli` with server).
+/// Each lane's crates, following the zone guard: rules/product.md's lanes, plus the crates the guard places that
+/// product.md does not (`vcs` with sync, `shared`, `fts-tokens` and `name-segments` with store, `kernel` with extract
+/// and `cli` with server); lane_note names them on a failure line.
 const LANE_CRATES: [(&str, &[&str]); 6] = [
     ("store", &["store", "shared", "fts-tokens", "name-segments"]),
     (

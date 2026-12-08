@@ -1,3 +1,4 @@
+use crate::done::RuleOutcome;
 use crate::done::uncertainty::{judge_impact_forms, AnswerKind};
 
 /// Rule 49: in impact's text an entry reached only through marked edges reads
@@ -41,8 +42,8 @@ fn zut_judge_impact_forms() {
         };
         assert_eq!(verdict.owner, owner, "{case}");
         match want {
-            None => assert_eq!(verdict.failure, None, "{case}"),
-            Some(part) => assert!(verdict.failure.as_deref().is_some_and(|f| f.contains(part)), "{case}: {verdict:?}"),
+            None => assert_eq!(verdict.outcome, RuleOutcome::Pass, "{case}"),
+            Some(part) => assert!(matches!(&verdict.outcome, RuleOutcome::Fail(f) if f.contains(part)), "{case}: {verdict:?}"),
         }
     }
 }
