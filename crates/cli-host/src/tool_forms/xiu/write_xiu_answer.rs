@@ -15,7 +15,7 @@ use std::io::Write;
 pub(crate) fn write_xiu_answer(
     result: &ToolResult,
     json: bool,
-    render: fn(&Value) -> String,
+    render: &dyn Fn(&Value) -> String,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {

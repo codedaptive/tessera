@@ -271,6 +271,7 @@ dependencies = [
  "tool-nav",
  "tool-node",
  "tool-orphans",
+ "tool-parse-check",
  "tool-status",
  "tool-support",
  "tool-suspects",

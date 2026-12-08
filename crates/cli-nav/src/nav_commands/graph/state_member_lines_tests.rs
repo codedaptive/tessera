@@ -47,6 +47,14 @@ fn zut_state_member_lines() {
              cut short by depth 2\nIndex: abc write 1\n",
         ),
         (
+            "a not-run reason is read back, not dropped as complete",
+            json!({
+                "completeness": {"complete": false, "reasons": [{"kind": "not-run", "detail": "the query did not run"}]},
+                "indexState": [layer(json!("abc"), 1)],
+            }),
+            "May be missing edges: the query did not run\nIndex: abc write 1\n",
+        ),
+        (
             "no completeness member, as callees: no completeness line",
             json!({"indexState": [layer(json!("abc"), 2)], "staleFiles": ["a.ts"]}),
             "Stale: a.ts\nIndex: abc write 2\n",

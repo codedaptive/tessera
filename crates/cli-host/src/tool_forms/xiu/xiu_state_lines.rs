@@ -1,12 +1,13 @@
-//! `xiu_state_lines`: the state lines (server spec rule 53) that end a Xiu command's text answer.
+//! `xiu_state_lines`: the state lines (server spec rule 53) that end the text answers of `symbol`, `symbols-in` and
+//! `changed`; `parse-check` reads no index rows or state and has none.
 
-use ::tool_support::completeness::stale_file_lines;
+use ::store::{IndexCompletion, LayerId, LayerState};
+use ::tool_support::completeness::{index_state_line, stale_block};
 use serde_json::Value;
 
 /// One `Stale: <path>` line per path of `stale`, then per string of `answer["staleFiles"]`, each path once
-/// (`stale_file_lines`); then one `Index: <revision> write <writes>` line per entry of `answer["indexState"]`, top
-/// layer first, `no revision` when the revision is null or empty. Each line ends "\n"; empty when the answer names
-/// no stale file and no state.
+/// (`stale_block`); then one `Index: <revision> write <writes>` line per entry of `answer["indexState"]`, top layer
+/// first (`index_state_line`). Each line ends "\n"; empty when the answer names no stale file and no state.
 pub(crate) fn xiu_state_lines(stale: &[String], answer: &Value) -> String {
     let named = answer["staleFiles"].as_array().into_iter().flatten().filter_map(Value::as_str);
     let mut paths: Vec<String> = Vec::new();
@@ -15,13 +16,20 @@ pub(crate) fn xiu_state_lines(stale: &[String], answer: &Value) -> String {
             paths.push(path.to_string());
         }
     }
-    let mut lines = stale_file_lines(&paths);
-    if !lines.is_empty() {
-        lines.push('\n');
-    }
-    for layer in answer["indexState"].as_array().into_iter().flatten() {
-        let revision = layer["revision"].as_str().filter(|revision| !revision.is_empty()).unwrap_or("no revision");
-        lines += &format!("Index: {revision} write {}\n", layer["writes"]);
-    }
-    lines
+    // `index_state_line` reads a layer's revision and write count alone, so the layer is named by its folder and
+    // counted complete.
+    let states: Vec<LayerState> = answer["indexState"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|state| LayerState {
+            layer: LayerId::new(state["folder"].as_str().unwrap_or_default()),
+            recorded_revision: state["revision"].as_str().map(String::from),
+            writes: state["writes"].as_u64().unwrap_or_default(),
+            completion: IndexCompletion::Complete,
+        })
+        .collect();
+    let index = index_state_line(&states);
+    let index_block = if index.is_empty() { index } else { format!("{index}\n") };
+    format!("{}{index_block}", stale_block(&paths))
 }

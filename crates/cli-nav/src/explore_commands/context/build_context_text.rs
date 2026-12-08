@@ -5,18 +5,23 @@ use ::tool_explore::explore::context::{
     build_call_paths_section, build_low_confidence_note, build_task_context, find_relevant_context,
     format_context_as_json, format_context_as_markdown, BuildContextOptions, FindRelevantContextOptions,
 };
+use ::shared::FileRecord;
 use ::tool_node::handlers::node::node_code;
+use ::tool_support::completeness::used_records;
 use ::tool_support::project::IndexedProject;
 
 /// The task's context as JSON, or as markdown followed by the call-path section and, when retrieval matched
-/// mostly common words, the low-confidence note. `max_nodes` of `None` keeps the retrieval's default.
+/// mostly common words, the low-confidence note; with the records (`used_records`) of the files it names: its
+/// entry points', subgraph nodes' and code blocks' files. `max_nodes` of `None` keeps the retrieval's default.
+/// Run inside the answer's one-state read (`IndexedProject::read_state`), which reports a store error the reads
+/// left in the graph's error slot.
 pub(super) fn build_context_text(
     project: &IndexedProject,
     task: &str,
     max_nodes: Option<usize>,
     include_code: bool,
     json: bool,
-) -> Result<String, String> {
+) -> Result<(String, Vec<FileRecord>), String> {
     let defaults = FindRelevantContextOptions::default();
     let relevant = find_relevant_context(
         project,
@@ -29,10 +34,6 @@ pub(super) fn build_context_text(
         &BuildContextOptions { include_code, ..Default::default() },
         &mut |node| Ok(node_code(project, node)),
     )?;
-    if json {
-        return format_context_as_json(&context);
-    }
-    // The generated-file check reads the store once for these paths (`context/index.ts:338-342`).
     let paths: Vec<String> = context
         .entry_points
         .iter()
@@ -40,15 +41,17 @@ pub(super) fn build_context_text(
         .chain(context.subgraph.nodes().iter().map(|n| n.file_path.clone()))
         .chain(context.code_blocks.iter().map(|b| b.file_path.clone()))
         .collect();
-    let markdown = format_context_as_markdown(&context, &*project.graph().generated_file_predicate(&paths));
-    // The predicate reads a file it cannot load as not generated and leaves the store error here.
-    if let Some(error) = project.graph().take_error() {
-        return Err(error.to_string());
+    let used = used_records(project, paths.iter().map(String::as_str));
+    if json {
+        return Ok((format_context_as_json(&context)?, used));
     }
+    // The generated-file check reads the store once for these paths (`context/index.ts:338-342`); a file it cannot
+    // load reads as not generated, its store error left in the graph's error slot for the one-state read.
+    let markdown = format_context_as_markdown(&context, &*project.graph().generated_file_predicate(&paths));
     let note = if relevant.low_confidence {
         build_low_confidence_note(&context.entry_points)
     } else {
         String::new()
     };
-    Ok(format!("{markdown}{}{note}", build_call_paths_section(&context.subgraph)))
+    Ok((format!("{markdown}{}{note}", build_call_paths_section(&context.subgraph)), used))
 }

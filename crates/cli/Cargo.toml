@@ -21,6 +21,7 @@ tool-grep = { path = "../tool-grep" }
 tool-nav = { path = "../tool-nav" }
 tool-node = { path = "../tool-node" }
 tool-orphans = { path = "../tool-orphans" }
+tool-parse-check = { path = "../tool-parse-check" }
 tool-status = { path = "../tool-status" }
 tool-support = { path = "../tool-support" }
 tool-suspects = { path = "../tool-suspects" }

@@ -1,4 +1,4 @@
-//! The fork's text answers at 4fdda779: callers/callees `codegraph.ts:2692-2721`, impact `2823-2850`. `console.log` adds the
+//! The fork's text answers at 4fdda779: callers/callees `codegraph.ts:2692-2721`, impact `2823-2850`, but for the empty lines naming the index (rule 47). `console.log` adds the
 //! newline after each line; `warn` and `info` print on stdout.
 
 use super::{print_graph_text, CollectedDefinition, GraphAnswer};
@@ -90,11 +90,15 @@ fn callees_show_declaration_even_when_edges_have_sites() {
 
 #[test]
 fn no_results_for_one_definition_is_an_info_line() {
-    let lonely = entry(vec![node("t", "function", "t.ts", 1)], vec![], vec![]);
-    assert_eq!(
-        print("callees", vec![lonely], 20.0, None),
-        format!("\nCallees of \"t\" (0):\n\nfunction t (typescript) — t.ts:1\n{} No callees found for \"t\"\n", G.info)
-    );
+    // Both say where they looked (SPEC-codegraph-server rule 47).
+    let rows = [
+        ("callees", "\nCallees of \"t\" (0):\n\nfunction t (typescript) — t.ts:1\nℹ No callees found in the index for \"t\"\n"),
+        ("callers", "\nCallers of \"t\" (0):\n\nfunction t (typescript) — t.ts:1\nℹ No callers found in the index for \"t\"\n"),
+    ];
+    for (command, want) in rows {
+        let lonely = entry(vec![node("t", "function", "t.ts", 1)], vec![], vec![]);
+        assert_eq!(print(command, vec![lonely], 20.0, None), want, "{command}");
+    }
 }
 
 #[test]
@@ -107,7 +111,7 @@ fn several_definitions_get_one_header_and_a_heading_each() {
             "{} {note}\n\
              \nCallers of \"t\" — 2 distinct definitions (narrow with --file):\n\
              \nfunction t (typescript) — t.ts:1 (1 of 2):\n\nmethod      a\n  a.ts:2\n\nShowing 1 of 2; pass --limit to widen.\n\
-             \nfunction t (typescript) — u.ts:7 (0):\n\n  (no callers)\n",
+             \nfunction t (typescript) — u.ts:7 (0):\n\n  (no callers found in the index)\n",
             G.warn
         )
     );

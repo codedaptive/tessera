@@ -1,18 +1,34 @@
-//! The `cycles` text report (fork 4fdda779 src/bin/codegraph.ts:3177-3190).
+//! The `cycles` text report (fork 4fdda779 src/bin/codegraph.ts:3177-3190), ending with its stale
+//! and index lines (SPEC-codegraph-server rule 53).
 
+use crate::nav_commands::graph::write_answer_end;
 use ::cli_support::Glyphs;
+use ::store::LayerState;
+use ::tool_support::completeness::{index_state_line, stale_file_lines};
 use std::io::{self, Write};
 
 /// Files printed per group; `--json` lists them all (fork 4fdda779 src/bin/codegraph.ts:3148-3149).
 const CLI_CYCLE_FILES_SHOWN: usize = 12;
 
-/// Prints the green ok line when there are no cycles; otherwise a bold header, then each group numbered from 1
-/// with its first twelve files, a dim count of the rest, and an empty line.
+/// Prints the report (`print_groups`), one blank line, a `Stale: <path>` line per path of `stale`
+/// (none when empty) and the `Index:` lines of `states`, each line ending with a newline.
 pub(super) fn print_cycles_text(
     cycles: &[Vec<String>],
+    states: &[LayerState],
+    stale: &[String],
     glyphs: &Glyphs,
     out: &mut dyn Write,
 ) -> io::Result<()> {
+    let mut body = Vec::new();
+    print_groups(cycles, glyphs, &mut body)?;
+    let stale = if stale.is_empty() { String::new() } else { format!("{}\n", stale_file_lines(stale)) };
+    let end = format!("{stale}{}\n", index_state_line(states));
+    write_answer_end(&String::from_utf8_lossy(&body), &end, out)
+}
+
+/// The green ok line when there are no cycles; otherwise a bold header, then each group numbered from 1
+/// with its first twelve files, a dim count of the rest, and an empty line.
+fn print_groups(cycles: &[Vec<String>], glyphs: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &glyphs.colors;
     if cycles.is_empty() {
         return writeln!(out, "{} No circular imports found", c.paint(c.green, glyphs.ok));

@@ -14,10 +14,11 @@ use ::repo_state::{count_changes_since_index, detect_worktree_index_mismatch, Gi
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::store::location::code_graph_dir;
-use ::store::{StoreError, WAL_HEAL_THRESHOLD_BYTES};
+use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
+use ::tool_support::completeness::{unsettled_json, unsettled_text};
 use ::tool_support::project::{stat_index, with_indexed_project, IndexedProject};
 use ::watcher::project_scan_config;
-use std::io::Write;
+use std::io::{self, Write};
 use std::path::Path;
 
 /// The `status` command's `CliCommand`, registered under `status`.
@@ -26,8 +27,9 @@ pub struct StatusCliCommand;
 impl CliCommand for StatusCliCommand {
     /// What `status_command` prints for the request's words, computed on the index at the call's `index_root` (the
     /// nearest initialized ancestor of the request's start, which the server picked), opened through the server's
-    /// table: the statistics as text, or with `-j` one JSON line, exit 0. The worktree mismatch is judged from the
-    /// request's start; `indexPath` is the index folder under the server's own `CODEGRAPH_DIR`, the folder it read.
+    /// table: the statistics as text, or with `-j` one JSON line, naming the index state they were read from, exit 0;
+    /// when the index changed during every try, the unsettled answer (`unsettled_text`, `unsettled_json`). The
+    /// worktree mismatch is judged from the request's start; `indexPath` is the index folder under the server's own `CODEGRAPH_DIR`, the folder it read.
     /// A parse error is its message on stderr, exit 1; a failure to read the glyphs, open or read the index, or write
     /// the report is `<err glyph> Failed to get status: <message>` on stderr, exit 1. Glyphs are the request's.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
@@ -61,26 +63,24 @@ fn answer_status(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn W
         with_indexed_project(handle.as_ref(), |project| read_facts(project, project_path, mismatch))
             .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", project_path.display())))
     });
-    let written = facts.and_then(|facts| {
-        let written = if args.json { writeln!(out, "{}", render_status_json(&facts)) } else { render_status_text(&facts, &g, out) };
-        written.map_err(|e| e.to_string())
-    });
+    let written = facts.and_then(|read| write_answer(read, args.json, &g, out).map_err(|e| e.to_string()));
     match written {
         Ok(()) => 0,
         Err(message) => failed(&g, err, &message),
     }
 }
 
-/// The status of the open index at `project_path`: its sizes, the changes since the index (the fork's unbounded
-/// `getChangedFiles`), the sidecar, rebuild lock and extraction version, then the graph statistics
-/// (`read_status_facts`) and the index's status facts (`read_index_status_facts`: build stamps, state, re-index
-/// advice, framework changes, health). A store error is its Display text.
+/// The status of the open index at `project_path`, read within one state of the index (`read_state`, server spec rule
+/// 54): its sizes, the changes since the index (the fork's unbounded `getChangedFiles`), the sidecar, rebuild lock and
+/// extraction version, then the graph statistics (`read_status_facts`) and the index's status facts
+/// (`read_index_status_facts`: build stamps, state, re-index advice, framework changes, health). A store error is its
+/// Display text.
 fn read_facts(
     project: &IndexedProject,
     project_path: &Path,
     mismatch: Option<WorktreeIndexMismatch>,
-) -> Result<StatusFacts, String> {
-    let read = || -> Result<StatusFacts, StoreError> {
+) -> Result<StateRead<StatusFacts>, String> {
+    let read = |project: &IndexedProject| -> Result<StatusFacts, StoreError> {
         let store = project.graph().store();
         let facts = StatusFacts {
             index_path: code_graph_dir(project_path),
@@ -90,7 +90,7 @@ fn read_facts(
             changes: count_changes_since_index(project.root(), store, &project_scan_config(project.root(), None))?,
             search_sidecar: matches!(project.search().as_deref(), Ok(Some(_))),
             rebuild_in_progress: is_rebuild_in_progress(project_path),
-            mismatch,
+            mismatch: mismatch.clone(),
             current_extraction_version: EXTRACTION_VERSION,
             version: env!("CARGO_PKG_VERSION").to_string(),
             project_path: project_path.to_path_buf(),
@@ -99,7 +99,24 @@ fn read_facts(
         let facts = read_status_facts(store, facts)?;
         Ok(with_index_facts(facts, read_index_status_facts(store, project.root())?))
     };
-    read().map_err(|e| e.to_string())
+    project.read_state(read).map_err(|e| e.to_string())
+}
+
+/// The report of a settled read, its states in the facts (rule 53); or, when every try saw the index change, the
+/// unsettled answer naming the last states seen (rule 54). Either ends with a newline.
+fn write_answer(read: StateRead<StatusFacts>, json: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+    match read {
+        StateRead::Read { value, states } => {
+            let facts = StatusFacts { layer_states: states, ..value };
+            if json {
+                writeln!(out, "{}", render_status_json(&facts))
+            } else {
+                render_status_text(&facts, g, out)
+            }
+        }
+        StateRead::Unsettled { states } if json => writeln!(out, "{}", unsettled_json(&states)),
+        StateRead::Unsettled { states } => writeln!(out, "{}", unsettled_text(&states)),
+    }
 }
 
 /// `<red err glyph> Failed to get status: <message>` on `err`; exit 1.

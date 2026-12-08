@@ -2,7 +2,8 @@
 //! `cli-definition-grouping.test.ts`, `cli-truncation.test.ts`, `cli-no-color.test.ts`), and S-45: every numeric
 //! flag value gives the fork's answer. Node ids and edges come from the owners (`lookup`, `GraphTraverser`) for the
 //! same index; the text around them is the fork's, written out, except the unlinked-callers note of the `callers`
-//! text answer, which is the MCP callers answer's. SPEC-codegraph-server rules 45, 49 and 53 add lines and fields to
+//! text answer, which is the MCP callers answer's, the empty-answer lines of `callers` and `callees` (rule 47) and the
+//! edge-confidence line in the `impact` help (rule 51). SPEC-codegraph-server rules 45, 49 and 53 add lines and fields to
 //! the `callers` and `impact` answers and change no entry: each answer is checked to carry them in their shape
 //! (`end_block`, `fork_json`), and the rest is compared with the fork's.
 
@@ -716,23 +717,23 @@ fn validation_callers_text_reports_unlinked_references() {
     let _slot = process_slot(false);
     let p = unlinked_callers();
     let qualified_expected = "\nCallers of \"LiteralStrategy::is_match\" (0):\n\n\
-         method LiteralStrategy::is_match (rust) — src/lib.rs:11\nℹ No callers found for \"LiteralStrategy::is_match\"\n\
+         method LiteralStrategy::is_match (rust) — src/lib.rs:11\nℹ No callers found in the index for \"LiteralStrategy::is_match\"\n\
          \n> 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
          > - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26\n";
     let cases = [
         (None, "callers", "is_match", "\nCallers of \"is_match\" — 3 distinct definitions (narrow with --file):\n\
-         \nmethod LiteralStrategy::is_match (rust) — src/lib.rs:11 (0):\n\n  (no callers)\n\
-         \nmethod PrefixStrategy::is_match (rust) — src/lib.rs:15 (0):\n\n  (no callers)\n\
-         \nmethod SuffixStrategy::is_match (rust) — src/lib.rs:19 (0):\n\n  (no callers)\n\
+         \nmethod LiteralStrategy::is_match (rust) — src/lib.rs:11 (0):\n\n  (no callers found in the index)\n\
+         \nmethod PrefixStrategy::is_match (rust) — src/lib.rs:15 (0):\n\n  (no callers found in the index)\n\
+         \nmethod SuffixStrategy::is_match (rust) — src/lib.rs:19 (0):\n\n  (no callers found in the index)\n\
          \n> 3 references named \"is_match\" were not linked to any definition; callers may be among them:\n\
          > - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26\n"),
         (None, "callers", "LiteralStrategy::is_match", qualified_expected),
         (Some("UPDATE unresolved_refs SET reference_name='is_match', name_tail='' WHERE status='failed' AND line=24"), "callers", "LiteralStrategy::is_match", qualified_expected),
-        (None, "callers", "lonely", "\nCallers of \"lonely\" (0):\n\nfunction lonely (rust) — src/lib.rs:30\nℹ No callers found for \"lonely\"\n"),
+        (None, "callers", "lonely", "\nCallers of \"lonely\" (0):\n\nfunction lonely (rust) — src/lib.rs:30\nℹ No callers found in the index for \"lonely\"\n"),
         (None, "callees", "is_match", "\nCallees of \"is_match\" — 3 distinct definitions (narrow with --file):\n\
-         \nmethod LiteralStrategy::is_match (rust) — src/lib.rs:11 (0):\n\n  (no callees)\n\
-         \nmethod PrefixStrategy::is_match (rust) — src/lib.rs:15 (0):\n\n  (no callees)\n\
-         \nmethod SuffixStrategy::is_match (rust) — src/lib.rs:19 (0):\n\n  (no callees)\n"),
+         \nmethod LiteralStrategy::is_match (rust) — src/lib.rs:11 (0):\n\n  (no callees found in the index)\n\
+         \nmethod PrefixStrategy::is_match (rust) — src/lib.rs:15 (0):\n\n  (no callees found in the index)\n\
+         \nmethod SuffixStrategy::is_match (rust) — src/lib.rs:19 (0):\n\n  (no callees found in the index)\n"),
     ];
     let mut failures = Vec::new();
     for (update, command, symbol, expected) in cases {
@@ -769,7 +770,7 @@ fn validation_an_ambiguous_text_answer_with_a_negative_limit_shows_the_forks_cou
     let p = grouping();
     let expected = format!(
         "\nCallers of \"quiet\" — 2 distinct definitions (narrow with --file):\n\
-         \nfunction quiet (javascript) — quiet-a.js:1 (0 of 0):\n\n  (no callers)\nShowing 0 of 0; pass --limit to widen.\n\
+         \nfunction quiet (javascript) — quiet-a.js:1 (0 of 0):\n\n  (no callers found in the index)\nShowing 0 of 0; pass --limit to widen.\n\
          \nfunction quiet (javascript) — quiet-b.js:2 (0 of 1):\n\nShowing 0 of 1; pass --limit to widen.\n"
     );
     assert_text(p, "callers", "quiet", &["-l", "-1"], &expected);
@@ -1230,7 +1231,8 @@ fn validation_graph_help_is_commanders_on_stdout_with_status_zero_and_no_symbol_
     // columns), stdout, status 0, and help winning over a missing symbol, an unknown option and extra arguments.
     let tmp = TempDir::new("cli-nav-graph-help");
     let impact = format!(
-        "Usage: {PROGRAM_NAME} impact [options] <symbol>\n\nAnalyze what code is affected by changing a symbol\n\nOptions:\n\
+        "Usage: {PROGRAM_NAME} impact [options] <symbol>\n\nAnalyze what code is affected by changing a symbol\n\n\
+         Edge confidence is a ranking of how the edge was bound, not a probability.\n\nOptions:\n\
          \x20 -p, --path <path>     Project path\n\
          \x20 -f, --file <path>     Narrow definitions by file path or suffix (no match:\n\
          \x20                       show all with a note)\n\

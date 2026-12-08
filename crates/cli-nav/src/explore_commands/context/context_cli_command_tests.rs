@@ -65,6 +65,11 @@ mod integration {
         serde_json::from_str(&out).unwrap()
     }
 
+    /// The member names of `value`, in order.
+    fn keys(value: &Value) -> Vec<&str> {
+        value.as_object().unwrap().keys().map(String::as_str).collect()
+    }
+
     #[test]
     fn rit_json_format_has_query_nodes_and_code_blocks() {
         let dir = indexed("context-json");
@@ -72,6 +77,27 @@ mod integration {
         assert_eq!(value["query"], "parseToken expiry handling");
         assert!(!value["nodes"].as_array().unwrap().is_empty());
         assert!(!value["codeBlocks"].as_array().unwrap().is_empty());
+        // SPEC-codegraph-server rule 53: the state read is the last member; a fixture outside version control
+        // records no revision, and its one cold build is write 1.
+        assert_eq!(
+            keys(&value),
+            ["query", "summary", "entryPoints", "nodes", "edges", "codeBlocks", "relatedFiles", "stats", "indexState"]
+        );
+        let state = &value["indexState"];
+        assert_eq!((state[0]["revision"].clone(), state[0]["writes"].clone()), (Value::Null, serde_json::json!(1)));
+        assert_eq!(state.as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn rit_a_named_file_that_differs_on_disk_is_stale() {
+        let dir = indexed("context-stale");
+        std::fs::write(dir.path.join("src/auth.ts"), "export function changed() {}\n").unwrap();
+        let value = json(&["--format", "json", TASK[0], TASK[1], TASK[2]], &dir.path);
+        assert_eq!(keys(&value).last().copied(), Some("staleFiles"));
+        assert_eq!(value["staleFiles"], serde_json::json!(["src/auth.ts"]));
+        let (status, out, err) = run(TASK, &dir.path);
+        assert_eq!((status, err.as_str()), (0, ""));
+        assert!(out.ends_with("\n\nStale: src/auth.ts\nIndex: no revision write 1\n"), "{out}");
     }
 
     #[test]
@@ -111,7 +137,10 @@ mod integration {
         let call_paths = build_call_paths_section(&context.subgraph);
         let has_call_paths = !call_paths.is_empty();
         let note = if low { build_low_confidence_note(&context.entry_points) } else { String::new() };
-        (format!("{}{call_paths}{note}\n", format_context_as_markdown(&context, &*predicate)), low, has_call_paths)
+        let body = format!("{}{call_paths}{note}", format_context_as_markdown(&context, &*predicate));
+        // SPEC-codegraph-server rule 53: one blank line, then the state read (no revision outside version control,
+        // write 1 after the one cold build).
+        (format!("{}\n\nIndex: no revision write 1\n", body.trim_end_matches('\n')), low, has_call_paths)
     }
 
     #[test]

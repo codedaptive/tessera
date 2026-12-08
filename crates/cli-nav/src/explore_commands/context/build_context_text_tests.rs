@@ -25,8 +25,14 @@ mod integration {
         dir
     }
 
+    /// The paths of `used`, the records of the files the answer names.
+    fn paths(used: &[::shared::FileRecord]) -> Vec<&str> {
+        used.iter().map(|record| record.path.as_str()).collect()
+    }
+
     fn json(project: &IndexedProject, max_nodes: Option<usize>, include_code: bool) -> Value {
-        let text = build_context_text(project, "parseToken parseTokenExpiry", max_nodes, include_code, true).unwrap();
+        let (text, used) = build_context_text(project, "parseToken parseTokenExpiry", max_nodes, include_code, true).unwrap();
+        assert_eq!(paths(&used), ["src/auth.ts"]);
         serde_json::from_str(&text).unwrap()
     }
 
@@ -64,7 +70,8 @@ mod integration {
     fn rit_markdown_has_the_heading_query_and_both_symbols_without_the_note() {
         let dir = indexed("context-text-markdown");
         let project = IndexedProject::open(&dir.path).unwrap();
-        let text = build_context_text(&project, "parseToken parseTokenExpiry", None, true, false).unwrap();
+        let (text, used) = build_context_text(&project, "parseToken parseTokenExpiry", None, true, false).unwrap();
+        assert_eq!(paths(&used), ["src/auth.ts"]);
         assert!(text.starts_with("## Code Context\n"), "{text}");
         assert!(text.contains("**Query:** parseToken parseTokenExpiry"), "{text}");
         assert!(text.contains("- **parseToken** (function) - src/auth.ts:1"), "{text}");
@@ -77,7 +84,7 @@ mod integration {
     fn rit_markdown_ends_with_the_low_confidence_note_on_common_words() {
         let dir = indexed("context-text-low");
         let project = IndexedProject::open(&dir.path).unwrap();
-        let text = build_context_text(&project, "expiry banana", None, true, false).unwrap();
+        let (text, _) = build_context_text(&project, "expiry banana", None, true, false).unwrap();
         assert!(text.contains("\n\n### ⚠️ Low-confidence match\n\n"), "{text}");
         assert!(text.ends_with("Do not assume the list above is comprehensive."), "{text}");
         project.close().unwrap();

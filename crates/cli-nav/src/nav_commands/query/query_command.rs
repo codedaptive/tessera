@@ -1,15 +1,26 @@
-//! Symbol search through the project's search and generated-file APIs.
+//! Symbol search through the project's search and generated-file APIs, read in one state of the index.
 
 use super::super::support::NavArgs;
 use super::{cut_query_results, print_query_json, print_query_text, query_limit, rank_query_results};
 use ::cli_support::Glyphs;
-use ::shared::NodeKind;
 use ::graph::graph::symbol_lookup::SymbolLookupHost;
-use ::tool_support::project::IndexedProject;
 use ::search::search::query::parse_query;
+use ::search::search::rank::SearchResult;
+use ::server_core::projects::ProjectHandle;
+use ::shared::{FileRecord, NodeKind};
+use ::store::StateRead;
+use ::tool_support::completeness::{stale_files, unsettled_json, unsettled_text, used_records};
+use ::tool_support::project::IndexedProject;
 use std::io::Write;
 
-/// Searches, stably down-ranks generated files, cuts to the limit and prints the chosen format.
+/// What one try of the search read: the hits kept, whether the limit cut any, and the records of their files.
+type Hits = (Vec<SearchResult>, bool, Vec<FileRecord>);
+
+/// Searches, stably down-ranks generated files and cuts to the limit, all in one state of the index
+/// (`IndexedProject::read_state`; SPEC-codegraph-server rule 54), then prints the chosen format. The text answer ends
+/// with the hits' files that differ on disk (`stale_files`) and that state (`print_query_text`); `--json` is the
+/// fork's array alone. A read that never settled is `unsettled_text` (`unsettled_json` under `--json`), status 0. A
+/// failed search or a store error the read met is `Err`.
 pub(crate) fn query_command(
     project: &IndexedProject,
     args: &NavArgs,
@@ -30,8 +41,38 @@ pub(crate) fn query_command(
         Some(Err(_)) if parse_query(search).kinds.is_empty() => None,
         _ => Some(Vec::new()),
     };
+    let json = args.options.contains_key("--json");
+    let read = project
+        .read_state(|p| Ok(search_hits(p, search, kinds.as_deref(), limit)))
+        .map_err(|error| error.to_string())?;
+    let ((results, truncated, used), states) = match read {
+        StateRead::Read { value, states } => (value?, states),
+        StateRead::Unsettled { states } => {
+            let text = if json { unsettled_json(&states) } else { unsettled_text(&states) };
+            writeln!(out, "{text}").map_err(|error| error.to_string())?;
+            return Ok(0);
+        }
+    };
+    if json {
+        print_query_json(&results, truncated, limit, out, err)
+    } else {
+        let stale = stale_files(project.root(), &used);
+        print_query_text(search, &results, truncated.then_some(limit), &stale, &states, glyphs, out)
+    }
+    .map(|()| 0)
+    .map_err(|error| error.to_string())
+}
+
+/// One try of the read: the search for `kinds` (none for a `--kind` that names no kind) to `limit` + 1 hits, ranked
+/// with generated files last and cut to `limit`, and the records of the kept hits' files (`used_records`).
+fn search_hits(
+    project: &IndexedProject,
+    search: &str,
+    kinds: Option<&[NodeKind]>,
+    limit: f64,
+) -> Result<Hits, String> {
     let results = match kinds {
-        Some(kinds) => project.search_nodes_js_limit(search, &kinds, limit + 1.0)?,
+        Some(kinds) => project.search_nodes_js_limit(search, kinds, limit + 1.0)?,
         None => Vec::new(),
     };
     let paths: Vec<String> = results.iter().map(|hit| hit.node.file_path.clone()).collect();
@@ -39,11 +80,6 @@ pub(crate) fn query_command(
         rank_query_results(results, &*project.generated_file_predicate(&paths)),
         limit,
     );
-    if args.options.contains_key("--json") {
-        print_query_json(&results, truncated, limit, out, err)
-    } else {
-        print_query_text(search, &results, truncated, limit, glyphs, out)
-    }
-    .map(|()| 0)
-    .map_err(|error| error.to_string())
+    let used = used_records(project, results.iter().map(|hit| hit.node.file_path.as_str()));
+    Ok((results, truncated, used))
 }

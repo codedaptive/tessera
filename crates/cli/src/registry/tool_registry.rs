@@ -24,6 +24,7 @@ use ::tool_node::handlers::node::NodeTool;
 use ::tool_orphans::handlers::orphans::handle_orphans;
 use ::tool_orphans::handlers::orphans::orphans_definition;
 use ::tool_orphans::handlers::orphans::OrphansTool;
+use ::tool_parse_check::handlers::xiu_parse_check::ParseCheckTool;
 use ::tool_nav::handlers::search::handle_search;
 use ::tool_nav::handlers::search::search_definition;
 use ::tool_status::handlers::status::handle_status;
@@ -43,8 +44,9 @@ use ::tool_support::registry::project_tool::ProjectTool;
 /// as extensions after the core tools, then suspects: the fork loads extension folders by name, so `resolution`'s
 /// suspects follows `queries`' grep, blast and orphans. Explore adds trusted capability text.
 /// `GrepTool` selects the fork's nearest index after shared project admission; the table uses
-/// `tool_support::project::open_indexed_project`. Xiu's `codegraph_symbol`, `codegraph_symbols_in` and `codegraph_changed`
-/// follow suspects. The registry also holds what only the CLI's control connection reaches, never listed as tools:
+/// `tool_support::project::open_indexed_project`. Xiu's `codegraph_symbol`, `codegraph_symbols_in`, `codegraph_changed`
+/// and `codegraph_parse_check` follow suspects; parse-check answers JSON with no worktree notice and reads no index rows.
+/// The registry also holds what only the CLI's control connection reaches, never listed as tools:
 /// the blast and orphans nested-repository gate (`ToolFormIndexGate`) and the commands the server answers for
 /// `codegraph/cliCommand` (server spec rule 39).
 pub fn tool_registry() -> ToolRegistry {
@@ -124,7 +126,7 @@ pub fn tool_registry() -> ToolRegistry {
             worktree_notice: true,
         },
     }));
-    // Xiu's tools answer JSON, so no worktree notice goes before their answers.
+    // Xiu's tools answer JSON, so no worktree notice goes before their answers; parse-check opens no project.
     registry.register(Box::new(SymbolTool {
         project: ProjectTool {
             name: "codegraph_symbol",
@@ -149,6 +151,7 @@ pub fn tool_registry() -> ToolRegistry {
             worktree_notice: false,
         },
     }));
+    registry.register(Box::new(ParseCheckTool));
     registry.set_cli_index_gate(Box::new(::cli_host::tool_forms::ToolFormIndexGate));
     for name in ["node", "files", "query", "callers", "callees", "impact", "implementations", "cycles"] {
         registry.register_cli_command(name, Box::new(::cli_nav::nav_commands::NavCliCommand));

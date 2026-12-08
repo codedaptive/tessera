@@ -10,6 +10,7 @@ mod status_cli_command;
 mod status_command;
 mod log_message;
 mod backend_label;
+mod status_completeness;
 
 pub use status_cli_command::StatusCliCommand;
 pub use status_command::status_command;
@@ -18,6 +19,8 @@ pub use status_command::status_command;
 mod log_message_tests;
 #[cfg(test)]
 mod backend_label_tests;
+#[cfg(test)]
+mod status_completeness_tests;
 #[cfg(test)]
 mod parse_status_args_tests;
 #[cfg(test)]

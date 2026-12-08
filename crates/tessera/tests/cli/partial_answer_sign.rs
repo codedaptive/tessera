@@ -278,9 +278,9 @@ fn outside(command: &str, partial: bool) {
         ("files", true) => {
             assert_eq!(result.code, 0);
             assert_eq!(
-                result.out,
+                masked(&result.out),
                 signed(&format!(
-                    "{} {}\n",
+                    "{} {}\n\nIndex: [state]\n",
                     UNICODE_GLYPHS.info,
                     outside_folder_text("outside")
                 ))

@@ -68,5 +68,5 @@ fn an_empty_definition_shows_nothing_found() {
     let lonely = CollectedDefinition { group: vec![node("t", "T.java", 1)], ..CollectedDefinition::default() };
     let mut text = Vec::new();
     print_graph_text(&answer("callees", lonely), &G, &mut text).unwrap();
-    assert!(String::from_utf8(text).unwrap().ends_with(&format!("{} No callees found for \"t\"\n", G.info)));
+    assert!(String::from_utf8(text).unwrap().ends_with(&format!("{} No callees found in the index for \"t\"\n", G.info)));
 }

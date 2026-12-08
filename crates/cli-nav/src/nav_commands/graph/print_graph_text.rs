@@ -92,14 +92,15 @@ fn print_connections(
         writeln!(out, "{}", c.paint(c.dim, &description))?;
     }
     if total == 0 {
+        // An empty list names where it looked, never what exists (SPEC-codegraph-server rule 47).
+        let command = answer.command;
         if ambiguous {
-            writeln!(out, "{}", c.paint(c.dim, &format!("  (no {})", answer.command)))?;
+            writeln!(out, "{}", c.paint(c.dim, &format!("  (no {command} found in the index)")))?;
         } else {
             writeln!(
                 out,
-                "{} No {} found for \"{}\"",
+                "{} No {command} found in the index for \"{}\"",
                 c.paint(c.blue, glyphs.info),
-                answer.command,
                 answer.symbol
             )?;
         }

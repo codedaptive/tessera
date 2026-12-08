@@ -1,12 +1,17 @@
-//! CLI-specific filtering and output for indexed files.
+//! CLI-specific filtering and output for indexed files, read in one state of the index.
 
-use super::super::support::{js_parse_int, NavArgs};
-use super::{print_file_list, print_file_tree, print_files_json};
+use super::super::graph::write_answer_end;
+use super::super::support::NavArgs;
+use super::{print_files_json, render_files};
 use ::cli_support::Glyphs;
-use ::server_core::projects::ProjectHandle;
 use ::shared::FileRecord;
+use ::server_core::projects::ProjectHandle;
 use ::shared::PROGRAM_NAME;
+use ::store::{LayerState, StateRead, StoreError};
 use ::tool_nav::handlers::files::glob_matches;
+use ::tool_support::completeness::{
+    index_state_line, stale_block, stale_files, unsettled_json, unsettled_text,
+};
 use ::tool_support::folder::{
     is_outside_folder, is_partial_folder, outside_folder_text, PARTIAL_INDEX_SIGN,
 };
@@ -14,10 +19,14 @@ use ::tool_support::project::IndexedProject;
 use std::io::{self, Write};
 
 /// Lists indexed records with the fork's info glyphs and text formatting
-/// (`codegraph.ts:1979-2087` at `4fdda779`), distinct from the MCP tool's output. A set `--filter` that matches
-/// nothing and lies outside the partial folder answers `outside_folder_text` in place of the no-match line. Every
-/// answer from a partial folder is followed by `PARTIAL_INDEX_SIGN`: on stderr after the JSON list, after a blank
-/// line on stdout after a text answer.
+/// (`codegraph.ts:1979-2087` at `4fdda779`), distinct from the MCP tool's output. The records and the listing are read
+/// in one state of the index (`IndexedProject::read_state`; SPEC-codegraph-server rule 54). A set `--filter` that
+/// matches nothing and lies outside the partial folder answers `outside_folder_text` in place of the no-match line.
+/// Every text answer, the info answers included, ends with one blank line, a `Stale:` line per listed file that
+/// differs on disk (`stale_files`) and the `Index:` lines of that state (rule 53); under `--json` the answer is the
+/// fork's alone. A read that never settled is `unsettled_text` (`unsettled_json` under `--json`). Every answer from
+/// a partial folder is followed by `PARTIAL_INDEX_SIGN`: on stderr after the JSON list, after a blank line on stdout
+/// after a text answer.
 pub(crate) fn files_command(
     project: &IndexedProject,
     options: &NavArgs,
@@ -25,9 +34,27 @@ pub(crate) fn files_command(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> Result<i32, String> {
-    let json = write_answer(project, options, glyphs, out)?;
+    let filter = options
+        .options
+        .get("--filter")
+        .filter(|filter| !filter.is_empty())
+        .map(String::as_str);
+    let read = project
+        .read_state(|p| listed_files(p, filter, options))
+        .map_err(|error| error.to_string())?;
+    let json = options.options.contains_key("--json");
+    let json_list = match read {
+        StateRead::Read { value, states } => {
+            write_answer(project, value.as_deref(), &states, filter, options, glyphs, out)
+        }
+        StateRead::Unsettled { states } => {
+            let text = if json { unsettled_json(&states) } else { unsettled_text(&states) };
+            writeln!(out, "{text}").map(|()| json)
+        }
+    }
+    .map_err(|error| error.to_string())?;
     if is_partial_folder(project.root()) {
-        let signed = if json {
+        let signed = if json_list {
             writeln!(err, "{PARTIAL_INDEX_SIGN}")
         } else {
             writeln!(out, "\n{PARTIAL_INDEX_SIGN}")
@@ -37,105 +64,74 @@ pub(crate) fn files_command(
     Ok(0)
 }
 
+/// One try of the read: the indexed records under `filter` (a path prefix) that match `--pattern` (the fork's
+/// unanchored glob), in the store's order; `None` when nothing is indexed.
+fn listed_files(
+    project: &IndexedProject,
+    filter: Option<&str>,
+    options: &NavArgs,
+) -> Result<Option<Vec<FileRecord>>, StoreError> {
+    let all = project.graph().store().all_files()?;
+    if all.is_empty() {
+        return Ok(None);
+    }
+    let pattern = options
+        .options
+        .get("--pattern")
+        .filter(|pattern| !pattern.is_empty());
+    Ok(Some(
+        all.into_iter()
+            .filter(|file| {
+                filter.is_none_or(|filter| {
+                    file.path.starts_with(filter) || file.path.starts_with(&format!("./{filter}"))
+                })
+            })
+            .filter(|file| pattern.is_none_or(|pattern| glob_matches(pattern, &file.path)))
+            .collect(),
+    ))
+}
+
 /// Writes the answer on `out` and returns whether it is the JSON list.
 fn write_answer(
     project: &IndexedProject,
+    listed: Option<&[FileRecord]>,
+    states: &[LayerState],
+    filter: Option<&str>,
     options: &NavArgs,
     glyphs: &Glyphs,
     out: &mut dyn Write,
-) -> Result<bool, String> {
+) -> io::Result<bool> {
     let c = &glyphs.colors;
     let info = c.paint(c.blue, glyphs.info);
-    let all = project
-        .graph()
-        .store()
-        .all_files()
-        .map_err(|error| error.to_string())?;
-    if all.is_empty() {
-        writeln!(
-            out,
-            "{info} No files indexed. Run \"{PROGRAM_NAME} index\" first."
-        )
-        .map_err(|error| error.to_string())?;
-        return Ok(false);
-    }
-    let filter = options
-        .options
-        .get("--filter")
-        .filter(|filter| !filter.is_empty());
-    let files: Vec<&FileRecord> = all
-        .iter()
-        .filter(|file| {
-            filter.is_none_or(|filter| {
-                file.path.starts_with(filter) || file.path.starts_with(&format!("./{filter}"))
-            })
-        })
-        .filter(|file| {
-            options
-                .options
-                .get("--pattern")
-                .filter(|pattern| !pattern.is_empty())
-                .is_none_or(|pattern| glob_matches(pattern, &file.path))
-        })
-        .collect();
-    if files.is_empty() {
-        let text = match filter {
-            Some(filter) if is_outside_folder(project.root(), filter) => {
-                outside_folder_text(filter)
-            }
-            _ => "No files found matching the criteria.".to_string(),
-        };
-        writeln!(out, "{info} {text}").map_err(|error| error.to_string())?;
-        return Ok(false);
-    }
     let json = options.options.contains_key("--json");
-    let written = if json {
-        print_files_json(&files, out)
-    } else {
-        render_files(&files, options, glyphs, out)
-    };
-    written.map_err(|error| error.to_string())?;
-    Ok(json)
-}
-
-fn render_files(
-    files: &[&FileRecord],
-    options: &NavArgs,
-    glyphs: &Glyphs,
-    out: &mut dyn Write,
-) -> io::Result<()> {
-    let c = &glyphs.colors;
-    let metadata = !options.options.contains_key("--no-metadata");
-    match options
-        .options
-        .get("--format")
-        .map(String::as_str)
-        .unwrap_or("tree")
-    {
-        "flat" => print_file_list(files, false, metadata, glyphs, out)?,
-        "grouped" => print_file_list(files, true, metadata, glyphs, out)?,
-        _ => {
-            // The bold span includes both newlines (`codegraph.ts:2086` at `4fdda779`).
-            writeln!(
-                out,
-                "{}",
-                c.paint(
-                    c.bold,
-                    &format!("\nProject Structure ({} files):\n", files.len())
-                )
-            )?;
-            print_file_tree(
-                files,
-                metadata,
-                options
-                    .options
-                    .get("--max-depth")
-                    .filter(|depth| !depth.is_empty())
-                    .map(|depth| js_parse_int(depth)),
-                glyphs,
-                out,
-            )?;
+    let files: Vec<&FileRecord> = listed.unwrap_or_default().iter().collect();
+    let mut body = Vec::new();
+    match listed {
+        None => writeln!(
+            body,
+            "{info} No files indexed. Run \"{PROGRAM_NAME} index\" first."
+        )?,
+        Some([]) => {
+            let text = match filter {
+                Some(filter) if is_outside_folder(project.root(), filter) => {
+                    outside_folder_text(filter)
+                }
+                _ => "No files found matching the criteria.".to_string(),
+            };
+            writeln!(body, "{info} {text}")?;
         }
+        Some(_) if json => {
+            print_files_json(&files, out)?;
+            return Ok(true);
+        }
+        Some(_) => render_files(&files, options, glyphs, &mut body)?,
     }
-    writeln!(out)
+    if json {
+        out.write_all(&body)?;
+        return Ok(false);
+    }
+    let stale = stale_files(project.root(), listed.unwrap_or_default());
+    let end = format!("{}{}\n", stale_block(&stale), index_state_line(states));
+    write_answer_end(&String::from_utf8_lossy(&body), &end, out)?;
+    Ok(false)
 }

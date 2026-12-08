@@ -14,10 +14,10 @@ const OPTIONS: [(&str, &str); 4] = [
 
 /// The commands Tessera builds, as (term, description), in the order the fork registers them and with its
 /// description strings (codegraph-ours 4fdda779: src/bin/codegraph.ts and its host, queries, blast, orphans and
-/// resolution extensions), then Tessera's own Xiu commands (symbol, symbols-in, changed), install and uninstall;
-/// commander's own `help [command]` comes last.
+/// resolution extensions), then Tessera's own Xiu commands (symbol, symbols-in, changed, parse-check), install and
+/// uninstall; commander's own `help [command]` comes last.
 /// A description's `{program}` is replaced by `PROGRAM_NAME` when the help is printed.
-const COMMANDS: [(&str, &str); 31] = [
+const COMMANDS: [(&str, &str); 32] = [
     (
         "init [options] [path]",
         "Initialize CodeGraph in a project directory and build the initial index",
@@ -96,6 +96,11 @@ const COMMANDS: [(&str, &str); 31] = [
         "changed [options] <paths...>",
         "Re-read changed files into the index now and list the paths accepted and refused (same \
          answer as the codegraph_changed MCP tool)",
+    ),
+    (
+        "parse-check [options] <path>",
+        "Check whether the text on stdin parses as the given file, and where each error is (same \
+         answer as the codegraph_parse_check MCP tool)",
     ),
     (
         "install [options]",

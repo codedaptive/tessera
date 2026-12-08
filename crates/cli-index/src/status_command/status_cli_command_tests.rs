@@ -58,6 +58,12 @@ mod integration {
             "{value}"
         );
         assert!(!value["version"].as_str().unwrap().is_empty(), "{value}");
+        assert_eq!(value["indexState"][0]["folder"], serde_json::json!(root), "{value}");
+        assert_eq!(value["indexState"].as_array().map(Vec::len), Some(1), "{value}");
+        let state = &value["indexState"][0];
+        let revision = state["revision"].as_str().unwrap_or("no revision");
+        let index_line = format!("Index: {revision} write {}", state["writes"]);
+        assert_eq!(text.stdout.lines().last(), Some(index_line.as_str()), "{text:?}");
 
         let empty = TempDir::new("status-cli-command-empty");
         let missing = answer(&empty.path, &[]);

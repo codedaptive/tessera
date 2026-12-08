@@ -78,6 +78,22 @@ mod integration {
         serve("cycles", &[&[root], extra].concat(), &dir.path)
     }
 
+    /// The JSON answer `out` read from `dir`'s index, its `indexState` (rule 53) checked to be one layer of `dir`
+    /// with no revision (`indexed` passes no `git`, so the build records none) and a write count, then replaced by
+    /// `"[state]"`, so the pins compare the rest exactly. The write count is checked only for its type: it is the
+    /// build's own count, which these tests do not set.
+    fn masked(out: &str, dir: &TempDir) -> serde_json::Value {
+        let mut value: serde_json::Value = serde_json::from_str(out).unwrap();
+        let layers = value["indexState"].as_array().unwrap_or_else(|| panic!("{out}"));
+        assert_eq!(layers.len(), 1, "{out}");
+        let folder = std::path::Path::new(layers[0]["folder"].as_str().unwrap_or_else(|| panic!("{out}")));
+        assert_eq!(std::fs::canonicalize(folder).unwrap(), std::fs::canonicalize(&dir.path).unwrap(), "{out}");
+        assert!(layers[0]["revision"].is_null(), "{out}");
+        assert!(layers[0]["writes"].is_u64(), "{out}");
+        value["indexState"] = "[state]".into();
+        value
+    }
+
     const A_TO_B: (&str, &str) = ("src/a.ts", "import { b } from './b';\nexport function a() { return b(); }\n");
     const B_TO_A: (&str, &str) = ("src/b.ts", "import { a } from './a';\nexport function b() { return a(); }\n");
 
@@ -98,7 +114,7 @@ mod integration {
         let dir = indexed("cycles-json", &files(&[A_TO_B, B_TO_A]));
         let (status, out, _) = run_in(&dir, &["--json"]);
         assert_eq!(status, 1);
-        assert_eq!(serde_json::from_str::<serde_json::Value>(&out).unwrap(), serde_json::json!({"count": 1, "cycles": [["src/a.ts", "src/b.ts"]]}));
+        assert_eq!(masked(&out, &dir), serde_json::json!({"count": 1, "cycles": [["src/a.ts", "src/b.ts"]], "indexState": "[state]"}));
     }
 
     #[test]
@@ -110,7 +126,7 @@ mod integration {
         assert!(out.contains("No circular imports found"), "{out}");
         let (status, out, _) = run_in(&dir, &["--json"]);
         assert_eq!(status, 0);
-        assert_eq!(serde_json::from_str::<serde_json::Value>(&out).unwrap(), serde_json::json!({"count": 0, "cycles": []}));
+        assert_eq!(masked(&out, &dir), serde_json::json!({"count": 0, "cycles": [], "indexState": "[state]"}));
     }
 
     #[test]

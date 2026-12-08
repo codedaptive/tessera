@@ -82,6 +82,18 @@ mod integration {
         assert_eq!((read.exit_code, read.stderr.as_str()), (0, ""), "{read:?}");
         let json: serde_json::Value = serde_json::from_str(read.stdout.trim_end()).unwrap();
         assert_eq!((json["pending"].clone(), json["fresh"].clone()), (serde_json::json!(0), serde_json::json!(true)));
+        let keys: Vec<&str> = json.as_object().unwrap().keys().map(String::as_str).collect();
+        assert_eq!(keys.last().copied(), Some("indexState"), "{read:?}");
+        let folder = json["indexState"][0]["folder"].as_str().unwrap_or_else(|| panic!("{read:?}"));
+        assert!(Path::new(folder).ends_with(dir.path.file_name().unwrap()), "the index root's own layer: {read:?}");
+        let state = &json["indexState"][0];
+        let index_line = format!("Index: {} write {}", state["revision"].as_str().unwrap_or("no revision"), state["writes"]);
+        let text = answer(&dir.path, &[], &[], None);
+        let lines: Vec<&str> = text.stdout.lines().collect();
+        assert!(
+            matches!(lines.as_slice(), [checkpoint, index] if checkpoint.starts_with("Checkpoint: ") && *index == index_line),
+            "the Index line ends the text answer: {text:?}"
+        );
         let fresh = answer(&dir.path, &["--fresh", "-j"], &[], Some(Arc::new(NoSyncExpected)));
         assert_eq!((fresh.exit_code, fresh.stderr.as_str()), (0, ""), "{fresh:?}");
         let no_builder = answer(&dir.path, &["--fresh"], &[], None);

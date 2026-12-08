@@ -1,6 +1,7 @@
 use super::render_status_json::render_status_json;
-use super::render_status_text_tests::facts;
+use super::render_status_text_tests::{facts, layer};
 use repo_state::{PendingChangeCounts, WorktreeIndexMismatch};
+use store::IndexCompletion;
 
 #[test]
 fn zut_populated_index_facts_are_rendered() {
@@ -79,7 +80,8 @@ fn ordered_json_has_null_mismatch_and_filters_zero_kind_and_language_names() {
         "\"worktreeMismatch\":null,\"rebuildInProgress\":false,",
         "\"index\":{\"builtWithVersion\":null,\"builtWithExtractionVersion\":null,\"currentExtractionVersion\":28,",
         "\"reindexRecommended\":false,\"frameworksChangedSinceIndex\":null,\"state\":null,",
-        "\"pendingRefs\":0,\"filesNeedingReindex\":0,\"filesWithParseErrors\":0}}"
+        "\"pendingRefs\":0,\"filesNeedingReindex\":0,\"filesWithParseErrors\":0},",
+        "\"indexState\":[{\"folder\":\"/repo\",\"revision\":\"abc\",\"writes\":4}]}"
     ));
 }
 
@@ -92,6 +94,7 @@ fn ordered_json_has_mismatch_object_timestamp_and_no_sidecar_label() {
     f.rebuild_in_progress = true;
     f.pending_refs = 7;
     f.changes = PendingChangeCounts { added: 1, modified: 2, removed: 3 };
+    f.layer_states = vec![layer("/wt/.codegraph/codegraph.db", Some(""), 2), layer("/repo/.codegraph/codegraph.db", None, 7)];
     assert_eq!(render_status_json(&f), concat!(
         "{\"initialized\":true,\"version\":\"1.6.2\",\"projectPath\":\"/repo\",\"indexPath\":\"/repo/.codegraph\",",
         "\"lastIndexed\":\"1970-01-01T00:00:00.000Z\",\"fileCount\":2,\"nodeCount\":3,\"edgeCount\":4,",
@@ -103,6 +106,31 @@ fn ordered_json_has_mismatch_object_timestamp_and_no_sidecar_label() {
         "\"worktreeMismatch\":{\"worktreeRoot\":\"/work\",\"indexRoot\":\"/repo\"},",
         "\"rebuildInProgress\":true,\"index\":{\"builtWithVersion\":null,\"builtWithExtractionVersion\":null,",
         "\"currentExtractionVersion\":28,\"reindexRecommended\":false,\"frameworksChangedSinceIndex\":null,",
-        "\"state\":null,\"pendingRefs\":7,\"filesNeedingReindex\":0,\"filesWithParseErrors\":0}}"
+        "\"state\":null,\"pendingRefs\":7,\"filesNeedingReindex\":0,\"filesWithParseErrors\":0},",
+        "\"indexState\":[{\"folder\":\"/wt\",\"revision\":null,\"writes\":2},",
+        "{\"folder\":\"/repo\",\"revision\":null,\"writes\":7}]}"
     ));
+}
+
+#[test]
+fn unfinished_layers_add_completeness_before_index_state() {
+    let tail = concat!(
+        "\"pendingRefs\":0,\"filesNeedingReindex\":0,\"filesWithParseErrors\":0},",
+        "\"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"incomplete-index\",",
+        "\"detail\":\"the index's last build or sync did not finish\"}]},",
+        "\"indexState\":[{\"folder\":\"/wt\",\"revision\":\"def\",\"writes\":2},",
+        "{\"folder\":\"/repo\",\"revision\":\"abc\",\"writes\":7}]}"
+    );
+    for (name, top, bottom) in [
+        ("incomplete top layer", IndexCompletion::Incomplete, IndexCompletion::Complete),
+        ("unrecorded bottom layer", IndexCompletion::Complete, IndexCompletion::Unrecorded),
+        ("both unfinished", IndexCompletion::Incomplete, IndexCompletion::Unrecorded),
+    ] {
+        let mut f = facts();
+        f.layer_states = vec![layer("/wt/.codegraph/codegraph.db", Some("def"), 2), layer("/repo/.codegraph/codegraph.db", Some("abc"), 7)];
+        f.layer_states[0].completion = top;
+        f.layer_states[1].completion = bottom;
+        let output = render_status_json(&f);
+        assert!(output.ends_with(tail), "{name}: {output}");
+    }
 }

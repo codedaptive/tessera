@@ -1,20 +1,34 @@
-//! JSON formatting of empty and populated cycle reports.
+//! JSON formatting of empty and populated cycle reports, ending with their index state (SPEC-codegraph-server
+//! rule 53).
 
 use super::print_cycles_json;
+use ::store::{IndexCompletion, LayerId, LayerState};
 
-fn render(cycles: &[Vec<String>]) -> String {
-    let mut out = Vec::new();
-    print_cycles_json(cycles, &mut out).unwrap();
-    String::from_utf8(out).unwrap()
+fn states() -> Vec<LayerState> {
+    vec![LayerState {
+        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        recorded_revision: Some("abc".to_string()),
+        writes: 4,
+        completion: IndexCompletion::Complete,
+    }]
 }
 
-#[test]
-fn zut_empty_json_contains_zero_count_and_empty_array() {
-    assert_eq!(render(&[]), "{\n  \"count\": 0,\n  \"cycles\": []\n}\n");
-}
+const STATE: &str = "\"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": \"abc\",\n      \"writes\": 4\n    }\n  ]";
+const GROUP: &str = "\"cycles\": [\n    [\n      \"src/a.ts\",\n      \"src/b.ts\"\n    ]\n  ]";
 
 #[test]
-fn zut_one_group_json_is_pretty_printed_with_count_first() {
-    let cycles = vec![vec!["src/a.ts".into(), "src/b.ts".into()]];
-    assert_eq!(render(&cycles), "{\n  \"count\": 1,\n  \"cycles\": [\n    [\n      \"src/a.ts\",\n      \"src/b.ts\"\n    ]\n  ]\n}\n");
+fn zut_print_cycles_json() {
+    let one = vec![vec!["src/a.ts".to_string(), "src/b.ts".to_string()]];
+    let rows: Vec<(&str, &[Vec<String>], &[&str], String)> = vec![
+        ("empty", &[], &[], format!("{{\n  \"count\": 0,\n  \"cycles\": [],\n  {STATE}\n}}\n")),
+        ("one group", &one, &[], format!("{{\n  \"count\": 1,\n  {GROUP},\n  {STATE}\n}}\n")),
+        ("one group stale", &one, &["src/a.ts"],
+            format!("{{\n  \"count\": 1,\n  {GROUP},\n  {STATE},\n  \"staleFiles\": [\n    \"src/a.ts\"\n  ]\n}}\n")),
+    ];
+    for (name, cycles, stale, expected) in rows {
+        let stale: Vec<String> = stale.iter().map(|path| (*path).to_string()).collect();
+        let mut out = Vec::new();
+        print_cycles_json(cycles, &states(), &stale, &mut out).unwrap();
+        assert_eq!(String::from_utf8(out).unwrap(), expected, "{name}");
+    }
 }

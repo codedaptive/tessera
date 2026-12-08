@@ -9,6 +9,7 @@ use crate::nav_commands::support::warn_rebuild_in_progress;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::repo_state::GitVcs;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, FreshSyncError};
+use ::store::StateRead;
 use ::tool_support::checkpoint::{
     measure_pending, read_checkpoint, resolve_fresh_timeout_ms, AnswerCheckpoint, READ_ONLY_SYNC_ERROR,
 };
@@ -17,12 +18,16 @@ use std::io::Write;
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
+/// The receiver of a `--fresh` sync still running at the bound, when one is.
+type Settled = Option<Receiver<Result<usize, FreshSyncError>>>;
+
 /// The `checkpoint` command's `CliCommand`, registered under `checkpoint`.
 pub struct CheckpointCliCommand;
 
 impl CliCommand for CheckpointCliCommand {
     /// What `checkpoint_command` prints for the request's words, computed on the index at the call's `index_root`,
-    /// opened through the server's table: the warning of a rebuild in progress, then the checkpoint (`print_checkpoint`).
+    /// opened through the server's table: the warning of a rebuild in progress, then the checkpoint with its index
+    /// state (`print_checkpoint`).
     /// `--fresh` first has `call.fresh_sync` hold the root, then syncs through it (`fresh_checkpoint`), bounded by the request's
     /// CODEGRAPH_FRESH_TIMEOUT_MS; a server with no builder, or a sync that fails, is the command's failure line,
     /// exit 1. A sync still running at that bound is waited for after the checkpoint is printed, up to the
@@ -64,9 +69,10 @@ fn answer_checkpoint(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut d
         })
 }
 
-/// The rebuild warning, then the checkpoint, read now or after the `--fresh` wait, printed; then, when a sync is
-/// still running at the `--fresh` bound, the wait for it up to the request's CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS
-/// (`settle_fresh_sync`).
+/// The rebuild warning, then the checkpoint, read now or after the `--fresh` wait, with the index state it was read
+/// from (`checkpoint_read`), printed; then, when a sync is still running at the `--fresh` bound, the wait for it up to
+/// the request's CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS (`settle_fresh_sync`). A store error reading the state is the
+/// command's failure.
 fn print_answer(
     call: &CliCommandCall<'_>,
     project: &IndexedProject,
@@ -79,21 +85,46 @@ fn print_answer(
     if let Err(message) = warn_rebuild_in_progress(root, glyphs, err) {
         return failed(glyphs, err, &message);
     }
-    let vcs = GitVcs::default();
-    let (checkpoint, settled) = if args.fresh {
-        match waited_checkpoint(call, project, &vcs) {
-            Ok(waited) => waited,
-            Err(why) => return failed(glyphs, err, &why),
-        }
-    } else {
-        (read_checkpoint(root, &vcs, || measure_pending(project)), None)
+    let (read, settled) = match checkpoint_read(call, project, args.fresh) {
+        Ok(read) => read,
+        Err(why) => return failed(glyphs, err, &why),
     };
-    let code = print_checkpoint(&checkpoint, args, out, err).unwrap_or_else(|message| failed(glyphs, err, &message));
+    let code = print_checkpoint(&read, args, out, err).unwrap_or_else(|message| failed(glyphs, err, &message));
     if let Some(settled) = settled {
         let cap = resolve_fresh_settle_timeout_ms(call.request.env.get("CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS").map(String::as_str));
         settle_fresh_sync(settled, cap, err);
     }
     code
+}
+
+/// The checkpoint and the state of the index it counted, read in one state (SPEC-codegraph-server rule 54): without
+/// `--fresh` the pending count is measured inside the read (`measure_pending`, a store read), then the revision and
+/// dirty hash are read from git once (`read_checkpoint`). With `--fresh`, the receiver of a sync still running too.
+fn checkpoint_read(
+    call: &CliCommandCall<'_>,
+    project: &IndexedProject,
+    fresh: bool,
+) -> Result<(StateRead<AnswerCheckpoint>, Settled), String> {
+    let vcs = GitVcs::default();
+    if fresh {
+        let (checkpoint, settled) = waited_checkpoint(call, project, &vcs)?;
+        // The wait syncs the index between its counts, so it cannot run inside one state; the state is read once
+        // after it ends.
+        let read = project.read_state(|_| Ok(())).map_err(|error| error.to_string())?;
+        let read = match read {
+            StateRead::Read { states, .. } => StateRead::Read { value: checkpoint, states },
+            StateRead::Unsettled { states } => StateRead::Unsettled { states },
+        };
+        return Ok((read, settled));
+    }
+    let read = project.read_state(|p| Ok(measure_pending(p))).map_err(|error| error.to_string())?;
+    let read = match read {
+        StateRead::Read { value: pending, states } => {
+            StateRead::Read { value: read_checkpoint(&call.index_root, &vcs, || pending), states }
+        }
+        StateRead::Unsettled { states } => StateRead::Unsettled { states },
+    };
+    Ok((read, None))
 }
 
 /// The `--fresh` hold and wait through `call.fresh_sync`, bounded by the request's CODEGRAPH_FRESH_TIMEOUT_MS
@@ -102,7 +133,7 @@ fn waited_checkpoint(
     call: &CliCommandCall<'_>,
     project: &IndexedProject,
     vcs: &GitVcs,
-) -> Result<(AnswerCheckpoint, Option<Receiver<Result<usize, FreshSyncError>>>), String> {
+) -> Result<(AnswerCheckpoint, Settled), String> {
     let fresh_sync = call.fresh_sync.as_deref().ok_or(READ_ONLY_SYNC_ERROR)?;
     let timeout = resolve_fresh_timeout_ms(call.request.env.get("CODEGRAPH_FRESH_TIMEOUT_MS").map(String::as_str));
     let started = Instant::now();

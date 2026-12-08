@@ -10,6 +10,7 @@ mod node_wire_offset;
 mod print_file_list;
 mod print_file_tree;
 mod print_files_json;
+mod render_files;
 pub(in crate::nav_commands) use files_command::files_command;
 pub use nav_command::nav_command;
 pub(in crate::nav_commands) use node_args::node_args;
@@ -21,6 +22,7 @@ use node_wire_offset::node_wire_offset;
 use print_file_list::print_file_list;
 use print_file_tree::print_file_tree;
 use print_files_json::print_files_json;
+use render_files::render_files;
 #[cfg(test)]
 mod files_command_tests;
 #[cfg(test)]
@@ -39,3 +41,5 @@ mod print_file_list_tests;
 mod print_file_tree_tests;
 #[cfg(test)]
 mod print_files_json_tests;
+#[cfg(test)]
+mod render_files_tests;

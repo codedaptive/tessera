@@ -1,7 +1,7 @@
 //! `checkpoint [path] [--fresh] [-j]` over a real index, run as the built binary, so the machine server answers it
-//! (server spec rules 39 and 40): a synced tree counts 0 pending and is fresh, one edit counts 1, `--fresh` with no
-//! other writer has the server's builder sync the edit and ends fresh, a writer lock
-//! this test process holds makes `--fresh` contention that ends not fresh at its bound with nothing synced, and a
+//! (server spec rules 39 and 40): a synced tree counts 0 pending and is fresh and names the index state it was read
+//! from (rule 53), one edit counts 1, `--fresh` with no other writer has the server's builder sync the edit and ends
+//! fresh, a writer lock this test process holds makes `--fresh` contention that ends not fresh at its bound with nothing synced, and a
 //! store the count cannot read gives pending unknown. The one-edit and unreadable-store tests hold that lock too, so the builder's
 //! first-open catch-up cannot change what they count. Each test has its own state dir, so its own server, which
 //! `Server`'s drop stops.
@@ -46,11 +46,24 @@ impl Drop for Server {
     }
 }
 
-/// A git repository (`src/app/main.ts`, committed) indexed as `codegraph index` does, into its own `.codegraph`.
+/// A git repository (`src/app/main.ts` and `.codegraph/.gitignore`, committed) built into its own `.codegraph`,
+/// recording no git state.
 fn indexed(tag: &str) -> TempDir {
+    indexed_with(tag, None)
+}
+
+/// As `indexed`, with `git` the version control the build records its revision through (`codegraph index` passes
+/// `GitVcs`); `None` records no revision.
+fn indexed_with(tag: &str, git: Option<&dyn ::repo_state::Vcs>) -> TempDir {
     let tmp = TempDir::new(tag);
     let root = init_repo(&tmp.path.join("repo"));
-    let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+    // As `init` does: the data directory with its wildcard `.gitignore`, so git ignores the index except that file
+    // (`!.gitignore`). `init` leaves that file untracked; this fixture commits it, so the index is built at the commit
+    // of a clean tree and leaves the builder nothing to fold.
+    ::store::location::create_directory(&root).unwrap();
+    crate::fixture::git(&root, &["add", ".codegraph/.gitignore"]);
+    crate::fixture::git(&root, &["commit", "-q", "-m", "codegraph"]);
+    let options = IndexOptions { threads: 1, git, ..IndexOptions::default() };
     let built = build_project_index(&root, &database_path(&root), &options, std::time::Duration::from_secs(30), &mut |_| {}, None)
         .unwrap();
     assert!(built.success, "{built:?}");
@@ -84,12 +97,28 @@ fn json_line(out: &str) -> Value {
 
 #[test]
 fn rit_a_synced_tree_counts_no_file_pending_and_is_fresh() {
-    let tmp = indexed("checkpoint-synced");
+    // Built as `codegraph index` builds, recording HEAD, so the answer's state names that revision.
+    let tmp = indexed_with("checkpoint-synced", Some(&::repo_state::GitVcs::default()));
     let root = tmp.path.join("repo");
     let (code, out, err) = checkpoint(&tmp, &["-j"], &root, &[]);
     assert_eq!(code, 0, "{out}{err}");
     let cp = json_line(&out);
     assert_eq!((cp["pending"].clone(), cp["fresh"].clone()), (Value::from(0), Value::Bool(true)), "{cp}");
+    // A clean tree: git sees no change, so `dirtyHash` is null. The catch-up each hold open queues then writes no row,
+    // and the two reads below name the same state (SPEC-codegraph-server rule 52).
+    assert!(cp["dirtyHash"].is_null(), "{cp}");
+    // SPEC-codegraph-server rule 53: the answer names the state it was read from, `indexState` last in JSON and the
+    // `Index:` line last in text, the revision being the commit the index was built at.
+    let keys: Vec<&str> = cp.as_object().unwrap().keys().map(String::as_str).collect();
+    assert_eq!(keys.last().copied(), Some("indexState"), "{cp}");
+    let head = Command::new("git").args(["rev-parse", "HEAD"]).current_dir(&root).output().unwrap();
+    let head = String::from_utf8(head.stdout).unwrap().trim().to_string();
+    let layer = &cp["indexState"][0];
+    assert_eq!(layer["revision"], Value::from(head.as_str()), "{cp}");
+    let writes = layer["writes"].as_u64().unwrap_or_else(|| panic!("{cp}"));
+    let (code, text, err) = checkpoint(&tmp, &[], &root, &[]);
+    assert_eq!(code, 0, "{text}{err}");
+    assert_eq!(text.lines().last(), Some(format!("Index: {head} write {writes}").as_str()), "{text}");
 }
 
 #[test]

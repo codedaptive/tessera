@@ -45,7 +45,8 @@ pub(crate) fn nav_command_help(command: &str) -> String {
         ),
         "impact" => (
             " <symbol>",
-            "Analyze what code is affected by changing a symbol",
+            "Analyze what code is affected by changing a symbol\n\n\
+             Edge confidence is a ranking of how the edge was bound, not a probability.",
             "  -p, --path <path>     Project path\n\
              \x20 -f, --file <path>     Narrow definitions by file path or suffix (no match:\n\
              \x20                       show all with a note)\n\

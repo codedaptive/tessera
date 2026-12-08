@@ -120,7 +120,7 @@ fn print_tests(walk: &AffectedWalk, glyphs: &Glyphs, out: &mut dyn Write) -> io:
     let c = &glyphs.colors;
     if walk.tests.is_empty() {
         let info = c.paint(c.blue, glyphs.info);
-        return writeln!(out, "{info} No test files affected by the changed files.");
+        return writeln!(out, "{info} No test files reached through the code graph from the changed files.");
     }
     let heading = format!("\nAffected test files ({}):\n", walk.tests.len());
     writeln!(out, "{}", c.paint(c.bold, &heading))?;

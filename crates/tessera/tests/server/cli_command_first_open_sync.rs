@@ -1,4 +1,4 @@
-//! A CLI control request opens an old index through the real server and builder.
+//! A CLI control request opens an old index through the real server and builder while a foreign writer holds it.
 
 #![cfg(unix)]
 
@@ -6,8 +6,11 @@ use std::io::{BufRead, BufReader, Write};
 use std::os::unix::fs::{symlink, PermissionsExt};
 use std::os::unix::net::UnixStream;
 use std::path::Path;
+use std::process::{Child, Command};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use ::host_lock::writer::{writer_pid_path, WriterLockInfo, WRITER_LOCK_FILE};
 
 use ::server_core::projects::OpenProjects;
 use ::server_host::builder::{BuilderOnDemand, ProjectBuilder};
@@ -17,6 +20,15 @@ use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
 use serde_json::{json, Value};
 
 use super::fixture::{init_repo, TempDir};
+
+struct WriterHolder(Child);
+
+impl Drop for WriterHolder {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
 
 fn request(writer: &mut UnixStream, reader: &mut BufReader<UnixStream>, id: u64, root: &Path) -> Value {
     writeln!(writer, "{}", json!({
@@ -61,6 +73,19 @@ fn zit_cli_command_first_open_queues_one_catch_up() {
     assert_eq!(store.write_count().unwrap(), 0);
     store.close().unwrap();
 
+    let holder = WriterHolder(Command::new("sleep").arg("600").spawn().unwrap());
+    let lock_path = writer_pid_path(&repo, WRITER_LOCK_FILE);
+    std::fs::write(&lock_path, format!("{}\n", serde_json::to_string(&WriterLockInfo {
+        pid: holder.0.id(),
+        mode: "test".into(),
+        started_at: now_ms(),
+        ready: None,
+        root: None,
+        dir_id: None,
+        db_id: None,
+        pid_start: None,
+    }).unwrap())).unwrap();
+
     let launcher = temp.path.join("builder-launcher");
     symlink(Path::new(env!("CARGO_BIN_EXE_ccting")), temp.path.join("tessera-real")).unwrap();
     std::fs::write(&launcher, "#!/bin/sh\nexport CODEGRAPH_NO_WATCH=1\nexec \"$(dirname \"$0\")/tessera-real\" \"$@\"\n").unwrap();
@@ -82,12 +107,14 @@ fn zit_cli_command_first_open_queues_one_catch_up() {
     let count = || std::fs::read_to_string(state.join("builder.log")).unwrap_or_default()
         .lines().filter(|line| line.ends_with(&catch_up)).count();
     let first = request(&mut writer, &mut reader, 1, &repo);
-    // The builder writes the `job end` line after the job's commit, so an answer read between that commit and the
-    // line is complete while the log shows no end. The before-sign check therefore runs only when the log shows no
-    // end; that narrow window can still make it fail falsely.
-    if count() == 0 {
-        assert!(incomplete(&first), "first answer: {first}");
-    }
+    // A live process (`sleep`) owns `writer.pid`, so the builder holds the root as foreign and queues no catch-up:
+    // the first answer always reports an incomplete index, with no race against a catch-up end line.
+    assert!(incomplete(&first), "first answer: {first}");
+    assert_eq!(count(), 0, "catch-up must wait for the foreign writer");
+    // The record goes before its process, so the builder never sees a dead holder whose file it would replace.
+    let released = ::shared::iso_utc(now_ms() as i64);
+    std::fs::remove_file(&lock_path).unwrap();
+    drop(holder);
     let deadline = Instant::now() + Duration::from_secs(60);
     while count() == 0 {
         assert!(Instant::now() < deadline, "first-open catch-up did not finish");
@@ -101,4 +128,17 @@ fn zit_cli_command_first_open_queues_one_catch_up() {
     daemon.stop();
     builder.stop();
     assert_eq!(count(), 1, "two CLI requests must queue one catch-up");
+    // The builder stamps each job line with `iso_utc` too, a fixed-width form, so text order is time order: the one
+    // catch-up did not start before `released`, taken just before the lock record was removed. This shows only that
+    // start; the hold (no catch-up queued while the holder lives) is what keeps the first-answer check race-free.
+    let log = std::fs::read_to_string(state.join("builder.log")).unwrap();
+    let start = format!(" job start catch-up {}", repo.display());
+    let starts: Vec<&str> = log.lines().filter(|line| line.ends_with(&start)).collect();
+    assert_eq!(starts.len(), 1, "{log}");
+    assert!(starts[0].split(' ').next().unwrap() >= released.as_str(), "started before {released}: {log}");
+}
+
+/// Milliseconds since the epoch, the clock the builder's log stamps are formatted from.
+fn now_ms() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis().try_into().unwrap()
 }

@@ -12,7 +12,9 @@
 //! built binary and a machine server against bad and good bases. The other tests that run the built binary are in
 //! tests/validation/server, and
 //! tests/validation/main.rs includes `process_slot`, `hold_slot`, `repo` and `echo` by path.
-//! `xiu_commands` checks the Xiu tool-form commands against their server answers.
+//! `xiu_commands` checks the Xiu tool-form commands against their server answers; `masked_status_text` and
+//! `masked_status_json` mask the status fields that vary (paths, sizes, times, versions) and, in text, collapse the
+//! kind rows for the CLI ZITs.
 
 mod affected_route;
 mod catch_up_ends;
@@ -22,6 +24,10 @@ mod dispatch;
 mod echo;
 mod hold_slot;
 mod index_state_masked;
+#[cfg(target_os = "macos")]
+mod masked_status_json;
+#[cfg(target_os = "macos")]
+mod masked_status_text;
 // Its proof that no command opens the index runs each command under macOS `sandbox-exec`.
 #[cfg(target_os = "macos")]
 mod no_cli_index_open;

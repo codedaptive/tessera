@@ -35,7 +35,8 @@ use std::io::IsTerminal;
 /// navigate an existing index; `status` reports an index's statistics, `checkpoint` its freshness and `unlock` repairs
 /// its lock file; each accepts `-h` or `--help` for command help. `grep`, `blast`, `suspects` and `orphans` are the CLI
 /// forms of those tools, and `symbol`, `symbols-in` and `changed` the CLI forms of `codegraph_symbol`,
-/// `codegraph_symbols_in` and `codegraph_changed`; `implementations` and `cycles` navigate an existing index, `explore` and `context` print the
+/// `codegraph_symbols_in` and `codegraph_changed`, and `parse-check` the CLI form of `codegraph_parse_check`,
+/// reading the file's text from stdin; `implementations` and `cycles` navigate an existing index, `explore` and `context` print the
 /// explore tool's and the context builder's answers, and `affected` lists the test files changed files reach (reading
 /// more changed files from stdin under `--stdin`). `project` lists, pins, unpins and unregisters registered projects. The hidden `prompt-hook` is Claude Code's
 /// `UserPromptSubmit` hook, reading its payload from stdin. `install` places the binary, its links and the harness
@@ -141,8 +142,8 @@ fn run_in_cwd(command: &str, args: &[String]) -> Option<i32> {
     run_cwd_command(command, args, &cwd, &glyphs_for_terminal(), &mut std::io::stdout(), &mut std::io::stderr())
 }
 
-/// Runs `command` from the working directory with stdin, which `affected` reads only under `--stdin`; a working
-/// directory it cannot read is the error line and exit 1, as for navigation.
+/// Runs `command` from the working directory with stdin, which `affected` reads only under `--stdin` and
+/// `parse-check` reads always; a working directory it cannot read is the error line and exit 1, as for navigation.
 fn run_with_stdin(command: StdinCommand, args: &[String]) -> i32 {
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,

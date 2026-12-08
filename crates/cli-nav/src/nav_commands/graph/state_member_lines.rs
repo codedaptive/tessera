@@ -8,7 +8,7 @@ use ::tool_support::completeness::{
 use serde_json::Value;
 
 /// Every reason kind, so a JSON `kind` finds the one whose `as_str` it is.
-const REASON_KINDS: [ReasonKind; 7] = [
+const REASON_KINDS: [ReasonKind; 8] = [
     ReasonKind::Unresolved,
     ReasonKind::NameOnly,
     ReasonKind::Dynamic,
@@ -16,6 +16,7 @@ const REASON_KINDS: [ReasonKind; 7] = [
     ReasonKind::Stale,
     ReasonKind::CutShort,
     ReasonKind::IncompleteIndex,
+    ReasonKind::NotRun,
 ];
 
 /// The end of the MCP text answer for the object `value` holds, each line ending "\n":
