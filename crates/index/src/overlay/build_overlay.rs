@@ -3,7 +3,8 @@
 //! Proven by the tests `zit_overlay_build_writes_only_the_changed_files` and
 //! `zit_overlay_build_stopped_partway_is_finished_by_finish_overlay` (crates/tessera/tests/sync/overlay_engine.rs), and
 //! `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
-//! (crates/tessera/tests/sync/layer_scope_catch_up.rs).
+//! (crates/tessera/tests/sync/layer_scope_catch_up.rs), and `zit_catch_up_overlay_cancel_keeps_marks_until_completed`
+//! (crates/tessera/tests/sync/overlay_wire.rs).
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
