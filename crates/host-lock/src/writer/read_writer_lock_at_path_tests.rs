@@ -1,32 +1,6 @@
+use super::test_lock_records::{identity, put, record};
 use super::test_project::project;
-use super::{read_writer_lock_at_path, IndexIdentity, WriterLockInfo};
-use std::path::Path;
-
-fn record(pid: u32) -> WriterLockInfo {
-    WriterLockInfo {
-        pid,
-        mode: "builder".into(),
-        started_at: 1,
-        ready: None,
-        root: None,
-        dir_id: None,
-        db_id: None,
-        pid_start: None,
-    }
-}
-
-fn put(pid_path: &Path, info: &WriterLockInfo) {
-    std::fs::create_dir_all(pid_path.parent().unwrap()).unwrap();
-    std::fs::write(pid_path, serde_json::to_string(info).unwrap()).unwrap();
-}
-
-fn identity(dir: &str, db: &str) -> Option<IndexIdentity> {
-    Some(IndexIdentity {
-        dir_id: dir.into(),
-        db_id: db.into(),
-        db_links: 1,
-    })
-}
+use super::{read_writer_lock_at_path, WriterLockInfo};
 
 #[test]
 fn reads_the_record_at_the_given_path_judged_by_the_given_identity() {
@@ -64,7 +38,7 @@ fn reads_the_record_at_the_given_path_judged_by_the_given_identity() {
         if let Some(info) = on_disk {
             put(&pid_path, info);
         }
-        let got = read_writer_lock_at_path(&pid_path, &root, || selected);
+        let got = read_writer_lock_at_path(&root, &pid_path, || selected);
         assert_eq!(got.as_ref(), expected, "{case}");
     }
     assert!(!root.join(".codegraph/writer.pid").exists());

@@ -87,6 +87,8 @@ mod release_writer_lock_tests;
 #[cfg(test)]
 mod test_project;
 #[cfg(test)]
+mod test_lock_records;
+#[cfg(test)]
 mod try_acquire_writer_lock_tests;
 #[cfg(test)]
 mod writer_acquire_tests;
