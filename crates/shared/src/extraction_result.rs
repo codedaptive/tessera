@@ -19,4 +19,7 @@ pub struct ExtractionResult {
     pub errors: Vec<ExtractionError>,
     /// Extraction duration in milliseconds.
     pub duration_ms: f64,
+    /// True when only the fallback walker read the file, not the grammar's parse.
+    /// False by default.
+    pub fallback_only: bool,
 }
