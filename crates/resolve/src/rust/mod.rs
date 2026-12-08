@@ -3,9 +3,10 @@
 //! - `scopes` a file's blocks, functions and local bindings, read from its text (fork `rust-scopes.ts`).
 //! - `cargo` the project's crates and their dependencies, read from the Cargo manifests by
 //!   `::resolve_base::cargo_manifest` (fork `name-matcher.ts`'s crate graph); `workspace_crate_map` is its public
-//!   entry.
+//!   entry, and `crate::workspace_unit` reads its crate graph.
 //! - `uses` what a file's `use`s bind, and its inline modules.
-//! - `modules` the module tree, walked as Rust does: a path's module, a module's items, the `use`s in scope.
+//! - `modules` the module tree, walked as Rust does: a path's module, a module's items, the `use`s in scope; the
+//!   walk `crate::module_path` reads.
 //! - `scope` what a bare name or a path means where it is written: the scope filter and gate, the names the scope
 //!   binds (a local, a rename), a path's item, a name from the standard library.
 //! - `paths` associated-function paths and impl self-type identity.

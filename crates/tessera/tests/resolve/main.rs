@@ -205,3 +205,4 @@ mod vue_router_rits;
 mod workspace_entries;
 mod workspace_nested;
 mod write_synthesized_edges;
+mod xiu_module_path;

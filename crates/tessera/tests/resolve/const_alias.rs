@@ -6,9 +6,9 @@
 //! registered pass) and reads the stored edges back.
 //!
 //! Left out, each for its reason: the `aliasedPaths` table (:80-116), a unit test of the initializer reader, ported as
-//! ZUT rows in `crates/resolve/src/synthesis/const_alias/aliased_paths_tests.rs`; the sync cases (:485-559), the sync lane's; the named-symbol flow (`resolveNamedSymbolFlow`) and
-//! `describeSynthesizedHop` assertions, the tools lane's. Where the fork checks a flow, the test checks the stored
-//! edges that flow walks instead.
+//! ZUT rows in `crates/resolve/src/synthesis/const_alias/aliased_paths_tests.rs`; the sync cases (:485-559), the sync
+//! lane's; the named-symbol flow (`resolveNamedSymbolFlow`) and `describeSynthesizedHop` assertions, the tools
+//! lane's. Where the fork checks a flow, the test checks the stored edges that flow walks instead.
 
 use ::shared::{EdgeKind, NodeKind, Provenance};
 
@@ -106,20 +106,30 @@ fn assert_rows(p: &SynthIndex, rows: &[(&str, &str, &[&str])]) {
 }
 
 // fork const-alias-flow.test.ts:119 'links a conditional to both the members it can hold, and the flow carries on
-// through it'. The flow (tools lane) is replaced by its stored edges: getMime calls the const, which links to both
-// members, and each member calls validateString.
+// through it', and :156 'a flow keeps going when neither the const nor the member is one the query names', the second
+// row: the same project with four namesake `extname` methods beside it. The flow (tools lane) is replaced by its stored
+// edges: getMime calls the const, which links to both members, and each member calls validateString.
 #[test]
 fn zit_links_a_conditional_to_both_the_members_it_can_hold_and_the_flow_carries_on_through_it() {
-    let p = synthesized(&[("path.ts", PATHS), ("mime.ts", MIME)]);
-    let get_mime = p.nodes_named("getMime", "mime.ts").remove(0);
-    assert_eq!(calls_of(&p, &get_mime), strings(&["path.ts:extname"]));
-    assert_eq!(
-        alias_targets(&p, "path.ts", "extname"),
-        strings(&["path.ts:posix::extname", "path.ts:win32::extname"])
-    );
-    for member in ["win32::extname", "posix::extname"] {
-        let m = p.node(member, NodeKind::Function);
-        assert_eq!(calls_of(&p, &m), strings(&["path.ts:validateString"]), "{member} -> validateString");
+    let others = "export class Other0 { extname() {} }\nexport class Other1 { extname() {} }\n\
+export class Other2 { extname() {} }\nexport class Other3 { extname() {} }\n";
+    let rows: [(&str, &[(&str, &str)]); 2] = [
+        ("alone", &[("path.ts", PATHS), ("mime.ts", MIME)]),
+        ("with namesakes", &[("path.ts", PATHS), ("mime.ts", MIME), ("others.ts", others)]),
+    ];
+    for (row, files) in rows {
+        let p = synthesized(files);
+        let get_mime = p.nodes_named("getMime", "mime.ts").remove(0);
+        assert_eq!(calls_of(&p, &get_mime), strings(&["path.ts:extname"]), "{row}: getMime");
+        assert_eq!(
+            alias_targets(&p, "path.ts", "extname"),
+            strings(&["path.ts:posix::extname", "path.ts:win32::extname"]),
+            "{row}: extname"
+        );
+        for member in ["win32::extname", "posix::extname"] {
+            let m = p.node(member, NodeKind::Function);
+            assert_eq!(calls_of(&p, &m), strings(&["path.ts:validateString"]), "{row}: {member} -> validateString");
+        }
     }
 }
 
@@ -160,26 +170,6 @@ fn zit_says_what_bridged_the_hop_and_where() {
         let via = m.get("via").and_then(|v| v.as_str());
         assert!(matches!(via, Some("win32.extname" | "posix.extname")), "via {via:?}");
     }
-}
-
-// fork const-alias-flow.test.ts:156 'a flow keeps going when neither the const nor the member is one the query
-// names'. The flow (tools lane) is replaced by its stored hops: getMime calls the const, which still links to its two
-// members with four namesake `extname` methods beside it.
-#[test]
-fn zit_a_flow_keeps_going_when_neither_the_const_nor_the_member_is_one_the_query_names() {
-    let others = "export class Other0 { extname() {} }\nexport class Other1 { extname() {} }\n\
-export class Other2 { extname() {} }\nexport class Other3 { extname() {} }\n";
-    let p = synthesized(&[
-        ("path.ts", PATHS),
-        ("others.ts", others),
-        ("mime.ts", "import { extname } from './path';\nexport function getMime(path: string) { return extname(path); }\n"),
-    ]);
-    let get_mime = p.nodes_named("getMime", "mime.ts").remove(0);
-    assert_eq!(calls_of(&p, &get_mime), strings(&["path.ts:extname"]));
-    assert_eq!(
-        alias_targets(&p, "path.ts", "extname"),
-        strings(&["path.ts:posix::extname", "path.ts:win32::extname"])
-    );
 }
 
 // fork const-alias-flow.test.ts:172 'links a plain alias, `??`, `||` and a cast'

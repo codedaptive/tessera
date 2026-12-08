@@ -1,5 +1,5 @@
-//! The resolution driver (fork `src/resolution/index.ts`, the core): resolves references in the fork's order and
-//! creates the edges.
+//! The resolution driver (fork `src/resolution/index.ts`, the core): resolves references in the
+//! fork's order and creates the edges.
 
 mod cfml_component_path;
 mod cfml_components_named;
@@ -46,6 +46,7 @@ mod resolve_function_value;
 mod resolve_member_chain;
 mod resolve_one;
 mod resolve_one_inner;
+mod run_scope;
 mod swift_implicit_self_methods;
 mod unresolved_type_member_edges;
 mod via_import;
@@ -53,6 +54,7 @@ mod via_rust_path;
 mod visible_name_match;
 mod with_frameworks;
 pub use reference_resolver::ReferenceResolver;
+pub(crate) use run_scope::{next_run_id, remembered_in_run, RunLruMemo, RunScope};
 #[cfg(test)]
 mod cfml_component_path_tests;
 #[cfg(test)]

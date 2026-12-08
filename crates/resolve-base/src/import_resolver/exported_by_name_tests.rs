@@ -23,13 +23,14 @@ namesake_case!(namesake_function_first,
     "export function f(): string { return '#'; }\nexport const d = {\n  f() { return f(); },\n};\n",
     vec![decl(NodeKind::Function, "f", "m.ts", 1, true), decl(NodeKind::Constant, "d", "m.ts", 2, true), member(NodeKind::Function, "d", "f", "m.ts", 3, true)], "f", "f@m.ts:1");
 // fork import-object-member-namesake.test.ts:78 'links what a local export clause names'
-namesake_case!(namesake_clause_f,
-    "export const d = { f() {} };\nfunction f() {}\nfunction impl() {}\nexport { f, impl as g };\n",
-    vec![decl(NodeKind::Constant, "d", "m.ts", 1, true), member(NodeKind::Function, "d", "f", "m.ts", 1, true), decl(NodeKind::Function, "f", "m.ts", 2, false), decl(NodeKind::Function, "impl", "m.ts", 3, false)], "f", "f@m.ts:2");
-// fork import-object-member-namesake.test.ts:78 'links what a local export clause names'
-namesake_case!(namesake_clause_g,
-    "export const d = { f() {} };\nfunction f() {}\nfunction impl() {}\nexport { f, impl as g };\n",
-    vec![decl(NodeKind::Constant, "d", "m.ts", 1, true), member(NodeKind::Function, "d", "f", "m.ts", 1, true), decl(NodeKind::Function, "f", "m.ts", 2, false), decl(NodeKind::Function, "impl", "m.ts", 3, false)], "g", "impl@m.ts:3");
+#[test]
+fn namesake_clause() {
+    let ctx = project(&[("m.ts", "export const d = { f() {} };\nfunction f() {}\nfunction impl() {}\nexport { f, impl as g };\n")],
+        vec![decl(NodeKind::Constant, "d", "m.ts", 1, true), member(NodeKind::Function, "d", "f", "m.ts", 1, true), decl(NodeKind::Function, "f", "m.ts", 2, false), decl(NodeKind::Function, "impl", "m.ts", 3, false)]);
+    for (name, expected) in [("f", "f@m.ts:2"), ("g", "impl@m.ts:3")] {
+        assert_eq!(exported_by_name("m.ts", name, &ctx).map(|n| n.id).as_deref(), Some(expected), "row {name}");
+    }
+}
 
 #[test]
 fn zut_python_docstring_export_clause_aliases_as_the_fork_reads_it() {
@@ -87,8 +88,7 @@ fn zut_a_local_export_clause_binds_a_renamed_name_to_its_declaration() {
 fn zut_parity_alias_prefers_module_function_over_earlier_method() {
     let mut method = decl(NodeKind::Method, "impl", "lib.js", 2, false);
     method.qualified_name = "Box.impl".into();
-    let mut function = decl(NodeKind::Function, "impl", "lib.js", 4, false);
-    function.qualified_name = "impl".into();
+    let function = decl(NodeKind::Function, "impl", "lib.js", 4, false);
     let ctx = project(
         &[("lib.js", "class Box {\n  impl() {}\n}\nfunction impl() {}\nexport { impl as alias, Box };\n")],
         vec![method, function],

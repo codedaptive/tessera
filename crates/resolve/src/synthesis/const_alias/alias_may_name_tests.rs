@@ -8,6 +8,7 @@ use ::store::{StoreError, TopLevelSignatureReads};
 #[derive(Default)]
 struct CannedReads {
     signatures: Vec<String>,
+    fail: bool,
     calls: RefCell<Vec<(Vec<NodeKind>, Vec<Language>, Vec<String>)>>,
 }
 
@@ -23,7 +24,11 @@ impl TopLevelSignatureReads for CannedReads {
             languages.to_vec(),
             names.iter().map(|name| (*name).to_owned()).collect(),
         ));
-        Ok(self.signatures.clone())
+        if self.fail {
+            Err(StoreError::ReadOnly)
+        } else {
+            Ok(self.signatures.clone())
+        }
     }
 }
 
@@ -47,7 +52,7 @@ fn alias_gate() {
         ("64 distinct names", many(64), "", false, true),
         ("duplicate does not cross limit", sixty_four_with_duplicate, "", false, true),
         ("signature hit", vec![definition("join", NodeKind::Function, Language::Typescript)], "= fns.join", true, true),
-        ("no prefix", vec![definition("join", NodeKind::Function, Language::Typescript)], "fns.join", false, true),
+        ("no prefix", vec![definition("join", NodeKind::Function, Language::Typescript)], "(a) => join(a)", false, true),
         ("substring only", vec![definition("join", NodeKind::Function, Language::Typescript)], "= fns.joiner", false, true),
         ("python", vec![definition("join", NodeKind::Function, Language::Python)], "= fns.join", false, false),
         ("class", vec![definition("join", NodeKind::Class, Language::Typescript)], "= fns.join", false, false),
@@ -73,4 +78,8 @@ fn alias_gate() {
             assert_eq!(names, expected_names, "{label}");
         }
     }
+    let reads = CannedReads { fail: true, ..Default::default() };
+    let defined = [definition("join", NodeKind::Function, Language::Typescript)];
+    assert!(matches!(alias_may_name(&reads, &defined), Err(StoreError::ReadOnly)), "store error");
+    assert_eq!(reads.calls.borrow().len(), 1, "store error");
 }

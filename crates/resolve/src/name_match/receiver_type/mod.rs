@@ -1,9 +1,10 @@
-//! A receiver's type, read from its declaration: a local or parameter in the function around the call (fork
-//! `inferLocalReceiverType`, C#'s included; a Go one through its declaration in scope too, `infer_go_local_receiver`; a PHP
-//! `$this->prop` through the property's declaration or assignment, `php_property_type`), or a field or
-//! property of the class around it and its supertypes (fork `inferMemberReceiverType`), and what a type parameter is
-//! bounded by (fork `typeParameterBound`); and the Python receiver step that adds pytest fixtures, outside modules and
-//! module globals (`python_receiver_call`).
+//! A receiver's type, read from its declaration: a local or parameter in the function around the
+//! call (fork `inferLocalReceiverType`, C#'s included; a Go one through its declaration in scope
+//! too, `infer_go_local_receiver`; a PHP `$this->prop` through the property's declaration or
+//! assignment, `php_property_type`), or a field or property of the class around it and its
+//! supertypes (fork `inferMemberReceiverType`), and what a type parameter is bounded by (fork
+//! `typeParameterBound`); and the Python receiver step that adds pytest fixtures, outside modules
+//! and module globals (`python_receiver_call`).
 
 mod angle_arguments;
 mod binds_name_itself;
@@ -29,6 +30,7 @@ mod is_member_typed_language;
 mod js_receiver_matcher;
 mod js_written_receiver_type;
 mod lua_receiver_matcher;
+mod member_line_text;
 mod member_type_through_hierarchy;
 mod normalize_inferred_type_name;
 mod objc_receiver_matcher;
@@ -108,6 +110,8 @@ mod infer_member_receiver_type_tests;
 mod is_member_class_kind_tests;
 #[cfg(test)]
 mod is_member_typed_language_tests;
+#[cfg(test)]
+mod member_line_text_tests;
 #[cfg(test)]
 mod member_type_through_hierarchy_tests;
 #[cfg(test)]

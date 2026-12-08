@@ -8,9 +8,10 @@ use crate::context::ResolutionContext;
 use ::shared::Node;
 
 /// What `file` exports as `name`: the first exported declaration of that name (in a JS-family file, the first own
-/// binding: members of an object answer later, through `exported_member`), else the declaration a local export
-/// clause or CommonJS assignment binds to it (`export { impl as alias }`: the file's nodes named `impl`, exported or
-/// not, through `module_bindings_first`, so in a JS-family file a module binding beats a class member of that name),
+/// binding), else the declaration a local export clause or CommonJS assignment binds to it (`export { impl as alias }`:
+/// the file's nodes named `impl`, exported or not, through `module_bindings_first`, so in a JS-family file a module
+/// binding beats a member of that name, and a member answers when no binding has it: `const { g } = d; export { g }`
+/// gives `d::g`),
 /// so an importer asking for the renamed name reaches the real symbol instead of falling to the name matcher, which
 /// cannot cross the rename. The alias scan reads the raw text of any file, comments and Python docstrings
 /// included, as the fork's `exportedByName` does (import-resolver.ts:377-395, alias-binding.ts:115 at 4fdda779);

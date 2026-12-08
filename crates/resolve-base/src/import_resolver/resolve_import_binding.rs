@@ -27,8 +27,9 @@ impl JsImportResolver {
     ///   of that name (`module.exports = main; module.exports.extra = ...`, :3488); else, under a guessed default,
     ///   nothing, since the receiver is unknown (:3499); else the binding's own target.
     ///
-    /// The fork's object-literal and imported-instance member steps between them (:3458-3485) are not taken here:
-    /// the name matcher resolves those.
+    /// The fork's object-literal and imported-instance member steps between them (:3458-3485) are not taken here: a
+    /// member read through an imported object or instance (`d.f()` after `import { d }`) links the binding's own
+    /// target, the constant `d` (`member_target`).
     pub(super) fn resolve_import_binding(
         &self,
         imp: &ImportMapping,

@@ -149,11 +149,12 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
 | `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_file_path` (crate-internal), `match_by_qualified_name` (with `GoMemo`), `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift, Python, Dart, C#, VB.NET, Kotlin, Scala or Ruby; every other language answers false; public so tool-suspects can call it, #8528) |
 | `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's alias to member-directory pairs, each package name and its `_` spelling, in discovery order, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it; no caller outside resolve yet) |
+| `module_path` / `workspace_unit` | `module_path(&dyn ResolutionContext, file, language) -> Option<ModulePath>` (spec rule 62: Rust `crate::a::b` from the crate root as the module walk reads it, `#[path]` included; `crate_name` is the package name with `-` as `_` when the file's crate root is the library root, else `None`; `parent` is the file whose `mod` declaration makes it a module, or, for a path not on disk, the module that would declare it: the first existing `mod.rs`, `<dir>.rs`, `lib.rs` or `main.rs` of the file's folder, one whose `mod` lines name it first, else `<dir>.rs`; Python: the path made dotted below the longest project or local root of `PythonModuleIndex`, `__init__.py` giving the package; `None` for another language or a file no `mod` declaration reaches); `ModulePath { module_path, crate_name, parent }`; `workspace_unit(&dyn ResolutionContext, file) -> Option<String>` (rule 60's workspace unit: the deepest folder holding the file, whatever its language, among the crates of the crate graph the Rust resolver reads (`""` for the root package, which holds every file) and the packages of the JavaScript workspace; `None` when none holds it; from_outside is the caller's). Manifests are read again on every call. For tools' Xiu commands. |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref`, `is_cobol_copybook_ref`, `is_stated_default_export` |
-| `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
+| `import_path` | `resolve_import_path`, `python_dotted_name`, `is_external_import`, `is_esm_language` |
 | `import_text` | `extract_import_mappings` (ES family, and Python `from X import` and module-level `import`; every other language returns none), `extract_re_exports` (ES family, and Python `from X import` re-exports; every other language returns none) |
 | `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
-| `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `workspace_package_dir_of`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
+| `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
 | `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
 | `cargo_manifest` | `read_cargo_crate_map` (the workspace's alias to member-directory pairs), `parse_package_name`, `parse_target_paths`, `rust_manifest_dependencies`, `RustTargetPaths`, `ManifestDependency`, `DependencyKind`: the Cargo manifest readers and Cargo glob matching, moved down from `resolve::rust::cargo` so `module_config` can key the members (fork frameworks/cargo-workspace.ts, name-matcher.ts) |
 | `module_config` | `MODULE_CONFIG_METADATA_KEY`, `module_config_snapshot`, `resolved_module_config_snapshot`, `parse_module_config_snapshot`, `changed_module_configs`, `module_config_languages`, `module_config_digest`, `ModuleConfigEntries`, `walk_to_go_module`, `GoModWalkEnd` |
@@ -162,7 +163,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
 | `python` (resolve-base) | `module_scope` (a Python file read at module scope: bindings, statement starts, member and `__main__` lines), `receiver_binding` (how the code around a dotted reference binds its receiver), `text` (assignment targets, string blanking, bracket depth, identifiers, indent, and the statement-level lines of a `def` or scope: `python_def_statements`, `python_statement_lines`), `python_imports_in_scope`, `python_function_module_alias`, `python_enclosing_functions` (the functions around a reference, innermost first), `python_module_path` and `python_import_module_path` (the dotted module an import names), `is_python_word_char` (the fork's ASCII `\w`); `module_scope` and `text` moved down from `resolve::python` (`receiver_binding` and the six functions after `text` are new) so the import resolver and resolve share one copy (S-209, Orc #15030) |
 | `cached_regex` (resolve-base) | `cached_regex(&str) -> Option<Arc<Regex>>`: a per-thread cache of compiled patterns (a segmented LRU of 1024 per thread: 768 probation, 256 protected; a new pattern enters probation, one looked up again moves to protected, so fixed patterns settle there); `ALWAYS_COMPILES_UP_TO` (10,000: the longest name in bytes whose name-built pattern always compiles, so a caller skips compiling it to find out); `resolve` imports it |
-| `lru_memo` (resolve-base) | `LruMemo` (`new`, `get`, `insert`; its `remove` is crate-internal): a map from a text key to an answer that evicts the least recently used entry, used by resolve's per-thread memos; a hit stamps the entry and logs the use, and eviction takes the oldest live log line (exact LRU) |
+| `lru_memo` (resolve-base) | `LruMemo` (`new`, `get`, `insert`; its `remove` is crate-internal): a map from a text key to an answer that evicts the least recently used entry, used by resolve's per-thread memos (`js_code_binds_name`, `js_function_code_through`) and per-run memos (`class_member_lines_shared`, `class_member_type`, `swift_decl_of`, through `RunLruMemo`); a hit stamps the entry and logs the use, and eviction takes the oldest live log line (exact LRU) |
 | `swift::module` | `swift_module`, `swift_module_identity`, `swift_module_name`, `ModuleOf` |
 | `swift::type_visibility` | `gate_swift_type_target`, `resolve_swift_type_path_call`, `resolve_swift_type_call`, `resolve_swift_qualified_supertype`, `swift_unresolved_type_member_edges`, `is_swift_type_path_call`, `is_swift_type_call`, `declares_extension`, `swift_extended_conformances`, `SwiftMemo` |
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
@@ -268,13 +269,15 @@ Matcher surface: `match_reference(reference, context, SwiftMemo, RustMemo, Exact
 each Go file's package clause and dot imports until `clear_caches`. `RustMemo` and `GoMemo` are public;
 `ReferenceResolver::clear_caches` clears the type-parameter, C++ (templates, usings, bases, macros, includers), C macro-rename, Swift, Rust, exact-name, Go, Pascal and Lua memos (scope evidence,
 typed-reference marks and retained receiver chains among them) and each framework's caches, and replaces the name
-matcher's `JsImportResolver` with a fresh one, so the project configuration is read again. Typed JS calls read the
+matcher's `JsImportResolver` with a fresh one, so the project configuration is read again, and gives the resolver a new run id, so the per-run memos below forget what an earlier run remembered. Typed JS calls read the
 project configuration once per resolver run through that resolver (fork index.ts:461, :485, :521-524, :3390-3397).
-Six per-thread memos outlive a run and are not cleared by `clear_caches`: `js_code_binds_name` (4096) and
-`js_function_code_through` (64), used only for the very same lines allocation; `class_member_lines_shared` (4096) and
-`class_member_type` (16384), keyed by class and witnessed by the file's lines allocation; `swift_decl_of` (4096),
-witnessed by the name's declarations allocation, which lives one context; the `holder_block` file index (16 files,
-`file_blocks`) only on an exact source match. A changed file never hits.
+Three memos are per run: `class_member_lines_shared` (4096), `class_member_type` (16384) and `swift_decl_of` (4096).
+`resolve_one` enters the resolver's run id (`RunScope`, `driver/run_scope/`), and each memo (a per-thread `RunLruMemo`)
+clears itself when asked under a different run id, so no answer is read by a run other than the one that wrote it;
+`clear_caches` and `initialize` take a new run id, and outside a run nothing is remembered. Three per-thread memos
+outlive a run and are not cleared by `clear_caches`: `js_code_binds_name` (4096) and `js_function_code_through` (64),
+used only for the very same lines allocation; and the `holder_block` file index (16 files, `file_blocks`), only on an
+exact source match. A changed file never hits.
 
 Rust node/reference columns remain UTF-16 in the graph; readers convert to UTF-8 byte boundaries on original unblanked
 lines. Imported target IDs retain deduplicated discovery order, including cache hits.
@@ -671,7 +674,7 @@ to both products, it brings its guards.
   (ES-module family) looks up what the module exports under that member name; where the default is only the guess at
   the module's first export, that member export wins, and with none (and no static member of the guess) the read
   binds nothing (import-resolver.ts:3433-3438, 3488, 3499). A JS-family file's own bindings come before the
-  members that share their name (`module_bindings_first`, :323-327). In a JS/TS file, an import binds to the module's own
+  members that share their name (`module_bindings_first`, :323-327). `export default <name>` binds the file's nodes of that name whose kind is a binding kind, earliest first, with the module's own binding ahead of an object member of the same name (fork import-resolver.ts:253-255). A member read through an imported object (`d.f()` after `import { d }`) links the constant `d`; the fork's object-literal member step (import-resolver.ts:3458-3473) is not ported. In a JS/TS file, an import binds to the module's own
   declaration of the name, its export clause, or what it re-exports. A method of an exported object (`d::f`) is the answer
   only when none of those names it (`export const { f } = d`), and is never the default-export guess (fork #2945). A Python importer follows `.py` barrels (`from .impl import foo`;
   `from .more import *` filtered by `__all__`). A dotted Python name whose receiver names an imported module resolves
@@ -924,10 +927,10 @@ fork (S-165 (2); the correct answer, no edge, is an ignored test until after par
 indexed-property readings (:24736-24749); the import pin (:24793-24817) is ported for a method declared directly on
 the pinned class, not one it inherits (`tsKnownTypeCall`/`tsMethodUpChain` :30699-30718));
 `resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
-the receiver readers: the fork's `MEMBER_TYPE_MEMO` and `MEMBER_LINES` are kept as per-thread identity memos (`class_member_type`,
+the receiver readers: the fork's `MEMBER_TYPE_MEMO` and `MEMBER_LINES` are kept as per-run memos (`class_member_type`,
 `class_member_lines_shared`); `INFER_SCAN_STATES`, `INHERITED_METHODS`, … change no answer and are not kept; `matchDottedCallChain`'s
 Go and Dart branches are not ported (its Objective-C and Pascal branches are, in `call_chain/`, fork :21029-21042 and :21052-21053); the fork's second caller of `matchDartChainLink`, for Dart
-factory receivers inside the method-call matcher (name-matcher.ts:21025), is not ported; the Swift site readers keep one memo, `swift_decl_of` (the fork's `SWIFT_DECLS`);
+factory receivers inside the method-call matcher (name-matcher.ts:21025), is not ported; the Swift site readers keep one per-run memo, `swift_decl_of` (the fork's `SWIFT_DECLS`);
 `SWIFT_HIERARCHIES` and `OBJC_SUPERS` are not kept and are re-read per reference; `swiftExtensionOnlyNames` is not
 needed (the trait's `get_unresolved_supertype_names` lists every name). The fork refuses a call written on another
 receiver that matched its own caller in every language (name-matcher.ts:32275), and so does Tessera, with the

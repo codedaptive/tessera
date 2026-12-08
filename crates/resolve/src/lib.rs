@@ -1,4 +1,5 @@
-//! Reference resolution drivers, name matching, language-specific strategies and callback-edge synthesis.
+//! Reference resolution drivers, name matching, language-specific strategies and callback-edge synthesis, and the
+//! public reads `module_path` and `workspace_unit`.
 
 mod cached_bytes_regex;
 pub(crate) mod cpp;
@@ -8,6 +9,8 @@ pub(crate) mod import_scope;
 mod is_js_space;
 mod is_plain_identifier;
 pub(crate) mod js;
+mod module_path;
+mod module_path_type;
 pub mod name_match;
 pub mod objc;
 pub(crate) mod python;
@@ -17,6 +20,10 @@ pub mod store_driver;
 pub mod swift;
 pub mod synthesis;
 mod type_member_kinds;
+mod workspace_unit;
+pub use module_path::module_path;
+pub use module_path_type::ModulePath;
+pub use workspace_unit::workspace_unit;
 
 #[cfg(test)]
 mod cached_bytes_regex_tests;
@@ -25,4 +32,8 @@ mod is_js_space_tests;
 #[cfg(test)]
 mod is_plain_identifier_tests;
 #[cfg(test)]
+mod module_path_tests;
+#[cfg(test)]
 mod test_support;
+#[cfg(test)]
+mod workspace_unit_tests;

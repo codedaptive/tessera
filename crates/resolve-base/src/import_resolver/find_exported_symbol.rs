@@ -110,8 +110,10 @@ impl JsImportResolver {
                 }
             }
         }
-        // The fork's dotted-namespace branch returns before `exportedMember` (import-resolver.ts:4396-4407); a dotted
-        // member name never names a member, so falling back here gives the same answer.
+        // When `export * as <head> from` names the head of a dotted member (`core.fn`), the fork returns that module's
+        // answer and never reaches `exportedMember` (import-resolver.ts:4396-4407 at 4fdda779). `follow_re_exports`
+        // returns the same answer; when it is none, `exported_member` finds none either, since it matches the whole
+        // dotted name against a node's name.
         self.follow_re_exports(ctx, file, want, language, visited, depth)
             .or_else(|| exported_member(file, want, ctx))
     }

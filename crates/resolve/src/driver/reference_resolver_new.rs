@@ -20,10 +20,12 @@ use ::resolve_base::type_parameters::TypeParameterMemo;
 use std::sync::Mutex;
 
 impl<'a> ReferenceResolver<'a> {
-    /// A resolver over `ctx` with the detected built-in frameworks; add imports with `with_imports`.
+    /// A resolver over `ctx` with the detected built-in frameworks; add imports with
+    /// `with_imports`.
     pub fn new(ctx: &'a dyn ResolutionContext) -> Self {
         let mut resolver = ReferenceResolver {
             ctx,
+            run: 0,
             imports: None,
             type_parameters: TypeParameterMemo::default(),
             cpp_templates: CppTemplateMemo::default(),
