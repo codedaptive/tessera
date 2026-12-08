@@ -2,9 +2,11 @@ use super::build_file_record;
 use ::source_files::hash_content;
 use ::source_files::size_exceeded_error;
 use ::source_files::SourceStat;
+use ::shared::ExtractionError;
 use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::Node;
+use ::shared::Severity;
 
 fn stat() -> SourceStat {
     SourceStat { size: 42, modified_at: 1_700_000_000_123 }
@@ -34,12 +36,35 @@ fn records_the_path_hash_language_stat_and_node_count() {
 }
 
 #[test]
-fn keeps_errors_only_when_there_are_some() {
+fn keeps_existing_errors_when_not_fallback_only() {
     let result = ExtractionResult { errors: vec![size_exceeded_error("big.go", 2_000_000)], ..Default::default() };
     let record = build_file_record("big.go", "codegraph:oversize:2000000", Language::Go, &stat(), &result, 0);
     assert_eq!(record.errors, Some(result.errors.clone()));
     assert_eq!(record.node_count, 0);
 }
+
+macro_rules! fallback_only_case {
+    ($name:ident, $errors:expr) => {
+        #[test]
+        fn $name() {
+            let result = ExtractionResult { errors: $errors, fallback_only: true, ..Default::default() };
+            let mut expected = result.errors.clone();
+            expected.push(ExtractionError {
+                message: "Read only by the fallback walker; the kernel deferred this file".to_string(),
+                file_path: Some("src/a.go".to_string()),
+                line: None,
+                column: None,
+                severity: Severity::Warning,
+                code: Some("fallback_only".to_string()),
+            });
+            let record = build_file_record("src/a.go", "package a", Language::Go, &stat(), &result, 0);
+            assert_eq!(record.errors, Some(expected));
+        }
+    };
+}
+
+fallback_only_case!(fallback_only_appends_warning_to_existing_errors, vec![size_exceeded_error("big.go", 2_000_000)]);
+fallback_only_case!(fallback_only_records_warning_without_existing_errors, vec![]);
 
 #[test]
 fn decides_generated_from_the_path_or_the_content() {
