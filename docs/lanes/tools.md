@@ -25,18 +25,20 @@ Status in one line: status, files, search, node, callers, callees, impact, explo
 **Consumes, by import (counted with grep over `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src`, not every use reviewed):**
 
 - `crate::store`: a read-only `Store` (`Store::open_reader`, `crates/graph/src/graph/store_reader/store_graph_open.rs`),
-  its reads and `store::location::database_path`. Store code is the store lane's.
+  its reads and `store::location::database_path` and `database_path_in`. Store code is the store lane's.
 - `crate::server`: `Tool`, `ToolCall`, `SessionCall`, `ToolRegistry` (`crates/{server-core,server-host}/src/protocol/`); `OpenProjects`
   and `ProjectHandle` (`crates/server-core/src/projects/`); `project_as_any`; `index_root_admission`; `ToolAllowlist`.
 - `crate::sync`: `detect_worktree_index_mismatch`, `worktree_mismatch_notice`, `WorktreeIndexMismatch`,
-  `GitVcs` (re-exported from `repo_state`; `crates/tool-support/src/registry/project_tool_answer_call.rs`), `SearchSink`, and `changes_since_index`
+  `SearchSink`, and `changes_since_index`
   with `ChangesSinceIndexOptions` and `PendingChangeCounts` (`handlers/status/read_status_changes.rs`). Sync owns
   the builder, every index write and the change measurement.
-- `ccvcslib` (a direct dependency): the `Vcs` trait, `GitVcs`, `OwnRepository`, `WorkTreeState` and the change and
-  checkpoint types. `crates/tool-support/src/folder/{git_sparse_checkout,is_outside_folder}.rs` ask `Vcs::own_repository`
-  and `Vcs::tracked_entries`. `queries_shared/` and `checkpoint/` take a `&dyn Vcs`.
+- `ccvcslib` (a direct dependency): the `Vcs` trait, `OwnRepository`, `WorkTreeState` and the change and
+  checkpoint types. `crates/tool-support/src/folder/is_partial_folder.rs` asks `Vcs::own_repository` and `Vcs::is_sparse`;
+  `is_outside_folder.rs` asks `Vcs::own_repository` and `Vcs::tracks_path`; `unheld_path_count.rs` asks `Vcs::own_repository` and
+  `Vcs::tracked_entries`. `queries_shared/` and `checkpoint/` take a `&dyn Vcs`.
 - `crate::shared`: `Node`, `Edge`, `NodeKind`, `EdgeKind`, `Language`, `FileRecord`, `is_test_path`,
-  `is_generated_file`, `iso_utc`, `PROGRAM_NAME` and the git helpers.
+  `is_generated_file`, `iso_utc`, `PROGRAM_NAME` and the git helpers, including `default_vcs`, the program's `Vcs` choice point
+  (SPEC rule 19), which blast, orphans and tool-support's admission, checkpoint, folder and xiu helpers ask.
 - `crate::extract` and `crate::resolve`: a few helpers (`stat_of`, `hash_content`, `utf`, `strip_comments`).
 
 **Must not:**
@@ -71,22 +73,23 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 
 - `IndexedProject`: `project/indexed_project.rs`. The open project: root, read-only store, graph, search sidecar.
   It implements `ProjectHandle` (`project/indexed_project_root.rs`).
-- `open_indexed_project()`: `project/open_indexed_project.rs`. The opener the server's table is given.
-- `open_indexed_project_over(root, bases)`: `project/open_indexed_project_over.rs`. The opener for a root over its base stack, top first; an empty stack opens `root` as a plain index (`open_indexed_project`'s case).
+- `open_indexed_project()`: `project/open_indexed_project.rs`. The opener the server's table is given; it reads the server process's `CODEGRAPH_DIR`. `open_indexed_project_in(root, folder)` (`project/open_indexed_project_in.rs`) opens the index in the data folder a request names (SPEC-codegraph-server rule 39; None or blank gives the default folder, as store's `database_path_in` decides) and never reads `CODEGRAPH_DIR`.
+- `open_indexed_project_over(root, bases)`: `project/open_indexed_project_over.rs`. The opener for a root over its base stack, top first; an empty stack opens `root` as a plain index (`open_indexed_project`'s case). `open_indexed_project_over_in(root, bases, folder)` (`project/open_indexed_project_over_in.rs`) does the same for every layer's index, bases included, in the request's data folder; a layer with no index there is refused as having no index, and no other folder is tried for it.
 - `with_indexed_project()`: `project/with_indexed_project.rs`. Reaches the concrete `IndexedProject` from a handle.
 - `IndexStat`, `stat_index()`: `project/index_stat.rs`, `project/stat_index.rs`. Stat of the index files.
 - `SegmentMatch`, `IndexedProject::segment_matches()`: `project/segment_match.rs`,
   `project/indexed_project_segment_matches.rs`. Segment-vocabulary names for prompt words, each verified against the
   store with its representative definition, up to a limit.
-- `IndexedProject::open_overlay(overlay_root, bases)`: `project/indexed_project_open_overlay.rs`. Opens an overlay over its base stack `bases` (top first; the last is a full index) for reading. The bottom index opens with `Store::open_reader`, each base above it and then the overlay with `LayeredStore::open_reader` over the layer below, so the graph's store answers merged reads. Search uses the bottom index's sidecar plus the ids of the nodes the layers hold over it. An empty `bases` opens `overlay_root` as a plain index (`open`). Failures take `open`'s message form (`database_open_error`): a layer with no index file (`StoreError::NoIndex`), a bottom entry that is itself an overlay (`StoreError::OverlayNeedsBase`), an overlay or upper base that is not an overlay (`StoreError::NotAnOverlay`), or a layer of another format (`StoreError::SchemaVersion`). A read through a layer whose pin no longer matches the layer below fails with `StoreError::StaleLayer`, whose text asks to rebuild the overlay. A tool's one-state read (`read_one_state`, `explore_parts`, `orphans_text`) asks `IndexedProject::stale_layer_states` after the read, through `stale_layer_read`, and answers the catch-up guidance (`stale_layer_answer`) in place of entries (SPEC-codegraph-server rule 11). The guidance carries `not-run` completeness for the answers rule 45 names (callers, impact, orphans, references, reachable, orphaned-by) and for inline-check, and none for the others. A library read such as `IndexedProject::search_nodes` still fails with the `StaleLayer` text.
+- `IndexedProject::open_overlay(overlay_root, bases)`: `project/indexed_project_open_overlay.rs`. Opens an overlay over its base stack `bases` (top first; the last is a full index) for reading. Every layer's database is at `database_path` of its root; `IndexedProject::open_overlay_in(overlay_root, bases, folder)` (`project/indexed_project_open_overlay_in.rs`) uses the request's data folder for every layer instead (rule 39). `IndexedProject::open_in(root, folder)` (`project/indexed_project_open_in.rs`) does the same for a plain index. The bottom index opens with `Store::open_reader`, each base above it and then the overlay with `LayeredStore::open_reader` over the layer below, so the graph's store answers merged reads. Search uses the bottom index's sidecar plus the ids of the nodes the layers hold over it. An empty `bases` opens `overlay_root` as a plain index (`open`). Failures take `open`'s message form (`database_open_error`): a layer with no index file (`StoreError::NoIndex`), a bottom entry that is itself an overlay (`StoreError::OverlayNeedsBase`), an overlay or upper base that is not an overlay (`StoreError::NotAnOverlay`), or a layer of another format (`StoreError::SchemaVersion`). A read through a layer whose pin no longer matches the layer below fails with `StoreError::StaleLayer`, whose text asks to rebuild the overlay. A tool's one-state read (`read_one_state`, `explore_parts`, `orphans_text`) asks `IndexedProject::stale_layer_states` after the read, through `stale_layer_read`, and answers the catch-up guidance (`stale_layer_answer`) in place of entries (SPEC-codegraph-server rule 11). The guidance carries `not-run` completeness for the answers rule 45 names (callers, impact, orphans, references, reachable, orphaned-by) and for inline-check, and none for the others. A library read such as `IndexedProject::search_nodes` still fails with the `StaleLayer` text.
 - `IndexedProject::has_base()`: `project/indexed_project_has_base.rs`. True on an overlay opened over its base (`open_overlay`), false on a plain index; `codegraph_reachable` reads it for `from_outside`.
 
 **Xiu helpers** (`handlers/xiu/`, exported as `::tool_support::handlers::xiu`)
 
-- `handlers/xiu` holds the Xiu helpers and the symbol lookup the answers share: `id_file`, `root_relative`, `symbol_lookup`, `file_stale`, `indexes_path` (with `NOT_INDEXED`), `symbol_answer_of`, `not_found`, `behind`, `answer_of`, `lookup_target` (the one symbol a Part B argument names, or the `candidates`/`not_found` object) and `files_json` (the `files` array of a Part B answer), beside `is_stale`, `catch_up`, `byte_range`, `bytes_hash`, `candidates_json` and `SymbolId`. Explore's revision check uses `revision_moved(vcs, root, states) -> Option<RevisionMove>` (`RevisionMove { recorded, head }`) and `moved_files(vcs, root, recorded, used)`, asked of git by `folder_revision_moved` and `folder_moved_files`.
+- `handlers/xiu` holds the Xiu helpers and the symbol lookup the answers share: `id_file`, `root_relative`, `symbol_lookup`, `file_stale`, `indexes_path` (with `NOT_INDEXED`), `symbol_answer_of`, `not_found`, `behind`, `answer_of`, `lookup_target` (the one symbol a Part B argument names, or the `candidates`/`not_found` object) and `files_json` (the `files` array of a Part B answer), beside `is_stale`, `catch_up`, `byte_range`, `bytes_hash`, `candidates_json` and `SymbolId`. Explore's revision check uses `revision_moved(vcs, root, states) -> Option<RevisionMove>` (`RevisionMove { recorded: String, head: Option<String> }`; `head` is `None` when the folder has no revision) and `moved_files(vcs, root, recorded, used)`, asked of the program's `Vcs` by `folder_revision_moved` and `folder_moved_files`.
 - `bytes_hash(bytes: &[u8]) -> String`: the lowercase hex SHA-256 of a file's raw disk bytes, the answers' `hash`.
-- `is_stale(record: Option<&FileRecord>, path) -> bool`: the file is behind its index record; tool-node's
-  `is_file_stale_on_disk` calls it.
+- `is_stale(record: Option<&FileRecord>, path) -> bool`: the file is behind its index record, or, with a record, gone
+  from disk (`NotFound`, or `NotADirectory` where a folder became a file; a dangling symlink is not gone); tool-node's
+  `is_file_stale_on_disk` calls it through `stale_files`.
 - `catch_up(project, fresh_sync)`: one bounded sync of the root (the fresh wait's bound); used by symbol, explore and node.
 - `byte_range(bytes: &[u8], start_line, start_col_utf16, end_line, end_col_utf16) -> (usize, usize)`: the byte span in
   the file's raw disk bytes; each invalid UTF-8 run counts as one UTF-16 unit (one U+FFFD).
@@ -169,9 +172,10 @@ server spec rules 33-36)
   `ReasonKind`, `reason_details`, `completeness_line` and `completeness_json` (`{"complete", "reasons": [{"kind",
   "detail"}]}`, in rule 46's order). `nodes_completeness(project, nodes, name_only, cut_short)` judges an answer over
   a set of nodes: `unresolved`, `name-only`, `dynamic` (`dispatch_reachable`, rule 46's dispatch set), `not-indexed`
-  (`stored_not_indexed_count`: store's failed-parse and needs-reindex files, `FileReads::failed_parse_count`, and the
-  files no extractor reads, `FileReads::no_extractor_count`, each once; plus `unheld_paths`, the paths a sparse folder
-  with no base does not hold; ignored, passed-over and fallback-walker files wait on sync's not-indexed counts)
+  (`stored_not_indexed_count`: store's failed-parse and needs-reindex files, `FileReads::failed_parse_count`, the
+  files no extractor reads, `FileReads::no_extractor_count`, and the files read only by the fallback walker,
+  `FileReads::fallback_only_count`, each once; plus `unheld_paths`, the paths a sparse folder
+  with no base does not hold; ignored and passed-over files are not counted yet: sync writes their counts as metadata keys, no answer reads them)
   and, when given, `cut-short`. It does not judge `incomplete-index` (any layer whose last job did not finish) or
   `stale` (used files whose content hash differs from the index, rule 33): `Completeness::add_state` adds both when
   the answer finishes, so a shown answer has judged both. `not-run` (detail `query not run: <why>`; the index was
@@ -186,7 +190,7 @@ server spec rules 33-36)
 - Index state (rules 53-56; `::tool_support::completeness`, `::tool_support::handlers`):
   `IndexedProject::read_state` runs a read in one state of the index. `answer_in_one_state` ends a text answer, after a blank line, with the
   completeness line when it has one (an answer with none of its own gets, from an incomplete index, the `incomplete-index`
-  line alone, `state_completeness`, rule 56, and never `Complete.`), a `Stale: <path>` line for each used file that fails rule 33's hash test
+  line alone, `state_completeness`, rule 56, and never `Complete.`), a `Stale: <path>` line for each used file that fails rule 33's hash test or is gone from disk
   (`stale_files`, `stale_file_lines`), then one `Index: <revision> write <count>` line per layer, top first, `no
   revision` when none is recorded (`index_state_line`). The callers, callees, impact, orphans, files, search, grep,
   suspects, blast, node and explore text answers do this; callers and impact read through `answer_judged_in_one_state`. A refusal before any read (a missing query, symbol or pattern, a bad
@@ -211,8 +215,13 @@ server spec rules 33-36)
   (`catch_up`, bounded by the fresh wait) and re-read; a file still behind after that has its source left out and is
   listed stale (rule 55's fallback). A bare call (no sync lent) leaves it out and lists it stale at once.
   `tool_registry` registers node as `NodeTool`, so a session call gets node's catch-up. Explore also catches up a folder whose checked-out revision moved from the one the index recorded, an
-  empty recorded revision included (`folder_revision_moved`, rule 55). When it cannot, it lists the used files that
-  differ from the recorded revision as `Stale:` (`folder_moved_files`). Node and symbol do not catch up a moved revision.
+  empty recorded revision included, and a folder with no revision (unborn branch, `HEAD` unreadable) beside a recorded one
+  (`folder_revision_moved`, rule 55). A used source file gone from disk counts as stale (`stale_files`, shared by explore, node, callers
+  and every answer that lists stale files): in explore it triggers the catch-up, has its source left out and is listed `Stale:`; it is not an error. When explore cannot catch
+  up, it lists the used files that differ from the recorded revision as `Stale:` too (`folder_moved_files`) and ends,
+  after the `Stale:` lines, with one `Folder: <revision>` line (`one_state_text_with_folder`) naming the asked folder's
+  own revision (`Folder: no revision` when it has none), then the `Index:` lines. A caught-up answer has no `Folder:`
+  line; a layered answer has one, for the asked (top) folder. Node and symbol do not catch up a moved revision.
 - Edge marks (rules 49-51; `::tool_support::queries_shared`): `mark_edge(kind, metadata, source_file, target_file) ->
   EdgeMarks { name_only, low_confidence, confidence }`: name-only is `is_candidate_edge`; low-confidence is
   `edge_confidence` strictly below `SUSPECT_CONFIDENCE_CUTOFF` (0.8; absent confidence is 1, a NaN is not low), on any
@@ -276,6 +285,8 @@ server spec rules 33-36)
   `::tool_support::handlers`. The JSON sibling of `one_state_text` and `answer_in_one_state`: the answer gets
   `completeness` when it has one, `indexState`, then `staleFiles` when `stale` names a file; an `Answer` with an empty
   body is the object `{"message": tail}`, which then gets those keys; a store error is a tool failure.
+- `one_state_text_with_folder(outcome, stale, moved: Option<&RevisionMove>) -> ToolResult`: `::tool_support::handlers`.
+  `one_state_text` (which calls it with no folder) with the `Folder:` line after the `Stale:` lines and before the `Index:` lines when `moved` is given; explore answers through it.
 - `answer_json_in_one_state_caught_up(project, fresh_sync, read)`: `::tool_support::handlers`. A tool's JSON answer read in one state of the index, caught up once first when the read used a stale file and a fresh-sync handle is lent (rules 54, 55). It reads through `read_caught_up`, as `answer_in_one_state_caught_up` does for text.
 - `answer_judged_in_one_state(project, read)`, `answer_json_judged_in_one_state(project, read)`: `::tool_support::handlers`. The text and JSON forms of `answer_in_one_state` and `answer_json_in_one_state` for the answers rule 45 names: over a layer not caught up they answer the catch-up guidance with its `not-run` completeness. `stale_layer_answer(folder: &Path, states: Vec<LayerState>, judged: bool) -> StateRead<OneStateAnswer>` builds it, rendered by `one_state_text` or `one_state_json`; `stale_layer_read(project, judged) -> Option<StateRead<OneStateAnswer>>` asks `IndexedProject::stale_layer_states() -> Option<Vec<LayerState>>` and gives it when a layer is behind.
 - tool-support helpers of those answers: `format_refusal(got: Option<&str>) -> String` (`::tool_support::handlers`; the
@@ -307,7 +318,7 @@ server spec rules 33-36)
   its detail), `indexState`, and `staleFiles` when a file is stale; guidance
   given before any read (`Guidance`) has none, in either format.
 - tool-orphans also holds Xiu's B1 `codegraph_references` (`handlers/references`, rules 57 and 59, rules in `orphans/references`), B2 `codegraph_reachable` (`handlers/reachable`, rules 57 and 60, rules in `orphans/reach`) and B3 `codegraph_orphaned_by` (`handlers/orphaned_by`, rules 57 and 61, rules in `orphans/orphaned_by`). `from_outside` includes rule 60's workspace boundary: a use in another `::resolve::workspace_unit` than the symbol's file (`orphans/reach/crosses_unit.rs`). They read through `ProjectIo`, which is `OrphansIo` with no diff. `orphans/exclusion.rs` holds the exclusion chain; `classify` runs the orphan rule after it.
-- tool-orphans also holds Xiu's C3 `codegraph_inline_check` (`handlers/inline_check`, rule 64): extract's `inline_facts` gives reasons 1-4 and 6, and `inline_verdict` slots side-effect-arg between multi-return and not-single-statement. Call sites are B1's `use` places from `calls` edges (`Place.call`), stale files' left out, each with `side_effects` from `arg_side_effects` (no call found or unsupported counts as true). Both answers carry `call_sites`, `files` and completeness (`nodes_completeness` with the name-only call sites counted).
+- tool-orphans also holds Xiu's C3 `codegraph_inline_check` (`handlers/inline_check`, rule 64): extract's `inline_facts` gives reasons 1-4 and 6, and `inline_verdict` slots side-effect-arg between multi-return and not-single-statement. Call sites are B1's `use` places from `calls` edges (`Place.call`), stale files' left out, each with `side_effects` from `arg_side_effects` (no call found or unsupported counts as true). Both answers carry `call_sites`, `files` and completeness (`nodes_completeness` with the name-only call sites counted). A body-less function or method (a trait method declaration) answers `inlinable: false`, reason `not-single-statement` (`defer` when it applies), with its call sites and completeness (reason 6). A position where no function or method starts answers `unsupported` in plain words.
 - `tool_orphans::orphans::base_required(base: Option<&str>) -> Option<&'static str>`: `crates/tool-orphans`. The
   orphans CLI line `✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and
   HEAD` when `base` is missing or empty, else `None`. `run_orphans` makes its first check with it, so the text lives in
@@ -344,6 +355,10 @@ server spec rules 33-36)
   WAL through `store::checkpoint_wal_only` (checkpoint only, no VACUUM; S-63, moved from `shared` by S-86), and after the last connection
   closes a stat of `<base>.tmp-wal` refuses a nonempty WAL or a failed stat before the rename (K-23, S-49 rule 2). A
   refused build tries to remove its shard and temporary store.
+  `SearchWriter::open` keeps the sidecar path and opens no connection; it creates no file and refuses a sidecar a newer
+  Tessera wrote. The first call that writes (`begin`, `rebuild`, `stamp` outside a batch) opens the sidecar,
+  creating it and migrating an older format. The first `commit` creates the delta tier's file; a rebuild empties the
+  delta only when one exists. `stamped` and `needs_compact` read the sidecar read-only while no connection is open.
   The writer takes both write locks, the sidecar's and the delta tier's, at `commit` (S-180; CorpusKit EE has no open
   batch): `commit` writes the delta tier in one transaction nested inside the sidecar's, so a sync batch's database
   failures surface at `commit`, and the delta commits just before the sidecar. `begin` locks neither file. `commit` refuses a batch whose sidecar meta another writer

@@ -121,6 +121,18 @@ fn zit_found_impact_json_marks_paths_and_edges() {
 }
 
 #[test]
+fn zit_impact_json_fallback_read_is_not_indexed() {
+    let repo = IndexedRepo::new("impact-json-fallback", &[
+        ("src/lib.rs", "pub fn target() {}\n"),
+        (super::tool_completeness::FALLBACK_PATH, super::tool_completeness::FALLBACK_SOURCE),
+    ]);
+    let project = repo.project();
+    super::tool_completeness::assert_fallback_record(project.graph().store());
+    let (_, value) = json_answer(&project, "target");
+    assert_eq!(value["completeness"], json!({"complete": false, "reasons": [{"kind": "not-indexed", "detail": "1 file not in the index"}]}));
+}
+
+#[test]
 fn zit_missing_impact_json_has_empty_results() {
     let repo = IndexedRepo::new(
         "impact-json-missing",

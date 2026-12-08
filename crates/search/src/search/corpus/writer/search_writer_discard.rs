@@ -11,7 +11,7 @@ use crate::search::corpus::search_sidecar_path::search_sidecar_path;
 impl SearchWriter {
     /// The index at `db_path` was deleted: delete the sidecar beside it, with its `-wal` and `-shm`, the delta tier
     /// and every base tier. When that is this writer's own sidecar, its open batch is dropped and its
-    /// connections closed first; the next call opens a new, empty sidecar. The sidecar and delta files must go (the
+    /// connections closed first; the next call that writes opens a new, empty sidecar. The sidecar and delta files must go (the
     /// first error is returned); base files and SQLite's WAL files are best-effort, as `remove_database_files` and
     /// `remove_base_files` say.
     pub fn discard(&mut self, db_path: &Path) -> Result<(), String> {

@@ -266,13 +266,21 @@ fn outside_path(case: &str) {
         "backslash" => "outside\\b.rs".into(),
         "dot" => "./outside/b.rs".into(),
         "slash" => "/outside/b.rs".into(),
+        "trailing_slash" => "outside/".into(),
+        "empty_part" => "outside//b.rs".into(),
+        "dot_part" => "outside/./b.rs".into(),
+        "untracked" => "outside/c.rs".into(),
+        "partial_component" => "outs".into(),
         "present" => "inside/notes.md".into(),
         "nowhere" => "nowhere/x.rs".into(),
         _ => "outside/b.rs".into(),
     };
     assert_eq!(
         is_outside_folder(project.root(), &path),
-        !matches!(case, "present" | "full" | "nowhere"),
+        !matches!(
+            case,
+            "present" | "full" | "nowhere" | "untracked" | "partial_component"
+        ),
         "{case}"
     );
 }
@@ -282,13 +290,18 @@ cases!(outside_path;
     partial_folder_outside_backslash: "backslash",
     partial_folder_outside_dot: "dot",
     partial_folder_outside_slash: "slash",
+    partial_folder_outside_trailing_slash: "trailing_slash",
+    partial_folder_outside_empty_part: "empty_part",
+    partial_folder_outside_dot_part: "dot_part",
+    partial_folder_outside_untracked: "untracked",
+    partial_folder_outside_partial_component: "partial_component",
     partial_folder_outside_present: "present",
     partial_folder_outside_full: "full",
     partial_folder_outside_nowhere: "nowhere",
 );
 
 // A folder with no repository entry of its own (jj-only, or nested in a git repository) calls nothing outside: git
-// would list the enclosing repository, whose paths are not the folder's.
+// would answer from the enclosing repository, whose paths are not the folder's.
 fn jj_only_path(path: &str) {
     let dir = TempDir::new("partial-jj-outside");
     let root = if path == "nested" {

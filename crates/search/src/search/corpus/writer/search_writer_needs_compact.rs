@@ -1,7 +1,8 @@
 //! `SearchWriter::needs_compact`.
 
-use persistence_kit::{Column, StoragePredicate, TypedValue};
+use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 
+use super::admit_writer_sidecar::admit_writer_sidecar;
 use super::search_writer::SearchWriter;
 use crate::search::corpus::doc_tier::DocTier;
 use crate::search::corpus::read_search_meta::read_search_meta;
@@ -20,25 +21,34 @@ impl SearchWriter {
     /// than `DELTA_PERCENT` of the live nodes and more than `DELTA_FLOOR`. Those rows are what every reader reloads
     /// when the delta changes, so they, not the delta's postings, are the cost the bound keeps down.
     ///
-    /// `false` with no corpus yet, and when the connections are closed (after `discard` or a failed commit: the next
-    /// write opens them again, and a rebuild follows a discard anyway). An error is a sidecar read that failed.
+    /// `false` with no sidecar or no corpus yet. With the writer's connections open it reads through them; with none
+    /// open (no write since `open`, or after `discard` or a failed commit) it reads the sidecar read-only
+    /// (`admit_writer_sidecar`), creating and writing nothing. An error is a sidecar read that failed, or a sidecar a
+    /// newer Tessera wrote.
     pub fn needs_compact(&self) -> Result<bool, String> {
-        let Some(handles) = self.handles.as_ref() else {
-            return Ok(false);
-        };
-        let rows = handles.rows.as_ref();
-        let Some(meta) = read_search_meta(rows)? else {
-            return Ok(false);
-        };
-        let not_base = StoragePredicate::Neq(
-            Column::new("search_docs", "tier"),
-            TypedValue::Int(DocTier::Base as i64),
-        );
-        let outside = rows
-            .count("search_docs", Some(&not_base))
-            .map_err(|err| format!("search sidecar: counting the delta: {err}"))?
-            as u64;
-        let live = u64::try_from(meta.documents).unwrap_or(0);
-        Ok(outside > DELTA_FLOOR && outside * 100 > live * DELTA_PERCENT)
+        match self.handles.as_ref() {
+            Some(handles) => delta_outgrown(handles.rows.as_ref()),
+            None => match admit_writer_sidecar(&self.sidecar)? {
+                Some(storage) => delta_outgrown(storage.row_store().as_ref()),
+                None => Ok(false),
+            },
+        }
     }
+}
+
+/// Whether the sidecar `rows` reads holds more rows outside the base than the bound allows (`needs_compact`).
+fn delta_outgrown(rows: &dyn RowStore) -> Result<bool, String> {
+    let Some(meta) = read_search_meta(rows)? else {
+        return Ok(false);
+    };
+    let not_base = StoragePredicate::Neq(
+        Column::new("search_docs", "tier"),
+        TypedValue::Int(DocTier::Base as i64),
+    );
+    let outside = rows
+        .count("search_docs", Some(&not_base))
+        .map_err(|err| format!("search sidecar: counting the delta: {err}"))?
+        as u64;
+    let live = u64::try_from(meta.documents).unwrap_or(0);
+    Ok(outside > DELTA_FLOOR && outside * 100 > live * DELTA_PERCENT)
 }

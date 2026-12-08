@@ -20,8 +20,8 @@ use crate::search::corpus::search_meta::SearchMeta;
 pub struct SearchWriter {
     /// The sidecar file (`search_sidecar_path`).
     pub(super) sidecar: PathBuf,
-    /// The open connections; `None` after `discard` deleted this writer's own sidecar or a failed sidecar commit
-    /// closed them, until the next call opens them again.
+    /// The open connections; `None` from `open` until the first call that writes opens them, and after `discard`
+    /// deleted this writer's own sidecar or a failed sidecar commit closed them, until the next write opens them again.
     pub(super) handles: Option<WriterHandles>,
     /// The totals and generations of the open batch, which `commit` counts the replayed calls into and writes;
     /// `None` outside a batch.

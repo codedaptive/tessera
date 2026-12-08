@@ -26,7 +26,7 @@ use super::test_file_label::test_file_label;
 /// to one indexed file (`resolve_indexed_file`); none or several are `unmatched`'s answer. The file's symbols (no
 /// file, import or export nodes) and dependents (`dependents_summary`) come from the state. `symbols_only` gives the
 /// symbol map; a configuration file its keys only (fork #383); a file that still differs on disk from its index
-/// record (`is_file_stale_on_disk`) its symbol map with a notice that its source is left out (SPEC-codegraph-server
+/// record or is gone from disk (`is_file_stale_on_disk`) its symbol map with a notice that its source is left out (SPEC-codegraph-server
 /// rule 55's fallback, used when the answer-level catch-up in `node_answer` did not bring the file level); a file that cannot be read its symbol map; otherwise the bytes on disk, numbered like Read
 /// (`numbered_file_text`) from `offset`, else from a line suffix on the argument, for `limit` lines, else the
 /// suffix's range. A found file is the answer's used file (`used_records`). The symbol map is the answer's `body`,

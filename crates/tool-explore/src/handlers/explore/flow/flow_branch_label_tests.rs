@@ -42,5 +42,5 @@ fn rit_real_native_grammar_labels_only_unchanged_indexed_source_and_errors_do_no
     std::fs::write(&path, "changed").unwrap();
     assert_eq!(flow_branch_label(&project, &caller, &call).unwrap(), "");
     std::fs::remove_file(&path).unwrap();
-    assert!(flow_branch_label(&project, &caller, &call).is_err());
+    assert_eq!(flow_branch_label(&project, &caller, &call).unwrap(), "");
 }

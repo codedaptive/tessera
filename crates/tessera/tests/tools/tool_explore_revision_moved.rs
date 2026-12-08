@@ -1,4 +1,5 @@
-//! Explore catches up a moved or empty revision before reading source.
+//! Explore catches up a moved, missing or empty revision before reading source; an answer that cannot wait ends
+//! with a `Stale:` line for each used file that differs, then `Folder:` and `Index:` (SPEC-codegraph-server rule 55).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -13,17 +14,24 @@ use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
-use ::store::{location::database_path, schema::INDEXED_AT_COMMIT_KEY, Store};
+use ::store::{location::database_path, schema::INDEXED_AT_COMMIT_KEY, LayeredStore, MetadataWrites, Store, StoreBatch};
 use ::tool_support::project::open_indexed_project;
+use ::tool_support::project::open_indexed_project_over::open_indexed_project_over;
 
 use crate::blast_repo::BlastRepo;
 
 #[derive(Default)]
-struct RevisionSync(Mutex<Vec<PathBuf>>);
+struct RevisionSync {
+    calls: Mutex<Vec<PathBuf>>,
+    fail: bool,
+}
 
 impl FreshSync for RevisionSync {
     fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-        self.0.lock().unwrap().push(root.to_path_buf());
+        self.calls.lock().unwrap().push(root.to_path_buf());
+        if self.fail {
+            return Err(FreshSyncError::Failed("sync failed".into()));
+        }
         let store = Store::open_writer(&database_path(root)).map_err(|e| FreshSyncError::Failed(e.to_string()))?;
         let vcs = GitVcs::default();
         let options = IndexOptions { git: Some(&vcs), threads: 1, ..IndexOptions::default() };
@@ -47,6 +55,9 @@ fn run_case(case: &str) {
     repo.commit("first");
     let first = head(&repo.root);
     repo.write("src/x.rs", "pub fn x() {}\npub fn only_second() {}\n");
+    if case == "checkout-deleted" {
+        repo.write("src/deleted.rs", "pub fn deleted() {}\n");
+    }
     repo.commit("second");
     let second = head(&repo.root);
     let db = database_path(&repo.root);
@@ -59,42 +70,106 @@ fn run_case(case: &str) {
         store.set_metadata(INDEXED_AT_COMMIT_KEY, "", 1000).unwrap();
     }
     store.close().unwrap();
-    if case != "empty-revision" {
+    if case == "no-revision" {
+        repo.git(&["checkout", "--orphan", "unborn"]);
+    } else if case != "empty-revision" {
         repo.git(&["checkout", "--detach", &first]);
     }
-    let opener: ProjectOpener = Arc::new(open_indexed_project);
+    let overlay = if case == "layered" {
+        let overlay = BlastRepo::new("revision-layered-overlay");
+        overlay.write("src/x.rs", "pub fn x() {}\n");
+        overlay.write("src/y.rs", "pub fn y() {}\n");
+        overlay.commit("overlay first");
+        let overlay_first = head(&overlay.root);
+        overlay.write("src/x.rs", "pub fn x() {}\npub fn only_second() {}\n");
+        overlay.commit("overlay second");
+        let overlay_second = head(&overlay.root);
+        let overlay_db = database_path(&overlay.root);
+        std::fs::create_dir_all(overlay_db.parent().unwrap()).unwrap();
+        let layer = LayeredStore::create(&overlay_db, Box::new(Store::open_reader(&db).unwrap())).unwrap();
+        layer.finish_index_job(&StoreBatch::default(), &[], 0).unwrap();
+        layer.set_metadata(INDEXED_AT_COMMIT_KEY, &overlay_second, 1000).unwrap();
+        drop(layer);
+        overlay.git(&["checkout", "--detach", &overlay_first]);
+        Some((overlay, overlay_first, overlay_second))
+    } else {
+        None
+    };
+    let root = overlay.as_ref().map_or(&repo.root, |(overlay, _, _)| &overlay.root);
+    let opener: ProjectOpener = if overlay.is_some() {
+        let base = repo.root.clone();
+        Arc::new(move |root| open_indexed_project_over(root, &[base.clone()]))
+    } else {
+        Arc::new(open_indexed_project)
+    };
+    let query = match case {
+        "checkout-deleted" => "src/deleted.rs",
+        "cannot-wait" | "failing-sync" | "no-revision" | "layered" => "src/x.rs",
+        _ => "src/y.rs",
+    };
     let call = ToolCall {
-        project_path: repo.root.clone(), focus: vec![],
-        args: json!({"query": if case == "cannot-wait" { "src/x.rs" } else { "src/y.rs" }}).as_object().unwrap().clone(),
-        anchor: RepoAnchor { launch_dir: repo.root.clone(), root: repo.root.clone(), common_dir: None },
+        project_path: root.clone(), focus: vec![],
+        args: json!({"query": query}).as_object().unwrap().clone(),
+        anchor: RepoAnchor { launch_dir: root.clone(), root: root.clone(), common_dir: None },
         projects: Arc::new(OpenProjects::new(opener, None)),
     };
-    let sync = RevisionSync::default();
+    let sync = RevisionSync { fail: matches!(case, "failing-sync" | "no-revision"), ..RevisionSync::default() };
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
     let registry = tool_registry();
     let tool = registry.get("codegraph_explore").unwrap();
-    let result = if case == "cannot-wait" { tool.call(&call) } else { tool.call_in_session(&call, &session) }.unwrap();
+    let result = if matches!(case, "cannot-wait" | "checkout-deleted" | "layered") {
+        tool.call(&call)
+    } else {
+        tool.call_in_session(&call, &session)
+    }.unwrap();
     assert!(!result.is_error, "{case}: {:?}", result.content);
     let text = &result.content[0].text;
-    if case == "cannot-wait" {
-        assert!(text.ends_with(&format!("\n\nStale: src/x.rs\nIndex: {second} write 1")), "{case}: {text}");
-        assert!(sync.0.lock().unwrap().is_empty());
-    } else {
-        assert_eq!(*sync.0.lock().unwrap(), [repo.root.clone()], "{case}: {text}");
-        let (revision, writes) = if case == "empty-revision" { (&second, 1) } else { (&first, 2) };
-        assert!(text.ends_with(&format!("\n\nIndex: {revision} write {writes}")), "{case}: {text}");
+    let calls = sync.calls.lock().unwrap();
+    match case {
+        "cannot-wait" | "failing-sync" | "checkout-deleted" => {
+            if case == "failing-sync" {
+                assert_eq!(*calls, [root.clone()], "{case}: {text}");
+            } else {
+                assert!(calls.is_empty(), "{case}: {text}");
+            }
+            let stale = if case == "checkout-deleted" { "src/deleted.rs" } else { "src/x.rs" };
+            assert!(text.ends_with(&format!("\n\nStale: {stale}\nFolder: {first}\nIndex: {second} write 1")), "{case}: {text}");
+        }
+        "no-revision" => {
+            assert_eq!(*calls, [root.clone()], "{case}: {text}");
+            assert!(text.ends_with(&format!("\n\nFolder: no revision\nIndex: {second} write 1")), "{case}: {text}");
+        }
+        "layered" => {
+            assert!(calls.is_empty(), "{case}: {text}");
+            let (_, overlay_first, overlay_second) = overlay.as_ref().unwrap();
+            assert_eq!(text.lines().filter(|line| line.starts_with("Folder:")).count(), 1, "{text}");
+            assert!(text.ends_with(&format!("\n\nStale: src/x.rs\nFolder: {overlay_first}\nIndex: {overlay_second} write 1\nIndex: {second} write 1")), "{case}: {text}");
+        }
+        _ => {
+            assert_eq!(*calls, [root.clone()], "{case}: {text}");
+            let (revision, writes) = if case == "empty-revision" { (&second, 1) } else { (&first, 2) };
+            assert!(text.ends_with(&format!("\n\nIndex: {revision} write {writes}")), "{case}: {text}");
+        }
     }
 }
 
-#[test]
-fn zit_explore_revision_catch_up() {
-    let mut failures = Vec::new();
-    for case in ["moved-unchanged-file", "empty-revision", "cannot-wait"] {
-        if let Err(error) = std::panic::catch_unwind(|| run_case(case)) {
-            failures.push(format!("{case}: {}", error.downcast_ref::<String>().map(String::as_str).or_else(|| error.downcast_ref::<&str>().copied()).unwrap_or("panic")));
-        }
+mod zit_explore_revision_catch_up {
+    use super::run_case;
+
+    macro_rules! rows {
+        ($($name:ident: $case:literal),+ $(,)?) => {
+            $(#[test] fn $name() { run_case($case); })+
+        };
     }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    rows!(
+        moved_unchanged_file: "moved-unchanged-file",
+        empty_revision: "empty-revision",
+        cannot_wait: "cannot-wait",
+        checkout_deleted: "checkout-deleted",
+        failing_sync: "failing-sync",
+        no_revision: "no-revision",
+        layered: "layered",
+    );
 }

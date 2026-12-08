@@ -1,3 +1,4 @@
+use super::super::open_delta_handles::open_delta_handles;
 use super::super::open_writer_handles::open_writer_handles;
 use super::super::retire_docs::retire_docs;
 use super::super::run_in_transaction::run_in_transaction;
@@ -17,6 +18,7 @@ fn zit_live_rows_of_the_file_or_the_ids_are_retired_and_leave_the_totals() {
     let dir = TempDir::new("retire-docs");
     let sidecar = dir.join("tessera-search.db");
     let handles = open_writer_handles(&sidecar).unwrap();
+    let delta = open_delta_handles(&sidecar).unwrap();
     let rows = &handles.rows;
     for (id, file, tier) in [
         ("base", "a.ts", DocTier::Base),
@@ -28,8 +30,8 @@ fn zit_live_rows_of_the_file_or_the_ids_are_retired_and_leave_the_totals() {
         rows.insert("search_docs", doc_row(id, file, 4, tier))
             .unwrap();
     }
-    handles
-        .delta
+    delta
+        .store
         .index("delta", &["word".to_string()])
         .unwrap();
     let mut meta = SearchMeta {
@@ -38,8 +40,8 @@ fn zit_live_rows_of_the_file_or_the_ids_are_retired_and_leave_the_totals() {
         ..SearchMeta::default()
     };
 
-    run_in_transaction(handles.delta_storage.as_ref(), &mut |delta_rows| {
-        retire_docs(handles.rows.as_ref(), &handles.delta, delta_rows, &mut meta, "a.ts", &["moved", "unknown"])
+    run_in_transaction(delta.storage.as_ref(), &mut |delta_rows| {
+        retire_docs(handles.rows.as_ref(), &delta.store, delta_rows, &mut meta, "a.ts", &["moved", "unknown"])
     })
     .unwrap();
 
@@ -60,10 +62,12 @@ fn zit_live_rows_of_the_file_or_the_ids_are_retired_and_leave_the_totals() {
 #[test]
 fn zit_nothing_live_retires_nothing() {
     let dir = TempDir::new("retire-docs-none");
-    let handles = open_writer_handles(&dir.join("tessera-search.db")).unwrap();
+    let sidecar = dir.join("tessera-search.db");
+    let handles = open_writer_handles(&sidecar).unwrap();
+    let delta = open_delta_handles(&sidecar).unwrap();
     let mut meta = SearchMeta::default();
-    run_in_transaction(handles.delta_storage.as_ref(), &mut |delta_rows| {
-        retire_docs(handles.rows.as_ref(), &handles.delta, delta_rows, &mut meta, "a.ts", &[])
+    run_in_transaction(delta.storage.as_ref(), &mut |delta_rows| {
+        retire_docs(handles.rows.as_ref(), &delta.store, delta_rows, &mut meta, "a.ts", &[])
     })
     .unwrap();
     assert_eq!(meta, SearchMeta::default());

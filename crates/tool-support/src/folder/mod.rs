@@ -2,7 +2,6 @@
 //! does not hold, and the texts that say so.
 
 mod append_partial_index_sign;
-mod git_sparse_checkout;
 mod is_outside_folder;
 mod is_partial_folder;
 mod is_partial_index;
@@ -12,7 +11,6 @@ mod partial_index_sign;
 mod paths_outside_prefixes;
 mod unheld_path_count;
 pub use append_partial_index_sign::append_partial_index_sign;
-pub(crate) use git_sparse_checkout::git_sparse_checkout;
 pub use is_outside_folder::is_outside_folder;
 pub use is_partial_folder::is_partial_folder;
 pub use is_partial_index::is_partial_index;

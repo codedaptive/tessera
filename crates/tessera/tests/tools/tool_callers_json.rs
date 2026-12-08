@@ -84,6 +84,27 @@ fn zit_found_callers_json_has_callers_and_edges() {
 }
 
 #[test]
+fn zit_callers_json_fallback_read_is_not_indexed() {
+    let repo = IndexedRepo::new("callers-json-fallback", &[
+        ("src/lib.rs", "pub fn target() {}\n"),
+        (super::tool_completeness::FALLBACK_PATH, super::tool_completeness::FALLBACK_SOURCE),
+    ]);
+    let project = repo.project();
+    super::tool_completeness::assert_fallback_record(project.graph().store());
+    let (_, value) = json_answer(&project, json!({"symbol": "target", "format": "json"}));
+    assert_eq!(value["completeness"], json!({"complete": false, "reasons": [{"kind": "not-indexed", "detail": "1 file not in the index"}]}));
+}
+
+#[test]
+fn zit_callers_json_lists_a_gone_caller_file() {
+    let repo = fixture();
+    std::fs::remove_file(repo.root().join("caller.ts")).unwrap();
+    let (_, value) = json_answer(&repo.project(), json!({"symbol": "crossTarget", "format": "json"}));
+    assert!(value["callers"].as_array().unwrap().iter().any(|caller| caller["name"] == "crossCaller"));
+    assert_eq!(value["staleFiles"], json!(["caller.ts"]));
+}
+
+#[test]
 fn zit_callers_json_limit_cut() {
     let repo = fixture();
     let (_, value) = json_answer(&repo.project(), json!({"symbol": "crossTarget", "format": "json", "limit": 1}));

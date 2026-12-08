@@ -3,8 +3,8 @@ use ::store::{DominantFileResult, FileReads, StoreError};
 
 use super::*;
 
-/// The file records a test hands `stored_not_indexed_count`. It overrides neither `FileReads::failed_parse_count` nor
-/// `FileReads::no_extractor_count`, so the trait's defaults answer, by store's per-file rules over `all_files`.
+/// The file records a test hands `stored_not_indexed_count`. The trait defaults for `failed_parse_count`,
+/// `no_extractor_count`, and `fallback_only_count` apply store's per-file rules over `all_files`.
 struct Files(Vec<FileRecord>);
 
 impl FileReads for Files {
@@ -49,7 +49,7 @@ fn file(path: &str, node_count: u32, errors: &[(Severity, Option<&str>)]) -> Fil
 }
 
 #[test]
-fn counts_store_failed_parse_needs_reindex_and_no_extractor_files_once_each() {
+fn counts_failed_parse_no_extractor_and_fallback_only_files_once_each() {
     use Severity::{Error, Warning};
     let rows = [
         ("nodes and an uncoded error", vec![file("a.rs", 3, &[(Error, None)])], 0),
@@ -64,6 +64,28 @@ fn counts_store_failed_parse_needs_reindex_and_no_extractor_files_once_each() {
                 file("c.rs", 2, &[(Error, Some("parse_error"))]),
                 file("d.rs", 1, &[(Error, Some("parser_error"))]),
                 file("e.rs", 4, &[]),
+            ],
+            3,
+        ),
+        ("nodes and fallback only", vec![file("a.rs", 3, &[(Warning, Some("fallback_only"))])], 1),
+        ("no nodes and fallback only", vec![file("a.rs", 0, &[(Warning, Some("fallback_only"))])], 1),
+        (
+            "fallback and parse error",
+            vec![file("a.rs", 3, &[(Warning, Some("fallback_only")), (Warning, Some("parse_error"))])],
+            1,
+        ),
+        (
+            "fallback and no extractor",
+            vec![file("a.rs", 0, &[(Warning, Some("fallback_only")), (Warning, Some("no_extractor"))])],
+            1,
+        ),
+        (
+            "failed parse, no extractor, fallback and clean",
+            vec![
+                file("a.rs", 1, &[(Warning, Some("parse_error"))]),
+                file("b.rs", 0, &[(Warning, Some("no_extractor"))]),
+                file("c.rs", 2, &[(Warning, Some("fallback_only"))]),
+                file("d.rs", 1, &[]),
             ],
             3,
         ),
@@ -82,7 +104,12 @@ fn counts_store_failed_parse_needs_reindex_and_no_extractor_files_once_each() {
             1,
         ),
     ];
+    let mut failures = Vec::new();
     for (case, records, expected) in rows {
-        assert_eq!(stored_not_indexed_count(&Files(records)).unwrap(), expected, "{case}");
+        let actual = stored_not_indexed_count(&Files(records)).unwrap();
+        if actual != expected {
+            failures.push(format!("{case}: expected {expected}, got {actual}"));
+        }
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

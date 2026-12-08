@@ -2,13 +2,14 @@
 //! (`ReasonKind`, `CompletenessReason`), their plain words (`reason_details`), the judgement an answer collects
 //! (`Completeness`), its text line (`completeness_line`) and JSON object (`completeness_json`), and the reads the
 //! reasons share (`dispatch_reachable`, `unheld_paths`, and `stored_not_indexed_count`, the indexed files the
-//! `not-indexed` reason counts: store's failed-parse, needs-reindex and no-extractor files), the judgement of an
-//! answer over a set of nodes that the callers and impact answers share (`nodes_completeness`), the callers answer's
-//! judgement, called today by the MCP callers answer only (`callers_completeness`), and the judgement the callers
+//! `not-indexed` reason counts: store's failed-parse, needs-reindex, no-extractor and fallback-read files), the
+//! judgement of an answer over a set of nodes that the callers and impact answers share (`nodes_completeness`), the
+//! callers answer's judgement, called today by the MCP callers answer only (`callers_completeness`), and the judgement the callers
 //! and impact answers share for a symbol not found (`not_found_completeness`). The state an answer was read from
-//! (SPEC-codegraph-server rules 53, 54 and 56): its `Index:` lines (`index_state_line`) and `indexState` array
-//! (`index_state_json`), the `incomplete-index` and `stale` reasons it gives (`Completeness::add_state`), the
-//! completeness an answer with none of its own gives from an incomplete index (`state_completeness`), the
+//! (SPEC-codegraph-server rules 53, 54 and 56): its `Index:` lines (`index_state_line`; the `Folder:` line beside
+//! them is `one_state_text_with_folder`, in `crate::handlers`) and `indexState` array (`index_state_json`), the
+//! `incomplete-index` and `stale` reasons it gives (`Completeness::add_state`), the completeness an answer with none
+//! of its own gives from an incomplete index (`state_completeness`), the
 //! judgement of an answer whose every read saw the index change (`unsettled_completeness`) and that answer as text
 //! (`unsettled_text`) and JSON (`unsettled_json`), and the used files' records (`used_records`), which of them differ
 //! on disk (`stale_files`), the `Stale:` lines that list those in full (`stale_file_lines`), and those lines as a

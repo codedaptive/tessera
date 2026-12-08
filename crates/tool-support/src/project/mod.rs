@@ -8,6 +8,9 @@
 //! file alone. Status answers with merged counts, the bottom index's sidecar flag, the overlay file's size and no
 //! pending-changes figure. Search reads the bottom index's sidecar with the ids of the nodes the layers hold over it
 //! (`layer_ids`) offered beside its hits. Both opens word a refusal with `database_open_error`.
+//! Each opener has an `_in` form (`IndexedProject::open_in`, `IndexedProject::open_overlay_in`,
+//! `open_indexed_project_in`, `open_indexed_project_over_in`) that opens the index, every layer's for an overlay, in
+//! the data folder a request names (spec rule 39); the root-only forms read the server process's `CODEGRAPH_DIR`.
 //! `IndexedProject::search_nodes`, `IndexedProject::search_nodes_js_limit` and
 //! `IndexedProject::search_nodes_js_limit_raw_kind` share `search_nodes_limited`, which reads the current
 //! `deprioritize` patterns per call to damp ranking without excluding matching paths.
@@ -47,7 +50,11 @@ mod indexed_project_graph;
 mod indexed_project_has_base;
 mod indexed_project_layer_ids;
 mod indexed_project_open;
+mod indexed_project_open_at;
+mod indexed_project_open_in;
 mod indexed_project_open_overlay;
+mod indexed_project_open_overlay_at;
+mod indexed_project_open_overlay_in;
 mod indexed_project_project_name_tokens;
 mod indexed_project_read_state;
 mod indexed_project_stale_layer_states;
@@ -62,13 +69,17 @@ mod indexed_project_search_nodes_js_limit;
 mod indexed_project_search_nodes_js_limit_raw_kind;
 mod indexed_project_symbol_lookup;
 pub mod open_indexed_project;
+pub mod open_indexed_project_in;
 pub mod open_indexed_project_over;
+pub mod open_indexed_project_over_in;
 pub mod stat_index;
 pub mod with_indexed_project;
 pub use index_stat::IndexStat;
 pub use indexed_project::IndexedProject;
 pub use open_indexed_project::open_indexed_project;
+pub use open_indexed_project_in::open_indexed_project_in;
 pub use open_indexed_project_over::open_indexed_project_over;
+pub use open_indexed_project_over_in::open_indexed_project_over_in;
 pub use stat_index::stat_index;
 pub use with_indexed_project::with_indexed_project;
 #[cfg(any(test, feature = "test-support"))]

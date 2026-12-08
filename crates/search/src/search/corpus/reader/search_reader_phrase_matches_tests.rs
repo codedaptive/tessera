@@ -28,7 +28,9 @@ fn a_padded_format_two_sidecar_matches_real_nodes_only_before_and_after_migratio
     let db = dir.join("tessera.db");
     padded_legacy_sidecar(&search_sidecar_path(&db), 2);
     assert_padded_answers(&mut SearchReader::open(&db).unwrap().unwrap());
-    drop(SearchWriter::open(&db).unwrap());
+    let mut writer = SearchWriter::open(&db).unwrap();
+    writer.begin().unwrap();
+    drop(writer);
     assert_padded_answers(&mut SearchReader::open(&db).unwrap().unwrap());
 }
 

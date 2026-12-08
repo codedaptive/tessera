@@ -1,9 +1,15 @@
+mod admit_writer_sidecar_tests;
+mod check_sidecar_version_tests;
+mod open_delta_handles_tests;
 mod replay_batch_tests;
 mod retire_docs_tests;
 mod search_writer_abort_tests;
 mod search_writer_commit_branches_tests;
+mod search_writer_lazy_delta_tests;
+mod search_writer_read_only_open_tests;
 mod search_writer_rebuild_with_progress_tests;
 mod search_writer_remove_file_tests;
 mod search_writer_replace_file_tests;
 mod search_writer_sqlite_settings_tests;
 mod write_base_tables_tests;
+mod writer_handles_open_delta_tests;

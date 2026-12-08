@@ -26,7 +26,7 @@ use super::index_stat::IndexStat;
 pub struct IndexedProject {
     /// The canonical root the project was opened for.
     pub(super) root: PathBuf,
-    /// The index file (`store::location::database_path` of the root): on an overlay, the overlay file.
+    /// The index file (`store::location::database_path` or `database_path_in` of the root): on an overlay, the overlay file.
     pub(super) db_path: PathBuf,
     /// The index whose search sidecar `search` reads: `db_path` on a plain index, the database of the bottom index of
     /// the stack on an overlay.
