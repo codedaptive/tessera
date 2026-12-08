@@ -109,12 +109,15 @@ database::explore::search_name_substring_tests::integration::zit_substring_index
 database::explore::sqlite_like_noncharacters_tests::integration::zit_substring_index_sqlite_noncharacters_match_the_native_reader_and_writer_answers
 database::index_state::begin_index_job_tests::integration::zit_begin_index_job
 database::index_state::completion_tests::integration::zit_completion
+database::index_state::copied_in_tests::integration::zit_copied_in
 database::index_state::finish_index_job_removing_tests::integration::zit_finish_index_job_removing
 database::index_state::finish_index_job_tests::integration::zit_finish_index_job
 database::index_state::layer_stamps_tests::integration::zit_layer_stamps
+database::index_state::mark_copied_in_tests::integration::zit_mark_copied_in
 database::index_state::own_completion_tests::integration::zit_own_completion
 database::index_state::read_one_state_tests::integration::zit_read_one_state
 database::index_state::read_one_state_tests::integration::zit_read_one_state_reads_again_after_a_commit
+database::index_state::record_caught_up_tests::integration::zit_record_caught_up
 database::index_state::record_finished_job_tests::integration::zit_record_finished_job
 database::index_state::write_count_tests::integration::zit_write_count
 database::layered::index_read_tests::integration::zit_store_is_usable_as_an_index_read_trait_object
@@ -210,6 +213,7 @@ database::overlay::into_store_tests::integration::zit_same_hash_stat_row_keeps_b
 database::overlay::layered_begin_index_job_tests::integration::zit_layered_begin_index_job
 database::overlay::layered_catalog_reads_tests::integration::zit_catalog_pages_preserve_base_ids_and_encode_overlay_ids
 database::overlay::layered_completion_tests::integration::zit_layered_completion
+database::overlay::layered_copied_in_tests::integration::zit_layered_copied_in
 database::overlay::layered_count_reads_tests::integration::zit_merged_edge_kind_counts_match_the_expected_rows
 database::overlay::layered_count_reads_tests::integration::zit_merged_file_language_counts_match_the_expected_rows
 database::overlay::layered_count_reads_tests::integration::zit_merged_graph_counts_match_the_expected_rows

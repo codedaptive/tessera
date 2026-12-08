@@ -11,8 +11,8 @@ use crate::database::explore::DominantFileResult;
 /// resolve's synthesis, graph's `StoreGraphReader` and COBOL copybook lookup (crates/graph/src/graph), repo-state's
 /// change count (crates/repo-state/src/engine/count_change_core.rs), tool-explore, tool-grep, tool-nav,
 /// tool-node, and tool-support's `completeness/stored_not_indexed_count.rs`
-/// (crates/tool-support/src/completeness/stored_not_indexed_count.rs), which reads the file counts. No reader outside
-/// store reads `no_extractor_count` or `fallback_only_count` yet.
+/// (crates/tool-support/src/completeness/stored_not_indexed_count.rs), which reads `no_extractor_count`; no reader
+/// outside store reads `fallback_only_count` yet.
 /// On a single layer each method answers as the `Store` method of the same name.
 pub trait FileReads {
     fn all_files(&self) -> Result<Vec<FileRecord>, StoreError>;

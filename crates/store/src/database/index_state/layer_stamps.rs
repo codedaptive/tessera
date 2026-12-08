@@ -6,12 +6,13 @@ use crate::database::index_state::layer_state::LayerState;
 use crate::database::layered::LayerId;
 use crate::database::overlay::layer_stamps::LayerStamps;
 use crate::database::search::read_revision::read_revision;
-use crate::schema::INDEXED_AT_COMMIT_KEY;
+use crate::schema::{COPIED_IN_KEY, INDEXED_AT_COMMIT_KEY};
 
 /// On an overlay write handle (`LayeredStore::into_store`), the stack's stamps (`LayerStamps for LayeredStore`).
-/// Otherwise one entry from this store's own rows: its revision counter (0 before any commit) and its state.
+/// Otherwise one entry from this store's own rows: its revision counter (0 before any commit), its state and its
+/// copied-in mark.
 impl LayerStamps for Store {
-    fn layer_stamps(&self) -> Result<Vec<(u64, LayerState)>, StoreError> {
+    fn layer_stamps(&self) -> Result<Vec<(u64, LayerState, bool)>, StoreError> {
         if let Some(layer) = self.layer.as_deref() {
             return layer.layer_stamps();
         }
@@ -24,6 +25,7 @@ impl LayerStamps for Store {
         Ok(vec![(
             read_revision(self.rows().as_ref())?.unwrap_or(0),
             state,
+            self.metadata(COPIED_IN_KEY)?.is_some(),
         )])
     }
 }

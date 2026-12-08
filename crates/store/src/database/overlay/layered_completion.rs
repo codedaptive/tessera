@@ -12,6 +12,6 @@ impl LayeredStore {
     /// `LayeredStore::own_completion` is the top layer's own.
     pub fn completion(&self) -> Result<IndexCompletion, StoreError> {
         self.require_current_pin()?;
-        Ok(stack_completion(self.layer_stamps()?.into_iter().map(|(_, state)| state.completion)))
+        Ok(stack_completion(self.layer_stamps()?.into_iter().map(|(_, state, _)| state.completion)))
     }
 }

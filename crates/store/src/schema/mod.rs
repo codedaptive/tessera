@@ -1,10 +1,11 @@
 //! The store's format: its tables, indexes and migrations as a PersistenceKit `SchemaDeclaration`, the kit id its
 //! version is recorded under, that version, the `project_metadata` keys and values that mark a store file's
-//! layer kind and its pin, and the keys of an index's state: its write count, its incomplete mark and the
-//! version-control revision it records.
+//! layer kind and its pin, and the keys of an index's state: its write count, its incomplete mark, its copied-in
+//! mark and the version-control revision it records.
 
 mod base_content_revision_key;
 mod bulk_window_indexes;
+mod copied_in_key;
 mod edge_overrides_table;
 mod edges_table;
 mod files_table;
@@ -37,6 +38,7 @@ mod unresolved_refs_table;
 mod write_count_key;
 pub use base_content_revision_key::BASE_CONTENT_REVISION_KEY;
 pub(crate) use bulk_window_indexes::BULK_WINDOW_INDEXES;
+pub use copied_in_key::COPIED_IN_KEY;
 pub use index_incomplete_key::INDEX_INCOMPLETE_KEY;
 pub use indexed_at_commit_key::INDEXED_AT_COMMIT_KEY;
 pub use layer_kind_index::LAYER_KIND_INDEX;

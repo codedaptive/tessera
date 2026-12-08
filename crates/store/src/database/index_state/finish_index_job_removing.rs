@@ -1,5 +1,5 @@
 //! `Store::finish_index_job_removing`: a job's last rows, its metadata set and removed, its write count and the
-//! cleared mark, in one transaction.
+//! cleared marks, in one transaction.
 
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
@@ -13,12 +13,12 @@ use crate::database::writes::write_rows::write_rows;
 
 impl Store {
     /// Write `batch` and `metadata` as `Store::write_batch_with_metadata` does, delete each key of `removed` (a key
-    /// with no row is skipped), raise the write count by one and clear the incomplete mark (server spec rules 46, 52
-    /// and 56), all in one write transaction: all of it or, on an error, none of it. Returns the batch's report and
+    /// with no row is skipped), raise the write count by one and clear the incomplete and copied-in marks (server spec
+    /// rules 46, 52, 55 and 56), all in one write transaction: all of it or, on an error, none of it. Returns the batch's report and
     /// the new count. Before anything is written, a reserved key in `removed` is `StoreError::ReservedMetadataKey`
     /// and a key both in `metadata` and in `removed` is `StoreError::MetadataSetAndRemoved`. A reader is
     /// `StoreError::ReadOnly`. On an overlay write handle (`LayeredStore::into_store`) it is
-    /// `LayeredStore::finish_index_job_removing`: the overlay's rows, metadata, count and mark; the base never moves.
+    /// `LayeredStore::finish_index_job_removing`: the overlay's rows, metadata, count and marks; the base never moves.
     pub fn finish_index_job_removing(
         &self,
         batch: &StoreBatch,

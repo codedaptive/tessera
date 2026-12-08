@@ -27,12 +27,13 @@ mod integration {
         let path = store.path().to_path_buf();
         assert_eq!(
             store.layer_stamps().unwrap(),
-            [(0, state(&path, None, 0, IndexCompletion::Unrecorded))]
+            [(0, state(&path, None, 0, IndexCompletion::Unrecorded), false)]
         );
         store.begin_index_job(1).unwrap();
+        store.mark_copied_in(1).unwrap();
         assert_eq!(
             store.layer_stamps().unwrap(),
-            [(0, state(&path, None, 0, IndexCompletion::Incomplete))]
+            [(0, state(&path, None, 0, IndexCompletion::Incomplete), true)]
         );
         store
             .finish_index_job(
@@ -43,6 +44,7 @@ mod integration {
             .unwrap();
         let finished = store.layer_stamps().unwrap();
         assert_eq!(finished.len(), 1);
+        assert!(!finished[0].2);
         assert_eq!(finished[0].0, store.revision().unwrap(), "the store's revision");
         assert_eq!(
             finished[0].1,
@@ -57,8 +59,11 @@ mod integration {
         let handle = LayeredStore::create(&overlay_path, Box::new(store))
             .unwrap()
             .into_store();
+        handle.mark_copied_in(3).unwrap();
         let stack = handle.layer_stamps().unwrap();
-        let states: Vec<LayerState> = stack.iter().map(|(_, state)| state.clone()).collect();
+        assert!(stack[0].2);
+        assert!(!stack[1].2);
+        let states: Vec<LayerState> = stack.iter().map(|(_, state, _)| state.clone()).collect();
         assert_eq!(
             states,
             [
