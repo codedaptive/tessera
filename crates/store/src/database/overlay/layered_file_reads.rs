@@ -12,8 +12,8 @@ use crate::database::layered::FileReads;
 /// file replaces the base's, a tombstoned one is gone. Lists are ordered as the single `Store` orders them, ties base
 /// rows first; `dominant_file` is computed over the merged rows (`merged_dominant_file`). `failed_parse_count` is the
 /// base's count, less the base's own count at the shadowed paths (tombstones and stat paths included) by the same
-/// per-file rule (`FailedParseCountAt`), plus the overlay's count; `no_extractor_count` is built the same way. The
-/// subtraction is exact because whether a row counts depends on that row alone.
+/// per-file rule (`FailedParseCountAt`), plus the overlay's count; `no_extractor_count` and `fallback_only_count` are
+/// built the same way. The subtraction is exact because whether a row counts depends on that row alone.
 impl FileReads for LayeredStore {
     fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> {
         let shadow = self.shadowed_reads()?;
@@ -64,6 +64,13 @@ impl FileReads for LayeredStore {
         let shadowed: Vec<&str> = shadow.paths.iter().map(String::as_str).collect();
         let base = self.base.no_extractor_count()?.saturating_sub(self.base.no_extractor_count_at(&shadowed)?);
         Ok(base + self.overlay.no_extractor_count()?)
+    }
+
+    fn fallback_only_count(&self) -> Result<usize, StoreError> {
+        let shadow = self.shadowed_reads()?;
+        let shadowed: Vec<&str> = shadow.paths.iter().map(String::as_str).collect();
+        let base = self.base.fallback_only_count()?.saturating_sub(self.base.fallback_only_count_at(&shadowed)?);
+        Ok(base + self.overlay.fallback_only_count()?)
     }
 }
 

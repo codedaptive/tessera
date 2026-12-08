@@ -8,6 +8,32 @@ mod integration {
     use crate::{FileReads, LayeredStore, Store, StoreBatch, StoreError};
 
     #[test]
+    fn zit_merged_fallback_only_count_shadows_both_ways() {
+        let (dir, base) = writer("merged-fallback-only-count");
+        let fallback = |path: &str| {
+            let mut row = file(path, path);
+            row.errors = Some(vec![ExtractionError {
+                message: "extraction".into(), file_path: None, line: None, column: None,
+                severity: Severity::Warning, code: Some("fallback_only".into()),
+            }]);
+            row
+        };
+        let files = [fallback("a.ts"), fallback("k.ts"), fallback("t.ts")];
+        base.write_batch(&StoreBatch { files: &files, ..Default::default() }).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.overlay.write_batch(&StoreBatch {
+            files: &[file("a.ts", "a2"), fallback("m.ts")], ..Default::default()
+        }).unwrap();
+        layer.overlay.write_transaction(|rows| {
+            rows.insert("path_tombstones", BTreeMap::from([("path".into(), TypedValue::Text("t.ts".into()))]))
+                .map_err(StoreError::Kit)?;
+            Ok(())
+        }).unwrap();
+        assert_eq!(<LayeredStore as FileReads>::fallback_only_count(&layer).unwrap(), 2);
+        assert_eq!(Store::fallback_only_count(&layer.into_store()).unwrap(), 2);
+    }
+
+    #[test]
     fn zit_merged_no_extractor_count_shadows_both_ways() {
         let (dir, base) = writer("merged-no-extractor-count");
         let no_extractor = |path: &str| {

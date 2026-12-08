@@ -43,6 +43,7 @@ database::base::update_changes_content_tests::a_files_update_of_only_stat_column
 database::base::update_changes_content_tests::a_files_update_touching_another_column_is_a_change
 database::base::update_changes_content_tests::index_tables_count_and_metadata_does_not
 database::base::window_busy_pause_tests::waits_double_for_five_failures_then_give_up
+database::counts::is_fallback_only_tests::is_fallback_only_marks_only_fallback_only_rows
 database::counts::is_no_extractor_tests::is_no_extractor_marks_only_no_extractor_rows
 database::explore::default_tests::substring_default_limit_is_thirty
 database::explore::dominant_file_result_tests::dominant_result_keeps_the_two_counts

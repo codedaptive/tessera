@@ -36,4 +36,8 @@ impl FileReads for Store {
     fn no_extractor_count(&self) -> Result<usize, StoreError> {
         Store::no_extractor_count(self)
     }
+
+    fn fallback_only_count(&self) -> Result<usize, StoreError> {
+        Store::fallback_only_count(self)
+    }
 }
