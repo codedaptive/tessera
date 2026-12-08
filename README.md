@@ -15,15 +15,15 @@ asks Tessera where it would otherwise search text and read files.
 
 > **Pre-release.** Tessera is still being compared with CodeGraph, answer for answer. Until that is finished, treat
 > it as a preview and keep using CodeGraph for daily work. There is no packaged release: build it from source, then
-> `tessera install` places it; see [Install](#install).
+> `ccting install` places it; see [Install](#install).
 
 ## Who it is for
 
-- **Coding agents.** An agent that speaks MCP launches `tessera serve --mcp` and asks `codegraph_explore` for the
+- **Coding agents.** An agent that speaks MCP launches `ccting serve --mcp` and asks `codegraph_explore` for the
   source of the symbols a task touches, with the call paths between them. An agent that cannot hold an MCP
-  connection runs `tessera botlink`, one process per question.
-- **People working beside agents.** Every answer is also a command: `tessera callers`, `tessera impact`,
-  `tessera affected` and the rest print the same facts in a terminal or as JSON for a script.
+  connection runs `ccting botlink`, one process per question.
+- **People working beside agents.** Every answer is also a command: `ccting callers`, `ccting impact`,
+  `ccting affected` and the rest print the same facts in a terminal or as JSON for a script.
 - **Teams that run many working copies of one repository.** A git worktree with no index gets one copied from an
   indexed worktree of the same repository on its first call, so each agent's checkout answers for its own files.
 
@@ -31,12 +31,12 @@ asks Tessera where it would otherwise search text and read files.
 
 - **Not a writer.** Tessera reads and reports. It never changes your code and never commits, stages, checks out or
   moves a ref. Inside a project it writes only its own `.codegraph/` folder, with one exception you choose:
-  `tessera init` can add a sync block to the repository's git hooks (see [The index](#the-index)).
+  `ccting init` can add a sync block to the repository's git hooks (see [The index](#the-index)).
 - **Not a compiler, linter or test runner.** It reports structure. Whether the code is correct is still the job
   of your compiler, tests and linter.
 - **Not semantic search.** `explore` and `query` match names and indexed code words, not meaning.
 - **Not exact about every call.** Calls across files are resolved by name where nothing better is known, and an
-  ambiguous call can be bound to the wrong definition. `tessera suspects` lists the edges bound that way.
+  ambiguous call can be bound to the wrong definition. `ccting suspects` lists the edges bound that way.
 - **Not a hosted service.** Everything runs on your machine. The server listens on a local Unix socket, not on a
   network port, and has no access control beyond the repository a session was launched in
   ([`SECURITY.md`](SECURITY.md)).
@@ -54,42 +54,40 @@ clone of this repository:
 make bin-release
 ```
 
-This builds `tessera` in cargo's release folder (`target/release/` unless you have set another) and makes `ts`, a
-symlink to it, in the same folder. Put that folder on your `PATH`.
+This builds `ccting` in cargo's release folder (`target/release/` unless you have set another). Put that folder on
+your `PATH`.
 
-At run time Tessera calls `git` for projects that are git repositories, and `tessera grep` and the
+At run time Tessera calls `git` for projects that are git repositories, and `ccting grep` and the
 `codegraph_grep` tool call ripgrep: install `rg`, or set `CODEGRAPH_RG` to its path.
 
 > **The build fetches git dependencies.** The workspace manifest (`Cargo.toml`) takes Moot's PersistenceKit, QueueKit
 > and CorpusKit from `https://github.com/codedaptive/mootx01-ee` at the pinned `rev`, and `ccvcslib` from
-> `https://github.com/codedaptive/ccvcslib` at its pinned `tag`. Cargo needs network access and read access to both
-> repositories. The grammar crate (`kernel-grammars/`) is in this repository.
+> `https://github.com/codedaptive/ccvcslib` at its pinned `tag`. Cargo needs network access; `ccvcslib` is
+> public, and `mootx01-ee` is private until Moot publishes those Kits, so building needs read access to it. The grammar
+> crate (`kernel-grammars/`) is in this repository.
 
-### The two names
+### The name
 
-The program is `tessera`. `ts` is a short name for the same file. moreutils also ships a `ts`, so check which one
-your shell finds (`command -v ts`), and use `tessera` in anything that runs unattended: scripts, git hooks and MCP
-configuration. Tessera itself writes `tessera` in every command line it prints or installs.
+The program is `ccting`, its one name. Tessera writes `ccting` in every command line it prints or installs.
 
-### `tessera install`
+### `ccting install`
 
-Once you have a built binary, `tessera install` sets it up for your user, without root. The full contract is
+Once you have a built binary, `ccting install` sets it up for your user, without root. The full contract is
 [`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md).
 
 ```bash
-target/release/tessera install -y   # the binary make bin-release built; -y takes every default
+target/release/ccting install -y   # the binary make bin-release built; -y takes every default
 ```
 
 | Command or option | What it does |
 |---|---|
-| `tessera install` | Copies the binary to `~/.local/bin/tessera`, links `ts` and `tessera-botLink` to it, and offers to wire the agent harnesses it finds |
+| `ccting install` | Copies the binary to `~/.local/bin/ccting` and offers to wire the agent harnesses it finds |
 | `--target <list>` | The harnesses to wire (`claude`, `codex`, `cursor`) instead of the interactive picker |
 | `--mode skill\|mcp\|both` | Write Tessera's skill file, wire its MCP server, or both |
 | `--location local` | Write the skill file into this project instead of the home folder (Claude) |
 | `-y` | No prompts: every detected harness, mode both. A run with no terminal does the same |
 | `--no-place` | Use the binary where it is instead of copying it; implied when it runs from `/opt/homebrew` or `/usr/local` |
-| `--short-name` | Link `ts` even when another program named `ts` is on `PATH` |
-| `tessera uninstall` | Remove exactly what install placed, and nothing else; it asks nothing |
+| `ccting uninstall` | Remove exactly what install placed, and nothing else; it asks nothing |
 
 Install never overwrites what it did not write. Where a harness already has an MCP entry named `codegraph` (from
 CodeGraph itself), install leaves it, skips the MCP step for that harness and says so. It records each thing it placed
@@ -101,12 +99,12 @@ project's index or the server's state.
 In a project you want indexed:
 
 ```bash
-tessera init .                # build the index into .codegraph/
-tessera status                # what the index holds, and whether it is current
-tessera query greet           # find symbols by name
-tessera node greet            # one symbol's source, with who calls it
-tessera callers greet         # every caller
-tessera affected src/app.py   # the test files that reach a changed file
+ccting init .                # build the index into .codegraph/
+ccting status                # what the index holds, and whether it is current
+ccting query greet           # find symbols by name
+ccting node greet            # one symbol's source, with who calls it
+ccting callers greet         # every caller
+ccting affected src/app.py   # the test files that reach a changed file
 ```
 
 Replace `greet` and `src/app.py` with a symbol and a file of your own. `init` refuses your home folder, a parent
@@ -126,7 +124,7 @@ comparison with CodeGraph that is still under way.
 
 ## Commands
 
-`tessera --help` lists them. `tessera help <command>` or `tessera <command> --help` prints a command's options,
+`ccting --help` lists them. `ccting help <command>` or `ccting <command> --help` prints a command's options,
 except for `grep`, `blast`, `orphans`, `suspects`, `daemon` and `botlink`, which do not answer `--help` yet; their
 options are given below. Commands that take `-p, --path <path>` look for the index at that project instead of the
 working directory. Most accept `-j, --json`.
@@ -135,47 +133,47 @@ working directory. Most accept `-j, --json`.
 
 | Command | What it does |
 |---|---|
-| `tessera init [path]` | Create `.codegraph/` and build the first index. `-y, --yes` no prompts; `-f, --force` allow a home folder or root; `-v, --verbose` |
-| `tessera index [path]` | Rebuild the whole index from scratch. `-q, --quiet`, `-v, --verbose`, `-f, --force` |
-| `tessera sync [path]` | Bring the index up to date with the files changed since the last index. `-q, --quiet` |
-| `tessera status [path]` | Files, symbols and edges in the index, and whether it is up to date |
-| `tessera checkpoint [path]` | The git state the index reflects (HEAD, a hash of uncommitted changes, files pending). Exit 0 when fresh, 3 when not. `--fresh` syncs first, then reports |
-| `tessera unlock [path]` | Remove a stale lock file that is blocking indexing |
-| `tessera uninit [path]` | Delete the project's `.codegraph/` folder. `-f, --force` skips the confirmation |
+| `ccting init [path]` | Create `.codegraph/` and build the first index. `-y, --yes` no prompts; `-f, --force` allow a home folder or root; `-v, --verbose` |
+| `ccting index [path]` | Rebuild the whole index from scratch. `-q, --quiet`, `-v, --verbose`, `-f, --force` |
+| `ccting sync [path]` | Bring the index up to date with the files changed since the last index. `-q, --quiet` |
+| `ccting status [path]` | Files, symbols and edges in the index, and whether it is up to date |
+| `ccting checkpoint [path]` | The git state the index reflects (HEAD, a hash of uncommitted changes, files pending). Exit 0 when fresh, 3 when not. `--fresh` syncs first, then reports |
+| `ccting unlock [path]` | Remove a stale lock file that is blocking indexing |
+| `ccting uninit [path]` | Delete the project's `.codegraph/` folder. `-f, --force` skips the confirmation |
 
 ### Ask about the code
 
 | Command | What it answers |
 |---|---|
-| `tessera explore <query...>` | The source of the relevant symbols and the call paths between them, in one answer. Takes a question or a list of names. `--max-files <number>` |
-| `tessera context <task...>` | Context for a task: relevant symbols, relationships and code. `-f, --format markdown\|json`, `-n, --max-nodes <number>`, `--no-code` |
-| `tessera query <search>` | Symbols by name. `-l, --limit <number>`, `-k, --kind <kind>` |
-| `tessera node [name]` | One symbol's source with its callers and callees; with `-f, --file <file>`, a file with line numbers and what depends on it (`--offset`, `--limit`, `--symbols-only`) |
-| `tessera callers <symbol>` | What calls it. `-f, --file <path>` narrows to one definition; `-l, --limit <number>` |
-| `tessera callees <symbol>` | What it calls. Same options as `callers` |
-| `tessera impact <symbol>` | What is affected by changing it. `-d, --depth <number>` |
-| `tessera implementations <symbol>` | The types that implement or extend a trait, interface or class. `-d, --depth <number>` (1 to 6) |
-| `tessera affected [files...]` | The test files that changed files reach. `--stdin` reads the file list from stdin; `-f, --filter <glob>` says which files count as tests; `-d, --depth <number>`; `-q, --quiet` prints paths only |
-| `tessera files` | The project's files, from the index. `--filter <dir>`, `--pattern <glob>`, `--format tree\|flat\|grouped`, `--max-depth <number>`, `--no-metadata` |
-| `tessera cycles [path]` | Circular imports between files. Exits 1 when there are any |
+| `ccting explore <query...>` | The source of the relevant symbols and the call paths between them, in one answer. Takes a question or a list of names. `--max-files <number>` |
+| `ccting context <task...>` | Context for a task: relevant symbols, relationships and code. `-f, --format markdown\|json`, `-n, --max-nodes <number>`, `--no-code` |
+| `ccting query <search>` | Symbols by name. `-l, --limit <number>`, `-k, --kind <kind>` |
+| `ccting node [name]` | One symbol's source with its callers and callees; with `-f, --file <file>`, a file with line numbers and what depends on it (`--offset`, `--limit`, `--symbols-only`) |
+| `ccting callers <symbol>` | What calls it. `-f, --file <path>` narrows to one definition; `-l, --limit <number>` |
+| `ccting callees <symbol>` | What it calls. Same options as `callers` |
+| `ccting impact <symbol>` | What is affected by changing it. `-d, --depth <number>` |
+| `ccting implementations <symbol>` | The types that implement or extend a trait, interface or class. `-d, --depth <number>` (1 to 6) |
+| `ccting affected [files...]` | The test files that changed files reach. `--stdin` reads the file list from stdin; `-f, --filter <glob>` says which files count as tests; `-d, --depth <number>`; `-q, --quiet` prints paths only |
+| `ccting files` | The project's files, from the index. `--filter <dir>`, `--pattern <glob>`, `--format tree\|flat\|grouped`, `--max-depth <number>`, `--no-metadata` |
+| `ccting cycles [path]` | Circular imports between files. Exits 1 when there are any |
 
 ### Ask about a change
 
 | Command | What it answers |
 |---|---|
-| `tessera grep <pattern>` | Text matches in every indexed file, grouped under the symbol that encloses each and ranked by incoming edges. `--in <path>`, `--fixed`, `-i, --ignore-case`, `--strict`, `--json` |
-| `tessera blast` | The symbols and files that depend on the lines changed since a base ref, grouped by directory. `-b, --base <ref>`, `-d, --depth <number>`, `-f, --format <format>`, `--strict` |
-| `tessera orphans` | The symbols added since the merge base of a base ref and HEAD that nothing uses. `-b, --base <ref>` (required), `--json` |
-| `tessera suspects` | Call edges bound by name only, ranked by how likely each is wrong. `-l, --limit <n\|all>`, `-e, --edges <n>`, `--json` |
+| `ccting grep <pattern>` | Text matches in every indexed file, grouped under the symbol that encloses each and ranked by incoming edges. `--in <path>`, `--fixed`, `-i, --ignore-case`, `--strict`, `--json` |
+| `ccting blast` | The symbols and files that depend on the lines changed since a base ref, grouped by directory. `-b, --base <ref>`, `-d, --depth <number>`, `-f, --format <format>`, `--strict` |
+| `ccting orphans` | The symbols added since the merge base of a base ref and HEAD that nothing uses. `-b, --base <ref>` (required), `--json` |
+| `ccting suspects` | Call edges bound by name only, ranked by how likely each is wrong. `-l, --limit <n\|all>`, `-e, --edges <n>`, `--json` |
 
 ### The server and the rest
 
 | Command | What it does |
 |---|---|
-| `tessera daemon` | Show the running server: pid, version, uptime, socket and state folder. `--stop` stops it. Also `tessera daemons` |
-| `tessera project list\|pin\|unpin\|remove` | The projects the server knows. A pinned project stays open instead of closing when idle; `remove` unregisters one and deletes nothing |
-| `tessera version` | Print the version. Also `-V`, `--version` |
-| `tessera help [command]` | Help |
+| `ccting daemon` | Show the running server: pid, version, uptime, socket and state folder. `--stop` stops it. Also `ccting daemons` |
+| `ccting project list\|pin\|unpin\|remove` | The projects the server knows. A pinned project stays open instead of closing when idle; `remove` unregisters one and deletes nothing |
+| `ccting version` | Print the version. Also `-V`, `--version` |
+| `ccting help [command]` | Help |
 
 The global options `--color` and `--no-color` force or disable ANSI colours; `NO_COLOR` is honoured.
 
@@ -189,7 +187,7 @@ Tessera's MCP server speaks JSON-RPC on stdio. Register it in your client under 
 {
   "mcpServers": {
     "codegraph": {
-      "command": "tessera",
+      "command": "ccting",
       "args": ["serve", "--mcp"]
     }
   }
@@ -216,25 +214,25 @@ The tool names stay CodeGraph's: `codegraph_explore`, `codegraph_search`, `codeg
 
 ### botLink
 
-For an agent that cannot hold an MCP connection, `tessera botlink` runs one MCP operation per process against the
+For an agent that cannot hold an MCP connection, `ccting botlink` runs one MCP operation per process against the
 server on this machine and prints exactly one JSON value:
 
 ```bash
-tessera botlink ping
-tessera botlink list
-tessera botlink call codegraph_explore --projectPath "$PWD" --query "greet"
-tessera botlink rpc '<json-rpc frame>'
+ccting botlink ping
+ccting botlink list
+ccting botlink call codegraph_explore --projectPath "$PWD" --query "greet"
+ccting botlink rpc '<json-rpc frame>'
 ```
 
 `call` takes its arguments as `--<key> <value>` pairs, as one JSON object, or with `--args '<json object>'`. `rpc`
 reads its frame from stdin when none is given. `--socket <path>` names the server's Unix socket; only a local
 socket is accepted. Exit codes: 0 for a result, 2 when the tool answered with an error, 1 for a transport or
-server failure, 64 for bad arguments. A link named `tessera-botLink` to the binary runs `botlink` directly.
+server failure, 64 for bad arguments. A link named `ccting-botLink` to the binary runs `botlink` directly.
 
 ### Hooks for Claude Code
 
-Two commands are meant to be run by a harness, not typed: `tessera worktree-hook`, a `PreToolUse` hook for the
-`codegraph` tools, and `tessera prompt-hook`, a `UserPromptSubmit` hook that adds code context to prompts about
+Two commands are meant to be run by a harness, not typed: `ccting worktree-hook`, a `PreToolUse` hook for the
+`codegraph` tools, and `ccting prompt-hook`, a `UserPromptSubmit` hook that adds code context to prompts about
 code structure. Nothing installs them for you today.
 
 ## The index
@@ -244,9 +242,9 @@ code structure. Nothing installs them for you today.
 - **Beside CodeGraph.** Tessera's index format is its own, and it neither reads nor writes CodeGraph's index.
   Both tools can index the same project; each keeps its own file in `.codegraph/`.
 - **Staying current.** While the server has a project open, a background builder watches its files and syncs
-  the index as they change. From the command line, `tessera sync` brings it up to date, and
-  `tessera checkpoint --fresh` syncs and then reports.
-- **Git hooks.** Where live watching is not available, `tessera init` offers to add a sync block to the
+  the index as they change. From the command line, `ccting sync` brings it up to date, and
+  `ccting checkpoint --fresh` syncs and then reports.
+- **Git hooks.** Where live watching is not available, `ccting init` offers to add a sync block to the
   repository's `post-commit`, `post-merge` and `post-checkout` hooks, so the index refreshes after a commit, pull
   or checkout. It installs them only when you agree, or when you pass `--yes`. Existing hook content is kept.
 - **Worktrees.** A git worktree with no index gets one on its first call: copied from an indexed worktree of the
@@ -277,7 +275,7 @@ The parsing kernel under `kernel/` is CodeGraph's `codegraph-kernel/`, under its
 
 ## With Mortar and Temperare
 
-Tessera (`ts`) reads the code, Mortar (`mr`) writes its history, and Temperare (`tm`) checks it. Each one works
+Tessera (`ccting`) reads the code, Mortar (`mr`) writes its history, and Temperare (`tm`) checks it. Each one works
 alone.
 
 - Temperare can ask Tessera the questions its rules need the code graph for.

@@ -20,8 +20,8 @@ Read [`AI_START_HERE.md`](../AI_START_HERE.md), then [`llms.txt`](../llms.txt).
 
 **You want to install it.**
 The README's [Install](../README.md#install) section is the working path today: build from source.
-[`SPEC-install-2026-11-18.md`](SPEC-install-2026-11-18.md) is the specification of `tessera install` and
-`tessera uninstall`. It is a specification only; neither command is built yet.
+[`SPEC-install-2026-11-18.md`](SPEC-install-2026-11-18.md) is the specification of `ccting install` and
+`ccting uninstall`, both built; the README's Install section shows how to use them.
 
 **You want to know how the server behaves.**
 [`SPEC-codegraph-server-2026-10-30.md`](SPEC-codegraph-server-2026-10-30.md) is the specification the MCP server
