@@ -2,6 +2,7 @@
 
 use ::shared::FileRecord;
 use ::source_files::{hash_content, indexed_hash_input, stat_of};
+use std::io::ErrorKind;
 use std::path::Path;
 
 /// True when the file at `path` differs from what the index holds for it. A file with no `record` is stale: an
@@ -9,12 +10,17 @@ use std::path::Path;
 /// file Tessera does not index is not stale, and screening it out before asking is the caller's job. With a record,
 /// the file is stale when its indexed text (`indexed_hash_input` over its size and bytes, the oversize stamp for an
 /// oversize file, as the index computes it) hashes to other than the recorded `content_hash` (rule 33's hash test);
-/// its size and mtime are not consulted, so an edit that keeps both is still seen. A file that is missing or cannot
-/// be read is not stale: there is no slice of it to get wrong.
+/// its size and mtime are not consulted, so an edit that keeps both is still seen. With a record, a file gone from
+/// disk is stale: nothing is at `path` (`symlink_metadata` fails with `NotFound`), or a component of `path` is a file
+/// where a folder was (`NotADirectory`, as a checkout that turns a folder into a file leaves). Any other failure to
+/// stat or read the file, a dangling symlink included, is not stale: there is no slice of it to get wrong.
 pub fn is_stale(record: Option<&FileRecord>, path: &Path) -> bool {
     let Some(record) = record else {
         return true;
     };
+    if let Err(error) = std::fs::symlink_metadata(path) {
+        return matches!(error.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory);
+    }
     let Ok(metadata) = std::fs::metadata(path) else {
         return false;
     };

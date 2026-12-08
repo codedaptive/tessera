@@ -15,6 +15,7 @@ const FILES: &[(&str, &str)] = &[
     ("inline.py", "def pyadd(a, b=2):\n    return a + b\ndef caller():\n    return pyadd(1)\ndef two(a):\n    b = a\n    return b\n"),
     ("other.js", "export function foreign() { return 1; }\n"),
     ("body_less.rs", "pub trait Shape {\n    fn area(&self) -> f64;\n}\n"),
+    ("body_less_called.rs", "pub trait Drawable {\n    fn draw(&self);\n}\npub fn caller(value: &impl Drawable) { value.draw(); }\n"),
 ];
 
 fn repo() -> IndexedRepo { IndexedRepo::new("xiu-inline", FILES) }
@@ -59,13 +60,12 @@ rows!(
     (zit_xiu_inline_check_let_precedes_side_effect, "let.rs::bound", json!({"inlinable":false,"reason":"defer"})),
     (zit_xiu_inline_check_two_statements_clean, "multi.rs::clean", json!({"inlinable":false,"reason":"not-single-statement"})),
     (zit_xiu_inline_check_side_effect_precedes_two_statements, "multi.rs::dirty_multi", json!({"inlinable":false,"reason":"side-effect-arg"})),
+    (zit_xiu_inline_check_body_less_method, "body_less.rs::Shape::area", json!({"inlinable":false,"reason":"not-single-statement","call_sites":[]})),
+    (zit_xiu_inline_check_body_less_method_called, "body_less_called.rs::Drawable::draw", json!({
+        "inlinable":false,"reason":"not-single-statement",
+        "call_sites":[{"file":"body_less_called.rs","line":4,"col":45,"end_col":49,"verified":true,"side_effects":false}]
+    })),
 );
-
-#[test]
-#[ignore = "waits for extract-inline-nobody (no-body inline_facts split)"]
-fn zit_xiu_inline_check_body_less_method() {
-    check("body_less.rs::Shape::area", json!({"inlinable":false,"reason":"not-single-statement","call_sites":[]}));
-}
 
 #[test]
 fn zit_xiu_inline_check_non_function() {

@@ -51,7 +51,7 @@ fn a_rebuilt_sidecar_opens_at_its_generations() {
         (view.meta.base_generation, view.meta.delta_generation),
         (1, 1)
     );
-    assert!(view.base.is_some() && view.delta.is_some());
+    assert!(view.base.is_some() && view.delta.is_none());
 }
 
 mod integration {

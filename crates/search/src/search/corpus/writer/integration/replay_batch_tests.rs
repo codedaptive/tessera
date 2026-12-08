@@ -1,4 +1,5 @@
 use super::super::batch_op::BatchOp;
+use super::super::open_delta_handles::open_delta_handles;
 use super::super::open_writer_handles::open_writer_handles;
 use super::super::replay_batch::replay_batch;
 use super::super::run_in_transaction::run_in_transaction;
@@ -17,6 +18,7 @@ fn zit_ops_replay_in_call_order() {
     let dir = TempDir::new("replay-batch-order");
     let sidecar = dir.join("tessera-search.db");
     let handles = open_writer_handles(&sidecar).unwrap();
+    let delta = open_delta_handles(&sidecar).unwrap();
     let ops = [
         BatchOp::Replace {
             path: "a.ts".into(),
@@ -32,8 +34,8 @@ fn zit_ops_replay_in_call_order() {
     ];
     let mut meta = SearchMeta::default();
 
-    run_in_transaction(handles.delta_storage.as_ref(), &mut |delta_rows| {
-        replay_batch(handles.rows.as_ref(), &handles.delta, delta_rows, &mut meta, &ops)
+    run_in_transaction(delta.storage.as_ref(), &mut |delta_rows| {
+        replay_batch(handles.rows.as_ref(), &delta.store, delta_rows, &mut meta, &ops)
     })
     .unwrap();
 
@@ -50,6 +52,7 @@ fn zit_a_replace_posts_and_counts_every_node() {
     let dir = TempDir::new("replay-batch-count");
     let sidecar = dir.join("tessera-search.db");
     let handles = open_writer_handles(&sidecar).unwrap();
+    let delta = open_delta_handles(&sidecar).unwrap();
     let ops = [BatchOp::Replace {
         path: "a.ts".into(),
         nodes: vec![node("n1", "old", "a.ts"), node("n3", "new", "a.ts")],
@@ -60,8 +63,8 @@ fn zit_a_replace_posts_and_counts_every_node() {
         ..SearchMeta::default()
     };
 
-    run_in_transaction(handles.delta_storage.as_ref(), &mut |delta_rows| {
-        replay_batch(handles.rows.as_ref(), &handles.delta, delta_rows, &mut meta, &ops)
+    run_in_transaction(delta.storage.as_ref(), &mut |delta_rows| {
+        replay_batch(handles.rows.as_ref(), &delta.store, delta_rows, &mut meta, &ops)
     })
     .unwrap();
 

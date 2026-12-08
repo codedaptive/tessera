@@ -125,6 +125,7 @@ mod integration {
     fn rit_an_unreadable_file_gives_its_symbols_and_an_empty_index_says_to_index() {
         let project = project("view-gone");
         std::fs::remove_file(project.root().join("src/commands/mod.rs")).unwrap();
+        std::os::unix::fs::symlink(project.root().join("absent"), project.root().join("src/commands/mod.rs")).unwrap();
         let text = view(&project, "src/commands/mod.rs", None, None, false);
         assert!(text.starts_with("**src/commands/mod.rs** — could not read from disk (it may have moved since indexing). used by 1 file"), "{text}");
         assert!(
@@ -181,6 +182,7 @@ mod integration {
     fn rit_an_unreadable_test_file_header_carries_the_test_file_label() {
         let project = test_file_project("view-test-gone");
         std::fs::remove_file(project.root().join("tests/x.test.ts")).unwrap();
+        std::os::unix::fs::symlink(project.root().join("absent"), project.root().join("tests/x.test.ts")).unwrap();
         let text = view(&project, "tests/x.test.ts", None, None, false);
         assert!(
             text.starts_with("**tests/x.test.ts** · test file — could not read from disk (it may have moved since indexing). no other indexed file depends on it\n\n"),

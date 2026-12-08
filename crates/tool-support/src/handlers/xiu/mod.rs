@@ -10,7 +10,8 @@
 //! (`answer_of`); and for Part B (server spec rule 57) the one symbol an argument names (`lookup_target`) and the
 //! answers' `files` array (`files_json`). The A1 and A2 tools that use them are tool-symbol's
 //! `handlers::xiu_symbol`, and the B1-B3 tools are tool-orphans' `handlers::{references, reachable, orphaned_by}`;
-//! tool-node's `is_file_stale_on_disk` also uses `is_stale`. `catch_up` is used by tool-symbol, tool-explore's
+//! tool-node's `is_file_stale_on_disk` and tool-explore's `explore_parts` and `read_explore_file` use `is_stale`
+//! through `completeness::stale_files`. `catch_up` is used by tool-symbol, tool-explore's
 //! `explore_parts`, tool-node, `lookup_target` and `read_caught_up`; `folder_revision_moved` and `folder_moved_files`
 //! by `explore_parts`.
 

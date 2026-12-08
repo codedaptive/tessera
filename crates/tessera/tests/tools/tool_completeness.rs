@@ -273,6 +273,47 @@ fn no_extractor(tool: &str, parse_failed: bool, line: &str) {
     assert!(result.content[0].text.trim_end().ends_with(&format!("{line}\nIndex: no revision write 1")), "{tool}: {}", result.content[0].text);
 }
 
+pub(super) const FALLBACK_PATH: &str = "Sources/App/Editor.swift";
+pub(super) const FALLBACK_SOURCE: &str = "extension StatusEditor {\n    final class EditorStore {\n        typealias EditorClient = AutocompleteService.Client\n          & PostingService.Client\n        var client: (any EditorClient)?\n        func post() -> Bool { validate() }\n        func validate() -> Bool { true }\n    }\n}\nfunc run<T>(body: () throws -> sending T) -> T { fatalError() }\n";
+
+pub(super) fn assert_fallback_record(store: &::store::Store) {
+    let file = store.file_by_path(FALLBACK_PATH).unwrap().unwrap();
+    let errors = file.errors.as_deref().unwrap_or_default();
+    assert!(errors.iter().any(|error| error.code.as_deref() == Some("fallback_only")), "{file:?}");
+    assert!(errors.iter().all(|error| error.severity != ::shared::Severity::Error
+        && !matches!(error.code.as_deref(), Some("parse_error" | "parser_error"))), "{file:?}");
+}
+
+fn fallback_read(tool: &str, parse_failed: bool, line: &str) {
+    let repo = BlastRepo::new(&format!("completeness-fallback-{tool}-{parse_failed}"));
+    repo.write("src/lib.rs", "pub fn target() {}\n");
+    repo.write(FALLBACK_PATH, FALLBACK_SOURCE);
+    if parse_failed { repo.write("src/broken.rs", "}\n"); }
+    repo.commit("base");
+    repo.index();
+    let project = repo.project();
+    assert_fallback_record(project.graph().store());
+    let result = match tool {
+        "callers" => handle_callers(&project, json!({"symbol":"target"}).as_object().unwrap(), None),
+        "impact" => handle_impact(&project, json!({"symbol":"target"}).as_object().unwrap(), None),
+        _ => unreachable!(),
+    };
+    assert!(!result.is_error, "{:?}", result.content);
+    assert!(result.content[0].text.trim_end().ends_with(&format!("{line}\nIndex: no revision write 1")), "{tool}: {}", result.content[0].text);
+}
+
+macro_rules! fallback_read_rows {
+    ($($name:ident: ($tool:expr, $parse_failed:expr, $line:expr)),+ $(,)?) => {
+        $(#[test] fn $name() { fallback_read($tool, $parse_failed, $line); })+
+    };
+}
+fallback_read_rows!(
+    zit_fallback_read_callers: ("callers", false, "May be missing edges: 1 file not in the index"),
+    zit_fallback_read_impact: ("impact", false, "May be missing edges: 1 file not in the index"),
+    zit_fallback_read_callers_with_parse_failure: ("callers", true, "May be missing edges: 2 files not in the index"),
+    zit_fallback_read_impact_with_parse_failure: ("impact", true, "May be missing edges: 2 files not in the index"),
+);
+
 macro_rules! no_extractor_rows {
     ($($name:ident: ($tool:expr, $parse_failed:expr, $line:expr)),+ $(,)?) => {
         $(#[test] fn $name() { no_extractor($tool, $parse_failed, $line); })+

@@ -1,5 +1,7 @@
 //! Which calls reach the session's history: a failed call (missing or invalid query, a source that cannot be read) and
 //! a call refused by index admission record nothing, while a completed answer counts even when it is empty.
+use std::os::unix::fs::PermissionsExt;
+
 use serde_json::json;
 use ::shared::test_support::TempDir;
 use ::search::search::js_length;
@@ -35,11 +37,11 @@ fn rit_a_build_that_cannot_read_its_source_is_an_error_and_the_next_completed_ca
     let repo = IndexedRepo::new("explore-session-unreadable", &[("src/alpha.ts", ALPHA), ("src/beta.ts", BETA)]);
     let root = repo.root();
     let s = session(&engine(), root);
-    std::fs::remove_file(root.join("src/alpha.ts")).unwrap();
+    std::fs::set_permissions(root.join("src/alpha.ts"), std::fs::Permissions::from_mode(0o000)).unwrap();
     let failed = explore(&s, root, BOTH);
+    std::fs::set_permissions(root.join("src/alpha.ts"), std::fs::Permissions::from_mode(0o644)).unwrap();
     assert!(failed.is_error, "{}", failed.text);
     assert!(project_of(&snapshot(&s, root), root).is_none());
-    std::fs::write(root.join("src/alpha.ts"), ALPHA).unwrap();
     let next = explore(&s, root, BOTH);
     assert!(!next.is_error, "{}", next.text);
     let status = snapshot(&s, root);

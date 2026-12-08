@@ -81,7 +81,7 @@ fn no_corpus_yet_or_a_revision_past_sqlites_integers_is_an_error_writing_nothing
 }
 
 #[test]
-fn a_format_one_sidecar_is_migrated_on_open_and_then_takes_a_stamp() {
+fn stamping_a_format_one_sidecar_migrates_it_and_records_the_stamp() {
     let dir = TempDir::new("stamp-format-one");
     let sidecar = dir.join("tessera-search.db");
     format_one_sidecar(&sidecar);
@@ -90,9 +90,13 @@ fn a_format_one_sidecar_is_migrated_on_open_and_then_takes_a_stamp() {
         .unwrap()
         .current_schema_version_for(SEARCH_KIT_ID)
         .unwrap();
-    assert_eq!(version, SEARCH_SCHEMA_VERSION);
-    assert_eq!(meta_of(&sidecar).unwrap().store_revision, None);
+    assert_eq!(version, 1);
     writer.stamp(11).unwrap();
+    let version = sidecar_storage(&sidecar, 1.0)
+        .unwrap()
+        .current_schema_version_for(SEARCH_KIT_ID)
+        .unwrap();
+    assert_eq!(version, SEARCH_SCHEMA_VERSION);
     let meta = meta_of(&sidecar).unwrap();
     assert_eq!((meta.documents, meta.store_revision), (2, Some(11)));
 }

@@ -3,7 +3,9 @@
 //! alongside focus, node, symbol and Xiu answer helpers. A tool's read in one state of the index
 //! (`answer_in_one_state`, or `answer_in_one_state_caught_up`, which first catches a stale used file up once when a
 //! sync is lent) gives a `OneStateAnswer`, which `one_state_text` ends with its completeness line (when it has one),
-//! a `Stale:` line for each used file that differs on disk, and the `Index:` lines of the state it was read from. A
+//! a `Stale:` line for each used file that differs on disk, and the `Index:` lines of the state it was read from;
+//! `one_state_text_with_folder` ends it the same way with a `Folder:` line, the folder's own revision when it has
+//! moved from the one the index records, between the `Stale:` and `Index:` lines. A
 //! JSON answer read the same way (`answer_json_in_one_state`, or `answer_json_in_one_state_caught_up`) gets those as
 //! the `completeness`, `indexState` and `staleFiles` keys of its object (`one_state_json`). Both caught-up answers
 //! read through `read_caught_up`. An answer SPEC-codegraph-server rule 45 names reads through
@@ -30,6 +32,7 @@ pub mod js_number;
 pub mod one_state_answer;
 pub mod one_state_json;
 pub mod one_state_text;
+pub mod one_state_text_with_folder;
 pub mod open_failure_guidance;
 pub mod project_path_property;
 mod read_caught_up;
@@ -52,6 +55,7 @@ pub use js_number::js_number;
 pub use one_state_answer::OneStateAnswer;
 pub use one_state_json::one_state_json;
 pub use one_state_text::one_state_text;
+pub use one_state_text_with_folder::one_state_text_with_folder;
 pub use open_failure_guidance::OPEN_FAILURE_GUIDANCE;
 pub use project_path_property::project_path_property;
 pub use read_only_annotations::read_only_annotations;
@@ -75,6 +79,8 @@ mod js_number_tests;
 mod one_state_json_tests;
 #[cfg(test)]
 mod one_state_text_tests;
+#[cfg(test)]
+mod one_state_text_with_folder_tests;
 #[cfg(test)]
 mod project_path_property_tests;
 #[cfg(test)]

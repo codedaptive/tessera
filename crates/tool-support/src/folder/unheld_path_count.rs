@@ -15,7 +15,9 @@ use super::{jj_sparse_prefixes, paths_outside_prefixes};
 /// answered from the parent's listing; a jj working copy with no git entry of its own counts 0. A jj working copy
 /// (`.jj/working_copy/tree_state` present) counts the paths of git's HEAD tree at `root` that its sparse prefixes leave
 /// out (`paths_outside_prefixes`); no prefixes decoded counts 0. Otherwise git's sparse checkout counts its tracked
-/// paths left out of the working tree (`WorkTreeState::LeftOut`). Any error counts 0.
+/// paths left out of the working tree (`WorkTreeState::LeftOut`), from one whole-index listing (`Vcs::tracked_entries`)
+/// because a count is needed and ccvcslib has no count of left-out paths (`Vcs::is_sparse` answers only whether any
+/// is). Any error counts 0.
 pub fn unheld_path_count(root: &Path) -> usize {
     let vcs = default_vcs();
     if !matches!(vcs.own_repository(root), Ok(OwnRepository::Embedded | OwnRepository::OtherWorkingCopy)) {

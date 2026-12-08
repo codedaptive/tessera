@@ -57,7 +57,7 @@ fn padded_answers(db: &Path) -> PaddedAnswers {
 }
 
 #[test]
-fn a_padded_format_one_sidecar_answers_its_real_nodes_through_both_migration_steps() {
+fn a_padded_format_one_sidecar_migrates_on_first_write_and_keeps_its_answers() {
     let dir = TempDir::new("writer-open-padded-format-one");
     let db = dir.join("tessera.db");
     let sidecar = dir.join("tessera-search.db");
@@ -75,32 +75,35 @@ fn a_padded_format_one_sidecar_answers_its_real_nodes_through_both_migration_ste
     );
     assert_eq!(padded_answers(&db), expected);
 
-    drop(SearchWriter::open(&db).unwrap());
+    let mut writer = SearchWriter::open(&db).unwrap();
+    assert_eq!(version_of(&sidecar), 1);
+    writer.begin().unwrap();
+    drop(writer);
     assert_eq!(version_of(&sidecar), 3);
     assert_eq!(format_two_leftovers(&sidecar), (false, false));
     assert_eq!(padded_answers(&db), expected);
 }
 
 #[test]
-fn opening_creates_the_sidecar_and_its_delta_with_no_corpus() {
+fn opening_keeps_the_sidecar_path_without_creating_files() {
     let dir = TempDir::new("writer-open");
     let writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
     assert_eq!(writer.sidecar, dir.join("tessera-search.db"));
-    assert!(dir.join("tessera-search.db").is_file());
-    assert!(dir.join("tessera-search-delta.db").is_file());
-    assert_eq!(meta_of(&writer.sidecar), None);
+    assert_eq!(std::fs::read_dir(&dir.path).unwrap().count(), 0);
 }
 
 #[test]
-fn a_new_sidecar_is_format_three_with_no_terms_table_or_pad_count() {
+fn first_write_creates_a_format_three_sidecar_without_legacy_fields() {
     let dir = TempDir::new("writer-open-format-three");
-    let writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    assert!(!writer.sidecar.exists());
+    writer.begin().unwrap();
     assert_eq!(version_of(&writer.sidecar), 3);
     assert_eq!(format_two_leftovers(&writer.sidecar), (false, false));
 }
 
 #[test]
-fn a_format_two_sidecar_is_migrated_to_three_keeping_its_meta_and_its_answers() {
+fn first_write_migrates_format_two_keeping_its_meta_and_answers() {
     let dir = TempDir::new("writer-open-format-two");
     let db = dir.join("tessera.db");
     let sidecar = dir.join("tessera-search.db");
@@ -109,7 +112,9 @@ fn a_format_two_sidecar_is_migrated_to_three_keeping_its_meta_and_its_answers() 
     let before = alpha_ids(&db);
     assert_eq!(before, ["n1"]);
 
-    let writer = SearchWriter::open(&db).unwrap();
+    let mut writer = SearchWriter::open(&db).unwrap();
+    assert_eq!(version_of(&sidecar), 2);
+    writer.begin().unwrap();
     assert_eq!(version_of(&sidecar), 3);
     assert_eq!(format_two_leftovers(&sidecar), (false, false));
     let meta = meta_of(&sidecar).unwrap();
@@ -128,11 +133,13 @@ fn a_format_two_sidecar_is_migrated_to_three_keeping_its_meta_and_its_answers() 
 }
 
 #[test]
-fn a_format_one_sidecar_is_migrated_through_both_steps() {
+fn first_write_migrates_format_one_through_both_steps() {
     let dir = TempDir::new("writer-open-format-one");
     let sidecar = dir.join("tessera-search.db");
     format_one_sidecar(&sidecar);
-    SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    assert_eq!(version_of(&sidecar), 1);
+    writer.begin().unwrap();
     assert_eq!(version_of(&sidecar), 3);
     assert_eq!(format_two_leftovers(&sidecar), (false, false));
     let meta = meta_of(&sidecar).unwrap();

@@ -15,7 +15,9 @@ fn a_padded_format_two_sidecar_expands_to_its_real_terms_only_before_and_after_m
     assert_eq!(reader.expand_prefix("").unwrap(), real);
     assert!(reader.expand_prefix(" ").unwrap().is_empty());
     drop(reader);
-    drop(SearchWriter::open(&db).unwrap());
+    let mut writer = SearchWriter::open(&db).unwrap();
+    writer.begin().unwrap();
+    drop(writer);
     let mut migrated = SearchReader::open(&db).unwrap().unwrap();
     assert_eq!(migrated.expand_prefix("").unwrap(), real);
     assert!(migrated.expand_prefix(" ").unwrap().is_empty());

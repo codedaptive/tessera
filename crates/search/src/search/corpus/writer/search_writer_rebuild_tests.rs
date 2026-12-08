@@ -83,5 +83,5 @@ fn rit_a_rebuild_drops_a_batch_left_open() {
         .unwrap();
     writer.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();
     assert_eq!(docs_of(&writer.sidecar).len(), 1);
-    assert!(kit_hits(&dir.join("tessera-search-delta.db"), "abandoned").is_empty());
+    assert!(!dir.join("tessera-search-delta.db").exists());
 }

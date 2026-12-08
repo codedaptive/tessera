@@ -17,7 +17,7 @@ use ::tool_support::project::IndexedProject;
 /// does not index (`indexes_path`) answers `not_indexed`, never stale (rule 35). A path whose language, from its name,
 /// is other than Rust or Python answers `unsupported` (rule 57). Otherwise the file is stale while the index still
 /// holds a record for it: when it does and `fresh_sync` is lent, the root is caught up once and the record looked up
-/// again. `is_stale` is not asked, since it calls a missing file never stale.
+/// again. `is_stale` is not asked: with no bytes on disk there is nothing to hash, so the held record decides.
 pub(super) fn answer_missing(project: &IndexedProject, rel: &str, fresh_sync: Option<&dyn FreshSync>) -> ToolResult {
     let root = project.root();
     if !indexes_path(root, rel) {

@@ -44,9 +44,10 @@ fn rit_a_new_stat_is_stale_only_when_the_content_changed() {
 }
 
 #[test]
-fn rit_no_record_or_no_file_is_not_stale() {
+fn rit_no_record_is_not_stale_but_recorded_gone_file_is_stale() {
     let project = project("stale-none", 1, 1, "fn b() {}\n");
-    assert!(!is_file_stale_on_disk(&project.open(), "src/b.rs"));
     std::fs::remove_file(project.root().join("src/a.rs")).unwrap();
-    assert!(!is_file_stale_on_disk(&project.open(), "src/a.rs"));
+    for (path, expected) in [("src/b.rs", false), ("src/a.rs", true)] {
+        assert_eq!(is_file_stale_on_disk(&project.open(), path), expected, "{path}");
+    }
 }

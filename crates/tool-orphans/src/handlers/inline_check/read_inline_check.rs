@@ -19,10 +19,11 @@ use serde_json::{json, Value};
 /// Rule 64's answer for `target`. A symbol that is not a function or method, or one in a language other than Rust
 /// or Python, answers `{"id", "unsupported"}` in plain words (rule 57). A target whose own file is still stale on
 /// disk (`file_stale`) answers `{"id", "file", "hash", "stale": true}` with the disk bytes' `bytes_hash` and nothing
-/// more (rule 36). Otherwise its file's disk content gives `inline_facts` at the target's start: a function with no
-/// body answers `unsupported`, and one with facts answers `facts_answer`. These answers carry no completeness of their own, since
-/// they list no call sites; `used` holds the target file's record. A file that cannot be read is the `tool_failure`
-/// answer.
+/// more (rule 36). Otherwise its file's disk content gives `inline_facts` at the target's start: a function or method
+/// with facts, a body-less one included, answers `facts_answer` (with its call sites and completeness), and
+/// `NoFunction` (no function or method starts at the target's line) answers `{"id", "unsupported"}`. The
+/// `unsupported` and stale answers carry no completeness of their own, since they list no call sites; `used` holds
+/// the target file's record. A file that cannot be read is the `tool_failure` answer.
 pub(super) fn read_inline_check(project: &IndexedProject, target: &Node) -> OneStateAnswer {
     let id = SymbolId { file: target.file_path.clone(), qualified_name: target.qualified_name.clone() }.to_string();
     if !matches!(target.kind, NodeKind::Function | NodeKind::Method) {
@@ -48,7 +49,7 @@ pub(super) fn read_inline_check(project: &IndexedProject, target: &Node) -> OneS
     match inline_facts(&content, target.language, start) {
         InlineFactsAnswer::Facts { reasons, body } => facts_answer(project, target, &id, &reasons, body),
         InlineFactsAnswer::NoFunction => {
-            let words = format!("{} has no body to inline.", target.name);
+            let words = format!("no function or method of {} starts at line {}.", target.name, target.start_line);
             plain(project, target, json!({"id": id, "unsupported": words}))
         }
         InlineFactsAnswer::Unsupported => plain(project, target, unsupported_language(&id, target.language)),
