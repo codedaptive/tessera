@@ -7,7 +7,8 @@
 //! `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
 //! (crates/tessera/tests/sync/layer_scope_catch_up.rs), and `zit_full_tree_layer_rebuild_writes_both_counts` and
 //! `zit_layer_walked_full_then_sparse_drops_its_counts_and_reads_the_base`
-//! (crates/tessera/tests/sync/layer_not_indexed_counts.rs).
+//! (crates/tessera/tests/sync/layer_not_indexed_counts.rs), and `zit_catch_up_overlay_cancel_keeps_marks_until_completed`
+//! (crates/tessera/tests/sync/overlay_wire.rs).
 
 use std::collections::BTreeSet;
 use std::path::Path;

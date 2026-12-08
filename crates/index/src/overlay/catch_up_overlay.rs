@@ -4,8 +4,9 @@
 //! Proven by the tests `zit_catch_up_treats_an_empty_claim_or_fold_mark_as_a_moved_base`,
 //! `zit_overlay_plus_base_equals_one_index_synced_with_the_same_changes`,
 //! `zit_writer_open_finishes_a_stopped_overlay_build`, `zit_overlay_without_own_commit_reads_stale`,
-//! `zit_unsettled_catch_up_keeps_a_current_layer` and `zit_unsettled_refresh_over_incomplete_base_never_takes_a_pin`
-//! (crates/tessera/tests/sync/overlay_wire.rs), and `zit_scope_layer_edit_rebuilds_the_merged_view`,
+//! `zit_unsettled_catch_up_keeps_a_current_layer`, `zit_unsettled_refresh_over_incomplete_base_never_takes_a_pin` and
+//! `zit_catch_up_overlay_cancel_keeps_marks_until_completed` (crates/tessera/tests/sync/overlay_wire.rs), and
+//! `zit_scope_layer_edit_rebuilds_the_merged_view`,
 //! `zit_scope_layer_codegraph_json_edit_rebuilds_the_merged_view`,
 //! `zit_scope_layer_gitignore_edit_rebuilds_the_merged_view`, `zit_scope_layer_empty_digest_rebuilds_once` and
 //! `zit_scope_stacked_layer_without_own_digest_rebuilds` (crates/tessera/tests/sync/layer_scope_catch_up.rs), and
