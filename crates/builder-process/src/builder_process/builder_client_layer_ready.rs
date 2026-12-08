@@ -1,6 +1,6 @@
 //! `BuilderClient::layer_ready`: a reader's ask that a layer root be current before it answers from it.
 //!
-//! Proven by the ZITs `zit_reader_over_a_marked_overlay_asks_the_builder_then_reads_current` and
+//! Proven by the tests `zit_reader_over_a_marked_overlay_asks_the_builder_then_reads_current` and
 //! `zit_reader_with_no_builder_reports_not_current` (crates/tessera/tests/sync/overlay_wire.rs).
 
 use std::path::Path;

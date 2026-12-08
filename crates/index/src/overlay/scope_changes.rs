@@ -1,6 +1,6 @@
 //! `scope_changes`: the paths of an overlay's folder whose scope differs from its merged view.
 //!
-//! No ZUT: it reads a real store. Proven by the ZITs `zit_scope_layer_edit_rebuilds_the_merged_view` and
+//! No unit test: it reads a real store. Proven by the tests `zit_scope_layer_edit_rebuilds_the_merged_view` and
 //! `zit_scope_layer_empty_digest_rebuilds_once` (crates/tessera/tests/sync/layer_scope_catch_up.rs), and
 //! `zit_full_tree_layer_rebuild_writes_both_counts`
 //! (crates/tessera/tests/sync/layer_not_indexed_counts.rs).

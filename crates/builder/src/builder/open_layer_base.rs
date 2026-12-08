@@ -1,6 +1,6 @@
 //! `open_layer_base`: open the base of a layer read-only, whether that base is an index or itself a layer.
 //!
-//! Proven by the ZITs `zit_writer_open_finishes_a_stopped_overlay_build`,
+//! Proven by the tests `zit_writer_open_finishes_a_stopped_overlay_build`,
 //! `zit_reader_over_a_marked_overlay_asks_the_builder_then_reads_current` and
 //! `zit_reader_with_no_builder_reports_not_current` (crates/tessera/tests/sync/overlay_wire.rs), and
 //! `zit_request_layer_over_a_zone_layer_holds_only_the_request_changes` (crates/tessera/tests/sync/overlay_stack.rs),

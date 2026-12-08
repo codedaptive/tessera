@@ -34,6 +34,7 @@ mod module_config_stamp_step;
 mod module_config_step;
 mod never_parsed;
 mod open_synthesis;
+mod owned_index_state;
 mod pair_reindexed_nodes;
 mod plan_rebind;
 mod prepare_replacement;

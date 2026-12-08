@@ -1,6 +1,6 @@
 //! `sync_base`: the whole-tree sync of an index root that may be a base, folding what landed when it can.
 //!
-//! Proven by the ZITs `zit_base_sync_folds_changed_paths_and_syncs_whole_tree_without_a_revision`, in its
+//! Proven by the tests `zit_base_sync_folds_changed_paths_and_syncs_whole_tree_without_a_revision`, in its
 //! `recorded_revision` and `no_revision` cases (crates/tessera/tests/sync/overlay_wire.rs), and
 //! `zit_seed_catch_up_syncs_the_uncommitted_edit_at_an_unmoved_head` (crates/tessera/tests/sync/seed_catch_up_fold.rs),
 //! `zit_a_catch_up_after_a_commit_that_changes_no_file_records_the_head_without_a_job` and

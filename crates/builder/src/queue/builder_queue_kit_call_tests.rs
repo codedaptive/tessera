@@ -1,6 +1,6 @@
-//! Tests of `kit_call`. Both cases open a real queue file in a temp state dir through `open_queue`, so both are ZITs in
-//! `mod integration`; the failing case also holds the queue's connection inside a transaction (one connection, shared
-//! with the queue's Kit).
+//! Tests of `kit_call`. Both cases open a real queue file in a temp state dir through `open_queue`, so both are
+//! integration tests in `mod integration`; the failing case also holds the queue's connection inside a transaction
+//! (one connection, shared with the queue's Kit).
 
 mod integration {
     use std::sync::Arc;

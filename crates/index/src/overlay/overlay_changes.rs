@@ -7,7 +7,7 @@ use ::repo_state::{ChangeKind, Revision, Vcs, VcsError};
 use ::watcher::ChangeSet;
 
 /// The change set between `base` and the working copy at `folder`, taken from version control, never from a disk
-/// walk (spec rule 11, S-114 (2)): the paths committed since `base` (`changed_between` from `base` to the current
+/// walk (spec rule 11): the paths committed since `base` (`changed_between` from `base` to the current
 /// revision) and the uncommitted ones (`dirty_paths`). Renames arrive split into a deletion and an addition, since
 /// git runs with `--no-renames`. The paths whose scope differs from the base come from `scope_changes`, which
 /// `sync_overlay` adds to this set.
@@ -17,7 +17,7 @@ use ::watcher::ChangeSet;
 ///
 /// `holds` is the caller's probe of whether the working copy holds a path. A path it holds is `changed`; one it
 /// does not hold is `removed` when the diff deleted it or it is uncommitted, and is otherwise left out: a sparse
-/// folder's absent changed path is answered by the base, with no row and no tombstone (spec rule 3, S-117 (3)).
+/// folder's absent changed path is answered by the base, with no row and no tombstone (spec rule 3).
 /// `added` is always empty and `full_rescan` false; `changed` and `removed` are sorted ascending without repeats.
 ///
 /// Errors from the three questions are returned unchanged; they are asked in the order revision, changed_between,

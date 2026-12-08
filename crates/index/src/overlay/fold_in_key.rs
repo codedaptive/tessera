@@ -1,6 +1,6 @@
 //! `FOLD_IN_KEY`: the base's metadata key of a fold under way.
 //!
-//! Proven by the ZITs `zit_fold_in_updates_only_the_landed_files` and
+//! Proven by the tests `zit_fold_in_updates_only_the_landed_files` and
 //! `zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_marks_and_folds_again`
 //! (crates/tessera/tests/sync/overlay_engine.rs).
 

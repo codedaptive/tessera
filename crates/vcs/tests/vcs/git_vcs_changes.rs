@@ -1,4 +1,4 @@
-//! `GitVcs` against real git, the questions blast and orphans ask (S-121): the revision a name refers to (1), the
+//! `GitVcs` against real git, the questions blast and orphans ask: the revision a name refers to (1), the
 //! changes since a revision or in the last one (2), whether tracked content differs from the checked-out revision
 //! (3) and the common ancestor with the checked-out revision (9). Expected answers come from plain git on the same
 //! fixture (`init_repo`: README.md and src/deep/sub/leaf.ts) or are written out by hand.

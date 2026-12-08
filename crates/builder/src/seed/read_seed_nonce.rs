@@ -1,6 +1,6 @@
 //! `read_seed_nonce`: the nonce in the index a root has (fork 4fdda779 project-registry.ts:452-470).
 //! Its sibling test covers the roots with no store to read; reading a matching nonce from a real store is proved by
-//! the sync zone's ZITs.
+//! the sync integration tests.
 
 use std::path::Path;
 

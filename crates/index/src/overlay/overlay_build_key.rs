@@ -1,6 +1,6 @@
 //! `OVERLAY_BUILD_KEY`: the overlay's metadata key of a build under way.
 //!
-//! Proven by the ZITs `zit_overlay_build_writes_only_the_changed_files` and
+//! Proven by the tests `zit_overlay_build_writes_only_the_changed_files` and
 //! `zit_overlay_build_stopped_partway_is_finished_by_finish_overlay` (crates/tessera/tests/sync/overlay_engine.rs).
 
 /// The overlay store's metadata key that reads "1" while a build is under way and empty otherwise. `build_overlay`

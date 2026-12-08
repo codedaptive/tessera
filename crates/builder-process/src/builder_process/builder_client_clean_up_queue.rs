@@ -7,7 +7,7 @@ use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
     /// Request the builder's queue cleanup seam, also used by the maintenance window's first step. The seam is a
-    /// no-op because QueueKit's `purge_completed` is not wired in yet (moot #8741).
+    /// no-op because QueueKit's `purge_completed` is not wired in yet.
     /// Returns the number of removed rows; fails if the builder cannot answer or the reply has no valid count.
     /// `ensure_timeout` bounds the reply wait once the request is written, not the up wait before it.
     pub fn clean_up_queue(&self) -> Result<usize, WatchSyncError> {

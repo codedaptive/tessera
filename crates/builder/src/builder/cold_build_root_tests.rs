@@ -1,4 +1,4 @@
-//! Tests of `cold_build_root`. They run git and use a real service state folder, so they are ZITs.
+//! Tests of `cold_build_root`. They run git and use a real service state folder, so they are integration tests.
 
 mod integration {
     use std::path::Path;

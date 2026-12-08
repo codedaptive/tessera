@@ -97,6 +97,15 @@ fn zit_scope_layer_gitignore_edit_rebuilds_the_merged_view() {
     scope_file_edit_rebuilds_the_merged_view("layer-scope-gitignore", ".gitignore", "out.rs\n");
 }
 
+fn mark_layer_current_without_digest(layer: LayeredStore, pin: &str, folder: &std::path::Path) {
+    layer.begin_index_job(1_000).unwrap();
+    layer.write_batch_with_metadata(&StoreBatch::default(), &[
+        (::store::schema::BASE_CONTENT_REVISION_KEY, pin),
+        (INDEXED_AT_COMMIT_KEY, &git(folder, &["rev-parse", "HEAD"])),
+    ], 1_000).unwrap();
+    layer.into_store().finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
+}
+
 #[test]
 fn zit_scope_stacked_layer_without_own_digest_rebuilds() {
     let vcs = GitVcs::default();
@@ -109,18 +118,31 @@ fn zit_scope_stacked_layer_without_own_digest_rebuilds() {
     let upper_db = f.tree.root.join("upper.db");
     let lower_reader = || LayeredStore::open_reader(&lower_db, Box::new(Store::open_reader(f.base.path()).unwrap())).unwrap();
     let layer = LayeredStore::create(&upper_db, Box::new(lower_reader())).unwrap();
-    layer.begin_index_job(1_000).unwrap();
-    layer.write_batch_with_metadata(&StoreBatch::default(), &[
-        (::store::schema::BASE_CONTENT_REVISION_KEY, &pin),
-        (INDEXED_AT_COMMIT_KEY, &git(&f.folder, &["rev-parse", "HEAD"])),
-    ], 1_000).unwrap();
-    layer.into_store().finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
+    mark_layer_current_without_digest(layer, &pin, &f.folder);
     let (upper, result) = catch_up_overlay(&upper_db, Box::new(lower_reader()), &vcs, &f.folder,
         false, &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.is_some_and(|r| r.success), "missing own digest must rebuild the upper layer");
     drop(upper);
     let upper = LayeredStore::open_reader(&upper_db, Box::new(lower_reader())).unwrap();
     assert!(!upper.own_metadata("layer_scope_digest").unwrap().unwrap_or_default().is_empty());
+}
+
+#[test]
+fn zit_scope_layer_absent_digest_rebuilds_once() {
+    let vcs = GitVcs::default();
+    let f = Fixture::new("layer-scope-absent", &vcs);
+    let layer_db = f.tree.root.join("layer.db");
+    let layer = LayeredStore::create(&layer_db, Box::new(Store::open_reader(f.base.path()).unwrap())).unwrap();
+    mark_layer_current_without_digest(layer, &f.base.content_revision().unwrap().to_string(), &f.folder);
+    let layer = LayeredStore::open_reader(&layer_db, Box::new(Store::open_reader(f.base.path()).unwrap())).unwrap();
+    assert_eq!(layer.own_metadata("layer_scope_digest").unwrap(), None);
+    drop(layer);
+    let (layer, result) = f.catch_up(&vcs);
+    assert!(result.is_some_and(|r| r.success), "absent digest must rebuild the current layer");
+    assert!(!layer.metadata("layer_scope_digest").unwrap().unwrap_or_default().is_empty());
+    drop(layer);
+    let (_, result) = f.catch_up(&vcs);
+    assert!(result.is_none(), "the recorded digest must make the layer current");
 }
 
 #[test]

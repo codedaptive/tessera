@@ -1,6 +1,6 @@
 //! `base_claim`: the revision a layer's base settles on, read without writing.
 //!
-//! Proven by the ZITs `zit_catch_up_treats_an_empty_claim_or_fold_mark_as_a_moved_base`
+//! Proven by the tests `zit_catch_up_treats_an_empty_claim_or_fold_mark_as_a_moved_base`
 //! (crates/tessera/tests/sync/overlay_wire.rs) and `zit_request_layer_over_a_zone_layer_holds_only_the_request_changes`
 //! (crates/tessera/tests/sync/overlay_stack.rs).
 

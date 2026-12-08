@@ -1,4 +1,4 @@
-//! `RefusedPath`: one path a named-path sync refused, with its reason. Lead allowance (sync-sync-paths): no sibling
+//! `RefusedPath`: one path a named-path sync refused, with its reason. Lead allowance: no sibling
 //! test; its wire shape is proven with `PathsSync`'s in `paths_sync_tests.rs`.
 
 use serde::{Deserialize, Serialize};
