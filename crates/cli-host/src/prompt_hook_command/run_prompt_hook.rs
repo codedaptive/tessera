@@ -5,43 +5,31 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 
 use ::cli_support::Glyphs;
-use ::search::search::segments::extract_prose_candidates;
-use serde_json::Value;
 
 use super::context_nudge::context_nudge;
 use super::front_load::front_load;
-use super::frontload::{plan_frontload, FrontloadProbes};
-use super::gate::Gate;
+use super::frontload::FrontloadProbes;
 use super::hook_engine::HookEngine;
-use super::payload_text::payload_text;
-use super::prompt_text::{
-    extract_code_tokens, has_structural_keyword, is_agent_message, is_cross_session_message, is_task_notification,
-    strip_system_reminders,
-};
+use super::hook_plan::hook_plan;
 
 /// Reads Claude Code's `UserPromptSubmit` payload (`{prompt, cwd, ...}` JSON) from `input` and, for a prompt with
 /// an index in reach, writes a `<codegraph_context>` block on `out` for Claude to add to the agent's context: the
 /// explore answer for a structural prompt, or the indexed symbols a prose prompt's words match. The hook must never
-/// break the user's prompt: every failure (kill switch, a payload that does not parse, a prompt that is not the
-/// user's or has nothing the index verifies, no index, an index that cannot be opened, an explore error, a panic)
-/// ends with nothing written on `out` and 0; a caught panic still prints Rust's panic message on stderr,
-/// which the fork's silent `catch` does not. `env` looks up an environment variable; `cwd` is the process's.
-#[allow(clippy::too_many_arguments)] // The fixed entry (Orc S-150): the payload, its environment and its outputs.
+/// break the user's prompt: every failure (a payload that does not parse, a prompt that is not the user's or has
+/// nothing the index verifies, no index, an index that cannot be opened, an explore error, a panic) ends with nothing
+/// written on `out` and 0. A caught panic's message, which the fork's silent `catch` never prints, goes to the stderr
+/// of the process that ran the hook (the machine server, through Rust's panic hook), not to `err` and so not into the
+/// hook's answer. `cwd` is the directory the hook was launched in.
+#[allow(clippy::too_many_arguments)] // The fixed entry (Orc S-150): the payload, its probes and its outputs.
 pub(super) fn run_prompt_hook(
     cwd: &Path,
     input: &mut dyn Read,
-    env: &dyn Fn(&str) -> Option<String>,
     probes: &dyn FrontloadProbes,
     engine: &dyn HookEngine,
     glyphs: &Glyphs,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
-    // A user disables the hook without editing settings.json (CI, low-power machines, preference).
-    if env("CODEGRAPH_NO_PROMPT_HOOK").as_deref() == Some("1") || env("CODEGRAPH_PROMPT_HOOK").as_deref() == Some("0")
-    {
-        return 0;
-    }
     let _ = catch_unwind(AssertUnwindSafe(|| hook(cwd, input, probes, engine, glyphs, out, err)));
     0
 }
@@ -58,17 +46,9 @@ fn hook(
     // A read error keeps what arrived before it, as the fork's stream `error` handler does.
     let mut raw = Vec::new();
     let _ = input.read_to_end(&mut raw);
-    // `null.prompt` throws in the fork, which ends the hook as silently as a payload that does not parse.
-    let Some(payload) = serde_json::from_str::<Value>(&String::from_utf8_lossy(&raw)).ok().filter(|p| !p.is_null())
-    else {
+    let Some((gate, plan)) = hook_plan(cwd, &raw, probes) else {
         return;
     };
-    let Some(gate) = gate(strip_system_reminders(&payload_text(payload.get("prompt")))) else {
-        return;
-    };
-    let payload_cwd = payload_text(payload.get("cwd"));
-    let start = if payload_cwd.is_empty() { cwd.to_path_buf() } else { cwd.join(payload_cwd) };
-    let plan = plan_frontload(&start, &gate.prompt, probes);
     let text = match &plan.explore_root {
         Some(root) => front_load(cwd, &gate, &plan, root, engine, glyphs, err),
         None if plan.nudge_projects.is_empty() => None,
@@ -86,23 +66,4 @@ fn hook(
     if let Some(text) = text {
         let _ = out.write_all(text.as_bytes());
     }
-}
-
-/// The prompt the hook acts on, or `None` for one it leaves alone: empty, an envelope the host or another agent
-/// wrote, or one with no structural keyword, no code-shaped token and no prose word worth a symbol lookup. A
-/// prose-only prompt passes, as in the fork, for the MEDIUM tier's segment matches or, at a workspace root, the
-/// sub-project nudge.
-fn gate(prompt: String) -> Option<Gate> {
-    if prompt.is_empty()
-        || is_task_notification(&prompt)
-        || is_agent_message(&prompt)
-        || is_cross_session_message(&prompt)
-    {
-        return None;
-    }
-    let keyworded = has_structural_keyword(&prompt);
-    let code_tokens = if keyworded { Vec::new() } else { extract_code_tokens(&prompt) };
-    let prose_words = if keyworded { Vec::new() } else { extract_prose_candidates(&prompt) };
-    (keyworded || !code_tokens.is_empty() || !prose_words.is_empty())
-        .then_some(Gate { prompt, keyworded, code_tokens, prose_words })
 }

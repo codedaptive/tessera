@@ -5,16 +5,15 @@ use std::path::Path;
 
 use ::cli_support::Glyphs;
 
-use super::frontload::StoreProbes;
-use super::index_engine::IndexEngine;
+use super::forward_prompt_hook::forward_prompt_hook;
 use super::prompt_hook_help::prompt_hook_help;
-use super::run_prompt_hook::run_prompt_hook;
 
 /// `prompt-hook [-h|--help]`: Claude Code's `UserPromptSubmit` hook. Takes no arguments: help on `out` and 0, or an
 /// unknown option or a positional reported on `err` as commander does, with 1, all without reading `input`.
-/// Otherwise reads the hook payload from `input` and front-loads CodeGraph context on `out` (`run_prompt_hook`),
-/// always ending 0. `cwd` is the process's working directory; when stdin is a terminal the caller passes an empty
-/// `input`, which the hook answers with nothing.
+/// Otherwise forwards the hook payload on `input` to the machine server (`forward_prompt_hook`), which front-loads
+/// CodeGraph context for it: only that context is written, on `out`, and nothing on `err`, always ending 0. `cwd`
+/// is the process's working directory; when stdin is a terminal the caller passes an empty `input`, which the hook
+/// answers with nothing.
 pub fn prompt_hook_command(
     args: &[String],
     cwd: &Path,
@@ -40,7 +39,5 @@ pub fn prompt_hook_command(
         );
         return 1;
     }
-    let env = |name: &str| std::env::var(name).ok();
-    let home = env("HOME").filter(|h| !h.is_empty()).map(Into::into).or_else(std::env::home_dir);
-    run_prompt_hook(cwd, input, &env, &StoreProbes { home }, &IndexEngine, glyphs, out, err)
+    forward_prompt_hook(cwd, input, &|name| std::env::var(name).ok(), glyphs, out)
 }

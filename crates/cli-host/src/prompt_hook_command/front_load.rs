@@ -19,7 +19,8 @@ use super::structural_context::structural_context;
 /// segment vocab is usable, the prose words' verified segment matches get a list of those symbols. Nothing is
 /// answered for a rebuild in another process (it holds only part of the graph), an index that does not open, an
 /// explore error or blank answer, an unusable vocab (the fork's `noop-vocab-empty`) or no match (`noop-unverified`).
-/// A rebuild that starts after the open is only warned about on `err`. The index is closed before the block is built.
+/// A rebuild that starts after the open is only warned about on `err`, which the CLI drops. The hook lets go of the
+/// index before the block is built.
 pub(super) fn front_load(
     cwd: &Path,
     gate: &Gate,

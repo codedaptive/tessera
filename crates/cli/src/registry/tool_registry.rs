@@ -24,6 +24,12 @@ use ::tool_node::handlers::node::NodeTool;
 use ::tool_orphans::handlers::orphans::handle_orphans;
 use ::tool_orphans::handlers::orphans::orphans_definition;
 use ::tool_orphans::handlers::orphans::OrphansTool;
+use ::tool_orphans::handlers::inline_check::{handle_inline_check, inline_check_definition, InlineCheckTool};
+use ::tool_orphans::handlers::orphaned_by::{handle_orphaned_by, orphaned_by_definition, OrphanedByTool};
+use ::tool_orphans::handlers::reachable::{handle_reachable, reachable_definition, ReachableTool};
+use ::tool_orphans::handlers::references::{handle_references, references_definition, ReferencesTool};
+use ::tool_parse_check::handlers::xiu_imports::{handle_imports, imports_definition, ImportsTool};
+use ::tool_parse_check::handlers::xiu_module_path::{handle_module_path, module_path_definition, ModulePathTool};
 use ::tool_parse_check::handlers::xiu_parse_check::ParseCheckTool;
 use ::tool_nav::handlers::search::handle_search;
 use ::tool_nav::handlers::search::search_definition;
@@ -44,8 +50,10 @@ use ::tool_support::registry::project_tool::ProjectTool;
 /// as extensions after the core tools, then suspects: the fork loads extension folders by name, so `resolution`'s
 /// suspects follows `queries`' grep, blast and orphans. Explore adds trusted capability text.
 /// `GrepTool` selects the fork's nearest index after shared project admission; the table uses
-/// `tool_support::project::open_indexed_project`. Xiu's `codegraph_symbol`, `codegraph_symbols_in`, `codegraph_changed`
-/// and `codegraph_parse_check` follow suspects; parse-check answers JSON with no worktree notice and reads no index rows.
+/// `tool_support::project::open_indexed_project`. Xiu's tools follow suspects, in this order:
+/// `codegraph_symbol`, `codegraph_symbols_in`, `codegraph_changed`, `codegraph_parse_check`, `codegraph_references`,
+/// `codegraph_reachable`, `codegraph_orphaned_by`, `codegraph_module_path`, `codegraph_imports` and
+/// `codegraph_inline_check`; each answers JSON with no worktree notice, and parse-check reads no index rows.
 /// The registry also holds what only the CLI's control connection reaches, never listed as tools:
 /// the blast and orphans nested-repository gate (`ToolFormIndexGate`) and the commands the server answers for
 /// `codegraph/cliCommand` (server spec rule 39).
@@ -152,6 +160,54 @@ pub fn tool_registry() -> ToolRegistry {
         },
     }));
     registry.register(Box::new(ParseCheckTool));
+    registry.register(Box::new(ReferencesTool {
+        project: ProjectTool {
+            name: "codegraph_references",
+            definition: references_definition,
+            answer: handle_references,
+            worktree_notice: false,
+        },
+    }));
+    registry.register(Box::new(ReachableTool {
+        project: ProjectTool {
+            name: "codegraph_reachable",
+            definition: reachable_definition,
+            answer: handle_reachable,
+            worktree_notice: false,
+        },
+    }));
+    registry.register(Box::new(OrphanedByTool {
+        project: ProjectTool {
+            name: "codegraph_orphaned_by",
+            definition: orphaned_by_definition,
+            answer: handle_orphaned_by,
+            worktree_notice: false,
+        },
+    }));
+    registry.register(Box::new(ModulePathTool {
+        project: ProjectTool {
+            name: "codegraph_module_path",
+            definition: module_path_definition,
+            answer: handle_module_path,
+            worktree_notice: false,
+        },
+    }));
+    registry.register(Box::new(ImportsTool {
+        project: ProjectTool {
+            name: "codegraph_imports",
+            definition: imports_definition,
+            answer: handle_imports,
+            worktree_notice: false,
+        },
+    }));
+    registry.register(Box::new(InlineCheckTool {
+        project: ProjectTool {
+            name: "codegraph_inline_check",
+            definition: inline_check_definition,
+            answer: handle_inline_check,
+            worktree_notice: false,
+        },
+    }));
     registry.set_cli_index_gate(Box::new(::cli_host::tool_forms::ToolFormIndexGate));
     for name in ["node", "files", "query", "callers", "callees", "impact", "implementations", "cycles"] {
         registry.register_cli_command(name, Box::new(::cli_nav::nav_commands::NavCliCommand));
@@ -161,5 +217,6 @@ pub fn tool_registry() -> ToolRegistry {
     registry.register_cli_command("context", Box::new(::cli_nav::explore_commands::ContextCliCommand));
     registry.register_cli_command("affected", Box::new(::cli_nav::explore_commands::AffectedCliCommand));
     registry.register_cli_command("grep", Box::new(::cli_host::tool_forms::grep::GrepCliCommand));
+    registry.register_cli_command("prompt-hook", Box::new(::cli_host::prompt_hook_command::PromptHookCliCommand));
     registry
 }

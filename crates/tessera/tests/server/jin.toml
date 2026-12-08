@@ -8,3 +8,10 @@ id     = "tessera-server"
 run    = "cargo test --manifest-path ../../Cargo.toml --test server -- --skip unit::"
 covers = "package"
 level  = "integration"
+
+# Isolate the process-wide trace environment and cache.
+[[check]]
+id     = "tessera-server-partial-index-listing"
+run    = "cargo test --manifest-path ../../Cargo.toml --test server_partial_index_listing"
+covers = "package"
+level  = "integration"

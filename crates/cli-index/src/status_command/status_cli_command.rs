@@ -10,8 +10,9 @@ use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
 use ::extract_base::EXTRACTION_VERSION;
 use ::host_lock::writer::is_rebuild_in_progress;
 use ::index::read_index_status_facts;
-use ::repo_state::{count_changes_since_index, detect_worktree_index_mismatch, GitVcs, WorktreeIndexMismatch};
+use ::repo_state::{count_changes_since_index, detect_worktree_index_mismatch, WorktreeIndexMismatch};
 use ::server_core::projects::ProjectHandle;
+use ::shared::git::default_vcs;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
 use ::store::location::code_graph_dir;
 use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
@@ -58,7 +59,7 @@ fn answer_status(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn W
         }
     };
     let project_path = &call.index_root;
-    let mismatch = detect_worktree_index_mismatch(&GitVcs::default(), &request.start, project_path);
+    let mismatch = detect_worktree_index_mismatch(&default_vcs(), &request.start, project_path);
     let facts = call.projects.open(project_path).and_then(|handle| {
         with_indexed_project(handle.as_ref(), |project| read_facts(project, project_path, mismatch))
             .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", project_path.display())))

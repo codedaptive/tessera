@@ -101,3 +101,22 @@ fn an_unsettled_read_is_not_fresh() {
     assert_eq!(json["indexState"][1], serde_json::json!({"folder": "/repo", "revision": "abc", "writes": 4}));
     assert_eq!(json["completeness"]["reasons"][0]["kind"], "cut-short");
 }
+
+#[test]
+fn print_checkpoint_text_gives_incomplete_index_alone_from_an_unfinished_index() {
+    let finished_or = |completion| {
+        let mut layers = states();
+        layers[0].completion = completion;
+        StateRead::Read { value: fresh(), states: layers }
+    };
+    let head = "Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes\n";
+    let line = "May be missing edges: the index's last build or sync did not finish\n";
+    let rows = [
+        ("unfinished: the completeness line before the Index lines", IndexCompletion::Incomplete, format!("{head}{line}{INDEX}")),
+        ("unrecorded: the same line", IndexCompletion::Unrecorded, format!("{head}{line}{INDEX}")),
+        ("finished: no completeness line", IndexCompletion::Complete, format!("{head}{INDEX}")),
+    ];
+    for (name, completion, out) in rows {
+        assert_eq!(print(&finished_or(completion), false, false), (Ok(0), out, String::new()), "{name}");
+    }
+}

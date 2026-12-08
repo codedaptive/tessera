@@ -33,6 +33,7 @@ mod tool_registry;
 mod tool_registry_default;
 mod tool_registry_definitions;
 mod tool_registry_cli_command;
+mod tool_registry_cli_command_names;
 mod tool_registry_cli_index_gate;
 mod tool_registry_get;
 mod tool_registry_listed_definitions;
@@ -109,6 +110,8 @@ mod tool_registry_default_tests;
 mod tool_registry_definitions_tests;
 #[cfg(test)]
 mod tool_registry_cli_command_tests;
+#[cfg(test)]
+mod tool_registry_cli_command_names_tests;
 #[cfg(test)]
 mod tool_registry_cli_index_gate_tests;
 #[cfg(test)]

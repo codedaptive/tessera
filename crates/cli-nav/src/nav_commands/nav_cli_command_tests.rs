@@ -45,7 +45,8 @@ pub(in crate::nav_commands) mod integration {
             ("cycles", &[][..], project.root(), None, 0, "✓ No circular imports found\n", ""),
             ("cycles", &[][..], project.root(), Some(ascii), 0, "[OK] No circular imports found\n", ""),
             ("cycles", &["--bogus"][..], project.root(), None, 1, "", "error: unknown option '--bogus'\n"),
-            ("files", &["--json"][..], project.root(), None, 0, "[\n  {\n", ""),
+            // The object's first member is the listing from a settled read, complete or incomplete.
+            ("files", &["--json"][..], project.root(), None, 0, "{\n  \"files\": [\n    {\n", ""),
             ("cycles", &[][..], none.path.as_path(), None, 1, "", "✗ cycles failed: Could not open the CodeGraph database at "),
             ("callers", &["x"][..], project.root(), Some(json!("plain")), 1, "", "callers failed: the request's glyphs are not a glyph choice: "),
         ] {

@@ -12,6 +12,7 @@
 //! built binary and a machine server against bad and good bases. The other tests that run the built binary are in
 //! tests/validation/server, and
 //! tests/validation/main.rs includes `process_slot`, `hold_slot`, `repo` and `echo` by path.
+//! `cli_server` shares the machine-server fixture with server tests.
 //! `xiu_commands` checks the Xiu tool-form commands against their server answers; `masked_status_text` and
 //! `masked_status_json` mask the status fields that vary (paths, sizes, times, versions) and, in text, collapse the
 //! kind rows for the CLI ZITs.
@@ -19,6 +20,7 @@
 mod affected_route;
 mod catch_up_ends;
 mod cli_same_answer;
+mod cli_server;
 mod cli_support_resolve_project_path;
 mod dispatch;
 mod echo;
@@ -35,6 +37,7 @@ mod nav_through_server;
 mod partial_answer_sign;
 mod process_slot;
 mod process_slot_tests;
+mod prompt_hook_quiet;
 mod project_register;
 mod project_register_base_check;
 mod project_register_command;

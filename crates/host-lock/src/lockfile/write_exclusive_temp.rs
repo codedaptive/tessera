@@ -9,10 +9,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
-/// Writes `text` to a new file beside `target` (`<target>.<pid>.<nanos>.<n>.tmp`, mode 0600 on unix) and
-/// returns its path. The name is fresh per call and the file is created exclusively, so racing writers, threads
-/// of one process included, never share one, and nothing planted at the name is written through, as the fork's
-/// `writeExclusiveTemp`. On a write failure the file is removed.
+/// Writes `text` to a new file beside `target` (`<target>.<pid>.<nanos>.<n>.tmp`, mode 0600 on unix; off unix
+/// the default permissions, on Windows the ACL inherited from the folder) and returns its path. The name is fresh
+/// per call and the file is created exclusively, so racing writers, threads of one process included, never share
+/// one, and nothing planted at the name is written through, as the fork's `writeExclusiveTemp`. On a write
+/// failure the file is removed.
 pub fn write_exclusive_temp(target: &Path, text: &str) -> std::io::Result<PathBuf> {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -24,6 +25,7 @@ pub fn write_exclusive_temp(target: &Path, text: &str) -> std::io::Result<PathBu
     let path = PathBuf::from(name);
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
+    // Off unix std has no per-file mode bits; the file takes its folder's default (on Windows, its inherited ACL).
     #[cfg(unix)]
     options.mode(0o600);
     let mut file = options.open(&path)?;

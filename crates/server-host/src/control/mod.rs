@@ -3,11 +3,13 @@
 //! A pid that fails the proof is never signalled. A CLI also asks the running server to release a project
 //! (`request_project_release`) or to seed one through its builder (`request_project_seed`), and has it register a
 //! root over a base through its builder (`request_project_register`), run one tool for a command (`call_tool`) or
-//! answer a CLI-only command (`ask_cli_command`), reaching or starting it first (`control_request`, through
-//! `reach_or_start_server`, which every launcher uses).
+//! answer a CLI-only command (`ask_cli_command`, or `ask_cli_command_quietly` without the launcher's notices),
+//! reaching or starting it first (`control_request`, through `reach_or_start_server`, which every launcher uses).
 
 pub mod ask_cli_command;
+pub mod ask_cli_command_quietly;
 pub mod call_tool;
+mod cli_command_answer;
 mod control_failure;
 mod control_request;
 mod first_server_connection;
@@ -29,6 +31,7 @@ mod stop_outcome;
 mod stop_report;
 pub mod stop_server;
 pub use ask_cli_command::ask_cli_command;
+pub use ask_cli_command_quietly::ask_cli_command_quietly;
 pub use call_tool::call_tool;
 pub use control_failure::ControlFailure;
 pub use judge_lock_holder::judge_lock_holder;

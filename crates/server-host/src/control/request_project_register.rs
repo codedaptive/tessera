@@ -22,6 +22,6 @@ pub fn request_project_register(
     kind: ProjectKind,
 ) -> Result<RegisteredProject, ControlFailure> {
     let params = json!({"root": root, "base": base, "kind": kind});
-    let result = control_request(state_dir, "codegraph/projectRegister", REQUEST_ID, params)?;
+    let result = control_request(state_dir, "codegraph/projectRegister", REQUEST_ID, params, true)?;
     serde_json::from_value(result).map_err(|_| ControlFailure::Failed(NOT_A_RECORD.to_string()))
 }

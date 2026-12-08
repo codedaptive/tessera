@@ -6,4 +6,6 @@
 pub(crate) struct CommanderScan<'d> {
     pub options: Vec<(&'d str, Option<String>)>,
     pub positionals: Vec<String>,
+    /// A declaration with the word `--help` was read as a switch, not as another option's value.
+    pub help: bool,
 }

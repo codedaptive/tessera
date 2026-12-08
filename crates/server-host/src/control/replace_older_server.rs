@@ -14,7 +14,8 @@ const OLDER_SERVER_SHUTDOWN_GRACE: Duration = Duration::from_secs(5);
 /// and one that outlived an upgrade keeps serving the old one. `stop_server` proves the server by its hello and
 /// never stops one of the same, a newer or an unknown release. `answered` says an older server answered this
 /// launcher's own probe; only then is an unproven holder worth a word. Each line of the step goes to `notice`,
-/// the caller's sink: stderr for `serve --mcp` and the CLI commands, silent for `botlink` (server spec rule 23).
+/// the caller's sink: stderr for `serve --mcp` and the CLI commands but the prompt hook, silent for `botlink` and
+/// the prompt hook.
 pub fn replace_older_server(
     paths: &ServerPaths,
     version: &str,

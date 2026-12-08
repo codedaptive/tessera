@@ -69,7 +69,7 @@ fn print_connections(
     let c = &glyphs.colors;
     let total = entry.nodes.len();
     let nodes = &entry.nodes[..js_slice_end(total, answer.number)];
-    let truncated = total.to_string().parse::<f64>().unwrap_or(f64::INFINITY) > answer.number;
+    let truncated = total as f64 > answer.number;
     let shown = nodes.len();
     let count = if truncated {
         format!("{shown} of {total}")

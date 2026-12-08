@@ -7,8 +7,9 @@ use super::{
 };
 use crate::nav_commands::support::warn_rebuild_in_progress;
 use ::cli_support::{GlyphChoice, Glyphs, ASCII_GLYPHS};
-use ::repo_state::GitVcs;
+use ::repo_state::Vcs;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, FreshSyncError};
+use ::shared::git::default_vcs;
 use ::store::StateRead;
 use ::tool_support::checkpoint::{
     measure_pending, read_checkpoint, resolve_fresh_timeout_ms, AnswerCheckpoint, READ_ONLY_SYNC_ERROR,
@@ -105,7 +106,7 @@ fn checkpoint_read(
     project: &IndexedProject,
     fresh: bool,
 ) -> Result<(StateRead<AnswerCheckpoint>, Settled), String> {
-    let vcs = GitVcs::default();
+    let vcs = default_vcs();
     if fresh {
         let (checkpoint, settled) = waited_checkpoint(call, project, &vcs)?;
         // The wait syncs the index between its counts, so it cannot run inside one state; the state is read once
@@ -132,7 +133,7 @@ fn checkpoint_read(
 fn waited_checkpoint(
     call: &CliCommandCall<'_>,
     project: &IndexedProject,
-    vcs: &GitVcs,
+    vcs: &dyn Vcs,
 ) -> Result<(AnswerCheckpoint, Settled), String> {
     let fresh_sync = call.fresh_sync.as_deref().ok_or(READ_ONLY_SYNC_ERROR)?;
     let timeout = resolve_fresh_timeout_ms(call.request.env.get("CODEGRAPH_FRESH_TIMEOUT_MS").map(String::as_str));

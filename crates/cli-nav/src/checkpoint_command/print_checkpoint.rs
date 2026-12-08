@@ -1,18 +1,20 @@
 //! `print_checkpoint`: the `checkpoint` command's output and exit status (fork 4fdda779 cli.ts:340-345,
 //! runCheckpointCommand; cli.ts:225-228 writeNotFreshNote), naming the index state it was read from
-//! (SPEC-codegraph-server rules 53 and 54).
+//! (SPEC-codegraph-server rules 53, 54 and 56).
 
 use super::{checkpoint_args::CheckpointArgs, format_checkpoint_json::format_checkpoint_json};
+use ::cli_support::incomplete_index_alone;
 use ::store::StateRead;
 use ::tool_support::checkpoint::{format_checkpoint_text, AnswerCheckpoint};
-use ::tool_support::completeness::{index_state_line, unsettled_json, unsettled_text};
+use ::tool_support::completeness::{completeness_line, index_state_line, unsettled_json, unsettled_text};
 use std::io::Write;
 
 /// The fork's `EXIT_NOT_FRESH`: files still pending, or the count unknown.
 const EXIT_NOT_FRESH: i32 = 3;
 
-/// The text checkpoint (with its `Note:` line when it has one) then its `Index:` lines on `out`, or with `-j` one
-/// JSON line (`indexState` last) on `out` and, for a `--fresh` that ended not fresh, the `Note:` line alone on `err`.
+/// The text checkpoint (with its `Note:` line when it has one), the completeness line when the index the state read
+/// shows is unfinished or unrecorded (`incomplete-index` alone; never `Complete.`), then its `Index:` lines on `out`,
+/// or with `-j` one JSON line (`completeness` from such an index, then `indexState` last) on `out` and, for a `--fresh` that ended not fresh, the `Note:` line alone on `err`.
 /// 0 when fresh, else 3. A read that never settled is `unsettled_text` (`unsettled_json` with `-j`) on `out`, exit 3:
 /// an index still being written is not fresh. A write error is its text.
 pub(crate) fn print_checkpoint(
@@ -36,7 +38,9 @@ pub(crate) fn print_checkpoint(
             _ => Ok(()),
         })
     } else {
-        writeln!(out, "{text}\n{}", index_state_line(states))
+        let completeness =
+            incomplete_index_alone(states).map(|c| format!("{}\n", completeness_line(&c))).unwrap_or_default();
+        writeln!(out, "{text}\n{completeness}{}", index_state_line(states))
     };
     written.map_err(|error| error.to_string())?;
     Ok(if cp.fresh { 0 } else { EXIT_NOT_FRESH })

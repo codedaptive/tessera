@@ -56,3 +56,19 @@ fn index_state_is_the_last_key_one_entry_per_layer_top_first() {
          \"indexState\":[{\"folder\":\"/wt\",\"revision\":null,\"writes\":0},{\"folder\":\"/repo\",\"revision\":\"abc\",\"writes\":4}]}"
     );
 }
+
+#[test]
+fn completeness_precedes_index_state_only_from_an_unfinished_or_unrecorded_index() {
+    let head = "{\"head\":\"4e076e80da2779acfb84086b17f6173b0df5568e\",\"dirtyHash\":null,\"pending\":0,\"fresh\":true,\"waitedMs\":0,\"timedOut\":false,";
+    let completeness = "\"completeness\":{\"complete\":false,\"reasons\":[{\"kind\":\"incomplete-index\",\"detail\":\"the index's last build or sync did not finish\"}]},";
+    let rows = [
+        ("unfinished", IndexCompletion::Incomplete, format!("{head}{completeness}{INDEX_STATE}}}")),
+        ("unrecorded", IndexCompletion::Unrecorded, format!("{head}{completeness}{INDEX_STATE}}}")),
+        ("finished", IndexCompletion::Complete, format!("{head}{INDEX_STATE}}}")),
+    ];
+    for (name, completion, expected) in rows {
+        let mut layers = states();
+        layers[0].completion = completion;
+        assert_eq!(format_checkpoint_json(&clean(), &layers), expected, "{name}");
+    }
+}

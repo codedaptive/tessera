@@ -1,15 +1,18 @@
 //! `answer_implementations` on a real store (fork 4fdda779 src/bin/codegraph.ts:2923-2998), read
-//! in one state of the index and naming it (SPEC-codegraph-server rules 53 and 54): the not-found
+//! in one state of the index and naming it (SPEC-codegraph-server rules 53 and 54). From a finished
+//! index, with no completeness: the not-found
 //! answer with the top search names (2925-2928) and the not-a-type sentence (2929-2933), each
 //! followed by a blank line and the `Index:` line of the state read, or under `--json` one object
 //! of `message` and `indexState`; the `--file` miss note (2936-2939); the JSON (2968-2983) and
 //! text (2984-2998) answers for an interface with one implementor, ending with `indexState` or the
-//! `Index:` line; and a shown file that differs on disk, named by `Stale:` or `staleFiles`.
+//! `Index:` line; and a shown file that differs on disk, named by `Stale:` or `staleFiles`. From an
+//! unfinished index, the found and not-found answers carry `incomplete-index` alone (rule 56).
 
 use super::answer_implementations;
 use crate::nav_commands::support::NavArgs;
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Edge, FileRecord, Language, Node};
+use ::store::{StateRead, Store, StoreBatch};
 use ::tool_support::project::test_project::{file_record, TestProject};
 use serde_json::{json, Value};
 use std::path::Path;
@@ -23,12 +26,14 @@ fn node(id: &str, kind: &str, name: &str, path: &str, line: u32) -> Node {
 }
 
 /// `interface Shape` (shapes.ts:1), `class Square implements Shape` (shapes.ts:2), `function measure`
-/// (shapes.ts:4), and a second `interface Shape` (other.ts:1) with no implementor.
+/// (shapes.ts:4), and a second `interface Shape` (other.ts:1) with no implementor, in a finished index.
 fn project() -> TestProject {
-    project_with("nav-implementations-answer", &[])
+    project_with("nav-implementations-answer", &[], true)
 }
 
-fn project_with(label: &str, files: &[FileRecord]) -> TestProject {
+/// The project's rows and `files`, in an index whose last job finished or, when not `finished`, was begun and never
+/// finished.
+fn project_with(label: &str, files: &[FileRecord], finished: bool) -> TestProject {
     let nodes = [
         node("shape", "interface", "Shape", "shapes.ts", 1),
         node("square", "class", "Square", "shapes.ts", 2),
@@ -37,7 +42,15 @@ fn project_with(label: &str, files: &[FileRecord]) -> TestProject {
     ];
     let edges: Vec<Edge> =
         vec![serde_json::from_value(json!({"source": "square", "target": "shape", "kind": "implements"})).unwrap()];
-    TestProject::with_rows(label, &nodes, &edges, files, true)
+    let p = TestProject::with_rows(label, &nodes, &edges, files, true);
+    let writer = Store::open_writer(&::store::location::database_path(p.root())).unwrap();
+    if finished {
+        writer.finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
+    } else {
+        writer.begin_index_job(1_000).unwrap();
+    }
+    writer.close().unwrap();
+    p
 }
 
 fn run(symbol: &str, options: &[(&str, &str)]) -> (i32, String) {
@@ -68,26 +81,38 @@ fn masked(text: &str, root: &Path) -> String {
 mod integration {
     use super::*;
 
-    /// The fixture's index is written by the store's writer: no build or sync finished.
-    const INDEX: &str = "\n\nIndex: no revision write 0\n";
+    /// The write count of `p`'s one layer, read from its index, which records no revision.
+    fn writes(p: &TestProject) -> u64 {
+        let opened = p.open();
+        let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+        opened.close().unwrap();
+        assert_eq!(states[0].recorded_revision, None);
+        states[0].writes
+    }
 
-    /// The guidance object `--json` answers in place of entries, `message` written as in JSON.
-    fn guidance(message: &str) -> String {
+    /// The blank line and the `Index:` line of a text answer from `p`'s index.
+    fn index(p: &TestProject) -> String {
+        format!("\n\nIndex: no revision write {}\n", writes(p))
+    }
+
+    /// The guidance object `--json` answers in place of entries from `p`'s index, `message` written as in JSON.
+    fn guidance(p: &TestProject, message: &str) -> String {
         format!(
             "{{\n  \"message\": \"{}\",\n  \"indexState\": [\n    {{\n      \
-             \"folder\": \"<root>\",\n      \"revision\": null,\n      \"writes\": 0\n    \
+             \"folder\": \"<root>\",\n      \"revision\": null,\n      \"writes\": {}\n    \
              }}\n  ]\n}}\n",
-            message.replace('"', "\\\"")
+            message.replace('"', "\\\""),
+            writes(p)
         )
     }
 
     #[test]
     fn zit_an_unknown_symbol_is_an_info_answer_with_the_searchs_names() {
         let p = project();
-        let line = format!("{} Symbol \"Squar\" not found — did you mean: Square?", G.info);
-        assert_eq!(run_on(&p, "Squar", &[]), (0, format!("{line}{INDEX}")));
+        let line = format!("{} Symbol \"Squar\" not found in the index — did you mean: Square?", G.info);
+        assert_eq!(run_on(&p, "Squar", &[]), (0, format!("{line}{}", index(&p))));
         let (status, text) = run_on(&p, "Squar", &[("--json", "true")]);
-        assert_eq!((status, masked(&text, p.root())), (0, guidance(&line)));
+        assert_eq!((status, masked(&text, p.root())), (0, guidance(&p, &line)));
     }
 
     #[test]
@@ -98,9 +123,9 @@ mod integration {
              can implement or extend.",
             G.info
         );
-        assert_eq!(run_on(&p, "measure", &[]), (0, format!("{line}{INDEX}")));
+        assert_eq!(run_on(&p, "measure", &[]), (0, format!("{line}{}", index(&p))));
         let (status, text) = run_on(&p, "measure", &[("--json", "true")]);
-        assert_eq!((status, masked(&text, p.root())), (0, guidance(&line)));
+        assert_eq!((status, masked(&text, p.root())), (0, guidance(&p, &line)));
     }
 
     #[test]
@@ -121,13 +146,15 @@ mod integration {
 
     #[test]
     fn zit_the_text_answer_lists_the_implementor() {
+        let p = project();
         assert_eq!(
-            run("Shape", &[("--file", "shapes.ts")]),
+            run_on(&p, "Shape", &[("--file", "shapes.ts")]),
             (
                 0,
                 format!(
                     "\nImplementations of interface Shape (typescript) — shapes.ts:1 — 1 direct:\n\
-                     \n  class     Square  implements  shapes.ts:2{INDEX}"
+                     \n  class     Square  implements  shapes.ts:2{}",
+                    index(&p)
                 )
             )
         );
@@ -138,7 +165,7 @@ mod integration {
         let p = project();
         let (status, text) = run_on(&p, "Shape", &[("--file", "shapes.ts"), ("--json", "true")]);
         assert_eq!(status, 0);
-        assert_eq!(masked(&text, p.root()), r#"{
+        let expected = r#"{
   "symbol": "Shape",
   "depth": 1,
   "targets": [
@@ -191,27 +218,45 @@ mod integration {
     {
       "folder": "<root>",
       "revision": null,
-      "writes": 0
-    }
-  ]
-}
-"#);
+      "writes": "#;
+        assert_eq!(masked(&text, p.root()), format!("{expected}{}\n    }}\n  ]\n}}\n", writes(&p)));
     }
 
     #[test]
     fn zit_a_shown_file_that_differs_on_disk_is_named_stale() {
         let records = [file_record("shapes.ts", Language::Typescript, 3)];
-        let p = project_with("nav-implementations-stale", &records);
+        let p = project_with("nav-implementations-stale", &records, true);
         std::fs::write(p.root().join("shapes.ts"), "interface Shape {}\n").unwrap();
         let (status, text) = run_on(&p, "Shape", &[("--file", "shapes.ts")]);
         assert_eq!(status, 0);
-        let end = "shapes.ts:2\n\nStale: shapes.ts\nIndex: no revision write 0\n";
-        assert!(text.ends_with(end), "{text}");
+        let end = format!("shapes.ts:2\n\nStale: shapes.ts\nIndex: no revision write {}\n", writes(&p));
+        assert!(text.ends_with(&end), "{text}");
         let (status, text) = run_on(&p, "Shape", &[("--file", "shapes.ts"), ("--json", "true")]);
         assert_eq!(status, 0);
         let value: Value = serde_json::from_str(&text).unwrap();
         let keys: Vec<&str> = value.as_object().unwrap().keys().map(String::as_str).collect();
         assert_eq!(keys.last().copied(), Some("staleFiles"), "{text}");
         assert_eq!(value["staleFiles"], json!(["shapes.ts"]), "{text}");
+    }
+
+    #[test]
+    fn zit_an_unfinished_index_gives_incomplete_index_alone() {
+        let p = project_with("nav-implementations-unfinished", &[], false);
+        let unfinished = "the index's last build or sync did not finish";
+        let end = format!("\n\nMay be missing edges: {unfinished}\nIndex: no revision write {}\n", writes(&p));
+        let completeness = json!({"complete": false, "reasons": [{"kind": "incomplete-index", "detail": unfinished}]});
+        let rows: [(&str, &str, &[(&str, &str)], String); 2] = [
+            ("found", "Shape", &[("--file", "shapes.ts")], format!("implements  shapes.ts:2{end}")),
+            ("not found", "Squar", &[], format!("not found in the index — did you mean: Square?{end}")),
+        ];
+        for (case, symbol, options, text_end) in rows {
+            let (status, text) = run_on(&p, symbol, options);
+            assert!(status == 0 && text.ends_with(&text_end), "{case}: {text}");
+            let (status, text) = run_on(&p, symbol, &[options, &[("--json", "true")]].concat());
+            let value: Value = serde_json::from_str(&text).unwrap();
+            let keys: Vec<&str> = value.as_object().unwrap().keys().map(String::as_str).collect();
+            assert_eq!((status, &keys[keys.len() - 2..]), (0, &["completeness", "indexState"][..]), "{case}: {text}");
+            assert_eq!(value["completeness"], completeness, "{case}");
+        }
     }
 }

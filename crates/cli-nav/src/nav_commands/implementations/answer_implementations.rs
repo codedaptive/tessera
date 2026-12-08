@@ -1,15 +1,15 @@
 //! `answer_implementations`: lookup to output on an open project (fork 4fdda779 src/bin/codegraph.ts:2923-2998).
 
 use super::super::graph::{
-    describe_symbol_node, guidance_answer, not_found_line, state_member_lines, state_members,
-    suggested_names, unsettled_answer, write_answer_end,
+    describe_symbol_node, guidance_answer, not_found_line,
+    state_member_lines, state_members, suggested_names, unsettled_answer, write_answer_end,
 };
 use super::super::support::NavArgs;
 use super::{
     collect_implementations, implementations_depth, implementations_json,
     print_implementations_text, CollectedImplementations, ImplementationsAnswer,
 };
-use ::cli_support::Glyphs;
+use ::cli_support::{incomplete_index_alone, Glyphs};
 use ::graph::graph::go_package::GoPackageReader;
 use ::graph::graph::symbol_lookup::{group_definitions, lookup_symbol_nodes};
 use ::graph::graph::type_hierarchy::{build_type_hierarchy, can_have_hierarchy};
@@ -42,11 +42,13 @@ enum Found {
 
 /// Resolves the symbol to types and collects their subtypes (`build_type_hierarchy`, and the Rust
 /// files' source for their test marks) in one state of the index (`read_state`;
-/// SPEC-codegraph-server rule 54), then names that state (rule 53). Found: the fork's text, then
-/// one blank line, a `Stale:` line for each file of a shown type or subtype that differs on disk,
-/// and the `Index:` lines; under `--json` the fork's object with `indexState` and, when any,
-/// `staleFiles` appended (`state_members`). No completeness: implementations are not a rule 45
-/// answer. An unknown symbol or one that is not a type is guidance (`guidance_answer`): the info
+/// SPEC-codegraph-server rule 54), then names that state (rule 53). Implementations are not a
+/// rule 45 answer, so the only completeness is rule 56's `incomplete-index` alone, from an
+/// unfinished or unrecorded index (`incomplete_index_alone`); from a finished one there is none.
+/// Found: the fork's text, then one blank line, that completeness line, a `Stale:` line for each
+/// file of a shown type or subtype that differs on disk, and the `Index:` lines; under `--json`
+/// the fork's object with that `completeness`, `indexState` and, when any, `staleFiles` appended
+/// (`state_members`). An unknown symbol or one that is not a type is guidance (`guidance_answer`): the info
 /// line (for an unknown symbol `not_found_line`, over the search's names read in the same state),
 /// then those end lines, or under `--json` one object of `message` and those members. A read
 /// that never settled is `unsettled_answer`. Every answer has status 0; a store error or a failed
@@ -72,7 +74,8 @@ pub(in crate::nav_commands) fn answer_implementations(
         Found::Types { used, .. } => used.as_slice(),
         Found::Nothing(_) | Found::NotAType(_) => &[],
     };
-    let members = state_members(None, &states, &stale_files(ProjectHandle::root(project), used));
+    let stale = stale_files(ProjectHandle::root(project), used);
+    let members = state_members(incomplete_index_alone(&states).as_ref(), &states, &stale);
     let (filtered_out, collected) = match found {
         Found::Nothing(names) => {
             let names = names?;

@@ -7,7 +7,8 @@ use super::nearest_index_root;
 use std::path::{Path, PathBuf};
 
 /// Selection with the version-control system used for the nested-repository check injected: production
-/// passes `GitVcs::default()`; tests pass `GitVcs::default()` against real repository fixtures.
+/// passes `default_vcs()`, the program's one `Vcs` choice; tests pass `default_vcs()` against real repository
+/// fixtures.
 pub(crate) fn select_index_root_with_git(
     vcs: &dyn ::repo_state::Vcs,
     project_path: &Path,

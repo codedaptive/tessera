@@ -1,12 +1,12 @@
-//! The `callees` command, read in one state of the index (SPEC-codegraph-server rules 53 and 54).
+//! The `callees` command, read in one state of the index (SPEC-codegraph-server rules 53, 54 and 56).
 
 use super::super::support::{js_slice_end, NavArgs};
 use super::{
-    graph_json, guidance_answer, not_found_line, print_graph_json, print_graph_text,
-    read_graph_answer, state_member_lines, state_members, suggested_names, unsettled_answer,
-    write_answer_end, GraphAnswer,
+    graph_json, guidance_answer, not_found_line, print_graph_json,
+    print_graph_text, read_graph_answer, state_member_lines, state_members, suggested_names,
+    unsettled_answer, write_answer_end, GraphAnswer,
 };
-use ::cli_support::Glyphs;
+use ::cli_support::{incomplete_index_alone, Glyphs};
 use ::server_core::projects::ProjectHandle;
 use ::shared::FileRecord;
 use ::store::StateRead;
@@ -18,11 +18,13 @@ use std::path::Path;
 
 /// Reads the callees answer (`read_graph_answer`) and the records of the files it uses in one state
 /// of the index (for a symbol not found, the search's names instead: `suggested_names`), then
-/// names the state and the used files that differ on disk, as `codegraph_callees` does: no
-/// completeness, since callees are not a rule 45 answer. Text: the fork's callees text, or
-/// `not_found_line` over those names for a symbol not found, then one blank line and the end
-/// lines (`state_member_lines`: `Stale:` lines, then `Index:` lines). `--json`: `graph_json`'s
-/// object with `indexState` and, when any, `staleFiles` appended (`state_members`); for a symbol
+/// names the state and the used files that differ on disk. Callees are not a rule 45 answer, so
+/// the only completeness is rule 56's `incomplete-index` alone, from an unfinished or unrecorded
+/// index (`incomplete_index_alone`); from a finished one there is none. Text: the fork's callees
+/// text, or `not_found_line` over those names for a symbol not found, then one blank line and the
+/// end lines (`state_member_lines`: that completeness line, `Stale:` lines, then `Index:` lines).
+/// `--json`: `graph_json`'s object with that `completeness`, `indexState` and, when any,
+/// `staleFiles` appended (`state_members`); for a symbol
 /// not found, one object of `message` (the not-found line without its newline, in plain colours)
 /// and those members (`guidance_answer`). A read that never settled answers as the tool does: the
 /// `cut-short` completeness and the last states (`unsettled_answer`). A store error or a failed
@@ -47,7 +49,8 @@ pub(super) fn callees_answer(
         StateRead::Read { value: (found, used), states } => (found, used, states),
         StateRead::Unsettled { states } => return unsettled_answer(&states, json, out),
     };
-    let members = state_members(None, &states, &stale_files(ProjectHandle::root(project), &used));
+    let stale = stale_files(ProjectHandle::root(project), &used);
+    let members = state_members(incomplete_index_alone(&states).as_ref(), &states, &stale);
     let answer = match found {
         Ok(answer) => answer,
         Err(names) => {

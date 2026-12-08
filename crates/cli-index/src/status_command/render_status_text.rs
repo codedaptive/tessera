@@ -2,10 +2,9 @@
 
 use super::backend_label::backend_label;
 use super::log_message::log_message;
-use super::status_completeness::status_completeness;
 use super::status_facts::StatusFacts;
 use crate::index_support::format_number;
-use ::cli_support::Glyphs;
+use ::cli_support::{incomplete_index_alone, Glyphs};
 use ::repo_state::worktree_mismatch_warning;
 use ::shared::PROGRAM_NAME;
 use ::tool_support::completeness::{completeness_line, index_state_line};
@@ -28,7 +27,7 @@ pub(crate) fn render_status_text(facts: &StatusFacts, g: &Glyphs, out: &mut dyn 
     write_statistics(facts, g, out)?;
     write_breakdown("Nodes by Kind:", &facts.nodes_by_kind, g, out)?;
     write_breakdown("Files by Language:", &facts.files_by_language, g, out)?;
-    let completeness = status_completeness(&facts.layer_states);
+    let completeness = incomplete_index_alone(&facts.layer_states);
     if let Some(completeness) = &completeness {
         log_message(out, g, c.yellow, g.warn, &completeness_line(completeness))?;
     }

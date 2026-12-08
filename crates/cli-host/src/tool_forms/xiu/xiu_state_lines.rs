@@ -1,13 +1,15 @@
-//! `xiu_state_lines`: the state lines (server spec rule 53) that end the text answers of `symbol`, `symbols-in` and
-//! `changed`; `parse-check` reads no index rows or state and has none.
+//! `xiu_state_lines`: the lines (server spec rules 45 and 53) that end every Xiu command's text answer: its
+//! completeness, its stale files and the index states it was read from. An answer that carries none of them, as
+//! `parse-check`'s does, gets no lines.
 
 use ::store::{IndexCompletion, LayerId, LayerState};
 use ::tool_support::completeness::{index_state_line, stale_block};
 use serde_json::Value;
 
-/// One `Stale: <path>` line per path of `stale`, then per string of `answer["staleFiles"]`, each path once
+/// The completeness line when `answer["completeness"]` is an object (`completeness_line`); then one
+/// `Stale: <path>` line per path of `stale`, then per string of `answer["staleFiles"]`, each path once
 /// (`stale_block`); then one `Index: <revision> write <writes>` line per entry of `answer["indexState"]`, top layer
-/// first (`index_state_line`). Each line ends "\n"; empty when the answer names no stale file and no state.
+/// first (`index_state_line`). Each line ends "\n"; empty when the answer has none of them.
 pub(crate) fn xiu_state_lines(stale: &[String], answer: &Value) -> String {
     let named = answer["staleFiles"].as_array().into_iter().flatten().filter_map(Value::as_str);
     let mut paths: Vec<String> = Vec::new();
@@ -31,5 +33,23 @@ pub(crate) fn xiu_state_lines(stale: &[String], answer: &Value) -> String {
         .collect();
     let index = index_state_line(&states);
     let index_block = if index.is_empty() { index } else { format!("{index}\n") };
-    format!("{}{index_block}", stale_block(&paths))
+    format!("{}{}{index_block}", completeness_line(&answer["completeness"]), stale_block(&paths))
+}
+
+/// `Complete.\n` when `completeness["complete"]` is true; else `May be missing edges: ` and each reason's `detail`
+/// joined with "; " in the answer's order, then "\n". Empty when `completeness` is not an object.
+fn completeness_line(completeness: &Value) -> String {
+    if !completeness.is_object() {
+        return String::new();
+    }
+    if completeness["complete"] == true {
+        return "Complete.\n".to_string();
+    }
+    let details: Vec<&str> = completeness["reasons"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|reason| reason["detail"].as_str().unwrap_or_default())
+        .collect();
+    format!("May be missing edges: {}\n", details.join("; "))
 }

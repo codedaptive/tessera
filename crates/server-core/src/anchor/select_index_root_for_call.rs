@@ -1,7 +1,7 @@
 //! The fork's shared index selection for calls with or without an index builder.
 
 use super::select_index_root_with_git::select_index_root_with_git;
-use ::repo_state::GitVcs;
+use ::shared::git::default_vcs;
 use std::path::{Path, PathBuf};
 
 /// Selects an initialized project root by the real location of `project_path`, preserving any missing tail.
@@ -11,5 +11,5 @@ use std::path::{Path, PathBuf};
 /// unknown git verdict selects nothing. A linked worktree may still borrow its own repository's index.
 /// Only that boundary check runs git; ordinary calls use the shared schema-aware initialization probe.
 pub fn select_index_root_for_call(project_path: &Path, has_builder: bool) -> Option<PathBuf> {
-    select_index_root_with_git(&GitVcs::default(), project_path, has_builder)
+    select_index_root_with_git(&default_vcs(), project_path, has_builder)
 }

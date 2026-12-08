@@ -1,19 +1,21 @@
-//! The `cycles` text report (fork 4fdda779 src/bin/codegraph.ts:3177-3190), ending with its stale
-//! and index lines (SPEC-codegraph-server rule 53).
+//! The `cycles` text report (fork 4fdda779 src/bin/codegraph.ts:3177-3190), ending with its
+//! completeness, stale and index lines (SPEC-codegraph-server rules 53 and 56).
 
 use crate::nav_commands::graph::write_answer_end;
 use ::cli_support::Glyphs;
 use ::store::LayerState;
-use ::tool_support::completeness::{index_state_line, stale_file_lines};
+use ::tool_support::completeness::{completeness_line, index_state_line, stale_file_lines, Completeness};
 use std::io::{self, Write};
 
 /// Files printed per group; `--json` lists them all (fork 4fdda779 src/bin/codegraph.ts:3148-3149).
 const CLI_CYCLE_FILES_SHOWN: usize = 12;
 
-/// Prints the report (`print_groups`), one blank line, a `Stale: <path>` line per path of `stale`
-/// (none when empty) and the `Index:` lines of `states`, each line ending with a newline.
+/// Prints the report (`print_groups`), one blank line, the `completeness_line` of `completeness`
+/// when given, a `Stale: <path>` line per path of `stale` (none when empty) and the `Index:` lines
+/// of `states`, each line ending with a newline.
 pub(super) fn print_cycles_text(
     cycles: &[Vec<String>],
+    completeness: Option<&Completeness>,
     states: &[LayerState],
     stale: &[String],
     glyphs: &Glyphs,
@@ -22,7 +24,8 @@ pub(super) fn print_cycles_text(
     let mut body = Vec::new();
     print_groups(cycles, glyphs, &mut body)?;
     let stale = if stale.is_empty() { String::new() } else { format!("{}\n", stale_file_lines(stale)) };
-    let end = format!("{stale}{}\n", index_state_line(states));
+    let line = completeness.map(|c| format!("{}\n", completeness_line(c))).unwrap_or_default();
+    let end = format!("{line}{stale}{}\n", index_state_line(states));
     write_answer_end(&String::from_utf8_lossy(&body), &end, out)
 }
 

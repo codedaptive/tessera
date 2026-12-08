@@ -14,10 +14,12 @@ const OPTIONS: [(&str, &str); 4] = [
 
 /// The commands Tessera builds, as (term, description), in the order the fork registers them and with its
 /// description strings (codegraph-ours 4fdda779: src/bin/codegraph.ts and its host, queries, blast, orphans and
-/// resolution extensions), then Tessera's own Xiu commands (symbol, symbols-in, changed, parse-check), install and
-/// uninstall; commander's own `help [command]` comes last.
+/// resolution extensions), then Tessera's own Xiu commands (symbol, symbols-in, changed, parse-check, references,
+/// reachable, orphaned-by, module-path, imports, inline-check), install and uninstall; commander's own
+/// `help [command]` comes last. The suspects row carries the spec's sentence that edge confidence is a ranking, not
+/// a probability, in place of the fork's ranking phrase.
 /// A description's `{program}` is replaced by `PROGRAM_NAME` when the help is printed.
-const COMMANDS: [(&str, &str); 32] = [
+const COMMANDS: [(&str, &str); 38] = [
     (
         "init [options] [path]",
         "Initialize CodeGraph in a project directory and build the initial index",
@@ -79,8 +81,9 @@ const COMMANDS: [(&str, &str); 32] = [
     ),
     (
         "suspects [options]",
-        "List call edges the resolver bound by name only, ranked by how likely each is wrong \
-         (std-collision (Rust and Swift), missing-import, several-definitions, low-confidence)",
+        "List call edges the resolver bound by name only (std-collision (Rust and Swift), \
+         missing-import, several-definitions, low-confidence). Edge confidence is a ranking of how \
+         the edge was bound, not a probability.",
     ),
     (
         "symbol [options] <symbol>",
@@ -101,6 +104,35 @@ const COMMANDS: [(&str, &str); 32] = [
         "parse-check [options] <path>",
         "Check whether the text on stdin parses as the given file, and where each error is (same \
          answer as the codegraph_parse_check MCP tool)",
+    ),
+    (
+        "references [options] <symbol>",
+        "Every place where one symbol's own name is written, so that replacing each span renames it \
+         (same answer as the codegraph_references MCP tool)",
+    ),
+    (
+        "reachable [options] <symbol>",
+        "Who reaches one symbol: each use the index counts, and whether a caller may sit outside this \
+         folder (same answer as the codegraph_reachable MCP tool)",
+    ),
+    (
+        "orphaned-by [options] <symbols...>",
+        "Which further symbols deleting a set of symbols would leave unreached (same answer as the \
+         codegraph_orphaned_by MCP tool)",
+    ),
+    (
+        "module-path [options] <file> <language>",
+        "How other files name one file's items (same answer as the codegraph_module_path MCP tool)",
+    ),
+    (
+        "imports [options] <file>",
+        "Each import statement in one file, at any depth, in order (same answer as the \
+         codegraph_imports MCP tool)",
+    ),
+    (
+        "inline-check [options] <symbol>",
+        "Whether one function or method can be inlined (same answer as the codegraph_inline_check MCP \
+         tool)",
     ),
     (
         "install [options]",

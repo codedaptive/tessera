@@ -1,23 +1,27 @@
 //! CLI answers over a real index and a full or sparse git working copy. Every fixture's index is settled against disk
-//! (`settle_index`) once its sources are written and committed, and again after each `sparse-checkout set inside`
-//! that a server answer follows (the prompt hook answers in-process). The routed fixtures record `outside/b.rs`; the
-//! others commit it and remove it from disk, so no fixture has an unrecorded source file on disk. The catch-up the
+//! (`settle_index`) once its sources are written and committed, and after every `sparse-checkout set inside`,
+//! because the partial sign follows the index state. The routed fixtures record `outside/b.rs`; the others commit it
+//! and remove it from disk, so no fixture has an unrecorded source file on disk. The catch-up the
 //! server's builder runs when a tool-form call first holds the root then re-extracts nothing, but it still runs a
 //! job, so each server is primed with `suspects` and each answer is read after the builder's catch-up-end line for
 //! the root (`run`). Every
 //! answer's index state is compared masked (`index_state_masked`), which is not this file's point.
-use std::io::Cursor;
+//!
+//! The sparse answers of `callers`, `impact` and `orphans`, which judge nodes, also count the paths the sparse folder
+//! does not hold as `not-indexed` (server spec rule 46), so each is compared with the full answer plus that reason
+//! (`with_not_indexed_line`, `with_not_indexed_json`).
+use std::io::Write;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 use crate::index_state_masked::{masked, masked_json};
 use crate::settle_index::settle_index;
-use ::cli_host::prompt_hook_command;
 use ::cli_support::UNICODE_GLYPHS;
 use ::shared::{Edge, Language, Node, NodeKind};
 use ::tool_support::folder::{outside_folder_text, PARTIAL_INDEX_SIGN};
 use ::tool_support::handlers::test_graph::symbol;
 use ::tool_support::project::test_project::{file_record, TestProject};
+use serde_json::{json, Value};
 
 fn git(root: &Path, args: &[&str]) {
     let output = Command::new("git")
@@ -112,9 +116,9 @@ struct Answer {
 /// outside the fixture root (`Server::outside_root`), so nothing the server writes there wakes the root's watcher.
 fn run(root: &Path, command: &str, args: &[&str]) -> Answer {
     let _slot = crate::process_slot::process_slot(false);
-    let server = crate::routed_tool_commands::Server::outside_root();
+    let server = crate::cli_server::Server::outside_root();
     let project = ["-p", root.to_str().unwrap()];
-    crate::routed_tool_commands::started(&server, root, root, &["suspects", project[0], project[1]]);
+    crate::cli_server::started(&server, root, root, &["suspects", project[0], project[1]]);
     let output = server.command(root).arg(command).args(args).args(project).output().unwrap();
     Answer {
         code: output.status.code().unwrap(),
@@ -128,6 +132,78 @@ fn signed(text: &str) -> String {
         "{text}{}{PARTIAL_INDEX_SIGN}\n",
         if text.ends_with('\n') { "\n" } else { "\n\n" }
     )
+}
+
+/// The `not-indexed` detail of a sparse answer here: every fixture tracks one path outside `inside`, `outside/b.rs`,
+/// which `sparse-checkout set inside` leaves out of the folder, hence 1.
+const NOT_INDEXED: &str = "1 file not in the index";
+/// Rule 46's reason kinds in its order, the order a completeness line and object list their reasons in.
+const REASON_ORDER: [&str; 8] =
+    ["unresolved", "name-only", "dynamic", "not-indexed", "stale", "cut-short", "incomplete-index", "not-run"];
+/// The words that tell each kind's text detail apart, in `REASON_ORDER`'s order.
+const REASON_WORDS: [&str; 8] = [
+    "unresolved reference",
+    "bound by name only",
+    "dynamic dispatch can reach",
+    "not in the index",
+    "on disk from the index",
+    "cut short by",
+    "last build or sync did not finish",
+    "query not run",
+];
+const NOT_INDEXED_RANK: usize = 3;
+
+/// The answers that judge nodes, whose completeness counts the paths a sparse folder does not hold.
+fn counts_unheld(command: &str) -> bool {
+    matches!(command, "callers" | "impact" | "orphans")
+}
+
+/// `text` with `NOT_INDEXED` added to its one completeness line at its rule-46 place: `Complete.` becomes
+/// `May be missing edges: 1 file not in the index`. Fails when the line is missing, a detail's kind cannot be told,
+/// or the line already has a `not-indexed` reason, whose summed count this file cannot know.
+fn with_not_indexed_line(text: &str) -> String {
+    const MISSING: &str = "May be missing edges: ";
+    let mut lines: Vec<String> = text.split_inclusive('\n').map(str::to_string).collect();
+    let at: Vec<usize> = (0..lines.len())
+        .filter(|&i| {
+            let line = lines[i].trim_end_matches('\n');
+            line == "Complete." || line.starts_with(MISSING)
+        })
+        .collect();
+    assert_eq!(at.len(), 1, "expected one completeness line in the full answer: {text:?}");
+    let line = lines[at[0]].trim_end_matches('\n').to_string();
+    let mut details: Vec<&str> = line.strip_prefix(MISSING).map_or_else(Vec::new, |rest| rest.split("; ").collect());
+    let rank = |detail: &str| {
+        let kinds: Vec<usize> = (0..REASON_WORDS.len()).filter(|&k| detail.contains(REASON_WORDS[k])).collect();
+        assert_eq!(kinds.len(), 1, "cannot tell the kind of {detail:?} to place {NOT_INDEXED:?} in {line:?}");
+        kinds[0]
+    };
+    let ranks: Vec<usize> = details.iter().map(|detail| rank(detail)).collect();
+    assert!(!ranks.contains(&NOT_INDEXED_RANK), "the full answer already counts not-indexed files: {line:?}");
+    let place = ranks.iter().position(|&r| r > NOT_INDEXED_RANK).unwrap_or(details.len());
+    details.insert(place, NOT_INDEXED);
+    let end = &lines[at[0]][line.len()..];
+    lines[at[0]] = format!("{MISSING}{}{end}", details.join("; "));
+    lines.concat()
+}
+
+/// `text` parsed and masked (`masked_json`), with `{"kind": "not-indexed", "detail": NOT_INDEXED}` inserted into
+/// `completeness.reasons` at its rule-46 place and `complete` false. Fails as `with_not_indexed_line` does.
+fn with_not_indexed_json(text: &str) -> Value {
+    let mut value = masked_json(text);
+    let completeness = value["completeness"].as_object_mut().unwrap_or_else(|| panic!("no completeness: {text}"));
+    let reasons = completeness["reasons"].as_array_mut().unwrap_or_else(|| panic!("no reasons: {text}"));
+    let ranks: Vec<usize> = reasons
+        .iter()
+        .map(|reason| {
+            REASON_ORDER.iter().position(|kind| reason["kind"] == *kind).unwrap_or_else(|| panic!("unknown kind: {reason}"))
+        })
+        .collect();
+    assert!(!ranks.contains(&NOT_INDEXED_RANK), "the full answer already counts not-indexed files: {text}");
+    let place = ranks.iter().position(|&r| r > NOT_INDEXED_RANK).unwrap_or(reasons.len());
+    reasons.insert(place, json!({"kind": REASON_ORDER[NOT_INDEXED_RANK], "detail": NOT_INDEXED}));
+    completeness["complete"] = false.into();
+    value
 }
 
 fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
@@ -170,7 +246,8 @@ fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
     match kind {
         "json" | "info_json" => {
             // An `info_json` answer is the not-found guidance object: `message` and the state members.
-            assert_eq!(masked_json(&sparse.out), masked_json(&full.out));
+            let expected = if counts_unheld(command) { with_not_indexed_json(&full.out) } else { masked_json(&full.out) };
+            assert_eq!(masked_json(&sparse.out), expected);
             assert_eq!(sparse.err, format!("{}{PARTIAL_INDEX_SIGN}\n", full.err));
         }
         "zero" => {
@@ -179,7 +256,8 @@ fn answer(command: &str, args: &[&str], kind: &str, partial: bool) {
         }
         _ => {
             assert_eq!(sparse.err, full.err);
-            assert_eq!(masked(&sparse.out), masked(&signed(&full.out)));
+            let expected = if counts_unheld(command) { with_not_indexed_line(&full.out) } else { full.out.clone() };
+            assert_eq!(masked(&sparse.out), masked(&signed(&expected)));
         }
     }
 }
@@ -359,7 +437,9 @@ fn graph_outside(command: &str, json: bool, partial: bool) {
         assert_eq!(value["note"], note);
         assert_eq!(sparse.err, format!("{}{PARTIAL_INDEX_SIGN}\n", full.err));
     } else {
-        assert_eq!(masked(&sparse.out), masked(&signed(&full.out.replacen(&old, &note, 1))));
+        let expected = full.out.replacen(&old, &note, 1);
+        let expected = if counts_unheld(command) { with_not_indexed_line(&expected) } else { expected };
+        assert_eq!(masked(&sparse.out), masked(&signed(&expected)));
         assert_eq!(sparse.err, full.err);
     }
     assert!(!sparse.out.contains(&old));
@@ -408,13 +488,18 @@ fn zit_cli_partial_error_has_no_sign() {
 }
 
 fn hook(root: &Path) -> Answer {
-    let mut input = Cursor::new(br#"{"prompt":"how does alpha work?"}"#);
-    let (mut out, mut err) = (Vec::new(), Vec::new());
-    let code = prompt_hook_command(&[], root, &mut input, &UNICODE_GLYPHS, &mut out, &mut err);
+    let _slot = crate::process_slot::process_slot(false);
+    let server = crate::cli_server::Server::outside_root();
+    crate::cli_server::started(&server, root, root, &["suspects", "-p", root.to_str().unwrap()]);
+    let mut child = server.command(root).arg("prompt-hook")
+        .env_remove("CODEGRAPH_NO_PROMPT_HOOK").env_remove("CODEGRAPH_PROMPT_HOOK")
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(br#"{"prompt":"how does alpha work?"}"#).unwrap();
+    let output = child.wait_with_output().unwrap();
     Answer {
-        code,
-        out: String::from_utf8(out).unwrap(),
-        err: String::from_utf8(err).unwrap(),
+        code: output.status.code().unwrap(),
+        out: String::from_utf8(output.stdout).unwrap(),
+        err: String::from_utf8(output.stderr).unwrap(),
     }
 }
 
@@ -446,6 +531,7 @@ fn hook_case(partial: bool, long: bool) {
         return;
     }
     git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+    settle_index(fixture.root());
     let sparse = hook(fixture.root());
     assert_eq!(sparse.code, 0, "{sparse:?}");
     assert_eq!(sparse.err, full.err);
@@ -459,9 +545,8 @@ fn hook_case(partial: bool, long: bool) {
         assert_eq!(before_truncation.encode_utf16().count(), 9_000);
     } else {
         assert_eq!(
-            sparse.out,
-            full.out
-                .replacen(">\n", &format!(">\n{PARTIAL_INDEX_SIGN}\n\n"), 1)
+            masked(&sparse.out),
+            masked(&full.out.replacen(">\n", &format!(">\n{PARTIAL_INDEX_SIGN}\n\n"), 1))
         );
     }
 }

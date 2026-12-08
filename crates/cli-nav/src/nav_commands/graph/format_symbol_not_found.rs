@@ -1,6 +1,7 @@
-//! Exact-symbol misses with distinct fuzzy suggestions.
+//! Exact-symbol misses with distinct fuzzy suggestions, saying the index is what was searched
+//! (SPEC-codegraph-server rule 47).
 
-/// Suggests at most three other names, preserving search order.
+/// `Symbol "<symbol>" not found in the index`, suggesting at most three other names in search order.
 pub(crate) fn format_symbol_not_found(symbol: &str, fuzzy_names: &[String]) -> String {
     let mut suggestions = Vec::new();
     for name in fuzzy_names {
@@ -12,10 +13,10 @@ pub(crate) fn format_symbol_not_found(symbol: &str, fuzzy_names: &[String]) -> S
         }
     }
     if suggestions.is_empty() {
-        return format!("Symbol \"{symbol}\" not found");
+        return format!("Symbol \"{symbol}\" not found in the index");
     }
     format!(
-        "Symbol \"{symbol}\" not found — did you mean: {}?",
+        "Symbol \"{symbol}\" not found in the index — did you mean: {}?",
         suggestions.join(", ")
     )
 }

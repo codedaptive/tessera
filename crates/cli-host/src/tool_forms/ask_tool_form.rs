@@ -1,4 +1,6 @@
-//! `ask_tool_form`: the index pick and server call the blast, orphans, symbol, symbols-in, changed and parse-check forms share.
+//! `ask_tool_form`: the index pick and server call the blast, orphans and Xiu forms
+//! (symbol, symbols-in, changed, references, reachable, orphaned-by, module-path, imports, inline-check and
+//! parse-check) share.
 //!
 //! It needs the real machine server, so it is owed no unit test (rule 11): its no-index line and everything else it
 //! does are covered by the ZITs crates/tessera/tests/cli/tool_form_commands.rs and

@@ -2,9 +2,9 @@
 
 use super::RepoAnchor;
 use ::shared::git::canonical_path;
+use ::shared::git::default_vcs;
 use ::shared::git::git_common_dir;
-use ::shared::git::git_worktree_root;
-use ::shared::git::GitEnvPolicy;
+use ::shared::git::working_copy_root;
 use std::path::Path;
 
 /// The anchor of `launch_dir`. The directory need not exist (a client can report one that has since gone):
@@ -14,10 +14,7 @@ use std::path::Path;
 pub fn resolve_repo_anchor(launch_dir: &Path) -> RepoAnchor {
     let launch_dir = canonical_path(launch_dir);
     let common_dir = git_common_dir(&launch_dir);
-    let root = match (
-        &common_dir,
-        git_worktree_root(&launch_dir, GitEnvPolicy::Lifecycle),
-    ) {
+    let root = match (&common_dir, working_copy_root(&default_vcs(), &launch_dir)) {
         (Some(_), Some(root)) => root,
         _ => launch_dir.clone(),
     };

@@ -13,20 +13,20 @@ fn record(root: &str, flags: u32, common_dir: Option<&str>, seed_nonce: Option<&
 }
 
 #[test]
-fn zut_empty_json_is_an_array_with_a_newline() {
-    assert_eq!(format_project_list(&[], true, &ASCII_GLYPHS), "[]\n");
+fn zut_empty_json_is_an_object_with_an_empty_projects_array_and_a_newline() {
+    assert_eq!(format_project_list(&[], true, &ASCII_GLYPHS), "{\n  \"projects\": []\n}\n");
 }
 
 #[test]
 fn zut_json_pretty_prints_null_common_dir_and_omits_missing_nonce() {
     let projects = [record("/a", 0, None, None)];
-    assert_eq!(format_project_list(&projects, true, &ASCII_GLYPHS), "[\n  {\n    \"root\": \"/a\",\n    \"commonDir\": null,\n    \"flags\": 0,\n    \"registeredAt\": \"2026-01-02T03:04:05.000Z\"\n  }\n]\n");
+    assert_eq!(format_project_list(&projects, true, &ASCII_GLYPHS), "{\n  \"projects\": [\n    {\n      \"root\": \"/a\",\n      \"commonDir\": null,\n      \"flags\": 0,\n      \"registeredAt\": \"2026-01-02T03:04:05.000Z\"\n    }\n  ]\n}\n");
 }
 
 #[test]
 fn zut_json_pretty_prints_common_dir_and_seed_nonce() {
     let projects = [record("/a", 3, Some("/repo/.git"), Some("nonce"))];
-    assert_eq!(format_project_list(&projects, true, &ASCII_GLYPHS), "[\n  {\n    \"root\": \"/a\",\n    \"commonDir\": \"/repo/.git\",\n    \"flags\": 3,\n    \"registeredAt\": \"2026-01-02T03:04:05.000Z\",\n    \"seedNonce\": \"nonce\"\n  }\n]\n");
+    assert_eq!(format_project_list(&projects, true, &ASCII_GLYPHS), "{\n  \"projects\": [\n    {\n      \"root\": \"/a\",\n      \"commonDir\": \"/repo/.git\",\n      \"flags\": 3,\n      \"registeredAt\": \"2026-01-02T03:04:05.000Z\",\n      \"seedNonce\": \"nonce\"\n    }\n  ]\n}\n");
 }
 
 #[test]

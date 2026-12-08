@@ -18,7 +18,7 @@ use std::path::Path;
 const FORM: XiuForm = XiuForm {
     command: "parse-check",
     tool: "codegraph_parse_check",
-    operand: "path",
+    operands: &["path"],
     variadic: false,
     tool_args,
     render: render_parse_check_text,

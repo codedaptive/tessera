@@ -274,8 +274,15 @@ fn validation_files_pattern_is_the_forks_unanchored_glob() {
 fn validation_files_with_nothing_left_after_the_filters_says_so_and_succeeds() {
     let _slot = process_slot(false);
     let info = format!("{} No files found matching the criteria.\n", UNICODE_GLYPHS.info);
-    assert_eq!(masked(fixture().run(&["files", "--pattern", "nomatch"])), ok_text(info.clone()));
-    assert_eq!(fixture().run(&["files", "--filter", "nowhere", "-j"]), ok(info));
+    assert_eq!(masked(fixture().run(&["files", "--pattern", "nomatch"])), ok_text(info));
+    // Under `--json` nothing matching is the empty answer (SPEC-codegraph-server rule 53): the empty `files` list, then
+    // the index state; the fixture's real index run finished, so no completeness, and nothing listed is stale.
+    let empty = fixture().run(&["files", "--filter", "nowhere", "-j"]);
+    assert_eq!((empty.code, empty.err.as_str()), (0, ""), "{empty:?}");
+    let value: Value = serde_json::from_str(&empty.out).unwrap();
+    assert_eq!(value.as_object().unwrap().keys().collect::<Vec<_>>(), ["files", "indexState"], "{value}");
+    assert_eq!(value["files"], json!([]));
+    assert!(!value["indexState"].as_array().unwrap().is_empty(), "{value}");
 }
 
 #[test]
@@ -303,14 +310,21 @@ fn validation_files_json_is_every_record_pretty_printed_with_its_errors() {
         .iter()
         .map(|r| {
             format!(
-                "  {{\n    \"path\": {},\n    \"isTest\": false,\n    \"language\": {},\n    \"nodeCount\": {},\n    \"size\": {},\n    \"errors\": []\n  }}",
+                "    {{\n      \"path\": {},\n      \"isTest\": false,\n      \"language\": {},\n      \"nodeCount\": {},\n      \"size\": {},\n      \"errors\": []\n    }}",
                 json!(r.path), json!(language(r)), r.node_count, r.size
             )
         })
         .collect();
-    let expected = ok(format!("[\n{}\n]\n", items.join(",\n")));
-    assert_eq!(p.run(&["files", "-j"]), expected);
-    assert_eq!(p.run(&["files", "--json", "--format", "flat"]), expected);
+    // One object (SPEC-codegraph-server rule 53): the `files` list of the records, then the index state of the
+    // fixture's finished index, so no completeness, and no stale file.
+    let records_text = format!("{{\n  \"files\": [\n{}\n  ],\n  \"indexState\": ", items.join(",\n"));
+    for args in [&["files", "-j"][..], &["files", "--json", "--format", "flat"][..]] {
+        let r = p.run(args);
+        assert_eq!((r.code, r.err.as_str()), (0, ""), "{args:?}: {r:?}");
+        assert!(r.out.starts_with(&records_text), "{args:?}: {}", r.out);
+        let value: Value = serde_json::from_str(&r.out).unwrap();
+        assert_eq!(value.as_object().unwrap().keys().collect::<Vec<_>>(), ["files", "indexState"], "{args:?}");
+    }
 }
 
 #[test]

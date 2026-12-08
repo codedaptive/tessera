@@ -6,6 +6,7 @@ mod integration {
     use server_core::projects::OpenProjects;
     use server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
     use shared::Language;
+    use store::StateRead;
     use std::path::Path;
     use std::sync::Arc;
     use tool_support::project::open_indexed_project;
@@ -36,13 +37,22 @@ mod integration {
         project
     }
 
+    /// The write count of `p`'s one layer, read from its index, which records no revision.
+    fn layer_writes(p: &TestProject) -> u64 {
+        let opened = p.open();
+        let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+        opened.close().unwrap();
+        assert_eq!(states[0].recorded_revision, None);
+        states[0].writes
+    }
+
     #[test]
     fn rit_text_hits_match_formatter_with_scope() {
         let p = fixture();
         let options = GrepOptions { in_prefix: Some("src".into()), ..Default::default() };
         let result = grep_index(&p.open(), "TOKEN", &options).unwrap();
         assert!(result.total_hits > 0);
-        assert_eq!(run(&["TOKEN", "--in", "src"], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write 0\n", format_grep_result(&result)), String::new()));
+        assert_eq!(run(&["TOKEN", "--in", "src"], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write {}\n", format_grep_result(&result), layer_writes(&p)), String::new()));
     }
 
     #[test]
@@ -51,7 +61,7 @@ mod integration {
         let opts = GrepOptions { fixed: true, ..Default::default() };
         let result = grep_index(&p.open(), "remap(verb:", &opts).unwrap();
         assert!(result.total_hits > 0);
-        assert_eq!(run(&["remap(verb:", "--fixed"], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write 0\n", format_grep_result(&result)), String::new()));
+        assert_eq!(run(&["remap(verb:", "--fixed"], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write {}\n", format_grep_result(&result), layer_writes(&p)), String::new()));
     }
 
     #[test]
@@ -61,7 +71,7 @@ mod integration {
         let result = grep_index(&p.open(), "mixedcase", &opts).unwrap();
         assert!(result.total_hits > 0);
         for flag in ["-i", "--ignore-case"] {
-            assert_eq!(run(&["mixedcase", flag], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write 0\n", format_grep_result(&result)), String::new()));
+            assert_eq!(run(&["mixedcase", flag], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write {}\n", format_grep_result(&result), layer_writes(&p)), String::new()));
         }
     }
 
@@ -70,7 +80,7 @@ mod integration {
         let p = fixture();
         let result = grep_index(&p.open(), "zzzNoSuchThing", &GrepOptions::default()).unwrap();
         assert_eq!(result.total_hits, 0);
-        assert_eq!(run(&["zzzNoSuchThing"], p.root()), (0, String::new(), format!("{}\n\nIndex: no revision write 0\n", zero_hit_note(&result))));
+        assert_eq!(run(&["zzzNoSuchThing"], p.root()), (0, String::new(), format!("{}\n\nIndex: no revision write {}\n", zero_hit_note(&result), layer_writes(&p))));
     }
 
     #[test]
@@ -81,7 +91,8 @@ mod integration {
         assert!(result.total_hits > 0);
         let body = grep_result_json(&result);
         let folder = serde_json::to_string(&p.root().to_string_lossy()).unwrap();
-        let expected = format!("{},\n  \"indexState\": [\n    {{\n      \"folder\": {folder},\n      \"revision\": null,\n      \"writes\": 0\n    }}\n  ],\n  \"staleFiles\": [\n    \"src/app.ts\"\n  ]\n}}\n", body.trim_end_matches('}').trim_end());
+        let writes = layer_writes(&p);
+        let expected = format!("{},\n  \"indexState\": [\n    {{\n      \"folder\": {folder},\n      \"revision\": null,\n      \"writes\": {writes}\n    }}\n  ],\n  \"staleFiles\": [\n    \"src/app.ts\"\n  ]\n}}\n", body.trim_end_matches('}').trim_end());
         assert_eq!(run(&["TOKEN", "--in", "src", "--json"], p.root()), (0, expected, String::new()));
     }
 
@@ -94,7 +105,7 @@ mod integration {
         assert_eq!(json["totalHits"], 0);
         assert_eq!(json["groups"], serde_json::json!([]));
         assert_eq!(json["filesSearched"], 1);
-        assert_eq!(json["indexState"], serde_json::json!([{ "folder": p.root(), "revision": null, "writes": 0 }]));
+        assert_eq!(json["indexState"], serde_json::json!([{ "folder": p.root(), "revision": null, "writes": layer_writes(&p) }]));
         assert!(json.get("staleFiles").is_none());
     }
 
@@ -119,7 +130,7 @@ mod integration {
         let opts = GrepOptions { in_prefix: Some("src".into()), ignore_case: true, ..Default::default() };
         let result = grep_index(&p.open(), "token", &opts).unwrap();
         assert!(result.total_hits > 0);
-        assert_eq!(run(&["-i", "--in", "src", "token", "-p", p.root().to_str().unwrap()], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write 0\n", format_grep_result(&result)), String::new()));
+        assert_eq!(run(&["-i", "--in", "src", "token", "-p", p.root().to_str().unwrap()], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write {}\n", format_grep_result(&result), layer_writes(&p)), String::new()));
     }
 
     #[test]
@@ -128,6 +139,6 @@ mod integration {
         let opts = GrepOptions { fixed: true, ..Default::default() };
         let result = grep_index(&p.open(), "-dash", &opts).unwrap();
         assert!(result.total_hits > 0);
-        assert_eq!(run(&["--fixed", "--", "-dash"], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write 0\n", format_grep_result(&result)), String::new()));
+        assert_eq!(run(&["--fixed", "--", "-dash"], p.root()), (0, format!("{}\nStale: src/app.ts\nIndex: no revision write {}\n", format_grep_result(&result), layer_writes(&p)), String::new()));
     }
 }

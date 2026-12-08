@@ -3,14 +3,15 @@
 use ::builder::registry::{RegisteredProject, PROJECT_FLAG_PINNED, PROJECT_FLAG_SEEDED};
 use ::cli_support::Glyphs;
 
-/// The registry listing. As JSON: the records pretty-printed with two-space indents, as `JSON.stringify(projects,
-/// null, 2)`, `[]` when there are none. As text: one line per record, `<root>  <flags>  registered <time>`, then
+/// The registry listing. As JSON: one object holding the records as its array `projects`, pretty-printed with
+/// two-space indents, `{"projects": []}` when there are none (the listing reads no index, so it has no `completeness`
+/// or `indexState`). As text: one line per record, `<root>  <flags>  registered <time>`, then
 /// `  repo <common dir>` when it has a non-empty common dir; the flags are `pinned` and `seeded` joined by `,`, or `-`
 /// with neither. An empty registry is the info line `No registered projects.`. Every line ends in a newline.
 pub(crate) fn format_project_list(projects: &[RegisteredProject], json: bool, glyphs: &Glyphs) -> String {
     if json {
         // Serialising these plain records cannot fail.
-        return serde_json::to_string_pretty(projects).unwrap_or_default() + "\n";
+        return serde_json::to_string_pretty(&serde_json::json!({ "projects": projects })).unwrap_or_default() + "\n";
     }
     if projects.is_empty() {
         return format!("{} No registered projects.\n", glyphs.colors.paint(glyphs.colors.blue, glyphs.info));

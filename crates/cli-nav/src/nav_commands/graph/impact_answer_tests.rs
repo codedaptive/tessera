@@ -6,6 +6,7 @@ use super::impact_answer;
 use crate::nav_commands::support::NavArgs;
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Edge, Node};
+use ::store::{IndexCompletion, LayerState, StateRead};
 use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Value};
 
@@ -26,6 +27,14 @@ fn project() -> TestProject {
     TestProject::with_rows("nav-impact-answer", &nodes, &[edge], &[], true)
 }
 
+/// The project's one layer state, read from its index.
+fn layer_state(project: &TestProject) -> LayerState {
+    let opened = project.open();
+    let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+    opened.close().unwrap();
+    states[0].clone()
+}
+
 fn run(project: &TestProject, symbol: &str, options: &[(&str, &str)]) -> String {
     let opened = project.open();
     let args = NavArgs {
@@ -41,7 +50,20 @@ fn run(project: &TestProject, symbol: &str, options: &[(&str, &str)]) -> String 
 #[test]
 fn zut_impact_answer() {
     let p = project();
-    let unfinished = "the index's last build or sync did not finish";
+    // The fixture's index records no revision; whether its last job finished and its write count come from it.
+    let state = layer_state(&p);
+    assert_eq!(state.recorded_revision, None);
+    let unfinished: Option<&str> =
+        (state.completion != IndexCompletion::Complete).then_some("the index's last build or sync did not finish");
+    let index = format!("Index: no revision write {}\n", state.writes);
+    let found_end = match unfinished {
+        Some(detail) => format!("May be missing edges: 1 edge bound by name only; {detail}"),
+        None => "May be missing edges: 1 edge bound by name only".to_string(),
+    };
+    let missing_end = match unfinished {
+        Some(detail) => format!("May be missing edges: {detail}"),
+        None => "Complete.".to_string(),
+    };
     let rows = [
         (
             "found: the fork's text, the uncertain entry marked, then the end",
@@ -50,13 +72,13 @@ fn zut_impact_answer() {
                 "\nImpact of changing \"parseToken\" — 2 affected symbols:\n\nfunction parseToken (typescript) — lex.ts:1\n\
                  lex.ts\n  function    parseToken:1\n\n\
                  main.ts\n  function    caller:1 [reached only through uncertain edges]\n\n\
-                 May be missing edges: 1 edge bound by name only; {unfinished}\nIndex: no revision write 0\n"
+                 {found_end}\n{index}"
             ),
         ),
         (
             "not found: the info line, then the end",
             "zzzq",
-            format!("{} Symbol \"zzzq\" not found\n\nMay be missing edges: {unfinished}\nIndex: no revision write 0\n", G.info),
+            format!("{} Symbol \"zzzq\" not found in the index\n\n{missing_end}\n{index}", G.info),
         ),
     ];
     for (case, symbol, expected) in rows {
@@ -69,6 +91,7 @@ fn zut_impact_answer() {
     let affected = &value["definitions"][0]["affected"];
     assert_eq!((&affected[0]["uncertainPath"], &affected[1]["id"], &affected[1]["uncertainPath"]), (&json!(false), &json!("c"), &json!(true)));
     let kinds: Vec<&str> = value["completeness"]["reasons"].as_array().unwrap().iter().map(|r| r["kind"].as_str().unwrap()).collect();
-    assert_eq!(kinds, ["name-only", "incomplete-index"]);
-    assert_eq!((&value["indexState"][0]["revision"], &value["indexState"][0]["writes"]), (&Value::Null, &json!(0)));
+    let expected_kinds: &[&str] = if unfinished.is_some() { &["name-only", "incomplete-index"] } else { &["name-only"] };
+    assert_eq!(kinds, expected_kinds);
+    assert_eq!((&value["indexState"][0]["revision"], &value["indexState"][0]["writes"]), (&Value::Null, &json!(state.writes)));
 }

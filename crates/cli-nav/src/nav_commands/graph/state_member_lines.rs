@@ -1,5 +1,5 @@
-//! The lines a graph answer ends with, from the state members of its JSON object (SPEC-codegraph-server rules 45
-//! and 53).
+//! The lines a graph answer ends with, from the state members of its JSON object (SPEC-codegraph-server rules 45,
+//! 53 and 56).
 
 use ::store::{IndexCompletion, LayerId, LayerState};
 use ::tool_support::completeness::{
@@ -20,8 +20,8 @@ const REASON_KINDS: [ReasonKind; 8] = [
 ];
 
 /// The end of the MCP text answer for the object `value` holds, each line ending "\n":
-/// `completeness_line` over the reasons of `completeness` when `value` has that member (a settled
-/// callees answer has none, so it gets no such line), then `stale_file_lines` over `staleFiles` when
+/// `completeness_line` over the reasons of `completeness` when `value` has that member (an answer rule
+/// 45 does not name has it only from an incomplete index, rule 56), then `stale_file_lines` over `staleFiles` when
 /// present, then `index_state_line` over `indexState`. The formats are the tools' own; only the
 /// values are read back from JSON. `index_state_line` reads a layer's revision and write count
 /// alone, so the layer is named by its folder and counted complete.

@@ -1,8 +1,8 @@
 //! `render_status_json`: the fork's `status --json` object of an initialized project.
 
 use super::backend_label::backend_label;
-use super::status_completeness::status_completeness;
 use super::status_facts::StatusFacts;
+use ::cli_support::incomplete_index_alone;
 use ::serde_json::{json, Map, Value};
 use ::shared::iso_utc;
 use ::tool_support::completeness::{completeness_json, index_state_json};
@@ -59,7 +59,7 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
             "filesWithParseErrors": facts.health.parse_errors.len(),
         },
     });
-    if let Some(completeness) = status_completeness(&facts.layer_states) {
+    if let Some(completeness) = incomplete_index_alone(&facts.layer_states) {
         value["completeness"] = completeness_json(&completeness);
     }
     value["indexState"] = index_state_json(&facts.layer_states);

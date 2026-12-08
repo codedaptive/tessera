@@ -76,7 +76,8 @@ mod integration {
         fn list_json(&self) -> Vec<serde_json::Value> {
             let (status, out, err) = self.run(&["list", "--json"]);
             assert_eq!((status, err.as_str()), (0, ""));
-            serde_json::from_str(&out).unwrap()
+            let mut listing: serde_json::Value = serde_json::from_str(&out).unwrap();
+            serde_json::from_value(listing["projects"].take()).unwrap()
         }
     }
 

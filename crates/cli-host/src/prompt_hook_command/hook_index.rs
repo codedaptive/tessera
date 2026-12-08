@@ -19,6 +19,6 @@ pub(super) trait HookIndex {
     /// The index's verified segment matches for the prose `words` (the fork's `getSegmentMatches`): at most 6, the
     /// fork's default limit; empty when the lookup fails.
     fn segment_matches(&self, words: &[String]) -> Vec<SegmentMatch>;
-    /// Close the index; a failure to close changes nothing the hook does.
+    /// Let go of the hook's share of the index; the machine server's table keeps it open for its other calls.
     fn close(self: Box<Self>);
 }
