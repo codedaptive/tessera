@@ -11,6 +11,8 @@
 //! while a `.codegraph` symlink to the selected index, two `codegraph.db` symlinks to one file, a project
 //! moved within one filesystem and a hard-linked database do not.
 //! A detected reused PID is foreign regardless of those exemptions.
+//! The `_at_path` forms read, mark and test a lock at an explicit path, judged against a caller-supplied
+//! index identity (a named index folder); the root-based forms call them with the default folder's.
 
 #[cfg(test)]
 mod with_rebuild_locks_tests;
@@ -36,12 +38,18 @@ mod is_foreign_lock_record_with_identity;
 pub mod read_index_identity_at_database;
 pub mod release_writer_lock_at_path;
 pub mod try_acquire_writer_lock_at_path;
+pub mod read_writer_lock_at_path;
+pub mod mark_writer_ready_at_path;
+pub mod is_rebuild_in_progress_at_path;
 pub mod with_rebuild_locks_at_database;
 mod writer_lock_info_stamped_with_identity;
 pub(crate) use is_foreign_lock_record_with_identity::is_foreign_lock_record_with_identity;
 pub use read_index_identity_at_database::read_index_identity_at_database;
 pub use release_writer_lock_at_path::release_writer_lock_at_path;
 pub use try_acquire_writer_lock_at_path::try_acquire_writer_lock_at_path;
+pub use read_writer_lock_at_path::read_writer_lock_at_path;
+pub use mark_writer_ready_at_path::mark_writer_ready_at_path;
+pub use is_rebuild_in_progress_at_path::is_rebuild_in_progress_at_path;
 pub use with_rebuild_locks_at_database::with_rebuild_locks_at_database;
 pub use decode_writer_lock::decode_writer_lock;
 pub use index_identity::IndexIdentity;
@@ -104,3 +112,9 @@ mod read_index_identity_at_database_tests;
 mod writer_lock_info_stamped_with_identity_tests;
 #[cfg(test)]
 mod is_foreign_lock_record_with_identity_tests;
+#[cfg(test)]
+mod read_writer_lock_at_path_tests;
+#[cfg(test)]
+mod mark_writer_ready_at_path_tests;
+#[cfg(test)]
+mod is_rebuild_in_progress_at_path_tests;
