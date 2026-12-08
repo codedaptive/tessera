@@ -1,6 +1,6 @@
 //! `resolve_scoped_step` on a real store: `Some(files)` tries only those files' pending references, `Some(&[])` tries
 //! nothing and still `Ran`, `None` tries every one. Joins the step, the store's pending reads and writes, and the
-//! store driver (S-91, the sync's first pass over its changed files).
+//! store driver (the sync's first pass over its changed files).
 
 mod integration {
     use ::repo_state::git::temp_dir;

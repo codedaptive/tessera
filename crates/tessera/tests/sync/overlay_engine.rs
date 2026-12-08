@@ -171,7 +171,7 @@ fn zit_fold_in_updates_only_the_landed_files() {
 }
 
 #[test]
-fn zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again() {
+fn zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_marks_and_folds_again() {
     let tree = temp_tree("fold-interrupted");
     let root = tree.root.join("base");
     repository(&root);
@@ -179,6 +179,7 @@ fn zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again()
     let base = build(&root, &tree.root.join("base.db"), &vcs);
     let layer = LayeredStore::create(&tree.root.join("overlay.db"), Box::new(Store::open_reader(base.path()).unwrap())).unwrap().into_store();
     assert!(layer.file_by_path("keep.rs").unwrap().is_some(), "the layer answers while the base is where it was pinned");
+    let built = git(&root, &["rev-parse", "HEAD"]);
     let head = land(&root);
     let cancel = AtomicBool::new(false);
     let mut progress = |p: &IndexProgress| {
@@ -189,8 +190,10 @@ fn zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again()
     let result = fold_in(&root, &base, &vcs, &options(&vcs), &mut None, &mut progress, Some(&cancel)).unwrap();
     assert!(cancel.load(Ordering::SeqCst), "the first file was not written");
     assert!(result.is_some_and(|r| r.cancelled));
-    assert!(base.metadata(INDEXED_AT_COMMIT_KEY).unwrap().unwrap_or_default().is_empty());
+    assert_eq!(base.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(built), "the last finished revision, kept mid-fold");
+    assert_eq!(base.completion().unwrap(), ::store::IndexCompletion::Incomplete);
     assert!(!base.metadata(FOLD_IN_KEY).unwrap().unwrap_or_default().is_empty());
+    assert!(matches!(::index::overlay::base_claim(&base), Err(::index::overlay::OverlayError::BaseMoving)));
     assert!(matches!(layer.file_by_path("keep.rs"), Err(StoreError::StaleLayer { .. })));
     let completed = fold_in(&root, &base, &vcs, &options(&vcs), &mut None, &mut |_| {}, None).unwrap().unwrap();
     assert!(completed.success && !completed.cancelled, "{completed:?}");

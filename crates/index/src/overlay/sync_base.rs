@@ -2,9 +2,11 @@
 //!
 //! Proven by the ZITs `zit_base_sync_folds_changed_paths_and_syncs_whole_tree_without_a_revision`, in its
 //! `recorded_revision` and `no_revision` cases (crates/tessera/tests/sync/overlay_wire.rs), and
-//! `zit_seed_catch_up_folds_the_uncommitted_edit` (crates/tessera/tests/sync/seed_catch_up_fold.rs),
-//! and `zit_a_catch_up_after_a_commit_that_changes_no_file_records_the_head_without_a_job`
-//! (crates/tessera/tests/sync/sync_freshness.rs).
+//! `zit_seed_catch_up_syncs_the_uncommitted_edit_at_an_unmoved_head` (crates/tessera/tests/sync/seed_catch_up_fold.rs),
+//! `zit_a_catch_up_after_a_commit_that_changes_no_file_records_the_head_without_a_job` and
+//! `zit_first_reads_on_a_current_index_write_nothing` (crates/tessera/tests/sync/sync_freshness.rs), and
+//! `zit_a_copy_names_the_siblings_revision_until_its_catch_up_finishes`
+//! (crates/tessera/tests/sync/builder_seed_from_sibling.rs).
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -20,8 +22,9 @@ use ::watcher::ChangeSet;
 
 /// Syncs the index root `root` into `store`. It folds first (`fold_in`, which syncs the paths that changed, or the whole
 /// tree when one of them is a scope file or, on a resumed fold, the scope digest differs from the base's): a fold's
-/// result is the answer. When there is nothing to fold (no fold under way and either the scope digest differs from the
-/// base's or no path changed between the base's commit and HEAD and no uncommitted paths now or held), no revision to fold from (among them a base whose last job did not finish:
+/// result is the answer. When there is nothing to fold (no fold under way and either HEAD is the base's commit, the
+/// scope digest differs from the base's, or no path changed between the base's commit and HEAD and no uncommitted paths
+/// now or held), no revision to fold from (among them a base whose last job did not finish:
 /// `fold_start` answers `NoRevision` for a base with no fold under way whose completion is not `Complete`), or version
 /// control cannot answer, it runs a whole-tree `sync_project_with_store` with git state on (`vcs`), which records the
 /// commit and the scope digest so the next sync can fold; with no row to write on a complete index it is one unmarked write

@@ -1,6 +1,6 @@
-//! Tests of `IndexOptions`. The clone case is a ZUT: it builds the options by hand. The default case is a ZIT, in
-//! `mod integration`: `IndexOptions::default()` reads CODEGRAPH_NO_PARALLEL_RESOLVE and CODEGRAPH_RESOLVE_WORKERS from
-//! the environment.
+//! Tests of `IndexOptions`. The clone case is a unit test: it builds the options by hand. The default case is an
+//! integration test, in `mod integration`: `IndexOptions::default()` reads CODEGRAPH_NO_PARALLEL_RESOLVE and
+//! CODEGRAPH_RESOLVE_WORKERS from the environment.
 
 use super::IndexOptions;
 use ::source_files::ScanConfig;

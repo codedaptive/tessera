@@ -1,4 +1,4 @@
-//! `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` end to end (Orc #8388): a real builder process, started by `BuilderClient`
+//! `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` end to end: a real builder process, started by `BuilderClient`
 //! with the knob in its environment, reads it in its cold-build job. Set to an hour, the job parks holding
 //! `rebuild.pid` (mode `cold-build`, the builder's pid) with no database yet, as the fork's cold-build.ts:107-117
 //! (4fdda779) orders it; the client's stop then ends the wait, the build runs to its end and the builder exits.

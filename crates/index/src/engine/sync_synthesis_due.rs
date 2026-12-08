@@ -1,6 +1,7 @@
 //! `sync_synthesis_due`: whether a sync marks synthesis pending before it writes anything.
 //!
-//! Proven by the ZIT `zit_overlay_build_writes_only_the_changed_files` (crates/tessera/tests/sync/overlay_engine.rs).
+//! Proven by the integration test `zit_overlay_build_writes_only_the_changed_files`
+//! (crates/tessera/tests/sync/overlay_engine.rs).
 
 use ::resolve::synthesis::synthesis_due;
 use ::store::schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};

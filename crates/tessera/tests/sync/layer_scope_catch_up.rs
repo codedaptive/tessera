@@ -3,9 +3,9 @@
 use std::path::PathBuf;
 
 use ::index::overlay::catch_up_overlay;
-use ::index::{index_repo, IndexOptions, NoSearchSink};
+use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::GitVcs;
-use ::store::Store;
+use ::store::{LayeredStore, Store, StoreBatch};
 
 use crate::support::{git, temp_tree, write, TempTree};
 
@@ -66,6 +66,61 @@ fn zit_scope_layer_edit_rebuilds_the_merged_view() {
     let cold = Store::open_writer(&f.tree.root.join("cold.db")).unwrap();
     assert!(index_repo(&f.folder, &cold, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
     assert_eq!(files(&layer), files(&cold));
+}
+
+fn scope_file_edit_rebuilds_the_merged_view(name: &str, path: &str, contents: &str) {
+    let vcs = GitVcs::default();
+    let f = Fixture::new(name, &vcs);
+    let (layer, result) = f.catch_up(&vcs);
+    assert!(result.unwrap().success);
+    assert!(layer.file_by_path("out.rs").unwrap().is_some());
+    drop(layer);
+    write(&f.folder, path, contents);
+    let (layer, result) = f.catch_up(&vcs);
+    assert!(result.is_some_and(|r| r.success), "scope edit must rebuild the current layer: {path}");
+    assert!(layer.file_by_path("out.rs").unwrap().is_none(), "{path}");
+    let cold = Store::open_writer(&f.tree.root.join("cold.db")).unwrap();
+    let cold_options = IndexOptions {
+        scan: Some(::watcher::project_index::project_scan_config(&f.folder, None)), ..options(&vcs)
+    };
+    assert!(index_repo(&f.folder, &cold, &cold_options, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    assert_eq!(files(&layer), files(&cold), "{path}");
+}
+
+#[test]
+fn zit_scope_layer_codegraph_json_edit_rebuilds_the_merged_view() {
+    scope_file_edit_rebuilds_the_merged_view("layer-scope-config", "codegraph.json", r#"{"exclude":["out.rs"]}"#);
+}
+
+#[test]
+fn zit_scope_layer_gitignore_edit_rebuilds_the_merged_view() {
+    scope_file_edit_rebuilds_the_merged_view("layer-scope-gitignore", ".gitignore", "out.rs\n");
+}
+
+#[test]
+fn zit_scope_stacked_layer_without_own_digest_rebuilds() {
+    let vcs = GitVcs::default();
+    let f = Fixture::new("layer-scope-stacked", &vcs);
+    let (lower, result) = f.catch_up(&vcs);
+    assert!(result.unwrap().success);
+    let pin = lower.content_revision().unwrap().to_string();
+    drop(lower);
+    let lower_db = f.tree.root.join("layer.db");
+    let upper_db = f.tree.root.join("upper.db");
+    let lower_reader = || LayeredStore::open_reader(&lower_db, Box::new(Store::open_reader(f.base.path()).unwrap())).unwrap();
+    let layer = LayeredStore::create(&upper_db, Box::new(lower_reader())).unwrap();
+    layer.begin_index_job(1_000).unwrap();
+    layer.write_batch_with_metadata(&StoreBatch::default(), &[
+        (::store::schema::BASE_CONTENT_REVISION_KEY, &pin),
+        (INDEXED_AT_COMMIT_KEY, &git(&f.folder, &["rev-parse", "HEAD"])),
+    ], 1_000).unwrap();
+    layer.into_store().finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
+    let (upper, result) = catch_up_overlay(&upper_db, Box::new(lower_reader()), &vcs, &f.folder,
+        false, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.is_some_and(|r| r.success), "missing own digest must rebuild the upper layer");
+    drop(upper);
+    let upper = LayeredStore::open_reader(&upper_db, Box::new(lower_reader())).unwrap();
+    assert!(!upper.own_metadata("layer_scope_digest").unwrap().unwrap_or_default().is_empty());
 }
 
 #[test]

@@ -1,4 +1,4 @@
-//! A seeded worktree catches up by folding the paths that changed (the whole tree when one is a scope file) and answers as a cold build does. A killed state (the incomplete mark set, `index_state` "indexing") ends complete.
+//! A seeded worktree catches up by folding the paths that changed (the whole tree when one is a scope file) and answers as a cold build does. A left-over incomplete mark and `index_state` "indexing" end complete.
 
 use ::builder::seed::seed_from_sibling;
 use ::index::overlay::sync_base;
@@ -15,7 +15,7 @@ fn options(vcs: &GitVcs) -> IndexOptions<'_> {
 }
 
 #[test]
-fn zit_seed_catch_up_folds_the_uncommitted_edit() {
+fn zit_seed_catch_up_syncs_the_uncommitted_edit_at_an_unmoved_head() {
     let tree = temp_tree("seed-catch-up-fold");
     let source = tree.root.join("source");
     let target = tree.root.join("target");
@@ -48,7 +48,8 @@ fn zit_seed_catch_up_folds_the_uncommitted_edit() {
     assert_eq!(result.modified, ["edit.rs"]);
     assert!(result.added.is_empty());
     assert!(result.removed.is_empty());
-    assert_eq!(result.files_checked, 1, "files_checked={}, re-extracted={}", result.files_checked, result.extraction.files_discovered);
+    // HEAD has not moved, so the catch-up is the whole-tree sync: it checks all four files and re-extracts the edit.
+    assert_eq!(result.files_checked, 4, "files_checked={}, re-extracted={}", result.files_checked, result.extraction.files_discovered);
     assert_eq!(result.extraction.files_discovered, 1);
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head));
 
@@ -158,16 +159,16 @@ fn zit_seed_catch_up_a_committed_gitignore_drops_the_rows_it_excludes() {
 }
 
 #[test]
-fn zit_seed_catch_up_closes_a_killed_index_state() {
-    for (name, path, body, killed_build) in [
+fn zit_done15_seed_catch_up_closes_a_left_over_incomplete_mark() {
+    for (name, path, body, incomplete_mark) in [
         ("a .gitignore fold closes a leftover indexing state", ".gitignore", "gen.rs\n", false),
-        ("a killed cold build (incomplete mark set) is finished by the whole-tree sync", "edit.rs", "pub fn edited() {}\n", true),
+        ("an incomplete mark left set is cleared by the whole-tree sync", "edit.rs", "pub fn edited() {}\n", true),
     ] {
         let tree = temp_tree(&format!("seed-catch-up-state-{path}"));
         let vcs = GitVcs::default();
         let store = seeded_store(&tree.root, &vcs);
         let target = tree.root.join("target");
-        if killed_build {
+        if incomplete_mark {
             store.begin_index_job(1).unwrap();
         }
         store.set_metadata(INDEX_STATE_KEY, "indexing", 1).unwrap();
@@ -192,6 +193,8 @@ fn zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path() {
     let wiped = ::shared::FileRecord { node_count: 0, errors: None, ..before };
     store.write_batch(&StoreBatch { files: &[wiped], ..StoreBatch::default() }).unwrap();
     write(&target, "edit.rs", "pub fn edited() {}\n");
+    // A commit moves HEAD off the seeded revision, so the catch-up folds rather than syncing the whole tree.
+    git(&target, &["commit", "-q", "-am", "edit"]);
 
     let result = sync_base(&target, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.success, "{result:?}");
@@ -201,7 +204,7 @@ fn zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path() {
 }
 
 #[test]
-fn zit_seed_catch_up_a_reverted_edit_folds_back_to_the_cold_answers() {
+fn zit_seed_catch_up_a_reverted_edit_syncs_back_to_the_cold_answers() {
     let tree = temp_tree("seed-catch-up-revert");
     let vcs = GitVcs::default();
     let store = seeded_store(&tree.root, &vcs);
@@ -218,7 +221,7 @@ fn zit_seed_catch_up_a_reverted_edit_folds_back_to_the_cold_answers() {
     assert!(git(&target, &["status", "--porcelain"]).is_empty());
     let result = sync_base(&target, &store, &mut None, &vcs, &options(&vcs), &mut |_| {}, None).unwrap();
     assert!(result.success, "{result:?}");
-    assert_eq!(result.files_checked, 1, "{result:?}");
+    assert_eq!(result.modified, ["edit.rs"], "only the reverted file is extracted again: {result:?}");
     assert_cold(&tree.root, &store, &vcs);
 }
 

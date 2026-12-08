@@ -1,12 +1,7 @@
-//! Sync rebind (R-24 1b, sync-rebind-reopen): an incremental sync must reach the edges a cold build of the same
-//! tree reaches, though resolution binds a name project-wide and the sync re-reads only the files that changed.
-//! The cases are the fork's convergence suite (fork 4fdda779, `__tests__/sync-rebuild-convergence.test.ts`), named
-//! in workcrews/sync/ledger/reports/sync-rebind-reopen-preflight.md, "Fixture spec". Each caller file is left
-//! unchanged by the sync, so only a rebind can move its edge.
-//!
-//! At 4d98e14c six cases fail at an assertion (rename, both added-first cases, and in sync_rebind_sequence.rs the
-//! hub, the sequence and the parked call) and four already pass and stay as guards (line shift, move, delete,
-//! added-last). They land together with sync-rebind-reopen, once it turns them green.
+//! Sync rebind: an incremental sync must reach the edges a cold build of the same tree reaches, though resolution
+//! binds a name project-wide and the sync re-reads only the files that changed. The cases are the fork's convergence
+//! suite (fork 4fdda779, `__tests__/sync-rebuild-convergence.test.ts`). Each caller file is left unchanged by the
+//! sync, so only a rebind can move its edge.
 
 use crate::sync_rebind_support::indexed;
 

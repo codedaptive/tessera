@@ -56,6 +56,8 @@ fn zit_a_folded_one_file_catch_up_leaves_the_sidecar_stamped_and_a_reopen_does_n
     let before = base_files(&root);
     assert!(!before.is_empty());
     write(&root, "edit.rs", "pub fn edited() {}\n");
+    // Committed, so HEAD moves and the catch-up folds the one landed file; at an unmoved HEAD it is the whole-tree sync.
+    git(&root, &["commit", "-q", "-am", "edit"]);
 
     let db = database_path(&root);
     let store = Store::open_writer(&db).unwrap();

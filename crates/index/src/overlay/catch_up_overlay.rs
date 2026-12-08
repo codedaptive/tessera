@@ -2,9 +2,12 @@
 //! against the revision its base claims (`base_claim`).
 //!
 //! Proven by the ZITs `zit_catch_up_treats_an_empty_claim_or_fold_mark_as_a_moved_base`,
-//! `zit_overlay_plus_base_equals_one_index_synced_with_the_same_changes` and
-//! `zit_writer_open_finishes_a_stopped_overlay_build` (crates/tessera/tests/sync/overlay_wire.rs), and
-//! `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
+//! `zit_overlay_plus_base_equals_one_index_synced_with_the_same_changes`,
+//! `zit_writer_open_finishes_a_stopped_overlay_build` and `zit_overlay_without_own_commit_reads_stale`
+//! (crates/tessera/tests/sync/overlay_wire.rs), and `zit_scope_layer_edit_rebuilds_the_merged_view`,
+//! `zit_scope_layer_codegraph_json_edit_rebuilds_the_merged_view`,
+//! `zit_scope_layer_gitignore_edit_rebuilds_the_merged_view`, `zit_scope_layer_empty_digest_rebuilds_once` and
+//! `zit_scope_stacked_layer_without_own_digest_rebuilds`
 //! (crates/tessera/tests/sync/layer_scope_catch_up.rs).
 
 use std::path::Path;
@@ -20,7 +23,7 @@ use super::LAYER_SCOPE_DIGEST_KEY;
 use crate::engine::scope_digest;
 use crate::{IndexOptions, IndexProgress, SyncResult};
 use ::repo_state::{Revision, Vcs};
-use ::store::{LayeredStore, OverlayBase, Store, SyncReads};
+use ::store::{LayeredStore, OverlayBase, Store};
 
 /// Brings the overlay at `overlay_path` over `base` up to date with the working copy at `folder`, and returns its
 /// write handle (`LayeredStore::into_store`) with the sync it ran, if any.
@@ -31,11 +34,11 @@ use ::store::{LayeredStore, OverlayBase, Store, SyncReads};
 /// Then: no overlay file is `LayeredStore::create` and `build_overlay` against that commit; an existing one is opened
 /// and its `overlay_currency_of` decides. `Stale` is cleared (`LayeredStore::clear_overlay`) and built again; `Marked`
 /// is finished (`finish_overlay`); `Current` is returned as is, with no sync, only when `refresh` is not set and the
-/// layer's `LAYER_SCOPE_DIGEST_KEY` is recorded, not empty, and equal to `scope_digest` of `folder` now. Otherwise it is
-/// cleared and built again: `refresh` asks for a rebuild, since one picks up working-copy edits the changed set no
-/// longer names (a file reverted to the base's content); a layer with no digest reads as one whose scope changed, and
-/// a changed digest means the scope files changed while nothing watched, so the rebuild walks the folder against the
-/// base (spec rule 11, Scope files).
+/// layer's own `LAYER_SCOPE_DIGEST_KEY` is recorded, not empty, and equal to `scope_digest` of `folder` now.
+/// Otherwise it is cleared and built again: `refresh` asks for a rebuild, since one picks up working-copy edits the
+/// changed set no longer names (a file reverted to the base's content); a layer with no digest reads as one whose scope
+/// changed, and a changed digest means the scope files changed while nothing watched, so the rebuild walks the folder
+/// against the base (spec rule 11, Scope files).
 #[allow(clippy::too_many_arguments)] // the overlay, its base, the change source, refresh and sync's four: no natural grouping.
 pub fn catch_up_overlay(
     overlay_path: &Path,
@@ -72,10 +75,10 @@ pub fn catch_up_overlay(
     Ok((handle, Some(result)))
 }
 
-/// Whether `layer` recorded a scope digest (`LAYER_SCOPE_DIGEST_KEY`, read through the merged metadata: a full-index
-/// base never holds it, so a layer with none reads `None`; over a stacked layer the base layer's value shows through)
-/// that is not empty and equals `scope_digest` of `folder` now.
+/// Whether `layer` itself recorded a scope digest (`LAYER_SCOPE_DIGEST_KEY`, read with `LayeredStore::own_metadata`:
+/// the top layer's own value, never a base layer's, so a layer with none reads `None`) that is not empty and equals
+/// `scope_digest` of `folder` now.
 fn scope_unchanged(layer: &LayeredStore, vcs: &dyn Vcs, folder: &Path) -> Result<bool, OverlayError> {
-    let recorded = layer.metadata(LAYER_SCOPE_DIGEST_KEY).map_err(OverlayError::Store)?;
+    let recorded = layer.own_metadata(LAYER_SCOPE_DIGEST_KEY).map_err(OverlayError::Store)?;
     Ok(recorded.is_some_and(|digest| !digest.is_empty() && digest == scope_digest(vcs, folder)))
 }

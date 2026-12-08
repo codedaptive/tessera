@@ -1,7 +1,7 @@
 use super::{list_git_worktrees, GitWorktreeEntry};
 use crate::git::temp_dir;
-use crate::git::fake_vcs::FakeVcs;
-use crate::{Revision, SiblingWorkingCopy, VcsError};
+use crate::git::fake_vcs::{sibling, FakeVcs};
+use crate::{Revision, VcsError};
 
 #[test]
 fn canonicalizes_each_root_and_carries_heads_in_order() {
@@ -13,9 +13,9 @@ fn canonicalizes_each_root_and_carries_heads_in_order() {
     let bare = dir.join("bare.git");
     let gone = dir.join("gone");
     let vcs = FakeVcs { sibling_working_copies: Box::new(move |_| Ok(vec![
-        SiblingWorkingCopy { root: bare.clone(), revision: None },
-        SiblingWorkingCopy { root: main.clone(), revision: Some(Revision("1111aaaa".into())) },
-        SiblingWorkingCopy { root: gone.clone(), revision: Some(Revision("2222bbbb".into())) },
+        sibling(bare.clone(), None),
+        sibling(main.clone(), Some(Revision("1111aaaa".into()))),
+        sibling(gone.clone(), Some(Revision("2222bbbb".into()))),
     ])), ..FakeVcs::default() };
     assert_eq!(list_git_worktrees(&vcs, &dir.join("main/src/missing")), Some(vec![
         GitWorktreeEntry { path: dir.join("bare.git"), head: None },

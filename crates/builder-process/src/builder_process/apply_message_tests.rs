@@ -40,7 +40,7 @@ fn a_reply_answers_its_waiting_request_and_nothing_else() {
     assert!(!state.pending.contains_key(&9));
 }
 
-// S-139: a not-held wire reply becomes the distinct client error with its message intact.
+// A not-held wire reply becomes the distinct client error with its message intact.
 #[test]
 fn s139_not_held_reply_becomes_not_held() {
     let mut state = state();
@@ -55,7 +55,7 @@ fn s139_not_held_reply_becomes_not_held() {
     assert_eq!(state.pending[&4], Some(Err(WatchSyncError::NotHeld("/x/r is not held by the index builder".into()))));
 }
 
-// S-139: the builder's JSON reply shape survives decoding into the client's not-held error.
+// The builder's JSON reply shape survives decoding into the client's not-held error.
 #[test]
 fn s139_serialized_not_held_reply_reaches_client() {
     let line = r#"{"id":7,"ok":false,"error":"/r is not held by the index builder","errorName":"NotHeldError"}"#;
@@ -73,7 +73,7 @@ fn s139_serialized_not_held_reply_reaches_client() {
     assert_eq!(state.pending[&7], Some(Err(WatchSyncError::NotHeld("/r is not held by the index builder".into()))));
 }
 
-// S-139 leaves a generic wire error as Failed, even when its text resembles not-held.
+// A generic wire error stays Failed, even when its text resembles not-held.
 #[test]
 fn s139_generic_reply_stays_failed() {
     let mut state = state();
@@ -88,7 +88,7 @@ fn s139_generic_reply_stays_failed() {
     assert_eq!(state.pending[&5], Some(Err(WatchSyncError::Failed("/x/r is not held by the index builder".into()))));
 }
 
-// S-139 leaves wire lock contention as LockUnavailable.
+// Wire lock contention stays LockUnavailable.
 #[test]
 fn s139_lock_unavailable_reply_stays_lock_unavailable() {
     let mut state = state();

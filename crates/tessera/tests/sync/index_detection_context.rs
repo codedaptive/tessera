@@ -1,5 +1,5 @@
-//! The detection context's bounded read through the real `ResolutionContext::read_file` is a RIT because it reaches
-//! source-files' `read_bounded_source`.
+//! The detection context's bounded read through the real `ResolutionContext::read_file` is a cross-crate
+//! integration test because it reaches source-files' `read_bounded_source`.
 
 use ::index::DetectionContext;
 use ::repo_state::git::temp_dir;

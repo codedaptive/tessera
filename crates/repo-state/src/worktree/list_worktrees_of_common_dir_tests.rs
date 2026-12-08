@@ -1,6 +1,8 @@
 use std::path::{Path, PathBuf};
 
 use super::list_worktrees_of_common_dir;
+#[cfg(unix)]
+use crate::git::fake_vcs::sibling;
 use crate::git::fake_vcs::FakeVcs;
 use crate::git::temp_dir;
 #[cfg(unix)]
@@ -46,8 +48,8 @@ fn lists_when_the_store_answers_itself_spelled_through_a_link() {
     std::fs::create_dir_all(dir.join("repo/.git")).unwrap();
     std::os::unix::fs::symlink(dir.join("repo/.git"), dir.join("store-link")).unwrap();
     let copies = vec![
-        SiblingWorkingCopy { root: dir.join("store-link"), revision: Some(Revision("1111aaaa".into())) },
-        SiblingWorkingCopy { root: dir.join("repo/../pruned"), revision: None },
+        sibling(dir.join("store-link"), Some(Revision("1111aaaa".into()))),
+        sibling(dir.join("repo/../pruned"), None),
     ];
     check_row(
         &dir.join("repo/.git"),

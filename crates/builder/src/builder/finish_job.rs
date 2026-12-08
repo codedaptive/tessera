@@ -8,9 +8,10 @@ use super::service_state::ServiceState;
 use crate::JobKind;
 use crate::QueuedJob;
 
-/// Finishes `job` in the queue (`complete`, or `fail`, which queues the catch-up's retry after contention), marks its
-/// hold caught up when it was a catch-up that will not be retried (the fork's catch-up settles once, ok or failed),
-/// and keeps the job and maintenance outcomes only for jobs with waiters. Returns diagnostic lines to log once
+/// Finishes `job` in the queue (`complete`, or `fail`, which queues the catch-up's retry after contention). A catch-up
+/// that ran ok marks its hold caught up; one that failed and will not be retried leaves it not caught up and owes it
+/// again to the next `ensure` (`catch_up_owed`; the server spec, rule 56: the next build or sync on that index
+/// starts the work again). Keeps the job and maintenance outcomes only for jobs with waiters. Returns diagnostic lines to log once
 /// the lock is released: a queue file that could not be written, a catch-up that failed for good.
 pub(super) fn finish_job(state: &mut ServiceState, job: &QueuedJob, outcome: JobOutcome) -> Vec<String> {
     let mut notes = Vec::new();
@@ -28,7 +29,8 @@ pub(super) fn finish_job(state: &mut ServiceState, job: &QueuedJob, outcome: Job
     };
     if job.kind == JobKind::CatchUp && retry.is_none() {
         if let Some(hold) = state.holds.get_mut(&root_key(Path::new(&job.root))) {
-            hold.caught_up = true;
+            hold.caught_up = outcome.is_ok();
+            hold.catch_up_owed = outcome.is_err();
         }
         if let Err(error) = &outcome {
             notes.push(format!("Catch-up sync failed for {}: {}", job.root, error.message()));

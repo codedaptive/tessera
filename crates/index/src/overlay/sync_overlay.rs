@@ -1,22 +1,28 @@
 //! `sync_overlay`: sync an overlay's changed and rescoped files into it and finish its job, clearing its build mark
-//! and recording its commit and scope digest.
+//! and recording its commit, its scope digest and, unless `folder_is_sparse` says its folder is sparse, its not-indexed
+//! counts.
 //!
 //! Proven by the ZITs `zit_overlay_build_writes_only_the_changed_files` and
 //! `zit_overlay_build_stopped_partway_is_finished_by_finish_overlay` (crates/tessera/tests/sync/overlay_engine.rs), and
 //! `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
-//! (crates/tessera/tests/sync/layer_scope_catch_up.rs).
+//! (crates/tessera/tests/sync/layer_scope_catch_up.rs), and `zit_full_tree_layer_rebuild_writes_both_counts`
+//! (crates/tessera/tests/sync/layer_not_indexed_counts.rs).
 
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
+use super::folder_is_sparse::folder_is_sparse;
 use super::overlay_changes::overlay_changes;
 use super::overlay_error::OverlayError;
 use super::scope_changes::scope_changes;
 use super::{LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use crate::engine::scope_digest;
-use crate::{now_ms, sync_paths, IndexOptions, IndexProgress, NoSearchSink, SyncResult, INDEXED_AT_COMMIT_KEY};
+use crate::{
+    not_indexed_pairs, now_ms, sync_paths, IndexOptions, IndexProgress, NoSearchSink, SyncResult, INDEXED_AT_COMMIT_KEY,
+};
 use ::repo_state::{Revision, Vcs};
+use ::source_files::ScanSkipStats;
 use ::store::{Store, StoreBatch};
 use ::watcher::ChangeSet;
 
@@ -29,6 +35,12 @@ use ::watcher::ChangeSet;
 /// `INDEXED_AT_COMMIT_KEY` as the layer's own commit (the revision checked out at `folder`) and
 /// `LAYER_SCOPE_DIGEST_KEY` as its scope digest, in that one last write, stamped `options.indexed_at` or the clock;
 /// otherwise both marks stay and the build is finished later.
+///
+/// Whether `folder` is sparse is `folder_is_sparse`'s answer (today always "not sparse"). When it is not,
+/// `scope_changes`' walk of it is a whole-tree walk, so the same last write also records the walk's not-indexed counts
+/// (`not_indexed_pairs`: `NOT_INDEXED_IGNORED_PATHS_KEY` and `NOT_INDEXED_PASSED_OVER_KEY`, "0" when none; server spec
+/// rule 46). A sparse folder's walk covers only the paths it holds, so its counts would not be the tree's: the
+/// layer writes neither and leaves any earlier counts as they are.
 ///
 /// The scope digest (`scope_digest` of `folder`) is read first, before the commit and before the scan config is
 /// loaded, so a scope file edited during the build leaves a digest that no longer matches and the next catch-up
@@ -55,7 +67,9 @@ pub(super) fn sync_overlay(
     let holds = |path: &str| folder.join(path).symlink_metadata().is_ok();
     let scan = ::watcher::project_index::project_scan_config(folder, options.scan.as_ref());
     let changes = overlay_changes(vcs, folder, base, &holds).map_err(OverlayError::Vcs)?;
-    let rescoped = scope_changes(handle, folder, &scan, &holds).map_err(OverlayError::Store)?;
+    let whole = !folder_is_sparse(folder);
+    let mut stats = ScanSkipStats::default();
+    let rescoped = scope_changes(handle, folder, &scan, &holds, &mut stats).map_err(OverlayError::Store)?;
     let changes = ChangeSet {
         changed: changes.changed.iter().chain(&rescoped).cloned().collect::<BTreeSet<String>>().into_iter().collect(),
         ..changes
@@ -66,17 +80,11 @@ pub(super) fn sync_overlay(
         .map_err(OverlayError::Store)?;
     if result.success && !result.cancelled {
         let updated_at = options.indexed_at.unwrap_or_else(now_ms);
-        handle
-            .finish_index_job(
-                &StoreBatch::default(),
-                &[
-                    (OVERLAY_BUILD_KEY, ""),
-                    (INDEXED_AT_COMMIT_KEY, head.0.as_str()),
-                    (LAYER_SCOPE_DIGEST_KEY, digest.as_str()),
-                ],
-                updated_at,
-            )
-            .map_err(OverlayError::Store)?;
+        let counts = whole.then(|| not_indexed_pairs(&stats));
+        let mut metadata =
+            vec![(OVERLAY_BUILD_KEY, ""), (INDEXED_AT_COMMIT_KEY, head.0.as_str()), (LAYER_SCOPE_DIGEST_KEY, digest.as_str())];
+        metadata.extend(counts.iter().flatten().map(|(key, value)| (*key, value.as_str())));
+        handle.finish_index_job(&StoreBatch::default(), &metadata, updated_at).map_err(OverlayError::Store)?;
     }
     Ok(result)
 }

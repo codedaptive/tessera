@@ -1,4 +1,4 @@
-//! `BuilderService::await_teardown`: the test-support wait for the end of the teardown `stop` started (S-100).
+//! `BuilderService::await_teardown`: the test-support wait for the end of the teardown `stop` started.
 //! `stop` returns at its bound while the teardown may go on (4fdda779 service.ts:197-206); a test that must see the
 //! holds released and the threads joined waits here instead of on a clock.
 #![cfg(any(test, feature = "test-support"))]

@@ -257,6 +257,97 @@ fn zit_seeded_worktree_catches_up_its_edit() {
 }
 
 #[test]
+fn zit_done15_seed_keeps_sibling_state_until_catch_up() {
+    let (_tree, source, target) = worktrees("seed-state-before-catch-up");
+    let vcs = ::repo_state::GitVcs::default();
+    let options = ::index::IndexOptions { git: Some(&vcs), threads: 1, files_per_batch: 1, resolve: false, ..Default::default() };
+    let source_head = git(&source, &["rev-parse", "HEAD"]);
+    assert!(::index::build_project_index(&source, &database_path(&source), &options, Duration::ZERO, &mut |_| {}, None).unwrap().success);
+    let source_store = Store::open_reader(&database_path(&source)).unwrap();
+    let source_count = source_store.write_count().unwrap();
+    assert_eq!(source_store.metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap(), Some(source_head.clone()));
+    assert_eq!(source_count, 1);
+    source_store.close().unwrap();
+
+    write(&target, "file.rs", "pub fn target_revision() {}\n");
+    git(&target, &["add", "file.rs"]);
+    git(&target, &["commit", "-q", "-m", "target edit"]);
+    let target_head = git(&target, &["rev-parse", "HEAD"]);
+    assert_ne!(source_head, target_head);
+
+    seed_from_sibling(&target, &source, None).unwrap();
+    let seeded = Store::open_reader(&database_path(&target)).unwrap();
+    assert_eq!(seeded.metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap(), Some(source_head));
+    assert_eq!(seeded.write_count().unwrap(), source_count);
+    seeded.close().unwrap();
+
+    let result = ::index::sync_project_index(&target, &database_path(&target), &options, Duration::ZERO, &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    let caught_up = Store::open_reader(&database_path(&target)).unwrap();
+    assert_eq!(caught_up.metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap(), Some(target_head));
+    assert_eq!(caught_up.write_count().unwrap(), source_count + 1);
+    assert!(!caught_up.nodes_by_name("target_revision").unwrap().is_empty());
+}
+
+#[test]
+fn zit_a_copy_names_the_siblings_revision_until_its_catch_up_finishes() {
+    let cases: Vec<_> = ["fold", "whole-tree"].into_iter().map(|name| {
+        (name, std::thread::spawn(move || {
+            let (_tree, source, target) = worktrees(&format!("seed-mid-catch-up-{name}"));
+            let vcs = ::repo_state::GitVcs::default();
+            let options = ::index::IndexOptions { git: Some(&vcs), threads: 1, files_per_batch: 1, resolve: false, ..Default::default() };
+            let source_head = git(&source, &["rev-parse", "HEAD"]);
+            assert!(::index::build_project_index(&source, &database_path(&source), &options, Duration::ZERO, &mut |_| {}, None).unwrap().success, "{name}");
+            let source_store = Store::open_reader(&database_path(&source)).unwrap();
+            let source_count = source_store.write_count().unwrap();
+            assert_eq!(source_store.metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap(), Some(source_head.clone()), "{name}");
+            source_store.close().unwrap();
+
+            if name == "fold" {
+                git(&target, &["checkout", "-q", "-b", "target-branch"]);
+            }
+            write(&target, "file.rs", "pub fn target_revision() {}\n");
+            if name == "fold" {
+                git(&target, &["add", "file.rs"]);
+                git(&target, &["commit", "-q", "-m", "target edit"]);
+            } else {
+                // A changed scope selects the owned whole-tree path rather than a fold of the dirty file.
+                write(&target, "codegraph.json", "{}\n");
+            }
+            let target_head = git(&target, &["rev-parse", "HEAD"]);
+            assert_eq!(target_head == source_head, name == "whole-tree", "{name}");
+            seed_from_sibling(&target, &source, None).unwrap();
+            let db = database_path(&target);
+            let store = Store::open_writer(&db).unwrap();
+            assert_eq!(store.metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap(), Some(source_head.clone()), "{name}: seeded revision");
+            assert_eq!(store.write_count().unwrap(), source_count, "{name}: seeded count");
+            let mut mid_job = None;
+            let mut progress = |_: &::index::IndexProgress| {
+                if mid_job.is_none() {
+                    let reader = Store::open_reader(&db).unwrap();
+                    let completion = reader.completion().unwrap();
+                    if completion == ::store::IndexCompletion::Incomplete {
+                        mid_job = Some((completion, reader.metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap()));
+                    }
+                    reader.close().unwrap();
+                }
+            };
+            let result = ::index::overlay::sync_base(&target, &store, &mut None, &vcs, &options, &mut progress, None).unwrap();
+            assert!(result.success && !result.cancelled, "{name}: {result:?}");
+            assert!(mid_job.is_some(), "{name}: no progress event observed an incomplete job");
+            assert_eq!(mid_job, Some((::store::IndexCompletion::Incomplete, Some(source_head))), "{name}: mid-job revision");
+            assert_eq!(store.completion().unwrap(), ::store::IndexCompletion::Complete, "{name}");
+            assert_eq!(store.metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap(), Some(target_head), "{name}");
+            assert_eq!(store.write_count().unwrap(), source_count + 1, "{name}");
+            store.close().unwrap();
+            eprintln!("{name}: PASS");
+        }))
+    }).collect();
+    let failed: Vec<_> = cases.into_iter().filter_map(|(name, case)| case.join().err().map(|_| name)).collect();
+    assert!(failed.is_empty(), "failed cases: {failed:?}");
+}
+
+#[test]
 fn zit_abandoned_ensure_seeds_from_sibling() {
     let (tree, source, target) = worktrees("abandoned-ensure-seed");
     index(&source);

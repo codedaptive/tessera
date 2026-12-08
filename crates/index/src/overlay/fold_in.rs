@@ -2,7 +2,7 @@
 //! when one of them is a scope file or, on a resumed fold, the scope digest differs).
 //!
 //! Proven by the ZITs `zit_fold_in_updates_only_the_landed_files` and
-//! `zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again`
+//! `zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_marks_and_folds_again`
 //! (crates/tessera/tests/sync/overlay_engine.rs), `zit_seed_catch_up_a_dirty_gitignore_drops_the_rows_it_excludes`
 //! and `zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path` (crates/tessera/tests/sync/seed_catch_up_fold.rs),
 //! and `zit_a_folded_one_file_catch_up_leaves_the_sidecar_stamped_and_a_reopen_does_not_rebuild`
@@ -14,7 +14,7 @@ use std::sync::atomic::AtomicBool;
 use super::fold_start::fold_start;
 use super::fold_stamp::fold_stamp;
 use super::overlay_error::OverlayError;
-use crate::project_index::{settle_search, sync_project_with_store};
+use crate::project_index::{settle_search, sync_project_with_store_counted};
 use crate::{now_ms, IndexOptions, IndexProgress, SyncResult};
 use ::repo_state::Vcs;
 use ::search::search::corpus::SearchWriter;
@@ -22,15 +22,17 @@ use ::store::Store;
 
 /// Folds what landed at `root` into `store`, the base index: the paths changed between the commit the base records and
 /// the revision checked out now, plus the uncommitted paths it held, those dirty now and the paths of the wiped
-/// zero-node rows `fold_start` heals, are synced with `sync_project_with_store` (the project's scan config, and
+/// zero-node rows `fold_start` heals, are synced with `sync_project_with_store_counted` (the project's scan config, and
 /// `search`, the caller's search writer, fed), as a whole-tree reconcile when one of them is a scope file or, on a resumed
 /// fold, the scope digest read at the fold's start differs from the base's (server spec rule 11); then the landed revision is
-/// recorded, with that digest after a whole-tree reconcile. `None` when no fold is under way and the scope digest
+/// recorded, with that digest and the walk's not-indexed counts (server spec rule 46) after a whole-tree reconcile.
+/// `None` when no fold is under way and HEAD is the base's commit, the scope digest
 /// differs from the base's, or no path changed between the base's commit and the revision checked out now and no path
 /// is dirty now or held (`fold_start` returns no plan; the caller's whole-tree sync handles it). Rows go first and the landed
-/// revision is recorded last, only after those paths are synced and only when the sync succeeded and was not cancelled. Before the first row the base stops claiming its old
-/// revision, so an unfinished fold leaves it claiming none; `base_claim`, through `catch_up_overlay` and the builder's
-/// `read_layer_currency`, reads that empty claim as a moved base. The next `fold_in` syncs the same paths again. The
+/// revision is recorded last, only after those paths are synced and only when the sync succeeded and was not cancelled. Until then the base keeps naming its last finished
+/// revision under the incomplete mark and the fold mark, so an unfinished fold leaves both set; `base_claim`, through
+/// `catch_up_overlay` and the builder's `read_layer_currency`, reads either mark as a moved base. The next `fold_in`
+/// syncs the same paths again. The
 /// sync runs with `options.git` off, since this function owns the git keys, and as a job step (`job_step`), since the
 /// fold is one job: `fold_start` begins it and `fold_stamp` finishes it, so a fold cut short leaves the base
 /// incomplete (server spec rule 56). `options.indexed_at`, or the clock, stamps the metadata.
@@ -53,10 +55,11 @@ pub fn fold_in(
         return Ok(None);
     };
     let sync_options = IndexOptions { git: None, job_step: true, ..options.clone() };
-    let mut result = sync_project_with_store(root, store, search, &plan.changes, &sync_options, progress, cancel)
-        .map_err(|error| OverlayError::Store(error.error))?;
+    let (mut result, not_indexed) =
+        sync_project_with_store_counted(root, store, search, &plan.changes, &sync_options, progress, cancel)
+            .map_err(|error| OverlayError::Store(error.error))?;
     if result.success && !result.cancelled {
-        fold_stamp(store, vcs, root, &plan, &result.failed, updated_at)?;
+        fold_stamp(store, vcs, root, &plan, &result.failed, not_indexed.as_ref(), updated_at)?;
         stamp_after_finish(store, search, &mut result.warnings);
     }
     Ok(Some(result))

@@ -1,10 +1,9 @@
-//! A sync gives the same synthesized edges as a cold build of the same tree (S-91, MISSION Done 2; sync-refresh-synthesis;
-//! fork 4fdda779 src/index.ts:1240-1242, 1723-1726 set `synthesis_pending` for a file that opens synthesis, and
-//! :1824-1836 rerun it after the sync). The project: a Swift protocol whose extension's `draw` Circle overrides, which
-//! a cold build's synthesis turns into one edge, Drawable.swift:6 -> Circle.swift:2. A sync then edits Circle.swift,
-//! the implementing file, and its synthesized edges are compared with a fresh cold build of the edited tree, both
-//! ways: an edit that adds an implementation (an edge the sync must add) and one that drops the conformance (an edge
-//! the sync must remove). Red until sync refreshes synthesis: a sync that does not rerun it keeps the old set.
+//! A sync gives the same synthesized edges as a cold build of the same tree (fork 4fdda779 src/index.ts:1240-1242,
+//! 1723-1726 set `synthesis_pending` for a file that opens synthesis, and :1824-1836 rerun it after the sync). The
+//! project: a Swift protocol whose extension's `draw` Circle overrides, which a cold build's synthesis turns into one
+//! edge, Drawable.swift:6 -> Circle.swift:2. A sync then edits Circle.swift, the implementing file, and its
+//! synthesized edges are compared with a fresh cold build of the edited tree, both ways: an edit that adds an
+//! implementation (an edge the sync must add) and one that drops the conformance (an edge the sync must remove). A sync that does not rerun synthesis keeps the old set.
 //! Joins a cold build (`index_repo`), a sync (`sync_repo`), the resolve lane's synthesis and the store.
 
 use ::index::{index_repo, IndexOptions, NoSearchSink};

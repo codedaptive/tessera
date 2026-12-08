@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 
 use shared::test_repo::{add_worktree, git, init_repo, TempDir};
-use vcs::{GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError};
+use vcs::{GitVcs, Revision, Vcs, VcsError};
 
 use crate::git_fixture::git_out;
 
@@ -39,11 +39,10 @@ fn sibling_working_copies_list_each_with_its_revision() {
     git(&wt, &["commit", "-q", "-m", "wt"]);
     let (main, side) = (git_out(&repo, &["rev-parse", "HEAD"]), git_out(&wt, &["rev-parse", "HEAD"]));
     assert_ne!(main, side);
-    let expected = vec![
-        SiblingWorkingCopy { root: repo.clone(), revision: Some(Revision(main)) },
-        SiblingWorkingCopy { root: wt.clone(), revision: Some(Revision(side)) },
-    ];
-    assert_eq!(GitVcs::default().sibling_working_copies(&wt), Ok(expected));
+    let siblings = GitVcs::default().sibling_working_copies(&wt).unwrap();
+    let found: Vec<_> = siblings.iter().map(|s| (s.root.clone(), s.revision.clone())).collect();
+    let expected = vec![(repo.clone(), Some(Revision(main))), (wt.clone(), Some(Revision(side)))];
+    assert_eq!(found, expected);
 }
 
 #[test]

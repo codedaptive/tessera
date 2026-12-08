@@ -1,8 +1,8 @@
 //! `fold_stamp`: record the revision a fold landed, after its paths are synced.
 //!
 //! Proven by the ZITs `zit_fold_in_updates_only_the_landed_files` and
-//! `zit_fold_interrupted_after_its_first_row_claims_no_revision_and_folds_again`
-//! (crates/tessera/tests/sync/overlay_engine.rs), `zit_seed_catch_up_closes_a_killed_index_state`
+//! `zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_marks_and_folds_again`
+//! (crates/tessera/tests/sync/overlay_engine.rs), `zit_done15_seed_catch_up_closes_a_left_over_incomplete_mark`
 //! (crates/tessera/tests/sync/seed_catch_up_fold.rs), and
 //! `zit_a_catch_up_sees_an_info_exclude_edit_made_while_nothing_watched`
 //! (crates/tessera/tests/sync/scope_digest_catch_up.rs).
@@ -23,16 +23,18 @@ use ::store::{Store, StoreBatch};
 /// `{"commit", "paths"}` shape `indexed_dirty_paths` reads), `plan.head` as the base's commit, an empty
 /// `FOLD_IN_KEY`, and, when the fold reconciled the whole tree (`plan.changes.full_rescan`), the repair of a killed
 /// full index's `indexing` state (`close_index_state`; its sync, a step of this job, leaves it here) and the scope
-/// digest read at the fold's start (`plan.scope_digest`, under `SCOPE_DIGEST_KEY`, server spec rule 11): the stamp,
-/// its dirty set, the cleared fold mark, the closed index state, the digest, the raised write count and the cleared
-/// incomplete mark land together or not at all. A fold of named paths writes no index state and keeps the stored
-/// digest, which its start found unchanged. `updated_at` stamps the metadata.
+/// digest read at the fold's start (`plan.scope_digest`, under `SCOPE_DIGEST_KEY`, server spec rule 11) and the
+/// not-indexed counts of its sync's whole-tree walk (`not_indexed`, server spec rule 46): the stamp, its dirty set,
+/// the cleared fold mark, the closed index state, the digest, the counts, the raised write count and the cleared
+/// incomplete mark land together or not at all. A fold of named paths writes no index state and keeps the stored digest, which its start
+/// found unchanged, and the stored counts. `updated_at` stamps the metadata.
 pub(super) fn fold_stamp(
     store: &Store,
     vcs: &dyn Vcs,
     root: &Path,
     plan: &FoldPlan,
     failed: &[String],
+    not_indexed: Option<&[(&'static str, String); 2]>,
     updated_at: i64,
 ) -> Result<(), OverlayError> {
     let now = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
@@ -43,6 +45,7 @@ pub(super) fn fold_stamp(
     if plan.changes.full_rescan {
         metadata.extend(close_index_state(store));
         metadata.push((SCOPE_DIGEST_KEY, plan.scope_digest.as_str()));
+        metadata.extend(not_indexed.into_iter().flatten().map(|(key, value)| (*key, value.as_str())));
     }
     store.finish_index_job(&StoreBatch::default(), &metadata, updated_at).map_err(OverlayError::Store)?;
     Ok(())

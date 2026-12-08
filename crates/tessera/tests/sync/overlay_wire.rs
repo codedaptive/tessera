@@ -11,7 +11,7 @@ use ::index::overlay::{build_overlay, catch_up_overlay, sync_base, OverlayCurren
 use ::index::{index_repo, read_index_build_facts, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{GitVcs, Revision};
 use ::store::location::database_path;
-use ::store::{LayeredStore, Store};
+use ::store::{LayeredStore, Store, StoreBatch};
 
 use crate::builder_process_support::{client_options, BUILDER_NO_WATCH};
 use crate::builder_service_support::in_process;
@@ -95,6 +95,21 @@ fn land(root: &Path) -> String {
     git(root, &["add", "-A"]);
     git(root, &["commit", "-q", "-m", "land"]);
     git(root, &["rev-parse", "HEAD"])
+}
+
+#[test]
+fn zit_overlay_without_own_commit_reads_stale() {
+    let f = Fixture::new("wire-no-own-commit", true);
+    let path = database_path(&f.worktree);
+    let layer = LayeredStore::create(&path, f.base_reader()).unwrap();
+    layer.begin_index_job(1_000).unwrap();
+    layer.write_batch_with_metadata(&StoreBatch::default(), &[
+        (::store::schema::BASE_CONTENT_REVISION_KEY, &f.base.content_revision().unwrap().to_string()),
+    ], 1_000).unwrap();
+    layer.into_store().finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
+    let layer = LayeredStore::open_reader(&path, f.base_reader()).unwrap();
+    assert_eq!(::index::overlay::overlay_currency_of(&layer).unwrap(), OverlayCurrency::Stale);
+    assert_eq!(read_layer_currency(&f.state, &f.worktree).unwrap(), Some(OverlayCurrency::Stale));
 }
 
 #[test]

@@ -1,0 +1,80 @@
+//! `sync_project_with_store_counted`: `sync_project_with_store`, with the not-indexed counts of a whole-tree walk.
+
+use std::path::Path;
+use std::sync::atomic::AtomicBool;
+
+use super::{compact_search, open_hold_search, settle_search, ProjectIndexError};
+use ::store::Store;
+use crate::engine::scope_digest;
+use crate::is_sink_warning;
+use crate::engine::sync_paths_counted;
+use ::watcher::ChangeSet;
+use crate::IndexOptions;
+use crate::IndexProgress;
+use crate::NoSearchSink;
+use ::search::SearchSink;
+use crate::SyncResult;
+use ::search::search::corpus::SearchWriter;
+
+/// `sync_project_with_store`, which has the full contract, also handing back the not-indexed counts of a whole-tree
+/// walk (`sync_paths_counted`): `Some` when the sync walked the whole tree, `None` for named paths (server spec rule
+/// 46).
+pub(crate) fn sync_project_with_store_counted(
+    root: &Path,
+    store: &Store,
+    search: &mut Option<SearchWriter>,
+    changes: &ChangeSet,
+    options: &IndexOptions<'_>,
+    progress: &mut dyn FnMut(&IndexProgress),
+    cancel: Option<&AtomicBool>,
+) -> Result<(SyncResult, Option<[(&'static str, String); 2]>), ProjectIndexError> {
+    let db_path = store.path();
+    let (mut writer, opened) = match search.take() {
+        Some(writer) => (Some(writer), None),
+        None => open_hold_search(store, db_path),
+    };
+    let mut no_search = NoSearchSink;
+    let sink: &mut dyn SearchSink = match writer.as_mut() {
+        Some(writer) => writer,
+        None => &mut no_search,
+    };
+    let owned_whole_tree = changes.full_rescan && !options.job_step;
+    let scope_digest = options.git.filter(|_| owned_whole_tree).map(|vcs| scope_digest(vcs, root));
+    let options = IndexOptions {
+        scope_digest,
+        scan: Some(::watcher::project_index::project_scan_config(root, options.scan.as_ref())),
+        ..options.clone()
+    };
+    let synced = sync_paths_counted(root, store, changes, &options, None, sink, progress, cancel);
+    let (mut result, not_indexed) = match synced {
+        Ok(synced) => synced,
+        Err(error) => {
+            // Store commits may have succeeded without their sidecar batches; the next open must rebuild.
+            let (_, discarded) = settle_search(writer, db_path, true);
+            return Err(ProjectIndexError {
+                error,
+                warnings: discarded.into_iter().collect(),
+            });
+        }
+    };
+    result.warnings.splice(0..0, opened);
+    if !result
+        .warnings
+        .iter()
+        .any(|warning| is_sink_warning(warning))
+    {
+        result.warnings.extend(
+            writer
+                .as_mut()
+                .and_then(|writer| compact_search(store, writer)),
+        );
+    }
+    let behind = result
+        .warnings
+        .iter()
+        .any(|warning| is_sink_warning(warning));
+    let (kept, discarded) = settle_search(writer, db_path, behind);
+    result.warnings.extend(discarded);
+    *search = kept;
+    Ok((result, not_indexed))
+}

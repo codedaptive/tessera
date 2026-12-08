@@ -1,11 +1,11 @@
-// Build script: records the Moot Kit repositories this build links (R-19). The kernel's five vendored grammars are
-// compiled by the kernel-grammars crate (Bob's ruling, 2026-11-04), not here.
+// Build script: records the Moot Kit repositories this build links. The kernel's vendored grammars are
+// compiled by the kernel-grammars crate, not here.
 
-/// The Moot Kit repositories this build links, as R-19 asks for the maintenance window's release check (server spec
+/// The Moot Kit repositories this build links, recorded for the maintenance window's release check (server spec
 /// 17, step 5). Each Kit is a path dependency in Cargo.toml under `<repo>/packages/kits/`. The repository root is the
 /// path up to `/packages/`, and the release is the nearest `v*` tag reachable from that checkout's HEAD
-/// (`git describe --tags --abbrev=0`), or `unknown` when git gives none. The result is `TESSERA_KIT_REPOS`, read with `env!`: entries `name|release|path` joined by `;`, one per
-/// repository, in Cargo.toml order.
+/// (`git describe --tags --abbrev=0`), or `unknown` when git gives none. The result is `TESSERA_KIT_REPOS`, read with
+/// `env!`: entries `name|release|path` joined by `;`, one per repository, in Cargo.toml order.
 fn record_kit_repos() {
     println!("cargo:rerun-if-changed=../../Cargo.toml");
     let manifest = std::fs::read_to_string("../../Cargo.toml").expect("read Cargo.toml");

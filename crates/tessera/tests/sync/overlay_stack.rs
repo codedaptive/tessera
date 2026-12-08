@@ -88,6 +88,7 @@ fn zit_request_layer_over_a_zone_layer_holds_only_the_request_changes() {
     let zone_head_2 = git(&zone, &["rev-parse", "HEAD"]);
     let reply = wire.request("sync", json!({"root": zone.to_str().unwrap()}));
     assert!(reply["result"]["filesChanged"].is_number(), "{reply}");
+    assert!(matches!(request_reader().metadata(INDEXED_AT_COMMIT_KEY), Err(::store::StoreError::StaleLayer { .. })));
     let reply = wire.request("ensure", json!({"projectPath": request.to_str().unwrap()}));
     assert_eq!(reply["result"]["kind"], "ready", "{reply}");
     let reply = wire.request("sync", json!({"root": request.to_str().unwrap()}));

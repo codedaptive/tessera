@@ -122,15 +122,20 @@ Test-only items are not listed.
   finishes a build its mark shows stopped, by syncing again; `None` when no build is under way. `OVERLAY_BUILD_KEY`
   (`overlay_build_key.rs`): the overlay's mark of a build under way. `fold_in` (`fold_in.rs`): folds the paths changed
   between the base's recorded commit and HEAD, and the uncommitted paths it held and those dirty now, into the base;
-  `None` when no fold is under way, no path changed between the base's recorded commit and HEAD, and no path is dirty now or held. Before the first row it marks the fold (`FOLD_IN_KEY`)
-  and stops claiming a revision; it records the landed revision last; an unfinished fold is folded again.
+  `None` when no fold is under way and HEAD is the base's recorded commit, the scope digest differs, or no path changed and none is dirty or held. Before its first row it marks the fold (`FOLD_IN_KEY`)
+  under the incomplete mark and keeps naming its last finished revision; `fold_stamp` records the landed revision last; an unfinished fold is folded again.
+  `base_claim` reads a base under its incomplete mark, or folding, as moving.
   A fold re-walks the whole tree when a scope file is among its paths, or when a resumed fold finds the digest
   changed. With no fold under way, a changed or missing digest skips the fold: `sync_base`'s whole-tree sync records the
   new digest, in one unmarked write when it writes no row (rules 52, 56). A named sync keeps the stored digest. When
   version control cannot name its rule files, the digest carries a stable `unknown` marker: the catch-up walks once when
   the list first becomes unreadable, and again when it is readable.
+  A request layer read after its base moves and before its catch-up answers `StaleLayer`. A layer's `codegraph.json`,
+  root `.gitignore` and `info/exclude` edits each rebuild it on the next catch-up.
   Each layer records `LAYER_SCOPE_DIGEST_KEY` (`layer_scope_digest_key.rs`) with its revision; it is emptied at build
-  start. A layer whose digest is missing, empty or changed is rebuilt. Every build syncs the version-control changes
+  start. A layer whose digest is missing, empty or changed is rebuilt. A layer's own scope digest and own commit are
+  read with `LayeredStore::own_metadata`, so a layer that recorded none reads as changed (rebuilt) or Stale, never
+  current from its base's values; the fold key stays a merged read, so a folding base is seen. Every build syncs the version-control changes
   plus the paths whose scope differs from the base (`scope_changes`); paths now out of scope are hidden by a
   deleted-path marker, and absent paths in a sparse folder are left to the base.
   A catch-up that finds HEAD moved but no file changed (an empty commit or an amend that changes no file) records the new
@@ -155,9 +160,23 @@ Test-only items are not listed.
   configs resolution read included (`stamp_module_config_snapshot`, fork `src/index.ts`:1020-1025) and the three
   framework keys
   (`stamp_indexed_frameworks`); a sync follows the
-  frameworks (`follow_sync_frameworks`). Health follows S-142 (fork index.ts:3000-3006): a `parser_error` row needs a re-index; a zero-node row with
-  a parse error, `kernel_cancelled` included, has parse errors; a zero-node row with no error needs a re-index.
+  frameworks (`follow_sync_frameworks`). Health (`index_health.rs`) sorts each file into its two lists by
+  `shared::missing_symbols`, the rule the store's `failed_parse_count` also counts by (fork index.ts:2992-3013): a
+  `parser_error` row needs a re-index; a zero-node row in a file-level-only language is in neither list; a zero-node
+  row with a parse error, `kernel_cancelled` included, has parse errors; a zero-node row with no error needs a
+  re-index; a row with nodes has parse errors when one of its errors is a `parse_error`. Both lists are sorted by path.
   Called by cli-index's `status`, in both output formats (`with_index_facts.rs`, under `status_cli_command.rs`, answered by the machine server); tool-status does not read it yet (S-134).
+  `NOT_INDEXED_IGNORED_PATHS_KEY` (`not_indexed_ignored_paths`): how many paths the last whole-tree walk left out
+  because something ignores them (`.gitignore`, built-in defaults, `info/exclude`, `core.excludesFile`, the project's
+  `exclude`); a folder ignored whole counts once; `.git` and index folders never count. `NOT_INDEXED_PASSED_OVER_KEY`
+  (`not_indexed_passed_over`): how many visible files that walk passed over for their extension; a name with no
+  extension (`Makefile`) or whose only dot leads it (`.env`) is not counted. Both are decimal strings, `0` when the
+  walk found none, and are as of the last whole-tree job: a cold build, a whole-tree sync, or a fold that reconciles
+  the whole tree (server spec rule 11) writes them in its closing write; a sync of named paths and an ordinary fold leave them.
+  A layer's full-tree walk writes its own counts; a sparse layer writes neither, but every layer is treated as not
+  sparse until ccvcslib's sparse call is wired (`crates/index/src/overlay/folder_is_sparse.rs`).
+  Readers take them with `Store::metadata`. Files stored with failed parses or no symbols are counted live from rows,
+  not here (server spec rule 46).
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
   `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count,
   shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
@@ -174,7 +193,7 @@ Test-only items are not listed.
   `PendingFile` (`pending_file.rs`, the stale-result banners); `is_file_state_current`, `classify_store_error`.
 - **builder/:** `BuilderService`, `BuilderServiceOptions` (`builder_service.rs`, `builder_service_options.rs`);
   `BuilderRequest`, `BuilderToServer`, `BuilderReply`, `BuilderPush` (the JSON-line messages); `EnsureOutcome`,
-  `UnbuiltDirectory` (a plain root refused for being inside git answers a bare `none`, with no `unbuilt`); `BuilderFreshness`, `BuilderTimings`, `JobEvent`; `format_job_line`; `HousekeepingHook`
+  `UnbuiltDirectory` (a plain root refused for being inside git answers a bare `none`, with no `unbuilt`; a first-open catch-up that fails for good is owed, and the next `ensure` queues it again); `BuilderFreshness`, `BuilderTimings`, `JobEvent`; `format_job_line`; `HousekeepingHook`
   (`housekeeping_hook.rs`, kept but not called yet); `PathsSync`, `RefusedPath`, `RefusalReason` (`sync_paths`'s answer).
 - **registry/ (`builder::registry`):** each registered root has a record under `<state>/projects/` (`RegisteredProject`,
   the fork's fields; `register_project`, `registered_project_of`, `list_registered_projects`, `unregister_project`). A
@@ -211,17 +230,23 @@ Test-only items are not listed.
   `classify_nested_repository_vcs`, `nested_repository_below`, `NestedRepository`, `NestedVerdict`.
 - **git/:** `Vcs`, `GitVcs` (re-exported from `::vcs`), and, for tests, `FakeVcs`, `TestDir` and `temp_dir`. The
   worktree functions that ask git take a `&dyn Vcs`; the notice, the warning and `pick_nearest_indexed_sibling` take
-  none. Calls through `GitVcs` are bounded by ccvcslib's `git_run`: 10 s with no progress, 60 s in all, except the
-  copy and write calls and the untracked and diff reads that ccvcslib's `Vcs` doc names as having no time limit.
-- **crate `vcs`** (sync's since TS-WALLS, Bob 2026-11-20): re-exports ccvcslib v0.2.1's `Vcs`, `GitVcs`,
-  `GitEnvPolicy`, `VcsError`, `VcsFailure` and the answer types, and keeps its own copy of the spawn kernel ccvcslib
-  keeps private (`git_output` over `git_run`, `wait_bounded`, `read_child_activity`, `git_env_removes`, under
-  ccvcslib's env rule) for tool-support's calls (and `shared::git`'s re-export) until they move onto ccvcslib. Every
-  other version-control question sync's production code asks goes through ccvcslib's public calls, except two that
+  none. Calls through `GitVcs` are ccvcslib's bounded reads (10 s without progress, 60 s in all); its copy, write and
+  build-id calls are unbounded (ccvcslib's `Vcs` doc names them).
+- **crate `vcs`** (sync's since TS-WALLS, Bob 2026-11-20): re-exports the part of ccvcslib v0.2.1's public surface this
+  workspace uses: `Vcs`, `GitVcs`, `GitEnvPolicy`, `VcsError`, `VcsFailure` and the answer types. It spawns nothing
+  itself. Tools' version-control calls go through ccvcslib:
+  tool-support calls it directly (as do the `shared::git` helpers it uses), tool-blast and tool-orphans through
+  these re-exports. Every
+  other version-control question sync's production code asks goes through ccvcslib's public calls, except three that
   do not yet (spec rule 19 allows no exception; MISSION Done 9 stays open on them until ccvcslib has a no-spawn call
   for them): `repo-state::locate_repository` reads a worktree's `.git` file and its `commondir` itself, and builder's
   `judged_worktree` finds a root's repository by an lstat of each `.git` from the root up, as the fork's
-  judgedWorktree does, so a dangling `.git` link counts as present and the root is judged indeterminate. The
+  judgedWorktree does, so a dangling `.git` link counts as present and the root is judged indeterminate. The third is
+  `crates/index/src/engine/scope_digest.rs`, which builds `<common>/info/exclude` and finds the worktree's own by
+  `ends_with("info/exclude")`: git layout in shipped code, which stays until ccvcslib's `ignore_rule_files` names the
+  common exclude with roles.
+  builder-process's `build.rs` runs `git describe` at build time; it is a build step, not shipped code, so it is
+  outside rule 19. The
   watcher's `.git` name tests are path filters, not version-control reads. `VcsError::Failed`
   carries a `VcsFailure` (message, and git's exit status when git exited with one). The checkpoint dirty hash's
   byte-faithful read is ccvcslib's `Vcs::uncommitted_paths` (tools' `checkpoint/read_dirty.rs` is its caller): the
@@ -230,7 +255,7 @@ Test-only items are not listed.
   code units, ties by bytes. The top level is read as the fork's `gitTopLevel` reads it, with one LF dropped (on
   Windows, then one CR). `working_copy_root` and `shared_store` strip exactly one trailing line feed. ccvcslib finds
   git on absolute `PATH` entries only.
-- **git_state/:** `begin_git_index_state`, `clear_git_index_state` (its caller must hold the incomplete mark), `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
+- **git_state/:** `begin_git_index_state` (`resumes`: a job cut short leaves a stored dirty set that is not trusted), `clear_git_index_state` (its caller must hold the incomplete mark), `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
   `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`, `INDEXED_WITH_VERSION_KEY`,
   `INDEXED_WITH_EXTRACTION_VERSION_KEY`, `SCOPE_DIGEST_KEY`: the digest of the scope files (`codegraph.json`, root
   `.gitignore`, the files `Vcs::ignore_rule_files` names, and in a linked worktree the common dir's `info/exclude` when
@@ -374,7 +399,7 @@ carries one truncate entry, `Done("no index is held by the builder")`.
 What runs today:
 - Clean-up calls the queue's clean-up, the same no-op seam as `clean_up_queue`.
 - The Kit release check runs `check_kit_releases`: `git ls-remote --tags origin` in each recorded Kit checkout
-  (each call bounded by ccvcslib's `git_run`: 10 s with no progress, 60 s in all), compared against the build's release by full SemVer precedence (`newer_release_tags`, the
+  (each call one of ccvcslib's bounded reads: 10 s without progress, 60 s in all), compared against the build's release by full SemVer precedence (`newer_release_tags`, the
   `semver` crate). It is read-only: it fetches nothing, rebuilds nothing and writes no checkout.
 - Truncate calls `Store::truncate_wal` on each held root (R-13: never PersistenceKit directly): `Checkpointed` gives
   `Done("TRUNCATE checkpoint ran")`; `Refused` or a root this builder does not hold gives `Failed`. It is never
@@ -467,10 +492,14 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 - **Segment vocabulary (S-162).** A cold build into a store with no nodes clears the name-segment vocabulary first
   (`Store::clear_name_segment_vocab`); one over a store that already has nodes prunes it once after a successful run
   (`Store::prune_name_segment_vocab`), before the search rebuild, so the search stamp is the revision the prune leaves
-  (`index_repo_with.rs`; fork index.ts:681, :715-722, :858-865). `sync_paths` heals an empty vocabulary first, before
-  any write (`Store::heal_segment_vocab_if_empty`, under the index lock every caller holds; fork index.ts:1205-1212,
-  :1852-1860): while a server runs its builder holds that lock, so this is where an empty vocabulary gets filled. Names
-  a sync deletes keep their vocabulary rows until the next prune, as in the fork. Errors from all three are ignored.
+  (`index_repo_with.rs`; fork index.ts:681, :715-722, :858-865). Every owned sync heals an empty vocabulary under its
+  incomplete mark, before its own node writes (`Store::heal_segment_vocab_if_empty_before`, the mark set right before
+  the first vocabulary row, never when none is written; `sync_paths` after routing and opening its mark, `sync_repo`,
+  which also heals for the syncs `sync_paths` routes to it, before healing zero-node rows; under the index lock every
+  caller holds; fork index.ts:1205-1212, :1852-1860). With `job_step` nothing is marked. A failed mark ends the sync
+  with its error; other heal errors are ignored. While a server runs its builder holds that lock, so this is where an
+  empty vocabulary gets filled. Names a sync deletes keep their vocabulary rows until the next prune, as in the fork.
+  Errors from the clear and the prune are ignored.
 - **Cold build.** `index_repo` detects once over the sorted discovery paths before extraction (`DetectionContext::framework_names`, through `detect_framework_names_stamped`,
   fork `index.ts:2302-2309, 2505-2515`); workers rebuild the resolvers from those names (`frameworks_named`).
 - **Sync.** `sync_framework_names` (`crates/index/src/engine/`) detects nothing for a cancelled sync or one that extracts

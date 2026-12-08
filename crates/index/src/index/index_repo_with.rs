@@ -13,6 +13,7 @@ use super::index_pool_events::IndexPoolEvents;
 use super::index_seams::IndexSeams;
 use super::link_and_prune::link_and_prune;
 use super::new_index_result::new_index_result;
+use super::not_indexed_pairs::not_indexed_pairs;
 use super::now_ms::now_ms;
 use super::pool_shape::pool_shape;
 use super::rebuild_search_beside::rebuild_search_beside;
@@ -41,7 +42,8 @@ use ::search::SearchSink;
 /// (`rebuild_search_beside`); it reads the nodes first, pulsing `progress` per file read, and is joined after them,
 /// pulsing `progress` with the sidecar's progress, and stamped. A successful run finishes its job inside that
 /// bracket, right after resolution, synthesis and the prune (`finish_index_build`: the module-config snapshot, the
-/// frameworks, the git state, the build stamp and `INDEX_STATE_KEY` in one `Store::finish_index_job`), so the finish
+/// frameworks, the git state, the discovery walk's counts of ignored paths and of files passed over
+/// (`not_indexed_pairs`), the build stamp and `INDEX_STATE_KEY` in one `Store::finish_index_job`), so the finish
 /// is the build's last store write and the sidecar's stamp is the revision it leaves; the finish's error is returned
 /// after the rebuild is joined. A run that did not succeed does not finish (an incomplete mark its caller set stays)
 /// and writes only `INDEX_STATE_KEY` (`stamp_index_state`), advisory, with `Store::set_metadata`.
@@ -69,7 +71,7 @@ pub(crate) fn index_repo_with(
     // The cold build runs under its caller's incomplete mark, so a stored commit is cleared at once.
     let git_state = match options.git {
         Some(git) => {
-            let snapshot = begin_git_index_state(store, git, root, true, indexed_at)?;
+            let snapshot = begin_git_index_state(store, git, root, true, false, indexed_at)?;
             if snapshot.clear {
                 clear_git_index_state(store, indexed_at)?;
             }
@@ -140,7 +142,8 @@ pub(crate) fn index_repo_with(
         }
         let git = git_state.as_ref().map(|(git, snapshot)| (*git, snapshot));
         let digest = options.scope_digest.as_deref();
-        finish_index_build(store, root, git, digest, &paths, &frameworks, &markers, &result, indexed_at)
+        let not_indexed = &not_indexed_pairs(&stats);
+        finish_index_build(store, root, git, digest, &paths, &frameworks, &markers, &result, not_indexed, indexed_at)
     });
     result.warnings.extend(warning);
     finished?;

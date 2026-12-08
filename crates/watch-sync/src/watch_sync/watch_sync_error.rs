@@ -12,6 +12,6 @@ pub enum WatchSyncError {
     /// through `on_sync_error`, retried with backoff, degraded past `MAX_SYNC_FAILURE_RETRIES`.
     Failed(String),
     /// The index builder does not hold the root: it is absent, closed, its open failed, or it was asked for while
-    /// still opening as the builder stops (S-139). The driver treats it exactly as `Failed`.
+    /// still opening as the builder stops. The driver treats it exactly as `Failed`.
     NotHeld(String),
 }

@@ -15,7 +15,7 @@ thread_local! {
 
 /// The one call through which the builder opens a hold's index writer. In tests, the timeout is recorded inside the
 /// store call's own argument (`handed_to_store`), so the record is exactly what `Store::open_writer_with_busy_timeout`
-/// receives: observed instead of timed under load (S-34, K-36), like `BuilderQueue`'s test-only cleanup counter.
+/// receives: observed instead of timed under load, like `BuilderQueue`'s test-only cleanup counter.
 pub(super) fn open_index_writer(path: &Path, busy_timeout: Duration) -> Result<Store, StoreError> {
     Store::open_writer_with_busy_timeout(path, handed_to_store(busy_timeout))
 }

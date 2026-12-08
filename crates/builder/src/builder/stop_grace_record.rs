@@ -1,4 +1,4 @@
-//! The test-only observation facility for `BuilderService::stop` (S-34): the effective stop writes its grace and
+//! The test-only observation facility for `BuilderService::stop`: the effective stop writes its grace and
 //! teardown wait here, and a test reads them back, so the bounds are observed instead of timed under load (the
 //! pattern of `open_index_writer.rs`). One facility: a writer and its reader.
 #![cfg(any(test, feature = "test-support"))]
