@@ -17,6 +17,44 @@ mod integration {
         FileRecord { errors: Some(vec![error]), ..file(path, hash) }
     }
 
+    #[test]
+    fn zit_layered_store_no_extractor_count_at() {
+        let (dir, base) = writer("layered-no-extractor-count-at");
+        let no_extractor = |path: &str| FileRecord {
+            node_count: 0,
+            errors: Some(vec![ExtractionError {
+                message: "extraction".into(), file_path: None, line: None, column: None,
+                severity: Severity::Warning, code: Some("no_extractor".into()),
+            }]),
+            ..file(path, path)
+        };
+        let files = [no_extractor("a.ts"), no_extractor("b.ts"), no_extractor("k.ts")];
+        base.write_batch(&StoreBatch { files: &files, ..Default::default() }).unwrap();
+        let middle = LayeredStore::create(&dir.join("middle.db"), Box::new(base)).unwrap();
+        middle.overlay.write_batch(&StoreBatch {
+            files: &[file("a.ts", "a2"), no_extractor("m.ts")], ..Default::default()
+        }).unwrap();
+        middle.overlay.write_transaction(|rows| {
+            rows.insert("path_tombstones", BTreeMap::from([("path".into(), TypedValue::Text("b.ts".into()))]))
+                .map_err(StoreError::Kit)?;
+            Ok(())
+        }).unwrap();
+        let top = LayeredStore::create(&dir.join("top.db"), Box::new(middle)).unwrap();
+        let cases: [(&[&str], usize); 4] = [
+            (&["a.ts"], 0), (&["b.ts"], 0), (&["m.ts"], 1),
+            (&["a.ts", "b.ts", "k.ts", "m.ts", "missing.ts"], 2),
+        ];
+        let mut failures = Vec::new();
+        for (paths, expected) in cases {
+            match top.no_extractor_count_at(paths) {
+                Ok(count) if count == expected => {},
+                other => failures.push(format!("{paths:?}: expected {expected}, got {other:?}")),
+            }
+        }
+        assert!(failures.is_empty(), "failed rows: {failures:?}");
+        assert_eq!(<LayeredStore as FileReads>::no_extractor_count(&top).unwrap(), 2);
+    }
+
     /// Base: errors at a.ts, b.ts, k.ts and z.ts. The middle rewrites a.ts clean, tombstones b.ts and adds an error
     /// at m.ts; the top layer is empty.
     #[test]

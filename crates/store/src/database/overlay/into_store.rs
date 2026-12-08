@@ -12,8 +12,8 @@ impl LayeredStore {
     /// method with a counterpart on the layered read traits (`IndexRead`, `SegmentVocabReads`, `SyncReads`) answers
     /// the stack's merged view through that trait's `LayeredStore` impl, and every one with a counterpart on the
     /// write traits (`FileWrites`, `EdgeWrites`, `ReferenceWrites`, `MetadataWrites`, `SynthesisWrites`) writes the
-    /// overlay only, never the base (`max_edge_id`, a read, answers the merged watermark), as do the segment
-    /// vocabulary's heal, clear and prune. The row-id calls, inherent on `Store` (`replace_edges_with_references`,
+    /// overlay only, never the base (`set_metadata` refuses `BASE_CONTENT_REVISION_KEY`; `max_edge_id`, a read,
+    /// answers the merged watermark), as do the segment vocabulary's heal, clear and prune. The row-id calls, inherent on `Store` (`replace_edges_with_references`,
     /// `persist_resolve_batch`, `park_references`, `delete_edges_by_id`, `delete_references_by_row_id`, and the
     /// resolution-edge reads `resolution_edges_by_source_language`, `resolution_edges_by_target_name`,
     /// `resolution_edges_through`), take and hand out layered row ids and act on the merged view, writing the overlay

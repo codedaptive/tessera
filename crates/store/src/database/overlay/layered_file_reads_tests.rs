@@ -8,6 +8,33 @@ mod integration {
     use crate::{FileReads, LayeredStore, Store, StoreBatch, StoreError};
 
     #[test]
+    fn zit_merged_no_extractor_count_shadows_both_ways() {
+        let (dir, base) = writer("merged-no-extractor-count");
+        let no_extractor = |path: &str| {
+            let mut row = file(path, path);
+            row.node_count = 0;
+            row.errors = Some(vec![ExtractionError {
+                message: "extraction".into(), file_path: None, line: None, column: None,
+                severity: Severity::Warning, code: Some("no_extractor".into()),
+            }]);
+            row
+        };
+        let files = [no_extractor("a.ts"), no_extractor("k.ts"), no_extractor("t.ts")];
+        base.write_batch(&StoreBatch { files: &files, ..Default::default() }).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.overlay.write_batch(&StoreBatch {
+            files: &[file("a.ts", "a2"), no_extractor("m.ts")], ..Default::default()
+        }).unwrap();
+        layer.overlay.write_transaction(|rows| {
+            rows.insert("path_tombstones", BTreeMap::from([("path".into(), TypedValue::Text("t.ts".into()))]))
+                .map_err(StoreError::Kit)?;
+            Ok(())
+        }).unwrap();
+        assert_eq!(<LayeredStore as FileReads>::no_extractor_count(&layer).unwrap(), 2);
+        assert_eq!(Store::no_extractor_count(&layer.into_store()).unwrap(), 2);
+    }
+
+    #[test]
     fn zit_merged_failed_parse_count_shadows_both_ways() {
         let (dir, base) = writer("merged-failed-parse-count");
         let error = ExtractionError {
