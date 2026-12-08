@@ -3,6 +3,8 @@
 
 pub mod nearest_index_root;
 pub use nearest_index_root::nearest_index_root;
+pub mod nearest_index_root_in;
+pub use nearest_index_root_in::nearest_index_root_in;
 pub mod index_root_admission;
 pub mod select_index_root_for_call;
 mod select_index_root_with_git;

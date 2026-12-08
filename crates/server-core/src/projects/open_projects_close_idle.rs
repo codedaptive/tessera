@@ -5,8 +5,9 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 impl OpenProjects {
-    /// Closes every project unused for the idle timeout as of `now` whose root the pin check does not call
-    /// pinned, tells the release hook their roots, and returns them, oldest first. A project a call is still
+    /// Closes every row unused for the idle timeout as of `now` whose root the pin check does not call pinned,
+    /// each root and data folder on its own, tells the release hook each closed row's root and folder key, and
+    /// returns their roots, oldest first. A project a call is still
     /// using is kept (its handle is shared beyond the table) and looked at again on the next pass. Nothing closes
     /// when the timeout is None. With a pin check set, the idle and unused roots are taken under the table's
     /// lock, the check is asked once for each with the lock dropped (it may read files, or the table), and the
@@ -32,8 +33,9 @@ impl OpenProjects {
             });
         table.rows = kept;
         drop(table);
-        let roots: Vec<PathBuf> = closing.into_iter().map(|row| row.root).collect();
-        self.tell_released(&roots);
-        roots
+        let pairs: Vec<(PathBuf, Option<String>)> =
+            closing.into_iter().map(|row| (row.root, row.folder)).collect();
+        self.tell_released(&pairs);
+        pairs.into_iter().map(|(root, _)| root).collect()
     }
 }
