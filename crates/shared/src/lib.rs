@@ -133,6 +133,8 @@ mod locale_compare_tests;
 #[cfg(test)]
 mod missing_symbols_tests;
 #[cfg(test)]
+mod missing_symbols_kind_tests;
+#[cfg(test)]
 mod node_kind_tests;
 #[cfg(test)]
 mod node_tests;

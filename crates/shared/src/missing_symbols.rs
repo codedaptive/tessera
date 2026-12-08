@@ -1,4 +1,4 @@
-//! `missing_symbols`: whether an indexed file's symbols are missing, and which `IndexHealth` list it belongs to.
+//! `missing_symbols`: which `IndexHealth` list an indexed file belongs to; `None`: in neither IndexHealth list.
 
 use super::extraction_error::ExtractionError;
 use super::file_level_languages::FILE_LEVEL_LANGUAGES;
@@ -12,8 +12,9 @@ use super::severity::Severity;
 /// count. A file with no nodes is skipped when its language is file-level only. Otherwise, by the fork's
 /// rule (`4fdda779`, `src/index.ts`:3000-3006), it has parse errors when any error is at `Severity::Error` or has the
 /// `parse_error` code, so a `kernel_cancelled` row, stored at `Severity::Error`, counts as a parse error; a file with
-/// no nodes and no error recorded needs a re-index. A file with nodes has parse errors when one is a `parse_error`,
-/// so `ParseErrors` also holds files that have nodes. `None`: the file's symbols are not missing.
+/// no nodes and an empty errors list (`errors` `None` or `[]`) needs a re-index. A file with nodes has parse errors
+/// when one is a `parse_error`, so `ParseErrors` also holds files that have nodes. `None`: in neither IndexHealth
+/// list.
 pub fn missing_symbols(file: &FileRecord) -> Option<MissingSymbols> {
     let is_parse_error = |error: &ExtractionError| error.code.as_deref() == Some("parse_error");
     let errors = file.errors.as_deref().unwrap_or_default();

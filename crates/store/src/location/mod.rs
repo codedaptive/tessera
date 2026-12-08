@@ -8,26 +8,34 @@ pub mod admit_error;
 pub mod admit_existing;
 pub mod classify_db_file;
 pub mod code_graph_dir;
+pub mod code_graph_dir_in;
 pub mod code_graph_dir_name;
 mod code_graph_dir_name_for;
 mod configured_code_graph_dir_name;
 pub mod create_directory;
+pub mod create_directory_in;
 mod data_dir_names;
 mod database_filename;
 pub mod database_path;
+pub mod database_path_in;
 pub mod db_file_kind;
 mod default_codegraph_dir;
 mod ensure_gitignore;
 pub mod find_indexed_subproject_roots;
 mod has_code_graph_schema;
 pub mod has_foreign_db_file;
+pub mod has_foreign_db_file_in;
 pub mod has_key_refused_db_file;
+pub mod has_key_refused_db_file_in;
 pub mod has_schemaless_db;
+pub mod has_schemaless_db_in;
 pub mod is_initialized;
+pub mod is_initialized_in;
 pub mod looks_like_project_root;
 mod probe_schema;
 pub mod remove_database_files;
 pub mod remove_directory;
+pub mod remove_directory_in;
 mod schema_probe_result;
 mod sidecar_path;
 pub mod subproject_scan_options;
@@ -36,26 +44,36 @@ pub use admit_error::AdmitError;
 pub use admit_existing::admit_existing;
 pub use classify_db_file::classify_db_file;
 pub use code_graph_dir::code_graph_dir;
+pub use code_graph_dir_in::code_graph_dir_in;
 pub use code_graph_dir_name::code_graph_dir_name;
 pub use create_directory::create_directory;
+pub use create_directory_in::create_directory_in;
 pub(crate) use data_dir_names::WSL_CODEGRAPH_DIR;
 pub use database_filename::DATABASE_FILENAME;
 pub use database_path::database_path;
+pub use database_path_in::database_path_in;
 pub use db_file_kind::DbFileKind;
 pub use default_codegraph_dir::DEFAULT_CODEGRAPH_DIR;
 pub use find_indexed_subproject_roots::find_indexed_subproject_roots;
 pub use has_foreign_db_file::has_foreign_db_file;
+pub use has_foreign_db_file_in::has_foreign_db_file_in;
 pub use has_key_refused_db_file::has_key_refused_db_file;
+pub use has_key_refused_db_file_in::has_key_refused_db_file_in;
 pub use has_schemaless_db::has_schemaless_db;
+pub use has_schemaless_db_in::has_schemaless_db_in;
 pub use is_initialized::is_initialized;
+pub use is_initialized_in::is_initialized_in;
 pub use looks_like_project_root::looks_like_project_root;
 pub use remove_database_files::remove_database_files;
 pub use remove_directory::remove_directory;
+pub use remove_directory_in::remove_directory_in;
 pub use subproject_scan_options::SubprojectScanOptions;
 #[cfg(test)]
 mod admit_existing_tests;
 #[cfg(test)]
 mod classify_db_file_tests;
+#[cfg(test)]
+mod code_graph_dir_in_tests;
 #[cfg(test)]
 mod code_graph_dir_name_for_tests;
 #[cfg(test)]
@@ -65,7 +83,11 @@ mod code_graph_dir_tests;
 #[cfg(test)]
 mod configured_code_graph_dir_name_tests;
 #[cfg(test)]
+mod create_directory_in_tests;
+#[cfg(test)]
 mod create_directory_tests;
+#[cfg(test)]
+mod database_path_in_tests;
 #[cfg(test)]
 mod database_path_tests;
 #[cfg(test)]
@@ -77,11 +99,19 @@ mod find_indexed_subproject_roots_tests;
 #[cfg(test)]
 mod has_code_graph_schema_tests;
 #[cfg(test)]
+mod has_foreign_db_file_in_tests;
+#[cfg(test)]
 mod has_foreign_db_file_tests;
 #[cfg(test)]
 mod has_key_refused_db_file_tests;
 #[cfg(test)]
+mod has_key_refused_db_file_in_tests;
+#[cfg(test)]
+mod has_schemaless_db_in_tests;
+#[cfg(test)]
 mod has_schemaless_db_tests;
+#[cfg(test)]
+mod is_initialized_in_tests;
 #[cfg(test)]
 mod is_initialized_tests;
 #[cfg(test)]
@@ -90,6 +120,8 @@ mod looks_like_project_root_tests;
 mod probe_schema_tests;
 #[cfg(test)]
 mod remove_database_files_tests;
+#[cfg(test)]
+mod remove_directory_in_tests;
 #[cfg(test)]
 mod remove_directory_tests;
 #[cfg(test)]

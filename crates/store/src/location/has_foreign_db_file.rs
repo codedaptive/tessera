@@ -2,17 +2,10 @@
 
 use std::path::Path;
 
-use super::database_path::database_path;
-use super::probe_schema::probe_schema;
-use super::schema_probe_result::SchemaProbeResult;
+use super::has_foreign_db_file_in::has_foreign_db_file_in;
 
-/// True only when the Kit reports SQLite's NOTADB for a nonempty regular file. Unknown inspection failures
-/// do not classify the file as foreign. The probe may switch a SQLite file to WAL, but never deletes it.
+/// Whether the database file in the data folder `CODEGRAPH_DIR` names (read on every call; a value that is not
+/// valid UTF-8 counts as unset) is one SQLite refuses as NOTADB: `has_foreign_db_file_in` with that value.
 pub fn has_foreign_db_file(project_root: &Path) -> bool {
-    let path = database_path(project_root);
-    std::fs::metadata(&path).is_ok_and(|metadata| {
-        metadata.is_file()
-            && metadata.len() > 0
-            && probe_schema(&path) == SchemaProbeResult::NotSqlite
-    })
+    has_foreign_db_file_in(project_root, std::env::var("CODEGRAPH_DIR").ok().as_deref())
 }

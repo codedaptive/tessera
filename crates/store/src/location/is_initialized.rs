@@ -2,17 +2,10 @@
 
 use std::path::Path;
 
-use super::database_path::database_path;
-use super::has_code_graph_schema::has_code_graph_schema;
+use super::is_initialized_in::is_initialized_in;
 
-/// Whether this project's data folder is a directory and its database is a file of at least 100 bytes with
-/// a nonzero store version or an unknown inspection result. NOTADB or version 0 (including a failed read) is
-/// false. The probe may switch a SQLite file to WAL; never deletes it.
-/// The answer is memoized by database path, mtime and size, without an owned file descriptor.
+/// Whether this project has an index in the data folder `CODEGRAPH_DIR` names (read on every call; a value that
+/// is not valid UTF-8 counts as unset): `is_initialized_in` with that value.
 pub fn is_initialized(project_root: &Path) -> bool {
-    let path = database_path(project_root);
-    if !path.parent().is_some_and(Path::is_dir) {
-        return false;
-    }
-    std::fs::metadata(&path).is_ok_and(|metadata| has_code_graph_schema(&path, &metadata))
+    is_initialized_in(project_root, std::env::var("CODEGRAPH_DIR").ok().as_deref())
 }
