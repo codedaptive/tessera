@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::discover::is_index_folder;
+use crate::discover::has_git_or_index_part;
 
 /// `git ls-files -o -i --directory` names a folder no pattern matches beside the ignored entries inside it, which
 /// the walk enters and counts one by one; so a folder entry (trailing `/`) with another entry beneath it is dropped.
@@ -14,7 +14,7 @@ pub(in crate::discover) fn collapse_ignored_listing<'a>(
 ) -> BTreeSet<String> {
     let listed: Vec<&str> = entries
         .into_iter()
-        .filter(|entry| !entry.split('/').any(|part| part == ".git" || is_index_folder(part, folder)))
+        .filter(|entry| !has_git_or_index_part(entry, folder))
         .collect::<BTreeSet<_>>()
         .into_iter()
         .collect();

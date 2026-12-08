@@ -20,8 +20,9 @@ use ccvcslib::Vcs;
 /// ones (git applies every level's `.gitignore` to those; embedded repos entered), filtered by `ScopeIgnore` (whose
 /// root matcher reads only the root's `.gitignore`) so the built-in defaults apply to tracked files too and files
 /// inside an embedded repo answer to that repo's rules; then the files `include` forces in, every listing asked of
-/// `vcs`. `None` when `vcs` does not know `root`, when the repo above `root` ignores it, or when a listing fails: the
-/// caller walks the directory.
+/// `vcs`. Listed paths with a `.git` part or a part among the index folders `config.index_folder` names are left
+/// out (tracked ones too). `None` when `vcs` does not know `root`, when the repo above `root` ignores it, or when a
+/// listing fails: the caller walks the directory.
 /// With `ignored`, adds the number of ignored paths the index does not hold, counted as the directory walk counts
 /// them, from the root repo's ignored listing (the one `build_scope_ignore_with` already took) and the listed files
 /// `ScopeIgnore` drops. Ignored untracked paths inside an embedded repo or submodule are not in that listing, so they

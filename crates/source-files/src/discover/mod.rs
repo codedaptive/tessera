@@ -77,6 +77,7 @@ use ignore::JVM_BUILD_PACKAGE_DIRS;
 use listed_under_other_case::listed_under_other_case;
 use walk::collect_included_files;
 use walk::count_unheld_ignored;
+use walk::has_git_or_index_part;
 use walk::include_static_roots;
 use walk::normalize_path;
 use walk::relative_path;

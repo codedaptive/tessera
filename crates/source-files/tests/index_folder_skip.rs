@@ -29,6 +29,43 @@ fn walk_skips_the_configured_index_folder_and_codegraph_folders() {
 }
 
 #[test]
+fn git_skips_index_folders_without_counting_them_as_ignored() {
+    let mut actual = Vec::new();
+    for (name, ignore) in [
+        ("untracked", "build/\n"),
+        ("gitignored", "build/\n.codegraph/\n"),
+    ] {
+        let tree = TempDir::new(&format!("index-folder-skip-git-{name}"));
+        let root = &tree.path;
+        git(root, &["init", "-q"]);
+        write(root, ".gitignore", ignore);
+        for path in [
+            "build/out.ts",
+            "keep.ts",
+            ".codegraph/tessera.db",
+            ".codegraph/tessera.db-wal",
+            ".codegraph/tessera.db-shm",
+            ".codegraph-wsl/c.ts",
+            ".idx/c.ts",
+        ] {
+            write(root, path, "x");
+        }
+        let config = ScanConfig { index_folder: ".idx".into(), ..ScanConfig::default() };
+        let mut stats = ScanSkipStats::default();
+        let mut files = scan_directory_with_options(root, &config, None, Some(&mut stats));
+        files.sort();
+        actual.push((name, files, stats.ignored_paths, stats.unsupported_by_extension));
+    }
+    assert_eq!(
+        actual,
+        [
+            ("untracked", vec!["keep.ts".to_string()], 1, std::collections::HashMap::from([])),
+            ("gitignored", vec!["keep.ts".to_string()], 1, std::collections::HashMap::from([])),
+        ]
+    );
+}
+
+#[test]
 fn git_ignored_tally_skips_the_configured_index_folder() {
     let tree = TempDir::new("index-folder-skip-git");
     let root = &tree.path;

@@ -9,6 +9,7 @@ use crate::discover::defaults_only_ignore;
 use crate::discover::find_ignored_embedded_repos;
 use ::shared::GitignoreRules;
 use crate::discover::gitlink_embedded_repo_skipped;
+use crate::discover::has_git_or_index_part;
 use crate::discover::normalize_path;
 use crate::discover::UniquePaths;
 use ccvcslib::Vcs;
@@ -19,8 +20,9 @@ use ccvcslib::Vcs;
 /// lists it as one `dir/` entry and will not descend), a tracked gitlink with a checkout on disk that
 /// `--recurse-submodules` left unexpanded (`git add`ed without `.gitmodules`, or an inactive submodule) unless the
 /// scope rules skip it, and the repos the project opted in under ignored folders. Worktrees and default-ignored
-/// places are never entered; the search for ignored repos skips the index folders `folder` names. `vcs` lists and
-/// classifies. `None` when a git listing fails, which sends the caller to the directory walk.
+/// places are never entered; listed paths, embedded repos and the search for ignored repos skip `.git` and the
+/// index folders `folder` names. `vcs` lists and classifies. `None` when a git listing fails, which sends the
+/// caller to the directory walk.
 pub(in crate::discover) fn collect_git_files(
     vcs: &dyn Vcs,
     repo_dir: &Path,
@@ -31,13 +33,13 @@ pub(in crate::discover) fn collect_git_files(
     folder: &str,
 ) -> Option<()> {
     let listed = vcs.files(repo_dir).ok()?;
-    for rel in &listed.tracked {
+    for rel in listed.tracked.iter().filter(|rel| !has_git_or_index_part(rel, folder)) {
         files.insert(normalize_path(&format!("{prefix}{rel}")));
     }
 
     let defaults = defaults_only_ignore();
     let mut embedded = Vec::new();
-    for rel in listed.untracked {
+    for rel in listed.untracked.into_iter().filter(|rel| !has_git_or_index_part(rel, folder)) {
         if !rel.ends_with('/') {
             files.insert(normalize_path(&format!("{prefix}{rel}")));
         } else if classify_git_dir(vcs, &repo_dir.join(&rel)) == GitDirKind::Embedded && !defaults.ignores(&rel) {
@@ -57,6 +59,7 @@ pub(in crate::discover) fn collect_git_files(
         }
     }
     embedded.extend(find_ignored_embedded_repos(vcs, repo_dir, include_ignored, prefix, folder));
+    embedded.retain(|rel| !has_git_or_index_part(rel, folder));
 
     for rel in embedded {
         let child_prefix = format!("{prefix}{rel}");
