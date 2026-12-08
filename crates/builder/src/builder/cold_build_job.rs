@@ -53,9 +53,12 @@ pub(super) fn cold_build_job(
 /// Builds the index of `key`'s root in `key`'s folder from nothing (`compose`) with that folder's `rebuild.pid` taken
 /// in mode `cold-build`, so no other
 /// process's hold opens the root while it is half written (this builder's own `ensure` answers `building` from its
-/// `building` set until the job ends). With `rebuild.pid` taken it reads the delay knob through `lookup` and waits
-/// any delay with `sleep`. Whatever the outcome the root stops counting as building; a failed build is remembered,
-/// so `ensure` answers `none` for it until this builder restarts. Another live process holding `rebuild.pid` is
+/// `building` set). With `rebuild.pid` taken it reads the delay knob through `lookup` and waits any delay with
+/// `sleep`. Whatever the outcome the root stops counting as building when the job ends, except after an explicit
+/// build (below), whose key stays in `building` for its waiter (`await_explicit_build`) to take out after its
+/// `errors.log` step and its release of `writer.pid`, so no `ensure` of this builder holds the root, and shares that
+/// `writer.pid`, in between. A failed build is remembered, so `ensure` answers `none` for it until this builder
+/// restarts. Another live process holding `rebuild.pid` is
 /// contention, not a failed build. Unless the build is an explicit one (below), one refusal comes before
 /// `rebuild.pid` is taken, and it is not a failed build, since nothing was tried: the admission applied when the job
 /// was queued (`admit_cold_build`), run again on what the root names now with the service's home and as plain when
@@ -99,7 +102,10 @@ where
         .map(|()| build(shared, explicit.then_some(id), path, folder, || cold_build_knob_wait(lookup, sleep), compose));
     let mut state = shared.lock();
     // The queued key, not what the root resolves to now, so a root since swapped for a link stops counting as building.
-    state.building.remove(&key);
+    // An explicit build's key is its waiter's to take out.
+    if !explicit {
+        state.building.remove(&key);
+    }
     if matches!(outcome, Ok(Err(WatchSyncError::Failed(_) | WatchSyncError::NotHeld(_)))) {
         state.failed_builds.insert(key);
     }

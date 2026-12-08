@@ -282,7 +282,7 @@ mod integration {
 
     // Spec rule 40: the builder takes any root an explicit init or index asks for; the server refused unsafe roots.
     #[test]
-    fn an_explicit_build_skips_the_admission_and_a_waited_job_keeps_its_result() {
+    fn an_explicit_build_skips_the_admission_keeps_its_result_and_leaves_its_key_building() {
         let root = repo("cold-build-explicit-repo");
         let (shared, _) = idle_shared_with("cold-build-explicit", |options| {
             options.home = Some(root.to_path_buf());
@@ -307,7 +307,7 @@ mod integration {
         let state = shared.lock();
         assert_eq!(state.builds.get(JOB), Some(&expected), "a result that is not a success is kept too");
         assert!(state.explicit_builds.is_empty(), "the job took its explicit mark");
-        assert!(state.building.is_empty());
+        assert!(state.building.contains(&default_key(&key)), "the key stays in building for the explicit waiter");
     }
 
     // Fork seed-host.ts:79 and seed.ts:801-803 (4fdda779): a root queued as a plain directory is refused when it is
