@@ -16,7 +16,7 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 
 Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast, orphans and suspects are on main. `codegraph_symbol`, `codegraph_symbols_in` (crate `tool-symbol`), `codegraph_changed` (crate `tool-changed`) and `codegraph_parse_check` (crate `tool-parse-check`) are registered by `tool_registry()` (`crates/cli/src/registry/tool_registry.rs`). "Tools served" has the table.
 
-`codegraph_references`, `codegraph_reachable` and `codegraph_orphaned_by` are built in tool-orphans and proven by the `xiu_*` ZITs in `crates/tessera/tests/tools`. `tool_registry()` does not register them yet.
+`codegraph_references`, `codegraph_reachable` and `codegraph_orphaned_by` are built in tool-orphans and proven by the `xiu_*` ZITs in `crates/tessera/tests/tools`. `codegraph_inline_check` (tool-orphans) and `codegraph_module_path` and `codegraph_imports` (tool-parse-check) are built too. `tool_registry()` registers none of these six.
 
 ## Boundary
 
@@ -78,7 +78,7 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `SegmentMatch`, `IndexedProject::segment_matches()`: `project/segment_match.rs`,
   `project/indexed_project_segment_matches.rs`. Segment-vocabulary names for prompt words, each verified against the
   store with its representative definition, up to a limit.
-- `IndexedProject::open_overlay(overlay_root, bases)`: `project/indexed_project_open_overlay.rs`. Opens an overlay over its base stack `bases` (top first; the last is a full index) for reading. The bottom index opens with `Store::open_reader`, each base above it and then the overlay with `LayeredStore::open_reader` over the layer below, so the graph's store answers merged reads. Search uses the bottom index's sidecar plus the ids of the nodes the layers hold over it. An empty `bases` opens `overlay_root` as a plain index (`open`). Failures take `open`'s message form (`database_open_error`): a layer with no index file (`StoreError::NoIndex`), a bottom entry that is itself an overlay (`StoreError::OverlayNeedsBase`), an overlay or upper base that is not an overlay (`StoreError::NotAnOverlay`), or a layer of another format (`StoreError::SchemaVersion`). A read through a layer whose pin no longer matches the layer below fails with `StoreError::StaleLayer`, whose text asks to rebuild the overlay. A tool's one-state read (`read_one_state`, `explore_parts`, `orphans_text`) asks `IndexedProject::stale_layer_states` after the read, through `stale_layer_read`, and answers the catch-up guidance (`stale_layer_answer`) in place of entries (SPEC-codegraph-server rule 11). The guidance carries `not-run` completeness for the answers rule 45 names (callers, impact, orphans, references, reachable, orphaned-by) and none for the others. A library read such as `IndexedProject::search_nodes` still fails with the `StaleLayer` text.
+- `IndexedProject::open_overlay(overlay_root, bases)`: `project/indexed_project_open_overlay.rs`. Opens an overlay over its base stack `bases` (top first; the last is a full index) for reading. The bottom index opens with `Store::open_reader`, each base above it and then the overlay with `LayeredStore::open_reader` over the layer below, so the graph's store answers merged reads. Search uses the bottom index's sidecar plus the ids of the nodes the layers hold over it. An empty `bases` opens `overlay_root` as a plain index (`open`). Failures take `open`'s message form (`database_open_error`): a layer with no index file (`StoreError::NoIndex`), a bottom entry that is itself an overlay (`StoreError::OverlayNeedsBase`), an overlay or upper base that is not an overlay (`StoreError::NotAnOverlay`), or a layer of another format (`StoreError::SchemaVersion`). A read through a layer whose pin no longer matches the layer below fails with `StoreError::StaleLayer`, whose text asks to rebuild the overlay. A tool's one-state read (`read_one_state`, `explore_parts`, `orphans_text`) asks `IndexedProject::stale_layer_states` after the read, through `stale_layer_read`, and answers the catch-up guidance (`stale_layer_answer`) in place of entries (SPEC-codegraph-server rule 11). The guidance carries `not-run` completeness for the answers rule 45 names (callers, impact, orphans, references, reachable, orphaned-by) and for inline-check, and none for the others. A library read such as `IndexedProject::search_nodes` still fails with the `StaleLayer` text.
 - `IndexedProject::has_base()`: `project/indexed_project_has_base.rs`. True on an overlay opened over its base (`open_overlay`), false on a plain index; `codegraph_reachable` reads it for `from_outside`.
 
 **Xiu helpers** (`handlers/xiu/`, exported as `::tool_support::handlers::xiu`)
@@ -196,8 +196,8 @@ server spec rules 33-36)
   `staleFiles`, left out when no file is stale; orphans, callers (`format: json`), impact, grep (`json: true`), suspects
   (`format: json`) and blast (`format: json`) JSON have them. The answers other than orphans are read by
   `answer_json_in_one_state` (`read_state` + `one_state_json`), which splices the keys into the object as text and
-  never cuts it; callers and impact read through `answer_json_judged_in_one_state`, and references, reachable and
-  orphaned-by through `answer_json_in_one_state_caught_up`; JSON answered with guidance, such as grep's `in` naming
+  never cuts it; callers and impact read through `answer_json_judged_in_one_state`, and references, reachable,
+  orphaned-by and inline-check through `answer_json_in_one_state_caught_up`; JSON answered with guidance, such as grep's `in` naming
   nothing indexed, is one object: `message`, then `indexState`, then `staleFiles` when a used file is stale. It has
   `completeness` only from an incomplete index (`incomplete-index` alone). The catch-up guidance (`stale_layer_answer`)
   is one object: `message`, `completeness` (judged answers only), `indexState`, no `staleFiles`. Orphans' guidance given after the read is, in JSON, the object of `message`, `completeness` (complete
@@ -209,11 +209,10 @@ server spec rules 33-36)
   sync is lent, and re-reads (`catch_up`). Node uses `answer_in_one_state_caught_up` (its `handle_file_view` keeps
   `answer_in_one_state`, with no catch-up). Node and explore on the session route catch a stale used file up once
   (`catch_up`, bounded by the fresh wait) and re-read; a file still behind after that has its source left out and is
-  listed stale (rule 55's fallback). A bare call (no sync lent) leaves it out and lists it stale at once. Node's
-  catch-up is served once the server registers `NodeTool` (`tool_registry` still registers `handle_node` as a plain
-  `ProjectTool`). Explore also catches up a folder whose checked-out revision moved from the one the index recorded, an
+  listed stale (rule 55's fallback). A bare call (no sync lent) leaves it out and lists it stale at once.
+  `tool_registry` registers node as `NodeTool`, so a session call gets node's catch-up. Explore also catches up a folder whose checked-out revision moved from the one the index recorded, an
   empty recorded revision included (`folder_revision_moved`, rule 55). When it cannot, it lists the used files that
-  differ from the recorded revision as `Stale:` (`folder_moved_files`). Node and symbol do not yet.
+  differ from the recorded revision as `Stale:` (`folder_moved_files`). Node and symbol do not catch up a moved revision.
 - Edge marks (rules 49-51; `::tool_support::queries_shared`): `mark_edge(kind, metadata, source_file, target_file) ->
   EdgeMarks { name_only, low_confidence, confidence }`: name-only is `is_candidate_edge`; low-confidence is
   `edge_confidence` strictly below `SUSPECT_CONFIDENCE_CUTOFF` (0.8; absent confidence is 1, a NaN is not low), on any
@@ -225,14 +224,16 @@ server spec rules 33-36)
   as `✗ format must be text or json, got "<format>"`, any other value as `✗ format must be text or json.`). Its JSON
   is the CLI's `impact --json` object plus `completeness`, `indexState` and `staleFiles` (when any). Marked edges
   carry `confidence` and `nameOnly`; every affected entry carries `uncertainPath`. The explore, impact, orphans and
-  suspects tool help say confidence ranks how an edge was bound and is not a probability (rule 51).
+  suspects MCP tool descriptions say confidence ranks how an edge was bound and is not a probability (rule 51). The
+  CLI's program help line for `suspects` (`crates/cli-support/src/program_help.rs`) does not: it says the name-only
+  edges are ranked by how likely each is wrong and names the suspect kinds.
 
 **Handlers** (`handlers/`)
 
 - `handle_search()`, `search_definition()`: `handlers/search/`.
 - `handle_node()`, `node_definition()`, `NodeArgs`: `handlers/node/`. `NodeTool` (`handlers/node/node_tool.rs`) serves
   `codegraph_node` through project admission and lends a session call's fresh-sync handle to `handle_node_in_session`
-  (`handle_node_in_session.rs`, `handle_node` plus the catch-up); the registry does not register it yet.
+  (`handle_node_in_session.rs`, `handle_node` plus the catch-up); `tool_registry` registers it.
   `render_definitions` returns `(String, Vec<&Node>)`, the text and the definitions it lists. `codegraph_node` keeps `offset` as a JS number end to end
   (tools-cli-nav-entries, S-48): an MCP `offset` is floored, never saturated; a `:N` or `#LN` suffix is read as a JS
   `Number` and kept when finite and above 0; the past-end sentence prints the offset with `crate::shared::js_number_string`
@@ -364,13 +365,12 @@ server spec rules 33-36)
 
 ## Tools served
 
-Source: `crates/cli/src/registry/tool_registry.rs` (integration, 2026-11-03, with tools-explore). It registers twelve
-tools. Tool names keep the `codegraph_*` form (`docs/MISSION-tessera-2026-10-30.md:22`).
+Source: `crates/cli/src/registry/tool_registry.rs`. It registers sixteen MCP tools, one row each below. Tool names keep the `codegraph_*` form (`docs/MISSION-tessera-2026-10-30.md:22`).
 
 | MCP name | Handler file | State |
 |---|---|---|
 | `codegraph_explore` | `handlers/explore/handle_explore.rs`, `handle_explore_with_capabilities.rs`; `registry/explore_tool.rs`, `explore_tool_call.rs`, `handle_explore_in_session.rs` | On main (tools-explore with tools-explore-split; per-session history with tools-explore-session and tools-explore-dedup-optin, 2026-11-03). |
-| `codegraph_node` | `handlers/node/handle_node.rs` | On main. |
+| `codegraph_node` | `handlers/node/handle_node.rs`, `node_tool.rs`, `handle_node_in_session.rs` | On main. Registered as `NodeTool`. |
 | `codegraph_search` | `handlers/search/handle_search.rs` | On main. |
 | `codegraph_callers` | `handlers/callers/handle_callers.rs` | On main. |
 | `codegraph_callees` | `handlers/callees/handle_callees.rs` | On main. |
@@ -381,6 +381,10 @@ tools. Tool names keep the `codegraph_*` form (`docs/MISSION-tessera-2026-10-30.
 | `codegraph_blast` | `crates/tool-blast`: `handlers/blast/handle_blast.rs`, `blast_tool.rs`; `blast/`, `focus/`, `render/` | On main (tools-blast). Registered after `codegraph_grep`, as the fork registers its blast extension after the core tools; listed only when `CODEGRAPH_MCP_TOOLS` names it. |
 | `codegraph_orphans` | `crates/tool-orphans`: `handlers/orphans/handle_orphans.rs`, `orphans_tool.rs`; `orphans/`, `parse/`, `io/`, `store/`, `freshness/`, `report/`, `render/` | On main (tools-orphans). Registered after `codegraph_blast` and before `codegraph_suspects`, as the third of the `queries` extension's tools. |
 | `codegraph_suspects` | `crates/tool-suspects`: `handlers/suspects/handle_suspects.rs`, `suspects_tool.rs`; `suspects/` | On main (tools-suspects). Registered after `codegraph_blast`: the fork loads its extension folders in name order, and suspects is the `resolution` extension's, after `queries`' grep, blast and orphans. |
+| `codegraph_symbol` | `crates/tool-symbol`: `handlers/xiu_symbol/handle_symbol.rs`, `answer_symbol.rs`, `symbol_tool.rs` | Registered after `codegraph_suspects`, with no worktree notice (its answer is JSON). |
+| `codegraph_symbols_in` | `crates/tool-symbol`: `handlers/xiu_symbol/handle_symbols_in.rs`, `answer_symbols_in.rs`, `symbols_in_tool.rs` | Registered after `codegraph_symbol`, with no worktree notice. |
+| `codegraph_changed` | `crates/tool-changed`: `handlers/xiu_changed/handle_changed.rs`, `answer_changed.rs`, `changed_tool.rs` | Registered after `codegraph_symbols_in`, with no worktree notice. |
+| `codegraph_parse_check` | `crates/tool-parse-check`: `handlers/xiu_parse_check/handle_parse_check.rs`, `parse_check_tool.rs` | Registered last, as `ParseCheckTool`; it opens no project. |
 
 `checkpoint` is served on every tool (S-112): `ProjectTool::definition` adds the `fresh` and `checkpoint` properties
 (`checkpoint/with_answer_checkpoint_properties.rs`), and `checkpoint: true` ends the answer with the fork's footer,
