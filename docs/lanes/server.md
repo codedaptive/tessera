@@ -88,7 +88,7 @@ The useful seams are deliberately smaller than the list of implementation files:
   executable dispatch, launch options and injectable process environment. `ServeEnv::from_process` reads the real mode policy.
 - `cli::run_cwd_command(command, args, cwd, glyphs, out, err) -> Option<i32>`: the working-directory commands
   (`status`, `checkpoint`, `unlock`, `version` and its flag spellings, `grep`, `blast`, `suspects`, `orphans`,
-  `implementations`, `cycles`, `explore`, `context`) run on a given directory and streams; `None` for any other word.
+  `symbol`, `symbols-in`, `changed`, `implementations`, `cycles`, `explore`, `context`) run on a given directory and streams; `None` for any other word.
   `cli::run` calls it with the process's directory, stdout and stderr. `version` prints `<version> (<commit>)`, the
   commit from `crates/cli-index/build.rs` (`TESSERA_BUILD_COMMIT`, else `git rev-parse --short=12 HEAD`, else
   `unknown`).
@@ -105,6 +105,10 @@ The useful seams are deliberately smaller than the list of implementation files:
   low-level indexers or search sidecars. `writer::with_rebuild_locks` fences full index recreation by project
   root. The CLI uses the `writer::*_at_database` and `*_at_path` forms, which tie `rebuild.pid`,
   `writer.pid` and the identity check to the one selected database file (S-30).
+- `cli_host::{symbol_command, symbols_in_command, changed_command}` are the CLI forms of `codegraph_symbol`,
+  `codegraph_symbols_in` and `codegraph_changed` (`crates/cli-host/src/tool_forms/xiu/`). Each sends its operand as
+  typed as `codegraph/cliToolCall` from `--path` (default the working directory). `--json` prints the tool's object;
+  the text form prints the facts as lines, then the `Stale:` and `Index:` lines (spec rules 53, 57).
 - `cli_host::{grep_command, blast_command, suspects_command, orphans_command}(args, cwd, glyphs, out, err) -> i32`:
   the CLI forms of the grep, blast, suspects and orphans tools (`crates/cli-host/src/tool_forms/`). Blast, suspects
   and orphans send `codegraph_blast`, `codegraph_suspects` and `codegraph_orphans` as `codegraph/cliToolCall` from
@@ -190,7 +194,7 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 
 | Command | Current behavior |
 |---|---|
-| `ccting --help` / `-h` / `help [command]` | `--help`, `-h` and bare `help` print `cli_support::program_help()` on stdout (commander's program help of fork 4fdda779 at width 80, byte for byte, for the commands listed by it: the shipped commands plus `orphans`; usage line from `PROGRAM_NAME`; the text already ends in a newline), exit 0, or 1 when stdout refuses the write; `help <cmd>` runs `<cmd> --help` (server-cli-program-help, with Orc's dispatcher arms). |
+| `ccting --help` / `-h` / `help [command]` | `--help`, `-h` and bare `help` print `cli_support::program_help()` on stdout (commander's program help of fork 4fdda779 at width 80, byte for byte, for the commands listed by it: the shipped commands plus `orphans`, `symbol`, `symbols-in` and `changed`; usage line from `PROGRAM_NAME`; the text already ends in a newline), exit 0, or 1 when stdout refuses the write; `help <cmd>` runs `<cmd> --help` (server-cli-program-help, with Orc's dispatcher arms). |
 | `ccting serve --mcp` | Agent-facing stdio session, normally a proxy to the local machine server. |
 | `ccting serve` | Writes explanatory configuration/tool text to stderr and returns 0. |
 | `ccting daemon` / `ccting daemons` | Reports the server, with an `http:` line: `http://127.0.0.1:<port>/mcp` when the recorded port answers with this server's pid, else why sessions use the socket (no port recorded, the record unreadable, nothing listening, or the port held by another program); `--stop` requests a verified stop. |
@@ -209,6 +213,7 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `ccting status [path]` | The fork's status (4fdda779), answered by the machine server (`codegraph/cliCommand`, `StatusCliCommand`) from the nearest index at or above the path; the not-initialized answer (exit 0) is printed by the CLI. It reads the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Tessera wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. The JSON shows every key of the fork's, including `parsedFilesByLanguage` and `unparsedLanguages`. Not shown yet: in text, the build stamps, index state, re-index advice, framework changes, health and parsed counts; "Index is up to date" does not yet check health. |
 | `ccting checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint, answered by the machine server (`codegraph/cliCommand`, `CheckpointCliCommand`); exit 0 fresh, 3 not fresh, 1 on error. `--fresh` syncs only through the server's builder: it has the builder hold the root, then syncs until nothing is pending or `CODEGRAPH_FRESH_TIMEOUT_MS` passes, retrying a held writer lock to that bound; a sync still running then is waited for after the checkpoint is printed, up to `CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS`. No builder or a failed sync exits 1; nothing syncs in process. |
 | `ccting explore <query...> [-p] [--max-files <n>]` | The fork's `explore` (server-cli-explore, fork 4fdda779 `codegraph.ts:1586`): `cli_nav::explore_commands::explore_command` sends `codegraph_explore` (`codegraph/cliToolCall`) and prints the server's answer (no session, so `codegraph_node` is not offered as a follow-up, as the fork's default surface); exit 1 on an error answer; from a partial folder a non-error answer ends with `PARTIAL_INDEX_SIGN` after a blank line. A NaN `--max-files` is left out (the handler's default). `--fresh`/`--checkpoint` are not served (unknown option), as for `query`. |
+| `ccting symbol <symbol>` / `symbols-in <file>` / `changed <paths...>` [-p] [--json] | Xiu Part A (spec rules 32, 38, 57). The machine server answers `codegraph_symbol`, `codegraph_symbols_in` and `codegraph_changed` (`codegraph/cliToolCall`). `--json` is the tool's object plus a newline. Text: the symbol's place, hash and source as the file's lines; a file's symbols one per line; `Accepted:`, `Refused:` and `Changed:` lines. Then `Stale:` lines, and `Index:` lines once the tools carry `indexState`. A miss or a refused path exits 0; bad arguments exit 1 before the server is asked. |
 | `ccting context <task...> [-p] [-f markdown\|json] [-n <max-nodes>] [--no-code]` | The fork's `context` (fork `codegraph.ts:1631`, `ContextBuilder.buildContext` `context/index.ts:284`): the server's `ContextCliCommand` (`codegraph/cliCommand`) composes tools' `find_relevant_context`, `build_task_context` (code from `node_code`) and the markdown or JSON formatter, with the call-paths section and, on low confidence, the low-confidence note. |
 | `ccting affected [files...] [-p] [--stdin] [-d <depth>] [-f <glob>] [-j] [-q]` | The fork's `affected` (fork `codegraph.ts:3018`): `affected_command` (takes stdin for `--stdin`) sends `codegraph/cliCommand`; the server's `AffectedCliCommand` normalizes the paths, walks graph's `get_file_dependents` breadth-first to `--depth` (default 5; NaN unbounded), and keeps `shared::is_test_path` files or the `--filter` glob's (globset, with picomatch's rewriting; extglobs and `!` negation are not supported). Text opens with `Tests reached through the code graph, not tests shown to cover the change.` and ends with the completeness, `Stale:` and `Index:` lines; `--json` carries `basis`, `completeness`, `indexState`, `staleFiles` (when any) and `uncertainTests` beside `affectedTests` when any entry was reached only through uncertain edges; `--quiet` keeps stdout to the entries and sends the uncertain marks, the completeness line, `Stale:` lines and `Index:` lines to stderr. |
 
@@ -485,6 +490,7 @@ These are responsibility mappings, not claims that every fork feature is registe
 | Prompt front-load hook (`prompt-hook`, `planFrontload` and the prompt gates of `directory.ts`) | `crates/cli-host/src/prompt_hook_command/` |
 | Command dispatch and one-operation botLink | `crates/cli/src/run.rs`, `crates/cli-botlink/src/botlink/` |
 | CLI forms of grep, blast, suspects and orphans | `crates/cli-host/src/tool_forms/` |
+| Xiu Part A CLI forms | `crates/cli-host/src/tool_forms/xiu/` |
 
 ## Known differences and open points
 
