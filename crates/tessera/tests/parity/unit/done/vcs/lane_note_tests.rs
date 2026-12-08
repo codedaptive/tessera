@@ -7,7 +7,7 @@ fn zut_lane_note() {
         Some(format!("product.md lists crates/{c} with the orchestrator; the zone guard places it with {lane}"))
     };
     for (path, want) in [
-        ("crates/vcs/src/git_run_with_input.rs", unlisted("vcs", "sync")),
+        ("crates/vcs/src/lib.rs", unlisted("vcs", "sync")),
         ("crates/fts-tokens/src/a.rs", unlisted("fts-tokens", "store")),
         ("crates/name-segments/src/a.rs", unlisted("name-segments", "store")),
         ("crates/shared/src/git/git_root_by_stat.rs", listed("shared", "store")),

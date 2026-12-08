@@ -2,7 +2,15 @@
 use super::{seconds_text, side_name, ColdIndexRuns, RunRecord, Side};
 use crate::done::RuleOutcome;
 
-/// For Ran: one `done-4 run ...` line per run, the `done-4 wall: tessera <T> s, fork <F> s` totals, the verdict
+/// The fork's environment for every run, named once beside its walls. Telemetry, Do Not Track and the update check
+/// stay off on both sides; on the fork these variables are its one non-default, and Tessera reads none of them, so
+/// the line never labels Tessera's walls.
+const FORK_SETTINGS: &str = "done-4 fork settings: CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 CODEGRAPH_NO_UPDATE_CHECK=1 \
+                             (telemetry, Do Not Track and the update check off, the fork's one non-default; \
+                             Tessera reads none of them)\n";
+
+/// For Ran: one `done-4 run ...` line per run, the `done-4 wall: tessera <T> s, fork <F> s` totals, the
+/// `done-4 fork settings: ...` line naming the fork's environment variables, the verdict
 /// `done-4 cold index: PASS`, `FAIL: <why>` or `NOT RUN: <why>`, then the summary
 /// `done-4: judged <r> runs, <p> PASS, <f> FAIL, <n> NOT RUN`. For NotRun: the verdict and the summary, 0 runs.
 pub fn render_done_4(runs: &ColdIndexRuns, outcome: &RuleOutcome) -> String {
@@ -14,6 +22,7 @@ pub fn render_done_4(runs: &ColdIndexRuns, outcome: &RuleOutcome) -> String {
         let total =
             |side: Side| seconds_text(records.iter().filter(|run| run.side == side).map(|run| run.wall_ms).sum());
         text.push_str(&format!("done-4 wall: tessera {} s, fork {} s\n", total(Side::Tessera), total(Side::Fork)));
+        text.push_str(FORK_SETTINGS);
     }
     let (said, counts) = match outcome {
         RuleOutcome::Pass => ("PASS".to_string(), (1, 0, 0)),

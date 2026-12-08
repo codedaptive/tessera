@@ -4,7 +4,7 @@ use super::SiteKind;
 /// A source line holding a version-control site.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Site {
-    /// The repo-relative path of the file, like `crates/vcs/src/git_run_with_input.rs`.
+    /// The repo-relative path of the file, like `crates/vcs/src/lib.rs`.
     pub path: String,
     /// The 1-based line number.
     pub line: usize,

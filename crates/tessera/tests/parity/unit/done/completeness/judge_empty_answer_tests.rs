@@ -15,6 +15,7 @@ fn zut_judge_empty_answer() {
     let orphans_end = "excluded: test 0, implementation 0, constructor 0, entry 0\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n";
     for (case, row, text, expected) in [
         ("rule 47's example", CALLERS_MCP, "No callers found in the index for \"parse\"\n\nMay be missing edges: 3 unresolved references named parse\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_MCP_OWNER))),
+        ("no symbol found in the index", CALLERS_MCP, "No symbol \"zz\" found in the index\n\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_MCP_OWNER))),
         ("not found in the codebase", CALLERS_MCP, "Symbol \"zz\" not found in the codebase\n\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n".to_string(), Some((Some("`Symbol  not found in the codebase` says what exists"), Some(1), CALLERS_MCP_OWNER))),
         ("does not exist", CALLERS_MCP, "parse does not exist\nNo callers found in the index for \"parse\"\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`parse does not exist` says what exists"), Some(1), CALLERS_MCP_OWNER))),
         ("no thing exists", CALLERS_MCP, "No symbols exist named parse\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`No symbols exist named parse` says what exists"), Some(1), CALLERS_MCP_OWNER))),

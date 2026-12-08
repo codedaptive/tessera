@@ -7,7 +7,7 @@ fn zut_owning_lane() {
         ("crates/source-files/src/discover/walk/scan_directory_walk.rs", "extract"),
         ("crates/kernel/src/a.rs", "extract"),
         ("crates/resolve-base/src/a.rs", "resolve"),
-        ("crates/vcs/src/git_run_with_input.rs", "sync"),
+        ("crates/vcs/src/lib.rs", "sync"),
         ("crates/builder/src/seed/is_abandoned_index.rs", "sync"),
         ("crates/tool-support/src/folder/is_outside_folder.rs", "tools"),
         ("crates/cli/src/main.rs", "server"),

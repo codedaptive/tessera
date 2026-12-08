@@ -25,7 +25,10 @@ fn zut_render_done_4() {
                      load 30.12 28.40 25.01 -> 29.50 28.33 25.10, files -, nodes 5400, edges -\n\
                      done-4 run 4 fork: exit 0, wall 40.007 s, user 60.12 s, sys 5.03 s, peak RSS 734003200 bytes, \
                      load 30.12 28.40 25.01 -> 29.50 28.33 25.10, files 1200, nodes 5400, edges -\n\
-                     done-4 wall: tessera 79.505 s, fork 81.677 s\n";
+                     done-4 wall: tessera 79.505 s, fork 81.677 s\n\
+                     done-4 fork settings: CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 CODEGRAPH_NO_UPDATE_CHECK=1 \
+                     (telemetry, Do Not Track and the update check off, the fork's one non-default; \
+                     Tessera reads none of them)\n";
     for (case, runs, outcome, want) in [
         ("ran, PASS", &ran, RuleOutcome::Pass,
             format!("{runs_text}done-4 cold index: PASS\ndone-4: judged 4 runs, 1 PASS, 0 FAIL, 0 NOT RUN\n")),
