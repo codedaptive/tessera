@@ -37,7 +37,9 @@ pub(super) fn server(root: &Path) -> Server {
     server
 }
 
-/// Returns the JSON and text answers, asserting their index tail and absence of stale lines.
+/// Returns (parsed JSON, text) of one Xiu command after checking the CLI JSON equals the MCP tool's (masked), the text
+/// has no `Stale:` line, and the text ends with one `Index: <revision> write <writes>` line per JSON `indexState`
+/// entry (`no revision` when the revision is null or empty; SPEC-codegraph-server rule 53).
 pub(super) fn answers(server: &Server, root: &Path, tool: &str, args: Value, words: &[&str]) -> (Value, String) {
     let projects = ::tool_support::registry::index_root_fixture_tests::open_table();
     let call = ::tool_support::registry::index_root_fixture_tests::wire_call(root, root, args, &projects);
@@ -67,7 +69,9 @@ pub(super) fn answers(server: &Server, root: &Path, tool: &str, args: Value, wor
     (value, text)
 }
 
-/// Asserts the completeness line before the index tail, or its absence when not owed.
+/// When `owed`, the line before the `Index:` lines equals the JSON `completeness` rendered per rule 45 (`Complete.` or
+/// `May be missing edges: ` plus the reason details joined by `; `). When not owed, there is no `completeness` key and
+/// no such line.
 pub(super) fn assert_completeness(value: &Value, text: &str, owed: bool) {
     if !owed {
         assert!(value.get("completeness").is_none());
