@@ -1,4 +1,4 @@
-//! `Store::read_one_state`: a quiet store answers its read with its one state, on the writer and on a reader.
+//! `Store::read_one_state`: a quiet store answers its read with its one state, on the writer and on a reader; a commit during the read sends it round again.
 
 mod integration {
     use crate::database::test_store::{file, node, writer};
@@ -35,6 +35,48 @@ mod integration {
             });
             assert_eq!(answer.unwrap(), expected, "{case}");
             assert_eq!(reads, 1, "{case}: one read");
+        }
+    }
+
+    #[test]
+    fn zit_read_one_state_reads_again_after_a_commit() {
+        for case in ["rows-only batch", "recorded revision"] {
+            let (_dir, store) = writer("read-one-state-commit");
+            let mut reads = 0;
+            let answer = store.read_one_state(|s| {
+                reads += 1;
+                let value = if case == "rows-only batch" {
+                    s.nodes_by_file("a.ts")?.first().map(|n| n.id.clone())
+                } else {
+                    s.metadata("indexed_at_commit")?
+                };
+                if reads == 1 {
+                    if case == "rows-only batch" {
+                        let nodes = [node("a1", "alpha", "a.ts", 1)];
+                        let files = [file("a.ts", "ha")];
+                        store.write_batch(&StoreBatch {
+                            nodes: &nodes,
+                            files: &files,
+                            ..Default::default()
+                        })?;
+                    } else {
+                        store.set_metadata("indexed_at_commit", "def456", 1)?;
+                    }
+                }
+                Ok(value)
+            }).unwrap();
+            assert_eq!(reads, 2, "{case}: reads");
+            let StateRead::Read { value, states } = answer else {
+                panic!("{case}: expected a settled read");
+            };
+            match case {
+                "rows-only batch" => assert_eq!(value.as_deref(), Some("a1"), "{case}"),
+                "recorded revision" => {
+                    assert_eq!(value.as_deref(), Some("def456"), "{case}");
+                    assert_eq!(states[0].recorded_revision.as_deref(), Some("def456"), "{case}");
+                }
+                _ => unreachable!(),
+            }
         }
     }
 }

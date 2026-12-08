@@ -110,6 +110,7 @@ database::index_state::completion_tests::integration::zit_completion
 database::index_state::finish_index_job_tests::integration::zit_finish_index_job
 database::index_state::layer_stamps_tests::integration::zit_layer_stamps
 database::index_state::read_one_state_tests::integration::zit_read_one_state
+database::index_state::read_one_state_tests::integration::zit_read_one_state_reads_again_after_a_commit
 database::index_state::record_finished_job_tests::integration::zit_record_finished_job
 database::index_state::write_count_tests::integration::zit_write_count
 database::layered::index_read_tests::integration::zit_store_is_usable_as_an_index_read_trait_object
@@ -256,6 +257,7 @@ database::overlay::layered_parsed_file_counts_tests::integration::zit_shadowed_l
 database::overlay::layered_persist_resolve_batch_tests::integration::zit_handle_persists_a_batch_as_one_index_does
 database::overlay::layered_persist_resolve_batch_tests::integration::zit_handle_rolls_back_the_copy_edges_and_deletions_on_park_failure
 database::overlay::layered_read_one_state_tests::integration::zit_layered_read_one_state
+database::overlay::layered_read_one_state_tests::integration::zit_layered_read_one_state_reads_again_after_a_commit
 database::overlay::layered_reference_by_id_tests::integration::zit_answers_the_reference_the_merged_view_shows_under_each_id
 database::overlay::layered_reference_reads_tests::integration::zit_pending_reference_filters_match_the_oracle
 database::overlay::layered_reference_reads_tests::integration::zit_pending_reference_pages_preserve_base_ids_and_encode_overlay_ids

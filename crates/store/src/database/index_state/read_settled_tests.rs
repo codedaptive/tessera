@@ -18,40 +18,47 @@ enum Expect {
     Failed,
 }
 
-/// One layer whose revision and write count are both `stamp`, so the states returned name the stamps they came from.
-fn stamp(stamp: u64) -> Vec<(u64, LayerState)> {
+/// One layer with independently scripted revision and write count.
+fn stamp(revision: u64, writes: u64) -> Vec<(u64, LayerState)> {
     let state = LayerState {
         layer: LayerId::new("/index/tessera.db"),
         recorded_revision: Some("abc123".into()),
-        writes: stamp,
+        writes,
         completion: IndexCompletion::Complete,
     };
-    vec![(stamp, state)]
+    vec![(revision, state)]
 }
 
 #[test]
 fn read_settled_retries_only_while_the_stamps_move() {
     // (case, stamps read in order, reads in order (None: the read fails), expected, reads run)
-    let rows: [(&str, &[u64], &[Option<u32>], Expect, usize); 5] = [
-        ("settled", &[1, 1], &[Some(10)], Expect::Read(10, 1), 1),
+    let rows: [(&str, &[(u64, u64)], &[Option<u32>], Expect, usize); 6] = [
+        ("settled", &[(1, 1), (1, 1)], &[Some(10)], Expect::Read(10, 1), 1),
         (
             "moved-once",
-            &[1, 2, 2, 2],
+            &[(1, 1), (2, 2), (2, 2), (2, 2)],
             &[Some(10), Some(20)],
             Expect::Read(20, 2),
             2,
         ),
         (
+            "revision-moved",
+            &[(1, 7), (2, 7), (2, 7), (2, 7)],
+            &[Some(10), Some(20)],
+            Expect::Read(20, 7),
+            2,
+        ),
+        (
             "always-moved",
-            &[1, 2, 3, 4, 5, 6],
+            &[(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6)],
             &[Some(10), Some(20), Some(30)],
             Expect::Unsettled(6),
             3,
         ),
-        ("error-settled", &[1, 1], &[None], Expect::Failed, 1),
+        ("error-settled", &[(1, 1), (1, 1)], &[None], Expect::Failed, 1),
         (
             "error-moved-then-good",
-            &[1, 2, 2, 2],
+            &[(1, 1), (2, 2), (2, 2), (2, 2)],
             &[None, Some(20)],
             Expect::Read(20, 2),
             2,
@@ -64,7 +71,7 @@ fn read_settled_retries_only_while_the_stamps_move() {
             || {
                 let next = stamps[stamps_read.get()];
                 stamps_read.set(stamps_read.get() + 1);
-                Ok(stamp(next))
+                Ok(stamp(next.0, next.1))
             },
             || {
                 let next = reads[reads_run.get()];
