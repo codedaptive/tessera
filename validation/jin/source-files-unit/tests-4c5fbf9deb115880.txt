@@ -28,6 +28,7 @@ discover::git::classify_git_dir_tests::classify_git_dir_maps_not_a_working_copy_
 discover::git::classify_git_dir_tests::classify_git_dir_maps_other_working_copy_to_worktree
 discover::git::classify_git_dir_tests::classify_git_dir_maps_unavailable_error_to_none
 discover::git::collapse_ignored_listing_tests::collapse_ignored_listing_keeps_only_counted_entries
+discover::git::collect_git_files_tests::collect_git_files_skips_git_and_index_parts_in_files_and_embedded_roots
 discover::git::discover_embedded_repo_roots_tests::finds_untracked_clones_and_opted_in_ignored_ones
 discover::git::find_unindexed_ignored_repos_tests::names_the_ignored_repos_not_opted_in
 discover::git::git_dir_kind_tests::kinds_compare_by_value
@@ -85,8 +86,6 @@ discover::walk::collect_included_files_tests::walks_the_included_folders_and_hon
 discover::walk::has_git_or_index_part_tests::has_git_or_index_part_matches_whole_path_parts
 discover::walk::include_static_roots_tests::takes_each_patterns_literal_folders
 discover::walk::include_static_roots_tests::walks_the_whole_tree_for_a_leading_glob_or_a_root_file
-discover::walk::is_codegraph_data_dir_tests::is_reachable_as_a_public_extract_item
-discover::walk::is_codegraph_data_dir_tests::matches_the_index_folder_and_its_siblings
 discover::walk::is_index_folder_tests::is_reachable_as_a_public_extract_item
 discover::walk::is_index_folder_tests::skips_the_given_folder_and_always_the_codegraph_folders
 discover::walk::is_plain_folder_name_tests::is_one_folder_name_and_never_a_path

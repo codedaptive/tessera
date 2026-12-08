@@ -1,5 +1,5 @@
 //! `is_index_folder`: a folder holding a CodeGraph index, never walked. Public: sync's watcher
-//! skips the same folders, through `is_codegraph_data_dir`.
+//! skips the same folders, through its `is_in_data_folder`.
 
 use super::is_plain_folder_name;
 

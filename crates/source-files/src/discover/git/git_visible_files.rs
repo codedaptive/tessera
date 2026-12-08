@@ -20,8 +20,8 @@ use ccvcslib::Vcs;
 /// ones (git applies every level's `.gitignore` to those; embedded repos entered), filtered by `ScopeIgnore` (whose
 /// root matcher reads only the root's `.gitignore`) so the built-in defaults apply to tracked files too and files
 /// inside an embedded repo answer to that repo's rules; then the files `include` forces in, every listing asked of
-/// `vcs`. Listed paths with a `.git` part or a part among the index folders `config.index_folder` names are left
-/// out (tracked ones too). `None` when `vcs` does not know `root`, when the repo above `root` ignores it, or when a
+/// `vcs`. Listed paths with a `.git` part or a part that is `.codegraph`, starts with `.codegraph-` or is
+/// the index folder `config.index_folder` names are left out (tracked ones too). `None` when `vcs` does not know `root`, when the repo above `root` ignores it, or when a
 /// listing fails: the caller walks the directory.
 /// With `ignored`, adds the number of ignored paths the index does not hold, counted as the directory walk counts
 /// them, from the root repo's ignored listing (the one `build_scope_ignore_with` already took) and the listed files
@@ -58,8 +58,8 @@ pub(in crate::discover) fn git_visible_files(
 /// The paths the scope prunes, in the walk's form: git's ignored listing reduced to what the walk counts, and for
 /// each dropped file its topmost dropped folder, else the file. The listing gives every ignored entry a trailing `/`,
 /// files too, so each path takes its form from disk (a folder ends in `/`, a file does not) and one missing there
-/// is left out, as the walk leaves out a broken symlink. A path inside a pruned folder is left out. `folder` names
-/// the index folders the listing drops.
+/// is left out, as the walk leaves out a broken symlink. A path inside a pruned folder is left out. The listing drops
+/// the index folders (`.codegraph`, every `.codegraph-*`, and `folder`).
 fn pruned_paths(root: &Path, scope: &ScopeIgnore, dropped: &[String], folder: &str) -> BTreeSet<String> {
     let listed = collapse_ignored_listing(scope.git_ignored_dirs.iter().map(String::as_str), folder);
     let tops = dropped.iter().map(|file| {
