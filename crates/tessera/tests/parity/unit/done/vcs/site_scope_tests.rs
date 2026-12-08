@@ -1,0 +1,22 @@
+use crate::done::vcs::{site_scope, Scope};
+
+#[test]
+fn zut_site_scope() {
+    for (path, want) in [
+        ("crates/cli-index/build.rs", Scope::Build),
+        ("crates/store/tests/open.rs", Scope::Test),
+        ("crates/tessera/tests/parity/done/vcs/judge_sites.rs", Scope::Test),
+        ("crates/index/src/hooks/root_key_tests.rs", Scope::Test),
+        ("crates/x/src/test_support/repo.rs", Scope::Test),
+        ("crates/x/src/test-support/repo.rs", Scope::Test),
+        ("crates/shared/src/test_repo.rs", Scope::Test),
+        ("crates/x/src/test_support.rs", Scope::Test),
+        ("crates/index/src/hooks/hooks_test_support.rs", Scope::Test),
+        ("crates/vcs/src/git_run_with_input.rs", Scope::Production),
+        ("crates/x/src/testsuite/build_tests_helper.rs", Scope::Production),
+        ("crates/x/src/build.rs.bak/a.rs", Scope::Production),
+        ("crates/x/Cargo.toml", Scope::Production),
+    ] {
+        assert_eq!(site_scope(path), want, "{path}");
+    }
+}

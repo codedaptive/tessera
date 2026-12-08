@@ -1,0 +1,33 @@
+//! Done 9, one VCS library: judges the source sites and the git trace `bin/done-9.sh` gathered.
+mod attribute_git_call;
+mod attribution;
+mod find_sites_in_text;
+mod git_call;
+mod judge_git_calls;
+mod judge_sites;
+mod owning_lane;
+mod read_git_trace;
+mod read_site_classes;
+mod run_done_9;
+mod scope;
+mod site;
+mod site_class;
+mod site_judgement;
+mod site_kind;
+mod site_scope;
+
+pub use attribute_git_call::attribute_git_call;
+pub use attribution::Attribution;
+pub use find_sites_in_text::find_sites_in_text;
+pub use git_call::GitCall;
+pub use judge_git_calls::judge_git_calls;
+pub use judge_sites::judge_sites;
+pub use owning_lane::owning_lane;
+pub use read_git_trace::read_git_trace;
+pub use read_site_classes::read_site_classes;
+pub use scope::Scope;
+pub use site::Site;
+pub use site_class::SiteClass;
+pub use site_judgement::SiteJudgement;
+pub use site_kind::SiteKind;
+pub use site_scope::site_scope;

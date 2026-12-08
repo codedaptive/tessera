@@ -1,0 +1,39 @@
+use super::done_xiu_support::answers;
+use crate::done::xiu::judge_unserved;
+use crate::done::xiu::XiuOutcome::{Fail, Pass};
+use crate::done::xiu::XiuOwner::{NoCode, ParseCheck};
+
+#[test]
+fn zut_judge_unserved() {
+    let set = answers(&[], &[("c1", r#"{"module_path":"crate::shapes"}"#)], &[]);
+    let not_listed = ("not listed", Fail);
+    for (case, listed, want) in [
+        ("nothing listed", vec![], [not_listed; 7]),
+        (
+            "A3 and C1 listed, only c1 answered",
+            vec!["codegraph_parse_check", "codegraph_module_path"],
+            [("no answer for a3", Fail), not_listed, not_listed, not_listed, ("crate::shapes", Pass), not_listed, not_listed],
+        ),
+    ] {
+        let listed: Vec<String> = listed.into_iter().map(String::from).collect();
+        let got: Vec<_> = judge_unserved(&set, &listed)
+            .into_iter()
+            .map(|v| (v.id, v.spec_line, v.answer, v.outcome, v.owner))
+            .collect();
+        let rows = [
+            ("A3-answer", ":17", ParseCheck),
+            ("B1-answer", ":22-25", NoCode),
+            ("B2-answer", ":27-29", NoCode),
+            ("B3-answer", ":31", NoCode),
+            ("C1-answer", ":35", NoCode),
+            ("C2-answer", ":36", NoCode),
+            ("C3-answer", ":37-39", NoCode),
+        ];
+        let want: Vec<_> = rows
+            .into_iter()
+            .zip(want)
+            .map(|((id, line, owner), (answer, outcome))| (id.to_string(), line, answer.to_string(), outcome, owner))
+            .collect();
+        assert_eq!(got, want, "{case}");
+    }
+}
