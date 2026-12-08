@@ -1,4 +1,4 @@
-//! The correct-answer scorecard (MISSION Done 12): each tool's answers on the example repositories scored against
+//! The correct-answer scorecard: each tool's answers on the example repositories scored against
 //! hand-written labels, recall and precision per kind of hard case, both tools side by side.
 mod add_bands;
 mod add_tally;

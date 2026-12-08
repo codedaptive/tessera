@@ -1,4 +1,4 @@
-//! The parity harness's Rust half (docs/MISSION "Done" 1, 2, 6, 9, 11, 12, 13, 14 and 15;
+//! The parity harness's Rust half (the Done checks 1, 2, 6, 9, 11, 12, 13, 14 and 15;
 //! crates/tessera/tests/parity/README.md).
 //!
 //! The shell half (`bin/run-harness.sh` and the other `bin/` scripts, `tool/`, `scenarios/`) runs a tool and keeps

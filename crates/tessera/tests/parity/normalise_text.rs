@@ -44,15 +44,15 @@ fn ansi() -> &'static Regex {
 }
 
 /// `text` normalised. First ANSI codes and carriage returns go. Then `literals`, `(literal, token)` pairs in the
-/// order given (read_substitutions gives the run's paths longest first; side_substitutions appends the R-1
-/// mappings), replace the run's own paths and spellings, before any rule, so a run folder under a temp dir reads as
-/// its token. A literal starting `\<` is a word-start literal: the rest of it is replaced only where it starts the
-/// text or follows a blank, backtick, quote or `(` (see `replace_at_word_start`). A literal starting `\R` is a
-/// regex: every match of the rest of it is replaced with the token taken literally, so a `$1` in the token stays
-/// `$1`. A literal starting `\X` is a regex whose token is expanded, `${n}` being its nth group: output_text_strips
-/// uses it, it is not a known-differences row form. Every other literal is a plain substring replace. Then the rules
-/// run, trailing blanks on each line go, and the text ends in exactly one newline (an empty text stays empty).
-/// Running it on its own output changes nothing.
+/// order given (read_substitutions gives the run's paths longest first; side_substitutions appends the
+/// known-differences mappings), replace the run's own paths and spellings, before any rule, so a run folder under a
+/// temp dir reads as its token. A literal starting `\<` is a word-start literal: the rest of it is replaced only
+/// where it starts the text or follows a blank, backtick, quote or `(` (see `replace_at_word_start`). A literal
+/// starting `\R` is a regex: every match of the rest of it is replaced with the token taken literally, so a `$1` in
+/// the token stays `$1`. A literal starting `\X` is a regex whose token is expanded, `${n}` being its nth group:
+/// output_text_strips uses it, it is not a known-differences row form. Every other literal is a plain substring
+/// replace. Then the rules run, trailing blanks on each line go, and the text ends in exactly one newline (an empty
+/// text stays empty). Running it on its own output changes nothing.
 pub fn normalise_text(text: &str, literals: &[(String, String)]) -> String {
     let mut out = ansi().replace_all(text, "").replace('\r', "");
     for (literal, token) in literals {

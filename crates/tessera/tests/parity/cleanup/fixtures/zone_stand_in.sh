@@ -5,9 +5,10 @@
 # passes, no-location and no-sample are skipped, any other state (index-failed, a failed stop) fails. Its exit is
 # non-zero when a language failed. harness_compare and harness_scenarios print an empty run's summary line.
 # harness_score prints a three-line stand-in SCORECARD text naming PARITY_SCORE_RUN and PARITY_SCORE_COMMIT, and
-# writes it to PARITY_SCORECARD when that is set. Each step prints its summary line (parity:, lang-samples:,
-# scenarios:, scorecard:) as the Rust step does; with FAKE_NO_SUMMARY set, none does and each exits 0, as a command
-# check whose filter matched no test does (normalise still copies the answers, score still writes its text).
+# writes it to PARITY_SCORECARD when that is set. harness_done-6 and harness_done-9 print an empty run's summary line.
+# Each step prints its summary line (parity:, lang-samples:, scenarios:, scorecard:, done-6:, done-9:) as the Rust
+# step does; with FAKE_NO_SUMMARY set, none does and each exits 0, as a command check whose filter matched no test
+# does (normalise still copies the answers, score still writes its text).
 summary() {
   [ -n "${FAKE_NO_SUMMARY:-}" ] || echo "$1"
 }
@@ -29,7 +30,7 @@ case "$1" in
     echo "lang-samples: $p passed, $f failed, $s skipped ($((p + f + s)) languages)"
     [ "$f" -eq 0 ] ;;
   harness_compare*)
-    summary "parity: 0 left, 0 right, 0 differences, 0 known, 0 skipped, 0 K-28, 0 better, 0 reported" ;;
+    summary "parity: 0 left, 0 right, 0 differences, 0 known, 0 skipped, 0 unresolved, 0 better, 0 reported" ;;
   harness_scenarios*)
     summary "scenarios: 0 equal, 0 different, 0 not run, 0 missing" ;;
   harness_score*)
@@ -37,4 +38,8 @@ case "$1" in
     echo "$card"
     [ -z "${PARITY_SCORECARD:-}" ] || echo "$card" >"$PARITY_SCORECARD"
     summary "scorecard: scored $(ls crates/tessera/tests/parity/scorecard/labels/*.tsv | wc -l | tr -d ' ') examples" ;;
+  harness_done-6)
+    summary "done-6: judged 0 assertions, 0 failed" ;;
+  harness_done-9)
+    summary "done-9: judged 0 assertions, 0 failed" ;;
 esac

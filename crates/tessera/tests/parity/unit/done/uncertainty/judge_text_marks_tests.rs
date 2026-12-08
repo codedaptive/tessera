@@ -1,6 +1,7 @@
+use crate::done::RuleOutcome;
 use crate::done::uncertainty::{judge_text_marks, AnswerKind};
 
-const RELATIONSHIPS: &str = "tools crates/tool-explore/src/handlers/explore/build_explore_relationships.rs:29";
+const RELATIONSHIPS: &str = "tools crates/tool-explore/src/handlers/explore/build_explore_relationships.rs:19";
 const FLOW: &str = "tools crates/tool-explore/src/handlers/explore/flow/build_flow_narrative.rs:90";
 const MCP_IMPACT: &str = "tools crates/tool-nav/src/handlers/impact/format_focused_impact.rs:48";
 const AFFECTED: &str = "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:128";
@@ -42,9 +43,9 @@ fn zut_judge_text_marks() {
         assert_eq!(verdicts.len(), want.len(), "{case}: {verdicts:?}");
         for (verdict, (line, fails, owner, more)) in verdicts.iter().zip(want) {
             assert_eq!((verdict.rule, verdict.answer.as_str()), (49, "t/q"), "{case}");
-            assert_eq!((verdict.line, verdict.failure.is_some(), verdict.owner.as_str()), (line, fails, owner), "{case}");
+            assert_eq!((verdict.line, matches!(verdict.outcome, RuleOutcome::Fail(_)), verdict.owner.as_str()), (line, fails, owner), "{case}");
             if let Some(more) = more {
-                assert!(verdict.failure.as_deref().is_some_and(|f| f.ends_with(more)), "{case}: {verdict:?}");
+                assert!(matches!(&verdict.outcome, RuleOutcome::Fail(f) if f.ends_with(more)), "{case}: {verdict:?}");
             }
         }
     }

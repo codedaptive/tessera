@@ -293,7 +293,7 @@ fn checkpoint_rows_map_to_raw_checkpoint_cli() {
     assert_cli_maps("checkpoint", "json", &["checkpoint", "-j", "."]);
 }
 
-/// `status json` is the CLI's `status -j .` (S-134); `status text` stays MCP (status_text_row_maps_to_project_path_only)
+/// `status json` is the CLI's `status -j .`; `status text` stays MCP (status_text_row_maps_to_project_path_only)
 /// (contract 4).
 #[test]
 fn status_json_row_maps_to_raw_status_cli() {

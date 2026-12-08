@@ -1,4 +1,4 @@
-//! The CLI-only row tools (S-60): the first column of `cli_only.tsv`, compiled in. `tool/tessera_args.mjs` reads the
+//! The CLI-only row tools: the first column of `cli_only.tsv`, compiled in. `tool/tessera_args.mjs` reads the
 //! same file to route these rows to Tessera's CLI, so the router and the comparer share one list.
 use std::collections::BTreeSet;
 

@@ -1,3 +1,4 @@
+use crate::done::RuleOutcome;
 use crate::done::completeness::{judge_empty_answer, read_done_answer};
 
 const CALLERS_MCP: &str = "call\tcallers/absent.mcp-text\tcodegraph_callers\t{}";
@@ -14,9 +15,12 @@ fn zut_judge_empty_answer() {
     let orphans_end = "excluded: test 0, implementation 0, constructor 0, entry 0\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n";
     for (case, row, text, expected) in [
         ("rule 47's example", CALLERS_MCP, "No callers found in the index for \"parse\"\n\nMay be missing edges: 3 unresolved references named parse\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_MCP_OWNER))),
-        ("a symbol not found", CALLERS_MCP, "Symbol \"zz\" not found in the codebase\n\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_MCP_OWNER))),
-        ("a quoted name is no claim", CALLERS_CLI, "ℹ Symbol \"unusedFoo\" not found — did you mean: deadBar, dead?\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_CLI_OWNER))),
-        ("a name inside a word is no claim", CALLERS_CLI, "Symbol unusedFoo not found\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_CLI_OWNER))),
+        ("not found in the codebase", CALLERS_MCP, "Symbol \"zz\" not found in the codebase\n\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n".to_string(), Some((Some("`Symbol  not found in the codebase` says what exists"), Some(1), CALLERS_MCP_OWNER))),
+        ("does not exist", CALLERS_MCP, "parse does not exist\nNo callers found in the index for \"parse\"\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`parse does not exist` says what exists"), Some(1), CALLERS_MCP_OWNER))),
+        ("no thing exists", CALLERS_MCP, "No symbols exist named parse\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`No symbols exist named parse` says what exists"), Some(1), CALLERS_MCP_OWNER))),
+        ("not found, the index not named", CALLERS_CLI, "ℹ Symbol \"zz\" not found\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("no line says what was searched"), None, CALLERS_CLI_OWNER))),
+        ("a quoted name is no claim", CALLERS_CLI, "ℹ No callers found in the index for \"unusedFoo\" — did you mean: deadBar, dead?\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_CLI_OWNER))),
+        ("a name inside a word is no claim", CALLERS_CLI, "No callers found in the index for unusedFoo\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_CLI_OWNER))),
         ("has no callers", CALLERS_MCP, "parse has no callers\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`parse has no callers` says what exists"), Some(1), CALLERS_MCP_OWNER))),
         ("unused", CALLERS_MCP, "No callers found: parse is unused\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`No callers found: parse is unused` says what exists"), Some(1), CALLERS_MCP_OWNER))),
         ("dead", CALLERS_CLI, "Dead code: parse\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`Dead code: parse` says what exists"), Some(1), CALLERS_CLI_OWNER))),
@@ -32,9 +36,9 @@ fn zut_judge_empty_answer() {
         let id = row.split('\t').nth(1).unwrap();
         let got = judge_empty_answer(&answer).map(|v| {
             assert_eq!((v.rule, v.answer.as_str()), (47, id), "{case}");
-            (v.failure, v.line, v.owner)
+            (v.outcome, v.line, v.owner)
         });
-        let expected = expected.map(|(failure, line, owner)| (failure.map(str::to_string), line, owner.to_string()));
+        let expected = expected.map(|(failure, line, owner)| (failure.map_or(RuleOutcome::Pass, |why| RuleOutcome::Fail(why.into())), line, owner.to_string()));
         assert_eq!(got, expected, "{case}");
     }
 }

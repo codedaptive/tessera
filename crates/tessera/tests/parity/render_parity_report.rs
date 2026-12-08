@@ -11,7 +11,7 @@ use crate::tally_tools::tally_tools;
 pub fn render_parity_report(outcome: &ParityOutcome, date: &str, commit: &str, corpus: Option<&str>) -> String {
     let mut report = format!("# Parity report {date}\n\nTessera commit: {commit}\n");
     if let Some(corpus) = corpus { report.push_str(&format!("Corpus commit: {corpus}\n")); }
-    report.push_str("\n## Per tool\n\n| tool | compared | equal | different | known | better | reported | skipped | K-28 |\n|---|---|---|---|---|---|---|---|---|\n");
+    report.push_str("\n## Per tool\n\n| tool | compared | equal | different | known | better | reported | skipped | unresolved |\n|---|---|---|---|---|---|---|---|---|\n");
     for t in tally_tools(outcome) {
         report.push_str(&format!("| {} | {} | {} | {} | {} | {} | {} | {} | {} |\n", t.tool, t.compared, t.equal,
             t.different, t.known, t.better, t.reported, t.skipped, t.k28));

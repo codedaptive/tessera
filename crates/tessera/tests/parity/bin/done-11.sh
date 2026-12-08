@@ -1,6 +1,7 @@
 #!/bin/sh
-# The Done 11 check (MISSION Done 11): Tessera against the Xiu contract (SPEC-ting-xiu.md), on the small fixture
-# done/xiu/fixture. This script asks; harness_done_11 (done/xiu/run_done_11.rs) judges.
+# The Done 11 check: Tessera against the Xiu contract (docs/SPEC-codegraph-server-2026-10-30.md, "Answers for Xiu"
+# and "Answers for Xiu: Parts B and C"), on the small fixture done/xiu/fixture. This script asks; harness_done_11
+# (done/xiu/run_done_11.rs) judges.
 #
 #   crates/tessera/tests/parity/bin/done-11.sh [--out FILE]
 #

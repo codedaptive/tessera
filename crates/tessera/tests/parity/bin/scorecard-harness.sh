@@ -1,5 +1,5 @@
 #!/bin/sh
-# The scorecard run (MISSION Done 12; crates/tessera/tests/parity/README.md): both tools on the labelled example set,
+# The scorecard run (crates/tessera/tests/parity/README.md): both tools on the labelled example set,
 # asked only the (answer, id) pairs the labels name, scored once by harness_score, which writes the SCORECARD text.
 #
 #   crates/tessera/tests/parity/bin/scorecard-harness.sh [--out FILE]
@@ -8,7 +8,8 @@
 #
 # Environment: TESSERA_BIN, a built release binary (require_release_bin, bin/lib.sh: anything else is refused, exit 3,
 # before anything is made; this script never builds Tessera); TESSERA_COMMIT (optional): the commit the card names,
-# else Tessera's `tool version` line; harness.conf's PARITY_WORK and FORK_* (the fork is built by bin/prepare-fork.sh).
+# else Tessera's `tool version` line; harness.conf's PARITY_WORK and FORK_COMMIT, and FORK_SOURCE (the fork is built
+# by bin/prepare-fork.sh).
 #
 # Steps, Tessera first, then the fork, each side in its own run root PARITY_WORK/runs/scorecard-<side> (refused when it
 # exists, as every run root is; its copies of the examples, repos/, are removed when the side ends):
@@ -30,8 +31,9 @@
 # there), whose path ends the last line printed.
 #
 # Exit codes: 0 written; 1 a step failed (an index, a score step that failed or printed no summary line); 2 a usage
-# error (any argument but --out FILE), a label file with no example, or an existing folder; 3 a TESSERA_BIN that is
-# not a release build; a side's adapter exit code when its tool is not built.
+# error (any argument but --out FILE, or FORK_SOURCE not set when the fork is not built), a label file with no
+# example, or an existing folder; 3 a TESSERA_BIN that is not a release build; a side's adapter exit code when its
+# tool is not built.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
@@ -60,7 +62,7 @@ case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
 answers="$dir/answers"
 
 mkdir -p "$PARITY_WORK"
-sh "$PARITY_DIR/bin/prepare-fork.sh" || exit 1
+sh "$PARITY_DIR/bin/prepare-fork.sh" || exit $?
 mkdir -p "$answers" "$(dirname "$out")" || exit 1
 
 # copy_example <example> <dest>: the example's copy to index (the header gives the rule).

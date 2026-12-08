@@ -3,10 +3,12 @@
 //!
 //! Ignored so the plain test run never needs a harness run's answers. `PARITY_DONE_ANSWERS` names the folder of raw
 //! answers, `<tool>/<name>.txt` in lib.sh's capture form, each judged as `<tool>/<name>` (kind_of_answer; a tool part
-//! forms.tsv does not use is skipped). `PARITY_DONE_DOCS` names docs/lanes/resolve.md. Every answer is judged on the
+//! forms.tsv does not use is skipped), and `confidences.txt`, every distinct confidence the clone's index records,
+//! one per line. `PARITY_DONE_DOCS` names docs/lanes/resolve.md. Every answer is judged on the
 //! rules its kind carries: explore on 49, 50 (against suspects) and 51's wording; impact and affected text on 49 and
 //! 51's wording, and on 50 against the JSON answer of the same query (`<id>-json`) when there is one; impact JSON on
-//! 49, 50 and 51's wording; affected JSON on 49; each help on 51; the document on 51. A suspects answer that is not
+//! 49, 50 and 51's wording; affected JSON on 49; each help on 51; the document on 51, against the index's values (a
+//! missing or empty confidences.txt leaves that verdict NOT RUN). A suspects answer that is not
 //! a suspects JSON object is a rule 50 FAIL, and explore is then not judged against it. It prints
 //! render_verdicts(14, ..) and writes it to `PARITY_DONE_REPORT` when that is set. It panics only on an input error
 //! (an unset variable, an unreadable file, no answers); a rule that FAILs is a verdict, never a panic.
@@ -18,7 +20,7 @@ mod entry {
     use std::path::Path;
 
     use crate::done::uncertainty::*;
-    use crate::done::{render_verdicts, RuleVerdict};
+    use crate::done::{render_verdicts, RuleOutcome, RuleVerdict};
 
     /// Every answer under `dir`, by id `<tool>/<name>`.
     fn read_answers(dir: &Path) -> BTreeMap<String, String> {
@@ -56,9 +58,12 @@ mod entry {
             AnswerKind::AffectedJson => return vec![judge_affected_json(id, text)],
             AnswerKind::Help => return judge_help_note(id, text).into_iter().collect(),
             AnswerKind::Suspects => {
-                let failure = suspects.is_none().then(|| "not a suspects JSON object".to_string());
+                let outcome = match suspects {
+                    Some(_) => RuleOutcome::Pass,
+                    None => RuleOutcome::Fail("not a suspects JSON object".into()),
+                };
                 let owner = answer_owner(kind).to_string();
-                return vec![RuleVerdict { rule: 50, answer: id.to_string(), line: None, failure, owner }];
+                return vec![RuleVerdict { rule: 50, answer: id.to_string(), line: None, outcome, owner }];
             }
         }
         verdicts.push(judge_probability_words(id, kind, text));
@@ -69,7 +74,8 @@ mod entry {
     #[ignore = "a harness step: bin/done-14.sh runs it once"]
     fn harness_done_14() {
         let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("{name} is not set"));
-        let answers = read_answers(Path::new(&var("PARITY_DONE_ANSWERS")));
+        let dir = var("PARITY_DONE_ANSWERS");
+        let answers = read_answers(Path::new(&dir));
         assert!(!answers.is_empty(), "PARITY_DONE_ANSWERS holds no answers");
         let docs = var("PARITY_DONE_DOCS");
         let doc = fs::read_to_string(&docs).unwrap_or_else(|e| panic!("{docs}: {e}"));
@@ -85,8 +91,9 @@ mod entry {
             .iter()
             .flat_map(|(id, kind, text)| judge(id, *kind, text, &answers, suspects.as_ref()))
             .collect();
-        let shown = shown_confidences(kinds.iter().map(|(_, kind, text)| (*kind, *text)));
-        verdicts.push(judge_confidence_doc(&doc, &shown));
+        let confidences = fs::read_to_string(Path::new(&dir).join("confidences.txt")).unwrap_or_default();
+        let recorded: Vec<&str> = confidences.lines().map(str::trim).filter(|line| !line.is_empty()).collect();
+        verdicts.push(judge_confidence_doc(&doc, &recorded));
         let report = render_verdicts(14, &verdicts);
         print!("{report}");
         if let Ok(path) = std::env::var("PARITY_DONE_REPORT") {

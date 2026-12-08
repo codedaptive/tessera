@@ -4,7 +4,7 @@
 //! Ignored so the plain test run never needs a harness run's files. Inputs come from the environment:
 //! `PARITY_RAW` (the raw answers), `PARITY_OUT` (the goldens folder to write) and `PARITY_SUBST` (the run's
 //! substitutions file, read_substitutions's format); optional `PARITY_SIDE` (default `fork`) picks the side's
-//! substitutions (side_substitutions: Tessera's side also gets the R-1 spellings the normaliser maps).
+//! substitutions (side_substitutions: Tessera's side also gets the known-differences spellings the normaliser maps).
 
 #[cfg(test)]
 mod entry {

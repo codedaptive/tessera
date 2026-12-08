@@ -7,7 +7,7 @@ const JSON_CLI_TOOLS: [&str; 2] = ["callers", "impact"];
 
 /// The answer `text` (lib.sh's capture: stdout, then `--- stderr ---` and the stderr when there is any, then
 /// `--- exit <code> ---`) of the forms.tsv `row` (`<route>\t<tool>/<id>\t<arg>...`). The route says the surface: `cli`
-/// is the CLI, `call` the MCP tool, and `query` is routed as tool/tessera_args.mjs routes a D1 row: affected and the
+/// is the CLI, `call` the MCP tool, and `query` is routed as tool/tessera_args.mjs routes a queries.tsv row: affected and the
 /// `-j` rows of callers and impact to the CLI, the rest to the MCP tool. Quiet when the arguments hold `-q` or
 /// `--quiet`. Err names a row that is not of that shape.
 pub fn read_done_answer(row: &str, text: &str) -> Result<DoneAnswer, String> {

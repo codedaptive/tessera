@@ -1,11 +1,12 @@
-//! Done 9's Rust step (MISSION Done 9, one VCS library): bin/done-9.sh runs it once as
+//! Done 9's Rust step (one VCS library): bin/done-9.sh runs it once as
 //! `ccjin run --live tessera-parity-done-9` (jin.toml) on the git trace its shim wrote.
 //!
 //! Ignored so the plain test run never needs a drive's trace. The source is `PARITY_DONE_9_SOURCE` (default the repo
 //! root of this build): every *.rs and Cargo.toml under its crates/ (skipping `target`, `.codegraph` and hidden
 //! folders) is searched for sites (find_sites_in_text) and judged against done/vcs/site_classes.tsv (9a). The trace
-//! is `PARITY_DONE_9_TRACE` (9b1, 9b2). It prints the four lists it does not judge, then render_assertions("done-9"),
-//! writes the same text to `PARITY_DONE_9_VERDICT` when that is set, and its last line is the summary
+//! is `PARITY_DONE_9_TRACE` (9b1, 9b2); 9b takes crates/vcs's production git spawn sites from the same scan. It
+//! prints the four lists it does not judge, then render_assertions("done-9"), writes the same text to
+//! `PARITY_DONE_9_VERDICT` when that is set, and its last line is the summary
 //! `done-9: judged 3 assertions, <f> failed`, the line the script takes as proof the step ran. A FAIL is a result:
 //! the test panics only on an input error.
 
@@ -72,12 +73,13 @@ mod entry {
         let classes_text =
             fs::read_to_string(&classes_path).unwrap_or_else(|e| panic!("{}: {e}", classes_path.display()));
         let classes = read_site_classes(&classes_text).unwrap_or_else(|e| panic!("{}: {e}", classes_path.display()));
-        let sites = judge_sites(&source_sites(&root), &classes);
+        let scanned = source_sites(&root);
+        let sites = judge_sites(&scanned, &classes);
         let trace_path = std::env::var("PARITY_DONE_9_TRACE")
             .expect("PARITY_DONE_9_TRACE is not set: it names the git trace done-9.sh's shim wrote");
         let trace = fs::read_to_string(&trace_path).unwrap_or_else(|e| panic!("{trace_path}: {e}"));
         let mut assertions = vec![sites.assertion];
-        assertions.extend(judge_git_calls(&read_git_trace(&trace)));
+        assertions.extend(judge_git_calls(&read_git_trace(&trace), &scanned));
         let verdict = [
             list("done-9 name filters (not judged):", &sites.name_filters),
             list("done-9 stale class rows (not judged):", &sites.stale),

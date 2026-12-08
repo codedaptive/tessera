@@ -12,7 +12,7 @@ use crate::test_dir::TestDir;
 
 use super::{base_env, build_sandbox, commit_tree, run_sh, set_var, ShRun, FORK_COMMIT};
 
-// MISSION Done 3: skipped is never passed; 6 is distinct from every code the harness and its tools return (1-4, 129/130/143) and from ccjin's (1-5 and 7; its 6, unproven, never follows a run of a fresh check).
+// Skipped is never passed; 6 is distinct from every code the harness and its tools return (1-4, 129/130/143).
 const ALL_SKIPPED_EXIT: i32 = 6;
 const QUERIES: &str = "# two queries\nnode\tmcp-client\tMcpClient\nsearch\tdaemon-http\tDaemonHttp\t-l\t5\n";
 

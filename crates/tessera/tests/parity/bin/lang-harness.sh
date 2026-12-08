@@ -18,7 +18,8 @@
 #               must be a release build (require_release_bin, bin/lib.sh): else exit 3 before anything is made.
 # A query the adapter skips (exit 4) leaves no answer and a row in the language's answers/skipped.tsv; fork-mcp and
 # tessera also list their index step there (its answer stays outside raw/).
-# A missing sample, or every sample when LANG_TEST_DIR is absent, is SKIPPED, never passed.
+# LANG_TEST_DIR has no default: unset, it is a usage error, exit 2. A missing sample, or every sample when the
+# LANG_TEST_DIR folder is absent, is SKIPPED, never passed.
 # Prints one line per language and the summary
 # "lang-samples: <p> passed, <f> failed, <s> skipped". Exits non-zero when any language failed; 6 when every
 # language was skipped (none passed or failed) and the Rust step passed; otherwise 0 when the run passed or some
@@ -47,6 +48,7 @@ mode=$SIDE
 [ "$mcp" = 0 ] || mode=fork-mcp
 . "$PARITY_DIR/bin/lib.sh"
 if [ "$SIDE" = tessera ]; then require_release_bin lang-harness || exit $?; fi
+[ -n "${LANG_TEST_DIR:-}" ] || { echo "lang-harness: LANG_TEST_DIR is not set" >&2; exit 2; }
 . "$PARITY_DIR/bin/lang-lib.sh"
 max_kb=${LANG_GOLDEN_MAX_KB:-48}
 [ -n "$langs" ] || langs=$(sample_languages)
@@ -58,7 +60,7 @@ done
 
 mkdir -p "$PARITY_WORK"
 root="$PARITY_WORK/runs/lang-$mode"
-if [ "$SIDE" = fork ]; then sh "$PARITY_DIR/bin/prepare-fork.sh" || exit 1; fi
+if [ "$SIDE" = fork ]; then sh "$PARITY_DIR/bin/prepare-fork.sh" || exit $?; fi
 side_env "$root"
 tool version >/dev/null || { rc=$?; echo "lang-harness: $SIDE: not built (adapter exit $rc); nothing written" >&2; exit "$rc"; }
 node "$PARITY_DIR/bin/owned_paths.mjs" create "$root" >/dev/null || exit 2

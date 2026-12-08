@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Done 9 check, one VCS library (MISSION Done 9; done/vcs/): every question Tessera asks version control goes
+# The Done 9 check, one VCS library (done/vcs/): every question Tessera asks version control goes
 # through ccvcslib. (a) the source: no git spawn, git2 or gix use, or read of version control's files or state in
 # production code under crates/; (b) the processes: every git child of ccting during a drive comes from ccvcslib.
 #
@@ -16,14 +16,16 @@
 #      the trace DIR/git-trace.log baked in. It walks its ancestors from its parent up (`ps -o ppid= -o comm=`, at most
 #      16, stopping at pid 1 or a failed ps), appends `<chain>\t<args>` to the trace (chain: the ancestors' command base
 #      names joined by ','; args: its arguments joined by \037, a newline or tab in one written as a space), then execs
-#      the real git. ccvcslib resolves `git` from PATH (its git_program.rs) and crates/vcs runs a bare
-#      `Command::new("git")`, so the shim sees both; ccting's server and builder are ccting processes, so their git
+#      the real git. ccvcslib resolves `git` from PATH (its git_program.rs), as does any bare `Command::new("git")` in
+#      the product, so the shim sees every one; ccting's server and builder are ccting processes, so their git
 #      calls hold `ccting` in the chain, and the drive's own git calls do not.
 #   2. The drive, with DIR/shim first on PATH: `sh bin/done-6.sh --drive-only --work DIR/drive` (an index, an overlay
-#      registration and build, queries, edits, a landing and a sync), logged to DIR/drive.log; its exit is kept.
-#   3. The Rust step, harness_done_9, once through `ccjin run --live tessera-parity-done-9` (a receipt under
-#      validation/jin/), PATH without the shim, logged to DIR/step.log: it judges the source (9a) and the trace (9b1,
-#      9b2) and writes DIR/VERDICT-done-9.txt, which is printed.
+#      registration and build, queries, edits, a landing, a sync, and a copy-in of a sibling's index into a new
+#      worktree), logged to DIR/drive.log; its exit is kept.
+#   3. The Rust step, harness_done_9, once through bin/rust-step.sh (`ccjin run --live tessera-parity-done-9`, a
+#      receipt under validation/jin/), PATH without the shim, logged to DIR/step.log: it judges the source (9a) and the
+#      trace (9b1, 9b2), prints `done-9: judged 3 assertions, <f> failed` and writes DIR/VERDICT-done-9.txt, which is
+#      printed.
 # DIR/git-trace.log, the logs and the verdict stay; done-6.sh removes its own repos and state.
 #
 # Exit codes: 0 every assertion PASS; 1 a step failed (the shim's set-up, the drive, or a Rust step that failed or
@@ -83,12 +85,10 @@ drive_rc=$?
 [ "$drive_rc" -eq 0 ] || { echo "done-9: the drive failed (exit $drive_rc); see $dir/drive.log" >&2; tail -20 "$dir/drive.log" >&2; }
 echo "done-9: $(wc -l <"$trace" | tr -d ' ') git calls traced in $trace"
 
-# The Rust step. A command check whose filter matched no test still exits 0, so the summary line is the proof it ran.
-(cd "$REPO_ROOT" && env -u CARGO_TARGET_DIR PARITY_DONE_9_TRACE="$trace" \
-  PARITY_DONE_9_SOURCE="${PARITY_DONE_9_SOURCE:-$REPO_ROOT}" PARITY_DONE_9_VERDICT="$verdict" \
-  ccjin run --live tessera-parity-done-9) >"$log" 2>&1 || {
-  echo "done-9: the Rust step failed; see $log" >&2; tail -20 "$log" >&2; exit 1; }
-grep -q '^done-9: judged' "$log" || { echo "done-9: the Rust step did not run; see $log" >&2; tail -20 "$log" >&2; exit 1; }
+# The Rust step.
+PARITY_DONE_9_TRACE=$trace PARITY_DONE_9_SOURCE=${PARITY_DONE_9_SOURCE:-$REPO_ROOT} PARITY_DONE_9_VERDICT=$verdict
+export PARITY_DONE_9_TRACE PARITY_DONE_9_SOURCE PARITY_DONE_9_VERDICT
+sh "$PARITY_DIR/bin/rust-step.sh" done-9 tessera-parity-done-9 "$log" || exit 1
 cat "$verdict"
 [ "$drive_rc" -eq 0 ] || exit 1
 grep -q '^done-9: judged [0-9]* assertions, 0 failed$' "$verdict" && exit 0

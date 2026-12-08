@@ -1,4 +1,4 @@
-//! build_parity_outcome's core-answer step on hand-made sets: after both skip lists, before the K-28 tags.
+//! build_parity_outcome's core-answer step on hand-made sets: after both skip lists, before the unresolved tags.
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;
 use crate::build_parity_outcome::build_parity_outcome;
@@ -32,7 +32,7 @@ fn zut_build_parity_outcome_judges_core_answers_after_the_skips_and_before_k28()
         key: AnswerKey::new(if query == "g" { "grep" } else { "callers" }, query), line, left: left.into(), right: right.into(),
     };
     assert_eq!(outcome.differences, vec![
-        (differs("short", 2, "- b (f) - b.rs:2", ""), Some("K-28 (unresolved references)")),
+        (differs("short", 2, "- b (f) - b.rs:2", ""), Some("unresolved (unresolved references)")),
     ]);
     assert_eq!(outcome.reported, vec![
         (differs("same", 1, "**Callers (1)**", "- main (function) - m.rs:44"), "same callers entries".to_string()),

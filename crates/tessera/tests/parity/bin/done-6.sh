@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Done 6 check, the overlay index (MISSION Done 6; done/overlay/): a registered worktree that changed a few files
+# The Done 6 check, the overlay index (done/overlay/): a registered worktree that changed a few files
 # over a base is answered from a small index of those files read over the base's index, nothing is copied, and when
 # the work lands the base index is updated for the landed files only.
 #
@@ -13,7 +13,8 @@
 # lets the builder exit when the server stops.
 #
 # Steps (the evidence, EV = DIR/evidence, is what done/overlay/run_done_6.rs judges):
-#   1. DIR/repos/base: 200 Rust files src/m<i>.rs (f<i>, and g<i> calling it), one commit, `ccting init -y`.
+#   1. DIR/repos/base: 200 Rust files src/m<i>.rs (f<i>, and g<i> calling it), one commit, `ccting init -y`; then
+#      `ccting daemon --stop` (EV/stop-0.txt) and EV/stamps-init.txt (the base db's files rows, as stamps-before.txt).
 #   2. A git worktree DIR/repos/wt on branch work: src/m1.rs rewritten, src/added.rs added, src/m3.rs deleted, all
 #      committed; then src/m5.rs rewritten and left uncommitted. No .gitignore, codegraph.json or info/exclude is
 #      touched: a scope-file change widens the landing's fold to a full rescan. EV/changed.txt: `<A|M|D>\t<path>`.
@@ -31,17 +32,22 @@
 #      changed) and EV/landed-head.txt.
 #   8. `ccting sync <base>` (EV/sync-base.txt), `ccting checkpoint <base>` (EV/checkpoint-base.txt), the daemon stopped;
 #      EV/stamps-after.txt and EV/base-meta-after.txt (the base db's project_metadata, `key|value`).
-#   9. Unless --drive-only: the Rust step, harness_done_6, once through `ccjin run --live tessera-parity-done-6` (a
-#      receipt under validation/jin/), logged to DIR/step.log; it writes DIR/VERDICT-done-6.txt, which is printed.
+#   9. The copy-in (server spec rule 11, first bullet), for done-9's process trace and not judged here: a detached git
+#      worktree DIR/repos/copy of the landed base, with no registration and no index; one MCP call in it
+#      (`botlink call codegraph_status`, EV/copy-in-ensure.txt) makes the server copy a sibling worktree's index in; then wait
+#      (120 s) until its .codegraph/tessera.db exists (EV/copy-in-wait.txt on a timeout), `query f10 -j` there
+#      (EV/copy-in-query.txt), `ccting daemon --stop` (EV/stop-3.txt) and EV/copy-in-state.tsv.
+#  10. Unless --drive-only: the Rust step, harness_done_6, once through bin/rust-step.sh (`ccjin run --live
+#      tessera-parity-done-6`, a receipt under validation/jin/), logged to DIR/step.log; it judges 8 assertions,
+#      prints `done-6: judged 8 assertions, <f> failed` and writes DIR/VERDICT-done-6.txt, which is printed.
 # On any exit the daemon is stopped once and DIR/repos, DIR/state and DIR/home are removed; DIR/evidence, the log and
 # the verdict stay.
 #
-# Exit codes: 0 every assertion PASS (or --drive-only, after step 8); 1 a step failed (a repo or index set-up, a Rust
+# Exit codes: 0 every assertion PASS (or --drive-only, after step 9); 1 a step failed (a repo or index set-up, a Rust
 # step that failed or printed no summary line); 2 a usage error or an existing DIR; 3 a TESSERA_BIN that is not a
 # release build; 4 judged with a FAIL.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
-REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
 usage='usage: bin/done-6.sh [--drive-only] [--work DIR]'
 drive_only=0
 dir=""
@@ -148,6 +154,8 @@ done
 g -C "$base" init -q -b main && g -C "$base" add -A && g -C "$base" commit -q -m base || fail "cannot commit the base"
 base_commit=$(git -C "$base" rev-parse HEAD)
 capture "$ev/init-base.txt" ct init -y "$base" || fail "the base index failed: $ev/init-base.txt"
+ct daemon --stop >"$ev/stop-0.txt" 2>&1
+rows "$base_db" 'select path, indexed_at, content_hash from files order by path' >"$ev/stamps-init.txt"
 
 # 2. The worktree and its changes.
 g -C "$base" worktree add -q -b work "$wt" || fail "cannot add the worktree"
@@ -201,17 +209,24 @@ capture "$ev/checkpoint-base.txt" ct checkpoint "$base"
 ct daemon --stop >"$ev/stop-2.txt" 2>&1
 rows "$base_db" 'select path, indexed_at, content_hash from files order by path' >"$ev/stamps-after.txt"
 rows "$base_db" 'select key, value from project_metadata order by key' >"$ev/base-meta-after.txt"
+
+# 9. The copy-in: a worktree the server has never seen gets a copy of a sibling's index on its first call.
+copy="$dir/repos/copy"
+g -C "$base" worktree add -q --detach "$copy" || fail "cannot add the copy-in worktree"
+capture "$ev/copy-in-ensure.txt" in_dir "$copy" ct botlink call codegraph_status "{\"projectPath\":\"$copy\"}"
+wait_until 120 test -f "$copy/.codegraph/tessera.db" ||
+  echo "timeout after 120 s: no $copy/.codegraph/tessera.db" >"$ev/copy-in-wait.txt"
+capture "$ev/copy-in-query.txt" in_dir "$copy" ct query f10 -j
+ct daemon --stop >"$ev/stop-3.txt" 2>&1
+state_listing "$copy" >"$ev/copy-in-state.tsv"
 echo "done-6: evidence in $ev"
 [ "$drive_only" = 0 ] || exit 0
 
-# 9. The Rust step. A command check whose filter matched no test still exits 0, so the summary line is the proof it ran.
-log="$dir/step.log"
+# 10. The Rust step.
 verdict="$dir/VERDICT-done-6.txt"
-(cd "$REPO_ROOT" && env -u CARGO_TARGET_DIR PARITY_DONE_6_EVIDENCE="$ev" PARITY_DONE_6_VERDICT="$verdict" \
-  ccjin run --live tessera-parity-done-6) >"$log" 2>&1 || {
-  echo "done-6: the Rust step failed; see $log" >&2; tail -20 "$log" >&2; exit 1; }
-grep -q '^done-6: judged' "$log" || {
-  echo "done-6: the Rust step did not run; see $log" >&2; tail -20 "$log" >&2; exit 1; }
+PARITY_DONE_6_EVIDENCE=$ev PARITY_DONE_6_VERDICT=$verdict
+export PARITY_DONE_6_EVIDENCE PARITY_DONE_6_VERDICT
+sh "$PARITY_DIR/bin/rust-step.sh" done-6 tessera-parity-done-6 "$dir/step.log" || exit 1
 cat "$verdict"
 grep -q '^done-6: judged [0-9]* assertions, 0 failed$' "$verdict" || exit 4
 exit 0

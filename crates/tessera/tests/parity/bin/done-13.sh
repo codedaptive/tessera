@@ -1,5 +1,5 @@
 #!/bin/sh
-# The MISSION Done 13 check (SPEC-codegraph-server rules 45 to 48), Tessera's side only: every callers, impact,
+# The Done 13 check (SPEC-codegraph-server rules 45 to 48), Tessera's side only: every callers, impact,
 # orphans and affected answer says whether it is complete and why not, an empty answer says what was searched and
 # never what exists, and affected says it measures graph reachability, not test coverage.
 #
@@ -15,15 +15,16 @@
 # raw answers.
 # Then the judges, once, through `ccjin run --live tessera-parity-done-13` (a receipt under validation/jin/): the
 # ignored test done::completeness::run_done_13::entry::harness_done_13 reads the answers and prints one verdict per rule
-# and answer, then `done-13: judged <a> answers, <p> PASS, <f> FAIL`.
+# and answer, `rule <n> <answer>: PASS|FAIL: <why>|NOT RUN: <why> ([line <l>; ]<zone> <file>:<line>)`, then
+# `done-13: judged <a> answers, <p> PASS, <f> FAIL, <n> NOT RUN`.
 #
 # Writes, under PARITY_WORK/done-13 (refused, exit 2, when it exists, so a run never mixes with an earlier run's
 # answers: move the earlier folder away first): answers/<tool>/<id>.txt (lib.sh's capture form), index.txt and
 # judge.log; and the verdicts at --out FILE (its folder is made; default DONE-13.txt there).
 #
-# Exit codes: 0 every verdict PASS; 1 a rule FAILs, a step failed (the clone, the index, the judge step) or the judge
-# step printed no summary line; 2 a usage error (any argument but --out FILE) or an existing folder; 3 a TESSERA_BIN
-# that is not a release build.
+# Exit codes: 0 every verdict PASS; 1 a rule FAILs or is NOT RUN, a step failed (the clone, the index, the judge step)
+# or the judge step printed no summary line; 2 a usage error (any argument but --out FILE) or an existing folder; 3 a
+# TESSERA_BIN that is not a release build.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
@@ -88,4 +89,4 @@ summary=$(grep '^done-13: judged' "$log") || {
   echo "done-13: the judge step did not run; see $log" >&2; tail -20 "$log" >&2; exit 1; }
 echo "$summary"
 echo "done-13: verdicts in $out"
-case "$summary" in *", 0 FAIL") exit 0 ;; *) exit 1 ;; esac
+case "$summary" in *", 0 FAIL, 0 NOT RUN") exit 0 ;; *) exit 1 ;; esac

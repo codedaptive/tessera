@@ -1,3 +1,4 @@
+use crate::done::RuleOutcome;
 use crate::done::completeness::{judge_affected_basis, read_done_answer};
 
 const TEXT: &str = "cli\taffected/q.cli-text\taffected\tf";
@@ -21,9 +22,9 @@ fn zut_judge_affected_basis() {
         let id = row.split('\t').nth(1).unwrap();
         let got = judge_affected_basis(&answer).map(|v| {
             assert_eq!((v.rule, v.answer.as_str()), (48, id), "{case}");
-            (v.failure, v.line, v.owner)
+            (v.outcome, v.line, v.owner)
         });
-        let expected = expected.map(|(failure, line, owner)| (failure.map(str::to_string), line, owner.to_string()));
+        let expected = expected.map(|(failure, line, owner)| (failure.map_or(RuleOutcome::Pass, |why| RuleOutcome::Fail(why.into())), line, owner.to_string()));
         assert_eq!(got, expected, "{case}");
     }
 }

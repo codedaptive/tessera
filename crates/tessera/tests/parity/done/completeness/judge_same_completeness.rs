@@ -1,6 +1,6 @@
 //! Rule 45 across forms: the CLI command and the MCP tool give the same completeness for the same query.
 use super::{completeness_line_details, completeness_owner, completeness_stream, stdout_json, DoneAnswer};
-use crate::done::RuleVerdict;
+use crate::done::{RuleOutcome, RuleVerdict};
 
 /// One rule 45 verdict per CLI answer `<stem>.cli-<form>` whose MCP answer `<stem>.mcp-<form>` is in `answers`, on
 /// the CLI answer: PASS when both give the same reasons' words in the same order (text: its completeness line; JSON:
@@ -21,7 +21,7 @@ pub fn judge_same_completeness(answers: &[DoneAnswer]) -> Vec<RuleVerdict> {
                 rule: 45,
                 answer: cli.id.clone(),
                 line: None,
-                failure,
+                outcome: failure.map_or(RuleOutcome::Pass, RuleOutcome::Fail),
                 owner: completeness_owner(cli, stdout_json(cli).is_some()).to_string(),
             })
         })

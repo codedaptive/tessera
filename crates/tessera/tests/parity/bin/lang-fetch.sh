@@ -6,13 +6,15 @@
 # Creates LANG_TEST_DIR when it is missing: fetching is the one step that may. A sample already at its commit is
 # skipped. Each sample is a shallow fetch of the pinned commit and its last LANG_FETCH_DEPTH commits (default 8),
 # enough history for the blast and orphans queries (lang-queries.tsv uses HEAD~2). Never touches a folder that
-# holds another repo: it stops on it instead. Exit 0 when every named sample is in place, else 1.
+# holds another repo: it stops on it instead. Exit 0 when every named sample is in place, else 1; LANG_TEST_DIR has no
+# default, and unset it is a usage error, exit 2.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 . "$PARITY_DIR/harness.conf"
 . "$PARITY_DIR/bin/lang-lib.sh"
 depth=${LANG_FETCH_DEPTH:-8}
 [ $# -gt 0 ] || set -- $(sample_languages)
+[ -n "${LANG_TEST_DIR:-}" ] || { echo "lang-fetch: LANG_TEST_DIR is not set" >&2; exit 2; }
 mkdir -p "$LANG_TEST_DIR" || { echo "lang-fetch: cannot create $LANG_TEST_DIR" >&2; exit 1; }
 failed=0
 for lang in "$@"; do

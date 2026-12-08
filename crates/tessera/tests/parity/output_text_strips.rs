@@ -1,6 +1,6 @@
 //! The output text Tessera's answers carry and the fork's do not (SPEC-codegraph-server rules 45,
 //! 47, 49 and 53), mapped back to the fork's text on Tessera's side before the compare. Output text
-//! is not compared (docs/MISSION "Done" 1), and the fork's goldens are never rewritten to Tessera's
+//! is not compared, and the fork's goldens are never rewritten to Tessera's
 //! wording, so the same entries still judge equal.
 //!
 //! Impact's entry mark is also taken off by scorecard/strip_marks, from the same UNCERTAIN_MARK,

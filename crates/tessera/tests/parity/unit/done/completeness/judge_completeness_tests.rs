@@ -1,3 +1,4 @@
+use crate::done::RuleOutcome;
 use crate::done::completeness::{judge_completeness, read_done_answer};
 
 const MCP_TEXT: &str = "call\tcallers/q.mcp-text\tcodegraph_callers\t{}";
@@ -31,9 +32,10 @@ fn zut_judge_completeness() {
     ] {
         let verdict = judge_completeness(&read_done_answer(row, text).unwrap());
         let id = row.split('\t').nth(1).unwrap();
+        let outcome = failure.map_or(RuleOutcome::Pass, |why| RuleOutcome::Fail(why.into()));
         assert_eq!(
-            (verdict.rule, verdict.answer.as_str(), verdict.failure.as_deref(), verdict.line, verdict.owner.as_str()),
-            (45, id, failure, line, owner),
+            (verdict.rule, verdict.answer.as_str(), &verdict.outcome, verdict.line, verdict.owner.as_str()),
+            (45, id, &outcome, line, owner),
             "{case}"
         );
     }

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Scenario: sync after edits (docs/MISSION "Done" 2). A throwaway corpus clone is indexed, then edited three ways
+# Scenario: sync after edits. A throwaway corpus clone is indexed, then edited three ways
 # (a symbol added to an existing file, a new file, a file deleted); an explicit sync must show all three, and a
 # later edit must be visible to a --fresh query without an explicit sync. The added symbol calls
 # CodexMemoryStore.removeState; after the sync, the `== core` steps answer search, callers, callees and impact on the

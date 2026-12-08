@@ -1,4 +1,4 @@
-//! Reads the R-1 list, known-differences.tsv.
+//! Reads the known-differences list, known-differences.tsv.
 use crate::known_difference::KnownDifference;
 
 /// The rows in `text`: one per line, tab-separated `id`, `handling`, `where`, `difference`, `reason`, `source`.

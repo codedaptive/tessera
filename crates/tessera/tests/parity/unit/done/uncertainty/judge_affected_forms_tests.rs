@@ -1,3 +1,4 @@
+use crate::done::RuleOutcome;
 use crate::done::uncertainty::judge_affected_forms;
 
 /// Rule 49: affected's text marks an entry `[reached only through uncertain edges]`; its JSON lists the same entries
@@ -24,8 +25,8 @@ fn zut_judge_affected_forms() {
         assert_eq!((verdict.rule, verdict.answer.as_str(), verdict.line), (50, "affected/q", None), "{case}");
         assert_eq!(verdict.owner, "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:128");
         match want {
-            None => assert_eq!(verdict.failure, None, "{case}"),
-            Some(part) => assert!(verdict.failure.as_deref().is_some_and(|f| f.contains(part)), "{case}: {verdict:?}"),
+            None => assert_eq!(verdict.outcome, RuleOutcome::Pass, "{case}"),
+            Some(part) => assert!(matches!(&verdict.outcome, RuleOutcome::Fail(f) if f.contains(part)), "{case}: {verdict:?}"),
         }
     }
 }

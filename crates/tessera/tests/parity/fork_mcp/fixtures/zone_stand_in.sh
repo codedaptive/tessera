@@ -6,6 +6,6 @@ case "$1" in
     echo "left $PARITY_LEFT"
     echo "right $PARITY_RIGHT"
     [ -n "${FAKE_NO_SUMMARY:-}" ] ||
-      echo "parity: 0 left, 0 right, 0 differences, 0 known, 0 skipped, 0 K-28, 0 better, 0 reported" ;;
+      echo "parity: 0 left, 0 right, 0 differences, 0 known, 0 skipped, 0 unresolved, 0 better, 0 reported" ;;
   *) exec sh "$0.cleanup" "$@" ;;
 esac

@@ -3,7 +3,8 @@
 # two queries that show source with its relationships start in the background (explore on the new function and its
 # callee, node on the new function with its code), and while they run a function is appended to CodexMemory.swift:
 # parityEditProbe, which calls the existing CodexMemoryStore.removeState and returns the marker "parity-edit-marker".
-# Once both have answered, the same two are asked again (no fresh). judge_edit_while_query reads them.
+# Once both have answered, the same two are asked again (no fresh). judge_edit_while_query (rule 55) and
+# judge_edit_one_state (rule 54) read them.
 #
 #   done/freshness/cases/edit-while-query.sh <scenario-dir> <answers-dir>     (bin/done-15.sh runs it)
 #

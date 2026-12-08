@@ -1,7 +1,7 @@
 #!/bin/sh
-# The answer side of MISSION Done 15 (SPEC-codegraph-server rules 52 and 53), Tessera only: a throwaway corpus clone,
+# The answer side of Done 15 (SPEC-codegraph-server rules 52 and 53), Tessera only: a throwaway corpus clone,
 # indexed and left alone, so every answer is read from one settled state; every row of queries.tsv is asked as
-# bin/run-harness.sh asks it (tool query, the D1 routes), then the JSON form of each CLI command queries.tsv asks only
+# bin/run-harness.sh asks it (tool query, its routes), then the JSON form of each CLI command queries.tsv asks only
 # in text, the CLI's grep with hits and with none, and two guidance answers (a symbol the corpus does not hold), text
 # and JSON.
 #

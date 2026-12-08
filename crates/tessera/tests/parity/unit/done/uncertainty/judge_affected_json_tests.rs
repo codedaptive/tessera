@@ -1,3 +1,4 @@
+use crate::done::RuleOutcome;
 use crate::done::uncertainty::judge_affected_json;
 
 /// Rule 49: affected's marked entries are listed again in `"uncertainTests": ["<path>"]` beside `affectedTests`,
@@ -14,10 +15,10 @@ fn zut_judge_affected_json() {
     ] {
         let verdict = judge_affected_json("affected/q-json", &format!("{body}\n--- exit 0 ---\n"));
         assert_eq!((verdict.rule, verdict.answer.as_str()), (49, "affected/q-json"), "{case}");
-        assert_eq!(verdict.owner, "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:30");
+        assert_eq!(verdict.owner, "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:31");
         match want {
-            None => assert_eq!(verdict.failure, None, "{case}"),
-            Some(part) => assert!(verdict.failure.as_deref().is_some_and(|f| f.contains(part)), "{case}: {verdict:?}"),
+            None => assert_eq!(verdict.outcome, RuleOutcome::Pass, "{case}"),
+            Some(part) => assert!(matches!(&verdict.outcome, RuleOutcome::Fail(f) if f.contains(part)), "{case}: {verdict:?}"),
         }
     }
 }

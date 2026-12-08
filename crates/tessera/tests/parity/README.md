@@ -1,15 +1,15 @@
 # Parity harness
 
-The harness for docs/MISSION "Done" 1-3, 6, 9, 11 and 13-15. For Done 1-3 it compares the core answers (where a name
+The harness for the parity checks Done 1-3, 6, 9, 11 and 13-15. For Done 1-3 it compares the core answers (where a name
 is defined, what calls it, what it calls, what a change reaches) of the TypeScript fork and Tessera as (symbol, file,
 line) entries, over the same queries and the same scripted-edit scenarios. The corpus query run supports Tessera
 through `TESSERA_BIN`; unsupported queries are explicitly skipped, never counted equal.
 
 ## The one command
 
-From the repo root, in a codeteam shell (each Rust step runs through `ccjin run --live tessera-parity-<step>`; the checks, level harness, are in `jin.toml`):
+From the repo root (each Rust step runs through `ccjin run --live tessera-parity-<step>`; the checks, level harness, are in `jin.toml`):
 
-    PARITY_WORK=<a folder outside the repo> crates/tessera/tests/parity/bin/run-harness.sh
+    FORK_SOURCE=<a clone of the fork> CORPUS_SOURCE=<a local clone of codedaptive/mootx01-ce> crates/tessera/tests/parity/bin/run-harness.sh
 
 It builds the fork if needed, clones the pinned corpus, indexes it, answers every query, runs every scenario,
 and writes the goldens to `crates/tessera/tests/parity/golden/fork/`. About 8 minutes on an M-series Mac once the fork is built;
@@ -17,7 +17,7 @@ the first run also builds the fork (npm and the native kernel, about 4 minutes).
 
 Needs: git, Node 20 or later with npm, a Rust toolchain (the fork's kernel), `lsof`. Disk: PARITY_WORK holds the
 built fork (~1 GB), a corpus cache (~0.2 GB), and the run's temporary clones/indexes (~0.6 GB while running).
-PARITY_WORK defaults to `~/.cache/tessera-parity` (harness.conf).
+PARITY_WORK defaults to `target/parity-work` under the repo root (harness.conf). FORK_SOURCE and CORPUS_SOURCE have no default: set both in the environment; bin/prepare-fork.sh and bin/prepare-corpus.sh stop with a usage error (exit 2) naming the one that is missing.
 
 Other forms:
 
@@ -49,7 +49,7 @@ through `TESSERA_BIN botlink call <tool> '<json>'`, launched from the corpus clo
 a `--fresh` row is sent as `fresh: true`. The adapter unwraps MCP text, without hiding differences from the fork's
 MCP output. The `-j` rows of search, callers, impact, files and status instead run Tessera's CLI (`query`,
 `callers`, `impact`, `files`, `status`) with the row's flags, and every checkpoint row runs its `checkpoint`
-command (its `--fresh` syncs in process, S-135); grep's `--json` row and the status text row stay MCP. The five
+command (its `--fresh` asks the server to sync, SPEC-codegraph-server rule 40); grep's `--json` row and the status text row stay MCP. The five
 CLI-only rows (cli-explore, context, affected, implementations, cycles) are routed to Tessera's CLI command of the
 same name (cli-explore to `explore`). The list is `cli_only.tsv` (row tool, Tessera CLI command), read by both
 `tool/tessera_args.mjs` (the routing) and the comparer (`cli_only_tools.rs`). All five are served. CLI output
@@ -69,10 +69,10 @@ rows skipped by both remain visible in the report and tally. Answers present on 
 listed. With the default left set, `bin/compare.sh` also sets `PARITY_LEFT_CLI` to `golden/fork`: a row Tessera
 answers and the left set does not, that `golden/fork` has, is compared with the fork's CLI answer (CLI to CLI) when
 it is a row the left set skips or a row of a CLI-only tool (`cli_only.tsv`). Any other missing left answer stays a
-difference, so MCP rows are compared MCP to MCP (S-60).
+difference, so MCP rows are compared MCP to MCP.
 `--only-queries` runs no scenarios; Tessera's run takes them too, so neither side needs it.
 
-K-28 tags identify fewer non-blank result lines supported by Tessera's status evidence: unresolved references for
+`unresolved` tags identify fewer non-blank result lines supported by Tessera's status evidence: unresolved references for
 callers/callees/impact, or unresolved references/no search sidecar for search. A tag labels the mismatch; it
 excuses nothing. A difference is judged only in a core answer (node except `*-lines`, search, callers, callees,
 impact, blast). There it passes when the entries are the same in other wording, when a known-differences row covers
@@ -87,7 +87,7 @@ Set `PARITY_REPORT=/path/report.md` for a dated Markdown report with the Tessera
 tallies (with `better` and `reported` columns), a `## CLI to CLI (N)` list of the keys compared that way (their
 difference headings end `(cli)`), the sections `## Judged differences`, `## Better` and `## Reported, not judged`,
 and the skipped list. Set `PARITY_BURNDOWN=/path/burndown.md` to append one dated row
-`matched M/T | judged J | reported R | <seven tools d/c> | K-28 k` over every Done-1 row (matched counts equal,
+`matched M/T | judged J | reported R | <seven tools d/c> | unresolved k` over every Done-1 row (matched counts equal,
 known, better and reported; a skipped row counts as unmatched, and scenarios are excluded); the seven tools are
 status, files, search, callers, callees, impact and node, in that order. Rows go under the current table's header; when the
 file's last table has an older header or none, it is kept as it is and a new header starts a new table. Explore and
@@ -148,9 +148,9 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 
 ## Pins (harness.conf)
 
-- Fork: `FORK_SOURCE` at `FORK_COMMIT` = `4fdda779`, cloned into `PARITY_WORK/fork` and built there.
+- Fork: `FORK_SOURCE` (set in the environment; no default) at `FORK_COMMIT` = `4fdda779`, cloned into `PARITY_WORK/fork` and built there.
 - Corpus: `codedaptive/mootx01-ce` at `4e076e80da2779acfb84086b17f6173b0df5568e` (2,852 indexed files, Swift and
-  Rust), cloned from `CORPUS_SOURCE` (a local clone; by default an earlier fork run's corpus cache) or `CORPUS_URL`.
+  Rust), cloned from `CORPUS_SOURCE` (a local clone; set in the environment, no default) or, when it lacks the commit, `CORPUS_URL`.
 
 ## Layout
 
@@ -160,10 +160,11 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `bin/compare.sh` | the comparer on two answer sets (with the default left set, also the fork's CLI goldens for CLI-only rows); prints the step's output after it ends and exits 1 when the `parity: ` summary line is missing; the step also fails when both answer sets are empty |
 | `bin/judge-scenarios.sh` | the scenario judge on two scenario folders; exits 1 when the step printed no `scenarios: ` line; the step also fails when the golden folder has no `.txt` scenario |
 | `bin/scorecard-harness.sh` | the scorecard run: both tools on every labelled example, scored once, written as the SCORECARD text |
-| `bin/done-6.sh [--drive-only] [--work DIR]` | MISSION Done 6, the overlay index: registers a worktree over a base, has the server build its overlay, compares its answers with a fresh full index, lands it and reads the base's fold; Rust step `tessera-parity-done-6` |
-| `bin/done-9.sh [--work DIR]` | MISSION Done 9, one VCS library: scans production code under crates/ for git spawns and `.git` reads, and drives done-6.sh with a git shim on PATH to see every git child of ccting; Rust step `tessera-parity-done-9`; `PARITY_DONE_9_SOURCE` names the tree it scans |
-| `bin/done-11.sh [--out FILE]` | MISSION Done 11, the Xiu contract: see "Tests"; Rust step `tessera-parity-done-11` |
-| `bin/done-13.sh`, `bin/done-14.sh`, `bin/done-15.sh` (each `[--out FILE]`) | MISSION Done 13, 14 and 15, server spec rules 45-48, 49-51 and 52-56: see "Tests"; Rust steps `tessera-parity-done-13`, `-14`, `-15` |
+| `bin/done-6.sh [--drive-only] [--work DIR]` | Done 6, the overlay index: registers a worktree over a base, has the server build its overlay, compares its answers with a fresh full index, lands it and reads the base's fold; reads the base's file stamps right after init and judges that the overlay build restamps none; ends with a copy-in step (a fresh worktree, no registration) that done-9's trace covers and done-6 does not judge; Rust step `tessera-parity-done-6` |
+| `bin/done-9.sh [--work DIR]` | Done 9, one VCS library: scans production code under crates/ for git spawns, git2/gix use, `.git` reads and git-state reads (`.git` pointer content, `commondir`, `HEAD`, `packed-refs`, `refs`); build.rs and its `build/` modules and test code are listed apart. Any git write fails 9b2, ccvcslib's included. It drives done-6.sh with a git shim on PATH to see every git child of ccting; Rust step `tessera-parity-done-9`; `PARITY_DONE_9_SOURCE` names the tree it scans |
+| `bin/done-11.sh [--out FILE]` | Done 11, the Xiu contract: see "Tests"; Rust step `tessera-parity-done-11` |
+| `bin/done-13.sh`, `bin/done-14.sh`, `bin/done-15.sh` (each `[--out FILE]`) | Done 13, 14 and 15, server spec rules 45-48, 49-51 and 52-56: see "Tests"; Rust steps `tessera-parity-done-13`, `-14`, `-15` |
+| `bin/rust-step.sh <name> <check-id> <log>` | runs a done drive's Rust step as `ccjin run --live <check-id>` and fails when the step printed no `<name>: judged` line; done-6.sh and done-9.sh use it |
 | `bin/prepare-fork.sh`, `bin/prepare-corpus.sh` | build the fork, cache the corpus (run-harness calls both) |
 | `bin/lib.sh` | shell helpers shared by bin/ and scenarios/ |
 | `bin/own_run.sh`, `bin/owned_paths.mjs`, `bin/safe_path.mjs` | exit ownership, root identity and link-free path checks |
@@ -172,7 +173,7 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `bin/lang-harness.sh`, `bin/lang-fetch.sh`, `bin/lang-lib.sh` | the language-sample run, its fetch, their helpers; lang-harness.sh exits 1 when the step printed no `lang-samples:` line |
 | `samples.tsv`, `lang-symbols.tsv`, `lang-queries.tsv` | the samples, their symbols, their query set (data) |
 | `correct/<language>.tsv` | hand-checked correct answers (Swift, Rust, Objective-C) |
-| `known-differences.tsv` | the R-1 list the normaliser and comparer read |
+| `known-differences.tsv` | the known-differences list the normaliser and comparer read |
 | `cli_only.tsv` | the CLI-only rows and their Tessera CLI commands, read by `tool/tessera_args.mjs` and the comparer |
 | `golden/lang/` | the fork's CLI language goldens that fit; `outside.tsv` hashes the rest; `outside-mcp.tsv` hashes the fork's MCP language sets |
 | `tool/tool.sh` | the adapter: one command line over either tool (`fork`, `tessera`); its header lists the verbs |
@@ -189,7 +190,7 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `cleanup/` | sandbox harness regressions, real local process fixtures and bounded inspection evidence |
 
 When available in the validation suite's resolve tests, the ignored framework-detection tests read `$PARITY_WORK/corpus` (default
-`~/.cache/tessera-parity/corpus`), as cached by `bin/prepare-corpus.sh`. Run them with:
+`target/parity-work/corpus` under the repo root), as cached by `bin/prepare-corpus.sh`. Run them with:
 
     make zone-test-one DIR=crates/tessera/tests/validation CARGO_TEST_ARGS='frameworks_detection -- --include-ignored'
 
@@ -235,7 +236,7 @@ and the verdicts that are different, not run or missing, and fails on any differ
 `scenarios: ` summary line fails with exit 1. It also judges each
 `== core <title>` step's entries; a core step with no entries on both sides fails, whatever its text, and a step with
 entries on one side only fails as different. Other answer text is reported, not judged: the fork's
-transcripts hold CLI output and Tessera's MCP text (S-60).
+transcripts hold CLI output and Tessera's MCP text.
 
 ## What is normalised
 
@@ -253,11 +254,11 @@ One normaliser, `normalise_text.rs`, tested in `normalise_text_tests.rs`. Rules,
 8. Other temp dirs (`/var/folders/...`, `/tmp/...`) become `<TMP>`.
 9. Trailing blanks go; the text ends in exactly one newline.
 
-On Tessera's answers only, the R-1 list's `normalise:` rows run right after the run's paths in rule 2, each a replace;
+On Tessera's answers only, the known-differences list's `normalise:` rows run right after the run's paths in rule 2, each a replace;
 a `<from>` beginning `\<` matches only at a word start, and one beginning `\R` is a regex whose every
-match is replaced by the token taken literally ("Known differences (R-1)"); a `normalise:` row whose `<from>` begins `\X` is refused (that is the expanding regex only `output_text_strips.rs` uses).
+match is replaced by the token taken literally ("Known differences"); a `normalise:` row whose `<from>` begins `\X` is refused (that is the expanding regex only `output_text_strips.rs` uses).
 
-On Tessera's side only, after the R-1 mappings, the normaliser removes the output text the server spec adds and the
+On Tessera's side only, after the known-differences mappings, the normaliser removes the output text the server spec adds and the
 fork never prints (rules 45, 47, 49 and 53, `output_text_strips.rs`, joined in by
 `side_substitutions.rs`). It drops the completeness line; the rule 53 `Stale: <path>` and
 `Index: <revision> write <count>` lines at an answer's foot, with the blank lines before them, except a CLI graph
@@ -268,7 +269,7 @@ JSON answers, the top-level `completeness`, `indexState` and `staleFiles` keys. 
 empty wording back to the fork's, and drops the rule 49 marks:
 `[name only]` and `[low confidence <n>]` on explore's relationship and flow lines, `[reached only through uncertain
 edges]` on impact's entries, and in impact's JSON an entry's `uncertainPath` and a marked edge's `confidence` and
-`nameOnly`. Output text is not compared (MISSION Done 1), and the fork's goldens are never rewritten.
+`nameOnly`. Output text is not compared (Done 1), and the fork's goldens are never rewritten.
 
 Ordering is not normalised: the order of results is part of an answer. To check repeatability, use two fresh,
 distinct `PARITY_WORK` folders and separate `--out` directories, then compare those answer sets with `diff -r`.
@@ -290,7 +291,7 @@ tool is listed in `cli_only.tsv`. The separate set in
 breaks equal-score ties by rowid. Regenerate the MCP set from the repo root with (no `CARGO_TARGET_DIR` export is
 needed):
 
-    PARITY_WORK=<folder outside the repo> crates/tessera/tests/parity/bin/run-harness.sh fork --mcp
+    FORK_SOURCE=<a clone of the fork> PARITY_WORK=<a fresh folder> crates/tessera/tests/parity/bin/run-harness.sh fork --mcp
 
 The harness first indexes through the CLI while no server exists, keeping that answer at `<run>/index-build.txt`,
 outside the answer set. It then sends every `queries.tsv` row through `tool/tool.sh fork mcp-query`;
@@ -300,8 +301,8 @@ write the answer set elsewhere. Its `skipped.tsv` has 13 rows: index/build, five
 three checkpoint rows (`no MCP tool: checkpoint`), and four scenarios. A regeneration would add the five
 CLI-only rows as `no MCP tool: <tool>`; the committed list is unchanged.
 
-To check repeatability, choose two fresh, distinct folders outside the repo and two separate output paths. Run
-these commands one after another; a status answer containing `Changes since index: unknown ...` in timeout form
+To check repeatability, choose two fresh, distinct PARITY_WORK folders and two separate output paths. Run
+these commands (FORK_SOURCE set in the environment) one after another; a status answer containing `Changes since index: unknown ...` in timeout form
 indicates a failed run that must be rerun:
 
     PARITY_WORK=<work-a> crates/tessera/tests/parity/bin/run-harness.sh fork --mcp --out <out-a>
@@ -311,10 +312,10 @@ indicates a failed run that must be rerun:
 
 The two fresh runs used for this set had empty diffs against each other and the committed set.
 
-## Known differences (R-1)
+## Known differences
 
-`known-differences.tsv` is Orc-Tessera's table of differences caused only by the kernel or by a ruling
-(docs/RULINGS.md R-1), as data; a row may also be a CLI form taking the fork MCP's default (row 34). Each row is
+`known-differences.tsv` is the table of differences caused only by the kernel or by a deliberate design decision,
+as data; a row may also be a CLI form taking the fork MCP's default (row 34). Each row is
 handled one of two ways (`known_difference.rs`):
 
 - `normalise:<from>=><to>`: the normaliser maps Tessera's spelling or count to the fork's in Tessera's answers only
@@ -324,22 +325,21 @@ handled one of two ways (`known_difference.rs`):
   hint's form); other spellings stay differences until Tessera's real output shows what the row must cover. Row 5,
   the index file name (`tessera.db` to `codegraph.db`), and row 10, the status Backend line
   (`**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar` to the fork's
-  `**Backend:** node:sqlite (Node built-in) — full WAL + FTS5`, docs/lanes/tools.md item 2, ruled 2026-10-31; two
+  `**Backend:** node:sqlite (Node built-in) — full WAL + FTS5`; two
   more rows with id 10 map the CLI `status` text line `Backend:   PersistenceKit (SQLite) — full WAL + search sidecar`
   to `Backend:   node:sqlite — built-in (full WAL)` and the `status -j` value
-  `"backend":"PersistenceKit (SQLite) — full WAL + search sidecar"` to `"backend":"node-sqlite"`, S-134),
+  `"backend":"PersistenceKit (SQLite) — full WAL + search sidecar"` to `"backend":"node-sqlite"`),
   row 18, the version in the status `Index built with` and `Running CodeGraph` lines (`v0.1.0 (extraction ` to
-  `v1.6.2 (extraction `, team/settled.md S-132; the row's `<from>` follows the workspace version, which
+  `v1.6.2 (extraction `; the row's `<from>` follows the workspace version, which
   `read_known_differences_tests` checks; Tessera prints the `Running CodeGraph` line with the workspace version and the `Index built with` line with the
   version that stamped the index, the workspace version when this binary built it), rows 25 and 26, the status `-j`
   values `"version":"0.1.0"` and `"builtWithVersion":"0.1.0"` (to `"version":"1.6.2"` and
-  `"builtWithVersion":"1.6.2"`, team/settled.md S-655; both `<from>` values follow the workspace version, which
+  `"builtWithVersion":"1.6.2"`; both `<from>` values follow the workspace version, which
   `read_known_differences_tests` checks; they are normalise rows, not an `answers:` row, so the answer's node, edge
   and per-kind counts are still compared; the language samples compare no `status -j` answer today), and row 21, the
-  Rust sample's status edge total (`**Total edges:** 1061` to `**Total edges:** 951`, Tessera better under
-  docs/RULINGS.md R-5: it keeps the calls inside macro bodies that extract's Tessera-side reader adds
+  Rust sample's status edge total (`**Total edges:** 1061` to `**Total edges:** 951`, Tessera better: we improve and fix only Swift, Rust and the Apple languages (Objective-C). It keeps the calls inside macro bodies that extract's Tessera-side reader adds
   (crates/extract/src/rust_macro_calls/), which the fork's kernel skips, and it resolves
-  `Display::fmt(self, formatter)` in dtolnay/semver's src/error.rs, which the fork declines, and it links the two function-value references `.map(Prerelease::new)` and `.map(BuildMetadata::new)` in `three_versions` (fuzz/sort_version.rs), which the kernel pin reads and the fork's kernel does not, a known difference under MISSION :100; parity-d3-edge-diff R1), and row 22, the unlinked-callers note Tessera appends after a blank line to a
+  `Display::fmt(self, formatter)` in dtolnay/semver's src/error.rs, which the fork declines, and it links the two function-value references `.map(Prerelease::new)` and `.map(BuildMetadata::new)` in `three_versions` (fuzz/sort_version.rs), which the kernel pin reads and the fork's kernel does not, a known difference because it comes only from the kernel pin), and row 22, the unlinked-callers note Tessera appends after a blank line to a
   `callers` answer with no callers. Row 22 is a `\R` regex mapped to nothing and run on every Tessera answer, any
   tool and any language sample; it drops only a block of the note's shape, which shows in `codegraph_callers`
   answers (MCP text, and the CLI `callers` text once server's cli-nav prints it) that print
@@ -347,9 +347,7 @@ handled one of two ways (`known_difference.rs`):
   rule 47); the note is dropped before the completeness line is stripped. The shapes are exactly: a singular
   head with one site; or a plural head with 2 to 5 sites, or with 5 sites listed and a `> - … +N more` line (the head counts 6 or more). The
   head's count is not checked against the sites shown. Everything else, and any text after the note, stays a
-  difference (Tessera better under Orc's decision for every language, moot fact f67d83be item (5), which Orc reads
-  as outside R-5's language limit: Orc #15571 reads that limit as covering the extraction and resolution we fix, not
-  this tool output; the fork prints the bare answer). An answer that differs only there compares equal.
+  difference (Tessera better for every language: callers says how many unlinked references of that name exist and where, instead of a bare `(no callers)`; the language limit on what we fix covers extraction and resolution, not this tool output; the fork prints the bare answer). An answer that differs only there compares equal.
 - A `<from>` beginning `\<` maps only at a word start: the start of the text, or after a blank, a backtick, a quote
   or `(`. The `\<` itself is not part of the text matched. Row 1's `\<ts ` therefore maps `ts ` in a command hint and
   never touches a `.ts` file name or a word ending in `ts`.
@@ -360,7 +358,7 @@ handled one of two ways (`known_difference.rs`):
 - `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
   difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Row 3 excuses
   `files/queuekit-flat@corpus`, `files/queuekit-grouped@corpus` and `files/queuekit-json@corpus` (kernel-only Swift
-  enum cases, R-1).
+  enum cases).
   Rows 27 and 28 excuse `blast/base-json@javascript` and `blast/base-json@typescript`. There the kernel pin's
   `constructor_member` makes a function assigned to a member of a function or class declared in the same scope into a
   method, and the fork 4fdda779 does not list it. On typescript, row 28 also covers the test-d/ group's label and
@@ -391,14 +389,14 @@ A judged difference that no row covers and no fact shows better is a failure. `b
 
 ## Language samples
 
-R-5 (docs/RULINGS.md): every language the fork supports is also run on a public sample repo. `samples.tsv` lists
+Every language the fork supports is also run on a public sample repo. `samples.tsv` lists
 one per language of the fork's `LANGUAGES` (`src/types.ts` at `f2b04c92`, minus `unknown`): 41 rows, each with
 repo URL, pinned commit, license, size and why it exercises the language. Every URL, commit and license was read
 from GitHub; tsx/jsx share `pmndrs/zustand` and yaml/twig share `symfony/demo`.
 
 ### The one command
 
-    PARITY_WORK=<a folder outside the repo> crates/tessera/tests/parity/bin/lang-harness.sh --fetch
+    LANG_TEST_DIR=<a sample folder> FORK_SOURCE=<a clone of the fork> crates/tessera/tests/parity/bin/lang-harness.sh --fetch
 
 fetches every sample under `LANG_TEST_DIR` (skipping one already at its commit), builds the fork if needed, runs the
 query set per language and writes the fork's CLI goldens. The full form is
@@ -426,7 +424,7 @@ In every mode a query the adapter skips (exit 4) leaves no answer and is a row o
 `<run>/<language>/answers/skipped.tsv` (`# tool<TAB>query<TAB>reason`). The language judge reads both sides' skip
 lists as `bin/compare.sh` does: a missing answer either list names is SKIPPED, not a difference.
 
-`LANG_TEST_DIR` (harness.conf; default `/Volumes/llm_models/lang_test`, the environment overrides it) holds one
+`LANG_TEST_DIR` (no default: set it in the environment; bin/lang-fetch.sh and bin/lang-harness.sh stop with a usage error, exit 2, when it is not set) holds one
 shallow checkout per repo, `<owner>__<repo>`, and the goldens too large for the repo. Only `lang-fetch.sh` creates
 it. The samples take about 115 MB there, the outside goldens about 11 MB. With the fork built, the whole run takes
 29 to 42 minutes on an M-series Mac (two runs of the fork CLI; under a minute per language: 42 to 45 CLI calls, each
@@ -476,8 +474,8 @@ The MCP set is recorded at the fork pin in harness.conf (`4fdda779`). Each langu
 
 ### Correct answers
 
-Parity alone passes a bug both tools share, so for Swift, Rust and Objective-C (the languages we fix ourselves,
-R-5) `correct/<language>.tsv` lists facts checked by reading the sample's source: a call that must resolve to a
+Parity alone passes a bug both tools share, so for Swift, Rust and Objective-C (the languages we fix ourselves)
+`correct/<language>.tsv` lists facts checked by reading the sample's source: a call that must resolve to a
 given definition, a symbol that must exist. Each row names an answer, a key, and `field=value` pairs some
 object under that key must carry (`correct_answer.rs`). `check_correct_answers.rs` checks them against any tool's
 answer set; the language run does it on every answered set, the fork's included.
@@ -490,7 +488,7 @@ checks the MCP-text rows; Tessera answers the `-j` rows of `search`, `callers`, 
 through its CLI and checks the `search` and `callers` facts through their JSON rows (the other three have no JSON
 rows), and checks the `callees` facts through their MCP-text rows; the fork CLI run checks the JSON rows. A fact whose forms
 are all skipped prints `NOT CHECKED: <tool/query> skipped (<reason>)`, and the language is FAILED with "correctness
-not checked" (`answered_verdict.rs`, S-116), never PASSED.
+not checked" (`answered_verdict.rs`), never PASSED.
 
 ## Tests
 
@@ -499,7 +497,7 @@ not checked" (`answered_verdict.rs`, S-116), never PASSED.
 runs the normaliser and comparer tests (the corpus and scenario compares judge only core answers by entries, as
 "Tessera corpus run and reports" says; hand-made answer sets: identical, one differing, missing on either side,
 extra, both skip lists and keys absent on both sides), the fork MCP mapping, skip and harness tests, the compare
-script's default and explicit paths, the R-1 list (rows read, normalised rows compare equal, listed answers reported
+script's default and explicit paths, the known-differences list (rows read, normalised rows compare equal, listed answers reported
 as known, others failing),
 the language judge and summary (skipped never passed, empty graph failing), the correct-answer checker
 (pass, wrong target, missing symbol, MCP-text rows), the MCP text reader (`mcp_text_entries.rs`), the one-form-per-fact
@@ -527,7 +525,7 @@ One more test is ignored:
 
     TESSERA_BIN=<release ccting> crates/tessera/tests/parity/bin/done-11.sh [--out FILE]
 
-checks MISSION Done 11, the Xiu contract (SPEC-ting-xiu.md), on the fixture `done/xiu/fixture`. It lists and calls every
+checks Done 11, the Xiu contract (the server spec's "Answers for Xiu" sections, docs/SPEC-codegraph-server-2026-10-30.md), on the fixture `done/xiu/fixture`. It lists and calls every
 Xiu tool over botlink, edits the fixture twice, digests the project tree (everything outside `.codegraph/`) and the
 index around each phase, and asks each `ccting <command> --json` form last. It writes under `PARITY_WORK/done-11`,
 which must not exist, with the report in `DONE-11.md` there or at `--out`. One row per requirement: PASS, FAIL with its

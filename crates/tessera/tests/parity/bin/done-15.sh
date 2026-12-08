@@ -1,5 +1,5 @@
 #!/bin/sh
-# The MISSION Done 15 check (SPEC-codegraph-server rules 52 to 56; crates/tessera/tests/parity/README.md): every answer
+# The Done 15 check (SPEC-codegraph-server rules 52 to 56; crates/tessera/tests/parity/README.md): every answer
 # names the index state it came from, and four scripted cases show source and relationships from one state, Tessera
 # side only (the fork prints none of this). Judged once by harness_done_15 on the raw answers.
 #
@@ -7,7 +7,7 @@
 #
 # Environment: TESSERA_BIN, a built release binary (require_release_bin, bin/lib.sh: anything else is refused, exit 3,
 # before anything is made; this script never builds Tessera); harness.conf's PARITY_WORK (its corpus/ cache is made by
-# bin/prepare-corpus.sh when missing).
+# bin/prepare-corpus.sh from CORPUS_SOURCE when missing).
 #
 # Steps, each on its own throwaway corpus clone with its own state dir, under the run root PARITY_WORK/runs/done-15
 # (refused when it exists, as every run root is, and owned by this script, own_run; each step owns its folder inside
@@ -18,8 +18,9 @@
 #   done/freshness/cases/edit-while-query.sh, branch-switch.sh, copied-in.sh, cut-short.sh: the four cases (each
 #     script's header says what it does).
 # Then harness_done_15, once, through `ccjin run --live tessera-parity-done-15` (a receipt under validation/jin/): one
-# line per rule verdict, `rule <n> <answer>: PASS|FAIL ... (<zone> <file>:<line>)`, then
-# `done-15: judged <a> answers, <p> PASS, <f> FAIL`.
+# line per rule verdict,
+# `rule <n> <answer>: PASS|FAIL: <why>|NOT RUN: <why> ([line <l>; ]<zone> <file>:<line>)`, then
+# `done-15: judged <a> answers, <p> PASS, <f> FAIL, <n> NOT RUN`.
 #
 # Writes, under PARITY_WORK/done-15 (refused, exit 2, when it exists, so a run never mixes with an earlier run's
 # answers: move the earlier folder away first): answers/<tool>/<id>.txt, answers/facts.tsv and answers/skipped.tsv
@@ -27,9 +28,9 @@
 # done-15.log (the Rust step's output); and the verdicts at --out FILE (its folder is made; default REPORT.md there),
 # whose path ends the last line printed.
 #
-# Exit codes: 0 every verdict PASS; 1 a rule FAILs, a step failed (a clone or index, a case script, the Rust step), or
-# the Rust step printed no summary line; 2 a usage error (any argument but --out FILE) or an existing folder; 3 a
-# TESSERA_BIN that is not a release build.
+# Exit codes: 0 every verdict PASS; 1 a rule FAILs or is NOT RUN, a step failed (a clone or index, a case script, the
+# Rust step), or the Rust step printed no summary line; 2 a usage error (any argument but --out FILE, or CORPUS_SOURCE
+# not set when the corpus cache must be made) or an existing folder; 3 a TESSERA_BIN that is not a release build.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
@@ -52,7 +53,7 @@ run="$PARITY_WORK/runs/done-15"
 # Absolute, since the Rust step runs from the repo root and a relative --out names the caller's folder.
 case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
 answers="$dir/answers"
-mkdir -p "$PARITY_WORK" && sh "$PARITY_DIR/bin/prepare-corpus.sh" || exit 1
+mkdir -p "$PARITY_WORK" && sh "$PARITY_DIR/bin/prepare-corpus.sh" || exit $?
 # The run root is this shell's (own_run): its exit trap stops anything of the root's state dir and removes state and
 # home; each step below owns its own folder inside it.
 SIDE=tessera
@@ -76,4 +77,4 @@ summary=$(grep '^done-15: judged' "$log") || {
   echo "done-15: the judge step did not run; see $log" >&2; tail -20 "$log" >&2; exit 1; }
 echo "$summary"
 echo "done-15: verdicts in $out"
-case "$summary" in *", 0 FAIL") exit "$step_rc" ;; *) exit 1 ;; esac
+case "$summary" in *", 0 FAIL, 0 NOT RUN") exit "$step_rc" ;; *) exit 1 ;; esac

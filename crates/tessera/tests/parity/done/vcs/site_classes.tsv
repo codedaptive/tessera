@@ -1,18 +1,19 @@
 # Done 9's classified source sites (read by done/vcs/run_done_9.rs through read_site_classes; judged by judge_sites).
 # Columns, tab-separated: path, needle (text the site's line holds), class, why.
 #
-# The rules (the coordinator's ruling for this check, under server spec rule 19 and MISSION Done 9), each report
-# line carrying its rule's text:
+# The rules (for this check, under server spec rule 19), each report line carrying its rule's text:
 # - a question to version control: a git spawn (Command::new("git"), git2 or gix in production code): a failure;
-# - a question to version control: reads version control's files or state (a production `.git` site not listed
-#   here as a name-filter: a read of a git folder's contents, or a stat of `<dir>/.git` to find or judge a repository): a failure;
+# - a question to version control: reads version control's files or state (a production `.git` site, or a git
+#   folder's state file joined to a path or a `.git` pointer's `gitdir:` content, not listed here as a name-filter:
+#   a read of a git folder's contents, or a stat of `<dir>/.git` to find or judge a repository): a failure;
 # - a name test on a path: reads no version-control file or state (class name-filter: a walk or watcher skipping a
 #   path segment called .git, a skip list holding ".git", or a match of a relative path against ".git/info/exclude"):
 #   listed, not judged;
 # - an open question, not a new finding (class open-question): the site is still a failure, and its line names the
 #   question it waits on;
-# - test code: exempt under server spec rule 19, not judged (tests/ folders, *_tests.rs, test-support files);
-# - build script: not production code, not judged (build.rs).
+# - test code: listed apart, not judged (server spec rule 19 exempts the test helpers that build real repos)
+#   (tests/ folders, *_tests.rs, test-support files);
+# - build script: not production code, not judged (build.rs and the crate-root build/ modules it includes).
 # A row is added only after reading its site in the code.
 crates/resolve-base/src/cargo_manifest/expand_rust_members.rs	"node_modules", ".git", "dist"	name-filter	SKIP_DIRS, the Cargo member glob walk's skip list, holds ".git"
 crates/resolve-base/src/workspace_packages/collect_path_deps.rs	".git",	name-filter	SKIP_DIRS, the path-dependency walk's skip list, holds ".git"
@@ -26,5 +27,7 @@ crates/watcher/src/watcher/event_filter_classify.rs	rel == ".git/info/exclude"	n
 crates/watcher/src/watcher/is_always_ignored.rs	part == ".git"	name-filter	an event path with a segment called .git is ignored
 crates/watcher/src/watcher/is_scope_file.rs	".git/info/exclude" | "codegraph.json"	name-filter	a relative path matched against .git/info/exclude is a scope file
 crates/watcher/src/watcher/watch_state_handle_path.rs	rel != ".git/info/exclude"	name-filter	a relative path matched against .git/info/exclude is kept past the ignored-folder test
-crates/repo-state/src/worktree/locate_repository.rs	worktree.join(".git")	open-question	teardown reads the .git pointer and commondir itself until Bob decides Q-done9-teardown-vcs (designer)
-crates/builder/src/registry/judged_worktree.rs	dir.join(".git")	open-question	teardown lstats <dir>/.git itself until Bob decides Q-done9-teardown-vcs (designer)
+crates/repo-state/src/worktree/locate_repository.rs	worktree.join(".git")	open-question	teardown reads the .git pointer and commondir itself: an open design question on teardown's VCS reads
+crates/repo-state/src/worktree/locate_repository.rs	"gitdir: "	open-question	teardown reads the .git pointer and commondir itself: an open design question on teardown's VCS reads
+crates/repo-state/src/worktree/locate_repository.rs	join("commondir")	open-question	teardown reads the .git pointer and commondir itself: an open design question on teardown's VCS reads
+crates/builder/src/registry/judged_worktree.rs	dir.join(".git")	open-question	teardown lstats <dir>/.git itself: an open design question on teardown's VCS reads

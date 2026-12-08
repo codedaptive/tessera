@@ -1,13 +1,14 @@
-//! MISSION Done 15's Rust step: bin/done-15.sh runs it once as `ccjin run --live tessera-parity-done-15` (jin.toml) on
+//! Done 15's Rust step: bin/done-15.sh runs it once as `ccjin run --live tessera-parity-done-15` (jin.toml) on
 //! its answers.
 //!
 //! Ignored so the plain test run never needs a harness run's answers. `PARITY_DONE_ANSWERS` names the answers folder:
 //! the settled clone's answers as `<tool>/<id>.txt` with `facts.tsv` (`head`), and each case under `case/<case>/`.
-//! Every query answer is judged by judge_query_answer, in path order, then the four cases by their judges; the
+//! Every query answer is judged by judge_query_answer, in path order, then the four cases by their judges (the
+//! edit-while-query case by two: rule 55's judge_edit_while_query, then rule 54's judge_edit_one_state); the
 //! verdicts are rendered by render_verdicts(15, ..), printed, and written to `PARITY_DONE_REPORT` when that is set.
-//! The last line printed, `done-15: judged <a> answers, <p> PASS, <f> FAIL`, is the line the script takes as proof the
-//! step ran. A product FAIL is a verdict, never a panic: it panics only on an input error (no answers folder, no
-//! `head`, a file it cannot read).
+//! The last line printed, `done-15: judged <a> answers, <p> PASS, <f> FAIL, <n> NOT RUN`, is the line the script takes
+//! as proof the step ran. A product FAIL is a verdict, never a panic: it panics only on an input error (no answers
+//! folder, no `head`, a file it cannot read).
 
 #[cfg(test)]
 mod entry {
@@ -15,14 +16,15 @@ mod entry {
     use std::path::{Path, PathBuf};
 
     use crate::done::freshness::{
-        judge_branch_switch, judge_copied_in, judge_cut_short, judge_edit_while_query, judge_query_answer,
-        read_case_files, CaseFiles,
+        judge_branch_switch, judge_copied_in, judge_cut_short, judge_edit_one_state, judge_edit_while_query,
+        judge_query_answer, read_case_files, CaseFiles,
     };
     use crate::done::{render_verdicts, RuleVerdict};
 
-    /// The cases, each with its judge, in the order the script runs them.
-    const CASES: [(&str, fn(&CaseFiles) -> Vec<RuleVerdict>); 4] = [
+    /// The cases, each with its judges, in the order the script runs them.
+    const CASES: [(&str, fn(&CaseFiles) -> Vec<RuleVerdict>); 5] = [
         ("edit-while-query", judge_edit_while_query),
+        ("edit-while-query", judge_edit_one_state),
         ("branch-switch", judge_branch_switch),
         ("copied-in", judge_copied_in),
         ("cut-short", judge_cut_short),

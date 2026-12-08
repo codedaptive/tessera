@@ -1,8 +1,8 @@
-//! K-28 tagging (the plan's Unit 2, step 2): evidence comes from the right set's `status/*` answers
-//! (`**Pending resolution:**` is unresolved references, `no search sidecar` is no sidecar). A callers, callees or
-//! impact Differs is tagged `K-28 (unresolved references)` with unresolved evidence when the right answer has fewer
-//! non-blank lines than the left; a search Differs is tagged `K-28 (search missing results)` with either evidence and
-//! fewer right lines, an empty right answer included. Anything else carries no tag.
+//! unresolved tagging: evidence comes from the right set's `status/*` answers (`**Pending resolution:**` is
+//! unresolved references, `no search sidecar` is no sidecar). A callers, callees or impact Differs is tagged
+//! `unresolved (unresolved references)` with unresolved evidence when the right answer has fewer non-blank lines than
+//! the left; a search Differs is tagged `unresolved (search missing results)` with either evidence and fewer right
+//! lines, an empty right answer included. Anything else carries no tag.
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;
 use crate::difference::Difference;
@@ -11,8 +11,8 @@ use crate::k28_tag::k28_tag;
 const UNRESOLVED: &str = "**CodeGraph Status**\n**Pending resolution:** ⚠ 12 references are waiting\n";
 const NO_SIDECAR: &str = "**CodeGraph Status**\nSearch: no search sidecar (LIKE and fuzzy search only)\n";
 const HEALTHY: &str = "**CodeGraph Status**\nSearch: FTS5 sidecar ready\n";
-const REFS: &str = "K-28 (unresolved references)";
-const SEARCH: &str = "K-28 (search missing results)";
+const REFS: &str = "unresolved (unresolved references)";
+const SEARCH: &str = "unresolved (search missing results)";
 
 /// The pair of sets for one answer `tool/q`, with `status` as the right set's status answer (None: no status answer).
 fn sets(tool: &str, left: &str, right: &str, status: Option<&str>) -> (AnswerSet, AnswerSet) {

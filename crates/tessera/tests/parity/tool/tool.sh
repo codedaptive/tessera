@@ -1,6 +1,6 @@
 #!/bin/sh
 # The tool adapter: one command-line interface over either tool, so a query or scenario script names a tool and
-# never its internals (docs/MISSION "Done" 2: "the same script runs against both tools").
+# never its internals: the same script runs against both tools.
 #
 #   tool/tool.sh <fork|tessera> <verb> [args...]
 #

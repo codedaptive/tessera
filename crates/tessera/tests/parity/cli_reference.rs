@@ -1,5 +1,5 @@
 //! Fill the reference's CLI-only gaps from the fork's CLI goldens, so rows the fork answers only through its CLI are
-//! still compared with Tessera's answers, CLI to CLI (S-60).
+//! still compared with Tessera's answers, CLI to CLI.
 //!
 //! A key the right set answers, the left set (the fork's MCP goldens) lacks and the CLI set has is filled only when
 //! the left set skips that key, or its tool is a CLI-only tool (`cli_only_tools`, from `cli_only.tsv`). Any other

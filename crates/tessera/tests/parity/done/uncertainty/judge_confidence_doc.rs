@@ -1,5 +1,5 @@
 //! Rule 51 on the resolve lane's document: it lists the confidence values and says what they mean.
-use crate::done::RuleVerdict;
+use crate::done::{RuleOutcome, RuleVerdict};
 
 /// The document the verdict names, as the repository holds it.
 const DOC: &str = "docs/lanes/resolve.md";
@@ -9,16 +9,18 @@ const SECTION: &str = "## Confidence values";
 /// `## Confidence values` section (to the next `## ` heading) says the score is `not a probability`, and holds a
 /// table whose header names `Value`, `Method` and `Case` columns, with at least one value row. A value row's Value
 /// cell holds scores between 0 and 1 (a `rule` row, which states how scores compete, holds none) and its Method
-/// and Case cells are filled. Each value in `shown` (the scores the answers show) is one the table lists. The owner
-/// is the section's line.
-pub fn judge_confidence_doc(doc: &str, shown: &[f64]) -> RuleVerdict {
+/// and Case cells are filled. Each value in `recorded` (every distinct confidence the judged index records on an
+/// edge, as bin/done-14.sh writes answers/confidences.txt) is one the table lists; a value that is not a number is
+/// never listed. With the document sound and `recorded` empty (the values were not read), the verdict is NOT RUN.
+/// The owner is the section's line.
+pub fn judge_confidence_doc(doc: &str, recorded: &[&str]) -> RuleVerdict {
     let lines: Vec<&str> = doc.lines().collect();
     let start = lines.iter().position(|line| line.trim_end() == SECTION);
     let verdict = |line: Option<usize>, failure: Option<String>| RuleVerdict {
         rule: 51,
         answer: DOC.to_string(),
         line,
-        failure,
+        outcome: failure.map_or(RuleOutcome::Pass, RuleOutcome::Fail),
         owner: format!("resolve {DOC}{}", start.map(|at| format!(":{}", at + 1)).unwrap_or_default()),
     };
     let Some(start) = start else {
@@ -49,10 +51,20 @@ pub fn judge_confidence_doc(doc: &str, shown: &[f64]) -> RuleVerdict {
     if listed.is_empty() {
         return verdict(Some(start + header + 2), Some("the table lists no value".into()));
     }
-    match shown.iter().find(|score| !listed.contains(score)) {
-        Some(score) => verdict(Some(start + 1), Some(format!("an answer shows confidence {score}, which the table does not list"))),
-        None => verdict(None, None),
+    if recorded.is_empty() {
+        let outcome = RuleOutcome::NotRun("the index's confidence values were not read".into());
+        return RuleVerdict { outcome, ..verdict(None, None) };
     }
+    let unlisted: Vec<&str> = recorded
+        .iter()
+        .copied()
+        .filter(|value| !value.parse::<f64>().is_ok_and(|score| listed.contains(&score)))
+        .collect();
+    if unlisted.is_empty() {
+        return verdict(None, None);
+    }
+    let why = format!("the index records confidence {}, which the table does not list", unlisted.join(", "));
+    verdict(Some(start + 1), Some(why))
 }
 
 /// A table row's scores: none for a `rule` row; each number of its Value cell for a value row (a number has a `.`,

@@ -1,3 +1,4 @@
+use crate::done::RuleOutcome;
 use crate::done::uncertainty::{judge_probability_words, AnswerKind};
 
 /// Rule 51: no answer calls the number a probability.
@@ -14,7 +15,7 @@ fn zut_judge_probability_words() {
     ] {
         let verdict = judge_probability_words("t/q", kind, text);
         assert_eq!((verdict.rule, verdict.answer.as_str(), verdict.line), (51, "t/q", want.0), "{case}");
-        assert_eq!(verdict.failure.is_some(), want.1.is_some(), "{case}");
+        assert_eq!(matches!(verdict.outcome, RuleOutcome::Fail(_)), want.1.is_some(), "{case}");
         if let Some(owner) = want.1 {
             assert_eq!(verdict.owner, owner, "{case}");
         }

@@ -20,7 +20,7 @@ enum Known {
 /// format_symbol_not_found.rs and tool-blast text_report.rs, and the server spec's rule 47 wording for a callers
 /// answer with none (`No callers found in the index for "X"`). An empty entry set from a body the readers cannot
 /// place, or from a failed run, is no evidence that the answers match, so only an answer that said none counts
-/// (MISSION Done 1: each core answer matches, the same symbols, files and lines; output text is not compared).
+/// (each core answer matches, the same symbols, files and lines; output text is not compared).
 /// The sectioned callers form, every section's entry `- (no callers)` or `- (no callers found in the index)`, is
 /// recognised by `every_entry_empty`, not by a KNOWN line.
 const KNOWN: [Known; 8] = [

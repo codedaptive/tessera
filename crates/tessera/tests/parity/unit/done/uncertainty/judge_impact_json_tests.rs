@@ -1,5 +1,6 @@
 use serde_json::{json, Value};
 
+use crate::done::RuleOutcome;
 use crate::done::uncertainty::judge_impact_json;
 
 /// An impact JSON answer: root r, caller a unmarked, caller b name-only (rule 49's `"confidence": <n>,
@@ -38,8 +39,8 @@ fn zut_judge_impact_json() {
         assert_eq!(verdicts[1].owner, "tools crates/tool-nav/src/handlers/impact/uncertain_entries.rs:14");
         for (verdict, expected) in verdicts.iter().zip([want.0, want.1]) {
             match expected {
-                None => assert_eq!(verdict.failure, None, "{case}"),
-                Some(part) => assert!(verdict.failure.as_deref().is_some_and(|f| f.contains(part)), "{case}: {verdict:?}"),
+                None => assert_eq!(verdict.outcome, RuleOutcome::Pass, "{case}"),
+                Some(part) => assert!(matches!(&verdict.outcome, RuleOutcome::Fail(f) if f.contains(part)), "{case}: {verdict:?}"),
             }
         }
     }

@@ -3,10 +3,10 @@ use serde_json::Value;
 
 use super::impact_uncertain_ids;
 use crate::answer_json::answer_json;
-use crate::done::RuleVerdict;
+use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Where impact's JSON adds an edge's marks, and where it works out which entries get `uncertainPath` (develop
-/// 0913bf9e6).
+/// d85cb7bfa).
 const EDGE_OWNER: &str = "tools crates/tool-nav/src/handlers/impact/impact_json.rs:112";
 const ENTRY_OWNER: &str = "tools crates/tool-nav/src/handlers/impact/uncertain_entries.rs:14";
 
@@ -75,5 +75,5 @@ fn name(entry: &Value) -> String {
 }
 
 fn verdict(id: &str, failure: Option<String>, owner: &str) -> RuleVerdict {
-    RuleVerdict { rule: 49, answer: id.to_string(), line: None, failure, owner: owner.to_string() }
+    RuleVerdict { rule: 49, answer: id.to_string(), line: None, outcome: failure.map_or(RuleOutcome::Pass, RuleOutcome::Fail), owner: owner.to_string() }
 }

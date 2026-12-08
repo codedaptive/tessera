@@ -5,7 +5,7 @@ use serde_json::Value;
 
 use super::{answer_owner, AnswerKind};
 use crate::answer_json::answer_json;
-use crate::done::RuleVerdict;
+use crate::done::{RuleOutcome, RuleVerdict};
 use crate::transcript_body::transcript_body;
 use crate::uncertain_mark::UNCERTAIN_MARK;
 
@@ -54,9 +54,11 @@ pub fn judge_impact_forms(text_id: &str, kind: AnswerKind, text: &str, json_text
         rule: 50,
         answer: text_id.to_string(),
         line: None,
-        failure: failures.first().map(|why| match failures.len() {
-            1 => why.clone(),
-            n => format!("{why} (and {} more entries)", n - 1),
+        outcome: failures.first().map_or(RuleOutcome::Pass, |why| {
+            RuleOutcome::Fail(match failures.len() {
+                1 => why.clone(),
+                n => format!("{why} (and {} more entries)", n - 1),
+            })
         }),
         owner: answer_owner(kind).to_string(),
     }

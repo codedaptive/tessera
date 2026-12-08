@@ -314,7 +314,7 @@ fn bounded(text: &str) -> String {
 }
 
 fn phase_deadline() -> Instant {
-    // S-34's 20 s hang allowance is shared by every direct ps child in this evidence phase.
+    // The 20 s hang allowance is shared by every direct ps child in this evidence phase.
     Instant::now() + Duration::from_secs(20)
 }
 

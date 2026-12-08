@@ -1,28 +1,35 @@
 //! Rule 46 on one answer: each reason it may be missing edges is one of the closed list, in its words.
+use regex::Regex;
+
 use super::{completeness_line_details, completeness_stream, reason_kind_of, stdout_json, DoneAnswer};
-use crate::done::RuleVerdict;
+use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Where the words of each reason are written.
 const WORDS_OWNER: &str = "tools crates/tool-support/src/completeness/reason_details.rs:15";
 /// Where a JSON reason's `kind` is written.
 const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/reason_kind.rs:27";
 
+/// The cut lines a limit leaves in a text answer (`cut_line`).
+const CUT_SHAPES: &str = r"^(- … \+[0-9.]+ more \(pass `limit` to widen\)|> Showing [0-9.]+ of [0-9]+ \w+; pass `limit` \(up to 100\) to widen\.|Showing [0-9]+ of [0-9]+; pass --limit to widen\.)$";
+
 /// One reason as the answer gives it: its JSON `kind` (None in text, which prints only the words) and its words.
 type Reason = (Option<String>, String);
 
 /// Rule 46's verdict on `answer`, or None when it gives no completeness to judge (rule 45's verdict says so) and was
 /// not cut short. Each reason must be the words `reason_kind_of` knows, with what they apply to, and in JSON its
-/// `kind` must be the kind of those words, so every kind is in the closed list. An answer cut short (an id naming
-/// `cut-short`, or a JSON object with `"truncated": true`) must give the `cut-short` reason.
+/// `kind` must be the kind of those words, so every kind is in the closed list. An answer cut short (a JSON object with
+/// `"truncated": true`, or a text answer with a cut line, `cut_line`) must give the `cut-short` reason; when it does
+/// not (and no reason is wrong), a text answer's verdict line is the cut line's.
 pub fn judge_reasons(answer: &DoneAnswer) -> Option<RuleVerdict> {
     let json = stdout_json(answer);
-    let truncated = json.as_ref().is_some_and(|value| value["truncated"] == true);
-    let cut = answer.id.contains("cut-short") || truncated;
-    let (reasons, line) = match &json {
-        Some(value) => (json_reasons(&value["completeness"]), None),
-        None => text_reasons(answer),
+    let (reasons, line, cut) = match &json {
+        Some(value) => (json_reasons(&value["completeness"]), None, (value["truncated"] == true).then_some(None)),
+        None => {
+            let (reasons, line) = text_reasons(answer);
+            (reasons, line, cut_line(answer).map(Some))
+        }
     };
-    if reasons.is_none() && !cut {
+    if reasons.is_none() && cut.is_none() {
         return None;
     }
     let reasons = reasons.unwrap_or_default();
@@ -31,13 +38,13 @@ pub fn judge_reasons(answer: &DoneAnswer) -> Option<RuleVerdict> {
         None => reason_kind_of(words).is_none(),
     });
     let given_cut = reasons.iter().any(|(_, words)| reason_kind_of(words) == Some("cut-short"));
-    let (failure, owner) = match bad {
-        Some((Some(kind), words)) => (Some(format!("reason {kind}: `{words}` is not its kind's words")), KIND_OWNER),
-        Some((None, words)) => (Some(format!("`{words}` is no rule 46 reason with what it applies to")), WORDS_OWNER),
-        None if cut && !given_cut => (Some("cut short, but no cut-short reason".into()), cut_owner(answer)),
-        None => (None, WORDS_OWNER),
+    let (outcome, owner, line) = match (bad, cut) {
+        (Some((Some(kind), words)), _) => (RuleOutcome::Fail(format!("reason {kind}: `{words}` is not its kind's words")), KIND_OWNER, line),
+        (Some((None, words)), _) => (RuleOutcome::Fail(format!("`{words}` is no rule 46 reason with what it applies to")), WORDS_OWNER, line),
+        (None, Some(at)) if !given_cut => (RuleOutcome::Fail("cut short, but no cut-short reason".into()), cut_owner(answer), at),
+        (None, _) => (RuleOutcome::Pass, WORDS_OWNER, line),
     };
-    Some(RuleVerdict { rule: 46, answer: answer.id.clone(), line, failure, owner: owner.to_string() })
+    Some(RuleVerdict { rule: 46, answer: answer.id.clone(), line, outcome, owner: owner.to_string() })
 }
 
 /// The reasons of a JSON completeness object; None when it has no `reasons` list.
@@ -59,6 +66,21 @@ fn text_reasons(answer: &DoneAnswer) -> (Option<Vec<Reason>>, Option<usize>) {
             Some((Some(reasons), Some(offset + index + 1)))
         })
         .unwrap_or((None, None))
+}
+
+/// The raw line number of the answer's first cut line, in the stream that holds its completeness line
+/// (`completeness_stream`), with ANSI colour codes stripped; None when it prints none. The shapes Tessera prints when
+/// a limit stops a callers answer, matched by shape and not by number: the MCP list's and its outside-focus part's
+/// `- … +N more (pass `limit` to widen)` (tool-support neighbour_sections.rs:62, outside_focus_lines.rs:26), the MCP
+/// single definition's `> Showing N of M callers; pass `limit` (up to 100) to widen.` (single_definition_listing.rs:50)
+/// and the CLI's `Showing N of M; pass --limit to widen.` (cli-nav print_graph_text.rs:143). Impact prints no cut line:
+/// its depth shows only in its completeness line.
+fn cut_line(answer: &DoneAnswer) -> Option<usize> {
+    let colour = Regex::new(r"\x1b\[[0-9;]*m").ok()?;
+    let shape = Regex::new(CUT_SHAPES).ok()?;
+    let (lines, offset) = completeness_stream(answer);
+    let at = lines.iter().position(|line| shape.is_match(colour.replace_all(line, "").trim()))?;
+    Some(offset + at + 1)
 }
 
 /// Where the answer decides whether its limit or depth cut it short.

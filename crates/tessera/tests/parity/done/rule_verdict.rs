@@ -1,7 +1,9 @@
 //! One rule's verdict on one answer, the unit every Done 13 to 15 check returns. A type with no behaviour has no
 //! sibling test; render_verdicts' tests prove how it is read.
 
-/// One rule's verdict on one answer: PASS when `failure` is None.
+use super::RuleOutcome;
+
+/// One rule's verdict on one answer: PASS, FAIL or NOT RUN, as `outcome` says.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleVerdict {
     /// The server spec rule judged (45 to 56).
@@ -10,8 +12,8 @@ pub struct RuleVerdict {
     pub answer: String,
     /// The 1-based line of the raw answer the verdict reads, when one line decides it.
     pub line: Option<usize>,
-    /// None: PASS. Some: why it fails, in plain words.
-    pub failure: Option<String>,
+    /// What the rule found: PASS, FAIL with why, or NOT RUN with why it could not be judged.
+    pub outcome: RuleOutcome,
     /// The owning zone and the file:line in the product that prints the judged shape, e.g.
     /// `tools crates/tool-support/src/completeness/reason_kind.rs:6`.
     pub owner: String,

@@ -3,9 +3,12 @@
 /// The code a git call is traced to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Attribution {
-    /// crates/vcs's own spawn (crates/vcs/src/git_run_with_input.rs:42): a question outside ccvcslib.
+    /// crates/vcs's own git spawn, found by 9a's source scan: a question outside ccvcslib.
     CratesVcs,
-    /// ccvcslib, which spawns git by design; carries the git subcommand.
+    /// A git write, whoever asked it (server spec rule 19: the product reads version control and never writes it);
+    /// carries the git subcommand.
+    Write(String),
+    /// ccvcslib, which spawns git by design; carries the git subcommand, one of the reads ccvcslib runs.
     Ccvcslib(String),
     /// Neither: no known code asks git this.
     Unattributed,

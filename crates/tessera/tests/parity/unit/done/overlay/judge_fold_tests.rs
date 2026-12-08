@@ -15,12 +15,18 @@ fn zut_judge_fold() {
     let before = stamps(&[("src/m1.rs", "1", "a"), ("src/m2.rs", "1", "b"), ("src/m3.rs", "1", "c")]);
     let landed = vec!["src/added.rs".to_string(), "src/m1.rs".to_string(), "src/m3.rs".to_string()];
     for (case, after, meta_after, want) in [
-        ("only the landed files, the head recorded, no fold left",
+        ("only the landed files, the head recorded, the fold row cleared",
+            stamps(&[("src/added.rs", "2", "d"), ("src/m1.rs", "2", "e"), ("src/m2.rs", "1", "b")]),
+            meta(&[("indexed_at_commit", "8f8a"), ("index_state", "complete"), ("fold_in_under_way", "")]),
+            [(true, "indexed_at_commit \"8f8a\", landed head \"8f8a\""),
+                (true, "3 paths restamped for 3 landed; extra []; missing []"),
+                (true, "fold_in_under_way \"\"")]),
+        ("only the landed files, the head recorded, no fold row: no fold ran",
             stamps(&[("src/added.rs", "2", "d"), ("src/m1.rs", "2", "e"), ("src/m2.rs", "1", "b")]),
             meta(&[("indexed_at_commit", "8f8a"), ("index_state", "complete")]),
             [(true, "indexed_at_commit \"8f8a\", landed head \"8f8a\""),
                 (true, "3 paths restamped for 3 landed; extra []; missing []"),
-                (true, "fold_in_under_way \"\"")]),
+                (false, "fold_in_under_way absent: no fold ran")]),
         ("an unlanded file restamped, a landed one not, no head, a fold under way",
             stamps(&[("src/added.rs", "2", "d"), ("src/m1.rs", "2", "e"), ("src/m2.rs", "2", "b"), ("src/m3.rs", "1", "c")]),
             meta(&[("indexed_at_commit", ""), ("fold_in_under_way", "{\"from\":\"77aa\",\"paths\":[\"src/m1.rs\"]}")]),

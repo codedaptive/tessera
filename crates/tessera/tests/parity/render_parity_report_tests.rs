@@ -1,5 +1,5 @@
 //! The PARITY_REPORT markdown for a small comparison outcome, exactly: the header with the date, the Tessera commit
-//! and the corpus commit when there is one; the per-tool table; each judged difference with its kind, K-28 tag,
+//! and the corpus commit when there is one; the per-tool table; each judged difference with its kind, unresolved tag,
 //! first differing line, both differing lines and the first 3 lines of each answer; the better and the reported
 //! lists with their reasons; then the skipped list.
 use crate::answer_key::AnswerKey;
@@ -33,7 +33,7 @@ fn outcome() -> ParityOutcome {
                 left: "y".into(),
                 right: String::new(),
             },
-            Some("K-28 (unresolved references)"),
+            Some("unresolved (unresolved references)"),
         )],
         known: Vec::new(),
         better: vec![(differs("search", "s"), "better: correct s1".into())],
@@ -53,7 +53,7 @@ Corpus commit: c0ffee1
 
 ## Per tool
 
-| tool | compared | equal | different | known | better | reported | skipped | K-28 |
+| tool | compared | equal | different | known | better | reported | skipped | unresolved |
 |---|---|---|---|---|---|---|---|---|
 | callers | 3 | 1 | 1 | 0 | 0 | 1 | 0 | 1 |
 | node | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
@@ -62,7 +62,7 @@ Corpus commit: c0ffee1
 
 ## Judged differences (1)
 
-### callers/a DIFFERS line 2 [K-28 (unresolved references)]
+### callers/a DIFFERS line 2 [unresolved (unresolved references)]
 
 - left:  \"y\"
 - right: \"\"
@@ -116,7 +116,7 @@ fn render_parity_report_marks_a_tagged_cli_difference_after_the_key() {
     let mut o = outcome();
     o.cli = vec![AnswerKey::new("callers", "a")];
     let got = render_parity_report(&o, "2026-11-04", "7e5457a", None);
-    assert!(got.contains("\n### callers/a (cli) DIFFERS line 2 [K-28 (unresolved references)]\n"), "{got}");
+    assert!(got.contains("\n### callers/a (cli) DIFFERS line 2 [unresolved (unresolved references)]\n"), "{got}");
 }
 
 #[test]
@@ -146,5 +146,5 @@ fn render_parity_report_heads_an_untagged_difference_without_a_tag() {
         got.contains("\n### callers/a DIFFERS line 2\n"),
         "no untagged heading in: {got}"
     );
-    assert!(!got.contains("K-28 ("), "{got}");
+    assert!(!got.contains("unresolved ("), "{got}");
 }

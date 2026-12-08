@@ -4,7 +4,7 @@ use std::io::{Read, Write};
 use std::path::Path;
 
 const HEADER_LINE: &str =
-    "| date | commit | matched | judged | reported | status | files | search | callers | callees | impact | node | K-28 |";
+    "| date | commit | matched | judged | reported | status | files | search | callers | callees | impact | node | unresolved |";
 const SEPARATOR_LINE: &str = "|---|---|---|---|---|---|---|---|---|---|---|---|---|";
 
 pub fn append_burndown(path: &Path, row: &str) -> std::io::Result<()> {

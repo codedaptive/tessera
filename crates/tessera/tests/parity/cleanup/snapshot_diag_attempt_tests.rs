@@ -1,4 +1,4 @@
-//! S-84 accepts a retry only with the complete cap evidence and no signal records.
+//! The snapshot diag retry rule accepts a retry only with the complete cap evidence and no signal records.
 use super::snapshot_diag_attempt::answered_attempt;
 use crate::test_dir::TestDir;
 
