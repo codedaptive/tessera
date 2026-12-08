@@ -16,6 +16,8 @@ use std::sync::mpsc;
 fn zit_serve_mcp_answers_ping_while_the_server_is_silent() {
     use ::server_host::daemon::ServerPaths;
     use ::server_host::proxy::SERVER_HELLO_TIMEOUT;
+    // How long the test waits for `serve --mcp` to start and connect before calling it hung.
+    const STARTUP_HANG_GUARD: std::time::Duration = std::time::Duration::from_secs(120);
     let tmp = TempDir::new("ping-silent");
     let repo = init_repo(&tmp.path.join("repo"));
     let state = tmp.path.join("state");
@@ -50,7 +52,9 @@ fn zit_serve_mcp_answers_ping_while_the_server_is_silent() {
             let _ = lines_tx.send(line);
         }
     });
-    let held = accepted.recv_timeout(SERVER_HELLO_TIMEOUT).expect("the proxy connects to the silent server");
+    // A hang guard only: how fast the child starts is not the product's promise, so the bound is generous and not
+    // SERVER_HELLO_TIMEOUT. The product's time starts at the accept.
+    let held = accepted.recv_timeout(STARTUP_HANG_GUARD).expect("the proxy connects to the silent server");
     let deadline = std::time::Instant::now() + SERVER_HELLO_TIMEOUT / 2;
     let init = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}});
     let ping = json!({"jsonrpc": "2.0", "id": 2, "method": "ping"});
