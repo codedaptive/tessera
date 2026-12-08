@@ -69,6 +69,7 @@ fn block() -> ExtractionResult {
             code: None,
         }],
         duration_ms: 1.0,
+        ..Default::default()
     }
 }
 

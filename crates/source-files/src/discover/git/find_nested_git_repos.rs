@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 use crate::discover::classify_git_dir;
 use crate::discover::GitDirKind;
 use crate::discover::defaults_only_ignore;
-use crate::discover::is_codegraph_data_dir;
+use crate::discover::is_index_folder;
+use ccvcslib::Vcs;
 
 /// Folders searched below the start for nested `.git` roots.
 const EMBEDDED_REPO_SEARCH_DEPTH: usize = 4;
@@ -15,10 +16,15 @@ const EMBEDDED_REPO_SEARCH_DEPTH: usize = 4;
 const EMBEDDED_REPO_SEARCH_ENTRIES: usize = 2000;
 
 /// The fork's `findNestedGitRepos`: the repos at or below `abs_dir`, as `rel_prefix` plus their path and a trailing
-/// slash. The search stops at each repo root found (its own enumeration covers what is below), skips worktrees,
-/// default-ignored folders (`node_modules` can hold `.git` from npm git dependencies) and index folders, and is capped
-/// in depth and in folders examined.
-pub(in crate::discover) fn find_nested_git_repos(abs_dir: &Path, rel_prefix: &str) -> Vec<String> {
+/// slash, each folder classified by `vcs`. The search stops at each repo root found (its own enumeration covers what
+/// is below), skips worktrees, default-ignored folders (`node_modules` can hold `.git` from npm git dependencies) and
+/// the index folders `folder` names, and is capped in depth and in folders examined.
+pub(in crate::discover) fn find_nested_git_repos(
+    vcs: &dyn Vcs,
+    abs_dir: &Path,
+    rel_prefix: &str,
+    folder: &str,
+) -> Vec<String> {
     let defaults = defaults_only_ignore();
     let mut found = Vec::new();
     let mut queue: VecDeque<(PathBuf, String, usize)> = VecDeque::from([(abs_dir.to_path_buf(), rel_prefix.into(), 0)]);
@@ -28,7 +34,7 @@ pub(in crate::discover) fn find_nested_git_repos(abs_dir: &Path, rel_prefix: &st
         if examined > EMBEDDED_REPO_SEARCH_ENTRIES {
             break;
         }
-        match classify_git_dir(&abs) {
+        match classify_git_dir(vcs, &abs) {
             GitDirKind::Worktree => continue,
             GitDirKind::Embedded => {
                 found.push(rel);
@@ -44,7 +50,7 @@ pub(in crate::discover) fn find_nested_git_repos(abs_dir: &Path, rel_prefix: &st
         };
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
-            if !entry.file_type().is_ok_and(|kind| kind.is_dir()) || name == ".git" || is_codegraph_data_dir(&name) {
+            if !entry.file_type().is_ok_and(|kind| kind.is_dir()) || name == ".git" || is_index_folder(&name, folder) {
                 continue;
             }
             let child_rel = format!("{rel}{name}/");

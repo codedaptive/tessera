@@ -3,13 +3,13 @@
 use std::path::Path;
 
 use crate::discover::GitDirKind;
-use vcs::{GitVcs, OwnRepository, Vcs, VcsError};
+use ccvcslib::{OwnRepository, Vcs, VcsError};
 
-/// The fork's `classifyGitDir` (fork index.ts:903-924), answered by `Vcs::own_repository` through `GitVcs`: no
-/// repository entry is `None`, a repository of its own (a clone or a submodule checkout) is `Embedded`, and another
-/// working copy of a repository stored elsewhere is `Worktree`.
-pub(in crate::discover) fn classify_git_dir(dir: &Path) -> GitDirKind {
-    git_dir_kind_of(GitVcs::default().own_repository(dir))
+/// The fork's `classifyGitDir` (fork index.ts:903-924), answered by `vcs`'s `Vcs::own_repository`: no repository
+/// entry is `None`, a repository of its own (a clone or a submodule checkout) is `Embedded`, and another working copy
+/// of a repository stored elsewhere is `Worktree`.
+pub(in crate::discover) fn classify_git_dir(vcs: &dyn Vcs, dir: &Path) -> GitDirKind {
+    git_dir_kind_of(vcs.own_repository(dir))
 }
 
 /// The `GitDirKind` for a `Vcs::own_repository` answer. An Err is `None`: `GitVcs` answers from the file system and

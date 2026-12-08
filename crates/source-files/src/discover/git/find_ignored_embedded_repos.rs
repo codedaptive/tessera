@@ -7,17 +7,22 @@ use crate::discover::find_nested_git_repos;
 use ::shared::GitignoreRules;
 use crate::discover::list_ignored_dirs;
 use crate::discover::normalize_path;
+use ccvcslib::Vcs;
 
 /// The fork's `findIgnoredEmbeddedRepos`: opt-in only. Without `include_ignored`, a gitignored folder (even one full
 /// of clones) is left untouched, as every other tool leaves it. With it, the repos below each gitignored folder of
 /// `repo_dir` that the opt-in covers, relative to `repo_dir` with a trailing slash. A whole folder opted in brings
 /// every repo below it; otherwise each repo root is matched on its own, so `repos/a/` opts in that child even when
 /// the ignore rule names its parent `repos/`. `prefix` is `repo_dir`'s scan-root-relative path. Default-ignored
-/// folders are always skipped.
+/// folders are always skipped; below each gitignored folder, the nested search does not enter the index folders
+/// `folder` names, though a gitignored folder is searched whatever its name, as the fork's is. `vcs` classifies the
+/// folders searched.
 pub(in crate::discover) fn find_ignored_embedded_repos(
+    vcs: &dyn Vcs,
     repo_dir: &Path,
     include_ignored: Option<&GitignoreRules>,
     prefix: &str,
+    folder: &str,
 ) -> Vec<String> {
     let Some(include_ignored) = include_ignored else {
         return Vec::new();
@@ -29,7 +34,7 @@ pub(in crate::discover) fn find_ignored_embedded_repos(
         if defaults.ignores(&dir) {
             continue;
         }
-        let nested = find_nested_git_repos(&repo_dir.join(&dir), &dir);
+        let nested = find_nested_git_repos(vcs, &repo_dir.join(&dir), &dir, folder);
         if opted_in(&dir) {
             repos.extend(nested);
         } else {

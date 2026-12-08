@@ -14,7 +14,8 @@ use crate::xiu_reads::xiu_tree::xiu_tree;
 use ::shared::Language;
 
 /// The inline facts of the function in `content` that starts at `function` (SPEC rule 64): every reason of 1 to 4
-/// and 6 that applies, in the contract's order, and the body and parameters when reason 6 does not apply.
+/// and 6 that applies, in the contract's order, and the body and parameters when reason 6 does not apply: when the
+/// body is one statement and that statement is an expression.
 /// Reason 5 is not read here. `NoFunction` when no function with a body starts there, `Unsupported` for a language
 /// other than Rust or Python.
 pub fn inline_facts(content: &str, language: Language, function: FunctionPosition) -> InlineFactsAnswer {
@@ -25,20 +26,18 @@ pub fn inline_facts(content: &str, language: Language, function: FunctionPositio
         return InlineFactsAnswer::NoFunction;
     };
     let statements = body_statements(body);
+    let text = match statements.as_slice() {
+        [statement] => statement_text(*statement, content),
+        _ => None,
+    };
     let checks = [
         (InlineReason::Defer, defer_applies(node, body, content, language)),
         (InlineReason::Spawn, spawn_applies(body, content, language)),
         (InlineReason::Captures, captures_applies(node, body, content, language)),
         (InlineReason::MultiReturn, multi_return_applies(body, &statements, language)),
-        (InlineReason::NotSingleStatement, statements.len() != 1),
+        (InlineReason::NotSingleStatement, text.is_none()),
     ];
-    let body = match statements.as_slice() {
-        [statement] => Some(InlineBody {
-            body: statement_text(*statement, content),
-            params: inline_params(node, content),
-        }),
-        _ => None,
-    };
+    let body = text.map(|body| InlineBody { body, params: inline_params(node, content) });
     InlineFactsAnswer::Facts {
         reasons: checks.into_iter().filter_map(|(reason, applies)| applies.then_some(reason)).collect(),
         body,

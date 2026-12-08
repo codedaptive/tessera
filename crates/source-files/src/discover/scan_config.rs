@@ -5,9 +5,10 @@ use std::collections::HashMap;
 use ::shared::Language;
 
 /// The parts of a project's `codegraph.json` discovery reads, passed in by the caller (loading the file is not
-/// discovery's job). All empty is the zero-config default. Patterns are gitignore syntax, matched case-insensitively
+/// discovery's job), and the index folder to skip. By default the four `codegraph.json` settings are empty and the
+/// folder is the one this process's `CODEGRAPH_DIR` sets. Patterns are gitignore syntax, matched case-insensitively
 /// against root-relative paths, as the fork's matchers are.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct ScanConfig {
     /// `include`: first-party source forced into the index even when `.gitignore` drops it. Never a default-ignored
     /// folder, never past `exclude`.
@@ -18,4 +19,8 @@ pub struct ScanConfig {
     pub include_ignored: Vec<String>,
     /// `extensions`: extra extension to language mappings (lowercase, with the dot), which also make a file a source.
     pub overrides: HashMap<String, Language>,
+    /// The index folder's name, which the walk and the git listing skip (beside `.codegraph` and `.codegraph-*`).
+    /// Defaults to this process's `CODEGRAPH_DIR` folder (`.codegraph` when unset or not a plain name); a caller
+    /// building for another folder (a CLI request's) sets it.
+    pub index_folder: String,
 }

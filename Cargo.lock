@@ -2047,6 +2047,7 @@ dependencies = [
 name = "source-files"
 version = "0.1.0"
 dependencies = [
+ "ccvcslib",
  "ignore",
  "libc",
  "regex",
@@ -2055,7 +2056,6 @@ dependencies = [
  "shared",
  "tree-sitter",
  "tree-sitter-rust",
- "vcs",
 ]
 
 [[package]]

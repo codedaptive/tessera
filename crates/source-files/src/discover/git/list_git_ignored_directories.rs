@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use crate::discover::normalize_path;
-use vcs::{GitVcs, Vcs};
+use ccvcslib::{GitVcs, Vcs};
 
 /// The fork's `listGitIgnoredDirectories`: the collapsed ignored entries git lists in `root` (`ignored_folders`),
 /// each relative to `root` (also when `root` is a subfolder of the repo) with a trailing slash, an ignored file's too.

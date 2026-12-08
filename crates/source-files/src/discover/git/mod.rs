@@ -1,4 +1,4 @@
-//! Discovery through git: the listings (asked of `vcs::GitVcs` through the `vcs::Vcs` trait), embedded repos,
+//! Discovery through git: the listings (asked of `ccvcslib::GitVcs` through the `ccvcslib::Vcs` trait), embedded repos,
 //! gitlinks, submodules and worktrees, and the git-visible file set.
 
 mod classify_git_dir;

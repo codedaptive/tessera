@@ -94,6 +94,26 @@ fn inline_facts_reports_each_function() {
         ("python multiple statements", Python, 1, 0, "def f():\n    a()\n    b()\n", facts(&[NotSingleStatement], None, &[])),
         ("rust ordered reasons", Rust, 1, 0, "async fn f() { let x = g(); tokio::spawn(h()); }", facts(&[Defer, Spawn, NotSingleStatement], None, &[])),
         ("python ordered reasons", Python, 2, 4, "def outer(x):\n    async def inner():\n        pool.submit(x)\n        return x, 1\n", facts(&[Defer, Spawn, Captures, MultiReturn, NotSingleStatement], None, &[])),
+        ("python pass", Python, 1, 0, "def f():\n    pass\n", facts(&[NotSingleStatement], None, &[])),
+        ("python raise", Python, 1, 0, "def f():\n    raise ValueError()\n", facts(&[NotSingleStatement], None, &[])),
+        ("python assert", Python, 1, 0, "def f(x):\n    assert x\n", facts(&[NotSingleStatement], None, &[])),
+        ("python del", Python, 1, 0, "def f(x):\n    del x\n", facts(&[NotSingleStatement], None, &[])),
+        ("python import", Python, 1, 0, "def f():\n    import os\n", facts(&[NotSingleStatement], None, &[])),
+        ("python from import", Python, 1, 0, "def f():\n    from os import path\n", facts(&[NotSingleStatement], None, &[])),
+        ("python assignment", Python, 1, 0, "def f():\n    x = 1\n", facts(&[NotSingleStatement], None, &[])),
+        ("python augmented assignment", Python, 1, 0, "def f(x):\n    x += 1\n", facts(&[NotSingleStatement], None, &[])),
+        ("python annotated assignment", Python, 1, 0, "def f():\n    x: int = 1\n", facts(&[NotSingleStatement], None, &[])),
+        ("python lone if", Python, 1, 0, "def f(c):\n    if c:\n        g()\n", facts(&[NotSingleStatement], None, &[])),
+        ("python lone global", Python, 1, 0, "def f():\n    global x\n", facts(&[Captures, NotSingleStatement], None, &[])),
+        ("python lone nonlocal", Python, 3, 4, "def outer():\n    x = 1\n    def inner():\n        nonlocal x\n", facts(&[Captures, NotSingleStatement], None, &[])),
+        ("python bare return", Python, 1, 0, "def f():\n    return\n", facts(&[NotSingleStatement], None, &[])),
+        ("rust lone let", Rust, 1, 0, "fn f() { let x = 1; }", facts(&[Defer, NotSingleStatement], None, &[])),
+        ("rust item in body", Rust, 1, 0, "fn f() { fn g() {} }", facts(&[NotSingleStatement], None, &[])),
+        ("rust bare return", Rust, 1, 0, "fn f() { return; }", facts(&[NotSingleStatement], None, &[])),
+        ("rust lone match", Rust, 1, 0, "fn f(x: u8) -> u8 { match x { _ => 1 } }", facts(&[], Some("match x { _ => 1 }"), &[(Some("x"), "x: u8")])),
+        ("rust lone loop", Rust, 1, 0, "fn f() { loop { g(); } }", facts(&[], Some("loop { g(); }"), &[])),
+        ("rust lone for", Rust, 1, 0, "fn f(xs: V) { for x in xs { g(x); } }", facts(&[], Some("for x in xs { g(x); }"), &[(Some("xs"), "xs: V")])),
+        ("rust lone block", Rust, 1, 0, "fn f(x: u8) -> u8 { { x } }", facts(&[], Some("{ x }"), &[(Some("x"), "x: u8")])),
         ("rust blank position", Rust, 1, 0, "\nfn f() {}", NoFunction),
         ("python blank position", Python, 1, 0, "\ndef f():\n    return 1\n", NoFunction),
         ("rust struct", Rust, 1, 0, "struct C;", NoFunction),
@@ -110,7 +130,7 @@ fn inline_facts_reports_each_function() {
             inline_facts(content, language, FunctionPosition { start_line, start_column })
         });
         match actual {
-            Ok(actual) if actual == expected => eprintln!("PASS {name}"),
+            Ok(actual) if actual == expected => {}
             Ok(actual) => failed.push(format!("{name}: expected {expected:?}, got {actual:?}")),
             Err(_) => failed.push(format!("{name}: panicked")),
         }

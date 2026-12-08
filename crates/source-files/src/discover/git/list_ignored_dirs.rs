@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use vcs::{GitVcs, Vcs};
+use ccvcslib::{GitVcs, Vcs};
 
 /// The fork's `listIgnoredDirs`: the gitignored folders of the repo at `repo_dir`, collapsed and trailing-slashed,
 /// relative to it. Every other `git ls-files` mode is blind to them, and in a multi-repo workspace they are exactly

@@ -11,7 +11,7 @@ use ::shared::GitignoreRules;
 use crate::discover::gitlink_embedded_repo_skipped;
 use crate::discover::normalize_path;
 use crate::discover::UniquePaths;
-use vcs::{GitVcs, Vcs};
+use ccvcslib::Vcs;
 
 /// The fork's `collectGitFiles`: adds to `files`, each path prefixed with `prefix` so it stays relative to the scan
 /// root, the tracked files of `repo_dir` (active submodules expanded) and its untracked, not-ignored files; then
@@ -19,15 +19,18 @@ use vcs::{GitVcs, Vcs};
 /// lists it as one `dir/` entry and will not descend), a tracked gitlink with a checkout on disk that
 /// `--recurse-submodules` left unexpanded (`git add`ed without `.gitmodules`, or an inactive submodule) unless the
 /// scope rules skip it, and the repos the project opted in under ignored folders. Worktrees and default-ignored
-/// places are never entered. `None` when a git listing fails, which sends the caller to the directory walk.
+/// places are never entered; the search for ignored repos skips the index folders `folder` names. `vcs` lists and
+/// classifies. `None` when a git listing fails, which sends the caller to the directory walk.
 pub(in crate::discover) fn collect_git_files(
+    vcs: &dyn Vcs,
     repo_dir: &Path,
     prefix: &str,
     files: &mut UniquePaths,
     embedded_roots: &mut Vec<String>,
     include_ignored: Option<&GitignoreRules>,
+    folder: &str,
 ) -> Option<()> {
-    let listed = GitVcs::default().files(repo_dir).ok()?;
+    let listed = vcs.files(repo_dir).ok()?;
     for rel in &listed.tracked {
         files.insert(normalize_path(&format!("{prefix}{rel}")));
     }
@@ -37,7 +40,7 @@ pub(in crate::discover) fn collect_git_files(
     for rel in listed.untracked {
         if !rel.ends_with('/') {
             files.insert(normalize_path(&format!("{prefix}{rel}")));
-        } else if classify_git_dir(&repo_dir.join(&rel)) == GitDirKind::Embedded && !defaults.ignores(&rel) {
+        } else if classify_git_dir(vcs, &repo_dir.join(&rel)) == GitDirKind::Embedded && !defaults.ignores(&rel) {
             embedded.push(rel);
         }
     }
@@ -47,18 +50,18 @@ pub(in crate::discover) fn collect_git_files(
         for rel in listed.nested {
             let rel_dir = if rel.ends_with('/') { rel } else { format!("{rel}/") };
             if !gitlink_embedded_repo_skipped(&rel_dir, prefix, &defaults, &repo_ignore, include_ignored)
-                && classify_git_dir(&repo_dir.join(&rel_dir)) == GitDirKind::Embedded
+                && classify_git_dir(vcs, &repo_dir.join(&rel_dir)) == GitDirKind::Embedded
             {
                 embedded.push(rel_dir);
             }
         }
     }
-    embedded.extend(find_ignored_embedded_repos(repo_dir, include_ignored, prefix));
+    embedded.extend(find_ignored_embedded_repos(vcs, repo_dir, include_ignored, prefix, folder));
 
     for rel in embedded {
         let child_prefix = format!("{prefix}{rel}");
         embedded_roots.push(normalize_path(&child_prefix));
-        collect_git_files(&repo_dir.join(&rel), &child_prefix, files, embedded_roots, include_ignored)?;
+        collect_git_files(vcs, &repo_dir.join(&rel), &child_prefix, files, embedded_roots, include_ignored, folder)?;
     }
     Some(())
 }
