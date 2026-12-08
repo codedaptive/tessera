@@ -43,7 +43,7 @@ fn recovery_u1_rtk_handler_search_moves_past_an_object_argument_without_function
     assert_eq!(refs_from(&result, "getPost", EdgeKind::Calls), ["fetchPost"]);
 }
 
-// tree-sitter.ts:3714-3715, 3690-3697 (R02 native shape): a tagged builder has a template_string for arguments, so
+// tree-sitter.ts:3714-3715, 3690-3697 (native shape): a tagged builder has a template_string for arguments, so
 // it has no handler and becomes a config-only endpoint signed by its text.
 #[test]
 fn recovery_u1_rtk_tagged_template_builder_is_a_config_only_endpoint() {
@@ -58,7 +58,7 @@ fn recovery_u1_rtk_tagged_template_builder_is_a_config_only_endpoint() {
     );
 }
 
-// tree-sitter.ts:3643-3646 (R02 native shape): a tagged `createApi` has a template_string for arguments, so no
+// tree-sitter.ts:3643-3646 (native shape): a tagged `createApi` has a template_string for arguments, so no
 // endpoints object is found, while a called sibling's endpoints are.
 #[test]
 fn recovery_u1_rtk_tagged_template_create_api_has_no_endpoints_object() {

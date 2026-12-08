@@ -1,4 +1,4 @@
-//! S-5 (3): the ABI-13 `tree-sitter-nix` 0.3.0 crate parses each fixture to the same tree as the fork's ABI-15 wasm.
+//! The ABI-13 `tree-sitter-nix` 0.3.0 crate parses each fixture to the same tree as the fork's ABI-15 wasm.
 //!
 //! How the goldens (`fixtures/*.fork-sexp`) were recorded: the fork's own `tree-sitter-nix.wasm` (ABI 15, sha256
 //! 4acffa1c013df751193a21ce429777ca214c7d3a7e3665085b6df00dad8869f0, byte-identical to

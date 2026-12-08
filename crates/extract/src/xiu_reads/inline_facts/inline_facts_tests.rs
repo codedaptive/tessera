@@ -118,7 +118,8 @@ fn inline_facts_reports_each_function() {
         ("python blank position", Python, 1, 0, "\ndef f():\n    return 1\n", NoFunction),
         ("rust struct", Rust, 1, 0, "struct C;", NoFunction),
         ("python class", Python, 1, 0, "class C:\n    pass\n", NoFunction),
-        ("rust trait declaration", Rust, 2, 4, "trait T {\n    fn f(&self);\n}", NoFunction),
+        ("rust trait declaration", Rust, 2, 4, "trait T {\n    fn f(&self);\n}", facts(&[NotSingleStatement], None, &[])),
+        ("rust async trait declaration", Rust, 2, 4, "trait T {\n    async fn f(&self);\n}", facts(&[Defer, NotSingleStatement], None, &[])),
         ("unsupported go", Go, 1, 0, "func f() {}", Unsupported),
         // Prefix `/* é😀 */ ` is 10 UTF-16 units: é is one, 😀 is two.
         ("rust utf16 column", Rust, 1, 10, "/* é😀 */ fn f() {}", facts(&[NotSingleStatement], None, &[])),

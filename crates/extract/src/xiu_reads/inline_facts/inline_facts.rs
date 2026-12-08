@@ -15,9 +15,10 @@ use ::shared::Language;
 
 /// The inline facts of the function in `content` that starts at `function` (SPEC rule 64): every reason of 1 to 4
 /// and 6 that applies, in the contract's order, and the body and parameters when reason 6 does not apply: when the
-/// body is one statement and that statement is an expression.
-/// Reason 5 is not read here. `NoFunction` when no function with a body starts there, `Unsupported` for a language
-/// other than Rust or Python.
+/// body is one statement and that statement is an expression. A function with no body (a Rust trait method
+/// declaration) answers reason 1 when it applies and `NotSingleStatement`, with no body: reasons 2 to 4 read the body.
+/// Reason 5 is not read here. `NoFunction` when no function starts there, `Unsupported` for a language other than
+/// Rust or Python.
 pub fn inline_facts(content: &str, language: Language, function: FunctionPosition) -> InlineFactsAnswer {
     let Some(tree) = xiu_tree(content, language) else {
         return InlineFactsAnswer::Unsupported;
@@ -25,13 +26,20 @@ pub fn inline_facts(content: &str, language: Language, function: FunctionPositio
     let Some((node, body)) = find_function(&tree, content, language, function) else {
         return InlineFactsAnswer::NoFunction;
     };
+    let Some(body) = body else {
+        let defer = defer_applies(node, None, content, language).then_some(InlineReason::Defer);
+        return InlineFactsAnswer::Facts {
+            reasons: defer.into_iter().chain([InlineReason::NotSingleStatement]).collect(),
+            body: None,
+        };
+    };
     let statements = body_statements(body);
     let text = match statements.as_slice() {
         [statement] => statement_text(*statement, content),
         _ => None,
     };
     let checks = [
-        (InlineReason::Defer, defer_applies(node, body, content, language)),
+        (InlineReason::Defer, defer_applies(node, Some(body), content, language)),
         (InlineReason::Spawn, spawn_applies(body, content, language)),
         (InlineReason::Captures, captures_applies(node, body, content, language)),
         (InlineReason::MultiReturn, multi_return_applies(body, &statements, language)),

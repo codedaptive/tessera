@@ -4,7 +4,7 @@ use super::ParseEncoding;
 
 /// Maps tree-sitter positions back to UTF-8 bytes of the parsed source.
 ///
-/// The walker slices the UTF-8 source, but a UTF-16 parse (S-115) reports bytes of the UTF-16 input, two per
+/// The walker slices the UTF-8 source, but a UTF-16 parse reports bytes of the UTF-16 input, two per
 /// code unit. For `Utf8` the map holds nothing and answers with the identity.
 #[derive(Clone, Debug)]
 pub struct OffsetMap {

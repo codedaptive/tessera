@@ -11,7 +11,7 @@ fn zut_continuation_extends_end_line_but_keeps_the_first_end_column() {
     assert_eq!(result.nodes.iter().filter(|n| n.name == "f").count(), 1);
 }
 
-// The walker's tree is UTF-16 (S-115): the comment above the function is still its docstring, text intact, after
+// The walker's tree is UTF-16: the comment above the function is still its docstring, text intact, after
 // non-ASCII text earlier in the file.
 #[test]
 fn zut_a_function_after_non_ascii_text_keeps_the_comment_above_it_as_docstring() {

@@ -1,5 +1,5 @@
 //! The preceding-comment docstring with independent comment filters, from f2b04c92 tree-sitter-helpers.ts:170-260.
-//! The kernel's scans slice the source with the tree's own offsets, which are UTF-16 on a walker tree (S-115), so
+//! The kernel's scans slice the source with the tree's own offsets, which are UTF-16 on a walker tree, so
 //! the walker reads comment positions through the layer here instead.
 
 use super::WalkerOptions;

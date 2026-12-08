@@ -50,7 +50,7 @@ mod integration {
     #[test]
     fn macro_calls_match_kernel_r2_fn_statements() {
         for (source, omitted) in [
-            // Orc #15389: the kernel names bare Fn calls; the reader omits them.
+            // The kernel names bare Fn calls; the reader omits them.
             (
                 "Fn(u8); FnMut(u8); FnOnce(u8)",
                 &["Fn", "FnMut", "FnOnce"][..],

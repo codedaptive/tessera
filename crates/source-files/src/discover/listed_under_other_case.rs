@@ -1,5 +1,5 @@
 //! `listed_under_other_case`: whether a path the scan missed is a listed file under another spelling.
-//! Tested by the ZITs in tests/would_index.rs (real folders, so no sibling ZUT).
+//! Tested by the integration tests in tests/would_index.rs (real folders, so no sibling unit test).
 
 use std::collections::HashSet;
 use std::fs;

@@ -15,7 +15,7 @@ fn defer_applies_to_own_body_only() {
     ];
     for (name, language, content, expected) in rows {
         let actual = with_function(content, language, (1, 0), |function, body| {
-            defer_applies(function, body, content, language)
+            defer_applies(function, Some(body), content, language)
         });
         assert_eq!(actual, expected, "{name}");
     }

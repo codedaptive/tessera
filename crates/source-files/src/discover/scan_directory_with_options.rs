@@ -8,6 +8,7 @@ use crate::discover::tally_skip;
 use crate::discover::ScanConfig;
 use crate::discover::ScanSkipStats;
 use crate::is_source_file;
+use ccvcslib::GitVcs;
 
 /// The same discovery as `scan_directory`, with optional synchronous progress and caller-owned skip counts.
 /// Progress runs immediately on acceptance with a count starting at one for each invocation and a root-relative,
@@ -25,8 +26,10 @@ pub fn scan_directory_with_options(
     mut on_progress: Option<&mut dyn FnMut(usize, &str)>,
     mut stats: Option<&mut ScanSkipStats>,
 ) -> Vec<String> {
-    let Some(visible) = git_visible_files(root, config, stats.as_deref_mut().map(|s| &mut s.ignored_paths)) else {
-        return scan_directory_walk(root, config, on_progress, stats);
+    let vcs = GitVcs::default();
+    let Some(visible) = git_visible_files(&vcs, root, config, stats.as_deref_mut().map(|s| &mut s.ignored_paths))
+    else {
+        return scan_directory_walk(&vcs, root, config, on_progress, stats);
     };
     let mut files = Vec::new();
     for file in visible {
