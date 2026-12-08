@@ -8,11 +8,13 @@ use std::path::Path;
 /// the rebuild takes it before asking the server to let go of the project, so a tool call in the gap must not
 /// reopen the index. A record foreign to `project_root` judged against `identity` (a copied index's, or a
 /// killed rebuild's pid since reused) is no rebuild.
+/// The copied-index exemption probes the recorded root's default `.codegraph` folder and database
+/// (`is_foreign_lock_record_with_identity`), not a named folder.
 pub fn is_rebuild_in_progress_at_path(
-    lock_path: &Path,
     project_root: &Path,
+    lock_path: &Path,
     identity: impl FnOnce() -> Option<IndexIdentity>,
 ) -> bool {
-    read_writer_lock_at_path(lock_path, project_root, identity)
+    read_writer_lock_at_path(project_root, lock_path, identity)
         .is_some_and(|lock| lock.pid != std::process::id() && is_process_alive(lock.pid))
 }
