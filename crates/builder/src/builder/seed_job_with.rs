@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use super::root_key::root_key;
+use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use crate::registry::RegisterOptions;
 use crate::seed::{SeedError, SeedMethod, SeedResult};
@@ -12,8 +12,8 @@ use crate::QueuedJob;
 use ::store::Store;
 use ::watch_sync::WatchSyncError;
 
-/// Runs the `seed` job as `seed_job` describes and returns its outcome; then the target leaves `building` and the
-/// change is announced. `seed_job` passes the real seed, registration and common-dir lookup; tests pass fakes.
+/// Runs the `seed` job as `seed_job` describes and returns its outcome; then the target (its root and the job's
+/// folder) leaves `building` and the change is announced. `seed_job` passes the real seed, registration and common-dir lookup; tests pass fakes.
 pub(super) fn seed_job_with<S, R, C>(
     shared: &ServiceShared,
     job: &QueuedJob,
@@ -27,7 +27,7 @@ where
     C: FnOnce(&Path) -> Option<PathBuf>,
 {
     let outcome = seed_and_register(shared, job, seed, register, common_dir);
-    shared.lock().building.remove(&root_key(Path::new(&job.root)));
+    shared.lock().building.remove(&HoldKey::of(Path::new(&job.root), job.folder.as_deref()));
     shared.notify();
     outcome
 }
@@ -49,7 +49,7 @@ where
     };
     let target = Path::new(&job.root);
     let failed_from = |message: String| failed(shared, &format!("{} from {source}", job.root), message);
-    let store = source_store(shared, source);
+    let store = source_store(shared, &HoldKey::of(Path::new(source), job.folder.as_deref()));
     let seeded = seed(Path::new(source), target, store.as_deref()).map_err(|e| match e {
         SeedError::TargetTaken(_) => WatchSyncError::Failed(e.to_string()),
         e => failed_from(e.to_string()),
@@ -76,12 +76,13 @@ fn failed(shared: &ServiceShared, what: &str, message: String) -> WatchSyncError
     WatchSyncError::Failed(message)
 }
 
-/// Under the service lock: the source's store when this builder owns an open hold of it.
-fn source_store(shared: &ServiceShared, source: &str) -> Option<Arc<Store>> {
+/// Under the service lock: the source's store when this builder owns an open hold of it (`source`: its root in the
+/// job's folder).
+fn source_store(shared: &ServiceShared, source: &HoldKey) -> Option<Arc<Store>> {
     shared
         .lock()
         .holds
-        .get(&root_key(Path::new(source)))
+        .get(source)
         .filter(|hold| hold.owner && !hold.closed)
         .and_then(|hold| hold.store.clone())
 }

@@ -48,7 +48,7 @@ fn up(stdin: Box<dyn Write + Send>) -> Arc<ClientShared> {
 }
 
 fn sync(id: u64) -> BuilderRequest {
-    BuilderRequest::Sync { id, root: "/r".into() }
+    BuilderRequest::Sync { id, root: "/r".into(), folder: None }
 }
 
 #[test]

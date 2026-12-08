@@ -15,14 +15,18 @@ use ::index::new_index_result;
 use ::index::ProjectIndexError;
 use ::watch_sync::WatchSyncError;
 use ::search::search::corpus::search_sidecar_path;
+use super::builder_test_support::default_key;
+
+/// The id the jobs here run under; nothing waits on it unless a test says so.
+const JOB: &str = "job-1";
 
 #[test]
 fn rit_a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {
     let root = repo("cold-build-repo");
     let (shared, _) = idle_shared("cold-build");
     let key = root.to_string_lossy().into_owned();
-    shared.lock().building.insert(key.clone());
-    assert_eq!(cold_build_job(&shared, &key), Ok(()));
+    shared.lock().building.insert(default_key(&key));
+    assert_eq!(cold_build_job(&shared, JOB, &key, None), Ok(()));
     assert!(has_node(&root, "src/a.rs", "a"));
     assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
     let state = shared.lock();
@@ -36,11 +40,11 @@ fn rit_a_failed_build_is_remembered_so_ensure_answers_none() {
     // A folder where the index file should be: the store cannot open it, so the build fails.
     std::fs::create_dir_all(database_path(&root)).unwrap();
     let key = root.to_string_lossy().into_owned();
-    shared.lock().building.insert(key.clone());
-    assert!(matches!(cold_build_job(&shared, &key), Err(WatchSyncError::Failed(_))));
+    shared.lock().building.insert(default_key(&key));
+    assert!(matches!(cold_build_job(&shared, JOB, &key, None), Err(WatchSyncError::Failed(_))));
     assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
     let state = shared.lock();
-    assert!(state.building.is_empty() && state.failed_builds.contains(&key));
+    assert!(state.building.is_empty() && state.failed_builds.contains(&default_key(&key)));
 }
 
 #[test]
@@ -48,7 +52,7 @@ fn rit_a_cold_build_rebuilds_the_search_sidecar_beside_the_index() {
     let root = repo("cold-build-search-repo");
     let (shared, recorded) = idle_shared("cold-build-search");
     let key = root.to_string_lossy().into_owned();
-    assert_eq!(cold_build_job(&shared, &key), Ok(()));
+    assert_eq!(cold_build_job(&shared, JOB, &key, None), Ok(()));
     assert!(search_sidecar_path(&database_path(&root)).is_file());
     assert_eq!(search_ids(&root, "a").map(|ids| ids.contains(&node_id(&root, "src/a.rs", "a"))), Some(true));
     assert!(recorded.logs.all().iter().all(|line| !line.contains("search sidecar")), "{:?}", recorded.logs.all());
@@ -61,11 +65,11 @@ fn rit_a_sidecar_that_cannot_open_leaves_the_build_done_and_logs_the_warning() {
     // A folder where the sidecar file should be: SQLite cannot open it.
     std::fs::create_dir_all(search_sidecar_path(&database_path(&root))).unwrap();
     let key = root.to_string_lossy().into_owned();
-    shared.lock().building.insert(key.clone());
-    assert_eq!(cold_build_job(&shared, &key), Ok(()));
+    shared.lock().building.insert(default_key(&key));
+    assert_eq!(cold_build_job(&shared, JOB, &key, None), Ok(()));
     assert!(has_node(&root, "src/a.rs", "a"));
     let logs = recorded.logs.all();
-    let warned = format!("{key}: search sidecar: open failed");
+    let warned = format!("{key}: search sidecar:");
     assert!(logs.iter().any(|line| line.starts_with(&warned)), "{logs:?}");
     assert!(shared.lock().failed_builds.is_empty());
 }
@@ -82,8 +86,8 @@ fn rit_scan_config_cold_build_skips_what_the_root_config_excludes() {
     write(&root, "codegraph.json", r#"{"exclude":["src/skip.rs"]}"#);
     let (shared, _) = idle_shared("cold-build-scan-config");
     let key = root.to_string_lossy().into_owned();
-    shared.lock().building.insert(key.clone());
-    assert_eq!(cold_build_job(&shared, &key), Ok(()));
+    shared.lock().building.insert(default_key(&key));
+    assert_eq!(cold_build_job(&shared, JOB, &key, None), Ok(()));
     assert!(has_node(&root, "src/a.rs", "a"));
     assert!(!has_node(&root, "src/skip.rs", "skip"), "the root's exclude keeps the file out of the cold build");
 }
@@ -96,7 +100,7 @@ fn rit_a_cold_build_gives_the_shared_build_a_30_s_writer_timeout_not_the_short_s
     });
     let key = root.to_string_lossy().into_owned();
     let mut seen: Option<(Duration, PathBuf, usize)> = None;
-    let built = job_with(&shared, &key, |_| None, |_| {}, |_, db_path, options, store_busy_timeout, _, _| {
+    let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, db_path, options, store_busy_timeout, _, _| {
         seen = Some((store_busy_timeout, db_path.to_path_buf(), options.files_per_batch));
         let mut result = new_index_result(0, 0.0);
         result.success = true;
@@ -115,9 +119,9 @@ fn rit_the_seam_leaves_rebuild_pid_released_and_classifies_a_failed_build() {
     let root = repo("cold-build-seam-failed-repo");
     let (shared, recorded) = idle_shared("cold-build-seam-failed");
     let key = root.to_string_lossy().into_owned();
-    shared.lock().building.insert(key.clone());
+    shared.lock().building.insert(default_key(&key));
     let mut held_during = false;
-    let built = job_with(&shared, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+    let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
         held_during = read_writer_lock(&root, REBUILD_LOCK_FILE).is_some();
         Err(ProjectIndexError { error: StoreError::ReadOnly, warnings: vec!["discard failed".into()] })
     });
@@ -132,8 +136,8 @@ fn rit_the_seam_leaves_rebuild_pid_released_and_classifies_a_failed_build() {
     let warned = format!("{}: discard failed", root.display());
     assert!(recorded.logs.all().contains(&warned), "{:?}", recorded.logs.all());
     let state = shared.lock();
-    assert!(!state.building.contains(&key));
-    assert!(state.failed_builds.contains(&key));
+    assert!(!state.building.contains(&default_key(&key)));
+    assert!(state.failed_builds.contains(&default_key(&key)));
 }
 
 // Fork cold-build.ts:107-117 (4fdda779): the delay comes after `rebuild.pid` is taken and before the database is created.
@@ -148,6 +152,7 @@ fn rit_the_delay_waits_after_rebuild_pid_is_taken_and_before_the_database_is_bui
     let seen_in_wait: Cell<Option<(bool, bool, bool)>> = Cell::new(None);
     let built = job_with(
         &shared,
+        JOB,
         &key,
         |name| (name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string()),
         |delay| {
@@ -181,7 +186,7 @@ fn rit_an_unset_knob_never_sleeps_and_the_build_still_runs() {
     let key = root.to_string_lossy().into_owned();
     let slept = Cell::new(false);
     let composed = Cell::new(false);
-    let built = job_with(&shared, &key, |_| None, |_| slept.set(true), |_, _, _, _, _, _| {
+    let built = job_with(&shared, JOB, &key, |_| None, |_| slept.set(true), |_, _, _, _, _, _| {
         composed.set(true);
         let mut result = new_index_result(0, 0.0);
         result.success = true;
@@ -202,12 +207,13 @@ mod integration {
         let (shared, _) = idle_shared("cold-build-busy");
         other.holds(&root, REBUILD_LOCK_FILE);
         let key = root.to_string_lossy().into_owned();
-        shared.lock().building.insert(key.clone());
+        shared.lock().building.insert(default_key(&key));
         let looked_up = Cell::new(false);
         let waited = Cell::new(false);
         let composed = Cell::new(false);
         let built = job_with(
             &shared,
+            JOB,
             &key,
             |name| {
                 looked_up.set(true);
@@ -236,9 +242,9 @@ mod integration {
             options.env = Arc::new(|_: &str| None);
         });
         let key = root.to_string_lossy().into_owned();
-        shared.lock().building.insert(key.clone());
+        shared.lock().building.insert(default_key(&key));
         let composed = Cell::new(false);
-        let built = job_with(&shared, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+        let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
             composed.set(true);
             Ok(new_index_result(0, 0.0))
         });
@@ -261,9 +267,9 @@ mod integration {
         });
         assert!(matches!(try_acquire_writer_lock(&root, "register", REBUILD_LOCK_FILE), Ok(WriterAcquire::Acquired { .. })));
         let key = root.to_string_lossy().into_owned();
-        shared.lock().building.insert(key.clone());
+        shared.lock().building.insert(default_key(&key));
         let composed = Cell::new(false);
-        let built = job_with(&shared, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+        let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
             composed.set(true);
             Ok(new_index_result(0, 0.0))
         });
@@ -272,6 +278,36 @@ mod integration {
         let state = shared.lock();
         assert!(state.building.is_empty() && state.failed_builds.is_empty());
         assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
+    }
+
+    // Spec rule 40: the builder takes any root an explicit init or index asks for; the server refused unsafe roots.
+    #[test]
+    fn an_explicit_build_skips_the_admission_and_a_waited_job_keeps_its_result() {
+        let root = repo("cold-build-explicit-repo");
+        let (shared, _) = idle_shared_with("cold-build-explicit", |options| {
+            options.home = Some(root.to_path_buf());
+            options.env = Arc::new(|_: &str| None);
+        });
+        let key = root.to_string_lossy().into_owned();
+        {
+            let mut state = shared.lock();
+            state.building.insert(default_key(&key));
+            state.explicit_builds.insert(default_key(&key));
+            state.waiters.insert(JOB.to_string(), 1);
+        }
+        let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+            let mut result = new_index_result(3, 0.0);
+            result.files_indexed = 3;
+            Ok(result)
+        });
+        let failed = WatchSyncError::Failed("the cold build failed: it did not run to the end".into());
+        assert_eq!(built, Err(failed), "the home directory was built, not refused");
+        let mut expected = new_index_result(3, 0.0);
+        expected.files_indexed = 3;
+        let state = shared.lock();
+        assert_eq!(state.builds.get(JOB), Some(&expected), "a result that is not a success is kept too");
+        assert!(state.explicit_builds.is_empty(), "the job took its explicit mark");
+        assert!(state.building.is_empty());
     }
 
     // Fork seed-host.ts:79 and seed.ts:801-803 (4fdda779): a root queued as a plain directory is refused when it is
@@ -283,12 +319,12 @@ mod integration {
         let key = root.to_string_lossy().into_owned();
         {
             let mut state = shared.lock();
-            state.building.insert(key.clone());
-            state.plain_cold_builds.insert(key.clone());
+            state.building.insert(default_key(&key));
+            state.plain_cold_builds.insert(default_key(&key));
         }
         std::fs::create_dir(root.join(".git")).unwrap();
         let composed = Cell::new(false);
-        let built = job_with(&shared, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+        let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
             composed.set(true);
             Ok(new_index_result(0, 0.0))
         });
@@ -313,11 +349,11 @@ mod integration {
         let target = repo("cold-build-moved-target");
         let key = queued.to_string_lossy().into_owned();
         let (shared, _) = idle_shared("cold-build-moved");
-        shared.lock().building.insert(key.clone());
+        shared.lock().building.insert(default_key(&key));
         std::fs::remove_dir(&*queued).unwrap();
         std::os::unix::fs::symlink(&*target, &*queued).unwrap();
         let composed = Cell::new(false);
-        let built = job_with(&shared, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
+        let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
             composed.set(true);
             Ok(new_index_result(0, 0.0))
         });

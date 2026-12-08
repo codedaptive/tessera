@@ -20,8 +20,8 @@ pub fn judge_root(vcs: &dyn Vcs, rec: &RegisteredProject) -> TeardownVerdict {
     if is_absent(Path::new(&rec.root)) {
         return TeardownVerdict::Gone;
     }
-    let worktree = judged_worktree(rec);
-    let Some(located) = locate_repository(&worktree, rec.common_dir.as_deref().map(Path::new)) else {
+    let worktree = judged_worktree(vcs, rec);
+    let Some(located) = locate_repository(vcs, &worktree, rec.common_dir.as_deref().map(Path::new)) else {
         return TeardownVerdict::Indeterminate;
     };
     let Some(listed) = list_worktrees_of_common_dir(vcs, &located.common_dir) else {

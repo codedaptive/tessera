@@ -5,6 +5,7 @@ use std::time::{Duration, Instant};
 use super::builder_test_support::{caught_up_or_hang, fast_watch_with_rearm_clock, finish_or_hang, indexed_repo, recorded, repo, service_with, Recorder, HANG};
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
+use super::builder_test_support::default_key;
 
 #[test]
 fn the_state_folder_is_owned_by_the_last_options_clone_not_the_fixture_stack_frame() {
@@ -106,10 +107,10 @@ mod integration {
     fn rit_caught_up_or_hang_returns_once_the_held_root_caught_up() {
         let root = indexed_repo("caught-up-or-hang-repo");
         let (service, _recorded) = service_with("caught-up-or-hang", |o| o.timing.open_wait = Duration::ZERO);
-        assert_eq!(hold_root(&service.shared, &root), HoldResult::Opening);
+        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Opening);
         caught_up_or_hang(&service.shared, &root.to_string_lossy());
-        assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
+        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
         let key = root.to_string_lossy().into_owned();
-        assert!(service.shared.lock().holds[&key].caught_up);
+        assert!(service.shared.lock().holds[&default_key(&key)].caught_up);
     }
 }

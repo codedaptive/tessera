@@ -109,7 +109,7 @@ fn zit_a_seeded_worktrees_first_catch_up_does_not_rebuild_the_sidecar() {
     let before = base_files(&source);
     assert!(!before.is_empty());
     git(&source, &["worktree", "add", "-q", "--detach", target.to_str().unwrap(), "HEAD"]);
-    seed_from_sibling(&target, &source, None).unwrap();
+    seed_from_sibling(&target, &source, None, None).unwrap();
     assert!(search_sidecar_path(&database_path(&target)).is_file(), "seed did not copy the sidecar");
     assert_eq!(base_files(&target), before, "seed did not copy the sidecar base");
     write(&target, "edit.rs", "pub fn edited() {}\n");

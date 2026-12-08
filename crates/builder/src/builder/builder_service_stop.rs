@@ -3,7 +3,8 @@
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use super::release_root::release_root;
+use super::hold_key::HoldKey;
+use super::release_hold::release_hold;
 #[cfg(any(test, feature = "test-support"))]
 use super::stop_grace_record::record_stop_grace;
 use super::stop_watch::stop_watch;
@@ -19,7 +20,7 @@ impl BuilderService {
     /// Watchers stop, non-busy holds release, and threads join off-thread under one two-second bound. A teardown
     /// that times out continues in the background, as the fork's Promise.race does (4fdda779 service.ts:197-206).
     /// The busy holds are the running job's root and the roots in its `also_roots` (a seed's source, whose index it
-    /// reads): each is left held, retaining any writer.pid it owns, and logged; a cold build releases its own
+    /// reads), in the job's folder: each is left held, retaining any writer.pid it owns, and logged; a cold build releases its own
     /// rebuild.pid when it ends. The runner is not joined unless done. Returns the teardown deadline so the process
     /// can drain replies within that same window. Idempotent: a second stop, including
     /// Drop's stop after explicit stop, returns at once without logging or starting teardown.
@@ -42,9 +43,16 @@ impl BuilderService {
             state = self.shared.wait(state, deadline.saturating_duration_since(Instant::now()));
         }
         let teardown_deadline = Instant::now() + HOLD_TEARDOWN;
-        let busy: Vec<String> =
-            state.queue.state().running.map(|job| [vec![job.root], job.also_roots].concat()).unwrap_or_default();
-        let roots: Vec<String> = state.holds.keys().filter(|key| !busy.contains(key)).cloned().collect();
+        let busy: Vec<HoldKey> = state
+            .queue
+            .state()
+            .running
+            .map(|job| {
+                let roots = [vec![job.root], job.also_roots].concat();
+                roots.into_iter().map(|root| HoldKey { root, folder: job.folder.clone() }).collect()
+            })
+            .unwrap_or_default();
+        let keys: Vec<HoldKey> = state.holds.keys().filter(|key| !busy.contains(key)).cloned().collect();
         // Take the busy roots' watchers too, so the surviving job cannot keep a watch alive after stop.
         let watches: Vec<_> = state.holds.values_mut().filter_map(|hold| hold.watch.take()).collect();
         let runner_done = state.runner_done;
@@ -53,14 +61,14 @@ impl BuilderService {
         let shared = self.shared.clone();
         let (finished, done) = mpsc::channel();
         let teardown = std::thread::spawn(move || {
-            for root in busy {
-                shared.log(&format!("{root} is left held: its job is still running"));
+            for key in busy {
+                shared.log(&format!("{} is left held: its job is still running", key.root));
             }
             for watch in watches {
                 stop_watch(&shared, watch);
             }
-            for root in roots {
-                release_root(&shared, &root);
+            for key in keys {
+                release_hold(&shared, &key, true);
             }
             // The runner is first; a job beyond grace finishes on its own, so its thread is not joined.
             let joined = threads

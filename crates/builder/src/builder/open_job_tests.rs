@@ -11,6 +11,7 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path;
 use crate::JobKind;
 use ::watch_sync::WatchSyncError;
+use super::builder_test_support::default_key;
 
 #[test]
 fn a_hold_released_while_its_open_waited_opens_nothing() {
@@ -19,10 +20,10 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
     let key = root.to_string_lossy().into_owned();
     let mut hold = Hold::opening(1);
     hold.closed = true;
-    shared.lock().holds.insert(key.clone(), hold);
-    assert_eq!(open_job(&shared, &key), Ok(()));
+    shared.lock().holds.insert(default_key(&key), hold);
+    assert_eq!(open_job(&shared, &key, None), Ok(()));
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
-    assert!(shared.lock().holds[&key].store.is_none());
+    assert!(shared.lock().holds[&default_key(&key)].store.is_none());
 }
 
 mod integration {
@@ -36,13 +37,13 @@ mod integration {
         let (shared, _) = idle_shared("rebuilt-open");
         other.holds(&root, REBUILD_LOCK_FILE);
         let key = root.to_string_lossy().into_owned();
-        shared.lock().holds.insert(key.clone(), Hold::opening(1));
+        shared.lock().holds.insert(default_key(&key), Hold::opening(1));
         let before = Instant::now();
-        assert_eq!(open_job(&shared, &key), Ok(()), "not a failure");
+        assert_eq!(open_job(&shared, &key, None), Ok(()), "not a failure");
         let after = Instant::now();
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is not taken");
         let state = shared.lock();
-        let hold = &state.holds[&key];
+        let hold = &state.holds[&default_key(&key)];
         let own_retry = shared.options.timing.own_retry;
         match hold.phase {
             HoldPhase::Foreign { next_try } => assert!(next_try >= before + own_retry && next_try <= after + own_retry),
@@ -57,15 +58,15 @@ mod integration {
         let root = indexed_repo("open-job-repo");
         let (shared, recorded) = idle_shared("open-job");
         let key = root.to_string_lossy().into_owned();
-        shared.lock().holds.insert(key.clone(), Hold::opening(1));
-        assert_eq!(open_job(&shared, &key), Ok(()));
+        shared.lock().holds.insert(default_key(&key), Hold::opening(1));
+        assert_eq!(open_job(&shared, &key, None), Ok(()));
         let watch = {
             let mut state = shared.lock();
-            let hold = state.holds.get_mut(&key).unwrap();
+            let hold = state.holds.get_mut(&default_key(&key)).unwrap();
             assert_eq!((hold.phase.clone(), hold.owner, hold.store.is_some()), (HoldPhase::Held, true, true));
             let waiting: Vec<JobKind> = state.queue.state().waiting.iter().map(|job| job.kind).collect();
             assert_eq!(waiting, [JobKind::CatchUp]);
-            state.holds.get_mut(&key).unwrap().watch.take().expect("a watcher")
+            state.holds.get_mut(&default_key(&key)).unwrap().watch.take().expect("a watcher")
         };
         assert!(watch.is_active());
         drop(watch);
@@ -81,10 +82,10 @@ mod integration {
         let (shared, _) = idle_shared("open-job-foreign");
         other.holds(&root, WRITER_LOCK_FILE);
         let key = root.to_string_lossy().into_owned();
-        shared.lock().holds.insert(key.clone(), Hold::opening(1));
-        assert_eq!(open_job(&shared, &key), Ok(()));
+        shared.lock().holds.insert(default_key(&key), Hold::opening(1));
+        assert_eq!(open_job(&shared, &key, None), Ok(()));
         let state = shared.lock();
-        let hold = &state.holds[&key];
+        let hold = &state.holds[&default_key(&key)];
         assert!(matches!(hold.phase, HoldPhase::Foreign { .. }), "{:?}", hold.phase);
         assert!(!hold.owner && hold.store.is_none() && hold.watch.is_none() && hold.caught_up);
         assert!(state.queue.state().waiting.is_empty(), "no catch-up for a root this process does not write");
@@ -98,12 +99,12 @@ mod integration {
         let key = root.to_string_lossy().into_owned();
         {
             let mut state = shared.lock();
-            state.holds.insert(key.clone(), Hold::opening(1));
+            state.holds.insert(default_key(&key), Hold::opening(1));
             state.stopping = true;
         }
-        assert_eq!(open_job(&shared, &key), Ok(()));
+        assert_eq!(open_job(&shared, &key, None), Ok(()));
         let state = shared.lock();
-        let hold = &state.holds[&key];
+        let hold = &state.holds[&default_key(&key)];
         assert!(hold.owner && hold.store.is_some() && hold.watch.is_none(), "released by the stop, which owns it now");
         assert!(state.queue.state().waiting.is_empty());
     }
@@ -113,18 +114,18 @@ mod integration {
         let root = indexed_repo("open-job-busy-repo");
         let (shared, _) = idle_shared_with("open-job-busy", |o| o.timing.store_busy_timeout = Duration::from_millis(200));
         let key = root.to_string_lossy().into_owned();
-        shared.lock().holds.insert(key.clone(), Hold::opening(1));
+        shared.lock().holds.insert(default_key(&key), Hold::opening(1));
         let other = rusqlite::Connection::open(database_path(&root)).unwrap();
         other.execute_batch("BEGIN IMMEDIATE").unwrap();
         let _ = take_opened_with();
-        let outcome = open_job(&shared, &key);
+        let outcome = open_job(&shared, &key, None);
         let timeouts = take_opened_with();
         other.execute_batch("ROLLBACK").unwrap();
         assert!(matches!(outcome, Err(WatchSyncError::Failed(_))), "{outcome:?}");
         assert_eq!(timeouts, [shared.options.timing.store_busy_timeout], "the store is asked exactly once");
         assert_eq!(timeouts[0], Duration::from_millis(200), "the fixture's service timeout");
         assert_ne!(timeouts[0], Duration::from_secs(30), "not open_writer's default");
-        assert!(matches!(shared.lock().holds[&key].phase, HoldPhase::Failed(_)));
+        assert!(matches!(shared.lock().holds[&default_key(&key)].phase, HoldPhase::Failed(_)));
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is let go");
     }
 }

@@ -18,12 +18,16 @@
 //! `tsconfig.json`-only sync reopening the callers its path aliases bind, the index status and framework metadata
 //! written by builds and syncs, registry project listing, pinning, unpinning and removal over real record files,
 //! detection context's bounded file reads, named-path cancellation, sidecar and partial-git outcomes, and the
-//! builder's named-path sync, refusals and foreign-writer contention, the not-indexed counts a cold build, a
-//! whole-tree sync, a fold and a whole-folder layer write and a named-path sync leaves, and worktree teardown
-//! maintenance.
+//! builder's named-path sync, refusals and foreign-writer contention, its bounded `catchUpLayer` wait, the
+//! not-indexed counts a cold build, a whole-tree sync, a fold and a whole-folder layer write and a named-path sync
+//! leaves, a file read only by the fallback walker counted once in not-indexed, worktree teardown maintenance,
+//! and Kit release checks over real git and a stopped remote process.
 
 mod build_stamp;
+mod builder_catch_up_layer;
 mod builder_cold_build_delay;
+mod builder_hold_folder;
+mod builder_index_requests;
 mod builder_is_abandoned_index;
 mod builder_process;
 mod builder_process_support;
@@ -42,6 +46,7 @@ mod builder_teardown;
 mod builder_teardown_support;
 mod changes_since_index;
 mod cold_build_synthesis;
+mod fold_no_row_count;
 mod framework_detect_once;
 mod frameworks_wiring;
 mod freshness_killed_jobs;
@@ -64,6 +69,7 @@ mod index_settle_search;
 mod index_status_writes;
 mod index_sync_project_index;
 mod index_sync_project_with_store;
+mod kit_releases_vcs;
 mod layer_not_indexed_counts;
 mod layer_scope_catch_up;
 mod module_config_nested;
@@ -78,6 +84,7 @@ mod scope_digest_catch_up;
 mod scope_digest_revert;
 mod search_rebuild_beside_resolve;
 mod seed_catch_up_fold;
+mod seed_copied_in_mark;
 mod sidecar_catch_up;
 mod support;
 mod support_tests;
@@ -108,4 +115,5 @@ mod test_service_thread_join;
 mod test_service_thread_join_tests;
 mod watch_sync_after_edits;
 mod worktree_real;
+mod zit_fallback_only_not_indexed;
 mod zit_overlay_status;

@@ -127,6 +127,8 @@ mod pick_next_tests;
 #[cfg(test)]
 mod queued_job_also_roots_tests;
 #[cfg(test)]
+mod queued_job_folder_tests;
+#[cfg(test)]
 mod queued_job_from_kit_tests;
 #[cfg(test)]
 mod retry_after_tests;

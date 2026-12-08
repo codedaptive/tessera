@@ -94,6 +94,70 @@ fn zit_scope_digest_tracked_root_ignore_edit() {
 }
 
 #[test]
+fn zit_scope_digest_bytes_are_pinned() {
+    let cases = [
+        (
+            "plain root",
+            false,
+            false,
+            "own\n",
+            "codegraph.json\0absent\0.gitignore\0absent\0rule\x004\0own\nrule\x007\0global\n",
+        ),
+        (
+            "linked, different excludes",
+            true,
+            false,
+            "own\n",
+            "codegraph.json\0absent\0.gitignore\0absent\0rule\x004\0own\nrule\x007\0global\ncommon-exclude\x005\0main\n",
+        ),
+        (
+            "linked, identical excludes",
+            true,
+            false,
+            "main\n",
+            "codegraph.json\0absent\0.gitignore\0absent\0rule\x005\0main\nrule\x007\0global\n",
+        ),
+        (
+            "subfolder root",
+            false,
+            true,
+            "main\n",
+            "codegraph.json\0absent\0.gitignore\0absent\0rule\x007\0global\ncommon-exclude\x005\0main\n",
+        ),
+    ];
+    for (name, linked, subfolder, own, framed) in cases {
+        let tree = temp_tree("scope-digest-bytes");
+        let repo = tree.root.join("repo");
+        write(&repo, "sub/keep.rs", "pub fn keep() {}\n");
+        git(&repo, &["init", "-q"]);
+        let global = tree.root.join("global-excludes");
+        std::fs::write(&global, "global\n").unwrap();
+        git(&repo, &["config", "core.excludesFile", global.to_str().unwrap()]);
+        write(&repo, ".git/info/exclude", if linked { "main\n" } else { own });
+        git(&repo, &["add", "sub/keep.rs"]);
+        git(&repo, &["commit", "-q", "-m", "fixture"]);
+        let root = if linked {
+            let root = tree.root.join("linked");
+            git(&repo, &["worktree", "add", "-q", "--detach", root.to_str().unwrap(), "HEAD"]);
+            let exclude = GitVcs::default().ignore_rule_files(&root).unwrap().remove(0);
+            std::fs::create_dir_all(exclude.parent().unwrap()).unwrap();
+            std::fs::write(exclude, own).unwrap();
+            root
+        } else if subfolder {
+            repo.join("sub")
+        } else {
+            repo
+        };
+        let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
+        let vcs = GitVcs::default();
+        let result = index_repo(&root, &store, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None)
+            .unwrap_or_else(|error| panic!("{name}: index_repo failed: {error}"));
+        assert!(result.success, "{name}: {result:?}");
+        assert_eq!(store.metadata(SCOPE_DIGEST_KEY).unwrap().unwrap(), ::source_files::hash_content(framed), "{name}");
+    }
+}
+
+#[test]
 fn zit_scope_digest_linked_worktree_common_exclude() {
     let tree = temp_tree("scope-worktree-common");
     let root = tree.root.join("repo");

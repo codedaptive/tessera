@@ -2,6 +2,7 @@
 //! they are integration tests.
 
 mod integration {
+    use super::super::builder_test_support::default_key;
     use std::path::Path;
 
     use super::super::builder_test_support::{idle_shared, OtherProcess};
@@ -35,11 +36,11 @@ mod integration {
         let rows: [(&str, fn(&ServiceShared, &Path) -> Option<OtherProcess>, bool, bool); 4] = [
             ("nothing", |_, _| None, true, false),
             ("held", |shared, root| {
-                shared.lock().holds.insert(root_key(root), Hold::opening(1));
+                shared.lock().holds.insert(default_key(root_key(root)), Hold::opening(1));
                 None
             }, false, false),
             ("building", |shared, root| {
-                shared.lock().building.insert(root_key(root));
+                shared.lock().building.insert(default_key(root_key(root)));
                 None
             }, false, true),
             ("rebuilt by another process", |_, root| {
@@ -54,13 +55,13 @@ mod integration {
             killed_build(&root);
             let (shared, recorded) = idle_shared(&format!("discard-abandoned-root-{row}"));
             let _other = setup(&shared, &root);
-            let guard = discard_abandoned_root(&shared, &root);
+            let guard = discard_abandoned_root(&shared, &root, None);
             let got = guard.is_some();
             drop(guard);
             let gone = !database_path(&root).exists();
             let line = format!("Discarded the unfinished index of {} (its build was killed).", root.display());
             let logged = recorded.logs.all() == vec![line];
-            let still_building = shared.lock().building.contains(&root_key(&root));
+            let still_building = shared.lock().building.contains(&default_key(&root_key(&root)));
             let want = (expected, expected, expected, building);
             let have = (got, gone, logged, still_building);
             if have != want {
@@ -76,8 +77,8 @@ mod integration {
         killed_build(&root);
         let (shared, _recorded) = idle_shared("discard-seed-handoff");
         let key = root_key(&root);
-        let mut guard = discard_abandoned_root(&shared, &root).expect("discard succeeds");
-        assert!(!guard.building.contains(&key));
+        let mut guard = discard_abandoned_root(&shared, &root, None).expect("discard succeeds");
+        assert!(!guard.building.contains(&default_key(&key)));
 
         let (attempted, attempt) = std::sync::mpsc::channel();
         let (acquired, acquisition) = std::sync::mpsc::channel();
@@ -86,14 +87,14 @@ mod integration {
         let waiter = std::thread::spawn(move || {
             attempted.send(other.state.try_lock().is_err()).unwrap();
             let state = other.lock();
-            acquired.send(state.building.contains(&other_key)).unwrap();
+            acquired.send(state.building.contains(&default_key(&other_key))).unwrap();
         });
         assert!(attempt.recv().unwrap(), "the returned guard must keep the service locked");
         assert!(matches!(acquisition.try_recv(), Err(std::sync::mpsc::TryRecvError::Empty)));
-        super::super::queue_seed::queue_seed(&shared, &mut guard, &key, &root).unwrap();
+        super::super::queue_seed::queue_seed(&shared, &mut guard, &default_key(&key), &root).unwrap();
         drop(guard);
         assert!(acquisition.recv().unwrap(), "the waiting caller must see the seed queued");
         waiter.join().unwrap();
-        assert!(shared.lock().building.contains(&key));
+        assert!(shared.lock().building.contains(&default_key(&key)));
     }
 }

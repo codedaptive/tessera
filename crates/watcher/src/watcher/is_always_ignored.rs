@@ -1,10 +1,10 @@
 //! `is_always_ignored`: paths the watcher drops whatever the ignore rules say.
 
-use ::source_files::is_codegraph_data_dir;
+use super::is_in_data_folder::is_in_data_folder;
 
-/// Inside `.git/` or a CodeGraph data folder (extract's `is_codegraph_data_dir`: the active one and a sibling such
-/// as `.codegraph-win` another environment made in the same tree, so neither watches the other's index writes), at
-/// any depth.
-pub(super) fn is_always_ignored(rel: &str) -> bool {
-    rel.split('/').any(|part| part == ".git" || is_codegraph_data_dir(part))
+/// Inside `.git/` at any depth, or inside a CodeGraph data folder for the index kept in `folder`
+/// (`is_in_data_folder`: `folder` itself and every `.codegraph` / `.codegraph-*` folder, such as a `.codegraph-win`
+/// another environment made in the same tree, so no watcher watches another index's writes).
+pub(super) fn is_always_ignored(rel: &str, folder: &str) -> bool {
+    rel.split('/').any(|part| part == ".git") || is_in_data_folder(rel, folder)
 }

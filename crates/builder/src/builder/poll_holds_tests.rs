@@ -8,7 +8,7 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 fn pushes(sent: &[BuilderToServer]) -> Vec<BuilderFreshness> {
     sent.iter()
         .filter_map(|message| match message {
-            BuilderToServer::Push(BuilderPush::Freshness { state }) => Some(state.clone()),
+            BuilderToServer::Push(BuilderPush::Freshness { state, .. }) => Some(state.clone()),
             _ => None,
         })
         .collect()
@@ -24,11 +24,11 @@ mod integration {
         let key = root.to_string_lossy().into_owned();
         let other = OtherProcess::start();
         other.holds(&root, WRITER_LOCK_FILE);
-        hold_root(&service.shared, &root);
+        hold_root(&service.shared, &root, None);
         assert!(recorded.sent.wait_for_within(LONG, |sent| pushes(sent).iter().any(|s| s.root == key && !s.watching)));
         drop(other);
         assert!(recorded.jobs.wait_for_within(LONG, |lines| lines.iter().any(|l| l.ends_with(&format!("job end catch-up {key} ok")))));
-        caught_up(&service.shared, &key);
+        caught_up(&service.shared, &key, None);
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));
         assert!(recorded.sent.wait_for_within(LONG, |sent| pushes(sent).iter().any(|s| s.root == key && s.watching)));
     }

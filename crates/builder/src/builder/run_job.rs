@@ -20,8 +20,8 @@ use ::watch_sync::WatchSyncError;
 /// Recovery, teardown and housekeeping fail as not available yet; those jobs are finished and logged rather than kept.
 pub(super) fn run_job(shared: &Arc<ServiceShared>, job: &QueuedJob) -> JobOutcome {
     match job.kind {
-        JobKind::Open => open_job(shared, &job.root).map(|()| None),
-        JobKind::ColdBuild => cold_build_job(shared, &job.root).map(|()| None),
+        JobKind::Open => open_job(shared, &job.root, job.folder.as_deref()).map(|()| None),
+        JobKind::ColdBuild => cold_build_job(shared, &job.id, &job.root, job.folder.as_deref()).map(|()| None),
         JobKind::Seed => seed_job(shared, job).map(|()| None),
         JobKind::Sync | JobKind::CatchUp | JobKind::WatchSync => sync_job(shared, job).map(Some),
         JobKind::MaintainCleanUp

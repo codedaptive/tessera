@@ -45,7 +45,7 @@ mod integration {
         let service = BuilderService::start(recorded.options.clone()).unwrap();
         let shared = service.shared.clone();
         let path = root.to_path_buf();
-        let opening = std::thread::spawn(move || hold_root(&shared, &path));
+        let opening = std::thread::spawn(move || hold_root(&shared, &path, None));
         heard.recv_timeout(LONG).unwrap();
         service.stop(Duration::ZERO);
         let joined = service.await_teardown(LONG);

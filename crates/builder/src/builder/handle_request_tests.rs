@@ -4,9 +4,10 @@ use std::sync::Arc;
 use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
 use queuekit::{PersistenceKitBackend, QueueBackend};
 
-use super::builder_test_support::{idle_shared, indexed_repo, service, service_with};
+use super::builder_test_support::{default_key, idle_shared, indexed_repo, service, service_with};
+use super::hold::Hold;
 use super::handle_request::{handle_request, reply};
-use super::{BuilderReply, BuilderRequest, BuilderToServer, MaintenanceReport, StepOutcome};
+use super::{BuilderReply, BuilderRequest, BuilderToServer, MaintenanceReport, StepOutcome, SyncAnswer};
 use crate::JobKind;
 use ::watch_sync::WatchSyncError;
 use crate::BUILDER_QUEUE_FILENAME;
@@ -34,7 +35,7 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
     let (shared, recorded) = idle_shared("handle-request-clean-up");
     let done = {
         let mut state = shared.lock();
-        let id = state.queue.enqueue(JobKind::Sync, "/a", &[]).unwrap();
+        let id = state.queue.enqueue(JobKind::Sync, "/a", None, &[]).unwrap();
         state.queue.lease().unwrap();
         state.queue.complete(&id).unwrap();
         id
@@ -46,6 +47,30 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
     assert_eq!(recorded.sent.all(), [BuilderToServer::Reply(reply(5, Ok(Some(serde_json::json!({ "removed": 0 })))))]);
     assert_eq!(shared.lock().queue.clean_ups, 1, "the queue's clean-up seam ran once");
     assert_eq!(done_ids(&recorded.options.state_dir), [done], "the done row stays");
+}
+
+#[test]
+fn catch_up_layer_of_a_root_not_held_replies_not_held() {
+    let (shared, recorded) = idle_shared("handle-request-catch-up-layer");
+    handle_request(&shared, BuilderRequest::CatchUpLayer { id: 6, root: "/nowhere".into(), timeout_ms: 50, folder: None });
+    let failed = last_reply(&recorded.sent.all());
+    assert_eq!((failed.id, failed.ok, failed.error_name.as_deref()), (6, false, Some("NotHeldError")));
+    assert_eq!(failed.error.as_deref(), Some("/nowhere is not held by the index builder"));
+}
+
+#[test]
+fn a_requests_folder_names_the_hold_it_reaches() {
+    let (shared, recorded) = idle_shared("handle-request-folder");
+    shared.lock().holds.insert(default_key("/r"), Hold::opening(1));
+    // (folder, the reply's ok, its error name): the default folder's hold is still opening, so its catch-up times out;
+    // the root has no hold in `cg-alt`.
+    let rows: [(Option<&str>, bool, Option<&str>); 2] = [(None, true, None), (Some("cg-alt"), false, Some("NotHeldError"))];
+    for (id, (folder, ok, error_name)) in (1..).zip(rows) {
+        let folder = folder.map(str::to_owned);
+        handle_request(&shared, BuilderRequest::CatchUpLayer { id, root: "/r".into(), timeout_ms: 50, folder });
+        let answer = last_reply(&recorded.sent.all());
+        assert_eq!((answer.id, answer.ok, answer.error_name.as_deref()), (id, ok, error_name));
+    }
 }
 
 // Not-held gets its own wire error name, with the message kept.
@@ -81,22 +106,25 @@ mod integration {
         let root = indexed_repo("handle-request-repo");
         let (service, recorded) = service("handle-request");
         let key = root.to_string_lossy().into_owned();
-        handle_request(&service.shared, BuilderRequest::Ensure { id: 1, project_path: key.clone(), anchor_root: None });
+        handle_request(&service.shared, BuilderRequest::Ensure { id: 1, project_path: key.clone(), anchor_root: None, folder: None });
         let ensured = last_reply(&recorded.sent.all());
         assert_eq!((ensured.id, ensured.ok), (1, true));
         assert_eq!(ensured.result, Some(serde_json::json!({ "kind": "ready", "root": key })));
-        handle_request(&service.shared, BuilderRequest::CaughtUp { id: 2, root: key.clone() });
+        handle_request(&service.shared, BuilderRequest::CaughtUp { id: 2, root: key.clone(), folder: None });
         assert_eq!(last_reply(&recorded.sent.all()), reply(2, Ok(None)));
-        handle_request(&service.shared, BuilderRequest::Sync { id: 3, root: key.clone() });
-        assert_eq!(last_reply(&recorded.sent.all()).result, Some(serde_json::json!({ "filesChanged": 0 })));
-        handle_request(&service.shared, BuilderRequest::Release { id: 4, root: key });
+        handle_request(&service.shared, BuilderRequest::Sync { id: 3, root: key.clone(), folder: None });
+        let synced = last_reply(&recorded.sent.all()).result.expect("a sync result");
+        assert_eq!(synced["filesChanged"], 0);
+        let sync: SyncAnswer = serde_json::from_value(synced["sync"].clone()).expect("the whole sync result");
+        assert_eq!((sync.success, sync.added, sync.modified, sync.removed), (true, vec![], vec![], vec![]));
+        handle_request(&service.shared, BuilderRequest::Release { id: 4, root: key, folder: None });
         assert_eq!(last_reply(&recorded.sent.all()), reply(4, Ok(None)));
     }
 
     #[test]
     fn a_failure_names_its_error_as_the_forks_client_reads_it() {
         let (service, recorded) = service("handle-request-failed");
-        handle_request(&service.shared, BuilderRequest::Sync { id: 7, root: "/nowhere".into() });
+        handle_request(&service.shared, BuilderRequest::Sync { id: 7, root: "/nowhere".into(), folder: None });
         let failed = last_reply(&recorded.sent.all());
         // A sync of an unheld root is distinguished on the wire.
         assert_eq!((failed.id, failed.ok, failed.error_name.as_deref()), (7, false, Some("NotHeldError")));

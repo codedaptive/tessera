@@ -8,27 +8,29 @@ use std::time::Duration;
 
 use super::await_job_until::await_job_until;
 use super::discard_abandoned_root::discard_abandoned_root;
+use super::hold_key::HoldKey;
 use super::hold_root::hold_root;
 use super::nearest_source::nearest_source;
 use super::queue_seed::queue_seed;
-use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::{SeedOutcome, REBUILD_IN_PROGRESS_MESSAGE};
+use crate::folder::{index_folder, is_rebuild_in_progress_in};
 use crate::registry::copy_in_applies;
 use crate::JobKind;
 use crate::seed::is_abandoned_index;
-use ::host_lock::writer::is_rebuild_in_progress;
-use ::repo_state::{git_worktree_root, GitVcs};
-use ::shared::git::canonical_path;
+use ::repo_state::git_worktree_root;
+use ::shared::git::{canonical_path, default_vcs};
 use ::shared::sensitive_path::validate_project_path_with_home;
-use ::store::location::is_initialized;
+use ::store::location::is_initialized_in;
 
 /// How long the wait for a discard under way sleeps between rechecks when nothing is announced: every removal
 /// from `building` is announced, so this only bounds a missed wake-up.
 const RECHECK: Duration = Duration::from_secs(1);
 
-/// Seeds the folder `path` names from its nearest indexed sibling worktree and answers how that went.
+/// Seeds the folder `path` names from its nearest indexed sibling worktree and answers how that went, all of it in
+/// the index folder `folder` (None: the default folder): the root's key, its lock files, its index and the sibling's
+/// (SPEC rule 39).
 /// The root is the git worktree `path` is in (canonical), or the path itself outside git; a path that is not a
 /// folder (a file, or nothing) is `NoSibling`. A root the project-path check refuses (a sensitive system directory
 /// such as `/`, or a sensitive tree in the service's home such as `.ssh`) is `Failed` with the refusal, before any
@@ -57,29 +59,30 @@ const RECHECK: Duration = Duration::from_secs(1);
 /// fork's seed half has none (`4fdda779 seed.ts:1044-1092`). No lock is held across the git calls. The fork at pin
 /// 4fdda779 has no `seedWorktree` request; the abandoned index follows `seedOrBuild`'s seed half, which discards
 /// only right before a replacement (`4fdda779 seed.ts:1039-1042, 1065-1067`).
-pub(super) fn seed_worktree(shared: &ServiceShared, path: &Path) -> SeedOutcome {
+pub(super) fn seed_worktree(shared: &ServiceShared, path: &Path, folder: Option<&str>) -> SeedOutcome {
     let path = canonical_path(path);
     if !path.is_dir() {
         return SeedOutcome::NoSibling;
     }
-    let worktree = git_worktree_root(&GitVcs::default(), &path);
+    let worktree = git_worktree_root(&default_vcs(), &path);
     let root = worktree.clone().unwrap_or(path);
     if let Some(message) = validate_project_path_with_home(&root, shared.options.home.as_deref()) {
         return SeedOutcome::Failed { message };
     }
-    let key = root_key(&root);
+    let key = HoldKey::of(&root, folder);
     let state = shared.lock();
     if state.building.contains(&key) {
         return await_under_way(shared, state, &root, key);
     }
-    if is_rebuild_in_progress(&root) {
+    let folder = key.folder.as_deref();
+    if is_rebuild_in_progress_in(&root, folder) {
         return SeedOutcome::Failed { message: REBUILD_IN_PROGRESS_MESSAGE.into() };
     }
     drop(state);
-    let initialized = is_initialized(&root);
-    let abandoned = initialized && is_abandoned_index(&root, &is_rebuild_in_progress);
-    if initialized && !abandoned {
-        return SeedOutcome::AlreadyIndexed { root: key };
+    let indexed = initialized(&root, folder);
+    let abandoned = indexed && is_abandoned_index(&root, &|p| is_rebuild_in_progress_in(p, folder), folder);
+    if indexed && !abandoned {
+        return SeedOutcome::AlreadyIndexed { root: key.root };
     }
     seed_with_sibling(shared, &root, key, worktree.is_some(), abandoned)
 }
@@ -87,17 +90,17 @@ pub(super) fn seed_worktree(shared: &ServiceShared, path: &Path) -> SeedOutcome 
 /// The seed of `root`, which has no index or an abandoned one: `NoSibling` outside git (`in_git` false), when the
 /// copy-in path is refused, or with no sibling `nearest_source` picks; else the abandoned index is discarded first
 /// (a refused discard answers by `refused_discard`) and the seed is queued and waited for by `seed_from`.
-fn seed_with_sibling(shared: &ServiceShared, root: &Path, key: String, in_git: bool, abandoned: bool) -> SeedOutcome {
+fn seed_with_sibling(shared: &ServiceShared, root: &Path, key: HoldKey, in_git: bool, abandoned: bool) -> SeedOutcome {
     if !in_git || !copy_in_applies(&shared.options.state_dir, root) {
         return SeedOutcome::NoSibling;
     }
-    let Some((_, source)) = nearest_source(root) else {
+    let Some((_, source)) = nearest_source(root, key.folder.as_deref()) else {
         return SeedOutcome::NoSibling;
     };
     if !abandoned {
         return seed_from(shared, shared.lock(), root, key, &source);
     }
-    match discard_abandoned_root(shared, root) {
+    match discard_abandoned_root(shared, root, key.folder.as_deref()) {
         Some(state) => seed_from(shared, state, root, key, &source),
         None => refused_discard(shared, root, key),
     }
@@ -105,7 +108,7 @@ fn seed_with_sibling(shared: &ServiceShared, root: &Path, key: String, in_git: b
 
 /// The answer after `discard_abandoned_root` refused `root`: a seed, cold build or discard of it under way here
 /// (`building`) is waited for as `await_under_way` does; else `existing_index`.
-fn refused_discard(shared: &ServiceShared, root: &Path, key: String) -> SeedOutcome {
+fn refused_discard(shared: &ServiceShared, root: &Path, key: HoldKey) -> SeedOutcome {
     let state = shared.lock();
     if state.building.contains(&key) {
         return await_under_way(shared, state, root, key);
@@ -114,13 +117,19 @@ fn refused_discard(shared: &ServiceShared, root: &Path, key: String) -> SeedOutc
     existing_index(root, key)
 }
 
-/// The answer for `root` with an index, called with the lock released: `Failed` while the index is judged abandoned
-/// (a killed build left it and its discard was refused), else `AlreadyIndexed`.
-fn existing_index(root: &Path, key: String) -> SeedOutcome {
-    if is_abandoned_index(root, &is_rebuild_in_progress) {
-        return SeedOutcome::Failed { message: format!("the abandoned index of {key} could not be discarded") };
+/// The answer for `root` with an index in `key`'s folder, called with the lock released: `Failed` while the index is
+/// judged abandoned (a killed build left it and its discard was refused), else `AlreadyIndexed`.
+fn existing_index(root: &Path, key: HoldKey) -> SeedOutcome {
+    let folder = key.folder.as_deref();
+    if is_abandoned_index(root, &|p| is_rebuild_in_progress_in(p, folder), folder) {
+        return SeedOutcome::Failed { message: format!("the abandoned index of {} could not be discarded", key.root) };
     }
-    SeedOutcome::AlreadyIndexed { root: key }
+    SeedOutcome::AlreadyIndexed { root: key.root }
+}
+
+/// Whether `root` has an index in the index folder `folder` (`is_initialized_in`).
+fn initialized(root: &Path, folder: Option<&str>) -> bool {
+    is_initialized_in(root, index_folder(folder).as_deref())
 }
 
 /// Under `state`, queues the seed of `root` from `source` and waits for it (a seed that ended ok is then held with
@@ -130,7 +139,7 @@ fn seed_from<'a>(
     shared: &'a ServiceShared,
     mut state: MutexGuard<'a, ServiceState>,
     root: &Path,
-    key: String,
+    key: HoldKey,
     source: &Path,
 ) -> SeedOutcome {
     if state.building.contains(&key) {
@@ -140,18 +149,19 @@ fn seed_from<'a>(
         Ok(id) => id,
         Err(message) => {
             drop(state);
-            shared.log(&format!("could not queue the seed of {key} from {}: {message}", source.display()));
+            shared.log(&format!("could not queue the seed of {} from {}: {message}", key.root, source.display()));
             return SeedOutcome::Failed { message };
         }
     };
     let (state, outcome) = await_job_until(shared, state, &id, None, &|_| None);
     drop(state);
+    let folder = key.folder.as_deref();
     match outcome {
         Ok(_) => {
-            hold_root(shared, root);
-            SeedOutcome::Seeded { root: key }
+            hold_root(shared, root, folder);
+            SeedOutcome::Seeded { root: key.root }
         }
-        Err(_) if is_initialized(root) => SeedOutcome::AlreadyIndexed { root: key },
+        Err(_) if initialized(root, folder) => SeedOutcome::AlreadyIndexed { root: key.root },
         Err(e) => SeedOutcome::Failed { message: e.message().to_string() },
     }
 }
@@ -167,16 +177,18 @@ fn await_under_way(
     shared: &ServiceShared,
     mut state: MutexGuard<'_, ServiceState>,
     root: &Path,
-    key: String,
+    key: HoldKey,
 ) -> SeedOutcome {
+    let folder = key.folder.clone();
+    let folder = folder.as_deref();
     loop {
         if let Some(id) = queued_job(&state, &key) {
             let (state, outcome) = await_job_until(shared, state, &id, None, &|_| None);
             drop(state);
             return match outcome {
-                _ if is_initialized(root) => existing_index(root, key),
+                _ if initialized(root, folder) => existing_index(root, key),
                 Err(e) => SeedOutcome::Failed { message: e.message().to_string() },
-                Ok(_) => SeedOutcome::Failed { message: format!("the seed or build of {key} ended with no index") },
+                Ok(_) => SeedOutcome::Failed { message: format!("the seed or build of {} ended with no index", key.root) },
             };
         }
         if !state.building.contains(&key) {
@@ -188,19 +200,22 @@ fn await_under_way(
         state = shared.wait(state, RECHECK);
     }
     drop(state);
-    if is_initialized(root) {
+    if initialized(root, folder) {
         return existing_index(root, key);
     }
-    SeedOutcome::Failed { message: format!("no seed or build of {key} was queued after the work under way") }
+    SeedOutcome::Failed { message: format!("no seed or build of {} was queued after the work under way", key.root) }
 }
 
-/// The id of the `Seed` or `ColdBuild` job of `key` running or waiting in the queue, if there is one.
-fn queued_job(state: &ServiceState, key: &str) -> Option<String> {
+/// The id of the `Seed` or `ColdBuild` job of `key` (its root and folder) running or waiting in the queue, if there is
+/// one.
+fn queued_job(state: &ServiceState, key: &HoldKey) -> Option<String> {
     let queue = state.queue.state();
     queue
         .running
         .into_iter()
         .chain(queue.waiting)
-        .find(|job| job.root == key && matches!(job.kind, JobKind::Seed | JobKind::ColdBuild))
+        .find(|job| {
+            job.root == key.root && job.folder == key.folder && matches!(job.kind, JobKind::Seed | JobKind::ColdBuild)
+        })
         .map(|job| job.id)
 }

@@ -54,7 +54,7 @@ fn rit_an_unopenable_sidecar_warns_after_the_database_is_removed() {
     std::fs::write(&db, "index").unwrap();
     let warning = discard_project_index(&db).unwrap().unwrap();
     assert!(
-        warning.starts_with("search sidecar: open failed"),
+        warning.starts_with("search sidecar:"),
         "{warning}"
     );
     assert!(!db.exists());
@@ -77,7 +77,10 @@ fn rit_pinned_target_discard_removes_the_database_it_was_given() {
         .unwrap()
         .close()
         .unwrap();
-    drop(SearchWriter::open(&db).unwrap());
+    let mut writer = SearchWriter::open(&db).unwrap();
+    writer.rebuild(&[]).unwrap();
+    drop(writer);
+    assert!(search_sidecar_path(&db).is_file());
     let outcome = discard_project_index(&db);
     assert!(
         !db.exists(),

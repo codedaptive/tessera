@@ -29,7 +29,7 @@ fn rit_s124_siblings_carry_order_and_commits_and_only_complete_stores_are_indexe
         GitWorktreeEntry { path: foreign.clone(), head: Some("def".into()) },
         GitWorktreeEntry { path: rebuilding.clone(), head: Some("ghi".into()) },
     ];
-    assert_eq!(sibling_indexes(&entries, &|_| false), vec![
+    assert_eq!(sibling_indexes(&entries, &|_| false, None), vec![
         SiblingIndex { worktree: indexed, commit: Some("abc".into()), indexed: true },
         SiblingIndex { worktree: missing, commit: None, indexed: false },
         SiblingIndex { worktree: foreign, commit: Some("def".into()), indexed: false },
@@ -52,7 +52,7 @@ fn rit_s124_a_complete_store_the_rebuild_closure_holds_is_not_indexed() {
         GitWorktreeEntry { path: held.clone(), head: Some("def".into()) },
     ];
     let held_root = held.clone();
-    assert_eq!(sibling_indexes(&entries, &|path| path == held_root.as_path()), vec![
+    assert_eq!(sibling_indexes(&entries, &|path| path == held_root.as_path(), None), vec![
         SiblingIndex { worktree: free, commit: Some("abc".into()), indexed: true },
         SiblingIndex { worktree: held, commit: Some("def".into()), indexed: false },
     ]);

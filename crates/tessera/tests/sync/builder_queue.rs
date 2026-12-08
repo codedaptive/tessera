@@ -29,8 +29,8 @@ fn clock() -> Arc<HandClock> {
 fn a_small_sync_enqueued_after_a_cold_build_comes_out_first() {
     let state = temp_tree("queue-order");
     let mut queue = BuilderQueue::open(&state.root, clock()).unwrap();
-    let cold = queue.enqueue(JobKind::ColdBuild, "/repo-a", &[]).unwrap();
-    let sync = queue.enqueue(JobKind::WatchSync, "/repo-b", &["src/lib.rs".to_string()]).unwrap();
+    let cold = queue.enqueue(JobKind::ColdBuild, "/repo-a", None, &[]).unwrap();
+    let sync = queue.enqueue(JobKind::WatchSync, "/repo-b", None, &["src/lib.rs".to_string()]).unwrap();
     let first = queue.lease().unwrap();
     assert_eq!((first.id.as_str(), first.kind), (sync.as_str(), JobKind::WatchSync));
     assert_eq!(first.paths, ["src/lib.rs"]);
@@ -43,8 +43,8 @@ fn a_small_sync_enqueued_after_a_cold_build_comes_out_first() {
 fn two_syncs_of_one_project_coalesce() {
     let state = temp_tree("queue-coalesce");
     let mut queue = BuilderQueue::open(&state.root, clock()).unwrap();
-    let first = queue.enqueue(JobKind::Sync, "/repo", &[]).unwrap();
-    let second = queue.enqueue(JobKind::Sync, "/repo", &[]).unwrap();
+    let first = queue.enqueue(JobKind::Sync, "/repo", None, &[]).unwrap();
+    let second = queue.enqueue(JobKind::Sync, "/repo", None, &[]).unwrap();
     assert_eq!(first, second);
     assert_eq!(queue.state().waiting.len(), 1);
     assert_eq!(queue.lease().unwrap().id, first);
@@ -56,7 +56,7 @@ fn two_syncs_of_one_project_coalesce() {
 fn a_leased_job_is_recovered_by_the_next_queue_after_the_first_is_dropped() {
     let state = temp_tree("queue-recover");
     let mut first = BuilderQueue::open(&state.root, clock()).unwrap();
-    let cold = first.enqueue(JobKind::ColdBuild, "/repo", &[]).unwrap();
+    let cold = first.enqueue(JobKind::ColdBuild, "/repo", None, &[]).unwrap();
     assert_eq!(first.lease().unwrap().id, cold);
     let refused = BuilderQueue::open(&state.root, clock()).err();
     assert!(matches!(refused, Some(BuilderQueueError::Busy { .. })), "one builder at a time");
@@ -75,9 +75,9 @@ fn a_leased_job_is_recovered_by_the_next_queue_after_the_first_is_dropped() {
 fn a_restart_keeps_the_waiting_jobs_in_their_order() {
     let state = temp_tree("queue-restart");
     let mut first = BuilderQueue::open(&state.root, clock()).unwrap();
-    let cold = first.enqueue(JobKind::ColdBuild, "/a", &[]).unwrap();
-    let open = first.enqueue(JobKind::Open, "/b", &[]).unwrap();
-    let watch = first.enqueue(JobKind::WatchSync, "/b", &["x.rs".to_string(), "y.rs".to_string()]).unwrap();
+    let cold = first.enqueue(JobKind::ColdBuild, "/a", None, &[]).unwrap();
+    let open = first.enqueue(JobKind::Open, "/b", None, &[]).unwrap();
+    let watch = first.enqueue(JobKind::WatchSync, "/b", None, &["x.rs".to_string(), "y.rs".to_string()]).unwrap();
     let before = first.state();
     drop(first);
 

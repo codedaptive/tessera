@@ -14,7 +14,7 @@ use crate::SyncResult;
 /// The fork's `sync` without named paths: a whole-tree reconcile against disk, never against git. Discovery lists
 /// the files to index (`scan_directory_with_options` with `options.scan`) and tallies the ignored and passed-over
 /// paths, which the finish of an owned sync writes (`not_indexed_pairs`, server spec rule 46); then the sync's
-/// incomplete mark is opened (`JobMark`, server spec rule 56; set at once on an index that is not complete). Under it, an empty segment vocabulary is
+/// incomplete mark is opened (`JobMark`, server spec rule 56; set at once on an index that is not complete, unless `job_step`). Under it, an empty segment vocabulary is
 /// filled from the graph's names (`Store::heal_segment_vocab_if_empty_before`, the mark set right before its first
 /// row and never when it writes nothing; this heal is also `sync_paths`' for the syncs it routes here), before the
 /// sync's own node writes would make it non-empty; a failed mark is returned, any other heal error dropped. Then wiped

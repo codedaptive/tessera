@@ -8,7 +8,8 @@ use super::seed_or_build_with::seed_or_build_with;
 use super::service_shared::ServiceShared;
 use super::EnsureOutcome;
 
-/// Seeds the git worktree `path` is in from its nearest indexed sibling worktree, as a `Seed` job, and answers for
+/// Seeds the git worktree `path` is in from its nearest sibling worktree indexed in `folder` (None: the default
+/// folder; the seed's source and target are both that folder's), as a `Seed` job, and answers for
 /// it; `None` when seeding does not apply (no sibling to copy, the copy-in path refused), so the caller goes on to
 /// the cold build. A path at or under a layer root (a folder with an overlay layer record) is held instead, whatever
 /// siblings exist: its open builds the overlay (`seed_or_build_with`). With `replace_abandoned`, the worktree's abandoned index is discarded right before the seed is
@@ -19,6 +20,11 @@ use super::EnsureOutcome;
 /// naming the worktree unless another process gave it an index meanwhile (seed.ts:1080, 1091); the seed job logs
 /// the failure, not this wait. With a sibling to copy, a cold build is never queued (seed.ts:1084-1090), and no
 /// failed build is recorded, so the next call tries the copy again.
-pub(super) fn seed_or_build(shared: &ServiceShared, path: &Path, replace_abandoned: bool) -> Option<EnsureOutcome> {
-    seed_or_build_with(shared, path, replace_abandoned, &nearest_source)
+pub(super) fn seed_or_build(
+    shared: &ServiceShared,
+    path: &Path,
+    folder: Option<&str>,
+    replace_abandoned: bool,
+) -> Option<EnsureOutcome> {
+    seed_or_build_with(shared, path, folder, replace_abandoned, &|path| nearest_source(path, folder))
 }

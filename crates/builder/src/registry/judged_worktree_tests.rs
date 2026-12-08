@@ -4,6 +4,7 @@ use std::fs;
 use std::path::Path;
 
 use repo_state::git::temp_dir;
+use repo_state::GitVcs;
 
 use super::judged_worktree::judged_worktree;
 use super::{RegisteredProject, PROJECT_FLAG_PINNED, PROJECT_FLAG_SEEDED};
@@ -49,6 +50,11 @@ fn judged_worktree_rows() {
                 fs::write(base.join(entry), "gitdir: /nowhere\n").unwrap();
             }
         }
-        assert_eq!(judged_worktree(&record(&base.join(row.root), row.flags)), base.join(row.want), "{}", row.name);
+        assert_eq!(
+            judged_worktree(&GitVcs::default(), &record(&base.join(row.root), row.flags)),
+            base.join(row.want),
+            "{}",
+            row.name
+        );
     }
 }

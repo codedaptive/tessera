@@ -2,20 +2,20 @@
 
 use std::path::Path;
 
-use super::super::root_key::root_key;
+use super::super::hold_key::HoldKey;
 use super::super::service_shared::ServiceShared;
 use super::step_outcome_of::step_outcome_of;
 use super::StepOutcome;
 
-/// Runs `Store::truncate_wal` on the root's store when the root is held, not released, and owned by this process,
-/// after releasing the service lock. Any other root is a `Failed` step naming it. Store's public API only (never
+/// Runs `Store::truncate_wal` on the store of the root's hold in `folder` (its index there) when that hold is not
+/// released and owned by this process, after releasing the service lock. Any other root is a `Failed` step naming it. Store's public API only (never
 /// PersistenceKit directly).
-pub(super) fn truncate_wal_step(shared: &ServiceShared, root: &str) -> StepOutcome {
+pub(super) fn truncate_wal_step(shared: &ServiceShared, root: &str, folder: Option<&str>) -> StepOutcome {
     let store = {
         let state = shared.lock();
         state
             .holds
-            .get(&root_key(Path::new(root)))
+            .get(&HoldKey::of(Path::new(root), folder))
             .filter(|hold| !hold.closed && hold.owner)
             .and_then(|hold| hold.store.clone())
     };

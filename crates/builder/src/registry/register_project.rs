@@ -17,5 +17,5 @@ pub fn register_project(
     root: &Path,
     opts: &RegisterOptions,
 ) -> io::Result<RegisteredProject> {
-    register_project_with(state_dir, root, opts, &discard_replaced_index)
+    register_project_with(state_dir, root, opts, &|root| discard_replaced_index(root, None))
 }

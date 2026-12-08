@@ -487,7 +487,7 @@ fn seeded_first_layer(kind: ProjectKind) {
     let state = tree.root.join("state");
     let vcs = ::repo_state::GitVcs::default();
     index_base(&main, &vcs);
-    let seeded = ::builder::seed::seed_from_sibling(&wt, &main, None).unwrap();
+    let seeded = ::builder::seed::seed_from_sibling(&wt, &main, None, None).unwrap();
     assert!(::store::location::database_path(&wt).is_file());
     register_project(&state, &wt, &RegisterOptions {
         seeded: true, seed_nonce: Some(seeded.nonce), ..RegisterOptions::default()

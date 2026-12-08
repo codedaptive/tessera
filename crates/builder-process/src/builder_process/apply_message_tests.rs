@@ -104,19 +104,44 @@ fn ready_marks_the_builder_up_and_asks_for_the_resend() {
     assert!(state.up);
 }
 
-#[test]
-fn freshness_is_kept_before_the_root_is_held_and_released_forgets_the_root() {
-    let mut state = state();
-    let fresh = BuilderFreshness {
-        root: "/x/r".into(),
+fn fresh(root: &str) -> BuilderFreshness {
+    BuilderFreshness {
+        root: root.into(),
         watching: true,
         degraded_reason: None,
         recovering: false,
         pending_files: vec!["a.rs".into()],
-    };
-    apply_message(&mut state, BuilderToServer::Push(BuilderPush::Freshness { state: fresh.clone() }));
-    assert_eq!(state.fresh.get("/x/r"), Some(&fresh));
-    state.held.insert("/x/r".into(), "/x/r".into());
-    apply_message(&mut state, BuilderToServer::Push(BuilderPush::Released { root: "/x/r".into() }));
+    }
+}
+
+fn key(root: &str, folder: Option<&str>) -> (String, Option<String>) {
+    (root.into(), folder.map(str::to_string))
+}
+
+#[test]
+fn freshness_is_kept_before_the_root_is_held_and_released_forgets_the_root() {
+    let mut state = state();
+    apply_message(&mut state, BuilderToServer::Push(BuilderPush::Freshness { state: fresh("/x/r"), folder: None }));
+    assert_eq!(state.fresh.get(&key("/x/r", None)), Some(&fresh("/x/r")));
+    state.held.insert(key("/x/r", None), key("/x/r", None));
+    apply_message(&mut state, BuilderToServer::Push(BuilderPush::Released { root: "/x/r".into(), folder: None }));
     assert!(state.held.is_empty() && state.fresh.is_empty());
+}
+
+// Each push is about the hold in its folder (SPEC rule 39): a release of one folder leaves the root's other folder.
+#[test]
+fn freshness_and_released_are_kept_per_folder() {
+    for (released, remaining) in [(Some("cg-alt"), None), (None, Some("cg-alt"))] {
+        let mut state = state();
+        for folder in [None, Some("cg-alt")] {
+            let push = BuilderPush::Freshness { state: fresh("/x/r"), folder: folder.map(str::to_string) };
+            apply_message(&mut state, BuilderToServer::Push(push));
+            state.held.insert(key("/x/r", folder), key("/x/r", folder));
+        }
+        assert_eq!(state.fresh.len(), 2, "{released:?}: one freshness per folder");
+        let push = BuilderPush::Released { root: "/x/r".into(), folder: released.map(str::to_string) };
+        apply_message(&mut state, BuilderToServer::Push(push));
+        assert_eq!(state.fresh.keys().collect::<Vec<_>>(), vec![&key("/x/r", remaining)], "{released:?}");
+        assert_eq!(state.held.keys().collect::<Vec<_>>(), vec![&key("/x/r", remaining)], "{released:?}");
+    }
 }

@@ -57,7 +57,7 @@ mod integration {
         for (row, (name, setup, held, expected, kept)) in rows.into_iter().enumerate() {
             let root = temp_dir(&format!("discard-abandoned-{row}"));
             setup(&root);
-            let got = (discard_abandoned_index(&root, &|_| held), data_folder(&root));
+            let got = (discard_abandoned_index(&root, &|_| held, None), data_folder(&root));
             if got != (expected, kept.iter().map(|name| name.to_string()).collect()) {
                 failed.push(format!("{name}: expected ({expected}, {kept:?}), got {got:?}"));
             }

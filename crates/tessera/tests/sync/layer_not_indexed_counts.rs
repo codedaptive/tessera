@@ -1,6 +1,7 @@
 //! Whole-folder and sparse layer skip counts over a real base index.
 
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 
 use ::index::overlay::catch_up_overlay;
 use ::index::{index_repo, IndexOptions, NoSearchSink, NOT_INDEXED_IGNORED_PATHS_KEY, NOT_INDEXED_PASSED_OVER_KEY};
@@ -68,7 +69,36 @@ fn zit_full_tree_layer_rebuild_writes_both_counts() {
 }
 
 #[test]
-#[ignore = "waits on ccvcslib's sparse call behind index's folder_is_sparse and store metadata delete in the layer's closing write"]
+fn zit_layer_cleared_for_a_rebuild_keeps_no_counts_of_its_own() {
+    let vcs = GitVcs::default();
+    let f = Fixture::new("layer-counts-cleared", &vcs);
+    counts(&f.base, "1", "1");
+    write(&f.folder, ".git/info/exclude", "one/\ntwo/\n");
+    write(&f.folder, "one/generated.rs", "pub fn ignored_one() {}\n");
+    write(&f.folder, "two/generated.rs", "pub fn ignored_two() {}\n");
+    write(&f.folder, "extra.xyz", "more notes\n");
+    write(&f.folder, "extra2.xyz", "still more notes\n");
+    drop(f.catch_up(&vcs));
+    let own = LayeredStore::open_reader(&f.tree.root.join("layer.db"),
+        Box::new(Store::open_reader(f.base.path()).unwrap())).unwrap();
+    for (key, expected) in [(NOT_INDEXED_IGNORED_PATHS_KEY, "2"), (NOT_INDEXED_PASSED_OVER_KEY, "3")] {
+        assert_eq!(own.own_metadata(key).unwrap().as_deref(), Some(expected), "{key}");
+    }
+    drop(own);
+
+    let (layer, result) = catch_up_overlay(&f.tree.root.join("layer.db"),
+        Box::new(Store::open_reader(f.base.path()).unwrap()), &vcs, &f.folder, true,
+        &options(&vcs), &mut |_| {}, Some(&AtomicBool::new(true))).unwrap();
+    assert!(result.is_some_and(|r| r.cancelled));
+    let own = LayeredStore::open_reader(&f.tree.root.join("layer.db"),
+        Box::new(Store::open_reader(f.base.path()).unwrap())).unwrap();
+    for key in [NOT_INDEXED_IGNORED_PATHS_KEY, NOT_INDEXED_PASSED_OVER_KEY] {
+        assert_eq!(own.own_metadata(key).unwrap(), None, "{key}");
+    }
+    counts(&layer, "1", "1");
+}
+
+#[test]
 fn zit_layer_walked_full_then_sparse_drops_its_counts_and_reads_the_base() {
     let vcs = GitVcs::default();
     let f = Fixture::new("layer-counts-full-then-sparse", &vcs);

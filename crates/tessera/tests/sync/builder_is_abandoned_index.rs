@@ -56,7 +56,7 @@ fn zit_is_abandoned_index_judges_a_killed_build() {
         let root = temp_dir(&format!("abandoned-index-{row}"));
         killed_build(&root);
         tweak(&root);
-        let got = is_abandoned_index(&root, &|_| held);
+        let got = is_abandoned_index(&root, &|_| held, None);
         if got != expected {
             failed.push(format!("{name}: expected {expected}, got {got}"));
         }

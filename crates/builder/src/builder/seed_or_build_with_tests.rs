@@ -14,6 +14,7 @@ use super::EnsureOutcome;
 use crate::{JobKind, QueuedJob};
 use ::repo_state::git::temp_dir;
 use ::watch_sync::WatchSyncError;
+use super::builder_test_support::default_key;
 
 fn shared(name: &str, wait: Duration) -> Arc<ServiceShared> {
     idle_shared_with(name, |options| options.timing.open_wait = wait).0
@@ -26,7 +27,7 @@ fn finish_seed(shared: Arc<ServiceShared>, outcome: JobOutcome) -> JoinHandle<Qu
         loop {
             if let Some(job) = state.queue.lease() {
                 // The seed job body (`seed_job_with`) takes its target out of `building` before the job finishes.
-                state.building.remove(&root_key(Path::new(&job.root)));
+                state.building.remove(&default_key(&root_key(Path::new(&job.root))));
                 finish_job(&mut state, &job, outcome);
                 shared.notify();
                 return job;
@@ -46,7 +47,7 @@ mod integration {
         let wt = temp_dir("seed-decision-no-source-wt");
         let shared = shared("seed-decision-no-source", Duration::from_millis(20));
         let called = Cell::new(false);
-        let outcome = seed_or_build_with(&shared, &wt, false, &|path| {
+        let outcome = seed_or_build_with(&shared, &wt, None, false, &|path| {
             assert_eq!(path, &*wt);
             called.set(true);
             None
@@ -62,7 +63,7 @@ mod integration {
         let source = temp_dir("seed-decision-ready-source");
         let shared = shared("seed-decision-ready", Duration::from_secs(1));
         let runner = finish_seed(Arc::clone(&shared), Ok(None));
-        let outcome = seed_or_build_with(&shared, &wt, false, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
+        let outcome = seed_or_build_with(&shared, &wt, None, false, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
         let seed = runner.join().unwrap();
         let key = root_key(&wt);
         assert_eq!(outcome, Some(EnsureOutcome::Ready { root: key.clone() }));
@@ -84,8 +85,8 @@ mod integration {
         let shared = shared("seed-decision-repeat", Duration::from_millis(20));
         let find = |_: &Path| Some((wt.to_path_buf(), source.to_path_buf()));
         let expected = Some(EnsureOutcome::Building { root: root_key(&wt) });
-        assert_eq!(seed_or_build_with(&shared, &wt, false, &find), expected);
-        assert_eq!(seed_or_build_with(&shared, &wt, false, &find), expected);
+        assert_eq!(seed_or_build_with(&shared, &wt, None, false, &find), expected);
+        assert_eq!(seed_or_build_with(&shared, &wt, None, false, &find), expected);
         let queue = shared.lock().queue.state();
         assert!(queue.running.is_none());
         assert_eq!(queue.waiting.len(), 1);
@@ -99,7 +100,7 @@ mod integration {
         let shared = shared("seed-decision-failed", Duration::from_secs(1));
         let runner = finish_seed(Arc::clone(&shared), Err(WatchSyncError::Failed("x".into())));
         let find = |_: &Path| Some((wt.to_path_buf(), source.to_path_buf()));
-        let outcome = seed_or_build_with(&shared, &wt, false, &find);
+        let outcome = seed_or_build_with(&shared, &wt, None, false, &find);
         assert_eq!(runner.join().unwrap().kind, JobKind::Seed);
         assert_eq!(outcome, Some(EnsureOutcome::NoIndex { worktree: Some(root_key(&wt)), unbuilt: None }));
         let state = shared.lock();
@@ -108,8 +109,8 @@ mod integration {
         assert!(queue.running.iter().chain(&queue.waiting).all(|job| job.kind != JobKind::ColdBuild));
         drop(state);
         // Stand in for seed_job_with's clean-up; finish_seed only finishes the queued job.
-        shared.lock().building.remove(&root_key(&wt));
-        let outcome = seed_or_build_with(&shared, &wt, false, &find);
+        shared.lock().building.remove(&default_key(&root_key(&wt)));
+        let outcome = seed_or_build_with(&shared, &wt, None, false, &find);
         assert_eq!(outcome, Some(EnsureOutcome::Building { root: root_key(&wt) }));
         let queue = shared.lock().queue.state();
         assert_eq!(queue.waiting.len(), 1);
@@ -123,7 +124,7 @@ mod integration {
         let wt = temp_dir("seed-decision-wait-wt");
         let source = temp_dir("seed-decision-wait-source");
         let shared = shared("seed-decision-wait", Duration::from_millis(20));
-        let outcome = seed_or_build_with(&shared, &wt, false, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
+        let outcome = seed_or_build_with(&shared, &wt, None, false, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
         assert_eq!(outcome, Some(EnsureOutcome::Building { root: root_key(&wt) }));
         let queue = shared.lock().queue.state();
         assert!(queue.running.is_none());

@@ -1,4 +1,4 @@
-use super::builder_test_support::{indexed_repo, service};
+use super::builder_test_support::{default_key, indexed_repo, service};
 use super::caught_up::caught_up;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
@@ -16,9 +16,9 @@ mod integration {
             let root = indexed_repo(&format!("release-hold-repo-{free_writer}"));
             let (service, _) = service(&format!("release-hold-{free_writer}"));
             let key = root.to_string_lossy().into_owned();
-            assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
-            caught_up(&service.shared, &key);
-            assert!(release_hold(&service.shared, &key, free_writer), "free_writer {free_writer}: the index is closed");
+            assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
+            caught_up(&service.shared, &key, None);
+            assert!(release_hold(&service.shared, &default_key(&key), free_writer), "free_writer {free_writer}: the index is closed");
             assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), writer, "free_writer {free_writer}");
             assert!(service.shared.lock().holds.is_empty(), "free_writer {free_writer}");
         }

@@ -27,7 +27,7 @@ fn each_message_is_one_json_line() {
     let (events, heard) = mpsc::channel();
     let send = line_sender(out.clone(), events);
     send(&BuilderToServer::Push(BuilderPush::Ready { pid: 7 }));
-    send(&BuilderToServer::Push(BuilderPush::Released { root: "/r".into() }));
+    send(&BuilderToServer::Push(BuilderPush::Released { root: "/r".into(), folder: None }));
     let text = String::from_utf8(out.0.lock().unwrap().clone()).unwrap();
     assert_eq!(text, "{\"op\":\"ready\",\"pid\":7}\n{\"op\":\"released\",\"root\":\"/r\"}\n");
     assert!(heard.try_recv().is_err(), "nothing failed");

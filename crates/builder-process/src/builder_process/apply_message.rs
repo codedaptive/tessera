@@ -11,8 +11,9 @@ use ::watch_sync::WatchSyncError;
 /// for the error name `LockUnavailableError`, `NotHeld` for `NotHeldError`, else `Failed`, the message kept); a reply
 /// nobody waits for is dropped.
 /// `ready` marks the builder up and returns true: the caller sends the held roots and builds again. `freshness` is
-/// kept whether or not the root is held yet (the first push arrives before the `ensure` reply that makes it held).
-/// `released` forgets the root.
+/// kept under its root and the push's folder whether or not that hold is held yet (the first push arrives before the
+/// `ensure` reply that makes it held). `released` forgets its root in the push's folder only; the root's holds in
+/// other folders stay.
 pub(super) fn apply_message(state: &mut ClientState, message: BuilderToServer) -> bool {
     match message {
         BuilderToServer::Reply(reply) => {
@@ -25,12 +26,12 @@ pub(super) fn apply_message(state: &mut ClientState, message: BuilderToServer) -
             state.up = true;
             true
         }
-        BuilderToServer::Push(BuilderPush::Freshness { state: freshness }) => {
-            state.fresh.insert(client_key(&freshness.root), freshness);
+        BuilderToServer::Push(BuilderPush::Freshness { state: freshness, folder }) => {
+            state.fresh.insert(client_key(&freshness.root, folder.as_deref()), freshness);
             false
         }
-        BuilderToServer::Push(BuilderPush::Released { root }) => {
-            let key = client_key(&root);
+        BuilderToServer::Push(BuilderPush::Released { root, folder }) => {
+            let key = client_key(&root, folder.as_deref());
             state.held.remove(&key);
             state.fresh.remove(&key);
             false

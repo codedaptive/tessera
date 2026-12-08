@@ -22,6 +22,7 @@ mod file_watcher_scope;
 mod file_watcher_start;
 mod file_watcher_stop;
 mod is_always_ignored;
+mod is_in_data_folder;
 mod is_scope_file;
 mod max_dir_watches;
 mod path_verdict;
@@ -58,6 +59,7 @@ mod watch_tree;
 mod worker_message;
 pub use change_set::ChangeSet;
 pub use file_watcher::FileWatcher;
+pub use is_in_data_folder::is_in_data_folder;
 pub use is_scope_file::is_scope_file;
 pub use watch_options::WatchOptions;
 pub use watch_start_error::WatchStartError;
@@ -91,6 +93,8 @@ mod file_watcher_start_tests;
 mod file_watcher_stop_tests;
 #[cfg(test)]
 mod is_always_ignored_tests;
+#[cfg(test)]
+mod is_in_data_folder_tests;
 #[cfg(test)]
 mod is_scope_file_tests;
 #[cfg(test)]

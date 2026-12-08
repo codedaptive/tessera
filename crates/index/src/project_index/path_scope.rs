@@ -1,19 +1,12 @@
-//! `path_scope`: the scope reading of named paths. Lead allowance: no sibling test, since
-//! `build_scope_ignore` runs git; the sync integration tests prove it.
+//! `path_scope`: the scope reading of named paths for the index in the default folder. No sibling test: one call
+//! of `path_scope_in`, whose own allowance and integration tests cover it.
 
 use std::path::Path;
 
+use super::path_scope_in;
 use crate::ScopeVerdict;
-use ::source_files::build_scope_ignore;
 
-/// One verdict per root-relative path of `paths`, in order, by `ScopeVerdict::of`, the test `sync_paths` applies to
-/// a named path: the project's scan config loaded from `root` and one scope matcher built from it. An empty `paths`
-/// answers at once, building neither.
+/// `path_scope_in` with no folder named: the default folder.
 pub fn path_scope(root: &Path, paths: &[String]) -> Vec<ScopeVerdict> {
-    if paths.is_empty() {
-        return Vec::new();
-    }
-    let scan = ::watcher::project_index::project_scan_config(root, None);
-    let scope = build_scope_ignore(root, &scan, None);
-    paths.iter().map(|path| ScopeVerdict::of(path, root, Some(&scan.overrides), &scope)).collect()
+    path_scope_in(root, paths, None)
 }

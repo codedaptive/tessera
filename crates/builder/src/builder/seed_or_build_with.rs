@@ -8,19 +8,20 @@ use std::time::Instant;
 use super::await_job_until::await_job_until;
 use super::discard_abandoned_root::discard_abandoned_root;
 use super::hold_indexed::hold_indexed;
+use super::hold_key::HoldKey;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
 use super::queue_seed::queue_seed;
 use super::refused_discard_outcome::refused_discard_outcome;
-use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::EnsureOutcome;
+use crate::folder::index_folder;
 use crate::registry::{copy_in_applies, project_layer_of, ProjectKind};
-use ::store::location::is_initialized;
+use ::store::location::is_initialized_in;
 
 /// `seed_or_build` with the worktree-and-source lookup (`find`) given: seed_or_build passes the git lookup, tests
-/// pass fakes. A layer root, the nearest folder at or above `path` with an overlay layer record (`project_layer_of`),
+/// pass fakes. Every hold, seed and index below is of the index folder `folder` (None: the default folder). A layer root, the nearest folder at or above `path` with an overlay layer record (`project_layer_of`),
 /// is held (`hold_indexed`) before any lookup: its open builds the overlay, so it is never copied in or cold-built.
 /// Otherwise, with a sibling to copy and `replace_abandoned`, the worktree's abandoned index is discarded right
 /// before the seed is queued, under the lock the discard answers (`discard_abandoned_root`, `4fdda779
@@ -28,6 +29,7 @@ use ::store::location::is_initialized;
 pub(super) fn seed_or_build_with(
     shared: &ServiceShared,
     path: &Path,
+    folder: Option<&str>,
     replace_abandoned: bool,
     find: &dyn Fn(&Path) -> Option<(PathBuf, PathBuf)>,
 ) -> Option<EnsureOutcome> {
@@ -36,7 +38,7 @@ pub(super) fn seed_or_build_with(
         project_layer_of(state_dir, dir).is_some_and(|layer| layer.kind == ProjectKind::Overlay)
     });
     if let Some(layer_root) = layer_root {
-        return Some(hold_indexed(shared, layer_root, root_key(layer_root)));
+        return Some(hold_indexed(shared, layer_root, HoldKey::of(layer_root, folder)));
     }
     let (worktree, source) = find(path)?;
     // Any other folder with a layer file (an index-kind layer, or one that cannot be read) never takes the copy-in
@@ -44,11 +46,11 @@ pub(super) fn seed_or_build_with(
     if !copy_in_applies(&shared.options.state_dir, &worktree) {
         return None;
     }
-    let key = root_key(&worktree);
+    let key = HoldKey::of(&worktree, folder);
     if !replace_abandoned {
         return Some(run_seed(shared, shared.lock(), &worktree, key, &source));
     }
-    Some(match discard_abandoned_root(shared, &worktree) {
+    Some(match discard_abandoned_root(shared, &worktree, folder) {
         Some(state) => run_seed(shared, state, &worktree, key, &source),
         None => refused_discard_outcome(shared, &worktree, key),
     })
@@ -61,35 +63,37 @@ fn run_seed<'a>(
     shared: &'a ServiceShared,
     mut state: MutexGuard<'a, ServiceState>,
     worktree: &Path,
-    key: String,
+    key: HoldKey,
     source: &Path,
 ) -> EnsureOutcome {
     if state.building.contains(&key) {
-        return EnsureOutcome::Building { root: key };
+        return EnsureOutcome::Building { root: key.root };
     }
     let id = match queue_seed(shared, &mut state, &key, source) {
         Ok(id) => id,
         Err(e) => {
             drop(state);
-            shared.log(&format!("could not queue the seed of {key} from {}: {e}", source.display()));
-            return EnsureOutcome::NoIndex { worktree: Some(key), unbuilt: None };
+            shared.log(&format!("could not queue the seed of {} from {}: {e}", key.root, source.display()));
+            return EnsureOutcome::NoIndex { worktree: Some(key.root), unbuilt: None };
         }
     };
+    let folder = key.folder.as_deref();
+    let root = key.root.clone();
     let deadline = Instant::now() + shared.options.timing.open_wait;
     let (state, outcome) = await_job_until(shared, state, &id, Some(deadline), &|_| None);
     // A wait that ended at the deadline or a stop is a `Failed` too: a job still in the queue has not finished.
     let queue = state.queue.state();
     if queue.running.iter().chain(&queue.waiting).any(|job| job.id == id) {
-        return EnsureOutcome::Building { root: key };
+        return EnsureOutcome::Building { root };
     }
     drop(state);
     match outcome {
-        Ok(_) => match hold_root(shared, worktree) {
-            HoldResult::Rebuilding => EnsureOutcome::Building { root: key },
-            HoldResult::Held | HoldResult::Opening | HoldResult::Failed(_) => EnsureOutcome::Ready { root: key },
+        Ok(_) => match hold_root(shared, worktree, folder) {
+            HoldResult::Rebuilding => EnsureOutcome::Building { root },
+            HoldResult::Held | HoldResult::Opening | HoldResult::Failed(_) => EnsureOutcome::Ready { root },
         },
         Err(_) => {
-            let worktree = (!is_initialized(worktree)).then_some(key);
+            let worktree = (!is_initialized_in(worktree, index_folder(folder).as_deref())).then_some(root);
             EnsureOutcome::NoIndex { worktree, unbuilt: None }
         }
     }

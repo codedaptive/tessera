@@ -3,6 +3,7 @@
 use std::sync::Weak;
 
 use super::await_job::await_job;
+use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use ::watcher::ChangeSet;
 use crate::JobKind;
@@ -16,11 +17,11 @@ use ::watch_sync::WatchSyncError;
 /// watcher never waits behind the queue.
 pub(super) fn queue_watch_sync(
     shared: &Weak<ServiceShared>,
-    key: &str,
+    key: &HoldKey,
     generation: u64,
     changes: &ChangeSet,
 ) -> Result<SyncResult, WatchSyncError> {
-    let released = || format!("{key} was released by the index builder");
+    let released = || format!("{} was released by the index builder", key.root);
     let Some(shared) = shared.upgrade() else {
         return Err(WatchSyncError::Failed(released()));
     };
@@ -39,7 +40,7 @@ pub(super) fn queue_watch_sync(
     }
     let id = state
         .queue
-        .enqueue(JobKind::WatchSync, key, &paths)
+        .enqueue(JobKind::WatchSync, &key.root, key.folder.as_deref(), &paths)
         .map_err(|e| WatchSyncError::Failed(e.to_string()))?;
     shared.notify();
     let abandon = |state: &super::service_state::ServiceState| (!state.is_live(key, generation)).then(released);

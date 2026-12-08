@@ -7,22 +7,25 @@ use std::sync::MutexGuard;
 use super::admit_cold_build::admit_cold_build;
 use super::cold_build_refusal::ColdBuildRefusal;
 use super::discard_abandoned_root::discard_abandoned_root;
+use super::hold_key::HoldKey;
 use super::refused_discard_outcome::refused_discard_outcome;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::{EnsureOutcome, UnbuiltDirectory};
+use crate::folder::is_rebuild_in_progress_in;
 use crate::JobKind;
-use ::host_lock::writer::is_rebuild_in_progress;
-use ::repo_state::{git_worktree_root, GitVcs};
+use ::repo_state::git_worktree_root;
+use ::shared::git::default_vcs;
 
-/// Queues the cold build of `root` (its key `key`) and answers `building`, after the fork's checks in their order
+/// Queues the cold build of `root`'s index in `key`'s folder (its key `key`; every lock file and index below is that
+/// folder's) and answers `building`, after the fork's checks in their order
 /// (`plain` when `root` is in no git worktree). A root whose cold build failed in this builder answers `none` and is
 /// not built again, by the shape of `refused` with no refusal: a worktree's before the admission (`4fdda779
 /// seed.ts:1097`, `1060`), a plain root's after it (`1025-1029`). The admission (`admit_cold_build` with the service's
 /// home: the root's key still resolving to itself, no git for a `plain` root, not the filesystem root, the home
 /// directory or a parent of it, an existing directory that is not sensitive) refuses with nothing written or queued
 /// (`refused`, with the refusal: a bare `none` for a plain root now inside git). Then a root a rebuild holds
-/// (`is_rebuild_in_progress`: another live process's `rebuild.pid`) answers `building` with nothing queued. With
+/// (`is_rebuild_in_progress_in`: another live process's `rebuild.pid`) answers `building` with nothing queued. With
 /// `replace_abandoned` (`root` holds its own abandoned index), the index is discarded only now, right before the build
 /// that replaces it (`discard_abandoned_root`), and the build is queued under the lock the discard answers; a refused
 /// discard answers `refused_discard_outcome`. With `held`, the caller already holds `key` in `building` (the marker
@@ -32,11 +35,13 @@ use ::repo_state::{git_worktree_root, GitVcs};
 pub(super) fn cold_build_root(
     shared: &ServiceShared,
     root: &Path,
-    key: String,
+    key: HoldKey,
     replace_abandoned: bool,
     held: bool,
 ) -> EnsureOutcome {
-    let plain = git_worktree_root(&GitVcs::default(), root).is_none();
+    let folder = key.folder.clone();
+    let folder = folder.as_deref();
+    let plain = git_worktree_root(&default_vcs(), root).is_none();
     let failed = || shared.lock().failed_builds.contains(&key);
     if !plain && failed() {
         return refused(key, None, replace_abandoned, plain);
@@ -48,26 +53,27 @@ pub(super) fn cold_build_root(
         return refused(key, None, replace_abandoned, plain);
     }
     let state = shared.lock();
-    if is_rebuild_in_progress(root) {
-        return EnsureOutcome::Building { root: key };
+    if is_rebuild_in_progress_in(root, folder) {
+        return EnsureOutcome::Building { root: key.root };
     }
     if !replace_abandoned {
         return queue_cold_build(shared, state, key, plain, held);
     }
     // The discard reads lock files and opens the database: no lock is held across it.
     drop(state);
-    match discard_abandoned_root(shared, root) {
+    match discard_abandoned_root(shared, root, folder) {
         Some(state) => queue_cold_build(shared, state, key, plain, held),
         None => refused_discard_outcome(shared, root, key),
     }
 }
 
-/// The answer when the root `key` is not built: its build failed (`refusal` none) or the admission refused it. With
+/// The answer when the root of `key` is not built: its build failed (`refusal` none) or the admission refused it. With
 /// an abandoned index, which is kept, `none` with no not-indexed guidance (`4fdda779 seed.ts:1060`), as is a plain
 /// root refused for being inside git now (`ColdBuildRefusal::git`, seed.ts:1027: it is the worktree rule's to
 /// build); else a root in a git worktree (not `plain`) answers `none` naming it (the not-indexed guidance), and a
 /// plain directory `none` with the root and why it was refused, if it was.
-fn refused(key: String, refusal: Option<ColdBuildRefusal>, replace_abandoned: bool, plain: bool) -> EnsureOutcome {
+fn refused(key: HoldKey, refusal: Option<ColdBuildRefusal>, replace_abandoned: bool, plain: bool) -> EnsureOutcome {
+    let key = key.root;
     if replace_abandoned || refusal.as_ref().is_some_and(|refusal| refusal.git) {
         return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
     }
@@ -86,25 +92,25 @@ fn refused(key: String, refusal: Option<ColdBuildRefusal>, replace_abandoned: bo
 fn queue_cold_build(
     shared: &ServiceShared,
     mut state: MutexGuard<'_, ServiceState>,
-    key: String,
+    key: HoldKey,
     plain: bool,
     held: bool,
 ) -> EnsureOutcome {
     if !held && state.building.contains(&key) {
-        return EnsureOutcome::Building { root: key };
+        return EnsureOutcome::Building { root: key.root };
     }
-    match state.queue.enqueue(JobKind::ColdBuild, &key, &[]) {
+    match state.queue.enqueue(JobKind::ColdBuild, &key.root, key.folder.as_deref(), &[]) {
         Ok(_) => {
             if plain {
                 state.plain_cold_builds.insert(key.clone());
             }
             state.building.insert(key.clone());
             shared.notify();
-            EnsureOutcome::Building { root: key }
+            EnsureOutcome::Building { root: key.root }
         }
         Err(e) => {
             drop(state);
-            shared.log(&format!("could not queue the cold build of {key}: {e}"));
+            shared.log(&format!("could not queue the cold build of {}: {e}", key.root));
             EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
         }
     }

@@ -14,6 +14,7 @@ impl Default for FakeVcs {
             shared_store: Box::new(|_| Err(VcsError::Unavailable)),
             sibling_working_copies: Box::new(|_| Err(VcsError::Unavailable)),
             working_copy_root: Box::new(|_| Err(VcsError::Unavailable)),
+            is_sparse: Box::new(|_| Err(VcsError::Unavailable)),
             revision_distance: Box::new(|_, _, _| Err(VcsError::Unavailable)),
             calls: RefCell::new(Vec::new()),
         }

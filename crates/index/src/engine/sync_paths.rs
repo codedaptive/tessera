@@ -28,7 +28,7 @@ use crate::SyncResult;
 /// sync is healed the same way by `sync_repo`). It still runs before the sync's own node writes: those add vocabulary
 /// rows, so a heal after them would find it non-empty and skip the unchanged names (the fork captures emptiness
 /// before its writes and backfills after, src/index.ts:1205-1212, :1852-1860). A failed mark is returned; any other
-/// heal error is dropped, as the heal is advisory. With `job_step` nothing is marked. Names this sync deletes keep
+/// heal error is dropped, as the heal is advisory. With `job_step` it calls `IndexOptions::step_begin` there, if given, and marks nothing. Names this sync deletes keep
 /// their rows until the next full index's prune, as the fork's incremental syncs leave them. A heal moves
 /// `Store::revision` only when it writes a vocabulary row. An owned sync whose heal wrote is then marked, so its
 /// finish moves the revision and stamps the sidecar even with no file to send; with `job_step` a sync that sends no
@@ -42,15 +42,16 @@ use crate::SyncResult;
 /// full rescan, which never reads the supplied `scope`.
 ///
 /// A change set with `full_rescan` does not describe the change fully, so it runs `sync_repo` instead. So does a sync
-/// that owns its job (`IndexOptions::job_step` off) over an index that is not complete (`Store::completion`:
-/// `IndexCompletion::Incomplete`, a job cut short, or `IndexCompletion::Unrecorded`, no job ever finished): only a
-/// whole-tree sync may finish that index as complete (server spec rule 56). The other arguments and the errors are
-/// `sync_repo`'s, plus a failed read of the completion. A routed sync is whole-tree, so with `options.git` its git
-/// state is a full write; only a named-path sync writes it partially. Its walk's not-indexed counts are written as
-/// `sync_repo`'s (server spec rule 46); a named-path sync leaves the stored counts.
+/// that owns its job (`IndexOptions::job_step` off) over an index whose own completion is not complete
+/// (`Store::own_completion`, the top layer's on an overlay handle, never the stack's: `IndexCompletion::Incomplete`, a
+/// job cut short, or `IndexCompletion::Unrecorded`, no job ever finished): only a whole-tree sync may finish that index
+/// as complete (server spec rule 56). A complete layer over an incomplete base syncs its named paths. The other
+/// arguments and the errors are `sync_repo`'s, plus a failed read of the completion. A routed sync is whole-tree, so
+/// with `options.git` its git state is a full write; only a named-path sync writes it partially. Its walk's
+/// not-indexed counts are written as `sync_repo`'s (server spec rule 46); a named-path sync leaves the stored counts.
 /// A named-path sync opens its incomplete mark (`JobMark`, server spec rule 56) after that routing: on its complete
 /// index it stays unset until the sync's first row write (its vocabulary heal's included), and with `job_step` it is
-/// never set.
+/// never set (`step_begin`, if given, is called there).
 #[allow(clippy::too_many_arguments)] // sync_repo's six plus the change set and the matcher: no natural grouping.
 pub fn sync_paths(
     root: &Path,

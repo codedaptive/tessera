@@ -18,7 +18,9 @@ use ::search::search::corpus::SearchWriter;
 
 /// `sync_project_with_store`, which has the full contract, also handing back the not-indexed counts of a whole-tree
 /// walk (`sync_paths_counted`): `Some` when the sync walked the whole tree, `None` for named paths (server spec rule
-/// 46).
+/// 46). A writer opened here whose open or check warned is discarded and dropped before the sync (`open_checked`),
+/// so the sync runs without search and a half rebuild is never accepted unstamped; the check's warning comes first
+/// in the result's warnings.
 pub(crate) fn sync_project_with_store_counted(
     root: &Path,
     store: &Store,
@@ -30,8 +32,8 @@ pub(crate) fn sync_project_with_store_counted(
 ) -> Result<(SyncResult, Option<[(&'static str, String); 2]>), ProjectIndexError> {
     let db_path = store.path();
     let (mut writer, opened) = match search.take() {
-        Some(writer) => (Some(writer), None),
-        None => open_hold_search(store, db_path),
+        Some(writer) => (Some(writer), Vec::new()),
+        None => open_checked(store, db_path),
     };
     let mut no_search = NoSearchSink;
     let sink: &mut dyn SearchSink = match writer.as_mut() {
@@ -77,4 +79,17 @@ pub(crate) fn sync_project_with_store_counted(
     result.warnings.extend(discarded);
     *search = kept;
     Ok((result, not_indexed))
+}
+
+/// The writer `open_hold_search` opens, or none when its open or check warned: such a writer is discarded
+/// (`settle_search`) and dropped, as `take_hold_search` drops one. The warnings are the check's, then the discard's
+/// when the discard failed.
+fn open_checked(store: &Store, db_path: &Path) -> (Option<SearchWriter>, Vec<String>) {
+    match open_hold_search(store, db_path) {
+        (writer, None) => (writer, Vec::new()),
+        (writer, Some(warning)) => {
+            let (_, discarded) = settle_search(writer, db_path, true);
+            (None, std::iter::once(warning).chain(discarded).collect())
+        }
+    }
 }

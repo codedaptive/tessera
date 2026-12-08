@@ -1,4 +1,5 @@
 mod integration {
+    use super::super::builder_test_support::default_key;
     #[test]
     fn zit_queues_a_seed_of_the_key_that_reads_the_source_and_counts_it_building() {
         use super::super::builder_test_support::idle_shared;
@@ -11,7 +12,7 @@ mod integration {
         let shared = idle_shared("queue-seed").0;
         let key = std::fs::canonicalize(&target).unwrap().to_string_lossy().into_owned();
         let mut state = shared.lock();
-        let id = queue_seed(&shared, &mut state, &key, &source).unwrap();
+        let id = queue_seed(&shared, &mut state, &default_key(&key), &source).unwrap();
         let queue = state.queue.state();
         assert!(queue.running.is_none());
         assert_eq!(queue.waiting.len(), 1);
@@ -21,6 +22,6 @@ mod integration {
         assert_eq!(job.root, key);
         assert_eq!(job.also_roots, vec![std::fs::canonicalize(&source).unwrap().to_string_lossy().into_owned()]);
         assert!(job.paths.is_empty());
-        assert!(state.building.contains(&key));
+        assert!(state.building.contains(&default_key(&key)));
     }
 }

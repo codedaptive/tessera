@@ -3,7 +3,7 @@
 use std::io::{ErrorKind, Write};
 use std::path::Path;
 
-use store::location::{code_graph_dir, create_directory};
+use store::location::{code_graph_dir_in, create_directory_in};
 
 use super::{nonce_hex, random_bytes::random_bytes, OwnFile, SeedError};
 
@@ -32,16 +32,17 @@ pub(super) fn write_target_gitignore(
     Ok(OwnFile::read(&path))
 }
 
-/// The `.gitignore` `create_directory` writes into a new data directory, read from a scratch folder it initializes,
-/// so the seed keeps no second copy of the text (the fork's `standardGitignore`, seed.ts:622-630).
+/// The `.gitignore` `create_directory_in` writes into a new data directory, read from a scratch folder it
+/// initializes, so the seed keeps no second copy of the text (the fork's `standardGitignore`, seed.ts:622-630). The
+/// text is the same in every data folder, so the scratch uses the default name and reads no `CODEGRAPH_DIR`.
 fn standard_gitignore() -> Result<Vec<u8>, SeedError> {
     let scratch = std::env::temp_dir().join(format!(
         "tessera-gitignore-{}-{}",
         std::process::id(),
         nonce_hex(&random_bytes::<4>()?)
     ));
-    let content = create_directory(&scratch)
-        .and_then(|()| std::fs::read(code_graph_dir(&scratch).join(GITIGNORE)));
+    let content = create_directory_in(&scratch, None)
+        .and_then(|()| std::fs::read(code_graph_dir_in(&scratch, None).join(GITIGNORE)));
     let _ = std::fs::remove_dir_all(&scratch);
     Ok(content?)
 }

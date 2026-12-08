@@ -25,7 +25,7 @@ pub fn discard_project_index(db_path: &Path) -> io::Result<Option<String>> {
         Ok(writer) => writer,
         Err(error) => return Ok(Some(sink_warning("open", &error))),
     };
-    // Opening search can create files, so the main deletion must precede it. `discard_index` repeats the
+    // Opening search may create files, so the main deletion must precede it. `discard_index` repeats the
     // idempotent deletion of the now-missing database and owns the sidecar's warning policy.
     discard_index(db_path, &mut search)
 }

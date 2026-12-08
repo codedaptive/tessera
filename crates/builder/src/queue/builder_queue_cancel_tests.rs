@@ -6,11 +6,11 @@ use super::JobKind;
 #[test]
 fn drops_a_roots_waiting_jobs_and_leaves_its_running_one_and_other_roots() {
     let (_dir, _clock, mut queue) = open_queue("cancel");
-    let running = queue.enqueue(JobKind::Open, "/p", &[]).unwrap();
+    let running = queue.enqueue(JobKind::Open, "/p", None, &[]).unwrap();
     queue.lease().unwrap();
-    let a = queue.enqueue(JobKind::CatchUp, "/p", &[]).unwrap();
-    let other = queue.enqueue(JobKind::Sync, "/q", &[]).unwrap();
-    let b = queue.enqueue(JobKind::ColdBuild, "/p", &[]).unwrap();
+    let a = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
+    let other = queue.enqueue(JobKind::Sync, "/q", None, &[]).unwrap();
+    let b = queue.enqueue(JobKind::ColdBuild, "/p", None, &[]).unwrap();
 
     assert_eq!(queue.cancel("/p").unwrap(), 2);
     let state = queue.state();

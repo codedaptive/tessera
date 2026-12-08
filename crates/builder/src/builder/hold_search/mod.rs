@@ -9,7 +9,7 @@ pub(super) use take_hold_search::take_hold_search;
 #[cfg(test)]
 mod compact_search_tests;
 #[cfg(test)]
-mod open_hold_search_tests;
+mod integration;
 #[cfg(test)]
 mod put_back_search_tests;
 #[cfg(test)]

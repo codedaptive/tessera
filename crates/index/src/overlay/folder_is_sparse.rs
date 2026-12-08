@@ -1,11 +1,16 @@
-//! `folder_is_sparse`: whether a layer's folder is a sparse working copy.
-//!
-//! No unit test: a stub with one constant answer; its test comes with the ccvcslib call.
+//! `folder_is_sparse`: whether a layer's folder holds the whole tree, a sparse checkout, or cannot be told.
 
 use std::path::Path;
 
-/// Answers "not sparse" for every folder until the workspace's ccvcslib pin moves to v0.6.3, whose sparse-working-copy
-/// call this then becomes; until then every layer's walk is taken as a whole-tree walk.
-pub(super) fn folder_is_sparse(_folder: &Path) -> bool {
-    false
+use super::folder_sparseness::FolderSparseness;
+use ::repo_state::{Vcs, VcsError};
+
+/// Asks `vcs` whether `folder` is a sparse checkout. `Ok(false)` is `Whole`, and so is `NotAWorkingCopy`: a folder
+/// with no version control has no sparse checkout. `Ok(true)` is `Sparse`. Any other error is `Unknown`.
+pub(super) fn folder_is_sparse(vcs: &dyn Vcs, folder: &Path) -> FolderSparseness {
+    match vcs.is_sparse(folder) {
+        Ok(false) | Err(VcsError::NotAWorkingCopy) => FolderSparseness::Whole,
+        Ok(true) => FolderSparseness::Sparse,
+        Err(_) => FolderSparseness::Unknown,
+    }
 }

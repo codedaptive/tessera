@@ -5,16 +5,21 @@
 //! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
 //! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; the `seedWorktree`
 //! request (or `BuilderService::seed_worktree` in process) answers a `SeedOutcome`, the `syncPaths` request a
-//! `PathsSync` (its `RefusedPath`s carry a `RefusalReason`), and the `register` request the registry's
-//! `RegisteredProject`; `format_job_line` writes its job-log lines.
+//! `PathsSync` (its `RefusedPath`s carry a `RefusalReason`), the `catchUpLayer` request a `CatchUpOutcome`, the
+//! `register` request the registry's `RegisteredProject`, the `init` request an `InitAnswer`, the `index` request a
+//! `BuildAnswer`, and the `sync` request a `SyncAnswer` beside its file count; `format_job_line` writes its job-log
+//! lines.
 //! `REBUILD_IN_PROGRESS_MESSAGE` is the `seedWorktree` failure for a root another process's rebuild holds.
-//! `open_layer_base` opens a layer's base read-only and `read_layer_currency` reads whether a layer root's overlay is
-//! current, for readers that must not answer from a stale layer. State, jobs, threads, watchers and search writers
+//! `open_layer_base` opens a layer's base read-only and `read_layer_currency` (`read_layer_currency_in` for a named
+//! index folder) reads whether a layer root's overlay is current, for readers that must not answer from a stale layer.
+//! Holds, jobs and their lock files are kept per root and index folder (SPEC rule 39); `BuilderService::freshness_in`
+//! and `seed_worktree_in` name the folder in process. State, jobs, threads, watchers and search writers
 //! stay private.
 
 mod admit_cold_build;
 mod await_job;
 mod await_job_until;
+mod await_explicit_build;
 mod builder_freshness;
 mod builder_push;
 mod builder_reply;
@@ -24,10 +29,12 @@ mod builder_request_id;
 mod builder_service;
 mod builder_service_drop;
 mod builder_service_freshness;
+mod builder_service_freshness_in;
 mod builder_service_handle;
 mod builder_service_options;
 mod builder_service_queue_state;
 mod builder_service_seed_worktree;
+mod builder_service_seed_worktree_in;
 mod builder_service_serve;
 mod builder_service_start;
 mod builder_service_stop;
@@ -35,9 +42,14 @@ mod builder_timings;
 mod builder_timings_default;
 mod builder_to_server;
 mod builder_to_server_to_line;
+mod build_answer;
+mod build_answer_from;
 mod build_outcome;
+mod catch_up_layer;
+mod catch_up_outcome;
 mod caught_up;
 mod clean_up_queue;
+mod claim_init_root;
 mod close_held_root;
 mod cold_build_delay;
 mod cold_build_delay_wait;
@@ -56,11 +68,17 @@ mod guard_paths;
 mod handle_request;
 mod hold;
 mod hold_indexed;
+mod hold_key;
+mod hold_key_of;
 mod hold_phase;
 mod hold_result;
 mod hold_search;
 mod hold_root;
 mod housekeeping_hook;
+mod index_root;
+mod init_answer;
+mod init_claim;
+mod init_root;
 mod job_event;
 mod job_outcome;
 mod kind_name;
@@ -78,6 +96,7 @@ mod queue_owed_catch_up;
 mod queue_seed;
 mod queue_watch_sync;
 mod read_layer_currency;
+mod read_layer_currency_in;
 mod rearm_watch;
 mod rebuild_in_progress_message;
 mod refusal_reason;
@@ -85,8 +104,10 @@ mod refused_discard_outcome;
 mod refused_path;
 mod register_root;
 mod rehold_root;
+mod release_every_hold;
 mod release_hold;
 mod release_root;
+mod remove_index_root;
 mod root_key;
 mod run_job;
 mod run_jobs;
@@ -105,8 +126,11 @@ mod sync_hold_of;
 mod sync_job;
 mod sync_paths_root;
 mod sync_root;
+mod sync_answer;
+mod sync_answer_from;
 mod unbuilt_directory;
 pub use builder_freshness::BuilderFreshness;
+pub use build_answer::BuildAnswer;
 pub use builder_push::BuilderPush;
 pub use builder_reply::BuilderReply;
 pub use builder_request::BuilderRequest;
@@ -114,10 +138,13 @@ pub use builder_service::BuilderService;
 pub use builder_service_options::BuilderServiceOptions;
 pub use builder_timings::BuilderTimings;
 pub use builder_to_server::BuilderToServer;
+pub use catch_up_outcome::CatchUpOutcome;
 pub use ensure_outcome::EnsureOutcome;
+pub use init_answer::InitAnswer;
 pub use format_job_line::format_job_line;
 pub use open_layer_base::open_layer_base;
 pub use read_layer_currency::read_layer_currency;
+pub use read_layer_currency_in::read_layer_currency_in;
 pub use rebuild_in_progress_message::REBUILD_IN_PROGRESS_MESSAGE;
 pub use housekeeping_hook::HousekeepingHook;
 pub use job_event::JobEvent;
@@ -128,6 +155,7 @@ pub use paths_sync::PathsSync;
 pub use refusal_reason::RefusalReason;
 pub use refused_path::RefusedPath;
 pub use seed_outcome::SeedOutcome;
+pub use sync_answer::SyncAnswer;
 pub use unbuilt_directory::UnbuiltDirectory;
 #[cfg(any(test, feature = "test-support"))]
 pub(crate) use self::stop_grace::StopGrace;
@@ -158,9 +186,13 @@ mod builder_request_id_tests;
 #[cfg(test)]
 mod builder_service_await_teardown_tests;
 #[cfg(test)]
+mod builder_service_freshness_in_tests;
+#[cfg(test)]
 mod builder_service_freshness_tests;
 #[cfg(test)]
 mod builder_service_handle_tests;
+#[cfg(test)]
+mod builder_service_seed_worktree_in_tests;
 #[cfg(test)]
 mod builder_service_queue_state_tests;
 #[cfg(test)]
@@ -174,13 +206,21 @@ mod builder_timings_default_tests;
 #[cfg(test)]
 mod builder_to_server_to_line_tests;
 #[cfg(test)]
+mod catch_up_layer_tests;
+#[cfg(test)]
+mod catch_up_outcome_tests;
+#[cfg(test)]
 mod caught_up_tests;
 #[cfg(test)]
 mod clean_up_queue_tests;
 #[cfg(test)]
+mod claim_init_root_tests;
+#[cfg(test)]
 mod close_held_root_tests;
 #[cfg(test)]
 mod build_outcome_tests;
+#[cfg(test)]
+mod build_answer_from_tests;
 #[cfg(test)]
 mod cold_build_delay_tests;
 #[cfg(test)]
@@ -211,6 +251,8 @@ mod guard_paths_tests;
 mod handle_request_tests;
 #[cfg(test)]
 mod hold_indexed_tests;
+#[cfg(test)]
+mod hold_key_of_tests;
 #[cfg(test)]
 mod hold_root_tests;
 #[cfg(test)]
@@ -245,6 +287,8 @@ mod rebuild_in_progress_message_tests;
 mod refused_discard_outcome_tests;
 #[cfg(test)]
 mod rehold_root_tests;
+#[cfg(test)]
+mod release_every_hold_tests;
 #[cfg(test)]
 mod release_hold_tests;
 #[cfg(test)]
@@ -283,5 +327,7 @@ mod sync_job_tests;
 mod sync_hold_of_tests;
 #[cfg(test)]
 mod sync_root_tests;
+#[cfg(test)]
+mod sync_answer_from_tests;
 #[cfg(test)]
 mod unbuilt_directory_tests;

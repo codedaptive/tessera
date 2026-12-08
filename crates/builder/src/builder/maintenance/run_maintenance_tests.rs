@@ -72,10 +72,10 @@ mod integration {
             options.kit_releases = Arc::new(|| Ok("kit fine".into()));
         });
         let keys = [root_key(&first), root_key(&second)];
-        hold_root(&service.shared, &first);
-        caught_up(&service.shared, &keys[0]);
-        hold_root(&service.shared, &second);
-        caught_up(&service.shared, &keys[1]);
+        hold_root(&service.shared, &first, None);
+        caught_up(&service.shared, &keys[0], None);
+        hold_root(&service.shared, &second, None);
+        caught_up(&service.shared, &keys[1], None);
 
         let report = run_maintenance(&service.shared).unwrap();
 
@@ -140,8 +140,8 @@ mod integration {
         let shared = &service.shared;
         let (failed, cleanup) = {
             let mut state = shared.lock();
-            let failed = state.queue.enqueue(JobKind::MaintainKitRelease, MAINTENANCE_ROOT, &[]).unwrap();
-            let cleanup = state.queue.enqueue(JobKind::MaintainCleanUp, MAINTENANCE_ROOT, &[]).unwrap();
+            let failed = state.queue.enqueue(JobKind::MaintainKitRelease, MAINTENANCE_ROOT, None, &[]).unwrap();
+            let cleanup = state.queue.enqueue(JobKind::MaintainCleanUp, MAINTENANCE_ROOT, None, &[]).unwrap();
             state.waiters.insert(failed.clone(), 1);
             state.waiters.insert(cleanup.clone(), 1);
             (failed, cleanup)
@@ -224,22 +224,23 @@ mod integration {
         let (kit, entered, release) = blocking_kit();
         let (service, recorded) = service_with("maintenance-priority", |options| options.kit_releases = kit);
         let key = root_key(&root);
-        hold_root(&service.shared, &root);
-        caught_up(&service.shared, &key);
+        hold_root(&service.shared, &root, None);
+        caught_up(&service.shared, &key, None);
         let shared = &service.shared;
         let (synced, later) = std::thread::scope(|scope| {
             let first = scope.spawn(|| run_maintenance(shared));
             entered.recv_timeout(LONG).expect("the first window reaches its Kit release step");
             let second = scope.spawn(|| run_maintenance(shared));
             assert!(wait_state(shared, |state| maintenance_waiting(state) == 5), "the second window's jobs wait");
-            let sync = scope.spawn(|| sync_root(shared, &key));
+            let sync = scope.spawn(|| sync_root(shared, &key, None));
             let sync_waits = |state: &ServiceState| state.queue.state().waiting.iter().any(|job| job.kind == JobKind::Sync);
             assert!(wait_state(shared, sync_waits), "the sync waits behind the window's jobs");
             release.send(()).unwrap();
             first.join().unwrap().unwrap();
             (sync.join().unwrap(), second.join().unwrap().unwrap())
         });
-        assert_eq!(synced, Ok(0));
+        let synced = synced.expect("the sync ran").expect("a held root's result");
+        assert_eq!(synced.added.len() + synced.modified.len() + synced.removed.len(), 0);
         assert_eq!(later.steps.len(), 5);
 
         let tails: Vec<String> =
@@ -269,7 +270,7 @@ mod integration {
 
         assert!(error.message().starts_with("could not queue the maintenance window: "), "{error:?}");
         // The failed submit wrote the pins job but did not claim it; the next enqueue's claim takes it with its own job.
-        let cleanup = shared.lock().queue.enqueue(JobKind::MaintainCleanUp, MAINTENANCE_ROOT, &[]).unwrap();
+        let cleanup = shared.lock().queue.enqueue(JobKind::MaintainCleanUp, MAINTENANCE_ROOT, None, &[]).unwrap();
         shared.notify();
         let pins_ended = format!(" job end {} {MAINTENANCE_ROOT}", STEPS[3]);
         let settled = |state: &ServiceState| {

@@ -1,4 +1,5 @@
 mod integration {
+    use super::super::builder_test_support::default_key;
     use super::super::builder_test_support::{idle_shared, idle_shared_with, OtherProcess, LONG};
     use super::super::discard_abandoned_root::discard_abandoned_root;
     use super::super::finish_job::finish_job;
@@ -46,12 +47,12 @@ mod integration {
                 options.env = std::sync::Arc::new(|_: &str| None);
             });
             let key = canonical(&target);
-            let mut guard = discard_abandoned_root(&shared, &target).expect("discard succeeds");
-            let id = queue_seed(&shared, &mut guard, &key, &source).unwrap();
+            let mut guard = discard_abandoned_root(&shared, &target, None).expect("discard succeeds");
+            let id = queue_seed(&shared, &mut guard, &default_key(&key), &source).unwrap();
             drop(guard);
             let waiter_shared = shared.clone();
             let thread_target = target.clone();
-            let waiter = std::thread::spawn(move || seed_worktree(&waiter_shared, &thread_target));
+            let waiter = std::thread::spawn(move || seed_worktree(&waiter_shared, &thread_target, None));
             let deadline = Instant::now() + LONG;
             let mut state = shared.lock();
             while state.waiters.get(&id).copied().unwrap_or(0) < 1 {
@@ -64,7 +65,7 @@ mod integration {
             }
             let job = state.queue.lease().expect("queued seed");
             assert_eq!(job.id, id);
-            state.building.remove(&key);
+            state.building.remove(&default_key(&key));
             let job_outcome = if fails {
                 Err(WatchSyncError::Failed("the copy failed".into()))
             } else {
@@ -116,10 +117,10 @@ mod integration {
             let key = canonical(&target);
             {
                 let mut state = service.shared.lock();
-                state.holds.insert(key.clone(), super::super::hold::Hold::opening(1));
+                state.holds.insert(default_key(&key), super::super::hold::Hold::opening(1));
             }
-            let outcome = seed_worktree(&service.shared, &target);
-            service.shared.lock().holds.remove(&key);
+            let outcome = seed_worktree(&service.shared, &target, None);
+            service.shared.lock().holds.remove(&default_key(&key));
             let expected = SeedOutcome::Failed { message: format!("the abandoned index of {key} could not be discarded") };
             if outcome != expected {
                 failures.push(format!("{name}: expected {expected:?}, got {outcome:?}"));
@@ -148,7 +149,7 @@ mod integration {
         let missing = dir.join("missing");
         let shared = idle_shared("seed-worktree-not-a-folder").0;
         for path in [&file, &missing] {
-            assert_eq!(seed_worktree(&shared, path), SeedOutcome::NoSibling, "{}", path.display());
+            assert_eq!(seed_worktree(&shared, path, None), SeedOutcome::NoSibling, "{}", path.display());
             let state = shared.lock();
             let queue = state.queue.state();
             assert!(queue.waiting.is_empty());
@@ -168,7 +169,7 @@ mod integration {
         let dir = temp_dir("seed-worktree-indexed");
         index(&dir);
         let shared = idle_shared("seed-worktree-indexed").0;
-        assert_eq!(seed_worktree(&shared, &dir), SeedOutcome::AlreadyIndexed { root: canonical(&dir) });
+        assert_eq!(seed_worktree(&shared, &dir, None), SeedOutcome::AlreadyIndexed { root: canonical(&dir) });
         assert!(shared.lock().queue.state().waiting.is_empty());
     }
 
@@ -179,7 +180,7 @@ mod integration {
         let other = OtherProcess::start();
         other.holds(&dir, REBUILD_LOCK_FILE);
         let shared = idle_shared("seed-worktree-rebuilt").0;
-        let outcome = seed_worktree(&shared, &dir);
+        let outcome = seed_worktree(&shared, &dir, None);
         assert_eq!(outcome, SeedOutcome::Failed { message: REBUILD_IN_PROGRESS_MESSAGE.into() });
     }
 
@@ -187,7 +188,7 @@ mod integration {
     fn zit_a_folder_outside_git_without_an_index_has_no_sibling_and_queues_nothing() {
         let dir = temp_dir("seed-worktree-no-sibling");
         let shared = idle_shared("seed-worktree-no-sibling").0;
-        assert_eq!(seed_worktree(&shared, &dir), SeedOutcome::NoSibling);
+        assert_eq!(seed_worktree(&shared, &dir, None), SeedOutcome::NoSibling);
         let state = shared.lock();
         let queue = state.queue.state();
         assert!(queue.waiting.is_empty());

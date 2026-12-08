@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use super::await_job::await_job;
 use super::guard_paths::guard_paths;
-use super::root_key::root_key;
+use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use super::sync_hold::SyncHold;
 use super::PathsSync;
@@ -16,14 +16,19 @@ use ::watch_sync::WatchSyncError;
 /// How long the wait for an open sleeps between rechecks when nothing is announced (every change is announced).
 const RECHECK: Duration = Duration::from_secs(1);
 
-/// Syncs the named `paths` of the held `root` as one `watch-sync` job and answers which paths it took, which it
+/// Syncs the named `paths` of the held index of `root` in `folder` as one `watch-sync` job and answers which paths it took, which it
 /// refused and why (`guard_paths`), and how many files it added, changed or removed. A hold still opening is waited
 /// for. Nothing is queued when no path is accepted, since a `watch-sync` with no paths rescans the whole tree. Fails
 /// with `LockUnavailable` for a root another process owns, accepting nothing; with `NotHeld` when the builder does
 /// not hold the root (as `sync_root`); with `Failed` when it is released before or while the job waits or the queue
 /// refuses the job; and with the job's own failure (`LockUnavailable` for contention).
-pub(super) fn sync_paths_root(shared: &ServiceShared, root: &str, paths: &[String]) -> Result<PathsSync, WatchSyncError> {
-    let key = root_key(Path::new(root));
+pub(super) fn sync_paths_root(
+    shared: &ServiceShared,
+    root: &str,
+    paths: &[String],
+    folder: Option<&str>,
+) -> Result<PathsSync, WatchSyncError> {
+    let key = HoldKey::of(Path::new(root), folder);
     let mut state = shared.lock();
     let generation = loop {
         match SyncHold::of(state.holds.get(&key), state.stopping) {
@@ -38,7 +43,7 @@ pub(super) fn sync_paths_root(shared: &ServiceShared, root: &str, paths: &[Strin
         }
     };
     drop(state);
-    let (accepted, refused) = guard_paths(Path::new(&key), paths);
+    let (accepted, refused) = guard_paths(Path::new(&key.root), paths, key.folder.as_deref());
     if accepted.is_empty() {
         return Ok(PathsSync { accepted, refused, changed: 0 });
     }
@@ -49,7 +54,7 @@ pub(super) fn sync_paths_root(shared: &ServiceShared, root: &str, paths: &[Strin
     }
     let id = state
         .queue
-        .enqueue(JobKind::WatchSync, &key, &accepted)
+        .enqueue(JobKind::WatchSync, &key.root, key.folder.as_deref(), &accepted)
         .map_err(|e| WatchSyncError::Failed(e.to_string()))?;
     shared.notify();
     let abandon = |state: &super::service_state::ServiceState| (!state.is_live(&key, generation)).then(released);

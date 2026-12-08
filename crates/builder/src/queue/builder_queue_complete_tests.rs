@@ -6,8 +6,8 @@ use super::{BuilderQueueError, JobKind};
 #[test]
 fn finishes_the_running_job_and_frees_the_queue() {
     let (_dir, _clock, mut queue) = open_queue("complete");
-    let a = queue.enqueue(JobKind::Sync, "/a", &[]).unwrap();
-    let b = queue.enqueue(JobKind::Sync, "/b", &[]).unwrap();
+    let a = queue.enqueue(JobKind::Sync, "/a", None, &[]).unwrap();
+    let b = queue.enqueue(JobKind::Sync, "/b", None, &[]).unwrap();
     queue.lease().unwrap();
     queue.complete(&a).unwrap();
     let done: Vec<String> = queue.kit.backend().completed(None).unwrap().into_iter().map(|j| j.id.0).collect();

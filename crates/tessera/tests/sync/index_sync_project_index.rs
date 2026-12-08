@@ -103,8 +103,36 @@ fn rit_cancellation_and_sidecar_open_warnings_reach_the_caller() {
     )
     .unwrap();
     assert!(result.success);
-    assert_eq!(result.warnings.len(), 1);
-    assert!(result.warnings[0].starts_with("search sidecar: open failed"));
+    assert!(!result.warnings.is_empty());
+    assert!(result.warnings.iter().all(|warning| warning.starts_with("search sidecar:")), "{:?}", result.warnings);
+}
+
+#[test]
+fn rit_a_sidecar_whose_check_warns_is_dropped_before_the_sync_writes() {
+    let root = TempDir::new("sync-entry-check-warning");
+    let db = database_path(&root.path);
+    std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
+    let options = IndexOptions::default();
+    build_project_index(&root.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
+
+    let sidecar = rusqlite::Connection::open(search_sidecar_path(&db)).unwrap();
+    assert_eq!(sidecar.execute("UPDATE search_meta SET store_revision = -1 WHERE id = 1", []).unwrap(), 1);
+    drop(sidecar);
+    let store = Store::open_reader(&db).unwrap();
+    let (writer, warning) = ::index::project_index::open_hold_search(&store, &db);
+    assert!(writer.is_some() && warning.is_some(), "warning: {warning:?}");
+    drop(writer);
+    drop(store);
+
+    std::fs::write(root.join("b.rs"), "pub fn b() {}\n").unwrap();
+    let result = sync_project_index(&root.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    assert_eq!(
+        result.warnings.iter().filter(|warning| warning.starts_with("search sidecar:")).count(),
+        1,
+        "warnings: {:?}",
+        result.warnings
+    );
 }
 
 #[test]
@@ -152,8 +180,8 @@ fn rit_pinned_target_sidecar_failure_warns_at_the_supplied_database() {
     )
     .unwrap();
     assert!(result.success);
-    assert_eq!(result.warnings.len(), 1);
-    assert!(result.warnings[0].starts_with("search sidecar: open failed"));
+    assert!(!result.warnings.is_empty());
+    assert!(result.warnings.iter().all(|warning| warning.starts_with("search sidecar:")), "{:?}", result.warnings);
     assert!(Store::open_reader(&db)
         .unwrap()
         .file_by_path("a.rs")

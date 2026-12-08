@@ -15,13 +15,14 @@ use super::root_key::root_key;
 use ::watcher::ChangeSet;
 use super::{BuilderFreshness, BuilderPush, BuilderServiceOptions, BuilderToServer, EnsureOutcome};
 use ::host_lock::writer::WRITER_LOCK_FILE;
+use super::builder_test_support::default_key;
 
 /// The freshness states pushed after the first `from` messages.
 fn states_after(sent: &[BuilderToServer], from: usize) -> Vec<BuilderFreshness> {
     sent.iter()
         .skip(from)
         .filter_map(|message| match message {
-            BuilderToServer::Push(BuilderPush::Freshness { state }) => Some(state.clone()),
+            BuilderToServer::Push(BuilderPush::Freshness { state, .. }) => Some(state.clone()),
             _ => None,
         })
         .collect()
@@ -43,9 +44,9 @@ fn parked_by_contention(state: &BuilderFreshness) -> bool {
 /// Parks the held root's real driver by lock contention, feeding its change set directly so this tests retries
 /// and re-arm rather than OS event delivery. The edit stays on disk for catch-up; the other writer is gone on return.
 fn park(service: &TestService, recorded: &Recorded, root: &Path, body: &str) {
-    assert_eq!(hold_root(&service.shared, root), HoldResult::Held, "the root is held before contention");
+    assert_eq!(hold_root(&service.shared, root, None), HoldResult::Held, "the root is held before contention");
     assert!(service.freshness(root).unwrap().watching, "the held root is watching before contention");
-    let watch = service.shared.lock().holds.get(&root_key(root)).and_then(|hold| hold.watch.clone()).expect("the held root has a watcher");
+    let watch = service.shared.lock().holds.get(&default_key(&root_key(root))).and_then(|hold| hold.watch.clone()).expect("the held root has a watcher");
     let from = recorded.sent.all().len();
     let other = OtherProcess::start();
     other.holds(root, WRITER_LOCK_FILE);
@@ -60,8 +61,8 @@ fn park(service: &TestService, recorded: &Recorded, root: &Path, body: &str) {
 fn parked(name: &str, edit: impl FnOnce(&mut BuilderServiceOptions)) -> (TestDir, TestService, Recorded) {
     let root = indexed_repo(&format!("{name}-repo"));
     let (service, recorded) = service_with(name, edit);
-    hold_root(&service.shared, &root);
-    caught_up(&service.shared, &root.to_string_lossy());
+    hold_root(&service.shared, &root, None);
+    caught_up(&service.shared, &root.to_string_lossy(), None);
     park(&service, &recorded, &root, "pub fn a() {}\npub fn a2() {}\n");
     (root, service, recorded)
 }
@@ -84,20 +85,20 @@ mod integration {
         });
         let key = root.to_string_lossy().into_owned();
         let from = recorded.sent.all().len();
-        assert_eq!(ensure_root(&service.shared, &key), EnsureOutcome::Ready { root: key.clone() });
+        assert_eq!(ensure_root(&service.shared, &key, None), EnsureOutcome::Ready { root: key.clone() });
         assert_eq!(rearms(&recorded, &root), 1);
         assert!(service.freshness(&root).unwrap().watching, "watching again");
         // The catch-up clears the reason; the held clock keeps the second park within the cooldown regardless of load.
         let cleared = |sent: &[BuilderToServer]| states_after(sent, from).iter().any(|s| s.watching && s.degraded_reason.is_none());
         assert!(recorded.sent.wait_for_within(HANG, cleared), "the catch-up after the re-arm commits");
         park(&service, &recorded, &root, "pub fn a() {}\npub fn a3() {}\n");
-        assert_eq!(ensure_root(&service.shared, &key), EnsureOutcome::Ready { root: key.clone() });
+        assert_eq!(ensure_root(&service.shared, &key, None), EnsureOutcome::Ready { root: key.clone() });
         assert_eq!(rearms(&recorded, &root), 1, "the watcher's cooldown holds the second re-arm");
         assert!(!service.freshness(&root).unwrap().watching, "still parked");
 
         // watch-sync's private LOCK_REARM_COOLDOWN is 30 s; advance past it without a wall-clock wait.
         *clock.lock().unwrap() += Duration::from_secs(31);
-        assert_eq!(ensure_root(&service.shared, &key), EnsureOutcome::Ready { root: key.clone() });
+        assert_eq!(ensure_root(&service.shared, &key, None), EnsureOutcome::Ready { root: key.clone() });
         assert_eq!(rearms(&recorded, &root), 2, "the elapsed cooldown permits another re-arm");
         assert!(service.freshness(&root).unwrap().watching, "watching after the cooldown");
     }
@@ -106,7 +107,7 @@ mod integration {
     fn rit_a_caught_up_rearms_a_parked_watcher() {
         // slow: real contention retries park the watcher before catch-up re-arms it.
         let (root, service, recorded) = parked("rearm-caught-up", fast_watch);
-        caught_up(&service.shared, &root.to_string_lossy());
+        caught_up(&service.shared, &root.to_string_lossy(), None);
         assert_eq!(rearms(&recorded, &root), 1);
         assert!(service.freshness(&root).unwrap().watching);
     }
@@ -114,7 +115,7 @@ mod integration {
     #[test]
     fn a_root_not_held_has_nothing_to_rearm() {
         let (service, recorded) = service_with("rearm-unheld", fast_watch);
-        super::rearm_watch::rearm_watch(&service.shared, Path::new("/nowhere"));
+        super::rearm_watch::rearm_watch(&service.shared, Path::new("/nowhere"), None);
         assert!(recorded.logs.all().is_empty());
     }
 }

@@ -10,7 +10,7 @@ mod integration {
         let shared = idle_shared_with("seed-decision-production-no-worktree", |options| {
             options.timing.open_wait = Duration::from_millis(20);
         }).0;
-        assert_eq!(seed_or_build(&shared, &dir, false), None);
+        assert_eq!(seed_or_build(&shared, &dir, None, false), None);
         let queue = shared.lock().queue.state();
         assert!(queue.waiting.is_empty());
         assert!(queue.running.is_none());

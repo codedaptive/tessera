@@ -11,11 +11,11 @@ mod integration {
         let expected = {
             let mut state = shared.lock();
             state.runner_done = true;
-            let running = state.queue.enqueue(JobKind::Sync, "/running", &[]).unwrap();
+            let running = state.queue.enqueue(JobKind::Sync, "/running", None, &[]).unwrap();
             assert_eq!(state.queue.lease().unwrap().id, running);
-            state.queue.enqueue(JobKind::MaintainCleanUp, "(maintenance)", &[]).unwrap();
-            state.queue.enqueue(JobKind::ColdBuild, "/cold", &[]).unwrap();
-            state.queue.enqueue(JobKind::Sync, "/sync", &[]).unwrap();
+            state.queue.enqueue(JobKind::MaintainCleanUp, "(maintenance)", None, &[]).unwrap();
+            state.queue.enqueue(JobKind::ColdBuild, "/cold", None, &[]).unwrap();
+            state.queue.enqueue(JobKind::Sync, "/sync", None, &[]).unwrap();
             state.queue.state()
         };
         let service = BuilderService {

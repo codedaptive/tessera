@@ -4,6 +4,7 @@ use super::take_hold_search::take_hold_search;
 use ::search::search::corpus::SearchWriter;
 use ::store::location::database_path;
 use ::store::Store;
+use super::super::builder_test_support::default_key;
 
 /// A stamp no store in this test reaches, so a writer carrying it is the one the hold kept, not one opened.
 const HOLD_STAMP: u64 = 999;
@@ -35,9 +36,9 @@ fn take_hold_search_takes_the_holds_writer_or_opens_one_checked_against_the_stor
         let mut hold = Hold::opening(hold_generation);
         hold.closed = closed;
         hold.search = on_hold.then(|| hold_writer(&format!("take-hold-search-{key}")));
-        shared.lock().holds.insert(key.into(), hold);
-        let mut taken = take_hold_search(&shared, key, 3, &store).expect(key);
+        shared.lock().holds.insert(default_key(key), hold);
+        let mut taken = take_hold_search(&shared, &default_key(key), 3, &store).expect(key);
         assert_eq!(taken.stamped().unwrap(), Some(stamp), "{key}: the taken writer's stamp");
-        assert_eq!(shared.lock().holds[key].search.is_some(), keeps, "{key}: the hold keeps its writer");
+        assert_eq!(shared.lock().holds[&default_key(key)].search.is_some(), keeps, "{key}: the hold keeps its writer");
     }
 }

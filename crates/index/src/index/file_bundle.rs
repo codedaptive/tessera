@@ -23,8 +23,9 @@ pub struct FileBundle {
     pub references: Vec<UnresolvedReference>,
     /// The file's record; `None` when the file is not stored at all (`Skipped`, `ReadError`).
     pub record: Option<FileRecord>,
-    /// Every error and warning for this file, for `IndexResult::errors`. The record keeps the same ones, except a
-    /// `read_error`, which has no record to go in.
+    /// Every error and warning for this file, for `IndexResult::errors`. The record keeps the same ones, plus a
+    /// `fallback_only` warning when the fallback walker read the file (`build_file_record`); that warning is not in
+    /// `errors`. A `read_error` has no record.
     pub errors: Vec<ExtractionError>,
     /// The indexed text extraction read (`extract_one`), what sync's synthesis check reads before the file's rows
     /// are replaced; `None` when the file is not stored at all (`Skipped`, `ReadError`).

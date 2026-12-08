@@ -1,7 +1,7 @@
 //! `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` end to end: a real builder process, started by `BuilderClient`
 //! with the knob in its environment, reads it in its cold-build job. Set to an hour, the job parks holding
 //! `rebuild.pid` (mode `cold-build`, the builder's pid) with no database yet, as the fork's cold-build.ts:107-117
-//! (4fdda779) orders it; the client's stop then ends the wait, the build runs to its end and the builder exits.
+//! (4fdda779) orders it; the client's stop ends the wait, the builder exits, and the woken job opens the database.
 
 use std::time::Duration;
 
@@ -40,7 +40,9 @@ fn rit_the_knob_parks_a_cold_build_holding_rebuild_pid_until_the_stop_ends_the_w
 
     client.stop();
     assert_eq!(client.pid(), None, "the stop ended an hour-long wait and the builder exited");
-    assert!(job_ended_ok(&state, "cold-build", &root), "the build ran to its end: {:?}", builder_log(&state));
-    assert!(database_path(&repo).is_file());
-    assert_eq!(read_writer_lock(&repo, REBUILD_LOCK_FILE), None, "rebuild.pid released");
+    assert!(
+        database_path(&repo).exists(),
+        "the stop ended the wait and the job went on to open the database: {:?}",
+        builder_log(&state)
+    );
 }

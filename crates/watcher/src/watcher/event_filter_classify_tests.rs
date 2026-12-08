@@ -27,6 +27,13 @@ fn source_files_in_scope_and_everything_else_by_its_rule() {
 }
 
 #[test]
+fn the_settings_index_folder_is_ignored() {
+    let f = filter("", ScanConfig { index_folder: "cg-alt".into(), ..ScanConfig::default() });
+    assert_eq!(f.classify("cg-alt/a.rs"), PathVerdict::Ignored);
+    assert_eq!(f.classify("src/a.rs"), PathVerdict::Source);
+}
+
+#[test]
 fn scope_files_win_over_an_exclude_that_covers_them() {
     let config = ScanConfig { exclude: vec!["*.json".into(), ".*".into()], ..ScanConfig::default() };
     let f = filter("", config);

@@ -20,5 +20,5 @@ pub fn register_project_over(
     opts: &RegisterOptions,
     vcs: &dyn Vcs,
 ) -> io::Result<RegisteredProject> {
-    register_project_over_with(state_dir, root, opts, vcs, &discard_replaced_index)
+    register_project_over_with(state_dir, root, opts, vcs, &|root| discard_replaced_index(root, None))
 }
