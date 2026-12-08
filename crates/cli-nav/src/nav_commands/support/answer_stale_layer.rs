@@ -1,8 +1,9 @@
 //! `answer_stale_layer`: a navigation command's answer when its one-state read failed over an index layer not yet
 //! caught up over its base's new revision (SPEC-codegraph-server rules 11 and 53).
 //! No sibling test: it needs a real overlay whose base has moved, which no unit test has (rule 11 of the team's
-//! kinds of test); `stale_layer_read`'s ZIT `zit_stale_pin_answers_guidance`
-//! (crates/tessera/tests/tools/tool_support_open_indexed_project_over.rs) proves the answer it writes.
+//! kinds of test). `stale_layer_read`'s tools ZIT `zit_stale_pin_answers_guidance`
+//! (crates/tessera/tests/tools/tool_support_open_indexed_project_over.rs) proves the guidance text this writes; no
+//! test drives this writer through the CLI yet.
 
 use ::store::StoreError;
 use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read};
