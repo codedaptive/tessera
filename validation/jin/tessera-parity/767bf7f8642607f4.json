@@ -41,10 +41,10 @@
     "level": "integration"
   },
   "code": {
-    "after": "c25604db9ea22bf1d95a295793276d97d8c71404ccf81fc78d62e4a79f69fa30",
-    "before": "c25604db9ea22bf1d95a295793276d97d8c71404ccf81fc78d62e4a79f69fa30",
+    "after": "073325eeba394a79fffa3c2bea46f92ab65163b025631f3dc049b5bd39c60820",
+    "before": "073325eeba394a79fffa3c2bea46f92ab65163b025631f3dc049b5bd39c60820",
     "clean": true,
-    "commit": "294675745c087d141c3daebcb48e8707625c8bd9",
+    "commit": "f83e09c50bedc4855fc7bcb74d59f5cadb3df656",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -13124,7 +13124,7 @@
       "crates/tessera/tests/parity/done/uncertainty/judge_affected_json.rs": "b9beac722f1b9f6a41c3ecc409b37df9ab9f26c89e0ab6a8f2bb952f1f7dd9d1",
       "crates/tessera/tests/parity/done/uncertainty/judge_confidence_doc.rs": "8a5af51f32981caa4cc6af9c6d74e8a5de449471c76bd82f2370c62aef15f11f",
       "crates/tessera/tests/parity/done/uncertainty/judge_explore_agreement.rs": "c57f30c5a3b3a2796c222ad0e1683523113c5b0741268c07dd1f65820f5d4e0a",
-      "crates/tessera/tests/parity/done/uncertainty/judge_help_note.rs": "7134f748cb2499cf9340c69b57359bafaf8be35350f36df67175104a84f6c3b2",
+      "crates/tessera/tests/parity/done/uncertainty/judge_help_note.rs": "27f26f854d6edde95fab3447a4023426ae55f89da9195c8c7208ab683b39c692",
       "crates/tessera/tests/parity/done/uncertainty/judge_impact_agreement.rs": "ddf0319df7e7a3ac7b3e4eabc0a3f9b68d3745f4587f2cc821816b3cfa33c5bc",
       "crates/tessera/tests/parity/done/uncertainty/judge_impact_forms.rs": "602acf65bf8db38aefe9317403b77f630c5d275ebec58cc838207adeb3a253f9",
       "crates/tessera/tests/parity/done/uncertainty/judge_impact_json.rs": "0fd7ce7dbd94220de11f3b84dd489640fc5a41ebe67cf384187346771331e5cd",
@@ -13647,7 +13647,7 @@
       "crates/tessera/tests/parity/unit/done/uncertainty/judge_affected_json_tests.rs": "099ba3ac5d68bd3056680771dd990f42867896c935af24e1b598e204307acad3",
       "crates/tessera/tests/parity/unit/done/uncertainty/judge_confidence_doc_tests.rs": "ff0166e2bc97e80f941c55e492b620f351b266b5da0f939a562305d2073e702f",
       "crates/tessera/tests/parity/unit/done/uncertainty/judge_explore_agreement_tests.rs": "3a05819c70108302cdf5a69dd9c0ffb8910fd9eeafe47addfc1e4ad24cf394de",
-      "crates/tessera/tests/parity/unit/done/uncertainty/judge_help_note_tests.rs": "04aced14fe59c65272a831e19c448a33c3919b6ed4a1dff49eeae31257716e32",
+      "crates/tessera/tests/parity/unit/done/uncertainty/judge_help_note_tests.rs": "d5d0d9cf1a3b9298fd5043c499067f562f796dede1b22c2c53edf1e4e4900093",
       "crates/tessera/tests/parity/unit/done/uncertainty/judge_impact_agreement_tests.rs": "b15f08ade709f1b4999a98f8897dd030c1f88077f29e5caa2490f9cc0afdb981",
       "crates/tessera/tests/parity/unit/done/uncertainty/judge_impact_forms_tests.rs": "cf3d61d3e433f6fa5b419f075446652370df99167afac0d0874b92586d694368",
       "crates/tessera/tests/parity/unit/done/uncertainty/judge_impact_json_tests.rs": "d1fb68f13c2ba24604bb7b4609dd6cab6e26caf09fc80922e03c382e9a53aa6d",
@@ -16390,10 +16390,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "08b08bc4fd165fdf",
+  "id": "767bf7f8642607f4",
   "log": {
-    "chars": 64778,
-    "hash": "0792d742e92efa691585af2957f4fcd8e6133dbe73e77a33a9213b1ec93dd37e"
+    "chars": 64895,
+    "hash": "60f18562b7a8e71a0596122280f7b085d19c2cfdf9780dc3a879b3a21b796d6f"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16403,7 +16403,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "f9f800bfa58abc83cdb764a1f050f74429847a74a503f6933baaa13a86384c62",
+  "signature": "09fe7d53fe5ca90232336cd1d9d81fec5f5df7109122f0284ceac65bf49ae308",
   "tests": {
     "earlier_list": "aacb6cf14e43e4c4",
     "failed": 0,
@@ -16430,11 +16430,11 @@
     ]
   },
   "time": {
-    "build_seconds": 82.0,
-    "cpu_seconds": 74.96,
+    "build_seconds": 48.35,
+    "cpu_seconds": 81.0,
     "load": null,
-    "started_ms": 1796770200104,
-    "wall_seconds": 151.98706375
+    "started_ms": 1796771418219,
+    "wall_seconds": 149.807093542
   },
   "tools": {
     "cargo": "1.95.0",
