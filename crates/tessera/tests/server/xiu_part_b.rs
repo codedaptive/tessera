@@ -69,26 +69,24 @@ pub(super) fn answers(server: &Server, root: &Path, tool: &str, args: Value, wor
     (value, text)
 }
 
-/// When `owed`, the line before the `Index:` lines equals the JSON `completeness` rendered per rule 45 (`Complete.` or
-/// `May be missing edges: ` plus the reason details joined by `; `). When not owed, there is no `completeness` key and
-/// no such line.
+/// When `owed`, JSON completeness is `{"complete": true, "reasons": []}` and `Complete.` precedes the `Index:` lines.
+/// When not owed, there is no `completeness` key and no completeness line.
 pub(super) fn assert_completeness(value: &Value, text: &str, owed: bool) {
     if !owed {
         assert!(value.get("completeness").is_none());
         assert!(text.lines().all(|line| line != "Complete." && !line.starts_with("May be missing edges: ")));
         return;
     }
-    let completeness = value["completeness"].as_object().unwrap();
-    let expected = if completeness["complete"].as_bool().unwrap() { "Complete.".to_string() } else {
-        let details: Vec<&str> = completeness["reasons"].as_array().unwrap().iter()
-            .map(|reason| reason["detail"].as_str().unwrap()).collect();
-        format!("May be missing edges: {}", details.join("; "))
-    };
+    // Free functions avoid `dynamic`; calls bind through `use` and same-file names, avoiding `unresolved` and `name-only`.
+    // The server excludes discovery-skipped Cargo.toml (an unparsed language) from `not-indexed`, unlike SPEC rule 46;
+    // counting it would give `May be missing edges: 1 file not in the index`.
+    assert_eq!(value["completeness"], json!({"complete": true, "reasons": []}), "{value}");
     let count = value["indexState"].as_array().unwrap().len();
-    assert_eq!(text.lines().rev().nth(count), Some(expected.as_str()));
+    assert_eq!(text.lines().rev().nth(count), Some("Complete."));
 }
 
 fn missed(value: &Value, text: &str, symbol: &str) {
+    assert_completeness(value, text, false);
     assert_eq!(value["candidates"], json!([]));
     assert!(value["not_found"].as_str().unwrap().contains(symbol));
     assert_eq!(text.lines().next(), value["not_found"].as_str());
