@@ -125,7 +125,7 @@ comparison with CodeGraph that is still under way.
 ## Commands
 
 `ccting --help` lists them. `ccting help <command>` or `ccting <command> --help` prints a command's options,
-except for `grep`, `blast`, `orphans`, `suspects`, `daemon` and `botlink`, which do not answer `--help` yet; their
+except for `grep`, `blast`, `orphans`, `daemon` and `botlink`, which do not answer `--help` yet; their
 options are given below. Commands that take `-p, --path <path>` look for the index at that project instead of the
 working directory. Most accept `-j, --json`.
 
@@ -164,7 +164,7 @@ working directory. Most accept `-j, --json`.
 | `ccting grep <pattern>` | Text matches in every indexed file, grouped under the symbol that encloses each and ranked by incoming edges. `--in <path>`, `--fixed`, `-i, --ignore-case`, `--strict`, `--json` |
 | `ccting blast` | The symbols and files that depend on the lines changed since a base ref, grouped by directory. `-b, --base <ref>`, `-d, --depth <number>`, `-f, --format <format>`, `--strict` |
 | `ccting orphans` | The symbols added since the merge base of a base ref and HEAD that nothing uses. `-b, --base <ref>` (required), `--json` |
-| `ccting suspects` | Call edges bound by name only, ranked by how likely each is wrong. `-l, --limit <n\|all>`, `-e, --edges <n>`, `--json` |
+| `ccting suspects` | List call edges the resolver bound by name only (std-collision (Rust and Swift), missing-import, several-definitions, low-confidence). Edge confidence is a ranking of how the edge was bound, not a probability. `-l, --limit <n\|all>`, `-e, --edges <n>`, `--json` |
 
 ### The server and the rest
 
