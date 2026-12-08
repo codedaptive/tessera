@@ -15,8 +15,8 @@ use ccvcslib::Vcs;
 /// every repo below it; otherwise each repo root is matched on its own, so `repos/a/` opts in that child even when
 /// the ignore rule names its parent `repos/`. `prefix` is `repo_dir`'s scan-root-relative path. Default-ignored
 /// folders are always skipped; below each gitignored folder, the nested search does not enter the index folders
-/// `folder` names, though a gitignored folder is searched whatever its name, as the fork's is. `vcs` lists the
-/// ignored folders and classifies the folders searched.
+/// (`.codegraph`, every `.codegraph-*`, and `folder`), though a gitignored folder is searched whatever its name, as
+/// the fork's is. `vcs` lists the ignored folders and classifies the folders searched.
 pub(in crate::discover) fn find_ignored_embedded_repos(
     vcs: &dyn Vcs,
     repo_dir: &Path,

@@ -1,5 +1,4 @@
 discover::git::classify_git_dir_tests::integration::classify_git_dir_follows_the_vcs_answer_on_disk
-discover::git::collect_git_files_tests::integration::lists_tracked_and_untracked_files_and_recurses_into_an_untracked_clone
 discover::git::discover_embedded_repo_roots_with_tests::integration::discover_embedded_repo_roots_with_asks_the_vcs_it_is_given
 discover::git::find_ignored_embedded_repos_tests::integration::finds_only_opted_in_repos_under_ignored_folders
 discover::git::find_nested_git_repos_tests::integration::finds_repos_within_the_depth_cap_and_outside_default_ignored_folders

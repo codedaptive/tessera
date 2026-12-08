@@ -2,7 +2,9 @@ use std::fs;
 use std::path::Path;
 
 use shared::test_repo::{git, TempDir};
-use source_files::{scan_directory, scan_directory_with_options, ScanConfig, ScanSkipStats};
+use source_files::{
+    discover_embedded_repo_roots, scan_directory, scan_directory_with_options, ScanConfig, ScanSkipStats,
+};
 
 fn write(root: &Path, rel: &str, body: &str) {
     let path = root.join(rel);
@@ -84,4 +86,47 @@ fn git_ignored_tally_skips_the_configured_index_folder() {
         assert!(files.iter().any(|path| path == "keep.ts"), "index folder {folder}: {files:?}");
         assert_eq!(stats.ignored_paths, expected, "index folder {folder}");
     }
+}
+
+#[test]
+fn git_scan_skips_tracked_and_untracked_index_folder_files_and_clones() {
+    let tree = TempDir::new("index-folder-skip-git-clone");
+    let root = &tree.path;
+    for path in [
+        ".codegraph/tracked.ts",
+        ".codegraph/new.ts",
+        ".codegraph-wsl/tracked.ts",
+        ".codegraph-wsl/new.ts",
+        ".idx/tracked.ts",
+        ".idx/new.ts",
+        ".idx/clone/inside.ts",
+        "tracked.ts",
+        "new.ts",
+    ] {
+        write(root, path, "x");
+    }
+    git(root, &["init", "-q"]);
+    git(&root.join(".idx/clone"), &["init", "-q"]);
+    git(root, &["add", "-f", ".codegraph/tracked.ts", ".codegraph-wsl/tracked.ts", ".idx/tracked.ts", "tracked.ts"]);
+    let config = ScanConfig { index_folder: ".idx".into(), ..ScanConfig::default() };
+    let mut files = scan_directory_with_options(root, &config, None, None);
+    files.sort();
+    assert_eq!(files, ["new.ts", "tracked.ts"]);
+}
+
+#[test]
+fn git_scan_recurses_into_an_untracked_clone() {
+    let tree = TempDir::new("index-folder-skip-git-recurse");
+    let root = &tree.path;
+    for path in ["tracked.ts", "new.ts", "sub/src/two.ts"] {
+        write(root, path, "x");
+    }
+    git(&root.join("sub"), &["init", "-q"]);
+    git(root, &["init", "-q"]);
+    git(root, &["add", "tracked.ts"]);
+    let config = ScanConfig { index_folder: ".codegraph".into(), ..ScanConfig::default() };
+    let mut files = scan_directory(root, &config);
+    files.sort();
+    assert_eq!(files, ["new.ts", "sub/src/two.ts", "tracked.ts"]);
+    assert_eq!(discover_embedded_repo_roots(root, &config), ["sub/"]);
 }

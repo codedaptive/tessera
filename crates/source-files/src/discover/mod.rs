@@ -11,8 +11,7 @@
 //! `::shared::GitignoreRules`, the generic pattern matcher; `git/` holds the git-backed listing, `walk/` the
 //! directory walk and path helpers. Discovery's crate-internal items are brought in here so each file names them by
 //! one path, `crate::discover::<item>`.
-//! `is_codegraph_data_dir` and `is_index_folder` are public, as `crate::is_codegraph_data_dir` and
-//! `crate::is_index_folder`: the rule sync's watcher applies, through `is_codegraph_data_dir`. `would_index` (and
+//! `is_index_folder` is public, as `crate::is_index_folder`: the rule sync's watcher applies. `would_index` (and
 //! `would_index_all` for many paths) answers, per path, whether `scan_directory_with_options` lists it (or lists the
 //! same file under another case's spelling) and, for a no, why (`IndexAnswer`).
 
@@ -44,7 +43,6 @@ pub use scan_config::ScanConfig;
 pub use scan_directory::scan_directory;
 pub use scan_directory_with_options::scan_directory_with_options;
 pub use scan_skip_stats::ScanSkipStats;
-pub use walk::is_codegraph_data_dir;
 pub use walk::is_index_folder;
 pub(crate) use env_index_folder::env_index_folder;
 pub use would_index::would_index;
