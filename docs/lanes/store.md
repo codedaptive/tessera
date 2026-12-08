@@ -105,7 +105,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     back all three, so unlike the three calls in sequence it never leaves the edges written without the rows
     deleted; a re-run resolves those rows again. `write_batch`, `delete_references_by_row_id` and `park_references`
     remain, each its own transaction.
-  - `set_metadata(key, value, updated_at)`.
+  - `set_metadata(key, value, updated_at)`: its own commit; it moves neither revision. On the overlay write handle it
+    writes the overlay only and refuses `BASE_CONTENT_REVISION_KEY` with `StoreError::PinBySetMetadata`; a store with
+    no layer writes that key.
   - `write_batch_with_metadata(&StoreBatch, metadata: &[(&str, &str)], updated_at) -> BatchReport`: the batch
     written as `write_batch` and each (key, value) set as `set_metadata`, in one write transaction: all of it or, on
     an error, none, so a sync records the revision it landed beside the rows that land it (server spec rule 11). The
@@ -132,6 +134,36 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `was_synthesis_input(path) -> bool` and `has_synthesized_edges_touching_file(path) -> bool` (the fork's query,
     with the `registeredAt` `{path}:` prefix case): the synthesis gate's reads. Call them before a file's rows are
     replaced: `delete_file_rows` and `replace_file_rows` drop the file's input row, as the fork does.
+- Index state (server spec rules 46 and 52 to 56): each store's write count (the index jobs finished on it) and its
+  incomplete mark (set while a job runs), in its own `project_metadata`:
+  - `begin_index_job(updated_at)`: sets the incomplete mark as its own commit, like `set_metadata` (it moves neither
+    revision); a reader is `ReadOnly`. `with_cold_build` calls it before its bracket opens and never clears the mark:
+    the build calls `finish_index_job` as its last write when the job finished, so a build cut short leaves it set.
+  - `finish_index_job(&StoreBatch, metadata, updated_at) -> (BatchReport, u64)` and
+    `finish_index_job_removing(&StoreBatch, metadata, removed: &[&str], updated_at) -> (BatchReport, u64)`: a job's
+    last rows, its metadata set (and, for `_removing`, each key of `removed` deleted; a key with no row is skipped),
+    the write count raised by one and the incomplete mark cleared, in one write transaction: all of it or, on an
+    error, none. Returns the batch's report and the new count. `finish_index_job` is `_removing` with nothing
+    removed. Before anything is written, a key of `removed` that is reserved (`base_content_revision`,
+    `indexed_at_commit`, `write_count`, `index_incomplete`, `layer_kind`, `revision`, `content_revision`,
+    `search_counts_pending`) is `StoreError::ReservedMetadataKey { key }`, and a key both set and removed is
+    `StoreError::MetadataSetAndRemoved { key }`; the reserved check comes first. A reader is `ReadOnly`. The revision
+    moves once; the content revision moves only when the batch changes index content.
+  - `write_count() -> u64`: the count, 0 on an index no job has finished on, including one made before the count.
+  - `completion() -> IndexCompletion`: from the store's own metadata, never a merged view: `Incomplete` when the mark
+    is set, else `Complete` when a write count is recorded, else `Unrecorded` (no job has finished on the index,
+    including an index made before rule 56).
+  - `read_one_state(read) -> StateRead<T>`: runs `read` inside a bracket of stamp reads, since the Kit has no read
+    snapshot; it takes no writer lock and writes nothing, so it works on a reader. `StateRead::Read { value, states }`
+    when no layer's stamps moved while it read, else `StateRead::Unsettled { states }` (no value) after
+    `STATE_READ_TRIES` (3) tries. `states` holds one `LayerState { layer, recorded_revision, writes, completion }` per
+    layer, top first.
+  - On a `LayeredStore`, and on its `into_store` handle: `begin_index_job`, `finish_index_job` and
+    `finish_index_job_removing` write the overlay's own mark, count, rows and metadata (removals delete overlay rows
+    only), never the base's, and check no pin; a read-only layer is `ReadOnly`. `write_count` answers the overlay's own
+    count. `completion` combines every layer's: `Incomplete` when any layer is, else `Unrecorded` when any layer is,
+    else `Complete`. Both check the pin first (`StaleLayer`). `read_one_state` brackets every layer's stamps, the
+    overlay first, and works on an overlay opened read-only.
 - Lookups:
   - `node_by_id`, `nodes_by_ids`;
   - `nodes_by_name`, `nodes_by_qualified_name`, `nodes_by_lower_name` (ASCII case, ruling S-4);
@@ -182,6 +214,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     reason). Store decodes only rows with no nodes or with errors (a clean file stores no errors). On a `LayeredStore`
     it counts the base minus the rows the overlay shadows, plus the overlay's own rows. On `FileReads` it is a
     provided method whose default decodes `all_files`, so outside implementers need no change;
+  - `no_extractor_count() -> usize`: files stored with no symbols because no extractor reads their language (rule 46's
+    `not-indexed`): no nodes, a `no_extractor` entry, and not marked by `shared::missing_symbols`, so it never
+    overlaps `failed_parse_count`. A provided method on `FileReads` (the default decodes `all_files`); `Store` decodes
+    only rows with `node_count = 0 AND errors IS NOT NULL`; `LayeredStore` takes the base's count, removes the
+    shadowed paths' count and adds the overlay's;
   - `metadata(key)`;
   - `is_name_segment_vocab_empty() -> bool`: a reader may ask; a missing table is empty;
   - `name_segment_vocab_after(after, limit) -> Vec<(segment, name)>` (S-167): at most `limit` vocab rows after the
@@ -233,7 +270,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   supertraits the five part traits `FileWrites` (`write_batch`, `replace_file_rows`, `delete_file_rows`), `EdgeWrites`
   (`delete_edges_by_key`, `max_edge_id`), `ReferenceWrites` (`park_references_by_key`, `delete_references_by_key`,
   `requeue_parked_references`, `requeue_parked_references_by_language`, `requeue_retryable_parked_references`,
-  `replace_edges_by_key_with_references`), `MetadataWrites` (`set_metadata`) and `SynthesisWrites`
+  `replace_edges_by_key_with_references`), `MetadataWrites` (`set_metadata`; `LayeredStore`'s refuses
+  `BASE_CONTENT_REVISION_KEY` with `StoreError::PinBySetMetadata`) and `SynthesisWrites`
   (`replace_synthesized_edges`); `Store` implements each by calling its inherent method. Rows are named by key, not
   rowid: `EdgeKey` (source, target, kind, line, col; `From<&Edge>`) and `ReferenceKey` (from_node_id,
   reference_name, reference_kind, line, col; `From<&UnresolvedReference>`). A reference key names every identical
@@ -248,23 +286,31 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `open_reader(overlay_path, Box<dyn OverlayBase>)` (read-only, as `Store::open_reader`: no Kit `open`, so no
   migration; a missing file is `NoIndex`, a file not marked as an overlay `NotAnOverlay`, another schema version
   `SchemaVersion`, contention past the busy timeout the retryable `StoreError::Kit`; every write is `ReadOnly`,
-  refused before any base read), `base_pin`, `pin_base` and `clear_overlay` (clears and unpins in one transaction),
-  `write_batch_with_metadata` (a batch and metadata in one overlay transaction), `write_batch_pinned` (a batch and the
-  pin in one), `own_metadata(key)` (the overlay's own value for the key, `None` when the overlay has none, never the
+  refused before any base read), `base_pin`, `clear_overlay` (clears and unpins in one transaction) and
+  `clear_overlay_removing(removed: &[&str])` (the same, and deletes the overlay's metadata row for each key of
+  `removed`; a reserved key is `ReservedMetadataKey` before anything is deleted; the layer kind and other metadata
+  stay), `write_batch_with_metadata` (a batch and metadata in one overlay transaction), `write_batch_pinned` (a batch
+  and the pin in one), `own_metadata(key)` (the overlay's own value for the key, `None` when the overlay has none, never the
   base's; pin checked, `StoreError::StaleLayer`) and `into_store` (below). `OverlayBase` (`IndexRead + SegmentVocabReads + SyncReads`), sealed by
   `LayerDepth` and `LayeredRowIds`, implemented by `Store` and `LayeredStore`. `SyncReads` (`metadata`,
   `distinct_node_names`, `pending_references_in_files_after`, `has_synthesized_edges_touching_file`,
   `was_synthesis_input`) is the reads a sync makes beyond `IndexRead`; `Store` calls its inherent methods and
   `LayeredStore` answers the merged view (`metadata`: the overlay's key, else the base's); `LayeredStore::own_metadata`
-  reads the top layer alone.
+  reads the top layer alone. `set_metadata` refuses `BASE_CONTENT_REVISION_KEY` with `StoreError::PinBySetMetadata`:
+  the pin is written by `create`, by `write_batch_pinned`, and by a `write_batch_with_metadata` or
+  `finish_index_job_removing` whose metadata carries it.
   `LayeredStore` implements `IndexRead` and `IndexWrite` as a stack: reads merge the
   layers and hide what the overlay shadows, writes go to the overlay by key. The segment vocab is the union of base and overlay rows, each pair once, in
   `(segment, name)` order, with nothing shadowed (S-167: it has no file key); the pin is checked first, as for every
   layered read. `create` pins the base's content revision
-  and refuses an existing path (`LayerExists`); a read before `pin_base` on a moved base is `StaleLayer`. Layered row ids
+  and refuses an existing path (`LayerExists`); a read before `write_batch_pinned` (or a `write_batch_with_metadata`
+  carrying the pin) on a moved base is `StaleLayer`. Layered row ids
   are `depth << 40 | rowid`. `max_edge_id` on a stack is `encode(depth, overlay's highest edge id)`. It is above every
   base id and below every overlay edge written later, so a rebind's `counted_up_to` counts what one index's watermark
   counts (server spec rule 11).
+  A removal deletes overlay rows only: the removed key's `own_metadata` is then `None` and the merged `metadata`
+  answers from the next layer down that holds it, else the base (server spec rule 46). A sync that needs a layer's own count or
+  value reads it with `own_metadata`, never the merged `metadata`.
   `LayeredStore::into_store` turns a stack into the overlay write handle, a `Store` whose methods with a layered-trait
   counterpart answer the merged view or write the overlay only, never the base; its connection is the overlay's. The
   row-id writes (above) and the resolution-edge reads (`resolution_edges_by_source_language`,
@@ -297,9 +343,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
   `edge_kind_counts`, `file_language_counts`, `parsed_file_counts() -> Vec<(Language, files, parsed)>` (a file is
   parsed when its `node_count > 1` or it has a node whose kind is not `file`; ordered by `Language::as_str`);
-  `failed_parse_count() -> usize` (the file reads above).
+  `failed_parse_count() -> usize` and `no_extractor_count() -> usize` (the file reads above).
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly, OverlayNeedsBase { path },
-  StaleLayer { pinned: Option<u64>, base: u64 }, NotAnOverlay { path }, LayerExists { path }}`, `StoreBatch`, `BatchReport`,
+  StaleLayer { pinned: Option<u64>, base: u64 }, NotAnOverlay { path }, LayerExists { path }, PinBySetMetadata,
+  ReservedMetadataKey { key }, MetadataSetAndRemoved { key }}`, `StoreBatch`, `BatchReport`,
   `ReplaceReport`, `ResolveBatchReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge,
   source_file_path, source_language }`, `ImportInto { file_path, language, ref_name: Option<String> }`,
   `NameSubstringOptions { kinds: Vec<NodeKind>, languages: Vec<Language>, limit: i64, exclude_prefix: bool }`,
@@ -310,7 +357,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   made). The call may be retried once the other writer is done. False for every other error.
 - `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (9), and the overlay's
   `project_metadata` keys and values `LAYER_KIND_KEY`, `LAYER_KIND_INDEX`, `LAYER_KIND_OVERLAY` and
-  `BASE_CONTENT_REVISION_KEY` (`LayeredStore::create` writes `LAYER_KIND_KEY` and `BASE_CONTENT_REVISION_KEY`).
+  `BASE_CONTENT_REVISION_KEY` (`LayeredStore::create` writes `LAYER_KIND_KEY` and `BASE_CONTENT_REVISION_KEY`;
+  `write_batch_pinned` and `write_batch_with_metadata` rewrite the pin in an overlay write transaction, and
+  `set_metadata` on a `LayeredStore` or its `into_store` handle refuses it with `StoreError::PinBySetMetadata`).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
   `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-49):
   `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
@@ -439,7 +488,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `store_index_layer.rs`), `LayerId`, and `SegmentVocabReads` (`segment_vocab_reads.rs`,
     `store_segment_vocab_reads.rs`);
   - `overlay/`: `LayeredStore` (`layered_store.rs`) and its lifecycle (`create`, `open`, `open_reader`, `base_pin`,
-    `pin_base`, `clear_overlay`), `OverlayBase`, `ShadowedReads` (what the overlay hides), the merged reads and writes
+    `write_batch_pinned`, `clear_overlay`, `clear_overlay_removing`), `OverlayBase`, `ShadowedReads` (what the
+    overlay hides), the merged reads and writes
     (`layered_*_reads.rs`, among them `layered_segment_vocab_reads.rs`, `layered_*_writes.rs`, `merged_*.rs`) and the layered row ids (`encode`, `decode`);
   - `keys/`: `EdgeKey` and `ReferenceKey`, each with its `From` conversion;
   - `synthesis/`: `replace_synthesized_edges` (`synthesis_replace_report.rs`), `was_synthesis_input`,
@@ -659,9 +709,14 @@ index (EXPLAIN).
 ## Dependencies
 - **In:** `crate::shared`, `persistence-kit`.
 - **Version control (in `shared`, MISSION Done 9):** `shared` asks version control only through ccvcslib.
-  `shared::git` depends on ccvcslib directly and calls `GitVcs` (`working_copy_root`, `shared_store`, and the no-spawn
-  `own_repository` for `git_root_by_stat`'s ancestor walk, where a `.git` that is neither folder nor file marks no
-  root). It re-exports ccvcslib's `GitEnvPolicy` and nothing of the `vcs` crate.
+  `shared::git` depends on ccvcslib directly. It re-exports ccvcslib's `Vcs` and `GitEnvPolicy`, and nothing of the
+  `vcs` crate, and exports `default_vcs`, the program's one choice of `Vcs` (ccvcslib's `GitVcs` under its default
+  policy). `git_common_dir` asks `default_vcs()` for `shared_store`; `git_root_by_stat` asks its `own_repository` up
+  the ancestors, spawning no process, where a `.git` that is neither folder nor file marks no root.
+  `working_copy_root(vcs: &dyn Vcs, dir)` asks the caller's `Vcs` (nearest existing directory, canonical, `None`
+  outside a repository); `git_worktree_root(dir, GitEnvPolicy)` asks `GitVcs` under the caller's policy. The rest are
+  path helpers (`canonical_path`, `canonical_with_missing_tail`, `is_same_or_below`, `nearest_existing_directory`,
+  `resolve_path`).
 - **Out:** nothing in the crate calls `store` yet. The builder (sync), the tools and the server are its callers.
 
 ## Validation

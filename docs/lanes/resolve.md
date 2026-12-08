@@ -988,7 +988,8 @@ document must follow the trait above (20 methods, project-relative paths except 
 The resolver gives each edge a fixed score for the way it bound that edge, the same as the fork's for each method
 and case (server spec, rule 51). The score ranks edges from those bound by an import, a qualified name or a known
 type down to those bound by a name alone. It is not a probability and is not calibrated: 0.9 does not mean nine in
-ten such edges are right. A Rust-only case with no fork line takes the value of the fork's nearest case.
+ten such edges are right. A Rust-only case with no fork line takes the value of the fork's nearest case. A
+multi-segment Rust type path has no value of its own: the shared steps answer it.
 
 Paths: `rb/` = crates/resolve-base/src/import_resolver, `r/` = crates/resolve/src. Fork (pin 4fdda779, src/resolution): IR = import-resolver.ts, NM = name-matcher.ts, IX = index.ts, `fw/` = frameworks/. IM = InstanceMethod, QN = QualifiedName, EM = ExactMatch, FR = FunctionRef. All rows are **match** unless marked.
 
@@ -1042,44 +1043,44 @@ Paths: `rb/` = crates/resolve-base/src/import_resolver, `r/` = crates/resolve/sr
 | 46 | 0.95 | FilePath | exact file path | r/name_match/match_by_file_path.rs:34 | NM:91 |
 | 47 | 0.85 | FilePath | closest of several files | r/name_match/match_by_file_path.rs:41 | NM:110 |
 | 48 | 0.7 | FilePath | the only file | r/name_match/match_by_file_path.rs:44 | NM:120 |
-| 49 | 0.95 | QN | exact qualified name, only hit | r/name_match/match_by_qualified_name.rs:63 | NM:15275 |
-| 50 | 0.95 | QN | exact qualified name, call site's own file among several | r/name_match/match_by_qualified_name.rs:68 | NM:15290 |
-| 51 | 0.85 | QN | suffix match at a scope boundary | r/name_match/match_by_qualified_name.rs:99 | NM:15344 |
+| 49 | 0.95 | QN | exact qualified name, only hit | r/name_match/match_by_qualified_name.rs:84 | NM:15275 |
+| 50 | 0.95 | QN | exact qualified name, call site's own file among several | r/name_match/match_by_qualified_name.rs:89 | NM:15290 |
+| 51 | 0.85 | QN | suffix match at a scope boundary | r/name_match/match_by_qualified_name.rs:120 | NM:15344 |
 | 52 | 0.85 | QN | Erlang qualified name, one arity | r/name_match/match_by_qualified_name/erlang/match_erlang_qualified.rs:37 | NM:15318 |
 | 53 | 0.95 | EM | Erlang local arity | r/name_match/match_by_qualified_name/erlang/match_erlang_arity.rs:49 | NM:32744 |
 | 54 | 0.9 | EM | Erlang chosen arity | r/name_match/match_by_qualified_name/erlang/match_erlang_arity.rs:56 | NM:32752 |
 | 55 | 0.8 | EM | Erlang single candidate | r/name_match/match_by_qualified_name/erlang/match_erlang_arity.rs:65 | NM:32760 |
 | 56 | 0.7 / 0.4 | EM | Erlang. Rule: near gives 0.7, else 0.4 | r/name_match/match_by_qualified_name/erlang/match_erlang_arity.rs:69 | NM:32768 |
-| 57 | 0.9 | EM | exact name, Rust/Go member short-cut | r/name_match/match_by_exact_name.rs:73 | NM:14728 |
-| 58 | 0.9 / 0.5 | EM | exact name. Rule: 0.5 across language families, else 0.9 | r/name_match/match_by_exact_name.rs:149,151 | NM:14709 |
+| 57 | 0.9 | EM | exact name, enclosing-class member short-cut (Java, Scala, Python, JS/TS) | r/name_match/match_by_exact_name.rs:74 | NM:14728 |
+| 58 | 0.9 / 0.5 | EM | exact name. Rule: 0.5 across language families, else 0.9 | r/name_match/match_by_exact_name.rs:152,154 | NM:14709 |
 | 59 | 0.9 | EM | exact name among several: unique or decisive | r/name_match/exact_name_confidence.rs:28 | NM:14764 |
 | 60 | 0.8 | EM | exact name: the closest copy | r/name_match/exact_name_confidence.rs:32 | NM:14765 |
 | 61 | 0.7 / 0.4 | EM | exact name. Rule: proximity >= 30 gives 0.7, else 0.4 | r/name_match/exact_name_confidence.rs:34,36 | NM:14766 |
 | 62 | 0.5 / 0.3 | Fuzzy | in the language family / across families | r/name_match/fuzzy/match_fuzzy.rs:110,112 | NM:32209 |
 | 63 | 0.85 | EM | ArkUI attribute | r/name_match/match_arkui_attribute.rs:42 | NM:32660 |
 | 64 | 0.8 | QN | other supertype named | r/name_match/other_supertype_named.rs:74 | NM:32344 |
-| 65 | 0.85 | QN | class receiver: the class's own method, or a PHP facade's | r/name_match/method_call/class_receiver_strategy.rs:48 | NM:25161, 25166 |
-| 66 | 0.8 | QN | class receiver: inherited class method | r/name_match/method_call/class_receiver_strategy.rs:66 | NM:25172 |
-| 67 | 0.8 | IM | capitalized receiver | r/name_match/method_call/capitalized_receiver_strategy.rs:37 | NM:25285 |
-| 68 | 0.7 / 0.65 | IM | method-name guess: the only candidate / a receiver-word guess | r/name_match/method_call/method_name_strategy.rs:59 / :66 | NM:25441 / 25535 |
+| 65 | 0.85 | QN | class receiver: the class's own method, or a PHP facade's | r/name_match/method_call/class_receiver_strategy.rs:69 | NM:25161, 25166 |
+| 66 | 0.8 | QN | class receiver: inherited class method | r/name_match/method_call/class_receiver_strategy.rs:87 | NM:25172 |
+| 67 | 0.8 | IM | capitalized receiver | r/name_match/method_call/capitalized_receiver_strategy.rs:62 | NM:25285 |
+| 68 | 0.7 / 0.65 | IM | method-name guess: the only candidate / a receiver-word guess | r/name_match/method_call/method_name_strategy.rs:64 / :71 | NM:25441 / 25535 |
 | 69 | 0.85 | QN | `Receiver.method` through a class named `Receiver` (every language but Rust and Swift) | r/name_match/match_class_method.rs:58 | NM:25161 |
 | 70 | 0.8 | IM | ES5 prototype method | r/name_match/method_call/es5_prototype_method.rs:51 | NM:31220 |
 | 71 | 0.9 | IM | `new X().m()` receiver | r/name_match/method_call/match_new_receiver_call.rs:36 | NM:31209 |
-| 72 | 0.9 | IM | typed receiver (declared local or member) | r/name_match/method_call/typed_receiver_call.rs:127 | NM:24817, 25066 |
+| 72 | 0.9 | IM | typed receiver (declared local or member) | r/name_match/method_call/typed_receiver_call.rs:137 | NM:24817, 25066 |
 | 73 | 0.9 | IM | Objective-C receiver | r/name_match/method_call/objc_receiver_call.rs:31 | NM:24839 |
-| 74 | 0.9 | IM | PHP `$this->prop` call | r/name_match/php/php_this_property_call.rs:38, 40 | NM:24436, 24442 |
+| 74 | 0.9 | IM | PHP `$this->prop` call | r/name_match/php/php_this_property_call.rs:34, 36 | NM:24436, 24442 |
 | 75 | 0.9 | IM | PHP typed receiver | r/name_match/php/php_typed_receiver.rs:43, 50 | NM:24827, 24839 |
-| 76 | 0.9 | IM | Python receiver: typed local; module-global instance | r/name_match/receiver_type/python_receiver_call.rs:51; :65 | NM:24748; 24655 |
+| 76 | 0.9 | IM | Python receiver: typed local or pytest fixture-typed parameter; module-global instance | r/name_match/receiver_type/python_receiver_call.rs:51; :65 | NM:24588, 24639 (type read), 24839 (value); 24655 |
 | 77 | 0.9 | IM | JVM receiver's declared type | r/name_match/jvm_receiver/match_jvm_receiver_call.rs:24,83 | NM:25066 |
 | 78 | 0.9 | IM | Java static field call | r/name_match/jvm_receiver/match_java_static_field_call.rs:25, 65, 70, 118 | NM:21712-21785 (:21734) |
-| 79 | 0.9 | IM | Rust shared receiver: Pin wrapper; declared type | r/name_match/method_call/rust_shared_receiver_call.rs:53; :81 | NM:29544; 24748 |
+| 79 | 0.9 | IM | Rust shared receiver: Pin wrapper; inferred type | r/name_match/method_call/rust_shared_receiver_call.rs:53; :81 | NM:29544; 24839 |
 | 80 | 0.85 | IM | dotted chain on a constructor or declared return type | r/name_match/call_chain/match_dotted_call_chain.rs:51 | NM:21004, 21057 |
 | 81 | 0.8 | IM | dotted chain, guessed receiver class (ObjC, Pascal) | r/name_match/call_chain/match_dotted_call_chain.rs:17,80 | NM:21041, 21053 |
 | 82 | 0.85 | IM | Rust scoped chain (`T::new().m`) | r/name_match/call_chain/match_scoped_call_chain.rs:32 | NM:20931 |
 | 83 | 0.85 | QN / IM | Dart chain link: static member / instance member | r/name_match/dart_scope/chain_type/match_dart_chain_link.rs:15,49 / :54 | NM:5402 / 5405 |
 | 84 | 0.9 | IM | Dart member read (getter) | r/name_match/dart_scope/members/match_dart_member_read.rs:61 | NM:6391 |
 | 85 | 0.85 | IM | member on an object-path holder | r/name_match/literal_holder/match_object_path_member.rs:14,57 | NM:16113 |
-| 86 | 0.85 | IM | object-literal binding: local / target | r/name_match/literal_holder/resolve_object_literal_binding.rs:17,143,151 | NM:15618, 15624 |
+| 86 | 0.85 | IM | object-literal binding: local / target | r/name_match/literal_holder/resolve_object_literal_binding.rs:18 | NM:15618, 15624 |
 | 87 | 0.85 | IM | TS this-field call | r/name_match/ts_this_field/ts_field_call.rs:14, 55, 58, 69 | NM:31041, 31053, 31066, 31068 |
 | 88 | 0.9 | IM | JS `super` call | r/js/super_calls/match_js_super_call.rs:32 | js-super-calls.ts:59 |
 | 89 | 0.85 / 0.8 | IM | Python method on a class. Rule: own 0.85, inherited 0.8 | r/python/attr_call/python_method_on_class.rs:22 | NM:28511 |
@@ -1099,8 +1100,8 @@ Paths: `rb/` = crates/resolve-base/src/import_resolver, `r/` = crates/resolve/sr
 | 103 | 0.85 | IM | Rust derived trait method | r/rust/calls/rust_derived_trait_method.rs:56 | NM:29663 |
 | 104 | 0.9 | QN | Rust `self.m()` (including through a wrapper) | r/rust/receivers/match_rust_self_call.rs:89 | NM:29400, 29409 |
 | 105 | 0.9 / 0.8 | QN | Rust `Self::m` path. Rule: same file 0.9, else 0.8 | r/rust/paths/match_rust_self_path.rs:51, 58 | NM:11794 |
-| 106 | 0.9 / 0.8 | QN | Rust multi-segment type path method, same rule | r/rust/paths/match_rust_type_path_method.rs:70, 72 | **no fork line found** (same rule as NM:11794) |
-| 107 | 0.9 | IM | Rust outside-trait alias path | r/rust/paths/match_rust_trait_path.rs:54 | **no fork line found** |
+| 106 | 0.7 | IM | Rust outside-trait `use` alias, one impl (the shared method-name step) | r/name_match/method_call/method_name_strategy.rs:64 | NM:25441 |
+| 107 | 0.65 | IM | Rust outside-trait `use` alias, receiver-word guess | r/name_match/method_call/method_name_strategy.rs:71 | NM:25535 |
 | 108 | 0.9 | QN | Swift type path call | r/swift/type_visibility/resolve_swift_type_path_call.rs:105 | swift-type-visibility.ts:646 |
 | 109 | 0.9 | QN | Swift qualified supertype | r/swift/type_visibility/resolve_swift_qualified_supertype.rs:27 | swift-type-visibility.ts:664 |
 | 110 | 0.9 | QN | Swift type call | r/swift/type_visibility/resolve_swift_type_call.rs:137 | swift-type-visibility.ts:1183 |
@@ -1129,3 +1130,6 @@ Paths: `rb/` = crates/resolve-base/src/import_resolver, `r/` = crates/resolve/sr
 | 133 | rule | — | an import answer at >= 0.9 returns at once | r/driver/resolve_framework_or_ordinary.rs:58 | IX:2055 |
 | 134 | rule | — | between candidates the higher wins; of two equal ones the first stays | r/driver/higher_confidence.rs:11 | IX:2004, 2075, 2139 |
 | 135 | rule | — | each `also_targets` edge carries the resolution's confidence; the edge metadata records it | r/driver/create_edges.rs:10; r/driver/edge_metadata.rs:18 | IX:2219 |
+| 136 | 0.85 ×3, 0.7, 0.8 | Framework | ASP.NET conventions: Controller; Service or I-prefixed; Repository; model; ViewModel or Dto | r/frameworks/aspnet/resolve_aspnet.rs:32-36 | fw/csharp.ts:80, 93, 106, 119, 132 |
+| 137 | 0.9 | Import | Razor `@using` name | r/driver/razor/resolve_razor_using.rs:34 | IX:3950 |
+| 138 | 0.9 | IM | C# `using` alias receiver | r/name_match/csharp_receiver/csharp_receiver_guesses.rs:48 | NM:25208 |

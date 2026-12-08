@@ -69,7 +69,8 @@ README.md and CHANGELOG.md, or the code.
 - Languages: crates/shared/src/language.rs
 - Index location and file name: crates/store/src/location/
 - Refused directories: crates/shared/src/sensitive_path/
-- Git calls: crates/vcs/src/
+- Version control (ccvcslib): crates/shared/src/git/ (default_vcs, the one choice of Vcs, and the git helpers);
+  crates/vcs/src/ re-exports the ccvcslib types its callers use
 - Git hooks: crates/index/src/hooks/
 - Build and test entry points: Makefile, scripts/test_one.sh
 
