@@ -18,6 +18,7 @@
 //! and its diff and store seams are checked on their own (`blast_changed_files`, `blast_store_over`).
 //! CLI-chosen roots replace tool index selection and skip the worktree notice, while `codegraph_status` keeps its own
 //! worktree warning (`tool_cli_index_root`).
+//! Xiu Part B answers over indexed Rust and Python fixtures (`xiu_references`, `xiu_reachable`, `xiu_orphaned_by`).
 
 mod blast_changed_files;
 mod blast_repo;
@@ -125,3 +126,7 @@ mod tool_support_neighbour_focus;
 mod tool_support_neighbour_unlinked_cut;
 mod tool_support_open_indexed_project;
 mod xiu_is_stale;
+mod xiu_b_fixture;
+mod xiu_references;
+mod xiu_reachable;
+mod xiu_orphaned_by;

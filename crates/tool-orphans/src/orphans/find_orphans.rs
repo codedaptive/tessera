@@ -3,13 +3,11 @@
 
 use super::added_symbols::added_symbols;
 use super::classify::classify;
-use super::load_containers::load_containers;
-use super::load_uses::load_uses;
 use super::mention_check::mention_check;
+use super::prepare_run::prepare_run;
 use super::run_state::RunState;
 use super::span_lines::span_lines;
 use super::unresolved_check::unresolved_check;
-use super::with_details::with_details;
 use super::{OrphansError, OrphansIo, OrphansStore};
 use crate::report::{Excluded, OrphanEntry, OrphansReport};
 use std::cmp::Ordering;
@@ -28,14 +26,7 @@ pub fn find_orphans(
 ) -> Result<OrphansReport, OrphansError> {
     let (raw, pre_image_unread) = added_symbols(store, changed, io)?;
     let mut st = RunState::new(store, io);
-    let added = with_details(&mut st, &raw)?;
-    for language in ["rust", "swift"] {
-        if added.iter().any(|s| s.language == language) {
-            st.parsed_languages.push(language.to_string());
-        }
-    }
-    load_containers(&mut st, &added)?;
-    load_uses(&mut st, &added)?;
+    let added = prepare_run(&mut st, &raw)?;
     let mut report = OrphansReport {
         added: added.len(),
         orphans: Vec::new(),

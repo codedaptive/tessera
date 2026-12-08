@@ -3,7 +3,7 @@
 //! (`OrphansIo`).
 //!
 //! Lead allowance (tools-orphans): a bridge allowed past 150 lines because it only declares and re-exports this
-//! folder's files and declares their test siblings (small-files rules 3 and 5): about half of its code lines are 47
+//! folder's files and declares their test siblings (small-files rules 3 and 5): about half of its code lines are 52
 //! test-only declarations, two lines each.
 
 mod added_symbols;
@@ -16,6 +16,9 @@ mod conforming_types;
 mod contains_word;
 mod counted_uses;
 mod escape_name;
+mod exclusion;
+mod exclusion_kind;
+mod external_by_type;
 mod external_requirements;
 mod failed_ref;
 mod file_lines;
@@ -25,6 +28,8 @@ mod find_orphans;
 mod has_attribute;
 mod has_mark;
 mod hit_lines;
+mod implementation_kind;
+mod implementation_of;
 mod implements_indexed;
 mod incoming_use;
 mod inside_of;
@@ -59,6 +64,7 @@ mod orphans_completeness;
 mod orphans_io;
 mod orphans_store;
 mod outside_count;
+mod prepare_run;
 mod ref_rank;
 mod run_orphans;
 mod run_state;
@@ -72,7 +78,12 @@ mod swift_group;
 mod text_hit;
 mod type_kinds;
 mod unresolved_check;
+mod used_container;
 mod with_details;
+
+pub mod orphaned_by;
+pub mod reach;
+pub mod references;
 
 pub use base_required::base_required;
 pub use candidate_kinds::CANDIDATE_KINDS;
@@ -120,6 +131,10 @@ mod counted_uses_tests;
 #[cfg(test)]
 mod escape_name_tests;
 #[cfg(test)]
+mod exclusion_tests;
+#[cfg(test)]
+mod external_by_type_tests;
+#[cfg(test)]
 mod external_requirements_tests;
 #[cfg(test)]
 mod fake_file_reads_tests;
@@ -141,6 +156,8 @@ mod find_orphans_tests;
 mod has_attribute_tests;
 #[cfg(test)]
 mod has_mark_tests;
+#[cfg(test)]
+mod implementation_of_tests;
 #[cfg(test)]
 mod implements_indexed_tests;
 #[cfg(test)]
@@ -182,6 +199,8 @@ mod orphans_error_from_store_error_tests;
 #[cfg(test)]
 mod outside_count_tests;
 #[cfg(test)]
+mod prepare_run_tests;
+#[cfg(test)]
 mod ref_rank_tests;
 #[cfg(test)]
 mod run_orphans_tests;
@@ -195,5 +214,7 @@ mod span_lines_tests;
 mod swift_group_tests;
 #[cfg(test)]
 mod unresolved_check_tests;
+#[cfg(test)]
+mod used_container_tests;
 #[cfg(test)]
 mod with_details_tests;

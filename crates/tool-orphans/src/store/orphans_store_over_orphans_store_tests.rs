@@ -58,8 +58,8 @@ fn incoming_uses_joins_nodes_filters_non_uses_and_preserves_fields() {
     let mut got = orphans_store_over(&reads).incoming_uses(&ids(&["dst", "missing"])).unwrap();
     got.sort_by(|a, b| a.kind.cmp(&b.kind));
     assert_eq!(got, vec![
-        IncomingUse { source:"src".into(), target:"dst".into(), target_path:"target.rs".into(), kind:"calls".into(), line:30, metadata:None, source_name:"Caller".into(), source_path:"caller.rs".into(), source_start:30, source_end:44, source_start_column:4, source_end_column:17 },
-        IncomingUse { source:"src".into(), target:"dst".into(), target_path:"target.rs".into(), kind:"references".into(), line:16, metadata:Some(json!({"resolvedBy":"scope"}).as_object().unwrap().clone()), source_name:"Caller".into(), source_path:"caller.rs".into(), source_start:30, source_end:44, source_start_column:4, source_end_column:17 },
+        IncomingUse { source:"src".into(), target:"dst".into(), target_path:"target.rs".into(), kind:"calls".into(), line:30, recorded_line:None, column:None, metadata:None, source_name:"Caller".into(), source_path:"caller.rs".into(), source_start:30, source_end:44, source_start_column:4, source_end_column:17 },
+        IncomingUse { source:"src".into(), target:"dst".into(), target_path:"target.rs".into(), kind:"references".into(), line:16, recorded_line:Some(16), column:None, metadata:Some(json!({"resolvedBy":"scope"}).as_object().unwrap().clone()), source_name:"Caller".into(), source_path:"caller.rs".into(), source_start:30, source_end:44, source_start_column:4, source_end_column:17 },
     ]);
 }
 

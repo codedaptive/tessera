@@ -2424,6 +2424,7 @@ dependencies = [
  "shared",
  "source-files",
  "store",
+ "strip-comments",
  "tool-support",
  "tree-sitter",
  "vcs",

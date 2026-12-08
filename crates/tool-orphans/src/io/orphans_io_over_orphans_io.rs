@@ -1,6 +1,6 @@
 //! `OrphansIo` for `OrphansIoOver`.
 
-use super::OrphansIoOver;
+use super::{OrphansIoOver, ProjectIo};
 use crate::orphans::{OrphansIo, SearchHits};
 use tool_support::queries_shared::ChangedFile;
 
@@ -12,12 +12,9 @@ impl OrphansIo for OrphansIoOver<'_> {
         self.vcs.file_at_revision(self.root, &self.merge_base, path).ok().flatten()
     }
 
-    /// The file's current text, read only when its real location is inside the root (fork
-    /// `validatePathWithinRoot`): a path leading outside, a missing file or a failed read is `None`. Invalid UTF-8
-    /// is replaced with U+FFFD, as the fork's `readFileSync(_, 'utf8')` decodes it.
+    /// The file's current text, as `ProjectIo` reads it under the same root.
     fn source(&self, path: &str) -> Option<String> {
-        let bytes = std::fs::read(graph::disk::path_within_root(self.root, path)?).ok()?;
-        Some(String::from_utf8_lossy(&bytes).into_owned())
+        ProjectIo { root: self.root, search: self.search }.source(path)
     }
 
     /// The `search` closure's answer for `pattern` and `max_hits`, unchanged.

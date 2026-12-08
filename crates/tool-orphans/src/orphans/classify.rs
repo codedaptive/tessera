@@ -1,22 +1,15 @@
-//! `classify`: the exclusions and the orphan rule over the added symbols (fork orphans.ts `findOrphans`, "classify").
+//! `classify`: the orphan rule over the added symbols, after the `exclusion` chain (fork orphans.ts `findOrphans`, "classify").
 
-use super::conforming_types::conforming_types;
 use super::counted_uses::counted_uses;
-use super::is_entry::is_entry;
-use super::is_test::is_test;
-use super::member_check::member_check;
-use super::member_check_kind::MemberCheck;
-use super::member_kinds::MEMBER_KINDS;
+use super::exclusion::exclusion;
+use super::exclusion_kind::Exclusion;
+use super::external_by_type::external_by_type;
 use super::run_state::RunState;
 use super::suspect::Suspect;
 use super::{is_guess, IncomingUse, OrphanNode};
 use crate::report::{GuessEdge, GuessedEntry, OrphanEntry, OrphansReport};
 use serde_json::Value;
-use std::collections::HashSet;
 use store::StoreError;
-
-/// Names the constructor exclusion applies to.
-const CONSTRUCTOR_NAMES: [&str; 4] = ["constructor", "init", "__init__", "new"];
 
 /// Classifies each added symbol, in order: excluded as a test, an entry point, an implementation, or a constructor of
 /// a used type (each counted in `report.excluded`); used, when it has a certain counted use (dropped); guessed, when
@@ -27,33 +20,28 @@ pub(super) fn classify(
     added: &[OrphanNode],
     report: &mut OrphansReport,
 ) -> Result<Vec<Suspect>, StoreError> {
-    let mut member_types = Vec::new();
-    let mut seen = HashSet::new();
-    for s in added.iter().filter(|s| MEMBER_KINDS.contains(&s.kind.as_str())) {
-        member_types.extend(conforming_types(st, s).into_iter().map(|t| t.id).filter(|id| seen.insert(id.clone())));
-    }
-    let external_by_type = st.store.external_conformances(&member_types)?;
+    let external_by_type = external_by_type(st, added)?;
     let mut suspects = Vec::new();
     for s in added {
-        if is_test(st, s)? {
-            report.excluded.test += 1;
-            continue;
-        }
-        if is_entry(st, s)? {
-            report.excluded.entry += 1;
-            continue;
-        }
-        let external_conformances = match member_check(st, s, &external_by_type)? {
-            MemberCheck::Implementation => {
+        let external_conformances = match exclusion(st, s, &external_by_type)? {
+            Exclusion::Test => {
+                report.excluded.test += 1;
+                continue;
+            }
+            Exclusion::Entry => {
+                report.excluded.entry += 1;
+                continue;
+            }
+            Exclusion::Implementation => {
                 report.excluded.implementation += 1;
                 continue;
             }
-            MemberCheck::Unproven(external) => external,
+            Exclusion::Constructor => {
+                report.excluded.constructor += 1;
+                continue;
+            }
+            Exclusion::Kept(external) => external,
         };
-        if CONSTRUCTOR_NAMES.contains(&s.name.as_str()) && used_container(st, s) {
-            report.excluded.constructor += 1;
-            continue;
-        }
         let uses = counted_uses(st, s);
         let entry = OrphanEntry {
             id: s.id.clone(),
@@ -79,12 +67,6 @@ pub(super) fn classify(
         }
     }
     Ok(suspects)
-}
-
-/// Whether one of `s`'s containing types has a counted use.
-fn used_container(st: &mut RunState<'_>, s: &OrphanNode) -> bool {
-    let types = st.containing.get(&s.id).cloned().unwrap_or_default();
-    types.iter().any(|t| !counted_uses(st, t).is_empty())
 }
 
 /// The guessed uses as reported, by source path, then line, then source id. Each use was judged by `is_guess`

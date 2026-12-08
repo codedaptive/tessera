@@ -16,9 +16,9 @@ pub struct OrphanNode {
     pub start_line: u32,
     /// Last line, 1-based, inclusive.
     pub end_line: u32,
-    /// The index's start column (UTF-8 bytes, 0-based).
+    /// The index's start column (UTF-16 code units, 0-based).
     pub start_column: u32,
-    /// The index's end column.
+    /// The index's end column (UTF-16 code units, 0-based).
     pub end_column: u32,
     /// The node's language as the index records it.
     pub language: String,

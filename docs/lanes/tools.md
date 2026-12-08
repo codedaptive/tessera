@@ -16,9 +16,11 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 
 Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast, orphans and suspects are on main. `codegraph_symbol`, `codegraph_symbols_in` (crate `tool-symbol`) and `codegraph_changed` (crate `tool-changed`) are registered by `tool_registry()` (`crates/cli/src/registry/tool_registry.rs`); `codegraph_parse_check` (crate `tool-parse-check`) is a handler and tool in its own crate, not yet registered. "Tools served" has the table.
 
+`codegraph_references`, `codegraph_reachable` and `codegraph_orphaned_by` are built in tool-orphans and proven by the `xiu_*` ZITs in `crates/tessera/tests/tools`. `tool_registry()` does not register them yet. `from_outside` lacks rule 60's workspace-boundary condition until order `tools-xiu-part-c` adds it (resolve's `workspace_unit` API is on develop, d1d3cd76c).
+
 ## Boundary
 
-**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-symbol`, `tool-changed`, `tool-parse-check`, `tool-nav`, `tool-status`, `tool-blast`, `tool-orphans`, `tool-suspects`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
+**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-symbol`, `tool-changed`, `tool-parse-check`, `tool-nav`, `tool-status`, `tool-blast`, `tool-orphans` (also `orphans/{references,reach,orphaned_by}` and `handlers/{references,reachable,orphaned_by}`), `tool-suspects`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
 
 **Consumes, by import (counted with grep over `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src`, not every use reviewed):**
 
@@ -76,9 +78,11 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   over its base for reading: the graph's store is `LayeredStore::open_reader` (merged reads), and search uses the
   base's sidecar plus the overlay's own node ids (`SearchOptions::layer_node_ids`). Failures take `open`'s message
   form (`database_open_error`); a read of an overlay whose base has moved fails with `StoreError::StaleLayer`'s text.
+- `IndexedProject::has_base()`: `project/indexed_project_has_base.rs`. True on an overlay opened over its base (`open_overlay`), false on a plain index; `codegraph_reachable` reads it for `from_outside`.
 
 **Xiu helpers** (`handlers/xiu/`, exported as `::tool_support::handlers::xiu`)
 
+- `handlers/xiu` holds the Xiu helpers and the symbol lookup the answers share: `id_file`, `root_relative`, `symbol_lookup`, `file_stale`, `indexes_path` (with `NOT_INDEXED`), `symbol_answer_of`, `not_found`, `behind`, `answer_of`, `lookup_target` (the one symbol a Part B argument names, or the `candidates`/`not_found` object) and `files_json` (the `files` array of a Part B answer), beside `is_stale`, `catch_up`, `byte_range`, `bytes_hash`, `candidates_json` and `SymbolId`.
 - `bytes_hash(bytes: &[u8]) -> String`: the lowercase hex SHA-256 of a file's raw disk bytes, the answers' `hash`.
 - `is_stale(record: Option<&FileRecord>, path) -> bool`: the file is behind its index record; tool-node's
   `is_file_stale_on_disk` calls it.
@@ -254,6 +258,7 @@ server spec rules 33-36)
   `::tool_support::handlers`. The JSON sibling of `one_state_text` and `answer_in_one_state`: the answer gets
   `completeness` when it has one, `indexState`, then `staleFiles` when `stale` names a file; an `Answer` with an empty
   body is the object `{"message": tail}`, which then gets those keys; a store error is a tool failure.
+- `answer_json_in_one_state_caught_up(project, fresh_sync, read)`: `::tool_support::handlers`. A tool's JSON answer read in one state of the index, caught up once first when the read used a stale file and a fresh-sync handle is lent (rules 54, 55). It reads through `read_caught_up`, as `answer_in_one_state_caught_up` does for text.
 - tool-support helpers of those answers: `format_refusal(got: Option<&str>) -> String` (`::tool_support::handlers`; the
   `format` refusal text, "Edge marks" above); `stale_block(stale)` (the `Stale:` lines with a closing newline, or
   empty), `unsettled_text(states)` and `unsettled_json(states)` (the answers of a read that never settled), all three in
@@ -282,6 +287,7 @@ server spec rules 33-36)
   and the `Index:` lines; in JSON it is the object of `message`, `completeness` (complete false, reason `not-run` with
   its detail), `indexState`, and `staleFiles` when a file is stale; guidance
   given before any read (`Guidance`) has none, in either format.
+- tool-orphans also holds Xiu's B1 `codegraph_references` (`handlers/references`, rules 57 and 59, rules in `orphans/references`), B2 `codegraph_reachable` (`handlers/reachable`, rules 57 and 60, rules in `orphans/reach`) and B3 `codegraph_orphaned_by` (`handlers/orphaned_by`, rules 57 and 61, rules in `orphans/orphaned_by`). They read through `ProjectIo`, which is `OrphansIo` with no diff. `orphans/exclusion.rs` holds the exclusion chain; `classify` runs the orphan rule after it.
 - `tool_orphans::orphans::base_required(base: Option<&str>) -> Option<&'static str>`: `crates/tool-orphans`. The
   orphans CLI line `✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and
   HEAD` when `base` is missing or empty, else `None`. `run_orphans` makes its first check with it, so the text lives in
@@ -441,7 +447,7 @@ come with tools-explore.
 | `handlers/files/` | `codegraph_files`: argument reading, glob matching, flat, grouped and tree formats. |
 | `handlers/focus/` | Session focus: prefixes, in-focus tests, nothing-in-focus text. |
 | `handlers/node/` | `codegraph_node`: file and symbol modes, trail, container outline, stale-file notice (the source is left out; the notice points to Read). |
-| `handlers/xiu_symbol/` (`tool-symbol`) | `codegraph_symbol` and `codegraph_symbols_in`: id or name lookup, bounded catch-up, stale and not-indexed answers. |
+| `handlers/xiu_symbol/` (`tool-symbol`) | A1 `codegraph_symbol` and A2 `codegraph_symbols_in`, their definitions, answers and tools. The lookup, staleness and not-indexed helpers come from tool-support `handlers/xiu`. Reads tool-support, server-core, graph, repo-state and serde_json. |
 | `handlers/xiu_changed/` (`tool-changed`) | `codegraph_changed`: the accepted and refused paths, re-read through the lent builder. |
 | `handlers/xiu_parse_check/` (`tool-parse-check`) | `codegraph_parse_check`: a file's given text checked with the grammar the indexer would use, project mappings included; errors, or why there is no tree. |
 | `handlers/search/` | `codegraph_search`: hits and their formatting. |
@@ -476,7 +482,7 @@ Fork paths are from the lane's breakdown (`workcrews/tools/ledger/reports/tools-
 | grep's text stage (indexed files in scope, in-process regex search, hit cap, JS pattern check) | tool-support `text_search/` | On main: moved down from tool-grep for grep and orphans (S-129). |
 | `blast` (blast, diff, focus, render) | `crates/tool-blast` (`blast/`, `focus/`, `render/`); the diff in `queries_shared/changed_files.rs` over `Vcs` | On main (tools-blast). |
 | `suspects` (`findSuspectsInDb`, the suspects report) | `crates/tool-suspects` (`suspects/`, `handlers/suspects/`) | On main (tools-suspects). |
-| `orphans` | `crates/tool-orphans` (`orphans/`, `parse/`, `io/`, `store/`, `freshness/`, `report/`, `render/`, `handlers/orphans/`) | On main (tools-orphans); its text search goes through tool-support `text_search/` (S-129) and its pre-images through `Vcs::file_at_revision` (S-121). |
+| `orphans` | `crates/tool-orphans` (`orphans/` with `references/`, `reach/` and `orphaned_by/`, `parse/`, `io/`, `store/`, `freshness/`, `report/`, `render/`, `handlers/{orphans,references,reachable,orphaned_by}/`) | On main (tools-orphans); its text search goes through tool-support `text_search/` (S-129) and its pre-images through `Vcs::file_at_revision` (S-121). |
 | `fresh` (answer and index freshness) | `checkpoint/` | On main: the checkpoint footer (S-112) with the fork's dirty hash, and the bounded fresh wait (tools-fresh). |
 | `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
 | `db/queries.ts` (dominant file, name substring) | store lane | Store's, not tools'. |

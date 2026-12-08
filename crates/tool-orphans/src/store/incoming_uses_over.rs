@@ -11,7 +11,8 @@ use crate::orphans::IncomingUse;
 /// Edge kinds that are not a use: containment and export (fork `NOT_A_USE`).
 const NOT_A_USE: [EdgeKind; 2] = [EdgeKind::Contains, EdgeKind::Exports];
 
-/// Every edge into `target_ids` except `contains` and `exports`, with its source node's span and its target's file.
+/// Every edge into `target_ids` except `contains` and `exports`, with its source node's span, its target's file, and
+/// the edge's recorded line and column as the index holds them.
 /// An edge whose source or target node is not in the index is dropped, as the fork's inner joins drop it.
 pub(super) fn incoming_uses_over<R: NodeReads + EdgeReads + ?Sized>(
     reads: &R,
@@ -32,6 +33,8 @@ pub(super) fn incoming_uses_over<R: NodeReads + EdgeReads + ?Sized>(
                 target_path: t.file_path.clone(),
                 kind: e.kind.as_str().to_owned(),
                 line: e.line.unwrap_or(s.start_line),
+                recorded_line: e.line,
+                column: e.column,
                 metadata: e.metadata,
                 source_name: s.name.clone(),
                 source_path: s.file_path.clone(),
