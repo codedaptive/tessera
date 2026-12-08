@@ -23,7 +23,7 @@ mod integration {
 
     /// A linked worktree reads its own `<common>/worktrees/<name>/info/exclude`, never the common
     /// `<common>/info/exclude`, as the fork does (4fdda779 src/extraction/index.ts:499-512, :569-571; S-103).
-    /// Joins `read_git_exclude_extra_patterns` with `vcs::GitVcs` and real git's worktree layout.
+    /// Joins `read_git_exclude_extra_patterns` with `ccvcslib::GitVcs` and real git's worktree layout.
     #[test]
     fn a_linked_worktree_reads_its_own_info_exclude_and_not_the_common_one() {
         let tmp = shared::test_repo::TempDir::new("extra-excludes-worktree");

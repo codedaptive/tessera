@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use crate::discover::defaults_only_ignore;
 use ::shared::GitignoreRules;
 use crate::discover::include_static_roots;
-use crate::discover::is_codegraph_data_dir;
+use crate::discover::is_index_folder;
 use crate::discover::optional_rules;
 use crate::discover::relative_path;
 use crate::discover::DefaultIgnore;
@@ -17,8 +17,8 @@ use crate::is_source_file;
 /// The fork's `collectIncludedFilesForRoot` and `collectIncludedFiles`. `git ls-files` never lists gitignored files,
 /// so the folders the `include` patterns name (`include_static_roots`) are walked directly. A file is collected when
 /// it matches `include`, is not hit by `exclude` (which always wins), is a source file, and is not under a built-in
-/// default-ignored folder, `.git` or an index folder. `.gitignore` is deliberately not consulted: overriding it is
-/// the point. Symlinks are followed, each real folder once. Empty when nothing is included.
+/// default-ignored folder, `.git` or the index folders `config.index_folder` names. `.gitignore` is deliberately not
+/// consulted: overriding it is the point. Symlinks are followed, each real folder once. Empty when nothing is included.
 pub(in crate::discover) fn collect_included_files(root: &Path, config: &ScanConfig) -> Vec<String> {
     let Some(include) = optional_rules(&config.include) else {
         return Vec::new();
@@ -64,7 +64,7 @@ impl IncludeWalk<'_> {
         };
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
-            if name == ".git" || is_codegraph_data_dir(&name) {
+            if name == ".git" || is_index_folder(&name, &self.config.index_folder) {
                 continue;
             }
             let abs = entry.path();

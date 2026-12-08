@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use vcs::{GitVcs, Vcs};
+use ccvcslib::{GitVcs, Vcs};
 
 /// The fork's `isIgnoredByEnclosingRepo`: the working copy `root` is in ignores `root` (made absolute). Git then
 /// lists nothing inside `root`, so the git listing steps aside for the directory walk; a failed answer is not

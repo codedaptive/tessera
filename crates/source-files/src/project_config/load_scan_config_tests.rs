@@ -34,6 +34,7 @@ fn each_field_comes_from_the_one_file() {
             exclude: strings(&["static/"]),
             include_ignored: strings(&["pkgs/"]),
             overrides: language_map(&[(".foo", Language::Typescript)]),
+            index_folder: crate::env_index_folder(),
         }
     );
 }
@@ -52,6 +53,7 @@ fn invalid_entries_are_dropped_in_each_field() {
             exclude: Vec::new(),
             include_ignored: strings(&["pkgs/"]),
             overrides: language_map(&[(".ok", Language::Go)]),
+            index_folder: crate::env_index_folder(),
         }
     );
 }

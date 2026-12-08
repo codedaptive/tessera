@@ -16,6 +16,7 @@ fn is_the_forks_timeout_result() {
             code: Some("parse_error".to_string()),
         }],
         duration_ms: 10000.0,
+        ..Default::default()
     };
     assert_eq!(parse_timeout_result("src/a.tsx", 10000), expected);
 }

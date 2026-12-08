@@ -128,6 +128,7 @@ fn concurrent_readers_all_see_the_same_config() {
         exclude: strings(&["static/"]),
         include_ignored: strings(&["pkgs/"]),
         overrides: language_map(&[(".foo", Language::Typescript)]),
+        ..Default::default()
     };
     std::thread::scope(|scope| {
         for _ in 0..8 {

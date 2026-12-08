@@ -5,8 +5,9 @@ use super::rust_expression_form::rust_expression_form;
 
 #[test]
 fn rust_expression_form_sorts_kinds_by_spec_rule_64_reason_5() {
-    let rows: [(&str, ExpressionForm); 8] = [
+    let rows: [(&str, ExpressionForm); 9] = [
         ("integer_literal", Plain),
+        ("unit_expression", Plain),
         ("scoped_identifier", Plain),
         ("reference_expression", Operands),
         ("range_expression", Operands),

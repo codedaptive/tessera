@@ -6,19 +6,25 @@
 //! `ignore` matcher does on these points: case-insensitively, braces literal, and a path under an ignored folder
 //! stays ignored.
 //!
-//! `ignore/` composes discovery rules using `::shared::GitignoreRules`, the generic pattern matcher;
-//! `git/` holds the git-backed listing, `walk/` the directory walk and path helpers. Discovery's crate-internal
-//! items are brought in here so each file names them by one path, `crate::discover::<item>`.
-//! `is_codegraph_data_dir` is public, as `crate::is_codegraph_data_dir`, for sync's watcher. `would_index` (and
+//! `env_index_folder` (crate-internal, as `crate::env_index_folder`) names the index folder this process's
+//! `CODEGRAPH_DIR` sets, by `index_folder_from`'s rule. `ignore/` composes discovery rules using
+//! `::shared::GitignoreRules`, the generic pattern matcher; `git/` holds the git-backed listing, `walk/` the
+//! directory walk and path helpers. Discovery's crate-internal items are brought in here so each file names them by
+//! one path, `crate::discover::<item>`.
+//! `is_codegraph_data_dir` and `is_index_folder` are public, as `crate::is_codegraph_data_dir` and
+//! `crate::is_index_folder`: the rule sync's watcher applies, through `is_codegraph_data_dir`. `would_index` (and
 //! `would_index_all` for many paths) answers, per path, whether `scan_directory_with_options` lists it (or lists the
 //! same file under another case's spelling) and, for a no, why (`IndexAnswer`).
 
+mod env_index_folder;
 mod git;
 mod ignore;
 mod index_answer;
 mod index_answer_display;
+mod index_folder_from;
 mod listed_under_other_case;
 mod scan_config;
+mod scan_config_default;
 mod scan_directory;
 mod scan_directory_with_options;
 mod scan_skip_stats;
@@ -39,10 +45,13 @@ pub use scan_directory::scan_directory;
 pub use scan_directory_with_options::scan_directory_with_options;
 pub use scan_skip_stats::ScanSkipStats;
 pub use walk::is_codegraph_data_dir;
+pub use walk::is_index_folder;
+pub(crate) use env_index_folder::env_index_folder;
 pub use would_index::would_index;
 pub use would_index_all::would_index_all;
 use tally_skip::tally_skip;
 use git::classify_git_dir;
+use index_folder_from::index_folder_from;
 use git::collapse_ignored_listing;
 use git::collect_git_files;
 use git::find_ignored_embedded_repos;
@@ -72,6 +81,8 @@ use walk::scan_directory_walk;
 use walk::UniquePaths;
 #[cfg(test)]
 mod index_answer_display_tests;
+#[cfg(test)]
+mod index_folder_from_tests;
 #[cfg(test)]
 mod scan_config_tests;
 #[cfg(test)]

@@ -14,7 +14,7 @@ use crate::discover::UniquePaths;
 use crate::discover::build_scope_ignore;
 use crate::discover::ScanConfig;
 use crate::discover::ScopeIgnore;
-use vcs::{GitVcs, Vcs};
+use ccvcslib::{GitVcs, Vcs};
 
 /// The fork's `getGitVisibleFiles`: tracked files (git lists them whatever `.gitignore` says) and untracked-not-ignored
 /// ones (git applies every level's `.gitignore` to those; embedded repos entered), filtered by `ScopeIgnore` (whose
@@ -30,7 +30,8 @@ pub(in crate::discover) fn git_visible_files(
     config: &ScanConfig,
     ignored: Option<&mut usize>,
 ) -> Option<Vec<String>> {
-    let top = GitVcs::default().working_copy_root(root).ok()?;
+    let vcs = GitVcs::default();
+    let top = vcs.working_copy_root(root).ok()?;
     // Compared canonically: git prints the real path, and `root` may reach it through a symlink.
     let same_root = fs::canonicalize(&top).ok() == fs::canonicalize(root).ok();
     if !same_root && is_ignored_by_enclosing_repo(root) {
@@ -38,7 +39,8 @@ pub(in crate::discover) fn git_visible_files(
     }
     let include_ignored = optional_rules(&config.include_ignored);
     let (mut files, mut embedded_roots) = (UniquePaths::default(), Vec::new());
-    collect_git_files(root, "", &mut files, &mut embedded_roots, include_ignored.as_ref())?;
+    let folder = &config.index_folder;
+    collect_git_files(&vcs, root, "", &mut files, &mut embedded_roots, include_ignored.as_ref(), folder)?;
     let scope = build_scope_ignore(root, config, Some(&embedded_roots));
     let (kept, dropped): (Vec<String>, Vec<String>) = files.order.into_iter().partition(|file| !scope.ignores(file));
     let mut visible = UniquePaths::default();
@@ -46,7 +48,7 @@ pub(in crate::discover) fn git_visible_files(
         visible.insert(file);
     }
     if let Some(ignored) = ignored {
-        *ignored += count_unheld_ignored(root, &pruned_paths(root, &scope, &dropped), &visible.seen);
+        *ignored += count_unheld_ignored(root, &pruned_paths(root, &scope, &dropped, folder), &visible.seen, folder);
     }
     Some(visible.order)
 }
@@ -54,9 +56,10 @@ pub(in crate::discover) fn git_visible_files(
 /// The paths the scope prunes, in the walk's form: git's ignored listing reduced to what the walk counts, and for
 /// each dropped file its topmost dropped folder, else the file. The listing gives every ignored entry a trailing `/`,
 /// files too, so each path takes its form from disk (a folder ends in `/`, a file does not) and one missing there
-/// is left out, as the walk leaves out a broken symlink. A path inside a pruned folder is left out.
-fn pruned_paths(root: &Path, scope: &ScopeIgnore, dropped: &[String]) -> BTreeSet<String> {
-    let listed = collapse_ignored_listing(scope.git_ignored_dirs.iter().map(String::as_str));
+/// is left out, as the walk leaves out a broken symlink. A path inside a pruned folder is left out. `folder` names
+/// the index folders the listing drops.
+fn pruned_paths(root: &Path, scope: &ScopeIgnore, dropped: &[String], folder: &str) -> BTreeSet<String> {
+    let listed = collapse_ignored_listing(scope.git_ignored_dirs.iter().map(String::as_str), folder);
     let tops = dropped.iter().map(|file| {
         file.match_indices('/').map(|(at, _)| &file[..=at]).find(|folder| scope.ignores(folder)).unwrap_or(file)
     });

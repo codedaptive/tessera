@@ -1,11 +1,13 @@
 //! Discovery without git: the directory walk, the files `include` forces in, and discovery's path helpers, among
-//! them `root_relative_path`, which reads a caller's path for `would_index_all`. `is_codegraph_data_dir` is public
-//! (sync's watcher uses the same rule); the rest are discovery-internal.
+//! them `root_relative_path`, which reads a caller's path for `would_index_all`. `is_index_folder` and
+//! `is_codegraph_data_dir` are public (sync's watcher uses the same rule); the rest are discovery-internal.
 
 mod collect_included_files;
 mod count_unheld_ignored;
 mod include_static_roots;
 mod is_codegraph_data_dir;
+mod is_index_folder;
+mod is_plain_folder_name;
 mod normalize_path;
 mod relative_path;
 mod root_relative_path;
@@ -16,6 +18,8 @@ pub(in crate::discover) use collect_included_files::collect_included_files;
 pub(in crate::discover) use count_unheld_ignored::count_unheld_ignored;
 pub(in crate::discover) use include_static_roots::include_static_roots;
 pub use is_codegraph_data_dir::is_codegraph_data_dir;
+pub use is_index_folder::is_index_folder;
+pub(in crate::discover) use is_plain_folder_name::is_plain_folder_name;
 pub(in crate::discover) use normalize_path::normalize_path;
 pub(in crate::discover) use relative_path::relative_path;
 pub(in crate::discover) use root_relative_path::root_relative_path;
@@ -27,6 +31,10 @@ mod collect_included_files_tests;
 mod include_static_roots_tests;
 #[cfg(test)]
 mod is_codegraph_data_dir_tests;
+#[cfg(test)]
+mod is_index_folder_tests;
+#[cfg(test)]
+mod is_plain_folder_name_tests;
 #[cfg(test)]
 mod normalize_path_tests;
 #[cfg(test)]

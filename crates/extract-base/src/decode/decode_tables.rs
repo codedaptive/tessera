@@ -33,7 +33,14 @@ pub fn decode_tables(out: &EmitOut, file_path: &str, language: Language) -> Resu
     let unresolved_references =
         ref_rows.map(|row| decode_ref(row, &out.arena, &ids, file_path)).collect::<Result<Vec<_>, _>>()?;
 
-    Ok(ExtractionResult { nodes, edges, unresolved_references, errors: meta.errors, duration_ms: 0.0 })
+    Ok(ExtractionResult {
+        nodes,
+        edges,
+        unresolved_references,
+        errors: meta.errors,
+        duration_ms: 0.0,
+        ..Default::default()
+    })
 }
 
 /// The first `count` rows of `table`, each `size` bytes, or a decode error when the table is shorter.

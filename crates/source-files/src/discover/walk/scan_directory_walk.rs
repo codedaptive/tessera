@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use crate::discover::collect_included_files;
 use crate::discover::count_unheld_ignored;
 use ::shared::GitignoreRules;
-use crate::discover::is_codegraph_data_dir;
+use crate::discover::is_index_folder;
 use crate::discover::optional_rules;
 use crate::discover::read_gitignore_patterns;
 use crate::discover::relative_path;
@@ -41,10 +41,11 @@ struct Walk<'a, 'progress, 'stats> {
 
 /// The fork's `scanDirectoryWalk`: the source files below `root`, each folder's `.gitignore` applying to everything
 /// below it (the root's is in `build_default_ignore`, with the defaults, so a negation there overrides one), plus the
-/// project's `exclude` from the root; `.git` and index folders are never entered; symlinks are followed, each real
-/// folder once. The final `include` union adds no progress events, accepted-count increments or extension tallies:
-/// the fork performs this union outside its walk loop, unlike the git-side includes. The ignored tally is taken
-/// after the union (`count_unheld_ignored`), so a path the union re-admits is not counted as ignored.
+/// project's `exclude` from the root; `.git` and the index folders `config.index_folder` names are never entered;
+/// symlinks are followed, each real folder once. The final `include` union adds no progress events, accepted-count
+/// increments or extension tallies: the fork performs this union outside its walk loop, unlike the git-side
+/// includes. The ignored tally is taken after the union (`count_unheld_ignored`), so a path the union re-admits is
+/// not counted as ignored.
 pub(in crate::discover) fn scan_directory_walk(
     root: &Path,
     config: &ScanConfig,
@@ -70,7 +71,7 @@ pub(in crate::discover) fn scan_directory_walk(
         state.files.insert(file);
     }
     if let Some(stats) = state.stats {
-        stats.ignored_paths += count_unheld_ignored(root, &state.pruned, &state.files.seen);
+        stats.ignored_paths += count_unheld_ignored(root, &state.pruned, &state.files.seen, &config.index_folder);
     }
     state.files.order
 }
@@ -93,7 +94,7 @@ fn walk(dir: &Path, active: &mut Vec<Scoped>, state: &mut Walk<'_, '_, '_>) {
     if let Ok(entries) = fs::read_dir(dir) {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
-            if name == ".git" || is_codegraph_data_dir(&name) {
+            if name == ".git" || is_index_folder(&name, &state.config.index_folder) {
                 continue;
             }
             walk_entry(&entry.path(), active, state);

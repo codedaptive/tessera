@@ -22,6 +22,7 @@ fn parse_budget_timeout_returns_fork_timeout_result() {
                 code: Some("parse_error".into()),
             }],
             duration_ms: 0.0,
+            ..Default::default()
         }
     );
 }
