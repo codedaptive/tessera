@@ -126,8 +126,8 @@ fn zit_answers_with_no_entries() {
     let mut failures = Vec::new();
     for (case, left_text, right_text, judged) in [
         ("unplaceable", "unrecognised left answer\n--- exit 0 ---\n", "unrecognised right answer\n--- exit 0 ---\n", true),
-        ("said-none", "No callers found for \"x\"\n--- exit 0 ---\n", "Symbol \"x\" not found in the codebase\n--- exit 0 ---\n", false),
-        ("failed", "No callers found for \"x\"\n--- exit 1 ---\n", "Symbol \"x\" not found in the codebase\n--- exit 0 ---\n", true),
+        ("said-none", "No callers found for \"x\"\n--- exit 0 ---\n", "No symbol \"x\" found in the index\n--- exit 0 ---\n", false),
+        ("failed", "No callers found for \"x\"\n--- exit 1 ---\n", "No symbol \"x\" found in the index\n--- exit 0 ---\n", true),
     ] {
         let left = TestDir::new(&format!("done-no-entries-{case}-left"));
         let right = TestDir::new(&format!("done-no-entries-{case}-right"));

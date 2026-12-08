@@ -9,7 +9,7 @@
 # It takes no arguments. Environment: TESSERA_BIN, a built release binary (require_release_bin, bin/lib.sh: anything
 # else is refused, exit 3, before anything is made; this script never builds Tessera); harness.conf's PARITY_WORK,
 # FORK_SOURCE and CORPUS_SOURCE (bin/prepare-fork.sh builds the fork at FORK_COMMIT and bin/prepare-corpus.sh makes the
-# corpus cache, each only when missing).
+# corpus cache, each only when missing). A relative TESSERA_BIN or PARITY_WORK is taken from the working directory.
 #
 # Steps, on macOS only (MISSION item 10: no run on Windows or Linux is part of Done; wall, CPU and peak RSS are
 # read with macOS's own tools):
@@ -22,7 +22,8 @@
 #      the same settings and no others: HOME, CODEGRAPH_STATE_DIR, NO_COLOR=1, CODEGRAPH_TELEMETRY=0, DO_NOT_TRACK=1
 #      and CODEGRAPH_NO_UPDATE_CHECK=1 (tool/fork.sh's and tool/tessera.sh's sandbox, without their
 #      CODEGRAPH_ALLOW_UNSAFE_NODE and CODEGRAPH_BUILDER_EXIT_GRACE_MS: the fork at 4fdda779 refuses only a Node below
-#      20, and the exit grace is a tuning, not a default); every other CODEGRAPH_* and TESSERA_* variable is removed.
+#      20, and the exit grace tunes the server's builder, which init never starts); every other CODEGRAPH_* and
+#      TESSERA_* variable is removed. The last three are the fork's one non-default; Tessera reads none of them.
 #      Measured: wall (node's millisecond clock around the command; macOS `date` has whole seconds), user and sys
 #      CPU and peak RSS (/usr/bin/time -l), load before and after (sysctl -n vm.loadavg), and files, nodes and edges
 #      from the summary lines both tools print (`Indexed <n> files`, `<n> nodes, <n> edges`; `-` when absent). Then
@@ -30,12 +31,14 @@
 #   3. harness_done_4, once, through bin/rust-step.sh (`ccjin run --live tessera-parity-done-4`, a receipt under
 #      validation/jin/), which prints `done-4: judged ...` and maps it to this script's exit; then the verdict is
 #      printed.
-# Off macOS no run is made: the records file holds the one not-run record, and the Rust step judges it NOT RUN.
+# Off macOS no run is made and no TESSERA_BIN is needed: the records file holds the one not-run record, and the Rust
+# step judges it NOT RUN.
 #
 # Writes, under PARITY_WORK/done-4 (refused, exit 2, when it exists, as the run root is): runs.tsv, the run records
 # in the schema of done/cold_index/read_run_records.rs, after `#` lines naming the corpus commit, the fork commit,
-# TESSERA_BIN and the settings; run-<n>-<side>/ per run: stdout.txt, stderr.txt, time.txt, exit, the state dir's logs
-# and the index's errors.log when there is one; done-4.log (the Rust step's output); VERDICT-done-4.txt.
+# TESSERA_BIN, the settings and which of them are the fork's non-default; run-<n>-<side>/ per run: stdout.txt,
+# stderr.txt, time.txt, exit, the state dir's logs and the index's errors.log when there is one; done-4.log (the Rust
+# step's output); VERDICT-done-4.txt.
 #
 # Exit codes (rust-step.sh's rule): 0 PASS; 1 a step failed (preparing, cloning, a run's measures unreadable, a stop
 # unproven, or a Rust step that broke or printed no summary line); 2 a usage error (any argument, or FORK_SOURCE or
@@ -45,7 +48,9 @@ set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 [ $# -eq 0 ] || { echo 'usage: bin/done-4.sh' >&2; exit 2; }
 . "$PARITY_DIR/bin/lib.sh"
-require_release_bin done-4 || exit $?
+[ "$(uname -s)" != Darwin ] || require_release_bin done-4 || exit $?
+case "${TESSERA_BIN:-}" in ''|/*) ;; *) TESSERA_BIN=$PWD/$TESSERA_BIN ;; esac
+case "$PARITY_WORK" in /*) ;; *) PARITY_WORK=$PWD/$PARITY_WORK ;; esac
 dir="$PARITY_WORK/done-4"
 run="$PARITY_WORK/runs/done-4"
 records="$dir/runs.tsv"
@@ -108,10 +113,12 @@ cold_run() {
     { echo "done-4: run $order: user, sys or peak RSS not in $e/time.txt" >&2; exit 1; }
   printf 'run\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$order" "$side" "$rc" "$wall_s" "$cpu" "$rss" \
     "$load_start" "$load_end" "$(counts "$e/stdout.txt")" >>"$records"
+  tool stop
+  stop_rc=$?
   for f in "$r"/state/*.log "$r/repo/.codegraph/errors.log"; do
     [ ! -f "$f" ] || cp "$f" "$e/"
   done
-  tool stop || { echo "done-4: run $order: the $side stop is unproven" >&2; exit 1; }
+  [ "$stop_rc" -eq 0 ] || { echo "done-4: run $order: the $side stop is unproven" >&2; exit 1; }
   echo "done-4: run $order $side exit $rc wall $wall_s s"
 }
 
@@ -120,8 +127,11 @@ if [ "$(uname -s)" != Darwin ]; then
   printf 'not-run\tdone-4 runs on macOS only (MISSION item 10): this machine is %s\n' "$(uname -s)" >"$records"
 else
   mkdir -p "$PARITY_WORK" || exit 1
-  sh "$PARITY_DIR/bin/prepare-fork.sh" || exit $?
-  sh "$PARITY_DIR/bin/prepare-corpus.sh" || exit $?
+  # Their 2 is a usage error; any other failure is a failed step, never read as this script's 3, 4 or 6.
+  for prepare in prepare-fork prepare-corpus; do
+    sh "$PARITY_DIR/bin/$prepare.sh"
+    case $? in 0) ;; 2) exit 2 ;; *) exit 1 ;; esac
+  done
   SIDE=fork
   side_env "$run/run-1"
   require_tool
@@ -139,6 +149,8 @@ else
     echo "# tessera $TESSERA_BIN"
     echo "# settings, both sides: a fresh HOME and CODEGRAPH_STATE_DIR per run, NO_COLOR=1 CODEGRAPH_TELEMETRY=0" \
       "DO_NOT_TRACK=1 CODEGRAPH_NO_UPDATE_CHECK=1; no other CODEGRAPH_* or TESSERA_* variable"
+    echo "# the last three are the fork's one non-default (telemetry, Do Not Track and the update check off);" \
+      "Tessera reads none of them"
   } >"$records" || exit 1
   cold_run 1 fork
   cold_run 2 tessera

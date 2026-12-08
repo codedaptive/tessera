@@ -23,7 +23,7 @@ fn zut_judge_reasons() {
         ("text: rule 45's example and a limit", MCP_TEXT, "a\n\nMay be missing edges: 3 unresolved references named parse; cut short by depth 2\n--- exit 0 ---\n".to_string(), Some((None, Some(3), WORDS))),
         ("text: complete", MCP_TEXT, "a\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(3), WORDS))),
         ("text: words of no reason", MCP_TEXT, "May be missing edges: some callers may hide\n--- exit 0 ---\n".to_string(), Some((Some("`some callers may hide` is no rule 46 reason with what it applies to"), Some(1), WORDS))),
-        ("text: not-indexed with no count", MCP_TEXT, "May be missing edges: files failed to parse\n--- exit 0 ---\n".to_string(), Some((Some("`files failed to parse` is no rule 46 reason with what it applies to"), Some(1), WORDS))),
+        ("text: not-indexed with no count", MCP_TEXT, "May be missing edges: files not in the index\n--- exit 0 ---\n".to_string(), Some((Some("`files not in the index` is no rule 46 reason with what it applies to"), Some(1), WORDS))),
         ("text: no completeness, not cut", MCP_TEXT, "a\n--- exit 0 ---\n".to_string(), None),
         ("text: the cut-short form names its limit", CUT_MCP, "a\n\nMay be missing edges: cut short by the limit of 1\n--- exit 0 ---\n".to_string(), Some((None, Some(3), WORDS))),
         ("text: a cut-short id with no cut line and no reason", CUT_MCP, "a\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(3), WORDS))),

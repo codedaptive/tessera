@@ -310,6 +310,7 @@ done::served::run_done_7::entry::harness_done_7
 done::uncertainty::run_done_14::entry::harness_done_14
 done::vcs::run_done_9::entry::harness_done_9
 done::xiu::run_done_11::entry::harness_done_11
+done_15_sh_tests::done_15_sh_maps_prepare_corpus_exits
 done_4_sh_tests::done_4_sh_drives_four_interleaved_cold_indexes_or_refuses
 done_core_verdict_tests::zit_answers_with_no_entries
 done_core_verdict_tests::zit_better_requires_a_fact_for_this_key_shown_only_on_the_right

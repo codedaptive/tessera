@@ -9,7 +9,7 @@ const SHAPES: [(&str, &str); 8] = [
     ("unresolved", r"^[1-9][0-9]* unresolved references? named \S.*$"),
     ("name-only", r"^[1-9][0-9]* edges? bound by name only$"),
     ("dynamic", r"^dynamic dispatch can reach \S.*$"),
-    ("not-indexed", r"^[1-9][0-9]* files? failed to parse$"),
+    ("not-indexed", r"^[1-9][0-9]* files? not in the index$"),
     ("stale", r"^[1-9][0-9]* files? differs? on disk from the index: \S.*$"),
     ("cut-short", r"^cut short by \S.*$"),
     ("incomplete-index", r"^the index's last build or sync did not finish$"),

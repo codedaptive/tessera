@@ -29,11 +29,11 @@
 # done-15.log (the Rust step's output); and the verdicts at --out FILE (its folder is made; default REPORT.md there),
 # whose path ends the last line printed.
 #
-# Exit codes (rust-step.sh's rule): 0 every verdict PASS; 1 a step failed (a clone or index, a Rust step that broke or
-# printed no summary line), or a case script failed (after the summary and the verdicts' path are printed, whatever
-# was judged); 2 a usage error (any argument but --out FILE, or CORPUS_SOURCE not set when the corpus cache must be
-# made) or an existing folder; 3 a TESSERA_BIN that is not a release build; 4 a verdict FAILs; 6 no verdict FAILs but
-# one is NOT RUN.
+# Exit codes (rust-step.sh's rule): 0 every verdict PASS; 1 a step failed (preparing the corpus, a clone or index, a
+# Rust step that broke or printed no summary line), or a case script failed (after the summary and the verdicts' path
+# are printed, whatever was judged); 2 a usage error (any argument but --out FILE, or CORPUS_SOURCE not set when the
+# corpus cache must be made) or an existing folder; 3 a TESSERA_BIN that is not a release build; 4 a verdict FAILs; 6 no
+# verdict FAILs but one is NOT RUN.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 usage='usage: bin/done-15.sh [--out FILE]'
@@ -55,7 +55,11 @@ run="$PARITY_WORK/runs/done-15"
 # Absolute, since the Rust step runs from the repo root and a relative --out names the caller's folder.
 case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
 answers="$dir/answers"
-mkdir -p "$PARITY_WORK" && sh "$PARITY_DIR/bin/prepare-corpus.sh" || exit $?
+mkdir -p "$PARITY_WORK" || exit 1
+# prepare-corpus's exit 2 is its usage error (CORPUS_SOURCE unset); any other failure, git's own code included under
+# its set -e, is a failed step here, never read as 3 (not a release build) or a verdict code.
+sh "$PARITY_DIR/bin/prepare-corpus.sh"
+case $? in 0) ;; 2) exit 2 ;; *) exit 1 ;; esac
 # The run root is this shell's (own_run): its exit trap stops anything of the root's state dir and removes state and
 # home; each step below owns its own folder inside it.
 SIDE=tessera

@@ -2,8 +2,8 @@
 use super::Attribution;
 
 /// The argument starts of crates/vcs's own two calls: `ls-files` under `--literal-pathspecs`, and
-/// `config --bool core.sparseCheckout`. ccvcslib v0.2.1 runs neither, so they are crates/vcs's while the scanned source
-/// holds a production crates/vcs git spawn.
+/// `config --bool core.sparseCheckout`. ccvcslib (the tag Cargo.toml:53 pins) runs neither, so they are crates/vcs's
+/// while the scanned source holds a production crates/vcs git spawn.
 const CRATES_VCS_CALLS: [&[&str]; 2] =
     [&["--literal-pathspecs", "ls-files"], &["config", "--bool", "core.sparseCheckout"]];
 
@@ -11,9 +11,10 @@ const CRATES_VCS_CALLS: [&[&str]; 2] =
 /// `worktree list`, and `hash-object` writes with `-w`: is_write decides those two.
 const WRITE_SUBCOMMANDS: [&str; 6] = ["add", "commit", "checkout", "update-index", "init", "clone"];
 
-/// The read subcommands ccvcslib v0.2.1 runs (its git_run, git_run_unlimited and git_run_with_input calls in src/);
-/// its only `worktree` call is `worktree list --porcelain` (git_sibling_working_copies.rs:15) and its `hash-object`
-/// has no `-w`.
+/// The read subcommands counted as ccvcslib's: the reads ccvcslib v0.2.1 ran. The tag Cargo.toml:53 pins runs more
+/// (`sparse-checkout list`, for one), which read as Unattributed here. Its `worktree list --porcelain`
+/// (git_sibling_working_copies.rs:15) is a read; is_write takes its `worktree add`, `worktree remove` and
+/// `hash-object -w` as writes.
 const CCVCSLIB_READS: [&str; 14] = [
     "rev-parse", "ls-files", "ls-tree", "ls-remote", "status", "diff", "show", "cat-file", "hash-object", "config",
     "check-ignore", "worktree", "rev-list", "merge-base",
@@ -23,7 +24,7 @@ const CCVCSLIB_READS: [&str; 14] = [
 /// crates/vcs's own calls; else Write with the subcommand when the call writes; else Ccvcslib with the subcommand
 /// when it is a read ccvcslib runs; else Unattributed. The subcommand is the first
 /// argument after the global options ccvcslib passes: each `-c <value>` pair and `--literal-pathspecs` (its
-/// git_track_paths_with_kinds.rs:47-51 runs `-c core.autocrlf=false --literal-pathspecs add`).
+/// git_track_paths_with_kinds.rs:62 runs `-c core.autocrlf=false --literal-pathspecs add`).
 pub fn attribute_git_call(args: &[String], crates_vcs: bool) -> Attribution {
     if crates_vcs
         && CRATES_VCS_CALLS

@@ -8,6 +8,7 @@ fn zut_said_none() {
         ("CLI glyph", "ℹ No results found for \"x\"\n--- exit 0 ---\n", true),
         ("ASCII glyph", "[i] No results found for \"x\"\n--- exit 0 ---\n", true),
         ("symbol not found", "Symbol \"x\" not found in the codebase\n--- exit 0 ---\n", true),
+        ("symbol not in the index", "No symbol \"x\" found in the index\n--- exit 0 ---\n", true),
         ("empty array", "[]\n--- exit 0 ---\n", true),
         ("empty object", "{}\n--- exit 0 ---\n", true),
         ("object of empty arrays", "{\"callers\":[]}\n--- exit 0 ---\n", true),

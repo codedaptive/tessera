@@ -17,7 +17,7 @@ fn zut_site_scope() {
         ("crates/shared/src/test_repo.rs", Scope::Test),
         ("crates/x/src/test_support.rs", Scope::Test),
         ("crates/index/src/hooks/hooks_test_support.rs", Scope::Test),
-        ("crates/vcs/src/git_run_with_input.rs", Scope::Production),
+        ("crates/vcs/src/lib.rs", Scope::Production),
         ("crates/x/src/testsuite/build_tests_helper.rs", Scope::Production),
         ("crates/x/src/build.rs.bak/a.rs", Scope::Production),
         ("crates/x/Cargo.toml", Scope::Production),
