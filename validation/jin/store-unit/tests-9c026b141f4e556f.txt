@@ -35,12 +35,14 @@ database::base::store_error_tests::layer_exists_display_names_the_path
 database::base::store_error_tests::messages_say_what_failed
 database::base::store_error_tests::not_an_overlay_display_names_the_path
 database::base::store_error_tests::overlay_needs_base_display_names_the_path
+database::base::store_error_tests::pin_by_set_metadata_names_the_remedies
 database::base::store_error_tests::stale_layer_display_names_both_revisions
 database::base::store_error_tests::version_one_also_names_the_sync_remedy
 database::base::update_changes_content_tests::a_files_update_of_only_stat_columns_is_not_a_change
 database::base::update_changes_content_tests::a_files_update_touching_another_column_is_a_change
 database::base::update_changes_content_tests::index_tables_count_and_metadata_does_not
 database::base::window_busy_pause_tests::waits_double_for_five_failures_then_give_up
+database::counts::is_no_extractor_tests::is_no_extractor_marks_only_no_extractor_rows
 database::explore::default_tests::substring_default_limit_is_thirty
 database::explore::dominant_file_result_tests::dominant_result_keeps_the_two_counts
 database::explore::is_low_value_file_tests::dominant_low_value_uses_shared_wide_filter_and_exact_singular_folders

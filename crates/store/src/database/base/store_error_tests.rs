@@ -27,6 +27,13 @@ fn layer_exists_display_names_the_path() {
 }
 
 #[test]
+fn pin_by_set_metadata_names_the_remedies() {
+    let message = StoreError::PinBySetMetadata.to_string();
+    assert!(message.contains("pin_base"));
+    assert!(message.contains("write_batch_pinned"));
+}
+
+#[test]
 fn stale_layer_display_names_both_revisions() {
     let error = StoreError::StaleLayer { pinned: Some(73), base: 91 };
     let message = error.to_string();

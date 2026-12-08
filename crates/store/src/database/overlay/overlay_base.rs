@@ -11,11 +11,11 @@ use crate::database::layered::{IndexRead, SegmentVocabReads, SyncReads, TopLevel
 /// vocabulary read (`SegmentVocabReads`), the sync reads (`SyncReads`), the top-level signature read
 /// (`TopLevelSignatureReads`, its full nodes through `TopLevelSignatureNodes`) and the row-id lookups in its layered
 /// id space (`LayeredRowIds`) can read, and that can move across threads as the store it backs can; its stamps
-/// (`LayerStamps`) are what `LayeredStore::read_one_state` reads its layers' states from, and its failed-parse count
-/// at given paths (`FailedParseCountAt`) is what a layer above takes away for the paths it shadows. Sealed by its
-/// supertraits `LayerDepth`, `LayeredRowIds`, `LayerStamps`, `TopLevelSignatureNodes` and `FailedParseCountAt`, which
-/// code outside the crate cannot name: only `Store` (a full index) and `LayeredStore` implement it, so a stack of overlays composes to any depth
-/// over one index.
+/// (`LayerStamps`) are what `LayeredStore::read_one_state` reads its layers' states from, and its failed-parse and
+/// no-extractor counts at given paths (`FailedParseCountAt`) are what a layer above takes away for the paths it
+/// shadows. Sealed by its supertraits `LayerDepth`, `LayeredRowIds`, `LayerStamps`, `TopLevelSignatureNodes` and
+/// `FailedParseCountAt`, which code outside the crate cannot name: only `Store` (a full index) and `LayeredStore`
+/// implement it, so a stack of overlays composes to any depth over one index.
 pub trait OverlayBase:
     IndexRead
     + SegmentVocabReads

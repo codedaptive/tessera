@@ -32,4 +32,8 @@ impl FileReads for Store {
     fn failed_parse_count(&self) -> Result<usize, StoreError> {
         Store::failed_parse_count(self)
     }
+
+    fn no_extractor_count(&self) -> Result<usize, StoreError> {
+        Store::no_extractor_count(self)
+    }
 }

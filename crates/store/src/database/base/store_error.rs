@@ -69,6 +69,10 @@ pub enum StoreError {
         /// The path asked for.
         path: PathBuf,
     },
+    /// `MetadataWrites::set_metadata` on a `LayeredStore`, or on its `into_store` handle, was asked to write the
+    /// overlay's pin, `BASE_CONTENT_REVISION_KEY`; a layered pin is set by `pin_base` or `write_batch_pinned`, each in
+    /// an overlay write transaction, so a `read_one_state` sees it move.
+    PinBySetMetadata,
 }
 
 impl fmt::Display for StoreError {
@@ -114,6 +118,10 @@ impl fmt::Display for StoreError {
             StoreError::LayerExists { path } => {
                 write!(f, "a file already exists at {}; an overlay is created only at a new path", path.display())
             }
+            StoreError::PinBySetMetadata => write!(
+                f,
+                "the overlay's base pin is set only by `pin_base` or `write_batch_pinned`; `set_metadata` does not write it"
+            ),
         }
     }
 }

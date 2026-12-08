@@ -1,4 +1,4 @@
-//! `Store::read_one_state`: a quiet store answers its read with its one state, on the writer and on a reader; a commit during the read sends it round again.
+//! `Store::read_one_state`: a quiet store answers its read with its one state, on the writer and on a reader; a write transaction, or a `set_metadata` of `indexed_at_commit`, `write_count` or `index_incomplete`, during the read sends it round again.
 
 mod integration {
     use crate::database::test_store::{file, node, writer};

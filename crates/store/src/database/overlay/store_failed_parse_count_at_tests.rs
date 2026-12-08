@@ -11,6 +11,35 @@ mod integration {
     use crate::{StoreBatch, StoreError};
 
     #[test]
+    fn zit_store_no_extractor_count_at() {
+        let (_dir, store) = writer("store-no-extractor-count-at");
+        let error = |code: &str| ExtractionError {
+            message: "extraction".into(), file_path: None, line: None, column: None,
+            severity: Severity::Warning, code: Some(code.into()),
+        };
+        let mut none = file("none.ts", "none");
+        none.node_count = 0;
+        none.errors = Some(vec![error("no_extractor")]);
+        let mut both = file("both.ts", "both");
+        both.node_count = 0;
+        both.errors = Some(vec![error("no_extractor"), error("parse_error")]);
+        store.write_batch(&StoreBatch { files: &[none, both, file("lines.ts", "lines")], ..Default::default() }).unwrap();
+        let cases: [(&[&str], usize); 3] = [
+            (&[], 0),
+            (&["lines.ts", "both.ts", "missing.ts"], 0),
+            (&["none.ts", "none.ts", "lines.ts"], 1),
+        ];
+        let mut failures = Vec::new();
+        for (paths, expected) in cases {
+            match store.no_extractor_count_at(paths) {
+                Ok(count) if count == expected => {},
+                other => failures.push(format!("{paths:?}: expected {expected}, got {other:?}")),
+            }
+        }
+        assert!(failures.is_empty(), "failed rows: {failures:?}");
+    }
+
+    #[test]
     fn zit_store_failed_parse_count_at() {
         let (_dir, store) = writer("store-failed-parse-count-at");
         let error = |severity| ExtractionError {
