@@ -12,11 +12,12 @@ use ::store::location::database_path;
 use ::store::{LayeredStore, StoreError};
 
 /// `None` when `root` has no overlay layer record (`project_layer_of`, kind `Overlay`). Otherwise its base is opened
-/// read-only (`open_layer_base`) and its claim checked (`base_claim`), since the layer's own commit shadows the base's
-/// in the merged read: a base with no settled revision (`OverlayError::BaseMoving`), or a middle layer whose own base
-/// moved (`StoreError::StaleLayer`), is `Stale`. Then the overlay at `database_path(root)` is opened read-only over
-/// that base and its `overlay_currency_of` answered; an overlay file not written yet (`StoreError::NoIndex` from the
-/// overlay's open) is `Stale`. A base that cannot be opened, and every other store error, is returned. Never writes.
+/// read-only (`open_layer_base`) and its claim checked (`base_claim`), since `overlay_currency_of` reads only the
+/// layer's own commit, never the base's: a base with no settled revision (`OverlayError::BaseMoving`), or a middle
+/// layer whose own base moved (`StoreError::StaleLayer`), is `Stale`. Then the overlay at `database_path(root)` is
+/// opened read-only over that base and its `overlay_currency_of` answered; an overlay file not written yet
+/// (`StoreError::NoIndex` from the overlay's open) is `Stale`. A base that cannot be opened, and every other store
+/// error, is returned. Never writes.
 pub fn read_layer_currency(state_dir: &Path, root: &Path) -> Result<Option<OverlayCurrency>, StoreError> {
     let Some(layer) = project_layer_of(state_dir, root).filter(|layer| layer.kind == ProjectKind::Overlay) else {
         return Ok(None);

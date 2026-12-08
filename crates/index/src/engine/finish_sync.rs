@@ -16,12 +16,14 @@ use ::store::{Store, StoreBatch, StoreError};
 /// (`close_index_state`) and the scope digest it read at its start (`IndexOptions::scope_digest`, under
 /// `SCOPE_DIGEST_KEY`, server spec rule 11), or, when it read none (git off), an empty digest in place of a non-empty
 /// stored one, so the next catch-up reads the scope as changed and reconciles the whole tree once (an absent or empty
-/// one already reads as changed and is left alone); with `git`, the git state (a full write when `full`, with `result.failed`
-/// as retries); and with resolution on, the module-config snapshot, with the files resolution read
-/// (`module_config_stamp_step`). That is the sync's only write of the snapshot, after the sweep, so a sync stopped before its finish leaves the stored
-/// one in place and the next sync sees the same change. A step of its caller's job never closes the index state: its
-/// caller's job is not finished yet, and a job cut short is never shown as finished (rule 56), so the caller's finish
-/// does it (`fold_stamp` on a fold that reconciled the whole tree), and records the scope digest with it.
+/// one already reads as changed and is left alone); on a sync that owns its job, the not-indexed counts of its
+/// whole-tree walk when given (`not_indexed`, server spec rule 46; a named sync passes none and leaves the stored
+/// ones); with `git`, the git state (a full write when `full`, with `result.failed` as retries); and with resolution
+/// on, the module-config snapshot, with the files resolution read (`module_config_stamp_step`). That is the sync's
+/// only write of the snapshot, after the sweep, so a sync stopped before its finish leaves the stored one in place and
+/// the next sync sees the same change. A step of its caller's job never closes the index state: its caller's job is
+/// not finished yet, and a job cut short is never shown as finished (rule 56), so the caller's finish does it
+/// (`fold_stamp` on a fold that reconciled the whole tree), and records the scope digest and the counts with it.
 ///
 /// A sync that owns its job and set the mark (`marked`, `JobMark`) writes them all in one `Store::finish_index_job`
 /// with no rows, stamped `run.indexed_at`, which raises the write count, clears the incomplete mark and moves
@@ -30,9 +32,10 @@ use ::store::{Store, StoreBatch, StoreError};
 /// sync that set no mark wrote no row on a complete index (server spec rules 52 and 56): it writes only the pairs
 /// whose stored value differs, in one write that sets no mark and leaves the count (`Store::write_batch_with_metadata`
 /// with no rows), its error returned; with none differing it writes nothing and the revision stays. When the git
-/// state's clear is still owed (`git_clear_owed`, `JobMark::git_clear_owed`), the emptied commit and dirty set come
-/// first and a pair the finish collected for the same key replaces them, so a whole-tree sync records HEAD and a
-/// named one leaves the commit empty.
+/// start owes a clear of the stored commit and dirty set (`git_clear_owed`, `GitIndexSnapshot::clear`), the emptied
+/// commit and dirty set come first and a pair the finish collected for the same key replaces them, so a whole-tree
+/// sync records HEAD and a named one leaves the commit empty: until this write the index keeps the commit and dirty
+/// set its last finished job recorded, under the incomplete mark when the sync set one (server spec rules 55 and 56).
 /// Returns whether the finish moved `Store::revision`, so the search sidecar is stamped even with no file to send.
 pub(super) fn finish_sync(
     run: &SyncRun,
@@ -41,12 +44,13 @@ pub(super) fn finish_sync(
     result: &SyncResult,
     marked: bool,
     git_clear_owed: bool,
+    not_indexed: Option<&[(&'static str, String); 2]>,
 ) -> Result<bool, StoreError> {
     if !result.success {
         return Ok(false);
     }
     let mut pairs: Vec<(&str, String)> = Vec::new();
-    if git_clear_owed && !marked && !run.options.job_step {
+    if git_clear_owed {
         pairs.extend([(INDEXED_AT_COMMIT_KEY, String::new()), (INDEXED_DIRTY_PATHS_KEY, String::new())]);
     }
     if full && !run.options.job_step {
@@ -59,6 +63,11 @@ pub(super) fn finish_sync(
                 put(&mut pairs, SCOPE_DIGEST_KEY, String::new());
             }
             None => {}
+        }
+    }
+    if !run.options.job_step {
+        for (key, value) in not_indexed.into_iter().flatten() {
+            put(&mut pairs, key, value.clone());
         }
     }
     if let Some((vcs, snapshot)) = git {

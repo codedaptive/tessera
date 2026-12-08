@@ -8,6 +8,7 @@ use ::shared::Language;
 use ::repo_state::git::temp_dir;
 
 #[test]
+#[allow(clippy::needless_update)] // keeps this test compiling when extract adds a ScanConfig field
 fn an_explicit_snapshot_replaces_every_project_setting_even_when_empty() {
     let root = temp_dir("scan-policy-explicit");
     fs::write(root.join("codegraph.json"), r#"{"exclude":["root/"]}"#).unwrap();
@@ -16,6 +17,7 @@ fn an_explicit_snapshot_replaces_every_project_setting_even_when_empty() {
         exclude: vec!["excluded/".into()],
         include_ignored: vec!["vendor/".into()],
         overrides: HashMap::from([(".tmpl".into(), Language::Typescript)]),
+        ..ScanConfig::default()
     };
     let mut snapshot = project_scan_config(&root, Some(&explicit));
     assert_eq!(snapshot, explicit);

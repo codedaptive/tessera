@@ -21,7 +21,7 @@ fn a_kept_outcome_is_returned_and_dropped_after_its_last_waiter() {
     assert!(state.waiters.is_empty() && state.outcomes.is_empty(), "the last waiter drops it");
 }
 
-// S-139: a root released while its job waits (`sync_root`'s abandon) and a stopping service stay `Failed`, not
+// A root released while its job waits (`sync_root`'s abandon) and a stopping service stay `Failed`, not
 // `NotHeld`.
 #[test]
 fn an_abandoned_wait_fails_with_its_reason_and_a_stopping_service_with_its_own() {

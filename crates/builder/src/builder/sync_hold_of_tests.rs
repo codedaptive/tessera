@@ -3,13 +3,13 @@ mod unit {
     use super::super::hold_phase::HoldPhase;
     use super::super::sync_hold::SyncHold;
 
-    // S-139: an absent hold is not held.
+    // An absent hold is not held.
     #[test]
     fn s139_absent_is_not_held() {
         assert_eq!(SyncHold::of(None, false), SyncHold::NotHeld);
     }
 
-    // S-139: a closed opening hold is not held.
+    // A closed opening hold is not held.
     #[test]
     fn s139_closed_is_not_held() {
         let mut hold = Hold::opening(17);
@@ -17,7 +17,7 @@ mod unit {
         assert_eq!(SyncHold::of(Some(&hold), false), SyncHold::NotHeld);
     }
 
-    // S-139: closing takes precedence over the Held phase.
+    // Closing takes precedence over the Held phase.
     #[test]
     fn s139_closed_held_is_not_held() {
         let mut hold = Hold::opening(17);
@@ -26,7 +26,7 @@ mod unit {
         assert_eq!(SyncHold::of(Some(&hold), false), SyncHold::NotHeld);
     }
 
-    // S-139: a failed open is not held.
+    // A failed open is not held.
     #[test]
     fn s139_failed_open_is_not_held() {
         let mut hold = Hold::opening(17);
@@ -34,21 +34,21 @@ mod unit {
         assert_eq!(SyncHold::of(Some(&hold), false), SyncHold::NotHeld);
     }
 
-    // S-139: an opening hold during stop is not held.
+    // An opening hold during stop is not held.
     #[test]
     fn s139_opening_while_stopping_is_not_held() {
         let hold = Hold::opening(17);
         assert_eq!(SyncHold::of(Some(&hold), true), SyncHold::NotHeld);
     }
 
-    // S-139: an opening hold waits when the service is not stopping.
+    // An opening hold waits when the service is not stopping.
     #[test]
     fn s139_opening_without_stop_waits() {
         let hold = Hold::opening(17);
         assert_eq!(SyncHold::of(Some(&hold), false), SyncHold::Wait);
     }
 
-    // S-139: a held root syncs with its own generation even during stop.
+    // A held root syncs with its own generation even during stop.
     #[test]
     fn s139_held_syncs_with_generation() {
         let mut hold = Hold::opening(17);
@@ -65,7 +65,7 @@ mod integration {
     use super::super::hold_phase::HoldPhase;
     use super::super::sync_hold::SyncHold;
 
-    // S-139: a foreign hold remains foreign even during stop.
+    // A foreign hold remains foreign even during stop.
     #[test]
     fn s139_foreign_stays_foreign_while_stopping() {
         let mut hold = Hold::opening(17);

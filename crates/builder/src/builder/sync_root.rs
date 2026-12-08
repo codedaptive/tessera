@@ -16,7 +16,7 @@ const RECHECK: Duration = Duration::from_secs(1);
 /// Syncs the held `root` as a `sync` job and returns how many files it added, changed or removed. Calls for one root
 /// while its job waits share that job (the queue coalesces them). A hold still opening is waited for; a root another
 /// process owns answers 0, since that process syncs it. Fails with `NotHeld` when the builder does not hold the root
-/// (absent, closed, its open failed, or still opening as the builder stops; S-139); with `Failed` when it is released
+/// (absent, closed, its open failed, or still opening as the builder stops); with `Failed` when it is released
 /// while the job waits or the queue refuses the job; and with the job's own failure (`LockUnavailable` for
 /// contention).
 pub(super) fn sync_root(shared: &ServiceShared, root: &str) -> Result<usize, WatchSyncError> {

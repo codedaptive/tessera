@@ -1,4 +1,4 @@
-//! ZIT for the machine reader's database size and parallelism.
+//! Integration test for the machine reader's database size and parallelism.
 
 mod integration {
     use ::repo_state::git::temp_dir;

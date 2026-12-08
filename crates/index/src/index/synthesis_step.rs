@@ -15,7 +15,7 @@ use ::store::StoreError;
 /// step 0 up front (`src/resolution/callback-synthesizer.ts`:5503-5518) and its last step only on completion
 /// (`:5718`), and its caller swallows a throw (`src/resolution/index.ts`:3233-3244). `total` is the number of
 /// ported synthesis passes (`synth_passes`). The fork adds 4 fixed steps (`callback-synthesizer.ts`:5458-5460),
-/// goMethodContains, goImplements, dedupe-merge and insertMergedEdges, which Tessera does not count (ruling S-137):
+/// goMethodContains, goImplements, dedupe-merge and insertMergedEdges, which Tessera does not count:
 /// they run inside `synthesize` with no report of their own.
 ///
 /// The fork synthesizes callback edges right after a cold build's resolution, best-effort, never failing the index

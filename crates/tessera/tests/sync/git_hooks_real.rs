@@ -1,5 +1,6 @@
 //! The git sync hooks in real repositories: git's own answer for the hooks folder, `core.hooksPath`, and a
-//! linked worktree sharing the main checkout's hooks. GitVcs uses git_run's 10 s stall and 60 s cap bounds.
+//! linked worktree sharing the main checkout's hooks. ccvcslib's GitVcs bounds each git read: 10 s
+//! without progress, 60 s in all.
 
 use std::fs;
 

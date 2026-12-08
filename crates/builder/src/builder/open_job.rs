@@ -91,7 +91,8 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str) -> Result<(), Wa
         hold.store = Some(store);
         hold.watch = if stopping { None } else { watch.take() };
         hold.phase = HoldPhase::Held;
-        hold.caught_up = !open || queued.is_err();
+        hold.caught_up = !open;
+        hold.catch_up_owed = open && queued.is_err();
     }
     drop(state);
     shared.notify();

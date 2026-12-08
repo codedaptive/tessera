@@ -123,9 +123,9 @@ fn is_numbered(name: &str, prefix: &str) -> bool {
 }
 
 /// Delegates each `Vcs` question exactly once to `GitVcs::default()` and keeps what was asked, what came back and how
-/// long it took, under the phase label set before the call. The answer is returned unchanged, under `git_run`'s own
-/// bound (10 s without progress, 60 s in all). Records only questions asked through this wrapper, not fixture setup
-/// commands; it asks nothing extra.
+/// long it took, under the phase label set before the call. The answer is returned unchanged, under the bound
+/// `GitVcs` puts on each git read (10 s without progress, 60 s in all). Records only questions asked through this
+/// wrapper, not fixture setup commands; it asks nothing extra.
 #[derive(Default)]
 struct RecordingVcs {
     phase: Mutex<&'static str>,

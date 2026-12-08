@@ -1,6 +1,7 @@
 //! Gathers this machine's real sources (/proc/meminfo, the cgroup files, `vm_stat`) for
-//! `memory_budget_from_sources`, which is tested on supplied text. The live value is validation (Orc #13775), so this
-//! file has no sibling test; the `zit_` in `read_pool_machine_tests.rs` reaches it without asserting its value.
+//! `memory_budget_from_sources`, which is tested on supplied text. The live value depends on the machine, so it
+//! belongs to validation and this file has no sibling test; the `zit_` in `read_pool_machine_tests.rs` reaches it
+//! without asserting its value.
 
 use std::fs;
 use std::process::Command;

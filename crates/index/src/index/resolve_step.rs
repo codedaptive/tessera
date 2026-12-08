@@ -8,7 +8,7 @@ use super::{IndexOptions, IndexProgress, IndexResult, ResolutionOutcome};
 use ::store::Store;
 
 /// Pending references per batch when `IndexOptions::resolve_batch` is 0: the fork's 5,000
-/// (`resolveAndPersistBatched`, `src/resolution/index.ts:2718`; S-182). The CLI command watchdog
+/// (`resolveAndPersistBatched`, `src/resolution/index.ts:2718`). The CLI command watchdog
 /// (`crates/cli-index/src/index_commands/with_command_supervision.rs:15-18`, pulsed from the indexer's progress
 /// callback at `crates/cli-index/src/index_commands/build_index.rs:36-37`) sees liveness through real progress and
 /// database/WAL changes, never a heartbeat thread. `resolve::store_driver`'s `resolve_store_references_with_progress`

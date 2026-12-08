@@ -14,7 +14,7 @@ mod integration {
         assert_eq!(answering(r#"{"id":1,"ok":true}"#).sync("/x/r"), Ok(0));
     }
 
-    // S-139 carries the not-held type and message through BuilderClient::sync.
+    // The not-held type and message carry through BuilderClient::sync.
     #[test]
     fn a_failure_keeps_its_message() {
         let answer = answering(r#"{"id":1,"ok":false,"error":"/x/r is not held by the index builder","errorName":"NotHeldError"}"#).sync("/x/r");

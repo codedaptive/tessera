@@ -7,8 +7,8 @@ pub(super) fn kernel_error_outcome(err: &KernelError) -> FileOutcome {
     match err {
         KernelError::Defer(_) => FileOutcome::Deferred,
         KernelError::Unsupported(_) | KernelError::NotMarkup(_) => FileOutcome::Unsupported,
-        // S-123 (a): a cancelled extraction is a failed file, the outcome the fork's `parse_error` for a cancelled
-        // parse maps to; its error code stays `kernel_cancelled` (`kernel_error_entry`).
+        // A cancelled extraction is a failed file, the outcome the fork's `parse_error` for a cancelled parse maps
+        // to; its error code stays `kernel_cancelled` (`kernel_error_entry`).
         KernelError::Failed(_) | KernelError::Decode(_) | KernelError::Cancelled => FileOutcome::Failed,
     }
 }

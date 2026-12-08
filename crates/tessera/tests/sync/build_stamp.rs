@@ -1,8 +1,8 @@
-//! The build stamp in a real store (Orc #9344; sync's index-build-stamp hand-back): a full index that succeeds with
-//! at least one file writes `indexed_with_version` and `indexed_with_extraction_version`, stamped with the build's
-//! `indexed_at` (the fork's src/index.ts:903-907 at 4fdda779), through `index_repo`, `build_project_index` and the
-//! builder's cold build; a cancelled build, a build of no files and a sync write neither. The stored rows are read
-//! with plain SQLite, beside the store's own `metadata` read.
+//! The build stamp in a real store: a full index that succeeds with at least one file writes `indexed_with_version`
+//! and `indexed_with_extraction_version`, stamped with the build's `indexed_at` (the fork's src/index.ts:903-907 at
+//! 4fdda779), through `index_repo`, `build_project_index` and the builder's cold build; a cancelled build, a build of
+//! no files and a sync write neither. The stored rows are read with plain SQLite, beside the store's own `metadata`
+//! read.
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;

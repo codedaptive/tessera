@@ -38,7 +38,7 @@ health_test!(zut_healthy_file, file("a", Language::Rust, 3, None), vec![], vec![
 
 #[test]
 fn zut_zero_nodes_kernel_cancelled_is_a_parse_error() {
-    // S-142; fork 4fdda779 src/index.ts:3000-3006: a zero-node row with an error at Severity::Error or with the
+    // fork 4fdda779 src/index.ts:3000-3006: a zero-node row with an error at Severity::Error or with the
     // parse_error code is a parse error.
     assert_eq!(index_health(&[file("a", Language::Rust, 0, Some(vec![error(Severity::Error, "kernel_cancelled")]))]),
         IndexHealth { needs_reindex: vec![], parse_errors: vec!["a".into()] });

@@ -11,8 +11,9 @@ use super::service_shared::ServiceShared;
 /// How long the wait sleeps between rechecks when nothing is announced (every change is announced).
 const RECHECK: Duration = Duration::from_secs(1);
 
-/// Returns once the hold of `root` has run its first catch-up (ok or failed for good), at once when the root is not
-/// held, its open failed, another process owns it, or the service stops. A hold whose open waits behind a running
+/// Returns once the hold of `root` has run its first catch-up ok, or that catch-up failed for good (the hold owes it,
+/// and the next `ensure` queues it again: `hold_indexed`), at once when the root is not held, its open failed, another
+/// process owns it, or the service stops. It never queues a catch-up itself. A hold whose open waits behind a running
 /// job is waited for, as the fork's is. A watcher parked by lock contention is re-armed first.
 pub(super) fn caught_up(shared: &ServiceShared, root: &str) {
     let key = root_key(Path::new(root));
@@ -21,7 +22,9 @@ pub(super) fn caught_up(shared: &ServiceShared, root: &str) {
     loop {
         let done = match state.holds.get(&key) {
             None => true,
-            Some(hold) => hold.closed || hold.caught_up || matches!(hold.phase, HoldPhase::Failed(_)),
+            Some(hold) => {
+                hold.closed || hold.caught_up || hold.catch_up_owed || matches!(hold.phase, HoldPhase::Failed(_))
+            }
         };
         if done || state.stopping {
             return;

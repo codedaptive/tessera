@@ -24,7 +24,7 @@ mod integration {
 
     #[test]
     fn rit_empty_store_has_no_status_facts() {
-        // S-88; fork 4fdda779 src/index.ts:1097-1117, 2184-2215, 2992-3013.
+        // fork 4fdda779 src/index.ts:1097-1117, 2184-2215, 2992-3013.
         let (dir, store) = store_in!("status-facts-empty");
         let facts = read_index_status_facts(&store, &dir.join("root")).unwrap();
         assert_eq!(facts.state, None);
@@ -38,7 +38,7 @@ mod integration {
 
     #[test]
     fn rit_stored_partial_state_is_read() {
-        // S-88; fork 4fdda779 src/index.ts:2184-2189.
+        // fork 4fdda779 src/index.ts:2184-2189.
         let (dir, store) = store_in!("status-facts-state");
         store.set_metadata(INDEX_STATE_KEY, "partial", 1).unwrap();
         assert_eq!(read_index_status_facts(&store, &dir.join("root")).unwrap().state, Some(IndexState::Partial));
@@ -46,7 +46,7 @@ mod integration {
 
     #[test]
     fn rit_old_build_stamps_are_read_and_recommend_reindex() {
-        // S-88; fork 4fdda779 src/index.ts:2197-2215.
+        // fork 4fdda779 src/index.ts:2197-2215.
         let (dir, store) = store_in!("status-facts-old-stamp");
         store.set_metadata(INDEXED_WITH_VERSION_KEY, "0.1.0", 1).unwrap();
         store.set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, "27", 1).unwrap();
@@ -60,7 +60,7 @@ mod integration {
 
     #[test]
     fn rit_current_extraction_stamp_is_not_stale() {
-        // S-88; fork 4fdda779 src/index.ts:2197-2215.
+        // fork 4fdda779 src/index.ts:2197-2215.
         let (dir, store) = store_in!("status-facts-current-stamp");
         store.set_metadata(INDEXED_WITH_EXTRACTION_VERSION_KEY, &::extract_base::EXTRACTION_VERSION.to_string(), 1).unwrap();
         store.write_batch(&StoreBatch { files: &[file("a.rs", 1, None)], ..StoreBatch::default() }).unwrap();
@@ -71,7 +71,7 @@ mod integration {
 
     #[test]
     fn rit_framework_keys_are_read_in_their_own_roles() {
-        // S-88; fork 4fdda779 src/index.ts:1097-1117.
+        // fork 4fdda779 src/index.ts:1097-1117.
         let (dir, store) = store_in!("status-facts-framework-keys");
         store.set_metadata(FRAMEWORKS_SINCE_INDEX_KEY, r#"{"added":["vapor"],"removed":[]}"#, 1).unwrap();
         store.set_metadata(RESOLVER_FRAMEWORKS_AT_INDEX_KEY, "[]", 1).unwrap();
@@ -81,7 +81,7 @@ mod integration {
 
     #[test]
     fn rit_swapped_framework_values_do_not_produce_changes() {
-        // S-88; fork 4fdda779 src/index.ts:1097-1117.
+        // fork 4fdda779 src/index.ts:1097-1117.
         let (dir, store) = store_in!("status-facts-framework-swapped");
         store.set_metadata(FRAMEWORKS_SINCE_INDEX_KEY, "[]", 1).unwrap();
         store.set_metadata(RESOLVER_FRAMEWORKS_AT_INDEX_KEY, r#"{"added":["vapor"],"removed":[]}"#, 1).unwrap();
@@ -90,7 +90,7 @@ mod integration {
 
     #[test]
     fn rit_list_of_frameworks_at_index_enables_disk_detection() {
-        // S-88; fork 4fdda779 src/index.ts:1097-1117.
+        // fork 4fdda779 src/index.ts:1097-1117.
         let (dir, store) = store_in!("status-facts-detect-list");
         std::fs::write(dir.join("root/Cargo.toml"), "").unwrap();
         store.set_metadata(RESOLVER_FRAMEWORKS_AT_INDEX_KEY, "[]", 1).unwrap();
@@ -100,7 +100,7 @@ mod integration {
 
     #[test]
     fn rit_non_list_framework_metadata_does_not_enable_detection() {
-        // S-88; fork 4fdda779 src/index.ts:1097-1117.
+        // fork 4fdda779 src/index.ts:1097-1117.
         let (dir, store) = store_in!("status-facts-detect-non-list");
         std::fs::write(dir.join("root/Cargo.toml"), "").unwrap();
         for value in ["rust", "{}"] {
@@ -111,7 +111,7 @@ mod integration {
 
     #[test]
     fn rit_missing_framework_metadata_does_not_enable_detection() {
-        // S-88; fork 4fdda779 src/index.ts:1097-1117.
+        // fork 4fdda779 src/index.ts:1097-1117.
         let (dir, store) = store_in!("status-facts-detect-unset");
         std::fs::write(dir.join("root/Cargo.toml"), "").unwrap();
         assert_eq!(read_index_status_facts(&store, &dir.join("root")).unwrap().frameworks_changed, None);
@@ -119,7 +119,7 @@ mod integration {
 
     #[test]
     fn rit_indexed_manifest_without_disk_file_does_not_detect_rust() {
-        // S-88; fork 4fdda779 src/index.ts:1097-1117.
+        // fork 4fdda779 src/index.ts:1097-1117.
         let (dir, store) = store_in!("status-facts-detect-row");
         store.set_metadata(RESOLVER_FRAMEWORKS_AT_INDEX_KEY, "[]", 1).unwrap();
         store.write_batch(&StoreBatch { files: &[file("Cargo.toml", 1, None)], ..StoreBatch::default() }).unwrap();
@@ -146,7 +146,7 @@ mod integration {
 
     #[test]
     fn rit_health_uses_stored_rows_and_sorts_paths() {
-        // S-88; fork 4fdda779 src/index.ts:2992-3013.
+        // fork 4fdda779 src/index.ts:2992-3013.
         let (dir, store) = store_in!("status-facts-health");
         let cancelled = ExtractionError { message: "cancelled".into(), file_path: None, line: None, column: None,
             severity: Severity::Error, code: Some("kernel_cancelled".into()) };

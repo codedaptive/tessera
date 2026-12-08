@@ -11,7 +11,7 @@ fn rit_a_full_write_snapshots_head_and_git_status_and_owes_the_clear() {
     store.set_metadata(INDEXED_AT_COMMIT_KEY, "old", 1).unwrap();
     store.set_metadata(INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"old","paths":["kept.rs"]}"#, 1).unwrap();
     let git = git("head1", Some(&["new.rs"]));
-    let snapshot = begin_git_index_state(&store, &git, Path::new(ROOT), true, 2).unwrap();
+    let snapshot = begin_git_index_state(&store, &git, Path::new(ROOT), true, false, 2).unwrap();
     let expected =
         GitIndexSnapshot { head: "head1".into(), stamp: "old".into(), dirty: Some(vec!["new.rs".into()]), clear: true };
     assert_eq!(snapshot, expected);
@@ -23,7 +23,7 @@ fn rit_a_partial_write_keeps_the_stamp_and_stores_the_prior_set_with_git_status_
     store.set_metadata(INDEXED_AT_COMMIT_KEY, "old", 1).unwrap();
     store.set_metadata(INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"old","paths":["kept.rs"]}"#, 1).unwrap();
     let git = git("head1", Some(&["new.rs", "kept.rs"]));
-    let snapshot = begin_git_index_state(&store, &git, Path::new(ROOT), false, 2).unwrap();
+    let snapshot = begin_git_index_state(&store, &git, Path::new(ROOT), false, false, 2).unwrap();
     assert_eq!(snapshot.dirty, Some(vec!["kept.rs".into(), "new.rs".into()]));
     assert!(!snapshot.clear);
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some("old"));
@@ -36,7 +36,7 @@ fn rit_a_partial_write_keeps_the_stamp_and_stores_the_prior_set_with_git_status_
 #[test]
 fn rit_outside_git_the_snapshot_has_no_dirty_set() {
     let (_dir, store) = store("begin-no-git");
-    let snapshot = begin_git_index_state(&store, &git("h", None), Path::new(ROOT), true, 2).unwrap();
+    let snapshot = begin_git_index_state(&store, &git("h", None), Path::new(ROOT), true, false, 2).unwrap();
     assert_eq!(snapshot, GitIndexSnapshot { head: String::new(), stamp: String::new(), dirty: None, clear: false });
 }
 
@@ -47,24 +47,25 @@ mod integration {
     fn rit_every_start_but_a_trusted_partial_one_writes_nothing_and_owes_a_clear_of_a_stored_value() {
         const KEPT: &[&str] = &["kept.rs"];
         const TRUSTED: &str = r#"{"commit":"old","paths":["kept.rs"]}"#;
-        // (case, stored commit, stored dirty set, git answers, full, clear)
+        // (case, stored commit, stored dirty set, git answers, full, resumes a job cut short, clear)
         #[rustfmt::skip]
-        let rows: [(&str, Option<&str>, Option<&str>, bool, bool, bool); 6] = [
-            ("full write over a recorded commit", Some("old"), Some(TRUSTED), true, true, true),
-            ("partial write without a trusted set over a recorded commit", Some("old"), None, true, false, true),
-            ("partial write while git cannot answer", Some("old"), Some(TRUSTED), false, false, true),
-            ("no commit but a stored set", Some(""), Some(TRUSTED), true, true, true),
-            ("both keys never written", None, None, false, true, false),
-            ("both keys already empty", Some(""), Some(""), true, false, false),
+        let rows: [(&str, Option<&str>, Option<&str>, bool, bool, bool, bool); 7] = [
+            ("full write over a recorded commit", Some("old"), Some(TRUSTED), true, true, false, true),
+            ("partial write without a trusted set over a recorded commit", Some("old"), None, true, false, false, true),
+            ("partial write while git cannot answer", Some("old"), Some(TRUSTED), false, false, false, true),
+            ("partial write resuming a job cut short: the stored set not trusted", Some("old"), Some(TRUSTED), true, false, true, true),
+            ("no commit but a stored set", Some(""), Some(TRUSTED), true, true, false, true),
+            ("both keys never written", None, None, false, true, false, false),
+            ("both keys already empty", Some(""), Some(""), true, false, false, false),
         ];
-        for (case, commit, held, answers, full, clear) in rows {
+        for (case, commit, held, answers, full, resumes, clear) in rows {
             let (_dir, store) = store("begin-clear");
             for (key, value) in [(INDEXED_AT_COMMIT_KEY, commit), (INDEXED_DIRTY_PATHS_KEY, held)] {
                 if let Some(value) = value {
                     store.set_metadata(key, value, 1).unwrap();
                 }
             }
-            let snapshot = begin_git_index_state(&store, &git("head1", answers.then_some(KEPT)), Path::new(ROOT), full, 2).unwrap();
+            let snapshot = begin_git_index_state(&store, &git("head1", answers.then_some(KEPT)), Path::new(ROOT), full, resumes, 2).unwrap();
             assert_eq!(snapshot.clear, clear, "{case}");
             assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), commit, "{case}: nothing written");
             assert_eq!(store.metadata(INDEXED_DIRTY_PATHS_KEY).unwrap().as_deref(), held, "{case}: nothing written");

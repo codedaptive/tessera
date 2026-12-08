@@ -4,7 +4,7 @@ use super::check_kit_releases_with;
 use ::repo_state::GitVcs;
 
 /// `check_kit_releases_with` over `git.release_tags` (`git ls-remote --tags origin` from each checkout). Each call is
-/// bounded by ccvcslib's `git_run`: 10 s without progress and 60 s in all.
+/// bounded by ccvcslib's `GitVcs`: 10 s without progress and 60 s in all.
 pub fn check_kit_releases(git: &GitVcs, repos: &str) -> Result<String, String> {
     check_kit_releases_with(&|dir| git.release_tags(dir), repos)
 }

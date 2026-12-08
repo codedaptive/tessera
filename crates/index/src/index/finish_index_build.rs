@@ -12,13 +12,14 @@ use ::store::{Store, StoreBatch, StoreError};
 /// The end of a cold build that succeeded (server spec rules 52 and 56): collects, in this order, the module-config
 /// snapshot (`stamp_module_config_snapshot`), the frameworks (`stamp_frameworks`, over `scanned`, `frameworks` and
 /// `markers`), the git state as a full write when `git` is given (`finish_git_index_state`, no retries), the scope
-/// digest under `SCOPE_DIGEST_KEY` when `scope_digest` is given (server spec rule 11), the build stamp
+/// digest under `SCOPE_DIGEST_KEY` when `scope_digest` is given (server spec rule 11), each `not_indexed` pair (the
+/// walk's counts of ignored paths and of files passed over, server spec rule 46), the build stamp
 /// (`stamp_index_build`) and how the build ended (`stamp_index_state`), and writes them all in one
 /// `Store::finish_index_job` with no rows, stamped `indexed_at`. That one transaction raises the write count, clears
 /// the incomplete mark and moves `Store::revision`, so it must be the build's last store write before the search
 /// sidecar's stamp. Its error is returned, and then none of the pairs is written.
-#[allow(clippy::too_many_arguments)] // the store, root and result, the three detection inputs, the git state and the
-// scope digest.
+#[allow(clippy::too_many_arguments)] // the store, root and result, the three detection inputs, the git state, the
+// scope digest and the not-indexed counts.
 pub(crate) fn finish_index_build(
     store: &Store,
     root: &Path,
@@ -28,6 +29,7 @@ pub(crate) fn finish_index_build(
     frameworks: &[String],
     markers: &[(String, Option<(SystemTime, u64)>)],
     result: &IndexResult,
+    not_indexed: &[(&str, String)],
     indexed_at: i64,
 ) -> Result<(), StoreError> {
     let mut pairs: Vec<(String, String)> = Vec::new();
@@ -41,6 +43,9 @@ pub(crate) fn finish_index_build(
     }
     if let Some(digest) = scope_digest {
         push(SCOPE_DIGEST_KEY, digest);
+    }
+    for (key, value) in not_indexed {
+        push(key, value);
     }
     stamp_index_build(result, &mut push);
     stamp_index_state(result, &mut push);

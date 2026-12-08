@@ -74,6 +74,7 @@ mod open_layer_base;
 mod paths_sync;
 mod poll_holds;
 mod poll_tick;
+mod queue_owed_catch_up;
 mod queue_seed;
 mod queue_watch_sync;
 mod read_layer_currency;
@@ -230,6 +231,8 @@ mod pending_push_tests;
 mod poll_holds_tests;
 #[cfg(test)]
 mod poll_tick_tests;
+#[cfg(test)]
+mod queue_owed_catch_up_tests;
 #[cfg(test)]
 mod queue_seed_tests;
 #[cfg(test)]

@@ -1,4 +1,4 @@
-//! `.inc` files through a cold build and a sync (Orc #9025, S-127): the fork's "index and sync" cases of
+//! `.inc` files through a cold build and a sync: the fork's "index and sync" cases of
 //! `__tests__/pascal-inc-detection.test.ts` (4fdda779, from line 134), with its fixtures and expected values. `.inc`
 //! is PHP's include extension and Pascal's; the language is read from the content, and a `codegraph.json` mapping for
 //! `.inc` wins, in the cold build and again in the sync.

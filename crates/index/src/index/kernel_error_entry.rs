@@ -16,7 +16,7 @@ use ::shared::Severity;
 /// - `Failed` is `parse_error`, the fork's code for an extraction that threw.
 /// - `Decode` is `kernel_decode`, an error: the kernel's tables did not match this build.
 /// - `Cancelled` is `kernel_cancelled`, an error carrying its Display (`extraction cancelled`): the run's cancel
-///   token was set while the file was extracted (S-123).
+///   token was set while the file was extracted.
 pub fn kernel_error_entry(file_path: &str, err: &KernelError) -> ExtractionError {
     let (code, severity, message) = match err {
         KernelError::Defer(message) => ("kernel_defer", Severity::Error, message.clone()),

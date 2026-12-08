@@ -13,7 +13,7 @@ pub enum OverlayError {
     /// The base records neither a commit nor a fold under way (or records one it cannot read back), so there is no
     /// set of paths to fold; the caller runs a whole-tree sync instead.
     NoRevision,
-    /// The base claims no revision, or a fold is under way, so there is nothing to build a layer against yet
+    /// The base claims no revision, or a fold or an unfinished job is under way, so there is nothing to build a layer against yet
     /// (`catch_up_overlay`); the layer catches up once the base records a revision.
     BaseMoving,
 }

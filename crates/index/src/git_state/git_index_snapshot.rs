@@ -11,8 +11,9 @@ pub struct GitIndexSnapshot {
     /// The uncommitted paths this write may index (for a partial write, the trusted stored set plus git's paths);
     /// `None` when git could not say, which makes `finish_git_index_state` record nothing.
     pub dirty: Option<Vec<String>>,
-    /// Whether the stored commit or dirty set is to be cleared (`clear_git_index_state`) before the write's first row:
-    /// set by every start but a partial one with a trusted stored set and an answer from `vcs`, when either key holds
-    /// a value.
+    /// Whether the stored commit or dirty set is to be emptied, under the pairs `finish_git_index_state` returns, in
+    /// the write's finish (a cold build clears it under its caller's mark before its first row instead): set by
+    /// every start but a partial one with a trusted stored set and an answer from `vcs`, when either key holds a
+    /// value.
     pub clear: bool,
 }

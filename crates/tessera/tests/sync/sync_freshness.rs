@@ -49,8 +49,15 @@ fn zit_cold_build_finishes_before_the_search_stamp() {
     let head = git(&root, &["rev-parse", "HEAD"]);
     let vcs = GitVcs::default();
     let db = database_path(&root);
-    let result = build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap();
+    let mut first_storing = None;
+    let mut progress = |p: &IndexProgress| {
+        if p.phase == IndexPhase::Storing && first_storing.is_none() {
+            first_storing = Some(Store::open_reader(&db).unwrap().completion().unwrap());
+        }
+    };
+    let result = build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut progress, None).unwrap();
     assert!(result.success, "{result:?}");
+    assert_eq!(first_storing, Some(IndexCompletion::Incomplete));
     let store = Store::open_reader(&db).unwrap();
     assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
     assert_eq!(store.write_count().unwrap(), 1);
@@ -70,8 +77,15 @@ fn zit_whole_tree_sync_finishes_before_the_search_stamp() {
     assert!(build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap().success);
     let before = Store::open_reader(&db).unwrap().write_count().unwrap();
     let head = edit_and_commit(&root);
-    let result = sync_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap();
+    let mut first_storing = None;
+    let mut progress = |p: &IndexProgress| {
+        if p.phase == IndexPhase::Storing && first_storing.is_none() {
+            first_storing = Some(Store::open_reader(&db).unwrap().completion().unwrap());
+        }
+    };
+    let result = sync_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut progress, None).unwrap();
     assert!(result.success, "{result:?}");
+    assert_eq!(first_storing, Some(IndexCompletion::Incomplete));
     let store = Store::open_reader(&db).unwrap();
     assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
     assert_eq!(store.write_count().unwrap(), before + 1);
@@ -122,6 +136,15 @@ fn zit_catch_up_overlay_finishes_one_job_on_the_layer() {
     assert_eq!(overlay.completion().unwrap(), IndexCompletion::Complete);
     assert_eq!(overlay.write_count().unwrap(), 1);
     assert!(overlay.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
+    drop(overlay);
+    write(&worktree, "a.rs", "pub fn changed_again() {}\n");
+    // A current layer with its scope unchanged runs no sync unless asked to refresh, as a builder sync job does.
+    let (overlay, result) = catch_up_overlay(&tree.root.join("overlay.db"), Box::new(Store::open_reader(&db).unwrap()),
+        &vcs, &worktree, true, &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.unwrap().success);
+    assert!(overlay.nodes_by_file("a.rs").unwrap().iter().any(|node| node.name == "changed_again"));
+    assert_eq!(overlay.completion().unwrap(), IndexCompletion::Complete);
+    assert_eq!(overlay.write_count().unwrap(), 2);
     assert_eq!(base.write_count().unwrap(), before);
 }
 
@@ -328,6 +351,87 @@ fn zit_builder_catches_up_an_unrecorded_index_when_first_held() {
     assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
     assert_eq!(store.write_count().unwrap(), 1);
     assert!(jobs.ended_ok("catch-up", &root_text));
+    assert_eq!(jobs.all().iter().filter(|line| line.ends_with(&format!(" job start catch-up {root_text}"))).count(), 1);
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn zit_a_failed_first_open_catch_up_is_queued_again_by_the_next_request() {
+    // `caughtUp` only waits (it returns once the catch-up failed for good); the next `ensure` queues it again.
+    {
+        let next = "ensure";
+        let tree = temp_tree("freshness-retry-failed-catch-up");
+        let root = tree.root.join("repo");
+        repository(&root);
+        let db = database_path(&root);
+        let vcs = GitVcs::default();
+        assert!(build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap().success);
+        let store = Store::open_writer(&db).unwrap();
+        store.begin_index_job(1).unwrap();
+        store.set_metadata(::store::schema::WRITE_COUNT_KEY, "not-a-count", 1).unwrap();
+        store.close().unwrap();
+        let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+        let root_text = root.to_string_lossy().into_owned();
+        assert_eq!(wire.request("ensure", json!({ "projectPath": root_text }))["result"]["kind"], "ready");
+        assert_eq!(wire.request("caughtUp", json!({ "root": root_text }))["ok"], true);
+        let start = format!(" job start catch-up {root_text}");
+        let failed = format!(" job end catch-up {root_text} failed:");
+        assert!(jobs.all().iter().any(|line| line.contains(&failed)), "{next}: {:?}", jobs.all());
+        assert_eq!(jobs.all().iter().filter(|line| line.ends_with(&start)).count(), 1, "{next}");
+        assert_eq!(Store::open_reader(&db).unwrap().completion().unwrap(), IndexCompletion::Incomplete);
+        let store = Store::open_writer(&db).unwrap();
+        store.set_metadata(::store::schema::WRITE_COUNT_KEY, "1", 1).unwrap();
+        store.close().unwrap();
+        assert_eq!(jobs.all().iter().filter(|line| line.ends_with(&start)).count(), 1, "{next}: unsolicited retry");
+        assert_eq!(wire.request("caughtUp", json!({ "root": root_text }))["ok"], true);
+        assert_eq!(jobs.all().iter().filter(|line| line.ends_with(&start)).count(), 1, "{next}: caughtUp queued a retry");
+        assert_eq!(wire.request("ensure", json!({ "projectPath": root_text }))["result"]["kind"], "ready");
+        assert_eq!(wire.request("caughtUp", json!({ "root": root_text }))["ok"], true);
+        assert_eq!(jobs.all().iter().filter(|line| line.ends_with(&start)).count(), 2, "{next}: next request must start one catch-up");
+        assert!(jobs.wait_ended_ok("catch-up", &root_text));
+        let store = Store::open_reader(&db).unwrap();
+        assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
+        assert_eq!(store.write_count().unwrap(), 2);
+        wire.close();
+        serving.join().unwrap();
+    }
+}
+
+#[test]
+fn zit_a_branch_switch_is_caught_up_before_the_answer() {
+    let tree = temp_tree("freshness-branch-switch");
+    let root = tree.root.join("repo");
+    repository(&root);
+    git(&root, &["branch", "-M", "main"]);
+    let vcs = GitVcs::default();
+    let db = database_path(&root);
+    assert!(build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap().success);
+    assert_eq!(freshness_snapshot(&db).1, 1);
+    git(&root, &["checkout", "-q", "-b", "b"]);
+    write(&root, "a.rs", "pub fn branch_a() {}\n");
+    write(&root, "d.rs", "pub fn branch_d() {}\n");
+    git(&root, &["rm", "-q", "b.rs"]);
+    git(&root, &["add", "."]);
+    git(&root, &["commit", "-q", "-m", "branch changes"]);
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["checkout", "-q", "main"]);
+    git(&root, &["checkout", "-q", "b"]);
+
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let root_text = root.to_string_lossy().into_owned();
+    assert_eq!(wire.request("ensure", json!({ "projectPath": root_text }))["result"]["kind"], "ready");
+    assert_eq!(wire.request("caughtUp", json!({ "root": root_text }))["ok"], true);
+    assert!(jobs.ended_ok("catch-up", &root_text));
+    let store = Store::open_reader(&db).unwrap();
+    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head));
+    assert_eq!(store.write_count().unwrap(), 2);
+    assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
+    for (path, present, absent) in [("a.rs", Some("branch_a"), Some("old_a")), ("d.rs", Some("branch_d"), None), ("b.rs", None, Some("old_b"))] {
+        let nodes = store.nodes_by_file(path).unwrap();
+        if let Some(name) = present { assert!(nodes.iter().any(|node| node.name == name), "{path} missing {name}"); }
+        if let Some(name) = absent { assert!(!nodes.iter().any(|node| node.name == name), "{path} still has {name}"); }
+    }
     wire.close();
     serving.join().unwrap();
 }
@@ -346,33 +450,63 @@ fn freshness_snapshot(db: &Path) -> (IndexCompletion, u64, u64, [Option<String>;
 }
 
 #[test]
-fn zit_a_no_change_catch_up_on_a_complete_index_writes_nothing() {
-    let tree = temp_tree("freshness-catch-up-no-change");
-    let root = tree.root.join("repo");
-    repository(&root);
-    let vcs = GitVcs::default();
-    let db = database_path(&root);
-    let opts = IndexOptions { git: Some(&vcs), ..IndexOptions::default() };
-    assert!(build_project_index(&root, &db, &opts, Duration::ZERO, &mut |_| {}, None).unwrap().success);
-    let before = freshness_snapshot(&db);
-    assert_eq!(before.0, IndexCompletion::Complete);
-    assert!(before.3[5].is_some(), "the cold build records its scope digest");
+fn zit_first_reads_on_a_current_index_write_nothing() {
+    let cases: Vec<_> = ["excluded", "unexcluded", "untracked-notes", "indexed-dirty-source"]
+        .into_iter().map(|name| (name, std::thread::spawn(move || {
+            let tree = temp_tree(&format!("freshness-first-reads-{name}"));
+            let root = tree.root.join("repo");
+            repository(&root);
+            if name != "excluded" {
+                write(&root, ".git/info/exclude", "");
+            }
+            if name == "untracked-notes" {
+                write(&root, "notes.txt", "untracked notes\n");
+            }
+            if name == "indexed-dirty-source" {
+                write(&root, "a.rs", "pub fn edited_before_build() {}\n");
+            }
+            let vcs = GitVcs::default();
+            let db = database_path(&root);
+            let opts = IndexOptions { git: Some(&vcs), ..IndexOptions::default() };
+            // The data folder as the server makes it, with its own `.gitignore` (`*`, `!.gitignore`).
+            ::store::location::create_directory(&root).unwrap();
+            assert!(build_project_index(&root, &db, &opts, Duration::ZERO, &mut |_| {}, None).unwrap().success, "{name}");
+            if name != "excluded" {
+                let status = git(&root, &["status", "--porcelain", "--untracked-files=all"]);
+                assert!(status.lines().any(|line| line == "?? .codegraph/.gitignore"), "{name}: {status}");
+            }
+            if name == "indexed-dirty-source" {
+                let status = git(&root, &["status", "--porcelain", "--untracked-files=all"]);
+                // The `git` helper trims its output, so the first line's leading status column may be gone.
+                assert!(status.lines().any(|line| line.trim_start() == "M a.rs"), "{name}: {status}");
+                let reader = Store::open_reader(&db).unwrap();
+                assert!(!reader.nodes_by_name("edited_before_build").unwrap().is_empty(), "{name}: dirty content not indexed");
+                reader.close().unwrap();
+            }
+            let before = freshness_snapshot(&db);
+            assert_eq!(before.0, IndexCompletion::Complete, "{name}");
+            assert!(before.3[5].is_some(), "{name}: cold build scope digest");
+            let stamp = SearchWriter::open(&db).unwrap().stamped().unwrap();
+            let wal_paths = ["tessera.db-wal", "tessera-search.db-wal"].map(|file| root.join(".codegraph").join(file));
+            let wal_before = wal_paths.each_ref().map(|path| std::fs::metadata(path).map(|m| m.len()).unwrap_or(0));
 
-    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
-    let root_text = root.to_string_lossy().into_owned();
-    assert_eq!(wire.request("ensure", json!({ "projectPath": root_text }))["result"]["kind"], "ready");
-    assert_eq!(wire.request("caughtUp", json!({ "root": root_text }))["ok"], true);
-    assert!(jobs.ended_ok("catch-up", &root_text));
-    wire.close();
-    serving.join().unwrap();
-
-    let after = freshness_snapshot(&db);
-    assert_eq!(after.0, IndexCompletion::Complete);
-    assert_eq!(after.1, before.1, "write count");
-    assert_eq!(after.2, before.2, "revision");
-    for (i, key) in [INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, ::index::INDEX_STATE_KEY, FOLD_IN_KEY, MODULE_CONFIG_METADATA_KEY, SCOPE_DIGEST_KEY].iter().enumerate() {
-        assert_eq!(after.3[i], before.3[i], "metadata {key}");
-    }
+            let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+            let root_text = root.to_string_lossy().into_owned();
+            assert_eq!(wire.request("ensure", json!({ "projectPath": root_text }))["result"]["kind"], "ready", "{name}");
+            assert_eq!(wire.request("caughtUp", json!({ "root": root_text }))["ok"], true, "{name}");
+            assert!(jobs.ended_ok("catch-up", &root_text), "{name}: {:?}", jobs.all());
+            for (path, before_len) in wal_paths.iter().zip(wal_before) {
+                let after_len = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+                assert_eq!(after_len, before_len, "{name}: WAL {}", path.display());
+            }
+            wire.close();
+            serving.join().unwrap();
+            assert_eq!(freshness_snapshot(&db), before, "{name}: completion, count, revision and metadata");
+            assert_eq!(SearchWriter::open(&db).unwrap().stamped().unwrap(), stamp, "{name}: sidecar stamp");
+            eprintln!("{name}: PASS");
+        }))).collect();
+    let failed: Vec<_> = cases.into_iter().filter_map(|(name, case)| case.join().err().map(|_| name)).collect();
+    assert!(failed.is_empty(), "failed cases: {failed:?}");
 }
 
 #[test]
@@ -400,6 +534,7 @@ fn zit_a_catch_up_after_a_commit_that_changes_no_file_records_the_head_without_a
     let after = freshness_snapshot(&db);
     assert_eq!(after.0, IndexCompletion::Complete);
     assert_eq!(after.1, before.1, "write count");
+    assert_ne!(after.2, before.2, "revision");
     assert_eq!(after.3[0].as_deref(), Some(new_head.as_str()));
     assert!(after.3[3].as_deref().unwrap_or_default().is_empty());
     assert_eq!(after.3[2], before.3[2], "index state");

@@ -1,5 +1,5 @@
 //! Test support: a `Vcs` that answers from closures, so the logic over version-control answers runs without a
-//! repository.
+//! repository, and `sibling`, which builds the `SiblingWorkingCopy` answers tests give it.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -20,4 +20,9 @@ pub struct FakeVcs {
     pub working_copy_root: Box<dyn Fn(&Path) -> Result<PathBuf, VcsError>>,
     pub revision_distance: Box<dyn Fn(&Path, &Revision, &Revision) -> Result<u64, VcsError>>,
     pub calls: RefCell<Vec<(&'static str, PathBuf)>>,
+}
+
+/// The one place tests build a `SiblingWorkingCopy`, so a field the vcs library adds is set here once.
+pub fn sibling(root: PathBuf, revision: Option<Revision>) -> SiblingWorkingCopy {
+    SiblingWorkingCopy { root, revision }
 }

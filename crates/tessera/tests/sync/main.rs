@@ -8,7 +8,8 @@
 //! against a cold build, and
 //! the builder queue on a real queue file (order, coalescing, recovery after a dropped builder, restart), and the
 //! builder service over JSON lines (a second builder in another process that holds nothing until the first lets go,
-//! and a maintenance window queued before a sync), the builder's search sidecar
+//! and a maintenance window queued before a sync), the abandoned-index judgement on a killed build, the builder's
+//! search sidecar
 //! (built beside the index, following a sync, a sidecar failure that stays a warning), and the builder as a process
 //! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes;
 //! a cold build parked by `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` until a stop ends the wait), and the build stamp a
@@ -17,10 +18,13 @@
 //! `tsconfig.json`-only sync reopening the callers its path aliases bind, the index status and framework metadata
 //! written by builds and syncs, registry project listing, pinning, unpinning and removal over real record files,
 //! detection context's bounded file reads, named-path cancellation, sidecar and partial-git outcomes, and the
-//! builder's named-path sync, refusals and foreign-writer contention, and worktree teardown maintenance.
+//! builder's named-path sync, refusals and foreign-writer contention, the not-indexed counts a cold build, a
+//! whole-tree sync, a fold and a whole-folder layer write and a named-path sync leaves, and worktree teardown
+//! maintenance.
 
 mod build_stamp;
 mod builder_cold_build_delay;
+mod builder_is_abandoned_index;
 mod builder_process;
 mod builder_process_support;
 mod builder_queue;
@@ -40,6 +44,7 @@ mod changes_since_index;
 mod cold_build_synthesis;
 mod framework_detect_once;
 mod frameworks_wiring;
+mod freshness_killed_jobs;
 mod git_hooks_real;
 mod index_build_facts;
 mod index_build_project_index;
@@ -59,8 +64,11 @@ mod index_settle_search;
 mod index_status_writes;
 mod index_sync_project_index;
 mod index_sync_project_with_store;
+mod layer_not_indexed_counts;
 mod layer_scope_catch_up;
 mod module_config_nested;
+mod not_indexed_counts;
+mod overlay_changes;
 mod overlay_engine;
 mod overlay_stack;
 mod overlay_wire;

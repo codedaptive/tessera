@@ -13,10 +13,10 @@ fn an_empty_record_has_no_entries() {
 
 #[test]
 fn one_entry_is_its_name_release_and_path() {
-    let parsed = parse_kit_repos("mootkit|v1.4.2|/Users/bob/devlop/mootkit");
+    let parsed = parse_kit_repos("mootkit|v1.4.2|/opt/src/mootkit");
     assert_eq!(parsed.len(), 1);
     let repo = parsed[0].as_ref().ok().expect("parsed");
-    assert_eq!(fields(repo), ("mootkit", "v1.4.2", PathBuf::from("/Users/bob/devlop/mootkit")));
+    assert_eq!(fields(repo), ("mootkit", "v1.4.2", PathBuf::from("/opt/src/mootkit")));
 }
 
 #[test]

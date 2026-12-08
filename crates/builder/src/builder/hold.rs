@@ -27,8 +27,11 @@ pub(super) struct Hold {
     pub(super) owner: bool,
     /// A release has begun: no new job is queued for the hold, and the jobs still queued refuse to run.
     pub(super) closed: bool,
-    /// The first catch-up has run (ok, or failed for good); a root another process owns counts as caught up.
+    /// The first catch-up has run ok; a root another process owns counts as caught up.
     pub(super) caught_up: bool,
+    /// The first catch-up failed for good or could not be queued: the next `ensure` of the root queues it
+    /// again (`queue_owed_catch_up`).
+    pub(super) catch_up_owed: bool,
     /// The last freshness pushed, so an unchanged state is not pushed again.
     pub(super) last_pushed: Option<BuilderFreshness>,
 }
@@ -45,6 +48,7 @@ impl Hold {
             owner: false,
             closed: false,
             caught_up: false,
+            catch_up_owed: false,
             last_pushed: None,
         }
     }

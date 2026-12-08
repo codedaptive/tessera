@@ -41,6 +41,7 @@ mod kernel_error_entry;
 mod kernel_error_outcome;
 mod link_and_prune;
 mod new_index_result;
+mod not_indexed_pairs;
 mod now_ms;
 mod parallel_resolve_for;
 mod parallel_resolve_from_env;
@@ -85,7 +86,7 @@ pub use {
 pub(crate) use {
     count_bundle::count_bundle, elapsed_ms::elapsed_ms,
     extract_one_with::extract_one_with, flush_bundles::flush_bundles,
-    frameworks_named::frameworks_named, pool_shape::pool_shape,
+    frameworks_named::frameworks_named, not_indexed_pairs::not_indexed_pairs, pool_shape::pool_shape,
     parse_budget::parse_budget, parse_timeout_entry::parse_timeout_entry,
     parallel_resolve_for::parallel_resolve_for, parallel_resolve_from_env::parallel_resolve_from_env,
     resolve_workers_from_env::resolve_workers_from_env,
@@ -133,6 +134,8 @@ mod kernel_error_entry_tests;
 mod link_and_prune_tests;
 #[cfg(test)]
 mod new_index_result_tests;
+#[cfg(test)]
+mod not_indexed_pairs_tests;
 #[cfg(test)]
 mod now_ms_tests;
 #[cfg(test)]

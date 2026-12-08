@@ -48,7 +48,7 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
     assert_eq!(done_ids(&recorded.options.state_dir), [done], "the done row stays");
 }
 
-// S-139 assigns not-held its own wire error name, preserving the message.
+// Not-held gets its own wire error name, with the message kept.
 #[test]
 fn s139_not_held_reply_names_and_preserves_error() {
     let answer = reply(7, Err(WatchSyncError::NotHeld("/nowhere is not held by the index builder".into())));
@@ -57,7 +57,7 @@ fn s139_not_held_reply_names_and_preserves_error() {
     assert_eq!(answer.error_name.as_deref(), Some("NotHeldError"));
 }
 
-// S-139 leaves ordinary failures named Error.
+// Ordinary failures stay named Error.
 #[test]
 fn s139_failed_reply_keeps_error_name() {
     let answer = reply(8, Err(WatchSyncError::Failed("sync failed".into())));
@@ -65,7 +65,7 @@ fn s139_failed_reply_keeps_error_name() {
     assert_eq!((answer.error.as_deref(), answer.error_name.as_deref()), (Some("sync failed"), Some("Error")));
 }
 
-// S-139 leaves lock contention named LockUnavailableError.
+// Lock contention stays named LockUnavailableError.
 #[test]
 fn s139_lock_unavailable_reply_keeps_error_name() {
     let answer = reply(9, Err(WatchSyncError::LockUnavailable("held".into())));
@@ -98,7 +98,7 @@ mod integration {
         let (service, recorded) = service("handle-request-failed");
         handle_request(&service.shared, BuilderRequest::Sync { id: 7, root: "/nowhere".into() });
         let failed = last_reply(&recorded.sent.all());
-        // S-139 distinguishes a sync of an unheld root on the wire.
+        // A sync of an unheld root is distinguished on the wire.
         assert_eq!((failed.id, failed.ok, failed.error_name.as_deref()), (7, false, Some("NotHeldError")));
         assert_eq!(failed.error.as_deref(), Some("/nowhere is not held by the index builder"));
     }
