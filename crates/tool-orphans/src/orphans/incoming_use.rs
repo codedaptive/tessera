@@ -1,4 +1,7 @@
 //! `IncomingUse`: one edge pointing at a checked node, with its source's span (fork store.ts `IncomingUse`).
+//!
+//! A plain data type, so it has no test; `store/incoming_uses_over_tests.rs` checks how it is filled, including
+//! `recorded_line` and `column`.
 
 use serde_json::{Map, Value};
 
@@ -13,8 +16,12 @@ pub struct IncomingUse {
     pub target_path: String,
     /// The edge's kind (`calls`, `references`, ...).
     pub kind: String,
-    /// The line of the use.
+    /// The line of the use: the edge's recorded line, else the source node's first line.
     pub line: u32,
+    /// The edge's own line as the index recorded it; None when it recorded none.
+    pub recorded_line: Option<u32>,
+    /// The edge's own column as the index recorded it; None when it recorded none.
+    pub column: Option<u32>,
     /// The edge's metadata (`resolvedBy`, `confidence`), when it has any.
     pub metadata: Option<Map<String, Value>>,
     /// The source node's name.

@@ -14,6 +14,7 @@ server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
+strip-comments = { path = "../strip-comments" }
 tool-support = { path = "../tool-support" }
 tree-sitter.workspace = true
 vcs = { path = "../vcs" }

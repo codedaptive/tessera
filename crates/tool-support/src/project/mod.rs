@@ -10,6 +10,7 @@
 //! `IndexedProject::search_nodes`, `IndexedProject::search_nodes_js_limit` and
 //! `IndexedProject::search_nodes_js_limit_raw_kind` share `search_nodes_limited`, which reads the current
 //! `deprioritize` patterns per call to damp ranking without excluding matching paths.
+//! `IndexedProject::has_base` says whether it is an overlay over a base.
 //! `IndexedProject::read_state` runs a read of the project wholly within one state of its index (a `StateRead`).
 //! `IndexedProject::segment_matches` returns the segment vocabulary's names for prompt words, each verified against
 //! the store as a `SegmentMatch` with its representative definition; explore's segment seeds are their names.
@@ -40,6 +41,7 @@ mod indexed_project_deprioritized_paths;
 #[cfg(test)]
 mod indexed_project_deprioritized_paths_tests;
 mod indexed_project_graph;
+mod indexed_project_has_base;
 mod indexed_project_layer_ids;
 mod indexed_project_open;
 mod indexed_project_open_overlay;

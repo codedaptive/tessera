@@ -1,4 +1,5 @@
-//! `implements_indexed`: the indexed-conformance check (fork orphans.ts `implementsIndexed`).
+//! `implements_indexed`: the indexed-conformance check (fork orphans.ts `implementsIndexed`), and `indexed_holder`,
+//! the type it found.
 
 use super::cached_nodes::cached_nodes;
 use super::file_parse::file_parse;
@@ -11,10 +12,20 @@ use store::StoreError;
 /// bound: each type is visited once.
 const CONFORMANCE_DEPTH: usize = 5;
 
-/// Whether a type reached from `starts` over `implements` / `extends` edges, within `CONFORMANCE_DEPTH` hops, holds
-/// an indexed member named `s.name`, or is a Swift protocol whose parsed body declares a requirement of that name. A
-/// Swift protocol with no parse, or no declaration at its position, proves nothing.
+/// Whether `indexed_holder` finds a type holding `s.name`: the yes or no the implementation rules need.
 pub(super) fn implements_indexed(st: &mut RunState<'_>, s: &OrphanNode, starts: &[OrphanNode]) -> Result<bool, StoreError> {
+    Ok(indexed_holder(st, s, starts)?.is_some())
+}
+
+/// The first type reached from `starts` over `implements` / `extends` edges, within `CONFORMANCE_DEPTH` hops, that
+/// holds an indexed member named `s.name`, or is a Swift protocol whose parsed body declares a requirement of that
+/// name; `None` when no such type is reached. A Swift protocol with no parse, or no declaration at its position,
+/// proves nothing. Reach names the member it holds (`orphans::reach`).
+pub(super) fn indexed_holder(
+    st: &mut RunState<'_>,
+    s: &OrphanNode,
+    starts: &[OrphanNode],
+) -> Result<Option<OrphanNode>, StoreError> {
     let mut seen: HashSet<String> = starts.iter().map(|t| t.id.clone()).collect();
     let mut frontier: Vec<String> = starts.iter().map(|t| t.id.clone()).collect();
     for _ in 0..CONFORMANCE_DEPTH {
@@ -31,20 +42,20 @@ pub(super) fn implements_indexed(st: &mut RunState<'_>, s: &OrphanNode, starts: 
             }
         }
         if next.is_empty() {
-            return Ok(false);
+            return Ok(None);
         }
         load_members(st, &next)?;
         for t in cached_nodes(st, &next)? {
             if st.members.get(&t.id).is_some_and(|names| names.contains(&s.name)) {
-                return Ok(true);
+                return Ok(Some(t));
             }
             if is_swift_protocol(&t) && protocol_requirements(st, &t).is_some_and(|names| names.contains(&s.name)) {
-                return Ok(true);
+                return Ok(Some(t));
             }
         }
         frontier = next;
     }
-    Ok(false)
+    Ok(None)
 }
 
 fn load_conformances(st: &mut RunState<'_>, ids: &[String]) -> Result<(), StoreError> {

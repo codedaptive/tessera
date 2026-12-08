@@ -4,8 +4,9 @@
 //! (`answer_in_one_state`, or `answer_in_one_state_caught_up`, which first catches a stale used file up once when a
 //! sync is lent) gives a `OneStateAnswer`, which `one_state_text` ends with its completeness line (when it has one),
 //! a `Stale:` line for each used file that differs on disk, and the `Index:` lines of the state it was read from. A
-//! JSON answer read the same way (`answer_json_in_one_state`) gets those as the `completeness`, `indexState` and
-//! `staleFiles` keys of its object (`one_state_json`). `crate::registry` adapts handlers to the server's `Tool`.
+//! JSON answer read the same way (`answer_json_in_one_state`, or `answer_json_in_one_state_caught_up`) gets those as
+//! the `completeness`, `indexState` and `staleFiles` keys of its object (`one_state_json`). Both caught-up answers
+//! read through `read_caught_up`. `crate::registry` adapts handlers to the server's `Tool`.
 
 pub mod focus;
 pub mod node;
@@ -14,6 +15,7 @@ pub mod xiu;
 pub mod answer_in_one_state;
 pub mod answer_in_one_state_caught_up;
 pub mod answer_json_in_one_state;
+pub mod answer_json_in_one_state_caught_up;
 pub mod clamped_number;
 pub mod error_result;
 pub mod format_refusal;
@@ -23,6 +25,7 @@ pub mod one_state_json;
 pub mod one_state_text;
 pub mod open_failure_guidance;
 pub mod project_path_property;
+mod read_caught_up;
 mod read_one_state;
 pub mod read_only_annotations;
 pub mod required_string;
@@ -30,6 +33,7 @@ pub mod tool_failure;
 pub use answer_in_one_state::answer_in_one_state;
 pub use answer_in_one_state_caught_up::answer_in_one_state_caught_up;
 pub use answer_json_in_one_state::answer_json_in_one_state;
+pub use answer_json_in_one_state_caught_up::answer_json_in_one_state_caught_up;
 pub use clamped_number::clamped_number;
 pub use error_result::error_result;
 pub use format_refusal::format_refusal;

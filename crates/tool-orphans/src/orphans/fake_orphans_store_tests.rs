@@ -23,7 +23,7 @@ pub(super) fn file(path: &str, status: ChangeStatus, ranges: &[(u32, u32)]) -> C
 }
 
 pub(super) fn edge(source: &str, target: &str, source_path: &str, target_path: &str, kind: &str, start: u32, end: u32) -> IncomingUse {
-    IncomingUse { source: source.into(), target: target.into(), target_path: target_path.into(), kind: kind.into(), line: start, metadata: None, source_name: source.into(), source_path: source_path.into(), source_start: start, source_end: end, source_start_column: 0, source_end_column: 80 }
+    IncomingUse { source: source.into(), target: target.into(), target_path: target_path.into(), kind: kind.into(), line: start, recorded_line: None, column: None, metadata: None, source_name: source.into(), source_path: source_path.into(), source_start: start, source_end: end, source_start_column: 0, source_end_column: 80 }
 }
 
 pub(super) fn blast(n: &OrphanNode) -> BlastNode {
