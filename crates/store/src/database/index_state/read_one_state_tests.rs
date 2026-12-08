@@ -1,4 +1,4 @@
-//! `Store::read_one_state`: a quiet store answers its read with its one state, on the writer and on a reader; a write transaction, or a `set_metadata` of `indexed_at_commit`, `write_count` or `index_incomplete`, during the read sends it round again.
+//! `Store::read_one_state`: a quiet store answers with its state; writes and changes to `indexed_at_commit`, `write_count`, `index_incomplete` or `copied_in` send the read round again.
 
 mod integration {
     use crate::database::test_store::{file, node, writer};
@@ -40,7 +40,7 @@ mod integration {
 
     #[test]
     fn zit_read_one_state_reads_again_after_a_commit() {
-        for case in ["rows-only batch", "recorded revision", "incomplete mark"] {
+        for case in ["rows-only batch", "recorded revision", "incomplete mark", "copied-in mark"] {
             let (_dir, store) = writer("read-one-state-commit");
             let mut reads = 0;
             let answer = store.read_one_state(|s| {
@@ -49,6 +49,8 @@ mod integration {
                     s.nodes_by_file("a.ts")?.first().map(|n| n.id.clone())
                 } else if case == "recorded revision" {
                     s.metadata("indexed_at_commit")?
+                } else if case == "copied-in mark" {
+                    Some(s.copied_in()?.to_string())
                 } else {
                     None
                 };
@@ -63,6 +65,8 @@ mod integration {
                         })?;
                     } else if case == "recorded revision" {
                         store.set_metadata("indexed_at_commit", "def456", 1)?;
+                    } else if case == "copied-in mark" {
+                        store.mark_copied_in(1)?;
                     } else {
                         store.begin_index_job(1)?;
                     }
@@ -82,6 +86,7 @@ mod integration {
                 "incomplete mark" => {
                     assert_eq!(states[0].completion, IndexCompletion::Incomplete, "{case}");
                 }
+                "copied-in mark" => assert_eq!(value.as_deref(), Some("true"), "{case}"),
                 _ => unreachable!(),
             }
         }

@@ -14,42 +14,48 @@ mod integration {
             1,
         )
         .unwrap();
+        base.mark_copied_in(2).unwrap();
         let base_path = base.path().to_path_buf();
         let middle_path = dir.join("middle.db");
         let top_path = dir.join("top.db");
         let middle = LayeredStore::create(&middle_path, Box::new(base)).unwrap();
         middle.overlay.set_metadata("write_count", "4", 1).unwrap();
         let top = LayeredStore::create(&top_path, Box::new(middle)).unwrap();
+        top.overlay.mark_copied_in(2).unwrap();
         let before = top.layer_stamps().unwrap();
-        // (layer, recorded revision, writes, completion), top first
+        // (layer, recorded revision, writes, completion, copied-in), top first
         let expected = [
             (
                 LayerId::new(&top_path),
                 None,
                 0,
                 IndexCompletion::Unrecorded,
+                true,
             ),
             (
                 LayerId::new(&middle_path),
                 None,
                 4,
                 IndexCompletion::Complete,
+                false,
             ),
             (
                 LayerId::new(&base_path),
                 Some("abc123".to_string()),
                 1,
                 IndexCompletion::Complete,
+                true,
             ),
         ];
         let got: Vec<_> = before
             .iter()
-            .map(|(_, s)| {
+            .map(|(_, s, copied)| {
                 (
                     s.layer.clone(),
                     s.recorded_revision.clone(),
                     s.writes,
                     s.completion,
+                    *copied,
                 )
             })
             .collect();

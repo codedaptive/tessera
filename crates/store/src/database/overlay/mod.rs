@@ -6,7 +6,7 @@
 //! (`ShadowedReads`) left out, and the segment
 //! vocabulary, the union of the layers with nothing shadowed; and its writes, the whole
 //! write API, which write only the overlay and answer what a single index answers after the same writes; and its
-//! index-job state, the overlay's own write count, own metadata read and incomplete mark, and its one-state read: the stamps of every
+//! index-job state, the overlay's own write count, own metadata read, incomplete mark and copied-in mark (`LayeredStore::copied_in` reads it), and its one-state read: the stamps of every
 //! layer of the stack (`LayerStamps`), read around a read.
 //! Past the 150-line limit by permission: it is the folder's bridge, one declaration per file.
 
@@ -37,6 +37,7 @@ pub(in crate::database) mod layer_stamps;
 mod layered_begin_index_job;
 mod layered_catalog_reads;
 mod layered_completion;
+mod layered_copied_in;
 mod layered_count_reads;
 mod layered_distinct_node_names;
 mod layered_delete_edges_by_id;
@@ -182,6 +183,8 @@ mod layered_begin_index_job_tests;
 mod layered_catalog_reads_tests;
 #[cfg(test)]
 mod layered_completion_tests;
+#[cfg(test)]
+mod layered_copied_in_tests;
 #[cfg(test)]
 mod layered_count_reads_tests;
 #[cfg(test)]

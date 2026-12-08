@@ -16,6 +16,7 @@ mod integration {
                 let (_dir, store) = writer("finish-removing");
                 store.set_metadata("old", "original", 1).unwrap();
                 store.begin_index_job(2).unwrap();
+                store.mark_copied_in(2).unwrap();
                 let raw = rusqlite::Connection::open(store.path()).unwrap();
                 raw.execute_batch("CREATE TRIGGER fail_node BEFORE INSERT ON nodes WHEN NEW.id='bad' BEGIN SELECT RAISE(ABORT, 'node'); END;").unwrap();
                 let nodes = [if bad { node("bad", "bad", "one.ts", 1) } else { node("n1", "one", "one.ts", 1) }];
@@ -29,6 +30,7 @@ mod integration {
                     _ => assert!(result.is_err(), "{case}"),
                 }
                 assert_eq!(store.write_count().unwrap(), count, "{case}");
+                assert_eq!(store.copied_in().unwrap(), count == 0, "{case}");
                 assert_eq!(store.completion().unwrap(), if count == 1 { IndexCompletion::Complete } else { IndexCompletion::Incomplete }, "{case}");
                 assert_eq!(store.metadata("old").unwrap().as_deref(), value, "{case}");
                 assert_eq!(store.metadata("new").unwrap().as_deref(), if count == 1 { Some("written") } else { None }, "{case}");

@@ -24,6 +24,7 @@ mod integration {
         ];
         for (case, on_reader, nodes, metadata, expected, count_after, completion_after) in rows {
             store.begin_index_job(7).unwrap();
+            store.mark_copied_in(7).unwrap();
             let batch = StoreBatch { nodes, files: if nodes.is_empty() { &[] } else { &files }, ..Default::default() };
             let target = if on_reader { &reader } else { &store };
             let result = target.finish_index_job(&batch, metadata, 11);
@@ -38,6 +39,7 @@ mod integration {
             }
             assert_eq!(store.write_count().unwrap(), count_after, "{case}");
             assert_eq!(store.completion().unwrap(), completion_after, "{case}");
+            assert_eq!(store.copied_in().unwrap(), expected.is_none(), "{case}");
             assert_eq!(store.metadata("indexed_at_commit").unwrap().as_deref(), Some("c1"), "{case}");
         }
         assert_eq!(store.nodes_by_file("one.ts").unwrap(), [node("n1", "one", "one.ts", 1)]);

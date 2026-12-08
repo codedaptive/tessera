@@ -6,14 +6,15 @@ use crate::database::index_state::state_read::StateRead;
 use crate::database::index_state::state_read_tries::STATE_READ_TRIES;
 
 /// Up to `STATE_READ_TRIES` times: read `stamps`, run `read`, read `stamps` again. Equal stamps mean no write
-/// transaction committed and none of the three state keys `LayerState` reads changed while it read, so its outcome is
+/// transaction committed and none of the four keys the stamps read (`LayerState`'s three and the copied-in mark)
+/// changed while it read, so its outcome is
 /// the answer: `StateRead::Read` with the stamps' layer states, or its error as it
 /// is. Stamps that moved are tried again, an error included, since the commit may have caused it. When every try
 /// moved: `StateRead::Unsettled` with the last stamps seen, which the caller answers as `cut-short`, naming
 /// `STATE_READ_TRIES` (server spec rule 46; `incomplete-index` is for a build or sync that did not finish). PersistenceKit has no read snapshot, so this bracket
 /// stands in for one; it takes no writer lock and writes nothing. An error reading the stamps is returned at once.
 pub(in crate::database) fn read_settled<T>(
-    stamps: impl Fn() -> Result<Vec<(u64, LayerState)>, StoreError>,
+    stamps: impl Fn() -> Result<Vec<(u64, LayerState, bool)>, StoreError>,
     mut read: impl FnMut() -> Result<T, StoreError>,
 ) -> Result<StateRead<T>, StoreError> {
     let mut last = Vec::new();
@@ -34,6 +35,6 @@ pub(in crate::database) fn read_settled<T>(
     })
 }
 
-fn layer_states(stamps: Vec<(u64, LayerState)>) -> Vec<LayerState> {
-    stamps.into_iter().map(|(_, state)| state).collect()
+fn layer_states(stamps: Vec<(u64, LayerState, bool)>) -> Vec<LayerState> {
+    stamps.into_iter().map(|(_, state, _)| state).collect()
 }

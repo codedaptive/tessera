@@ -5,15 +5,17 @@ use crate::database::search::content_revision_key::CONTENT_REVISION_KEY;
 use crate::database::search::revision_key::REVISION_KEY;
 use crate::database::search_counts::search_counts_pending_key::SEARCH_COUNTS_PENDING_KEY;
 use crate::schema::{
-    BASE_CONTENT_REVISION_KEY, INDEXED_AT_COMMIT_KEY, INDEX_INCOMPLETE_KEY, LAYER_KIND_KEY, WRITE_COUNT_KEY,
+    BASE_CONTENT_REVISION_KEY, COPIED_IN_KEY, INDEXED_AT_COMMIT_KEY, INDEX_INCOMPLETE_KEY, LAYER_KIND_KEY,
+    WRITE_COUNT_KEY,
 };
 
 /// The metadata keys the store reads or maintains as state; a removal list never deletes them.
-const RESERVED_KEYS: [&str; 8] = [
+const RESERVED_KEYS: [&str; 9] = [
     BASE_CONTENT_REVISION_KEY,
     INDEXED_AT_COMMIT_KEY,
     WRITE_COUNT_KEY,
     INDEX_INCOMPLETE_KEY,
+    COPIED_IN_KEY,
     LAYER_KIND_KEY,
     REVISION_KEY,
     CONTENT_REVISION_KEY,

@@ -1,5 +1,5 @@
 //! `LayeredStore::finish_index_job_removing`: a job's last rows, the overlay's metadata set and removed, its write
-//! count and its cleared mark, in one overlay transaction.
+//! count and its cleared marks, in one overlay transaction.
 
 use super::layered_store::LayeredStore;
 use super::write_merged_rows::write_merged_rows;
@@ -13,7 +13,8 @@ use crate::database::writes::upsert_metadata::upsert_metadata;
 
 impl LayeredStore {
     /// Write `batch` and `metadata` as `LayeredStore::write_batch_with_metadata` does, delete each key of `removed`
-    /// from the overlay, raise the overlay's write count by one and clear its incomplete mark, in one overlay write
+    /// from the overlay, raise the overlay's write count by one and clear its incomplete and copied-in marks (server spec
+    /// rules 55 and 56), in one overlay write
     /// transaction: all of it or, on an error, none of it. Returns the batch's report and the overlay's new count.
     /// Only overlay rows are deleted, never the base's: a removed key's `own_metadata` is then `None` and the merged
     /// read answers from the next layer down that holds it, else the base (server spec rule 11: the sync writes only

@@ -74,7 +74,7 @@ pub enum StoreError {
     /// or `write_batch_with_metadata`, each in an overlay write transaction, so a `read_one_state` sees it move.
     PinBySetMetadata,
     /// A removal list (`finish_index_job_removing`, `clear_overlay_removing`) named a reserved key:
-    /// the base pin, the indexed-at revision, the write count, the incomplete mark, the layer kind, the two
+    /// the base pin, the indexed-at revision, the write count, the incomplete mark, the copied-in mark, the layer kind, the two
     /// revisions or the BM25 pending mark.
     ReservedMetadataKey {
         /// The reserved key named.

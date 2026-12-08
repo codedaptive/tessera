@@ -21,6 +21,7 @@ mod integration {
             }
             if marked {
                 store.set_metadata("index_incomplete", "5", 5).unwrap();
+                store.mark_copied_in(5).unwrap();
             }
             let result = store.write_transaction(|rows| record_finished_job(rows, 9));
             match expected {
@@ -29,6 +30,7 @@ mod integration {
             }
             assert_eq!(store.metadata("write_count").unwrap().as_deref(), count_after, "{case}");
             assert_eq!(store.metadata("index_incomplete").unwrap().is_some(), mark_after, "{case}");
+            assert_eq!(store.metadata("copied_in").unwrap().is_some(), mark_after, "{case}");
         }
     }
 }
