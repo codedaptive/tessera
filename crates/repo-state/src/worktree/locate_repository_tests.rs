@@ -2,7 +2,8 @@ use std::fs;
 use std::path::PathBuf;
 
 use super::{locate_repository, LocatedRepository};
-use crate::git::temp_dir;
+use crate::git::fake_vcs::FakeVcs;
+use crate::git::{temp_dir, GitVcs};
 
 #[test]
 fn locates_from_the_git_file_else_the_recorded_common_dir() {
@@ -46,12 +47,21 @@ fn locates_from_the_git_file_else_the_recorded_common_dir() {
         (".git a directory, recorded dir", "repo", recorded.clone(), from_record.clone()),
     ];
     for (case, worktree, recorded_common_dir, expected) in rows {
-        assert_eq!(locate_repository(&dir.join(worktree), recorded_common_dir.as_deref()), expected, "{case}");
+        assert_eq!(
+            locate_repository(&GitVcs::default(), &dir.join(worktree), recorded_common_dir.as_deref()),
+            expected,
+            "{case}"
+        );
     }
     assert_eq!(
-        locate_repository(&dir.join("afile/sub"), recorded.as_deref()),
+        locate_repository(&GitVcs::default(), &dir.join("afile/sub"), recorded.as_deref()),
         from_record,
         "a path component is a file: nothing there, so the record",
+    );
+    assert_eq!(
+        locate_repository(&FakeVcs::default(), &dir.join("wt-rel"), recorded.as_deref()),
+        None,
+        "a vcs that cannot answer: nothing located, not even the record",
     );
 }
 
@@ -62,5 +72,5 @@ fn a_dangling_git_link_locates_nothing() {
     fs::create_dir_all(dir.join("recorded")).unwrap();
     fs::create_dir_all(dir.join("dangling")).unwrap();
     std::os::unix::fs::symlink(dir.join("nowhere"), dir.join("dangling/.git")).unwrap();
-    assert_eq!(locate_repository(&dir.join("dangling"), Some(dir.join("recorded").as_path())), None);
+    assert_eq!(locate_repository(&GitVcs::default(), &dir.join("dangling"), Some(dir.join("recorded").as_path())), None);
 }

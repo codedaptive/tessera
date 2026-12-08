@@ -5,10 +5,10 @@ use super::JobKind;
 fn one_job_at_a_time_and_a_sync_queued_behind_a_running_cold_build_goes_before_the_next() {
     let (_dir, _clock, mut queue) = open_queue("lease-order");
     assert!(queue.lease().is_none(), "nothing waits");
-    let x = queue.enqueue(JobKind::ColdBuild, "/x", &[]).unwrap();
+    let x = queue.enqueue(JobKind::ColdBuild, "/x", None, &[]).unwrap();
     assert_eq!(queue.lease().unwrap().id, x);
-    let y = queue.enqueue(JobKind::ColdBuild, "/y", &[]).unwrap();
-    let z = queue.enqueue(JobKind::Sync, "/z", &[]).unwrap();
+    let y = queue.enqueue(JobKind::ColdBuild, "/y", None, &[]).unwrap();
+    let z = queue.enqueue(JobKind::Sync, "/z", None, &[]).unwrap();
     assert!(queue.lease().is_none(), "the running cold build is never preempted");
     queue.complete(&x).unwrap();
     assert_eq!(queue.lease().unwrap().id, z, "the sync goes ahead of the cold build queued first");
@@ -19,8 +19,8 @@ fn one_job_at_a_time_and_a_sync_queued_behind_a_running_cold_build_goes_before_t
 #[test]
 fn one_projects_jobs_never_run_together() {
     let (_dir, _clock, mut queue) = open_queue("lease-project");
-    let open = queue.enqueue(JobKind::Open, "/p", &[]).unwrap();
-    queue.enqueue(JobKind::CatchUp, "/p", &[]).unwrap();
+    let open = queue.enqueue(JobKind::Open, "/p", None, &[]).unwrap();
+    queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
     assert_eq!(queue.lease().unwrap().id, open);
     assert!(queue.lease().is_none());
     assert_eq!(queue.state().running.unwrap().id, open);
@@ -29,7 +29,7 @@ fn one_projects_jobs_never_run_together() {
 #[test]
 fn a_retry_waits_out_its_backoff_on_the_queue_clock() {
     let (_dir, clock, mut queue) = open_queue("lease-backoff");
-    let catch_up = queue.enqueue(JobKind::CatchUp, "/p", &[]).unwrap();
+    let catch_up = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
     queue.lease().unwrap();
     let locked = ::watch_sync::WatchSyncError::LockUnavailable("held".into());
     let retry = queue.fail(&catch_up, &locked).unwrap().unwrap();

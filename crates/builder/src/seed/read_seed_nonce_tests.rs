@@ -20,7 +20,7 @@ fn zut_read_seed_nonce_is_none_without_a_store() {
     for (row, (name, setup)) in rows.into_iter().enumerate() {
         let root = temp_dir(&format!("read-seed-nonce-{row}"));
         setup(&root);
-        let got = read_seed_nonce(&root);
+        let got = read_seed_nonce(&root, None);
         if got.is_some() {
             failed.push(format!("{name}: expected None, got {got:?}"));
         }

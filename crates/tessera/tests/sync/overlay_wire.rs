@@ -33,6 +33,10 @@ struct Fixture {
 
 impl Fixture {
     fn new(name: &str, record_git: bool) -> Self {
+        Self::with_index(name, record_git, true)
+    }
+
+    fn with_index(name: &str, record_git: bool, indexed: bool) -> Self {
         let tree = temp_tree(name);
         let base_root = tree.root.join("base");
         for (path, body) in [("edit.rs", "pub fn edit() {}\n"), ("delete.rs", "pub fn delete() {}\n"),
@@ -47,7 +51,11 @@ impl Fixture {
         let vcs = GitVcs::default();
         let base = Store::open_writer(&database_path(&base_root)).unwrap();
         let opts = IndexOptions { git: if record_git { Some(&vcs) } else { None }, ..options(&vcs) };
-        assert!(index_repo(&base_root, &base, &opts, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+        if indexed {
+            assert!(index_repo(&base_root, &base, &opts, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+        } else {
+            base.set_metadata(INDEXED_AT_COMMIT_KEY, &commit, 1_000).unwrap();
+        }
         let worktree = tree.root.join("worktree");
         git(&base_root, &["worktree", "add", "-q", "--detach", worktree.to_str().unwrap(), "HEAD"]);
         let state = tree.root.join("state");
@@ -110,6 +118,104 @@ fn zit_overlay_without_own_commit_reads_stale() {
     let layer = LayeredStore::open_reader(&path, f.base_reader()).unwrap();
     assert_eq!(::index::overlay::overlay_currency_of(&layer).unwrap(), OverlayCurrency::Stale);
     assert_eq!(read_layer_currency(&f.state, &f.worktree).unwrap(), Some(OverlayCurrency::Stale));
+}
+
+fn current_over_unsettled(name: &str, incomplete: bool) -> Fixture {
+    let f = Fixture::with_index(name, true, incomplete);
+    let vcs = GitVcs::default();
+    let layer = LayeredStore::create(&database_path(&f.worktree), f.base_reader()).unwrap();
+    let (handle, result) = build_overlay(layer, f.base.content_revision().unwrap(), &vcs, &f.worktree,
+        &Revision(f.commit.clone()), &options(&vcs), &mut |_| {}, None).unwrap();
+    assert!(result.success);
+    drop(handle);
+    if incomplete {
+        let revision = f.base.content_revision().unwrap();
+        f.base.begin_index_job(2_000).unwrap();
+        assert_eq!(f.base.content_revision().unwrap(), revision);
+    }
+    f
+}
+
+macro_rules! unsettled_base_case {
+    ($name:ident, $incomplete:expr, $completion:expr) => {
+        mod $name {
+            use super::*;
+            #[test]
+            fn zit_unsettled_currency_uses_the_layer_completion() {
+                let f = current_over_unsettled(stringify!($name), $incomplete);
+                let layer = LayeredStore::open_reader(&database_path(&f.worktree), f.base_reader()).unwrap();
+                assert_eq!(layer.own_completion().unwrap(), ::store::IndexCompletion::Complete);
+                assert_eq!(layer.completion().unwrap(), $completion);
+                assert_eq!(::index::overlay::overlay_currency_of(&layer).unwrap(), OverlayCurrency::Current);
+            }
+
+            #[test]
+            fn zit_unsettled_read_layer_currency_uses_the_layer_completion() {
+                let f = current_over_unsettled(stringify!($name), $incomplete);
+                assert_eq!(read_layer_currency(&f.state, &f.worktree).unwrap(), Some(OverlayCurrency::Current));
+            }
+
+            #[test]
+            fn zit_unsettled_catch_up_keeps_a_current_layer() {
+                let f = current_over_unsettled(stringify!($name), $incomplete);
+                let path = database_path(&f.worktree);
+                let before = std::fs::read(&path).unwrap();
+                let vcs = GitVcs::default();
+                let answer = catch_up_overlay(&path, f.base_reader(), &vcs, &f.worktree,
+                    false, &options(&vcs), &mut |_| {}, None);
+                assert!(answer.is_ok());
+                let (handle, sync) = answer.unwrap();
+                assert!(sync.is_none());
+                drop(handle);
+                assert_eq!(std::fs::read(&path).unwrap(), before);
+            }
+
+            #[test]
+            fn zit_unsettled_sync_paths_uses_the_layer_completion() {
+                let f = current_over_unsettled(stringify!($name), $incomplete);
+                let handle = LayeredStore::open(&database_path(&f.worktree), f.base_reader()).unwrap().into_store();
+                let count = handle.write_count().unwrap();
+                write(&f.worktree, "edit.rs", "pub fn newly_edited() {}\n");
+                let changes = ::watcher::ChangeSet { changed: vec!["edit.rs".into()], ..Default::default() };
+                let vcs = GitVcs::default();
+                let result = ::index::sync_paths(&f.worktree, &handle, &changes, &options(&vcs),
+                    None, &mut NoSearchSink, &mut |_| {}, None).unwrap();
+                assert!(result.success);
+                assert_eq!(result.files_checked, 1);
+                assert_eq!(handle.write_count().unwrap(), count + 1);
+                assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Complete);
+                assert_eq!(handle.completion().unwrap(), $completion);
+                // Rule 52: a sync that writes no row sets no mark and raises no count; it may still move `revision`.
+                let before = (handle.content_revision().unwrap(), handle.write_count().unwrap());
+                let result = ::index::sync_paths(&f.worktree, &handle, &Default::default(), &options(&vcs),
+                    None, &mut NoSearchSink, &mut |_| {}, None).unwrap();
+                assert!(result.success);
+                assert_eq!(result.files_checked, 0);
+                assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Complete);
+                assert_eq!((handle.content_revision().unwrap(), handle.write_count().unwrap()), before);
+            }
+        }
+    };
+}
+unsettled_base_case!(incomplete_base, true, ::store::IndexCompletion::Incomplete);
+unsettled_base_case!(unrecorded_base, false, ::store::IndexCompletion::Unrecorded);
+
+#[test]
+fn zit_unsettled_refresh_over_incomplete_base_never_takes_a_pin() {
+    let f = current_over_unsettled("refresh-incomplete", true);
+    let existing = database_path(&f.worktree);
+    let before = std::fs::read(&existing).unwrap();
+    let vcs = GitVcs::default();
+    for path in [&existing, &f._tree.root.join("missing.db")] {
+        let answer = catch_up_overlay(path, f.base_reader(), &vcs, &f.worktree,
+            true, &options(&vcs), &mut |_| {}, None);
+        assert!(matches!(answer, Err(OverlayError::BaseMoving)));
+        if path == &existing {
+            assert_eq!(std::fs::read(path).unwrap(), before);
+        } else {
+            assert!(!path.exists());
+        }
+    }
 }
 
 #[test]

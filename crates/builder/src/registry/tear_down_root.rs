@@ -6,12 +6,13 @@ use std::io;
 use std::path::Path;
 
 use repo_state::Vcs;
-use store::location::remove_directory;
+use store::location::remove_directory_in;
 
 use super::{
     judge_root, settle_project_if_unchanged, RecordSettlement, RegisteredProject, SettleOutcome, TeardownVerdict,
     PROJECT_FLAG_SEEDED,
 };
+use crate::folder::index_folder;
 use crate::seed::read_seed_nonce;
 
 /// The fork's `tearDown` for `rec`, the record as the sweep read it before judging the root. `release(root)` runs
@@ -19,8 +20,9 @@ use crate::seed::read_seed_nonce;
 /// record lock and only while the record is still `rec`, the root is judged again: live with a common dir to take
 /// updates the record, live or indeterminate keeps it, and gone removes the record and its layer record, after
 /// deleting the root's index folder when the root is still a folder (lstat), the record is SEEDED, and the database
-/// there holds the record's seed nonce. True when this call unregistered the root. A failed settle or deletion
-/// leaves the record and is `Err("could not tear down <root>: <error>")`, so the next sweep tries again.
+/// there holds the record's seed nonce. That index is the default folder's: a record carries no folder, so an index
+/// seeded under a named folder is not removed here. True when this call unregistered the root. A failed settle or
+/// deletion leaves the record and is `Err("could not tear down <root>: <error>")`, so the next sweep tries again.
 pub fn tear_down_root(
     state_dir: &Path,
     vcs: &dyn Vcs,
@@ -42,16 +44,17 @@ fn settle_again(vcs: &dyn Vcs, rec: &RegisteredProject) -> io::Result<RecordSett
             let root = Path::new(&rec.root);
             // Only CodeGraph's own seeded index, still the database it made: one the user built here since stays.
             if is_directory(root) && rec.flags & PROJECT_FLAG_SEEDED != 0 && is_recorded_seed(rec, root) {
-                remove_directory(root)?;
+                remove_directory_in(root, index_folder(None).as_deref())?;
             }
             Ok(RecordSettlement::Remove)
         }
     }
 }
 
-/// The fork's `isRecordedSeed`: the record carries a seed nonce and the database at the root holds the same one.
+/// The fork's `isRecordedSeed`: the record carries a seed nonce and the root's database in the default folder holds
+/// the same one.
 fn is_recorded_seed(rec: &RegisteredProject, root: &Path) -> bool {
-    rec.seed_nonce.as_ref().is_some_and(|nonce| read_seed_nonce(root).as_ref() == Some(nonce))
+    rec.seed_nonce.as_ref().is_some_and(|nonce| read_seed_nonce(root, None).as_ref() == Some(nonce))
 }
 
 /// The root itself is a folder, not a link to one (lstat).

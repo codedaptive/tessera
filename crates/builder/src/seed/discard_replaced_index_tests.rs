@@ -31,7 +31,7 @@ fn discard_replaced_index_refuses_this_process_own_locks() {
             assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{}: own lock taken", row.name);
             (file, fs::read(writer_pid_path(&root, file)).unwrap())
         });
-        let result = discard_replaced_index(&root);
+        let result = discard_replaced_index(&root, None);
         assert_eq!(result.err().map(|e| e.kind()), row.error, "{}: result", row.name);
         assert_eq!(db.exists(), row.error.is_some(), "{}: index left", row.name);
         for file in [WRITER_LOCK_FILE, REBUILD_LOCK_FILE] {

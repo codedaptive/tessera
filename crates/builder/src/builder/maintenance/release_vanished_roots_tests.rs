@@ -8,6 +8,7 @@ use ::repo_state::git::temp_dir;
 use ::store::location::database_path;
 
 use super::release_vanished_roots::release_vanished_roots;
+use super::super::builder_test_support::default_key;
 
 struct Row {
     name: &'static str,
@@ -37,13 +38,13 @@ fn release_vanished_roots_rows() {
             fs::create_dir_all(db.parent().unwrap()).unwrap();
             fs::write(&db, b"").unwrap();
         }
-        let key = root.to_string_lossy().into_owned();
+        let key = default_key(root.to_string_lossy());
         let calls = RefCell::new(Vec::new());
-        let returned = release_vanished_roots(std::slice::from_ref(&key), &|r| calls.borrow_mut().push(r.to_owned()));
-        let want: Vec<String> = if row.released { vec![key.clone()] } else { vec![] };
+        let returned = release_vanished_roots(std::slice::from_ref(&key), &|r| calls.borrow_mut().push(r.clone()));
+        let want = if row.released { vec![key.clone()] } else { vec![] };
         assert_eq!(returned, want, "{}: returned", row.name);
         assert_eq!(*calls.borrow(), want, "{}: released", row.name);
-        assert_eq!(Path::new(&key).exists(), row.folder, "{}: nothing deleted", row.name);
+        assert_eq!(Path::new(&key.root).exists(), row.folder, "{}: nothing deleted", row.name);
         assert_eq!(database_path(&root).exists(), row.database, "{}: nothing deleted", row.name);
     }
 }

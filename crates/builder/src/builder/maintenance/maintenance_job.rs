@@ -21,7 +21,7 @@ pub(in crate::builder) fn maintenance_job(shared: &Arc<ServiceShared>, job: &Que
             Ok(removed) => StepOutcome::Done(format!("removed {removed} finished rows")),
             Err(error) => StepOutcome::Failed(error.to_string()),
         },
-        JobKind::MaintainTruncateWal => truncate_wal_step(shared, &job.root),
+        JobKind::MaintainTruncateWal => truncate_wal_step(shared, &job.root, job.folder.as_deref()),
         JobKind::MaintainRemoveGone => remove_gone_step(shared),
         JobKind::MaintainPins => StepOutcome::NotAvailable(
             "the builder has no pinned-root catch-up step (fork 4fdda779 pinned-open.ts reads listRegisteredProjects \

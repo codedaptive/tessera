@@ -9,8 +9,8 @@ mod integration {
         let (service, recorded) = service("run-jobs");
         {
             let mut state = service.shared.lock();
-            state.queue.enqueue(JobKind::Recover, "/r", &[]).unwrap();
-            state.queue.enqueue(JobKind::Open, "/r", &[]).unwrap();
+            state.queue.enqueue(JobKind::Recover, "/r", None, &[]).unwrap();
+            state.queue.enqueue(JobKind::Open, "/r", None, &[]).unwrap();
         }
         service.shared.notify();
         assert!(recorded.jobs.wait_for_within(LONG, |lines| lines.len() == 4));

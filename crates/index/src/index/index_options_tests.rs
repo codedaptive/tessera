@@ -21,6 +21,7 @@ fn zut_cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity(
         parallel_resolve: false,
         resolve_workers: Some(3),
         job_step: true,
+        step_begin: None,
         scope_digest: Some("digest".into()),
     };
     let snapshot = IndexOptions {

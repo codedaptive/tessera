@@ -25,7 +25,7 @@ mod integration {
         let (mut options, _) = script(r#"printf '{"op":"ready","pid":1}\n'; printf '{"op":"released","root":"%s"}\n' "$EXTRA"; while IFS= read -r line; do :; done"#);
         options.envs.push(("EXTRA".into(), "/from/env".into()));
         let shared = Arc::new(ClientShared::new(options));
-        shared.lock().held.insert("/from/env".into(), "/from/env".into());
+        shared.lock().held.insert(("/from/env".into(), None), ("/from/env".into(), None));
         spawn_builder(&shared, &mut shared.lock());
         assert_eq!(shared.lock().generation, 1);
         let (mut state, up) = when_up(&shared, shared.lock(), HANG);

@@ -14,6 +14,7 @@ pub(super) struct EventFilter {
     pub(super) root: PathBuf,
     /// Loads the project's settings; called at build and at each rebuild, so an edited `codegraph.json` counts.
     pub(super) source: Arc<dyn Fn() -> ScanConfig + Send + Sync>,
+    /// The settings `source` gave last; its `index_folder` names the index whose data folders are always ignored.
     pub(super) config: ScanConfig,
     pub(super) scope: Arc<ScopeIgnore>,
 }

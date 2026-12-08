@@ -4,7 +4,7 @@ use std::io::ErrorKind;
 use std::path::Path;
 
 use ::search::search::corpus::search_sidecar_path;
-use host_lock::writer::{release_writer_lock, WRITER_LOCK_FILE};
+use host_lock::writer::WRITER_LOCK_FILE;
 
 use super::clean_up_seed_files::clean_up_seed_files;
 use super::seed_files::SeedFiles;
@@ -12,21 +12,22 @@ use super::side_file::side_file;
 use super::take_writer_lock::take_writer_lock;
 use super::write_target_gitignore::write_target_gitignore;
 use super::{stamp_seed_nonce, OwnFile, SeedError};
+use crate::folder::release_writer_lock_in;
 
 /// SQLite's side files of a database.
 const SIDE_SUFFIXES: [&str; 3] = ["-wal", "-shm", "-journal"];
 
-/// Take the target's `writer.pid` (`TargetLocked` when another holder keeps it), install, and return the nonce
-/// (the fork's seedFromSibling, seed.ts:714-742). A failed install cleans up while still holding the lock.
-pub(super) fn install_seed(files: &mut SeedFiles) -> Result<String, SeedError> {
-    if !take_writer_lock(&files.target)? {
+/// Take the target's `writer.pid` in `folder` (`TargetLocked` when another holder keeps it), install, and return the
+/// nonce (the fork's seedFromSibling, seed.ts:714-742). A failed install cleans up while still holding the lock.
+pub(super) fn install_seed(files: &mut SeedFiles, folder: Option<&str>) -> Result<String, SeedError> {
+    if !take_writer_lock(&files.target, folder)? {
         return Err(SeedError::TargetLocked(files.target.clone()));
     }
     let installed = link_into_place(files);
     if installed.is_err() {
         clean_up_seed_files(files, true);
     }
-    release_writer_lock(&files.target, WRITER_LOCK_FILE);
+    release_writer_lock_in(&files.target, folder, WRITER_LOCK_FILE);
     installed
 }
 

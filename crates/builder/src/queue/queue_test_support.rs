@@ -34,12 +34,13 @@ pub(super) fn open_queue(name: &str) -> (TestDir, Arc<TestClock>, BuilderQueue) 
     (dir, clock, queue)
 }
 
-/// A job as the pure helpers see one: `kind` on `root`, attempt 0, ready at once.
+/// A job as the pure helpers see one: `kind` on `root` in the default folder, attempt 0, ready at once.
 pub(super) fn job(id: &str, kind: JobKind, root: &str) -> QueuedJob {
     QueuedJob {
         id: id.to_string(),
         kind,
         root: root.to_string(),
+        folder: None,
         paths: Vec::new(),
         also_roots: Vec::new(),
         attempt: 0,

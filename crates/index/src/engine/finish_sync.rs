@@ -26,8 +26,11 @@ use ::store::{Store, StoreBatch, StoreError};
 /// `Store::revision`; its error is returned. A sync that is one step of its caller's job (`IndexOptions::job_step`)
 /// writes each pair with `Store::set_metadata`, advisory, its errors dropped: its caller's job finishes. An owned sync
 /// that set no mark wrote no row on a complete index (server spec rules 52 and 56): it writes only the pairs whose
-/// stored value differs, in one write that sets no mark and leaves the count (`Store::write_batch_with_metadata` with
-/// no rows), its error returned; with none differing it writes nothing and the revision stays. When the git start owes
+/// stored value differs, in one write that sets no mark, leaves the count and clears the copied-in mark
+/// (`Store::record_caught_up`, rule 55), its error returned; with none differing it writes nothing and the revision
+/// stays, unless the copied-in mark is set, when it clears the mark alone and the revision moves. An overlay write
+/// handle whose pin no longer matches (`StoreError::StaleLayer` from `Store::copied_in`) reads as not marked, since a
+/// seed marks only a plain store; any other error from that read is returned. When the git start owes
 /// a clear of the stored commit and dirty set (`git_clear_owed`, `GitIndexSnapshot::clear`), the emptied commit and
 /// dirty set come first and a pair the finish collected for the same key replaces them, so a whole-tree sync records
 /// HEAD and a named one leaves the commit empty: until this write the index keeps the commit and dirty set its last
@@ -76,7 +79,9 @@ pub(super) fn finish_sync(
 }
 
 /// Writes `pairs` as the sync's finish: advisory for a job step, one `Store::finish_index_job` when `marked`, else one
-/// unmarked write of the pairs not stored yet, or nothing. Returns whether `Store::revision` moved.
+/// `Store::record_caught_up` of the pairs not stored yet, which also clears the copied-in mark; with none differing it
+/// writes nothing unless the copied-in mark is set, when it clears the mark alone. Returns whether `Store::revision`
+/// moved.
 fn write_finish(run: &SyncRun, pairs: &[(&str, String)], marked: bool) -> Result<bool, StoreError> {
     if run.options.job_step {
         advisory(run, pairs);
@@ -88,11 +93,20 @@ fn write_finish(run: &SyncRun, pairs: &[(&str, String)], marked: bool) -> Result
         return Ok(true);
     }
     let changed = unstored(run.store, pairs)?;
-    if changed.is_empty() {
+    if changed.is_empty() && !copied_in(run.store)? {
         return Ok(false);
     }
-    run.store.write_batch_with_metadata(&StoreBatch::default(), &changed, run.indexed_at)?;
+    run.store.record_caught_up(&changed, run.indexed_at)?;
     Ok(true)
+}
+
+/// Whether `store`'s own copied-in mark is set. An overlay write handle whose pin no longer matches
+/// (`StoreError::StaleLayer`) reads as not marked: a seed marks only a plain store, never an overlay.
+fn copied_in(store: &Store) -> Result<bool, StoreError> {
+    match store.copied_in() {
+        Err(StoreError::StaleLayer { .. }) => Ok(false),
+        read => read,
+    }
 }
 
 /// The pairs whose stored value is not the one in the pair; an absent key differs from every value, "" included.

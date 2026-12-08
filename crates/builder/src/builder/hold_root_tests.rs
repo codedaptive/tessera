@@ -9,6 +9,7 @@ use super::test_service::TestService;
 use super::BuilderService;
 use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::WRITER_LOCK_FILE;
+use super::builder_test_support::default_key;
 
 mod integration {
     use super::*;
@@ -18,8 +19,8 @@ mod integration {
     fn zit_building_hold_answers_rebuilding_without_queuing_open() {
         let root = indexed_repo("building-hold-repo");
         let (shared, _) = idle_shared_with("building-hold", |options| options.timing.open_wait = Duration::ZERO);
-        shared.lock().building.insert(root_key(&root));
-        assert_eq!(hold_root(&shared, &root), HoldResult::Rebuilding);
+        shared.lock().building.insert(default_key(root_key(&root)));
+        assert_eq!(hold_root(&shared, &root, None), HoldResult::Rebuilding);
         let state = shared.lock();
         assert!(state.holds.is_empty(), "no hold is made");
         assert!(state.queue.state().waiting.is_empty(), "no open is queued");
@@ -30,10 +31,10 @@ mod integration {
         let root = indexed_repo("hold-twice-repo");
         let recorded = recorded("hold-twice", Duration::ZERO);
         let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());
-        assert_eq!(hold_root(&service.shared, &root), HoldResult::Opening);
+        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Opening);
         caught_up_or_hang(&service.shared, &root.to_string_lossy());
-        assert_eq!(hold_root(&service.shared, &root.join("src").join("..")), HoldResult::Held);
-        assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
+        assert_eq!(hold_root(&service.shared, &root.join("src").join(".."), None), HoldResult::Held);
+        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
         let opens = recorded.jobs.all().iter().filter(|l| l.contains("job start open")).count();
         assert_eq!(opens, 1, "the second hold answers from the first");
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));
@@ -44,7 +45,7 @@ mod integration {
         let root = indexed_repo("hold-opening-repo");
         let recorded = recorded("hold-opening", Duration::ZERO);
         let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());
-        assert_eq!(hold_root(&service.shared, &root), HoldResult::Opening);
+        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Opening);
         caught_up_or_hang(&service.shared, &root.to_string_lossy());
         let state = service.shared.lock();
         assert_eq!(state.holds.values().next().map(|hold| hold.phase.clone()), Some(HoldPhase::Held));
@@ -56,10 +57,10 @@ mod integration {
         let recorded = recorded("hold-no-index", LONG);
         let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());
         let key = root.to_string_lossy().into_owned();
-        assert_eq!(hold_root(&service.shared, &root), HoldResult::Failed(format!("{key} has no index")));
+        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Failed(format!("{key} has no index")));
         // The failed open notifies its caller before it writes this line (open_job.rs `failed`), so wait for it.
         recorded.logs.wait_until(|lines| lines.iter().any(|l| l == &format!("Could not hold {key}: {key} has no index")));
-        assert_eq!(hold_root(&service.shared, &root), HoldResult::Failed(format!("{key} has no index")));
+        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Failed(format!("{key} has no index")));
         assert_eq!(recorded.jobs.all().iter().filter(|l| l.contains("job start open")).count(), 2);
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
     }

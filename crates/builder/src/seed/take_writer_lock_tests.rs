@@ -7,7 +7,7 @@ use super::take_writer_lock::{take_writer_lock, try_writer_lock_once};
 #[test]
 fn rit_s124_free_writer_lock_is_taken_and_released() {
     let root = temp_dir("free-seed-lock");
-    assert!(take_writer_lock(&root).unwrap());
+    assert!(take_writer_lock(&root, None).unwrap());
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).unwrap().pid, std::process::id());
     release_writer_lock(&root, WRITER_LOCK_FILE);
     assert!(!writer_pid_path(&root, WRITER_LOCK_FILE).exists());
@@ -16,10 +16,10 @@ fn rit_s124_free_writer_lock_is_taken_and_released() {
 #[test]
 fn rit_s124_own_writer_lock_is_not_taken_or_released_on_one_try() {
     let root = temp_dir("own-seed-lock");
-    assert!(take_writer_lock(&root).unwrap());
+    assert!(take_writer_lock(&root, None).unwrap());
     let path = writer_pid_path(&root, WRITER_LOCK_FILE);
     let before = std::fs::read(&path).unwrap();
-    assert!(try_writer_lock_once(&root).is_none());
+    assert!(try_writer_lock_once(&root, None).is_none());
     assert_eq!(std::fs::read(&path).unwrap(), before);
     release_writer_lock(&root, WRITER_LOCK_FILE);
 }
@@ -37,7 +37,7 @@ mod integration {
         let root = dir.join("worktree");
         let holder = LiveHolder::start();
         let record = holder.holds_writer_lock(&root);
-        assert_eq!(take_writer_lock(&root), Ok(false));
+        assert_eq!(take_writer_lock(&root, None), Ok(false));
         assert_eq!(std::fs::read(writer_pid_path(&root, WRITER_LOCK_FILE)).unwrap(), record);
     }
 }

@@ -24,7 +24,7 @@ fn wait_for_release_read(shared: &ClientShared, budget: Duration) -> bool {
     let mut state = shared.lock();
     loop {
         // Check the marker first, even at the deadline; wakes can be unrelated or spurious.
-        if state.fresh.contains_key("/release-read") {
+        if state.fresh.contains_key(&("/release-read".to_string(), None)) {
             return true;
         }
         let now = Instant::now();
@@ -138,7 +138,7 @@ mod integration {
         let client = Arc::new(BuilderClient::start(options));
         client.ensure("/x/r", None);
         let initially_fresh = client.freshness("/x/r").is_some();
-        client.shared.lock().building.push(("/x/r".into(), BuildAsk { project_path: "/x/r".into(), anchor_root: None }));
+        client.shared.lock().building.push((("/x/r".into(), None), BuildAsk { project_path: "/x/r".into(), anchor_root: None, folder: None }));
         let (done, observed) = mpsc::channel();
         let releasing = client.clone();
         let worker = std::thread::spawn(move || {
@@ -149,7 +149,7 @@ mod integration {
         let read = wait_for_release_read(&client.shared, UNANSWERED_OBSERVATION);
         let (alive, forgotten, no_pending, late_reply_ignored) = {
             let mut state = client.shared.lock();
-            let forgotten = state.held.is_empty() && state.building.is_empty() && !state.fresh.contains_key("/x/r");
+            let forgotten = state.held.is_empty() && state.building.is_empty() && !state.fresh.contains_key(&("/x/r".to_string(), None));
             let no_pending = state.pending.is_empty();
             apply_message(&mut state, serde_json::from_str(r#"{"id":2,"ok":true}"#).unwrap());
             (state.up, forgotten, no_pending, state.pending.is_empty())
@@ -173,8 +173,8 @@ mod integration {
         let client = BuilderClient::start(options);
         {
             let mut state = client.shared.lock();
-            state.held.insert("/x/r".into(), "/x/r".into());
-            state.building.push(("/x/r".into(), BuildAsk { project_path: "/x/r".into(), anchor_root: None }));
+            state.held.insert(("/x/r".into(), None), ("/x/r".into(), None));
+            state.building.push((("/x/r".into(), None), BuildAsk { project_path: "/x/r".into(), anchor_root: None, folder: None }));
         }
         let started = Instant::now();
         client.release("/x/r");

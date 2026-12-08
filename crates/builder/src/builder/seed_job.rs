@@ -3,14 +3,15 @@
 
 use super::seed_job_with::seed_job_with;
 use super::service_shared::ServiceShared;
-use crate::registry::register_project;
-use crate::seed::seed_from_sibling;
+use crate::registry::register_project_with;
+use crate::seed::{discard_replaced_index, seed_from_sibling};
 use crate::QueuedJob;
-use ::repo_state::{git_common_dir, GitVcs};
+use ::repo_state::git_common_dir;
+use ::shared::git::default_vcs;
 use ::watch_sync::WatchSyncError;
 
-/// Seeds the job's root (the target) from the first of its `also_roots` (the source) with `seed_from_sibling`,
-/// then registers the target as seeded, with its git common dir and the seed's nonce, in the project registry
+/// Seeds the job's root (the target) from the first of its `also_roots` (the source) with `seed_from_sibling`, both
+/// in the job's index folder, then registers the target as seeded (a replaced index dropped in that folder), with its git common dir and the seed's nonce, in the project registry
 /// under the service's state dir. Runs on the job runner only: `seed_from_sibling` relies on the runner being the
 /// one thread of the builder that takes `writer.pid`.
 ///
@@ -27,11 +28,15 @@ use ::watch_sync::WatchSyncError;
 /// waiter logs nothing.
 /// A failed seed is not remembered as a failed build. Whatever the outcome, the target stops counting as building.
 pub(super) fn seed_job(shared: &ServiceShared, job: &QueuedJob) -> Result<(), WatchSyncError> {
+    let folder = job.folder.as_deref();
     seed_job_with(
         shared,
         job,
-        |source, target, store| seed_from_sibling(target, source, store),
-        |target, options| register_project(&shared.options.state_dir, target, options).map(|_| ()),
-        |target| git_common_dir(&GitVcs::default(), target),
+        |source, target, store| seed_from_sibling(target, source, store, folder),
+        |target, options| {
+            let discard = |root: &std::path::Path| discard_replaced_index(root, folder);
+            register_project_with(&shared.options.state_dir, target, options, &discard).map(|_| ())
+        },
+        |target| git_common_dir(&default_vcs(), target),
     )
 }

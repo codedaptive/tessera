@@ -3,17 +3,17 @@
 use std::path::{Component, Path, PathBuf};
 
 use super::{RefusalReason, RefusedPath};
-use ::index::{path_scope, ScopeVerdict};
+use ::index::{path_scope_in, ScopeVerdict};
 use ::shared::git::canonical_path;
 
 /// Splits `paths` into the ones to sync under `root` and the refused ones. A path is outside the root when it is
 /// absolute, has a `..` component, passes through a symlink that does not resolve (where it leads cannot be
 /// checked), or its longest existing prefix resolves (symlinks followed) outside the root's real path; a named file
-/// that no longer exists is judged by its existing ancestors. The rest are read once by `path_scope`, one verdict
-/// each: ignored and not-indexable paths are refused. Accepted paths come back normalized (`.` dropped,
+/// that no longer exists is judged by its existing ancestors. The rest are read once by `path_scope_in` with the
+/// index folder `folder` (None: the default folder), one verdict each: ignored and not-indexable paths are refused. Accepted paths come back normalized (`.` dropped,
 /// `/` separators), sorted and without repeats; refused ones echo the request's spelling in request order. Touches
 /// the filesystem only for paths that pass the lexical checks.
-pub(super) fn guard_paths(root: &Path, paths: &[String]) -> (Vec<String>, Vec<RefusedPath>) {
+pub(super) fn guard_paths(root: &Path, paths: &[String], folder: Option<&str>) -> (Vec<String>, Vec<RefusedPath>) {
     let mut real_root: Option<PathBuf> = None;
     let inside: Vec<Option<String>> = paths
         .iter()
@@ -24,13 +24,13 @@ pub(super) fn guard_paths(root: &Path, paths: &[String]) -> (Vec<String>, Vec<Re
         })
         .collect();
     let candidates: Vec<String> = inside.iter().flatten().cloned().collect();
-    let mut verdicts = path_scope(root, &candidates).into_iter();
+    let mut verdicts = path_scope_in(root, &candidates, folder).into_iter();
     let mut accepted = Vec::new();
     let mut refused = Vec::new();
     for (path, normal) in paths.iter().zip(inside) {
         let reason = match normal {
             None => Some(RefusalReason::OutsideRoot),
-            Some(normal) => match verdicts.next().expect("path_scope answers one verdict per path") {
+            Some(normal) => match verdicts.next().expect("path_scope_in answers one verdict per path") {
                 ScopeVerdict::Ignored => Some(RefusalReason::Ignored),
                 ScopeVerdict::NotIndexable => Some(RefusalReason::NotIndexable),
                 ScopeVerdict::InScope => {

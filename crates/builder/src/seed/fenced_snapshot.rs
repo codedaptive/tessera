@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use host_lock::writer::{release_writer_lock, WRITER_LOCK_FILE};
+use host_lock::writer::WRITER_LOCK_FILE;
 use store::Store;
 
 use super::clone_or_copy::clone_or_copy;
@@ -10,13 +10,14 @@ use super::side_file::side_file;
 use super::stage_search_sidecar::stage_search_sidecar;
 use super::take_writer_lock::take_writer_lock;
 use super::{wal_verdict, SeedError, SeedMethod};
+use crate::folder::release_writer_lock_in;
 
 /// Copy `source_db` (the database of the worktree `source`) to `staged` under the fence (the fork's
 /// `fencedSnapshot`, seed.ts:492-534), then its search sidecar under the same fence (`stage_search_sidecar`), and
 /// return how the database was copied with the sidecar copies staged (none when the sidecar is absent or may be
-/// torn). Tessera's fence is the source's `writer.pid`. When this builder holds it, `source_store` is its open
-/// writer: its TRUNCATE checkpoint runs and the copy follows, the builder running one job at a time so nothing writes
-/// meanwhile. Otherwise the seed takes the lock itself (`SourceBusy` when another holder keeps it), opens a writer
+/// torn). Tessera's fence is the source's `writer.pid` in `folder`. When this builder holds it, `source_store` is its
+/// open writer: its TRUNCATE checkpoint runs and the copy follows, the builder running one job at a time so nothing
+/// writes meanwhile. Otherwise the seed takes the lock itself (`SourceBusy` when another holder keeps it), opens a writer
 /// to checkpoint, and holds the lock until the copies end.
 ///
 /// Runs inside a seed job on the builder's job runner (`seed_from_sibling`), the only thread that takes
@@ -24,6 +25,7 @@ use super::{wal_verdict, SeedError, SeedMethod};
 /// hold on the source owned for the whole call, so its release and stop must wait for this job.
 pub(super) fn fenced_snapshot(
     source: &Path,
+    folder: Option<&str>,
     source_db: &Path,
     staged: &Path,
     source_store: Option<&Store>,
@@ -33,14 +35,14 @@ pub(super) fn fenced_snapshot(
         let _ = store.truncate_wal();
         return checked_copy(source_db, staged);
     }
-    if !take_writer_lock(source)? {
+    if !take_writer_lock(source, folder)? {
         return Err(SeedError::SourceBusy(format!(
             "{}'s writer lock is held by another process",
             source.display()
         )));
     }
     let copied = checkpoint_and_copy(source_db, staged);
-    release_writer_lock(source, WRITER_LOCK_FILE);
+    release_writer_lock_in(source, folder, WRITER_LOCK_FILE);
     copied
 }
 

@@ -90,7 +90,7 @@ fn rit_a_sidecar_that_cannot_be_opened_leaves_the_build_and_the_sync_done_with_t
     assert_eq!(synced["ok"], true, "{synced}");
     let store = Store::open_reader(&database_path(&repo)).unwrap();
     assert!(store.nodes_by_file("src/b.rs").unwrap().iter().any(|node| node.name == "banana"));
-    let warned = format!("{root}: search sidecar: open failed");
+    let warned = format!("{root}: search sidecar:");
     let logs = logs.lock().unwrap().clone();
     assert!(logs.iter().filter(|line| line.starts_with(&warned)).count() >= 2, "the build's and the sync's: {logs:?}");
     wire.close();

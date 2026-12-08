@@ -7,9 +7,14 @@
 //! events between them (`ProcessEvent`), the job log file (`job_log_file`) and the exit grace setting (`exit_grace`).
 //!
 //! `BuilderClient` is the server's side: it runs the builder as a child (`BuilderClientOptions`, its waits in
-//! `BuilderClientTimings`), restarts it, and asks it again for what it held. A reader asks it whether a layer root
-//! can answer (`BuilderClient::layer_ready`, a `LayerReadiness`), which has the builder catch the layer up when it is
-//! not current. Private to it: the state behind one lock
+//! `BuilderClientTimings`), restarts it, and asks it again for what it held. It has the builder build a root's index
+//! (`BuilderClient::init`, `BuilderClient::index`), delete it (`BuilderClient::remove_index`) and sync a root with its
+//! whole result (`BuilderClient::sync_result`), each answered when the builder is done. A reader asks it whether a
+//! layer root can answer (`BuilderClient::layer_ready`, a `LayerReadiness`), which has the builder catch the layer up
+//! when it is not current, and has it catch a held root up within a bound (`BuilderClient::catch_up_layer`). Every
+//! call that names a root has an `_in` form (`BuilderClient::ensure_in`, `BuilderClient::sync_in` and the rest) that
+//! takes the index folder (SPEC rule 39); the plain form is the `_in` form for the default folder, and the client
+//! keeps each root's holds per folder. Private to it: the state behind one lock
 //! (`ClientShared`, `ClientState`, the `RunningBuilder` and each `BuildAsk`), the child's start and reader thread
 //! (`spawn_builder`, `read_builder`, `supervise`), and the steps they share (`client_rpc`, `when_up`, `ensure_with`,
 //! `apply_message`, `record_outcome`, `resend_asks`, `builder_exited`, `schedule_restart`, `client_key`).
@@ -17,23 +22,42 @@
 mod apply_message;
 mod build_ask;
 mod builder_client;
+mod builder_client_catch_up_layer;
+mod builder_client_catch_up_layer_in;
 mod builder_client_caught_up;
+mod builder_client_caught_up_in;
 mod builder_client_clean_up_queue;
 mod builder_client_drop;
 mod builder_client_ensure;
+mod builder_client_ensure_in;
 mod builder_client_layer_ready;
+mod builder_client_layer_ready_in;
 mod builder_client_freshness;
+mod builder_client_freshness_in;
+mod builder_client_index;
+mod builder_client_index_in;
+mod builder_client_init;
+mod builder_client_init_in;
 mod builder_client_options;
 mod builder_client_options_new;
 mod builder_client_pid;
 mod builder_client_release;
+mod builder_client_release_in;
+mod builder_client_remove_index;
+mod builder_client_remove_index_in;
 mod builder_client_run_maintenance;
 mod builder_client_seed_worktree;
+mod builder_client_seed_worktree_in;
 mod builder_client_start;
 mod builder_client_stop;
 mod builder_client_register;
+mod builder_client_register_in;
 mod builder_client_sync;
+mod builder_client_sync_in;
+mod builder_client_sync_result;
+mod builder_client_sync_result_in;
 mod builder_client_sync_paths;
+mod builder_client_sync_paths_in;
 mod builder_client_timings;
 mod builder_client_timings_default;
 mod builder_exited;
@@ -79,7 +103,13 @@ mod builder_client_test_support;
 #[cfg(test)]
 mod apply_message_tests;
 #[cfg(test)]
+mod builder_client_catch_up_layer_tests;
+#[cfg(test)]
+mod builder_client_catch_up_layer_in_tests;
+#[cfg(test)]
 mod builder_client_caught_up_tests;
+#[cfg(test)]
+mod builder_client_caught_up_in_tests;
 #[cfg(test)]
 mod builder_client_clean_up_queue_tests;
 #[cfg(test)]
@@ -87,7 +117,19 @@ mod builder_client_drop_tests;
 #[cfg(test)]
 mod builder_client_ensure_tests;
 #[cfg(test)]
+mod builder_client_ensure_in_tests;
+#[cfg(test)]
 mod builder_client_freshness_tests;
+#[cfg(test)]
+mod builder_client_freshness_in_tests;
+#[cfg(test)]
+mod builder_client_index_tests;
+#[cfg(test)]
+mod builder_client_index_in_tests;
+#[cfg(test)]
+mod builder_client_init_tests;
+#[cfg(test)]
+mod builder_client_init_in_tests;
 #[cfg(test)]
 mod builder_client_options_new_tests;
 #[cfg(test)]
@@ -95,9 +137,17 @@ mod builder_client_pid_tests;
 #[cfg(test)]
 mod builder_client_release_tests;
 #[cfg(test)]
+mod builder_client_release_in_tests;
+#[cfg(test)]
+mod builder_client_remove_index_tests;
+#[cfg(test)]
+mod builder_client_remove_index_in_tests;
+#[cfg(test)]
 mod builder_client_run_maintenance_tests;
 #[cfg(test)]
 mod builder_client_seed_worktree_tests;
+#[cfg(test)]
+mod builder_client_seed_worktree_in_tests;
 #[cfg(test)]
 mod builder_client_start_tests;
 #[cfg(test)]
@@ -105,9 +155,19 @@ mod builder_client_stop_tests;
 #[cfg(test)]
 mod builder_client_register_tests;
 #[cfg(test)]
+mod builder_client_register_in_tests;
+#[cfg(test)]
 mod builder_client_sync_tests;
 #[cfg(test)]
+mod builder_client_sync_in_tests;
+#[cfg(test)]
+mod builder_client_sync_result_tests;
+#[cfg(test)]
+mod builder_client_sync_result_in_tests;
+#[cfg(test)]
 mod builder_client_sync_paths_tests;
+#[cfg(test)]
+mod builder_client_sync_paths_in_tests;
 #[cfg(test)]
 mod builder_client_timings_default_tests;
 #[cfg(test)]

@@ -17,9 +17,9 @@ fn snapshot(queue: &BuilderQueue) -> (Vec<String>, Vec<String>, usize, QueueStat
 #[test]
 fn clean_up_removes_nothing_and_leaves_new_cur_and_done_rows_as_they_were() {
     let (_dir, _clock, mut queue) = open_queue("clean-up");
-    let a = queue.enqueue(JobKind::Sync, "/a", &[]).unwrap();
-    queue.enqueue(JobKind::Sync, "/b", &[]).unwrap();
-    queue.enqueue(JobKind::ColdBuild, "/c", &[]).unwrap();
+    let a = queue.enqueue(JobKind::Sync, "/a", None, &[]).unwrap();
+    queue.enqueue(JobKind::Sync, "/b", None, &[]).unwrap();
+    queue.enqueue(JobKind::ColdBuild, "/c", None, &[]).unwrap();
     assert_eq!(queue.lease().unwrap().id, a);
     queue.complete(&a).unwrap();
     queue.lease().unwrap();

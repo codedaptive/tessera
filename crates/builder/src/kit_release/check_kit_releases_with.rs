@@ -6,17 +6,17 @@ use std::path::Path;
 use super::{newer_release_tags, parse_kit_repos, KitRepo};
 use ::repo_state::VcsError;
 
-/// Checks each recorded repository in order, asking `release_tags` for the tags its checkout's `origin` has. All
+/// Checks each recorded repository in order, asking `tag_refs` for the ref names its checkout's `origin` lists. All
 /// entries contribute a line, including failures, and any failure makes the joined report an error; no entry
 /// prevents the next repository's check. A record with no entries is `Ok("no Kit repositories recorded")`.
 pub fn check_kit_releases_with(
-    release_tags: &dyn Fn(&Path) -> Result<String, VcsError>,
+    tag_refs: &dyn Fn(&Path) -> Result<Vec<String>, VcsError>,
     repos: &str,
 ) -> Result<String, String> {
     let mut failed = false;
     let lines: Vec<String> = parse_kit_repos(repos)
         .into_iter()
-        .map(|repo| match repo.and_then(|repo| check_repo(release_tags, &repo)) {
+        .map(|repo| match repo.and_then(|repo| check_repo(tag_refs, &repo)) {
             Ok(line) => line,
             Err(error) => {
                 failed = true;
@@ -31,10 +31,10 @@ pub fn check_kit_releases_with(
     if failed { Err(report) } else { Ok(report) }
 }
 
-fn check_repo(release_tags: &dyn Fn(&Path) -> Result<String, VcsError>, repo: &KitRepo) -> Result<String, String> {
-    match release_tags(&repo.path) {
-        Ok(output) => {
-            let tags = newer_release_tags(&repo.release, &output).map_err(|error| format!("{}: {error}", repo.name))?;
+fn check_repo(tag_refs: &dyn Fn(&Path) -> Result<Vec<String>, VcsError>, repo: &KitRepo) -> Result<String, String> {
+    match tag_refs(&repo.path) {
+        Ok(names) => {
+            let tags = newer_release_tags(&repo.release, &names).map_err(|error| format!("{}: {error}", repo.name))?;
             if tags.is_empty() {
                 Ok(format!("{}: none newer than {}", repo.name, repo.release))
             } else {

@@ -3,15 +3,16 @@
 use std::path::Path;
 use std::sync::MutexGuard;
 
-use super::root_key::root_key;
+use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
+use crate::folder::{index_folder, is_rebuild_in_progress_in};
 use crate::seed::discard_abandoned_index;
-use ::host_lock::writer::is_rebuild_in_progress;
-use ::store::location::database_path;
+use ::store::location::database_path_in;
 
-/// Discards the abandoned index of `root` (`discard_abandoned_index`, with `is_rebuild_in_progress`, another live
-/// process's `rebuild.pid`, as its rebuild check). When the index is gone it answers the service lock, still held, so
+/// Discards the abandoned index of `root` in `folder` (None: the default folder; its key `HoldKey::of(root, folder)`)
+/// with `discard_abandoned_index`, and `is_rebuild_in_progress_in`, another live process's `rebuild.pid` in that
+/// folder, as its rebuild check. When the index is gone it answers the service lock, still held, so
 /// the caller queues the seed or cold build that replaces the index before anyone else sees the root. `None`, with
 /// nothing touched, when this builder holds `root` (`holds`) or has its seed, cold build or another discard under way
 /// (`building`); `None` too whenever `discard_abandoned_index` refuses, the lock then released. A discard that removed
@@ -31,8 +32,10 @@ use ::store::location::database_path;
 pub(super) fn discard_abandoned_root<'a>(
     shared: &'a ServiceShared,
     root: &Path,
+    folder: Option<&str>,
 ) -> Option<MutexGuard<'a, ServiceState>> {
-    let key = root_key(root);
+    let key = HoldKey::of(root, folder);
+    let folder = key.folder.as_deref();
     {
         let mut state = shared.lock();
         if state.holds.contains_key(&key) || state.building.contains(&key) {
@@ -40,8 +43,8 @@ pub(super) fn discard_abandoned_root<'a>(
         }
         state.building.insert(key.clone());
     }
-    let had_index = database_path(root).exists();
-    let discarded = discard_abandoned_index(root, &is_rebuild_in_progress);
+    let had_index = database_path_in(root, index_folder(folder).as_deref()).exists();
+    let discarded = discard_abandoned_index(root, &|p| is_rebuild_in_progress_in(p, folder), folder);
     if discarded && had_index {
         shared.log(&format!("Discarded the unfinished index of {} (its build was killed).", root.display()));
     }

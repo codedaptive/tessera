@@ -12,7 +12,8 @@ use crate::SyncResult;
 use ::search::search::corpus::SearchWriter;
 
 /// Borrows the caller's store and takes/returns its search writer without closing the store. Opens and checks search
-/// only when no writer is retained. Named changes stay partial; `full_rescan` uses the whole-tree engine. A healthy
+/// only when no writer is retained; a writer whose open or check warned is discarded and dropped before the sync,
+/// which then runs without search. Named changes stay partial; `full_rescan` uses the whole-tree engine. A healthy
 /// sidecar delta is compacted when due; a search or engine error triggers discard, with a warning if discard fails.
 /// The caller keeps generation/ownership policy and decides whether to retain or drop the returned writer.
 /// Search opens and cleanup use `store.path()`; `root` is only the project scan root. A retained search writer

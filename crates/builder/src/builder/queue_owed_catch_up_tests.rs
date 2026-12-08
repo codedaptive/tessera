@@ -3,6 +3,7 @@ use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::queue_owed_catch_up::queue_owed_catch_up;
 use crate::JobKind;
+use super::builder_test_support::default_key;
 
 #[test]
 fn an_owed_catch_up_is_queued_once_only_for_an_open_owned_held_hold_of_a_running_service() {
@@ -18,14 +19,14 @@ fn an_owed_catch_up_is_queued_once_only_for_an_open_owned_held_hold_of_a_running
         let (shared, _) = idle_shared("queue-owed-catch-up");
         let mut state = shared.lock();
         let hold = Hold { phase: HoldPhase::Held, owner, closed, catch_up_owed: owed, ..Hold::opening(1) };
-        state.holds.insert("/r".into(), hold);
+        state.holds.insert(default_key("/r"), hold);
         state.stopping = stopping;
-        assert_eq!(queue_owed_catch_up(&mut state, "/r"), None, "{case}");
+        assert_eq!(queue_owed_catch_up(&mut state, &default_key("/r")), None, "{case}");
         let waiting = state.queue.state().waiting;
         let catch_ups = waiting.iter().filter(|job| job.kind == JobKind::CatchUp && job.root == "/r").count();
         assert_eq!((catch_ups, waiting.len()), (queued, queued), "{case}");
-        assert_eq!(state.holds["/r"].catch_up_owed, still_owed, "{case}");
-        assert_eq!(queue_owed_catch_up(&mut state, "/r"), None, "{case}: second call");
+        assert_eq!(state.holds[&default_key("/r")].catch_up_owed, still_owed, "{case}");
+        assert_eq!(queue_owed_catch_up(&mut state, &default_key("/r")), None, "{case}: second call");
         assert_eq!(state.queue.state().waiting.len(), queued, "{case}: a cleared debt queues nothing more");
     }
 }

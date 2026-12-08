@@ -8,23 +8,23 @@ use ::builder::EnsureOutcome;
 /// The fork's `MAX_BUILDING_ROOTS`: a server asked about many worktrees never remembers more builds than this.
 const MAX_BUILDING_ROOTS: usize = 256;
 
-/// The fork's `record`: a `ready` root is held (and no longer building); a `building` root is remembered with the
-/// call's path and anchor, moved to the newest end, the oldest dropped past 256; `none` changes nothing. Nothing is
+/// The fork's `record`, under the index folder the `ensure` named (`folder`; the outcome carries none): a `ready`
+/// root is held in that folder (and no longer building there); a `building` root is remembered with the call's path,
+/// anchor and folder, moved to the newest end, the oldest dropped past 256; `none` changes nothing. Nothing is
 /// recorded once the client stops.
-pub(super) fn record_outcome(state: &mut ClientState, outcome: &EnsureOutcome, project_path: &str, anchor_root: Option<&str>) {
+pub(super) fn record_outcome(state: &mut ClientState, outcome: &EnsureOutcome, ask: BuildAsk) {
     if state.stopping {
         return;
     }
     match outcome {
         EnsureOutcome::Ready { root } => {
-            let key = client_key(root);
+            let key = client_key(root, ask.folder.as_deref());
             state.building.retain(|(k, _)| k != &key);
-            state.held.insert(key, root.clone());
+            state.held.insert(key, (root.clone(), ask.folder));
         }
         EnsureOutcome::Building { root } => {
-            let key = client_key(root);
+            let key = client_key(root, ask.folder.as_deref());
             state.building.retain(|(k, _)| k != &key);
-            let ask = BuildAsk { project_path: project_path.to_string(), anchor_root: anchor_root.map(str::to_string) };
             state.building.push((key, ask));
             if state.building.len() > MAX_BUILDING_ROOTS {
                 state.building.remove(0);

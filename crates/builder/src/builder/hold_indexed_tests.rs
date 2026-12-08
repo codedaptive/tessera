@@ -1,4 +1,5 @@
 mod integration {
+    use super::super::builder_test_support::default_key;
     use std::time::Duration;
 
     use super::super::builder_test_support::idle_shared_with;
@@ -26,10 +27,10 @@ mod integration {
             .0;
             let key = root_key(&root);
             if building {
-                shared.lock().building.insert(key.clone());
+                shared.lock().building.insert(default_key(&key));
             }
             let want = answer(key.clone());
-            let got = hold_indexed(&shared, &root, key);
+            let got = hold_indexed(&shared, &root, default_key(&key));
             let queued = shared.lock().queue.state().waiting.iter().filter(|job| job.kind == JobKind::Open).count();
             if (&got, queued) != (&want, opens) {
                 failed.push(format!("{name}: expected {want:?} with {opens} open, got {got:?} with {queued}"));

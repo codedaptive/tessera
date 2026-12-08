@@ -450,7 +450,7 @@ fn freshness_snapshot(db: &Path) -> (IndexCompletion, u64, u64, [Option<String>;
 }
 
 #[test]
-fn zit_first_reads_on_a_current_index_write_nothing() {
+fn zit_first_reads_on_a_current_index_leave_database_files_alone() {
     let cases: Vec<_> = ["excluded", "unexcluded", "untracked-notes", "indexed-dirty-source"]
         .into_iter().map(|name| (name, std::thread::spawn(move || {
             let tree = temp_tree(&format!("freshness-first-reads-{name}"));
@@ -487,17 +487,45 @@ fn zit_first_reads_on_a_current_index_write_nothing() {
             assert_eq!(before.0, IndexCompletion::Complete, "{name}");
             assert!(before.3[5].is_some(), "{name}: cold build scope digest");
             let stamp = SearchWriter::open(&db).unwrap().stamped().unwrap();
-            let wal_paths = ["tessera.db-wal", "tessera-search.db-wal"].map(|file| root.join(".codegraph").join(file));
-            let wal_before = wal_paths.each_ref().map(|path| std::fs::metadata(path).map(|m| m.len()).unwrap_or(0));
+            let data = root.join(".codegraph");
+            let snapshot = |path: &Path| {
+                let bytes = match std::fs::read(path) {
+                    Ok(bytes) => bytes,
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => Vec::new(),
+                    Err(error) => panic!("{}: {error}", path.display()),
+                };
+                let mtime = if bytes.is_empty() { None } else { Some(std::fs::metadata(path).unwrap().modified().unwrap()) };
+                (bytes, mtime)
+            };
+            let wal_paths = ["tessera.db-wal", "tessera-search.db-wal"].map(|file| data.join(file));
+            let wal_before = wal_paths.each_ref().map(|path| snapshot(path));
+            let names = || std::fs::read_dir(&data).unwrap().map(|entry| entry.unwrap().file_name().into_string().unwrap()).collect::<std::collections::BTreeSet<_>>();
+            let names_before = names();
+            let db_paths = ["tessera.db", "tessera-search.db"].map(|file| data.join(file));
+            let db_before = db_paths.each_ref().map(|path| snapshot(path));
 
             let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
             let root_text = root.to_string_lossy().into_owned();
             assert_eq!(wire.request("ensure", json!({ "projectPath": root_text }))["result"]["kind"], "ready", "{name}");
             assert_eq!(wire.request("caughtUp", json!({ "root": root_text }))["ok"], true, "{name}");
             assert!(jobs.ended_ok("catch-up", &root_text), "{name}: {:?}", jobs.all());
-            for (path, before_len) in wal_paths.iter().zip(wal_before) {
-                let after_len = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
-                assert_eq!(after_len, before_len, "{name}: WAL {}", path.display());
+            for (path, before) in wal_paths.iter().zip(wal_before) {
+                let after = snapshot(path);
+                assert_eq!(after.0.len(), before.0.len(), "{name}: WAL length {}", path.display());
+                assert_eq!(after.0, before.0, "{name}: WAL content {}", path.display());
+                assert_eq!(after.1, before.1, "{name}: WAL mtime {}", path.display());
+            }
+            // Database files only: `writer.pid` is rewritten by host-lock's `mark_writer_ready` on each catch-up.
+            for new in names().difference(&names_before).filter(|new| new.contains(".db")) {
+                // An empty WAL and its index (`-shm`, never zero bytes once open) beside a database already there.
+                let beside = |suffix: &str| new.strip_suffix(suffix).is_some_and(|db| names_before.contains(db));
+                let empty_pair = beside("-shm") || (beside("-wal") && std::fs::metadata(data.join(new)).unwrap().len() == 0);
+                assert!(empty_pair, "{name}: new file {new} in the data folder");
+            }
+            for (path, before) in db_paths.iter().zip(db_before) {
+                let after = snapshot(path);
+                assert!(after.0 == before.0, "{name}: database bytes {}", path.display());
+                assert_eq!(after.1, before.1, "{name}: database mtime {}", path.display());
             }
             wire.close();
             serving.join().unwrap();

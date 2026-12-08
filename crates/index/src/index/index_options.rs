@@ -2,6 +2,7 @@
 
 use ::source_files::ScanConfig;
 use ::repo_state::Vcs;
+use ::store::StoreError;
 
 use super::{parallel_resolve_from_env, resolve_workers_from_env};
 
@@ -46,11 +47,16 @@ pub struct IndexOptions<'a> {
     /// `effective_resolve_workers(parallel_resolve, resolve_workers, ..)`.
     pub resolve_workers: Option<usize>,
     /// Whether a sync (`sync_repo`, `sync_paths`) is one step of a job its caller begins and finishes (a fold, an
-    /// overlay build): `true` sets no incomplete mark, never finishes the job (`Store::finish_index_job`) and writes
-    /// its closing metadata with `Store::set_metadata`. `false`, the default, makes the sync the whole job: it
-    /// finishes the job exactly when it set its incomplete mark (server spec rules 52 and 56). A cold build
-    /// (`index_repo`) is always a whole job and ignores it.
+    /// overlay build): `true` sets no incomplete mark of its own (it calls `step_begin`, when given, right before its
+    /// first row write), never finishes the job (`Store::finish_index_job`) and writes its closing metadata with
+    /// `Store::set_metadata`. `false`, the default, makes the sync the whole job: it finishes the job exactly when it
+    /// set its incomplete mark (server spec rules 52 and 56). A cold build (`index_repo`) is always a whole job and
+    /// ignores it.
     pub job_step: bool,
+    /// With `job_step`, the caller's hook a sync calls once, right before its first row write, so the caller begins
+    /// its job only when a row is written (a fold, `fold_in`); its error is returned and a later row write calls it
+    /// again. `None`, the default, keeps a job step from marking at all. A sync that owns its job ignores it.
+    pub step_begin: Option<&'a dyn Fn() -> Result<(), StoreError>>,
     /// The scope digest (`scope_digest`, server spec rule 11) read at the job's start, before its scan reads scope.
     /// A cold build and a whole-tree sync that owns its job record it in their finish. With `None` and `git`, a cold
     /// build (`index_repo`) and an owned whole-tree sync (`sync_repo`, and `sync_paths` when it routes there) read it
@@ -74,6 +80,7 @@ impl Default for IndexOptions<'_> {
             parallel_resolve: parallel_resolve_from_env(&|name| std::env::var(name).ok()),
             resolve_workers: resolve_workers_from_env(&|name| std::env::var(name).ok()),
             job_step: false,
+            step_begin: None,
             scope_digest: None,
         }
     }

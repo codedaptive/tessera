@@ -38,7 +38,7 @@ fn zit_seed_catch_up_syncs_the_uncommitted_edit_at_an_unmoved_head() {
     source_store.close().unwrap();
 
     git(&source, &["worktree", "add", "-q", "--detach", target.to_str().unwrap(), "HEAD"]);
-    seed_from_sibling(&target, &source, None).unwrap();
+    seed_from_sibling(&target, &source, None, None).unwrap();
     match_scope_files(&source, &target, &vcs);
     write(&target, "edit.rs", "pub fn edited() {}\n");
 
@@ -79,7 +79,7 @@ fn seeded_store(root: &Path, vcs: &GitVcs) -> Store {
     assert!(index_repo(&source, &source_store, &options(vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
     source_store.close().unwrap();
     git(&source, &["worktree", "add", "-q", "--detach", target.to_str().unwrap(), "HEAD"]);
-    seed_from_sibling(&target, &source, None).unwrap();
+    seed_from_sibling(&target, &source, None, None).unwrap();
     match_scope_files(&source, &target, vcs);
     Store::open_writer(&database_path(&target)).unwrap()
 }

@@ -60,7 +60,8 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// zero-node row is deleted. Here it is set right before
 /// the first row write: before the stat refresh when there are stats to refresh, before the removals when there are
 /// files to remove, before the re-extraction when there are files to extract and the sync is not cancelled, or
-/// before `module_config_step`'s first reopen write. A git start that leaves the stored commit or dirty set to clear
+/// before `module_config_step`'s first reopen write. A job step sets none: at the first of those points it calls its
+/// caller's `step_begin` hook (`IndexOptions::step_begin`), once. A git start that leaves the stored commit or dirty set to clear
 /// (`GitIndexSnapshot::clear`) writes nothing then: the clear goes into the finish, so a sync cut short leaves its
 /// mark and the commit its last finished job recorded (server spec rules 55 and 56). A sync that finishes a job cut
 /// short (`JobMark::resumes`) does not trust that stored commit's dirty set for a partial git start. Synthesis

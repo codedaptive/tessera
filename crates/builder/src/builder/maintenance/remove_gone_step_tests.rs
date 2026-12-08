@@ -8,6 +8,7 @@ use super::super::root_key::root_key;
 use super::remove_gone_step::remove_gone_step;
 use super::StepOutcome;
 use ::repo_state::git::temp_dir;
+use super::super::builder_test_support::default_key;
 
 #[test]
 fn a_held_root_whose_folder_is_gone_is_released_and_an_opening_hold_is_kept() {
@@ -19,12 +20,12 @@ fn a_held_root_whose_folder_is_gone_is_released_and_an_opening_hold_is_kept() {
     let gone = root_key(&parent.join("removed-worktree"));
     {
         let mut state = shared.lock();
-        state.holds.insert(opening.clone(), Hold::opening(1));
-        state.holds.insert(gone.clone(), Hold { phase: HoldPhase::Held, ..Hold::opening(2) });
+        state.holds.insert(default_key(&opening), Hold::opening(1));
+        state.holds.insert(default_key(&gone), Hold { phase: HoldPhase::Held, ..Hold::opening(2) });
     }
     assert_eq!(
         remove_gone_step(&shared),
         StepOutcome::Done("tore down 0 gone roots, released 1 vanished held roots".into())
     );
-    assert_eq!(shared.lock().holds.keys().cloned().collect::<Vec<_>>(), vec![opening]);
+    assert_eq!(shared.lock().holds.keys().cloned().collect::<Vec<_>>(), vec![default_key(&opening)]);
 }

@@ -12,8 +12,9 @@ use ::watch_sync::WatchSyncError;
 /// client stopped). The waiting caller takes it out.
 pub(super) type Answer = Option<Result<Option<serde_json::Value>, WatchSyncError>>;
 
-/// The fork's `BuilderClient` fields. `held` and `fresh` are keyed by canonical root (`client_key`); `held` keeps the
-/// root as the builder named it, to ask for again after a restart; `building` is oldest first.
+/// The fork's `BuilderClient` fields. `held`, `building` and `fresh` are keyed by canonical root and folder
+/// (`client_key`, SPEC rule 39); `held` keeps the root as the builder named it and the folder as the call named it,
+/// to ask for again after a restart; `building` is oldest first.
 pub(super) struct ClientState {
     pub(super) child: Option<RunningBuilder>,
     /// The builder has said `ready` and has not exited.
@@ -27,9 +28,9 @@ pub(super) struct ClientState {
     pub(super) restart_at: Option<Instant>,
     pub(super) next_id: u64,
     pub(super) pending: HashMap<u64, Answer>,
-    pub(super) held: HashMap<String, String>,
-    pub(super) building: Vec<(String, BuildAsk)>,
-    pub(super) fresh: HashMap<String, BuilderFreshness>,
+    pub(super) held: HashMap<(String, Option<String>), (String, Option<String>)>,
+    pub(super) building: Vec<((String, Option<String>), BuildAsk)>,
+    pub(super) fresh: HashMap<(String, Option<String>), BuilderFreshness>,
 }
 
 impl ClientState {

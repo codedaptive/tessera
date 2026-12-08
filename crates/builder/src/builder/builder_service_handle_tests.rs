@@ -7,7 +7,7 @@ mod integration {
     #[test]
     fn a_request_handled_on_the_callers_thread_sends_its_one_reply() {
         let (service, recorded) = service("service-handle");
-        service.handle(BuilderRequest::Release { id: 9, root: "/nowhere".into() });
+        service.handle(BuilderRequest::Release { id: 9, root: "/nowhere".into(), folder: None });
         let replies: Vec<BuilderReply> = recorded
             .sent
             .all()

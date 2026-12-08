@@ -62,9 +62,9 @@ fn a_second_open_in_the_same_process_is_refused_even_when_the_lease_file_looks_s
 #[test]
 fn reopening_puts_back_the_jobs_a_builder_left_claimed_and_keeps_finished_ones_without_running_them_again() {
     let (dir, clock, mut first) = open_queue("open-reclaim");
-    let done = first.enqueue(JobKind::Sync, "/done", &[]).unwrap();
-    let running = first.enqueue(JobKind::ColdBuild, "/running", &[]).unwrap();
-    let waiting = first.enqueue(JobKind::ColdBuild, "/waiting", &[]).unwrap();
+    let done = first.enqueue(JobKind::Sync, "/done", None, &[]).unwrap();
+    let running = first.enqueue(JobKind::ColdBuild, "/running", None, &[]).unwrap();
+    let waiting = first.enqueue(JobKind::ColdBuild, "/waiting", None, &[]).unwrap();
     assert_eq!(first.lease().unwrap().id, done);
     first.complete(&done).unwrap();
     assert_eq!(first.lease().unwrap().id, running);

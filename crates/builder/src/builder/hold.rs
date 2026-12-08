@@ -1,4 +1,4 @@
-//! `Hold`: one root the builder holds (the fork's `Hold` in `src/extensions/host/builder/holder.ts`).
+//! `Hold`: one root's index, in one folder, that the builder holds (the fork's `Hold` in `src/extensions/host/builder/holder.ts`).
 
 use std::sync::Arc;
 
@@ -10,7 +10,8 @@ use ::search::search::corpus::SearchWriter;
 
 /// A held root: its index open for writing (`store`) with its search sidecar's writer (`search`), `writer.pid` this
 /// process's (`owner`), and the watcher whose change sets queue `watch-sync` jobs (`watch`). Keyed in the service by
-/// its canonical root, which is also the root its jobs are queued under. A `WatchSync` stops its threads when its last
+/// its canonical root and its index folder (`HoldKey`), which are also the root and folder its jobs are queued under.
+/// A `WatchSync` stops its threads when its last
 /// handle is dropped, which waits for the driver, so a hold with a watcher is never dropped under the service's lock:
 /// `release_root` and `stop` take the watcher out first and stop it with the lock released (`stop_watch`).
 pub(super) struct Hold {

@@ -5,7 +5,7 @@
 //! (crates/tessera/tests/sync/overlay_engine.rs).
 
 /// The base store's metadata key holding the fold under way, `{"from": "<old commit>", "paths": [..]}`: the commit
-/// the base claimed before the fold and every path the fold syncs. Written before the fold's first row and cleared
+/// the base claimed before the fold and every path the fold syncs. Written before the fold's first row (by no fold that writes none) and cleared
 /// with the landed revision's stamp, so a fold that stops between the two is folded again over the same paths. Empty
 /// or absent when no fold is under way.
 pub const FOLD_IN_KEY: &str = "fold_in_under_way";

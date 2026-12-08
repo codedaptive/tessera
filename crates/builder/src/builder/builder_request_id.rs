@@ -11,10 +11,14 @@ impl BuilderRequest {
             | BuilderRequest::CaughtUp { id, .. }
             | BuilderRequest::Sync { id, .. }
             | BuilderRequest::SyncPaths { id, .. }
+            | BuilderRequest::CatchUpLayer { id, .. }
             | BuilderRequest::Release { id, .. }
             | BuilderRequest::CleanUpQueue { id }
             | BuilderRequest::RunMaintenance { id }
-            | BuilderRequest::Register { id, .. } => *id,
+            | BuilderRequest::Register { id, .. }
+            | BuilderRequest::Init { id, .. }
+            | BuilderRequest::Index { id, .. }
+            | BuilderRequest::RemoveIndex { id, .. } => *id,
         }
     }
 }

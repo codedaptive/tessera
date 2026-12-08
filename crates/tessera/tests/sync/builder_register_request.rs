@@ -43,13 +43,13 @@ impl Fixture {
         let opts = ::index::IndexOptions { git: Some(&vcs), ..Default::default() };
         assert!(::index::index_repo(&base, &store, &opts, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
         store.close().unwrap();
-        let nonce = seed_from_sibling(&root, &base, None).unwrap().nonce;
+        let nonce = seed_from_sibling(&root, &base, None, None).unwrap().nonce;
         let state = tree.root.join("state");
         register_project(&state, &root, &RegisterOptions {
             seeded: true, seed_nonce: Some(nonce.clone()), ..Default::default()
         }).unwrap();
         assert_ne!(registered_project_of(&state, &root).unwrap().flags & PROJECT_FLAG_SEEDED, 0);
-        assert_eq!(read_seed_nonce(&root).as_deref(), Some(nonce.as_str()));
+        assert_eq!(read_seed_nonce(&root, None).as_deref(), Some(nonce.as_str()));
         Self { tree, state, base, root, nonce }
     }
 
@@ -151,7 +151,7 @@ macro_rules! refusal_case {
                 let layer_before = std::fs::read(&layer_file).ok();
                 let before = if layer_before.is_some() { snapshot(&f.overlay()) }
                     else { snapshot(&Store::open_reader(&database_path(&f.root)).unwrap()) };
-                let nonce_before = read_seed_nonce(&f.root);
+                let nonce_before = read_seed_nonce(&f.root, None);
                 let err = client.register(f.root(), base, kind).unwrap_err();
                 match err {
                     WatchSyncError::Failed(message) => assert!(message.contains(&expected), "{message}"),
@@ -161,7 +161,7 @@ macro_rules! refusal_case {
                 let after = if layer_before.is_some() { snapshot(&f.overlay()) }
                     else { snapshot(&Store::open_reader(&database_path(&f.root)).unwrap()) };
                 assert_eq!(after, before);
-                assert_eq!(read_seed_nonce(&f.root), nonce_before);
+                assert_eq!(read_seed_nonce(&f.root, None), nonce_before);
             }
         }
     };
@@ -187,7 +187,7 @@ fn zit_an_index_layer_over_a_seeded_copy_cold_builds_and_answers() {
     ready(client, f.root());
     client.caught_up(f.root());
     assert!(wait_until(|| job_ended_ok(&f.state, "cold-build", f.root())), "{:?}", builder_log(&f.state));
-    assert_ne!(read_seed_nonce(&f.root).as_deref(), Some(f.nonce.as_str()));
+    assert_ne!(read_seed_nonce(&f.root, None).as_deref(), Some(f.nonce.as_str()));
     let index = Store::open_reader(&database_path(&f.root)).unwrap();
     assert!(!index.nodes_by_name("cold_build_marker").unwrap().is_empty());
 }

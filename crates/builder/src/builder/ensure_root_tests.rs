@@ -6,6 +6,7 @@ use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use crate::JobKind;
+use super::builder_test_support::default_key;
 
 fn key(root: &std::path::Path) -> String {
     root.to_string_lossy().into_owned()
@@ -48,8 +49,8 @@ mod integration {
                 options.env = Arc::new(|_: &str| None);
             });
             let target_key = key(&std::fs::canonicalize(&target).unwrap());
-            service.shared.lock().failed_builds.insert(target_key.clone());
-            let outcome = ensure_root(&service.shared, &target_key);
+            service.shared.lock().failed_builds.insert(default_key(&target_key));
+            let outcome = ensure_root(&service.shared, &target_key, None);
             if indexed {
                 assert!(matches!(outcome, EnsureOutcome::Ready { ref root } | EnsureOutcome::Building { ref root } if root == &target_key), "{name}: {outcome:?}");
                 recorded.jobs.wait_until(|lines| lines.iter().any(|line| line.contains(" job start seed ")));
@@ -76,7 +77,7 @@ mod integration {
         let path = key(&std::fs::canonicalize(&sensitive).unwrap());
         let other = OtherProcess::start();
         other.holds(Path::new(&path), REBUILD_LOCK_FILE);
-        let outcome = ensure_root(&shared, &path);
+        let outcome = ensure_root(&shared, &path, None);
         let state = shared.lock();
         assert_eq!(outcome, EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
         assert!(recorded.jobs.all().is_empty(), "nothing started");
@@ -89,8 +90,8 @@ mod integration {
         let root = repo("ensure-fresh-repo");
         let (service, recorded) = service("ensure-fresh");
         let path = key(&root);
-        assert_eq!(ensure_root(&service.shared, &path), EnsureOutcome::Building { root: path.clone() });
-        assert_eq!(ensure_root(&service.shared, &path), EnsureOutcome::Building { root: path.clone() }, "still building");
+        assert_eq!(ensure_root(&service.shared, &path, None), EnsureOutcome::Building { root: path.clone() });
+        assert_eq!(ensure_root(&service.shared, &path, None), EnsureOutcome::Building { root: path.clone() }, "still building");
         recorded.jobs.wait_until(|lines| lines.iter().any(|l| l.contains("job end cold-build")));
         let ends: Vec<_> = recorded.jobs.all().into_iter().filter(|l| l.contains("job end cold-build")).collect();
         assert!(ends.iter().all(|l| l.ends_with(" ok")), "{ends:?}");
@@ -98,8 +99,8 @@ mod integration {
         assert_eq!(builds, 1, "a second ensure while it builds queues nothing");
         assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None, "the build let rebuild.pid go");
 
-        assert_eq!(ensure_root(&service.shared, &key(&root.join("src"))), EnsureOutcome::Ready { root: path.clone() });
-        caught_up(&service.shared, &path);
+        assert_eq!(ensure_root(&service.shared, &key(&root.join("src")), None), EnsureOutcome::Ready { root: path.clone() });
+        caught_up(&service.shared, &path, None);
         let writer = read_writer_lock(&root, WRITER_LOCK_FILE).expect("writer.pid is the builder's");
         assert_eq!((writer.pid, writer.mode.as_str(), writer.ready), (std::process::id(), "builder", Some(true)));
     }
@@ -108,8 +109,8 @@ mod integration {
     fn a_path_that_is_not_a_folder_answers_none() {
         let root = repo("ensure-missing-repo");
         let (service, recorded) = service("ensure-missing");
-        assert_eq!(ensure_root(&service.shared, &key(&root.join("nowhere"))), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
-        assert_eq!(ensure_root(&service.shared, &key(&root.join("src/a.rs"))), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
+        assert_eq!(ensure_root(&service.shared, &key(&root.join("nowhere")), None), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
+        assert_eq!(ensure_root(&service.shared, &key(&root.join("src/a.rs")), None), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
         assert!(recorded.jobs.all().is_empty(), "nothing was queued");
     }
 
@@ -117,9 +118,9 @@ mod integration {
     fn a_root_whose_build_failed_answers_none_and_is_not_built_again() {
         let root = repo("ensure-failed-repo");
         let (service, recorded) = service("ensure-failed");
-        service.shared.lock().failed_builds.insert(key(&root));
+        service.shared.lock().failed_builds.insert(default_key(key(&root)));
         assert_eq!(
-            ensure_root(&service.shared, &key(&root.join("src/.."))),
+            ensure_root(&service.shared, &key(&root.join("src/..")), None),
             EnsureOutcome::NoIndex {
                 worktree: None,
                 unbuilt: Some(UnbuiltDirectory { root: key(&root), unsafe_reason: None }),
@@ -136,9 +137,9 @@ mod integration {
         let other = OtherProcess::start();
         let (service, _) = service("ensure-rebuild");
         other.holds(&fresh, REBUILD_LOCK_FILE);
-        assert_eq!(ensure_root(&service.shared, &key(&fresh)), EnsureOutcome::Building { root: key(&fresh) });
+        assert_eq!(ensure_root(&service.shared, &key(&fresh), None), EnsureOutcome::Building { root: key(&fresh) });
         other.holds(&indexed, REBUILD_LOCK_FILE);
-        assert_eq!(ensure_root(&service.shared, &key(&indexed)), EnsureOutcome::Building { root: key(&indexed) });
+        assert_eq!(ensure_root(&service.shared, &key(&indexed), None), EnsureOutcome::Building { root: key(&indexed) });
         let state = service.shared.lock();
         assert!(state.holds.is_empty() && state.building.is_empty(), "nothing held, nothing built");
     }

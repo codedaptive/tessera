@@ -7,10 +7,11 @@ use super::hold_root::hold_root;
 use super::root_key::root_key;
 use super::{BuilderFreshness, BuilderPush, BuilderToServer};
 use ::watcher::ChangeSet;
+use super::builder_test_support::default_key;
 
 fn freshness(message: &BuilderToServer) -> Option<&BuilderFreshness> {
     match message {
-        BuilderToServer::Push(BuilderPush::Freshness { state }) => Some(state),
+        BuilderToServer::Push(BuilderPush::Freshness { state, .. }) => Some(state),
         _ => None,
     }
 }
@@ -41,12 +42,12 @@ mod integration {
                 }
             });
         });
-        hold_root(&service.shared, &root);
+        hold_root(&service.shared, &root, None);
         caught_up_or_hang(&service.shared, &key);
-        assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
+        assert_eq!(hold_root(&service.shared, &root, None), HoldResult::Held);
         assert!(service.freshness(&root).unwrap().watching);
         assert!(service.freshness(&root).unwrap().degraded_reason.is_none());
-        let watch = service.shared.lock().holds[&key].watch.clone().expect("the held root has a watcher");
+        let watch = service.shared.lock().holds[&default_key(&key)].watch.clone().expect("the held root has a watcher");
         settle(&service, &recorded.jobs, &root);
 
         // Whichever watch-sync job of the root starts next is parked at its start, before it reads the edit; the

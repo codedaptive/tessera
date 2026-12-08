@@ -46,7 +46,7 @@ pub(crate) fn sync_repo_counted(
     let paths = scan_directory_with_options(root, &scan, None, Some(&mut stats));
     let not_indexed = not_indexed_pairs(&stats);
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
-    let mut mark = JobMark::open(store, indexed_at, options.job_step)?;
+    let mut mark = JobMark::open(store, indexed_at, options.job_step, options.step_begin)?;
     let mark_failed = Cell::new(false);
     let healed = store.heal_segment_vocab_if_empty_before(|| mark.mark(true).inspect_err(|_| mark_failed.set(true)));
     healed.err().filter(|_| mark_failed.get()).map_or(Ok(()), Err)?;

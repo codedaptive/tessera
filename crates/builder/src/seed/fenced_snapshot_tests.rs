@@ -28,7 +28,7 @@ mod integration {
         let staged = dir.join("staged.db");
         let holder = LiveHolder::start();
         let record = holder.holds_writer_lock(&source);
-        let answer = fenced_snapshot(&source, &db, &staged, None);
+        let answer = fenced_snapshot(&source, None, &db, &staged, None);
         assert_eq!(
             answer,
             Err(SeedError::SourceBusy(format!("{}'s writer lock is held by another process", source.display())))
@@ -53,7 +53,7 @@ mod integration {
         assert_eq!(rows, 1);
         let wal = std::fs::metadata(side_file(&db, "-wal")).unwrap().len();
         assert!(wal > 0, "the WAL holds committed frames before the snapshot");
-        match fenced_snapshot(&source, &db, &staged, None) {
+        match fenced_snapshot(&source, None, &db, &staged, None) {
             Err(SeedError::SourceBusy(reason)) => {
                 assert!(reason.starts_with("the source WAL held "), "{reason}");
                 assert!(!reason.starts_with("the source WAL held 0 bytes before"), "{reason}");

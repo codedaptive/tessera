@@ -5,6 +5,6 @@ mod integration {
         use ::repo_state::git::temp_dir;
 
         let dir = temp_dir("nearest-source-no-worktree");
-        assert_eq!(nearest_source(&dir), None);
+        assert_eq!(nearest_source(&dir, None), None);
     }
 }

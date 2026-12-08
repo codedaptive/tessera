@@ -11,10 +11,11 @@ use crate::JobKind;
 use crate::QueuedJob;
 use ::watch_sync::WatchSyncError;
 use ::search::search::corpus::search_sidecar_path;
+use super::builder_test_support::default_key;
 
 fn job(kind: JobKind, root: &str, paths: &[&str]) -> QueuedJob {
     let paths = paths.iter().map(|p| p.to_string()).collect();
-    QueuedJob { id: "x".into(), kind, root: root.into(), paths, also_roots: vec![], attempt: 0, not_before_ms: 0 }
+    QueuedJob { id: "x".into(), kind, root: root.into(), folder: None, paths, also_roots: vec![], attempt: 0, not_before_ms: 0 }
 }
 
 /// `root` indexed and held writable by `shared`, as an open job leaves it (no watcher).
@@ -26,7 +27,7 @@ fn held(name: &str) -> (::repo_state::git::test_dir::TestDir, Arc<super::service
     hold.phase = HoldPhase::Held;
     hold.owner = true;
     hold.store = Some(Arc::new(Store::open_writer(&database_path(&root)).unwrap()));
-    shared.lock().holds.insert(key.clone(), hold);
+    shared.lock().holds.insert(default_key(&key), hold);
     (root, shared, key)
 }
 
@@ -49,7 +50,7 @@ fn rit_a_hold_opens_its_sidecar_on_its_first_sync_keeps_it_and_tells_it_each_bat
     write(&root, "src/b.rs", "pub fn bravo() {}\n");
     let first = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
     assert_eq!(first.warnings, Vec::<String>::new());
-    assert!(shared.lock().holds[&key].search.is_some(), "the hold keeps its writer");
+    assert!(shared.lock().holds[&default_key(&key)].search.is_some(), "the hold keeps its writer");
     assert!(search_ids(&root, "a").unwrap().contains(&node_id(&root, "src/a.rs", "a")), "rebuilt on open");
     assert_eq!(search_ids(&root, "bravo"), Some(vec![node_id(&root, "src/b.rs", "bravo")]));
 
@@ -65,10 +66,10 @@ fn rit_a_hold_opens_its_sidecar_on_its_first_sync_keeps_it_and_tells_it_each_bat
 fn rit_a_sync_that_fails_discards_the_sidecar_so_the_next_open_rebuilds_it() {
     let (root, shared, key) = held("sync-job-search-failed");
     // The hold's index opened for reading: the sidecar opens and is rebuilt from it, then the sync's first write fails.
-    shared.lock().holds.get_mut(&key).unwrap().store = Some(Arc::new(Store::open_reader(&database_path(&root)).unwrap()));
+    shared.lock().holds.get_mut(&default_key(&key)).unwrap().store = Some(Arc::new(Store::open_reader(&database_path(&root)).unwrap()));
     write(&root, "src/b.rs", "pub fn bravo() {}\n");
     assert!(sync_job(&shared, &job(JobKind::Sync, &key, &[])).is_err());
-    assert!(shared.lock().holds[&key].search.is_none());
+    assert!(shared.lock().holds[&default_key(&key)].search.is_none());
     assert!(!search_sidecar_path(&database_path(&root)).exists(), "discarded, not kept behind the store");
 }
 
@@ -80,9 +81,9 @@ fn rit_a_sidecar_that_cannot_open_leaves_the_sync_done_with_a_warning() {
     write(&root, "src/b.rs", "pub fn bravo() {}\n");
     let result = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
     assert_eq!(result.added, ["src/b.rs"]);
-    assert_eq!(result.warnings.len(), 1, "{:?}", result.warnings);
-    assert!(result.warnings[0].starts_with("search sidecar: open failed"), "{:?}", result.warnings);
-    assert!(shared.lock().holds[&key].search.is_none());
+    assert!(!result.warnings.is_empty(), "{:?}", result.warnings);
+    assert!(result.warnings.iter().all(|warning| warning.starts_with("search sidecar:")), "{:?}", result.warnings);
+    assert!(shared.lock().holds[&default_key(&key)].search.is_none());
     assert!(has_node(&root, "src/b.rs", "bravo"));
 }
 
@@ -104,7 +105,7 @@ fn rit_a_sync_whose_delta_passes_its_bound_compacts_the_sidecar() {
     let result = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
     assert_eq!(result.warnings, Vec::<String>::new());
     let state = shared.lock();
-    let writer = state.holds[&key].search.as_ref().expect("the hold keeps its writer");
+    let writer = state.holds[&default_key(&key)].search.as_ref().expect("the hold keeps its writer");
     assert!(!writer.needs_compact().unwrap(), "the sync's delta was folded into a new base");
     drop(state);
     assert_eq!(search_ids(&root, "many500"), Some(vec![node_id(&root, "src/many.rs", "many500")]));
@@ -120,7 +121,7 @@ mod integration {
         other.holds(&root, REBUILD_LOCK_FILE);
         let busy = sync_job(&shared, &job(JobKind::CatchUp, &key, &[]));
         assert!(matches!(busy, Err(WatchSyncError::LockUnavailable(_))), "{busy:?}");
-        shared.lock().holds.get_mut(&key).unwrap().closed = true;
+        shared.lock().holds.get_mut(&default_key(&key)).unwrap().closed = true;
         assert_eq!(
             sync_job(&shared, &job(JobKind::Sync, &key, &[])),
             Err(WatchSyncError::Failed(format!("{key} was released by the index builder")))

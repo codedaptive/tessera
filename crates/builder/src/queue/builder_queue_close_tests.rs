@@ -4,7 +4,7 @@ use super::{BuilderQueue, BuilderQueueError, JobKind};
 #[test]
 fn closed_queue_neither_leases_nor_reports_ready_but_reopen_recovers_waiting_job() {
     let (dir, clock, mut queue) = open_queue("close-lease");
-    let job = queue.enqueue(JobKind::Sync, "/waiting", &[]).unwrap();
+    let job = queue.enqueue(JobKind::Sync, "/waiting", None, &[]).unwrap();
     queue.close();
     let ready = queue.ready_at();
     let leased = queue.lease();
@@ -19,14 +19,14 @@ fn closed_queue_neither_leases_nor_reports_ready_but_reopen_recovers_waiting_job
 #[test]
 fn closing_twice_preserves_waiting_jobs_and_refuses_coalescing() {
     let (dir, clock, mut queue) = open_queue("close-waiting");
-    queue.enqueue(JobKind::Sync, "/waiting", &[]).unwrap();
+    queue.enqueue(JobKind::Sync, "/waiting", None, &[]).unwrap();
     let before = queue.state();
     queue.close();
     queue.close();
-    assert_eq!(queue.enqueue(JobKind::Sync, "/waiting", &[]), Err(BuilderQueueError::Stopping));
+    assert_eq!(queue.enqueue(JobKind::Sync, "/waiting", None, &[]), Err(BuilderQueueError::Stopping));
     assert_eq!(queue.state(), before);
     drop(queue);
     let mut reopened = BuilderQueue::open(&dir, clock).unwrap();
     assert_eq!(reopened.state(), before);
-    assert!(reopened.enqueue(JobKind::ColdBuild, "/next", &[]).is_ok());
+    assert!(reopened.enqueue(JobKind::ColdBuild, "/next", None, &[]).is_ok());
 }

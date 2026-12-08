@@ -4,6 +4,8 @@
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
+use super::client_key::client_key;
+use super::when_up::when_up;
 use super::{BuilderClient, BuilderClientOptions, BuilderClientTimings};
 
 /// The bound for short client test waits and timings.
@@ -81,4 +83,43 @@ pub(super) fn script(script: &str) -> (BuilderClientOptions, Arc<Logged>) {
 pub(super) fn answering(answer: &str) -> BuilderClient {
     let body = format!(r#"printf '{{"op":"ready","pid":1}}\n'; read -r line; printf '%s\n' '{answer}'; read -r line"#);
     BuilderClient::start(script(&body).0)
+}
+
+/// A builder that, for each request, pushes a `freshness` for the root `/sent/<folder>` and then answers the request
+/// with a failure; `<folder>` is `cg-alt` when the request line carries `"folder":"cg-alt"`, `other` for another
+/// `folder` value and `none` when the line has no `folder` key.
+const SENT_FOLDER: &str = r#"printf '{"op":"ready","pid":1}\n'
+while IFS= read -r line; do
+  id=$(printf '%s' "$line" | sed -e 's/.*"id":\([0-9]*\).*/\1/')
+  case "$line" in
+    *'"folder":"cg-alt"'*) sent=cg-alt;;
+    *'"folder":'*) sent=other;;
+    *) sent=none;;
+  esac
+  printf '{"op":"freshness","state":{"root":"/sent/%s","watching":true,"degradedReason":null,"recovering":false,"pendingFiles":[]}}\n{"id":%s,"ok":false,"error":"refused","errorName":"Error"}\n' "$sent" "$id"
+done"#;
+
+/// The `folder` the request `call` sends carried on its line (`cg-alt`, `other`, `none`, or `nothing` when no
+/// request was sent), with `call` run on a client of the `SENT_FOLDER` builder that holds `/x/r` in `folder` already,
+/// so a call that asks only about a held root asks.
+fn folder_sent(folder: Option<&str>, call: &impl Fn(&BuilderClient, Option<&str>)) -> &'static str {
+    let client = BuilderClient::start(script(SENT_FOLDER).0);
+    {
+        let (mut state, up) = when_up(&client.shared, client.shared.lock(), LIMIT);
+        assert!(up, "the stand-in came up");
+        state.held.insert(client_key("/x/r", folder), ("/x/r".into(), folder.map(str::to_string)));
+    }
+    call(&client, folder);
+    let state = client.shared.lock();
+    ["cg-alt", "other", "none"]
+        .into_iter()
+        .find(|sent| state.fresh.contains_key(&(format!("/sent/{sent}"), None)))
+        .unwrap_or("nothing")
+}
+
+/// Asserts that `call`'s request line carries `"folder":"cg-alt"` for `Some("cg-alt")` and no `folder` key for
+/// `None`, the default folder (SPEC rule 39; the wire's absent field).
+pub(super) fn assert_sends_folder(call: impl Fn(&BuilderClient, Option<&str>)) {
+    assert_eq!(folder_sent(Some("cg-alt"), &call), "cg-alt", "a named folder is sent");
+    assert_eq!(folder_sent(None, &call), "none", "the default folder is sent as no folder");
 }

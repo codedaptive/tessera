@@ -4,9 +4,12 @@
 //! `recorded_revision` and `no_revision` cases (crates/tessera/tests/sync/overlay_wire.rs), and
 //! `zit_seed_catch_up_syncs_the_uncommitted_edit_at_an_unmoved_head` (crates/tessera/tests/sync/seed_catch_up_fold.rs),
 //! `zit_a_catch_up_after_a_commit_that_changes_no_file_records_the_head_without_a_job` and
-//! `zit_first_reads_on_a_current_index_write_nothing` (crates/tessera/tests/sync/sync_freshness.rs), and
+//! `zit_first_reads_on_a_current_index_leave_database_files_alone` (crates/tessera/tests/sync/sync_freshness.rs), and
 //! `zit_a_copy_names_the_siblings_revision_until_its_catch_up_finishes`
-//! (crates/tessera/tests/sync/builder_seed_from_sibling.rs).
+//! (crates/tessera/tests/sync/builder_seed_from_sibling.rs),
+//! `zit_fold_a_catch_up_after_a_commit_ignores_the_data_folders_gitignore` and
+//! `zit_fold_a_commit_of_rows_already_indexed_keeps_the_write_count`
+//! (crates/tessera/tests/sync/fold_no_row_count.rs).
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;

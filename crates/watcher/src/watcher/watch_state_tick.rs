@@ -3,7 +3,8 @@
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use vcs::{GitVcs, Vcs};
+use shared::git::default_vcs;
+use vcs::Vcs;
 
 use super::degrade_reasons::root_gone_reason;
 use super::watch_state::WatchState;
@@ -40,7 +41,7 @@ impl WatchState {
         if self.stopped || !self.flush_at.is_some_and(|at| at <= now) {
             return;
         }
-        if GitVcs::default().mid_rewrite(&self.root).unwrap_or(false) {
+        if default_vcs().mid_rewrite(&self.root).unwrap_or(false) {
             let since = *self.quiet_since.get_or_insert(now);
             if now.duration_since(since) < MAX_GIT_QUIET {
                 self.flush_at = Some(now + self.debounce);

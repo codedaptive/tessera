@@ -3,8 +3,8 @@
 use std::io::ErrorKind;
 use std::path::Path;
 
-use host_lock::writer::{release_writer_lock, WRITER_LOCK_FILE};
-use store::location::{code_graph_dir, database_path, is_initialized};
+use host_lock::writer::WRITER_LOCK_FILE;
+use store::location::{code_graph_dir_in, database_path_in, is_initialized_in};
 use store::Store;
 
 use super::clean_up_seed_files::clean_up_seed_files;
@@ -17,13 +17,17 @@ use super::seed_files::SeedFiles;
 use super::take_writer_lock::try_writer_lock_once;
 use super::write_target_gitignore::write_target_gitignore;
 use super::{nonce_hex, staging_name, SeedError, SeedResult};
+use crate::folder::{index_folder, release_writer_lock_in};
 
-/// Copy `source`'s index into `target` (both worktree roots) and say how, with the seed nonce stamped into it (the
-/// fork's `seedFromSibling`, seed.ts:632-770). `source_store` is this builder's open writer on the source when it
-/// holds the source's `writer.pid`; without it the seed takes that lock itself (`fenced_snapshot`). `tessera.db` is
-/// copied, and the search sidecar's files with it from the same fenced snapshot when none of them may be torn
-/// (`stage_search_sidecar`); otherwise the target gets no sidecar and its first open rebuilds one. The target ends
-/// with those files, an empty WAL and a `.gitignore` (one already there, else the source's, else the standard one).
+/// Copy `source`'s index in `folder` into `target`'s index in the same folder (both worktree roots; SPEC rule 39: a
+/// source with no index in that folder has none, never its index under another name) and say how, with the seed
+/// nonce stamped into it (the fork's `seedFromSibling`, seed.ts:632-770). `folder` None is the default folder
+/// (`index_folder`), and every lock the seed takes is that folder's. `source_store` is this builder's open writer on
+/// the source when it holds the source's `writer.pid`; without it the seed takes that lock itself
+/// (`fenced_snapshot`). `tessera.db` is copied, and the search sidecar's files with it from the same fenced snapshot
+/// when none of them may be torn (`stage_search_sidecar`); otherwise the target gets no sidecar and its first open
+/// rebuilds one. The target ends with those files, an empty WAL and a `.gitignore` (one already there, else the
+/// source's, else the standard one).
 ///
 /// The copy is staged under `staging_name`, and installed under the target's `writer.pid`, never over a database
 /// (`install_seed`). Staged copies a killed seeder left are removed first. Fails when the source has no database
@@ -42,16 +46,19 @@ pub fn seed_from_sibling(
     target: &Path,
     source: &Path,
     source_store: Option<&Store>,
+    folder: Option<&str>,
 ) -> Result<SeedResult, SeedError> {
-    let source_db = database_path(source);
+    let data_folder = index_folder(folder);
+    let data_folder = data_folder.as_deref();
+    let source_db = database_path_in(source, data_folder);
     if !source_db.is_file() {
         return Err(SeedError::NoSourceIndex(source.to_path_buf()));
     }
-    if is_initialized(target) {
+    if is_initialized_in(target, data_folder) {
         return Err(SeedError::TargetTaken(target.to_path_buf()));
     }
     let tag = nonce_hex(&random_bytes::<4>()?);
-    let dir = code_graph_dir(target);
+    let dir = code_graph_dir_in(target, data_folder);
     // A plain (non-recursive) create fails with AlreadyExists when anyone else made it, so the answer holds even
     // against a concurrent seed.
     let created = match std::fs::create_dir(&dir) {
@@ -61,9 +68,9 @@ pub fn seed_from_sibling(
     };
     let mut files = SeedFiles {
         target: target.to_path_buf(),
-        source_dir: code_graph_dir(source),
+        source_dir: code_graph_dir_in(source, data_folder),
         staged: dir.join(staging_name(std::process::id(), &tag)),
-        db: database_path(target),
+        db: database_path_in(target, data_folder),
         dir,
         gitignore: None,
         wal: None,
@@ -71,13 +78,13 @@ pub fn seed_from_sibling(
         installed_search: Vec::new(),
         cleaned: false,
     };
-    let seeded = copy_and_install(&mut files, &source_db, source, source_store);
+    let seeded = copy_and_install(&mut files, &source_db, source, source_store, folder);
     if seeded.is_ok() {
         remove_staged(&files.staged);
         return seeded;
     }
     if !files.cleaned {
-        clean_up_before_install(&mut files);
+        clean_up_before_install(&mut files, folder);
     }
     if created {
         // Only an empty directory goes: anything another process put there stays.
@@ -92,23 +99,24 @@ fn copy_and_install(
     source_db: &Path,
     source: &Path,
     source_store: Option<&Store>,
+    folder: Option<&str>,
 ) -> Result<SeedResult, SeedError> {
     remove_dead_staging(&files.dir);
     // Before the copy is staged, so the worktree's git never lists it.
     files.gitignore = write_target_gitignore(&files.source_dir, &files.dir)?;
-    let (method, staged_search) = fenced_snapshot(source, source_db, &files.staged, source_store)?;
+    let (method, staged_search) = fenced_snapshot(source, folder, source_db, &files.staged, source_store)?;
     files.staged_search = staged_search;
-    let nonce = install_seed(files)?;
+    let nonce = install_seed(files, folder)?;
     Ok(SeedResult { method, nonce })
 }
 
 /// A seed that failed before the install's lock takes the target's lock once for its cleanup (seed.ts:749-763):
 /// held by another holder (this process's own hold included, `own_lock_verdict`), that holder may be installing an
 /// index relying on the `.gitignore`, so it stays, and the seed releases no lock it did not take.
-fn clean_up_before_install(files: &mut SeedFiles) {
-    let locked = matches!(try_writer_lock_once(&files.target), Some(Ok(())));
+fn clean_up_before_install(files: &mut SeedFiles, folder: Option<&str>) {
+    let locked = matches!(try_writer_lock_once(&files.target, folder), Some(Ok(())));
     clean_up_seed_files(files, locked);
     if locked {
-        release_writer_lock(&files.target, WRITER_LOCK_FILE);
+        release_writer_lock_in(&files.target, folder, WRITER_LOCK_FILE);
     }
 }

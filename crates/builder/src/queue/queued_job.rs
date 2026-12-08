@@ -14,6 +14,11 @@ pub struct QueuedJob {
     pub kind: JobKind,
     /// The project root the job works on.
     pub root: String,
+    /// The name of the index folder under `root` the job works on (SPEC rule 39); `None` for the default folder,
+    /// and then left out of the queue file. Kept apart from `root`, so a root's jobs under two folders never share
+    /// a key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
     /// The paths a `WatchSync` syncs, relative to `root`; empty for every other kind.
     #[serde(default)]
     pub paths: Vec<String>,

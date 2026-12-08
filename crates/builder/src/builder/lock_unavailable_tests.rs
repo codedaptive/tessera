@@ -8,12 +8,12 @@ use ::watch_sync::WatchSyncError;
 #[test]
 fn rit_a_free_root_or_one_this_process_writes_is_available() {
     let root = repo("lock-free");
-    assert_eq!(lock_unavailable(&root), None);
+    assert_eq!(lock_unavailable(&root, None), None);
     let own = format!("{{\"pid\":{},\"mode\":\"builder\",\"startedAt\":1}}\n", std::process::id());
     let path = writer_pid_path(&root, WRITER_LOCK_FILE);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, own).unwrap();
-    assert_eq!(lock_unavailable(&root), None);
+    assert_eq!(lock_unavailable(&root, None), None);
 }
 
 mod integration {
@@ -24,14 +24,14 @@ mod integration {
         let other = OtherProcess::start();
         let root = repo("lock-writer");
         other.holds(&root, WRITER_LOCK_FILE);
-        let Some(WatchSyncError::LockUnavailable(message)) = lock_unavailable(&root) else {
+        let Some(WatchSyncError::LockUnavailable(message)) = lock_unavailable(&root, None) else {
             panic!("another writer's writer.pid is contention")
         };
         assert!(message.contains(&format!("PID {}", other.0.id())), "{message}");
 
         let rebuilding = repo("lock-rebuild");
         other.holds(&rebuilding, REBUILD_LOCK_FILE);
-        let Some(WatchSyncError::LockUnavailable(message)) = lock_unavailable(&rebuilding) else {
+        let Some(WatchSyncError::LockUnavailable(message)) = lock_unavailable(&rebuilding, None) else {
             panic!("a rebuild is contention")
         };
         assert!(message.contains("rebuild.pid"), "{message}");
@@ -44,6 +44,6 @@ mod integration {
         other.holds(&root, WRITER_LOCK_FILE);
         other.0.kill().unwrap();
         other.0.wait().unwrap();
-        assert_eq!(lock_unavailable(&root), None);
+        assert_eq!(lock_unavailable(&root, None), None);
     }
 }

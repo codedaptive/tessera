@@ -22,6 +22,7 @@ use ::builder::JobKind;
 use ::builder::MaintenanceReport;
 use ::builder::QueueState;
 use ::builder::StepOutcome;
+use ::builder::SyncAnswer;
 use ::builder::MAINTENANCE_ROOT;
 
 use crate::builder_service_support::{in_process, options, JobLines, OtherBuilder, CHILD_STATE_DIR};
@@ -155,9 +156,9 @@ fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_
     service_options.kit_releases = kit;
     let service = BuilderService::start(service_options).unwrap();
     let mut seen = Vec::new();
-    service.handle(BuilderRequest::Ensure { id: 1, project_path: root.clone(), anchor_root: None });
+    service.handle(BuilderRequest::Ensure { id: 1, project_path: root.clone(), anchor_root: None, folder: None });
     assert_eq!(reply_to(&messages, &mut seen, 1)["result"], json!({ "kind": "ready", "root": root }));
-    service.handle(BuilderRequest::CaughtUp { id: 2, root: root.clone() });
+    service.handle(BuilderRequest::CaughtUp { id: 2, root: root.clone(), folder: None });
 
     std::thread::scope(|scope| {
         let service = &service;
@@ -178,7 +179,7 @@ fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_
         let window_ids: Vec<String> = queued.waiting.iter().filter(|job| job.kind.is_maintenance())
             .map(|job| job.id.clone()).collect();
         let sync_root = root.clone();
-        scope.spawn(move || service.handle(BuilderRequest::Sync { id: 5, root: sync_root }));
+        scope.spawn(move || service.handle(BuilderRequest::Sync { id: 5, root: sync_root, folder: None }));
         wait_queue(service, |state| {
             window_ids.iter().all(|id| state.waiting.iter().any(|job| &job.id == id))
                 && state.waiting.iter().any(|job| job.kind == JobKind::Sync && job.root == root)
@@ -187,7 +188,10 @@ fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_
     });
 
     assert_eq!(reply_to(&messages, &mut seen, 3)["ok"], true);
-    assert_eq!(reply_to(&messages, &mut seen, 5)["result"], json!({ "filesChanged": 0 }));
+    let synced = reply_to(&messages, &mut seen, 5)["result"].clone();
+    assert_eq!(synced["filesChanged"], 0);
+    let sync: SyncAnswer = serde_json::from_value(synced["sync"].clone()).expect("the whole sync result");
+    assert_eq!((sync.success, sync.added, sync.modified, sync.removed), (true, vec![], vec![], vec![]));
     let answered = reply_to(&messages, &mut seen, 4);
     assert_eq!(answered["ok"], true, "{answered}");
     let report: MaintenanceReport = serde_json::from_value(answered["result"].clone()).unwrap();

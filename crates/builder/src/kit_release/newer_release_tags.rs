@@ -2,25 +2,22 @@
 
 use semver::Version;
 
-/// Keeps published `v<semver>` tags strictly newer than `release` by SemVer precedence, preserving their text.
-/// Sorts by precedence, then tag bytes; distinct build metadata stays because SemVer ignores it for precedence,
-/// so neither tag supersedes the other. Prereleases follow SemVer ordering; peeled tags and repeated text collapse.
-/// Invalid remote tags are ignored; an invalid current release is an error because it cannot establish precedence.
-pub fn newer_release_tags(release: &str, ls_remote: &str) -> Result<Vec<String>, String> {
+/// Keeps the `refs/tags/v<semver>` names in `ref_names` strictly newer than `release` by SemVer precedence,
+/// preserving the tag's text; names outside `refs/tags/` are ignored. Sorts by precedence, then tag bytes; distinct
+/// build metadata stays because SemVer ignores it for precedence, so neither tag supersedes the other. Prereleases
+/// follow SemVer ordering. Invalid remote tags are ignored; an invalid current release is an error because it cannot
+/// establish precedence.
+pub fn newer_release_tags(release: &str, ref_names: &[String]) -> Result<Vec<String>, String> {
     let current = version(release).ok_or_else(|| format!("invalid Kit release: {release}"))?;
-    let mut tags: Vec<_> = ls_remote
-        .lines()
-        .filter_map(|line| line.split_once('\t')?.1.strip_prefix("refs/tags/"))
-        .filter_map(|tag| {
-            let tag = tag.strip_suffix("^{}").unwrap_or(tag);
-            version(tag).map(|version| (version, tag))
-        })
+    let mut tags: Vec<_> = ref_names
+        .iter()
+        .filter_map(|name| name.strip_prefix("refs/tags/"))
+        .filter_map(|tag| version(tag).map(|version| (version, tag)))
         .filter(|(version, _)| version.cmp_precedence(&current).is_gt())
         .collect();
     tags.sort_by(|(left, left_tag), (right, right_tag)| {
         left.cmp_precedence(right).then_with(|| left_tag.cmp(right_tag))
     });
-    tags.dedup_by(|(_, left_tag), (_, right_tag)| left_tag == right_tag);
     Ok(tags.into_iter().map(|(_, tag)| tag.to_string()).collect())
 }
 

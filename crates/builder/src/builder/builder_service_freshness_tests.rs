@@ -21,7 +21,7 @@ mod integration {
             });
         });
         assert_eq!(service.freshness(&root), None);
-        hold_root(&service.shared, &root);
+        hold_root(&service.shared, &root, None);
         caught_up_or_hang(&service.shared, &root.to_string_lossy());
         // Watching is off by policy, so no OS file event can change the state; this checks the lookup by spelling.
         let expected = BuilderFreshness {

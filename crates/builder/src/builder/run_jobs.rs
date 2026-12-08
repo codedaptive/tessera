@@ -16,7 +16,8 @@ const IDLE_RECHECK: Duration = Duration::from_secs(1);
 /// `BuilderQueue::lease`), run it with the lock released (`run_job`), write its start and end into `builder.log`,
 /// then finish it in the queue
 /// and wake its waiters (`finish_job`). With nothing ready it sleeps until a job is queued or the first retry's
-/// backoff has passed (`BuilderQueue::ready_at`). A job running when `stop` comes runs to its end.
+/// backoff has passed (`BuilderQueue::ready_at`). A job running when `stop` comes gets the stop's grace to end,
+/// then is left held.
 pub(super) fn run_jobs(shared: Arc<ServiceShared>) {
     let mut state = shared.lock();
     while !state.stopping {

@@ -41,7 +41,7 @@ pub(crate) fn sync_paths_counted(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<(SyncResult, Option<[(&'static str, String); 2]>), StoreError> {
-    if changes.full_rescan || (!options.job_step && store.completion()? != IndexCompletion::Complete) {
+    if changes.full_rescan || (!options.job_step && store.own_completion()? != IndexCompletion::Complete) {
         return sync_repo_counted(root, store, options, search, progress, cancel)
             .map(|(result, not_indexed)| (result, Some(not_indexed)));
     }
@@ -81,7 +81,7 @@ pub(crate) fn sync_paths_counted(
         });
     }
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
-    let mut mark = JobMark::open(store, indexed_at, options.job_step)?;
+    let mut mark = JobMark::open(store, indexed_at, options.job_step, options.step_begin)?;
     let mark_failed = Cell::new(false);
     let healed = store.heal_segment_vocab_if_empty_before(|| mark.mark(true).inspect_err(|_| mark_failed.set(true)));
     healed.err().filter(|_| mark_failed.get()).map_or(Ok(()), Err)?;

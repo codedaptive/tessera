@@ -3,26 +3,28 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use super::hold_key::HoldKey;
 use super::hold_search::{put_back_search, take_hold_search};
 use super::layer_catch_up::layer_catch_up;
 use super::lock_unavailable::lock_unavailable;
-use super::root_key::root_key;
 use super::service_shared::ServiceShared;
+use crate::folder::mark_writer_ready_in;
 use crate::registry::{project_layer_of, ProjectKind};
 use crate::JobKind;
 use crate::QueuedJob;
-use ::host_lock::writer::mark_writer_ready;
 use ::index::overlay::sync_base;
 use ::index::project_index::sync_project_with_store;
 use ::index::{new_index_result, IndexOptions, SyncResult};
-use ::repo_state::GitVcs;
+use ::shared::git::default_vcs;
 use ::store::schema::{LAYER_KIND_KEY, LAYER_KIND_OVERLAY};
 use ::store::{Store, StoreError};
 use ::watch_sync::classify_store_error;
 use ::watch_sync::WatchSyncError;
+use ::watcher::project_index::project_scan_config_in;
 use ::watcher::ChangeSet;
 
-/// Syncs the held root. Refused when the hold was released or is another process's, and `LockUnavailable` when
+/// Syncs the held index of the job's root in the job's folder (its `HoldKey`; every lock file and index below is that
+/// folder's). Refused when the hold was released or is another process's, and `LockUnavailable` when
 /// another process owns the root's writes now. A catch-up that ran marks `writer.pid` ready, as the fork's does.
 ///
 /// A layer root (an overlay layer record, `project_layer_of`) is caught up with `layer_catch_up`, which rebuilds a
@@ -43,7 +45,8 @@ pub(super) fn sync_job(
     job: &QueuedJob,
 ) -> Result<SyncResult, WatchSyncError> {
     let path = Path::new(&job.root);
-    let key = root_key(path);
+    let key = HoldKey::of(path, job.folder.as_deref());
+    let folder = key.folder.as_deref();
     let held = {
         let state = shared.lock();
         let hold = state
@@ -58,18 +61,18 @@ pub(super) fn sync_job(
             job.root
         )));
     };
-    if let Some(busy) = lock_unavailable(path) {
+    if let Some(busy) = lock_unavailable(path, folder) {
         return Err(busy);
     }
     let layer = project_layer_of(&shared.options.state_dir, path).filter(|layer| layer.kind == ProjectKind::Overlay);
     let result = match layer {
-        Some(layer) => layer_catch_up(shared, path, &layer, job.kind != JobKind::CatchUp)?
+        Some(layer) => layer_catch_up(shared, path, folder, &layer, job.kind != JobKind::CatchUp)?
             .1
             .unwrap_or_else(nothing_synced),
         None => index_sync(shared, job, &key, &store, generation)?,
     };
     if job.kind == JobKind::CatchUp {
-        if let Err(e) = mark_writer_ready(path) {
+        if let Err(e) = mark_writer_ready_in(path, folder) {
             shared.log(&format!(
                 "could not mark the writer of {} ready: {e}",
                 job.root
@@ -92,10 +95,11 @@ pub(super) fn sync_job(
 
 /// The sync of an index root held as `store` under `generation`, with the hold's search writer: refused when `store`
 /// is an overlay (`held_overlay`), else the paths of a `watch-sync` that names some, or `sync_base` of the whole root.
+/// A named folder (`key.folder`) syncs with `project_scan_config_in` as its scan, so its walk skips that folder.
 fn index_sync(
     shared: &ServiceShared,
     job: &QueuedJob,
-    key: &str,
+    key: &HoldKey,
     store: &Arc<Store>,
     generation: u64,
 ) -> Result<SyncResult, WatchSyncError> {
@@ -104,8 +108,9 @@ fn index_sync(
     }
     let path = Path::new(&job.root);
     let mut search = take_hold_search(shared, key, generation, store);
-    let vcs = GitVcs::default();
-    let options = IndexOptions { git: Some(&vcs), ..IndexOptions::default() };
+    let vcs = default_vcs();
+    let scan = key.folder.as_deref().map(|name| project_scan_config_in(path, name));
+    let options = IndexOptions { git: Some(&vcs), scan, ..IndexOptions::default() };
     let synced = if job.kind == JobKind::WatchSync && !job.paths.is_empty() {
         let changes = ChangeSet { changed: job.paths.clone(), ..ChangeSet::default() };
         sync_project_with_store(path, store, &mut search, &changes, &options, &mut |_| {}, None)

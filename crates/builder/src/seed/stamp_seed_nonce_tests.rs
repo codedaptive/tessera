@@ -24,6 +24,15 @@ fn rit_s124_stamp_writes_lowercase_hex_nonce_and_replaces_it() {
     assert!(first.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')));
     let store = Store::open_writer(&db).unwrap();
     assert_eq!(store.metadata("seed_nonce").unwrap(), Some(first.clone()));
+    assert!(store.copied_in().unwrap());
+    drop(store);
+    // The main file alone, without its -wal, carries both rows: a seed links only that file into place.
+    let alone_root = temp_dir("nonce-main-alone");
+    let alone = alone_root.join("alone.db");
+    std::fs::copy(&db, &alone).unwrap();
+    let store = Store::open_writer(&alone).unwrap();
+    assert_eq!(store.metadata("seed_nonce").unwrap(), Some(first.clone()));
+    assert!(store.copied_in().unwrap());
     drop(store);
     let second = stamp_seed_nonce(&db).unwrap();
     assert_eq!(second.len(), 32);

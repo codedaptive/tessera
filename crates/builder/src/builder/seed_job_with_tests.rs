@@ -8,17 +8,18 @@ use crate::registry::RegisterOptions;
 use crate::seed::{SeedError, SeedMethod, SeedResult};
 use crate::{JobKind, QueuedJob};
 use ::watch_sync::WatchSyncError;
+use super::builder_test_support::default_key;
 
 fn job(source: Option<&str>, target: &str) -> QueuedJob {
     QueuedJob {
-        id: "seed".into(), kind: JobKind::Seed, root: target.into(), paths: vec![],
+        id: "seed".into(), kind: JobKind::Seed, root: target.into(), folder: None, paths: vec![],
         also_roots: source.into_iter().map(str::to_string).collect(), attempt: 0, not_before_ms: 0,
     }
 }
 
 fn cleared(shared: &ServiceShared, target: &str) {
     let state = shared.lock();
-    assert!(!state.building.contains(target));
+    assert!(!state.building.contains(&default_key(target)));
     assert!(state.failed_builds.is_empty());
 }
 
@@ -28,7 +29,7 @@ mod integration {
     #[test]
     fn zit_copy_registers_nonce_and_common_dir_logs_and_clears_building() {
         let (shared, recorded) = idle_shared("seed-job-copy");
-        shared.lock().building.insert("/t".into());
+        shared.lock().building.insert(default_key("/t"));
         let mut registration = None;
         let result = seed_job_with(&shared, &job(Some("/s"), "/t"), |source, target, store| {
             assert_eq!(source, Path::new("/s"));
@@ -65,7 +66,7 @@ mod integration {
     #[test]
     fn zit_seed_error_is_logged_once_without_registering_or_remembering_a_failed_build() {
         let (shared, recorded) = idle_shared("seed-job-failed");
-        shared.lock().building.insert("/t".into());
+        shared.lock().building.insert(default_key("/t"));
         let registered = Cell::new(false);
         let result = seed_job_with(&shared, &job(Some("/s"), "/t"), |_, _, _| {
             Err(SeedError::SourceBusy("x".into()))
@@ -79,7 +80,7 @@ mod integration {
     #[test]
     fn zit_registration_error_is_logged_once_and_building_is_cleared() {
         let (shared, recorded) = idle_shared("seed-job-registration-error");
-        shared.lock().building.insert("/t".into());
+        shared.lock().building.insert(default_key("/t"));
         let result = seed_job_with(&shared, &job(Some("/s"), "/t"), |_, _, _| {
             Ok(SeedResult { method: SeedMethod::Copy, nonce: "n1".into() })
         }, |_, _| Err(std::io::Error::other("registry unavailable")), |_| None);
@@ -94,7 +95,7 @@ mod integration {
     #[test]
     fn zit_missing_source_refuses_before_seed_and_clears_building() {
         let (shared, recorded) = idle_shared("seed-job-no-source");
-        shared.lock().building.insert("/t".into());
+        shared.lock().building.insert(default_key("/t"));
         let result = seed_job_with(&shared, &job(None, "/t"), |_, _, _| panic!("seed called"),
             |_, _| panic!("register called"), |_| panic!("common_dir called"));
         assert_eq!(result, Err(WatchSyncError::Failed("a seed job names no source".into())));
@@ -105,7 +106,7 @@ mod integration {
     #[test]
     fn zit_a_target_that_already_has_an_index_fails_without_a_log() {
         let (shared, recorded) = idle_shared("seed-job-target-taken");
-        shared.lock().building.insert("/t".into());
+        shared.lock().building.insert(default_key("/t"));
         let result = seed_job_with(&shared, &job(Some("/s"), "/t"), |_, _, _| {
             Err(SeedError::TargetTaken(PathBuf::from("/t")))
         }, |_, _| panic!("register called"), |_| None);

@@ -1,11 +1,16 @@
-//! `fold_stamp`: record the revision a fold landed, after its paths are synced.
+//! `fold_stamp`: record the revision a fold landed, after its paths are synced, as its job's finish when it was begun,
+//! clearing a copied-in mark when it was not.
 //!
 //! Proven by the tests `zit_fold_in_updates_only_the_landed_files` and
 //! `zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_marks_and_folds_again`
 //! (crates/tessera/tests/sync/overlay_engine.rs), `zit_done15_seed_catch_up_closes_a_left_over_incomplete_mark`
 //! (crates/tessera/tests/sync/seed_catch_up_fold.rs), and
 //! `zit_a_catch_up_sees_an_info_exclude_edit_made_while_nothing_watched`
-//! (crates/tessera/tests/sync/scope_digest_catch_up.rs).
+//! (crates/tessera/tests/sync/scope_digest_catch_up.rs),
+//! `zit_fold_a_catch_up_after_a_commit_ignores_the_data_folders_gitignore` and
+//! `zit_fold_a_commit_of_rows_already_indexed_keeps_the_write_count`
+//! (crates/tessera/tests/sync/fold_no_row_count.rs), and `zit_seed_no_row_fold_clears_mark`
+//! (crates/tessera/tests/sync/seed_copied_in_mark.rs).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -17,28 +22,35 @@ use crate::engine::close_index_state;
 use crate::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
 use ::repo_state::Vcs;
 use ::store::{Store, StoreBatch};
+use ::watcher::is_in_data_folder;
 
-/// Finishes the fold's job (`Store::finish_index_job`, server spec rules 52 and 56) with, in its one transaction, the
-/// dirty set under `plan.head` (the plan's dirty paths, those dirty now, and `failed`, sorted without repeats, in the
-/// `{"commit", "paths"}` shape `indexed_dirty_paths` reads), `plan.head` as the base's commit, an empty
-/// `FOLD_IN_KEY`, and, when the fold reconciled the whole tree (`plan.changes.full_rescan`), the repair of a killed
-/// full index's `indexing` state (`close_index_state`; its sync, a step of this job, leaves it here) and the scope
-/// digest read at the fold's start (`plan.scope_digest`, under `SCOPE_DIGEST_KEY`, server spec rule 11) and the
-/// not-indexed counts of its sync's whole-tree walk (`not_indexed`, server spec rule 46): the stamp, its dirty set,
-/// the cleared fold mark, the closed index state, the digest, the counts, the raised write count and the cleared
-/// incomplete mark land together or not at all. A fold of named paths writes no index state and keeps the stored digest, which its start
-/// found unchanged, and the stored counts. `updated_at` stamps the metadata.
+/// Records the landed revision in one transaction: the dirty set under `plan.head` (the plan's dirty paths, those
+/// dirty now outside a CodeGraph data folder of the index kept in `folder` (`is_in_data_folder`, as `fold_start`
+/// reads them), and `failed`, sorted without repeats, in the `{"commit", "paths"}` shape `indexed_dirty_paths`
+/// reads), `plan.head` as the base's commit, an empty `FOLD_IN_KEY`, and, when the fold reconciled the whole tree
+/// (`plan.changes.full_rescan`), the repair of a killed full index's `indexing` state (`close_index_state`; its sync,
+/// a step of this job, leaves it here), the scope digest read at the fold's start (`plan.scope_digest`, under
+/// `SCOPE_DIGEST_KEY`, server spec rule 11) and the not-indexed counts of its sync's whole-tree walk (`not_indexed`,
+/// server spec rule 46). A begun fold (`plan.begun`: it set the incomplete mark before a row write) writes them as its
+/// job's finish (`Store::finish_index_job`), so the stamp and its pairs, the raised write count and the cleared
+/// incomplete mark land together or not at all. A fold that was never begun wrote no row: it writes the same pairs in
+/// one write that moves `Store::revision`, sets no mark and leaves the write count (server spec rules 52 and 56):
+/// `Store::record_caught_up` when the copied-in mark is set, which clears it and so ends a seed's catch-up (rule 55),
+/// else `Store::write_batch_with_metadata` with no rows. A fold of named paths writes no index state and keeps the
+/// stored digest, which its start found unchanged, and the stored counts. `updated_at` stamps the metadata.
 pub(super) fn fold_stamp(
     store: &Store,
     vcs: &dyn Vcs,
     root: &Path,
+    folder: &str,
     plan: &FoldPlan,
     failed: &[String],
     not_indexed: Option<&[(&'static str, String); 2]>,
     updated_at: i64,
 ) -> Result<(), OverlayError> {
     let now = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
-    let dirty: BTreeSet<&str> = plan.dirty.iter().chain(&now).chain(failed).map(String::as_str).collect();
+    let now = now.iter().filter(|path| !is_in_data_folder(path, folder));
+    let dirty: BTreeSet<&str> = plan.dirty.iter().chain(now).chain(failed).map(String::as_str).collect();
     let state = serde_json::json!({ "commit": plan.head.0, "paths": dirty }).to_string();
     let mut metadata =
         vec![(INDEXED_DIRTY_PATHS_KEY, state.as_str()), (INDEXED_AT_COMMIT_KEY, plan.head.0.as_str()), (FOLD_IN_KEY, "")];
@@ -47,6 +59,12 @@ pub(super) fn fold_stamp(
         metadata.push((SCOPE_DIGEST_KEY, plan.scope_digest.as_str()));
         metadata.extend(not_indexed.into_iter().flatten().map(|(key, value)| (*key, value.as_str())));
     }
-    store.finish_index_job(&StoreBatch::default(), &metadata, updated_at).map_err(OverlayError::Store)?;
-    Ok(())
+    let written = if plan.begun {
+        store.finish_index_job(&StoreBatch::default(), &metadata, updated_at).map(|_| ())
+    } else if store.copied_in().map_err(OverlayError::Store)? {
+        store.record_caught_up(&metadata, updated_at)
+    } else {
+        store.write_batch_with_metadata(&StoreBatch::default(), &metadata, updated_at).map(|_| ())
+    };
+    written.map_err(OverlayError::Store)
 }

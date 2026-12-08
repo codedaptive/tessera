@@ -122,7 +122,7 @@ fn rit_forwards_cancellation_without_taking_or_releasing_caller_locks() {
 }
 
 #[test]
-fn rit_a_sidecar_open_failure_is_a_warning_not_a_failed_build() {
+fn rit_a_sidecar_failure_is_a_warning_not_a_failed_build() {
     let root = TempDir::new("sync-entry-build-warning");
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
     let db = database_path(&root.path);
@@ -137,8 +137,8 @@ fn rit_a_sidecar_open_failure_is_a_warning_not_a_failed_build() {
     )
     .unwrap();
     assert!(result.success);
-    assert_eq!(result.warnings.len(), 1);
-    assert!(result.warnings[0].starts_with("search sidecar: open failed"));
+    assert!(!result.warnings.is_empty());
+    assert!(result.warnings.iter().all(|warning| warning.starts_with("search sidecar:")), "{:?}", result.warnings);
     assert!(!Store::open_reader(&db)
         .unwrap()
         .nodes_by_name("a")

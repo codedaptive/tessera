@@ -1,4 +1,4 @@
-//! `fold_start`: choose the paths a fold syncs and mark the fold under way before its first row.
+//! `fold_start`: choose the paths a fold syncs, and write the fold mark when the fold is begun at its start.
 //!
 //! Proven by the tests `zit_fold_in_updates_only_the_landed_files` and
 //! `zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_marks_and_folds_again`
@@ -9,12 +9,15 @@
 //! `zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path` and
 //! `zit_seed_catch_up_a_reverted_edit_syncs_back_to_the_cold_answers` (crates/tessera/tests/sync/seed_catch_up_fold.rs),
 //! `zit_a_catch_up_after_a_commit_that_changes_no_file_records_the_head_without_a_job` and
-//! `zit_first_reads_on_a_current_index_write_nothing` (crates/tessera/tests/sync/sync_freshness.rs),
+//! `zit_first_reads_on_a_current_index_leave_database_files_alone` (crates/tessera/tests/sync/sync_freshness.rs),
 //! `zit_a_copy_names_the_siblings_revision_until_its_catch_up_finishes`
 //! (crates/tessera/tests/sync/builder_seed_from_sibling.rs), and
 //! `zit_a_catch_up_sees_an_info_exclude_edit_made_while_nothing_watched` and
 //! `zit_a_catch_up_sees_a_core_excludes_file_edit_made_while_nothing_watched`
-//! (crates/tessera/tests/sync/scope_digest_catch_up.rs).
+//! (crates/tessera/tests/sync/scope_digest_catch_up.rs),
+//! `zit_fold_a_catch_up_after_a_commit_ignores_the_data_folders_gitignore` and
+//! `zit_fold_a_commit_of_rows_already_indexed_keeps_the_write_count`
+//! (crates/tessera/tests/sync/fold_no_row_count.rs).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -26,32 +29,36 @@ use super::write_fold_mark::write_fold_mark;
 use super::FOLD_IN_KEY;
 use crate::engine::{heal_zero_node_rows, scope_digest};
 use crate::{indexed_dirty_paths, INDEXED_AT_COMMIT_KEY, SCOPE_DIGEST_KEY};
-use ::repo_state::{Revision, Vcs};
+use ::repo_state::{ChangedPath, Revision, Vcs};
 use ::store::{IndexCompletion, Store};
-use ::watcher::{is_scope_file, ChangeSet};
+use ::watcher::{is_in_data_folder, is_scope_file, ChangeSet};
 
 /// The fold's plan, or `None` when no fold is under way and either HEAD is the commit the base records or
 /// `fold_is_idle` finds nothing to fold (the scope digest changed, or no path changed and none is dirty now or held
 /// as uncommitted by the base). Nothing is written then, no job begun: the caller's whole-tree sync (`sync_base`)
 /// reconciles the tree by content hash, so with HEAD unmoved a dirty tree whose rows already match writes nothing, and
-/// a dirty file edited again is still caught; when it writes no row it records only a moved revision or digest, in one
-/// write with no incomplete mark and no finished job (one that writes a row sets the mark as usual; server spec rules
-/// 52 and 56). The fold starts from the mark's old commit when `FOLD_IN_KEY` holds one (an unfinished fold, resumed
-/// whatever `Store::completion` says, since the fold's own job left it incomplete), else from `INDEXED_AT_COMMIT_KEY`.
-/// Without a mark, a base whose last job did not finish (`IndexCompletion::Incomplete`) or that records none
-/// (`Unrecorded`, an index made before server spec rule 56) is `OverlayError::NoRevision`, so the caller's whole-tree
-/// sync finishes it (rule 56); so are no commit and a mark that does not read back. The paths are those
-/// `changed_between` that commit and HEAD, the mark's paths, the uncommitted paths the index held at that commit
+/// a dirty file edited again is still caught. The fold starts from the mark's old commit when `FOLD_IN_KEY` holds one
+/// (an unfinished fold, resumed whatever `Store::completion` says, since the fold's own job left it incomplete), else
+/// from `INDEXED_AT_COMMIT_KEY`. Without a mark, a base whose last job did not finish (`IndexCompletion::Incomplete`)
+/// or that records none (`Unrecorded`, an index made before server spec rule 56) is `OverlayError::NoRevision`, so the
+/// caller's whole-tree sync finishes it (rule 56); so are no commit and a mark that does not read back. The paths are
+/// those `changed_between` that commit and HEAD, the mark's paths, the uncommitted paths the index held at that commit
 /// (`indexed_dirty_paths`; without a mark only, since the mark's paths already hold them, and an untrusted set is
-/// `NoRevision`), the paths dirty now, and the paths of the healed rows (below).
+/// `NoRevision`), the paths dirty now, and the paths of the healed rows (below). A path inside a CodeGraph data folder
+/// (`is_in_data_folder` for `folder`, the folder the base is kept in) is in no index's tree: it is dropped from each
+/// set as it is read, so it neither keeps a fold from being idle nor is ever a scope file.
 ///
-/// Before returning it begins the fold's job (`Store::begin_index_job`, the incomplete mark that `fold_stamp`'s
-/// `Store::finish_index_job` clears), then heals the base's wiped zero-node rows (`heal_zero_node_rows`) inside that
-/// job and adds the healed paths to the fold's, so the sync extracts them again. Then it writes the fold mark (old
-/// commit and paths) under `FOLD_IN_KEY` (`write_fold_mark`). The recorded commit and dirty set stay as the last
-/// finished job left them until `fold_stamp` replaces them: mid-fold the base names its last finished revision, and the
-/// incomplete mark and the fold mark say its rows are mid-job (server spec rules 55 and 56). A fold that stops before
-/// its stamp is folded again over the same paths, healed ones included, from the mark's commit. The plan's change set
+/// The fold's job (`Store::begin_index_job`, the incomplete mark that `fold_stamp`'s `Store::finish_index_job` clears)
+/// and its fold mark (old commit and paths, under `FOLD_IN_KEY`, `write_fold_mark`) are set before its first row write
+/// and only for a fold that writes one (server spec rules 52 and 56). A resumed fold is begun already: the fold it
+/// resumes set the incomplete mark. Otherwise healing the base's wiped zero-node rows (`heal_zero_node_rows`) begins
+/// the job right before its first delete. A begun fold writes its fold mark here, after the heal; the healed paths join
+/// the fold's, so the sync extracts them again. A fold neither resumed nor healed is not begun (`FoldPlan::begun`):
+/// `fold_in` begins it and writes its mark right before the sync's first row write, and a fold that writes no row
+/// begins nothing. The recorded commit and dirty set stay as the last finished job left them until `fold_stamp`
+/// replaces them: mid-fold the base names its last finished revision, and the incomplete mark and the fold mark say
+/// its rows are mid-job (server spec rules 55 and 56). A fold that stops before its stamp is folded again over the same
+/// paths, healed ones included, from the mark's commit. The plan's change set
 /// names the paths; it asks for a whole-tree reconcile (`full_rescan`) when any of them is a scope file
 /// (`is_scope_file`), committed, held or dirty, or, on a resumed fold, when the scope digest (`scope_digest`), read
 /// first of all, differs from the one the base records under `SCOPE_DIGEST_KEY`. A base that records no digest, or an
@@ -65,6 +72,7 @@ pub(super) fn fold_start(
     store: &Store,
     vcs: &dyn Vcs,
     root: &Path,
+    folder: &str,
     updated_at: i64,
 ) -> Result<Option<FoldPlan>, OverlayError> {
     let scope_digest = scope_digest(vcs, root);
@@ -76,25 +84,42 @@ pub(super) fn fold_start(
         None => unmarked_from(store)?,
     };
     let head = vcs.revision(root).map_err(OverlayError::Vcs)?;
-    let held = match mark {
-        Some((_, paths)) => paths,
-        None if from == head.0 => return Ok(None),
-        None => indexed_dirty_paths(store, &from).map_err(OverlayError::Store)?.ok_or(OverlayError::NoRevision)?,
-    };
-    let dirty = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
-    let committed = vcs.changed_between(root, &Revision(from.clone()), &head).map_err(OverlayError::Vcs)?;
+    let held = outside_data_folder(
+        match mark {
+            Some((_, paths)) => paths,
+            None if from == head.0 => return Ok(None),
+            None => indexed_dirty_paths(store, &from).map_err(OverlayError::Store)?.ok_or(OverlayError::NoRevision)?,
+        },
+        folder,
+    );
+    let dirty = outside_data_folder(vcs.dirty_paths(root).map_err(OverlayError::Vcs)?, folder);
+    let committed: Vec<ChangedPath> = vcs
+        .changed_between(root, &Revision(from.clone()), &head)
+        .map_err(OverlayError::Vcs)?
+        .into_iter()
+        .filter(|change| !is_in_data_folder(&change.path, folder))
+        .collect();
     if fold_is_idle(unmarked, scope_changed, &committed, &held, &dirty) {
         return Ok(None);
     }
     let mut paths: BTreeSet<String> =
         committed.into_iter().map(|change| change.path).chain(held).chain(dirty.iter().cloned()).collect();
-    store.begin_index_job(updated_at).map_err(OverlayError::Store)?;
-    paths.extend(heal_zero_node_rows(store, &mut || Ok(())).map_err(OverlayError::Store)?);
+    let healed = heal_zero_node_rows(store, &mut || if unmarked { store.begin_index_job(updated_at) } else { Ok(()) })
+        .map_err(OverlayError::Store)?;
+    let begun = !unmarked || !healed.is_empty();
+    paths.extend(outside_data_folder(healed, folder));
     let paths: Vec<String> = paths.into_iter().collect();
-    write_fold_mark(store, &from, &paths, updated_at)?;
-    let full_rescan = scope_changed || paths.iter().any(|path| is_scope_file(path));
+    if begun {
+        write_fold_mark(store, &from, &paths, updated_at).map_err(OverlayError::Store)?;
+    }
+    let full_rescan = scope_changed || paths.iter().any(|path| is_scope_file(path, folder));
     let changes = ChangeSet { added: Vec::new(), changed: paths, removed: Vec::new(), full_rescan };
-    Ok(Some(FoldPlan { head, changes, dirty, scope_digest }))
+    Ok(Some(FoldPlan { head, changes, dirty, scope_digest, from, begun }))
+}
+
+/// `paths` without those inside a CodeGraph data folder of the index kept in `folder` (`is_in_data_folder`).
+fn outside_data_folder(paths: Vec<String>, folder: &str) -> Vec<String> {
+    paths.into_iter().filter(|path| !is_in_data_folder(path, folder)).collect()
 }
 
 /// The commit a fold with no mark of its own starts from: the base's `INDEXED_AT_COMMIT_KEY`, when its last job

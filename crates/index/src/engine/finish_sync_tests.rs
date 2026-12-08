@@ -23,64 +23,73 @@ fn finish_sync_finishes_a_marked_job_records_an_unmarked_one_in_one_write_and_a_
     let snapshot = GitIndexSnapshot { head: "head1".into(), stamp: "old".into(), dirty: Some(vec![]), clear: false };
     // (row, job_step, marked, git clear owed, success, full, git, resolve, metadata stored before,
     //  returned, completion, write count, index state, commit, dirty set written, module-config snapshot written,
-    //  scope digest recorded, not-indexed counts passed, counts stored after (ignored, passed over))
+    //  scope digest recorded, not-indexed counts passed, counts stored after (ignored, passed over),
+    //  copied-in mark (set before, set after))
     // Options carry "digest1" unless a row seeds a stored scope digest, in which case they carry None.
     // Only a whole-tree sync that owns its job records the digest.
     // The seed store has finished one job (count 1); a marked or step row begins a job before the finish.
     // A row that passes counts passes 3 ignored paths and 5 passed over.
     #[rustfmt::skip]
-    let rows: [(&str, bool, bool, bool, bool, bool, bool, bool, &[(&str, &str)], bool, IndexCompletion, u64, &str, Option<&str>, bool, bool, Option<&str>, bool, Option<(&str, &str)>); 20] = [
+    let rows: [(&str, bool, bool, bool, bool, bool, bool, bool, &[(&str, &str)], bool, IndexCompletion, u64, &str, Option<&str>, bool, bool, Option<&str>, bool, Option<(&str, &str)>, (bool, bool)); 22] = [
         ("owned whole-tree sync: one finish with every pair, the scope digest included",
-            false, true, false, true, true, true, true, &[], true, Complete, 2, "complete", Some("head1"), true, true, Some("digest1"), false, None),
+            false, true, false, true, true, true, true, &[], true, Complete, 2, "complete", Some("head1"), true, true, Some("digest1"), false, None, (false, false)),
         ("owned named sync: no index-state repair or digest, the stamp it started with kept",
-            false, true, false, true, false, true, false, &[], true, Complete, 2, "indexing", None, true, false, None, false, None),
+            false, true, false, true, false, true, false, &[], true, Complete, 2, "indexing", None, true, false, None, false, None, (false, false)),
         ("owned sync with no pair: still finished",
-            false, true, false, true, false, false, false, &[], true, Complete, 2, "indexing", None, false, false, None, false, None),
+            false, true, false, true, false, false, false, &[], true, Complete, 2, "indexing", None, false, false, None, false, None, (false, false)),
         ("owned marked whole-tree sync owing the clear: HEAD replaces the emptied commit in the finish",
-            false, true, true, true, true, true, false, &[], true, Complete, 2, "complete", Some("head1"), true, false, Some("digest1"), false, None),
+            false, true, true, true, true, true, false, &[], true, Complete, 2, "complete", Some("head1"), true, false, Some("digest1"), false, None, (false, false)),
         ("owned marked named sync owing the clear: the finish empties the commit",
-            false, true, true, true, false, true, false, &[], true, Complete, 2, "indexing", Some(""), true, false, None, false, None),
+            false, true, true, true, false, true, false, &[], true, Complete, 2, "indexing", Some(""), true, false, None, false, None, (false, false)),
         ("owned unmarked named sync with git: one write of the dirty set and the snapshot, no finish",
-            false, false, false, true, false, true, true, &[], true, Complete, 1, "indexing", None, true, true, None, false, None),
+            false, false, false, true, false, true, true, &[], true, Complete, 1, "indexing", None, true, true, None, false, None, (false, false)),
         ("owned unmarked whole-tree sync: one write of the index-state repair, the digest and the snapshot, no finish",
-            false, false, false, true, true, false, true, &[], true, Complete, 1, "complete", None, false, true, Some("digest1"), false, None),
+            false, false, false, true, true, false, true, &[], true, Complete, 1, "complete", None, false, true, Some("digest1"), false, None, (false, false)),
         ("owned unmarked whole-tree sync with git off clears the stored scope digest",
-            false, false, false, true, true, false, false, &[(SCOPE_DIGEST_KEY, "old-digest")], true, Complete, 1, "complete", None, false, false, Some(""), false, None),
+            false, false, false, true, true, false, false, &[(SCOPE_DIGEST_KEY, "old-digest")], true, Complete, 1, "complete", None, false, false, Some(""), false, None, (false, false)),
         ("owned unmarked whole-tree sync owing the clear: HEAD replaces the emptied commit",
-            false, false, true, true, true, true, false, &[], true, Complete, 1, "complete", Some("head1"), true, false, Some("digest1"), false, None),
+            false, false, true, true, true, true, false, &[], true, Complete, 1, "complete", Some("head1"), true, false, Some("digest1"), false, None, (false, false)),
         ("owned unmarked named sync owing the clear: the commit left empty",
-            false, false, true, true, false, true, false, &[], true, Complete, 1, "indexing", Some(""), true, false, None, false, None),
+            false, false, true, true, false, true, false, &[], true, Complete, 1, "indexing", Some(""), true, false, None, false, None, (false, false)),
         ("owned unmarked sync whose pairs are all stored already: nothing written, revision kept",
             false, false, true, true, false, false, false, &[(INDEXED_AT_COMMIT_KEY, ""), (INDEXED_DIRTY_PATHS_KEY, "")],
-            false, Complete, 1, "indexing", Some(""), true, false, None, false, None),
+            false, Complete, 1, "indexing", Some(""), true, false, None, false, None, (false, false)),
         ("owned unmarked sync with some pairs stored already: only the differing ones written",
             false, false, true, true, false, false, false, &[(INDEXED_AT_COMMIT_KEY, "")],
-            true, Complete, 1, "indexing", Some(""), true, false, None, false, None),
+            true, Complete, 1, "indexing", Some(""), true, false, None, false, None, (false, false)),
         ("owned unmarked sync with no pair: nothing written",
-            false, false, false, true, false, false, false, &[], false, Complete, 1, "indexing", None, false, false, None, false, None),
+            false, false, false, true, false, false, false, &[], false, Complete, 1, "indexing", None, false, false, None, false, None, (false, false)),
         ("a step of its caller's job: index-state repair and digest left to its caller, no finish",
-            true, false, false, true, true, true, true, &[], false, Incomplete, 1, "indexing", Some("head1"), true, true, None, false, None),
+            true, false, false, true, true, true, true, &[], false, Incomplete, 1, "indexing", Some("head1"), true, true, None, false, None, (false, false)),
         ("a sync that did not succeed: nothing",
-            false, true, false, false, true, true, true, &[], false, Incomplete, 1, "indexing", None, false, false, None, false, None),
+            false, true, false, false, true, true, true, &[], false, Incomplete, 1, "indexing", None, false, false, None, false, None, (false, false)),
         ("an unmarked sync owing the clear that did not succeed: nothing",
-            false, false, true, false, false, true, true, &[], false, Complete, 1, "indexing", None, false, false, None, false, None),
+            false, false, true, false, false, true, true, &[], false, Complete, 1, "indexing", None, false, false, None, false, None, (false, false)),
         ("a step that did not succeed: nothing",
-            true, false, false, false, true, true, true, &[], false, Incomplete, 1, "indexing", None, false, false, None, false, None),
+            true, false, false, false, true, true, true, &[], false, Incomplete, 1, "indexing", None, false, false, None, false, None, (false, false)),
         ("owned whole-tree sync with counts: both written in its finish",
-            false, true, false, true, true, true, true, &[], true, Complete, 2, "complete", Some("head1"), true, true, Some("digest1"), true, Some(("3", "5"))),
+            false, true, false, true, true, true, true, &[], true, Complete, 2, "complete", Some("head1"), true, true, Some("digest1"), true, Some(("3", "5")), (false, false)),
         ("owned unmarked sync whose counts are stored already: nothing written, revision kept",
             false, false, false, true, false, false, false, &[(NOT_INDEXED_IGNORED_PATHS_KEY, "3"), (NOT_INDEXED_PASSED_OVER_KEY, "5")],
-            false, Complete, 1, "indexing", None, false, false, None, true, Some(("3", "5"))),
+            false, Complete, 1, "indexing", None, false, false, None, true, Some(("3", "5")), (false, false)),
         ("a step with counts: neither written, its caller's finish writes them",
-            true, false, false, true, true, true, true, &[], false, Incomplete, 1, "indexing", Some("head1"), true, true, None, true, None),
+            true, false, false, true, true, true, true, &[], false, Incomplete, 1, "indexing", Some("head1"), true, true, None, true, None, (false, false)),
+        ("owned unmarked sync on a copied-in index with pairs differing: their one write clears the mark",
+            false, false, true, true, false, true, false, &[], true, Complete, 1, "indexing", Some(""), true, false, None, false, None, (true, false)),
+        ("owned unmarked sync on a copied-in index whose pairs are all stored: the mark alone cleared, revision moved",
+            false, false, true, true, false, false, false, &[(INDEXED_AT_COMMIT_KEY, ""), (INDEXED_DIRTY_PATHS_KEY, "")],
+            true, Complete, 1, "indexing", Some(""), true, false, None, false, None, (true, false)),
     ];
     for (i, row) in rows.into_iter().enumerate() {
-        let (name, job_step, marked, owed, success, full, with_git, resolve, stored, moved, completion, count, state, commit, dirty, config, digest, counted, counts) =
+        let (name, job_step, marked, owed, success, full, with_git, resolve, stored, moved, completion, count, state, commit, dirty, config, digest, counted, counts, copied) =
             row;
         let (dir, store) = hand_store(&format!("finish-sync-{i}"), &[], &[]);
         store.set_metadata(INDEX_STATE_KEY, "indexing", 1).unwrap();
         for (key, value) in stored {
             store.set_metadata(key, value, 1).unwrap();
+        }
+        if copied.0 {
+            store.mark_copied_in(1).unwrap();
         }
         if marked || job_step {
             store.begin_index_job(1).unwrap();
@@ -105,5 +114,6 @@ fn finish_sync_finishes_a_marked_job_records_an_unmarked_one_in_one_write_and_a_
         assert_eq!(store.metadata(SCOPE_DIGEST_KEY).unwrap().as_deref(), digest, "{name}");
         assert_eq!(store.metadata(NOT_INDEXED_IGNORED_PATHS_KEY).unwrap().as_deref(), counts.map(|(ignored, _)| ignored), "{name}");
         assert_eq!(store.metadata(NOT_INDEXED_PASSED_OVER_KEY).unwrap().as_deref(), counts.map(|(_, over)| over), "{name}");
+        assert_eq!(store.copied_in().unwrap(), copied.1, "{name}: copied-in mark after");
     }
 }

@@ -18,7 +18,8 @@ use ::search::SearchSink;
 use ::search::search::corpus::SearchWriter;
 
 /// Builds into a fresh project index, returning the engine's result and sidecar warnings. The caller selects
-/// `db_path` once through `database_path` and uses that same database file for `discard_project_index` first:
+/// `db_path` once through `database_path` (or `database_path_in` for an index kept in a named folder, with
+/// `options.scan`'s `index_folder` set to that folder so the walk skips it) and uses that same database file for `discard_project_index` first:
 /// this operation does not clear existing rows or select a location. Search follows `db_path`; `root` remains
 /// the project scan root, independent of the database's parent. The caller owns `rebuild.pid` and writer locks;
 /// this function neither takes nor releases them.

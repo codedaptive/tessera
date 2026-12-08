@@ -1,6 +1,7 @@
 //! Tests of `cold_build_root`. They run git and use a real service state folder, so they are integration tests.
 
 mod integration {
+    use super::super::builder_test_support::default_key;
     use std::path::Path;
     use std::process::Command;
     use std::sync::Arc;
@@ -42,10 +43,10 @@ mod integration {
             let key = root_key(&root);
             let had_index = database_path(&root).is_file();
             let want = answer(key.clone());
-            let got = cold_build_root(&shared, &root, key.clone(), false, false);
+            let got = cold_build_root(&shared, &root, default_key(&key), false, false);
             let state = shared.lock();
             let cold_builds = state.queue.state().waiting.iter().filter(|job| job.kind == JobKind::ColdBuild).count();
-            let have = (got, cold_builds, state.building.contains(&key), database_path(&root).is_file());
+            let have = (got, cold_builds, state.building.contains(&default_key(&key)), database_path(&root).is_file());
             let want = (want, usize::from(queued), queued, had_index);
             if have != want {
                 failed.push(format!("{name}: expected (answer, cold builds, building, index) {want:?}, got {have:?}"));

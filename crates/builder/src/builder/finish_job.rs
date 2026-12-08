@@ -2,16 +2,16 @@
 
 use std::path::Path;
 
+use super::hold_key::HoldKey;
 use super::job_outcome::JobOutcome;
-use super::root_key::root_key;
 use super::service_state::ServiceState;
 use crate::JobKind;
 use crate::QueuedJob;
 
 /// Finishes `job` in the queue (`complete`, or `fail`, which queues the catch-up's retry after contention). A catch-up
-/// that ran ok marks its hold caught up; one that failed and will not be retried leaves it not caught up and owes it
+/// that ran ok marks its hold (the job's root and folder) caught up; one that failed and will not be retried leaves it not caught up and owes it
 /// again to the next `ensure` (`catch_up_owed`; the server spec, rule 56: the next build or sync on that index
-/// starts the work again). Keeps the job and maintenance outcomes only for jobs with waiters. Returns diagnostic lines to log once
+/// starts the work again). Keeps the job and maintenance outcomes and build results only for jobs with waiters. Returns diagnostic lines to log once
 /// the lock is released: a queue file that could not be written, a catch-up that failed for good.
 pub(super) fn finish_job(state: &mut ServiceState, job: &QueuedJob, outcome: JobOutcome) -> Vec<String> {
     let mut notes = Vec::new();
@@ -28,7 +28,7 @@ pub(super) fn finish_job(state: &mut ServiceState, job: &QueuedJob, outcome: Job
         }),
     };
     if job.kind == JobKind::CatchUp && retry.is_none() {
-        if let Some(hold) = state.holds.get_mut(&root_key(Path::new(&job.root))) {
+        if let Some(hold) = state.holds.get_mut(&HoldKey::of(Path::new(&job.root), job.folder.as_deref())) {
             hold.caught_up = outcome.is_ok();
             hold.catch_up_owed = outcome.is_err();
         }
@@ -40,6 +40,7 @@ pub(super) fn finish_job(state: &mut ServiceState, job: &QueuedJob, outcome: Job
         state.outcomes.insert(job.id.clone(), outcome);
     } else {
         state.maintenance.remove(&job.id);
+        state.builds.remove(&job.id);
     }
     notes
 }

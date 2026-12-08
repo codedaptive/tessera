@@ -9,6 +9,7 @@ use std::sync::{mpsc, Arc, Condvar, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::test_service::TestService;
@@ -27,6 +28,11 @@ use ::watcher::WatchOptions;
 use ::watcher::WatchProbe;
 use ::watch_sync::WatchSyncOptions;
 use ::search::search::corpus::SearchReader;
+
+/// The hold key of `root` (as written, not resolved) in the default folder.
+pub(super) fn default_key(root: impl AsRef<str>) -> HoldKey {
+    HoldKey { root: root.as_ref().to_string(), folder: None }
+}
 
 /// Hang guard for coordination waits.
 pub(super) const LIMIT: Duration = Duration::from_secs(10);
@@ -88,7 +94,7 @@ impl<T: Clone> Recorder<T> {
 pub(super) fn caught_up_or_hang(shared: &Arc<ServiceShared>, root: &str) {
     let shared = Arc::clone(shared);
     let root = root.to_owned();
-    finish_or_hang(HANG, &format!("caught_up for {root}"), move || super::caught_up::caught_up(&shared, &root));
+    finish_or_hang(HANG, &format!("caught_up for {root}"), move || super::caught_up::caught_up(&shared, &root, None));
 }
 
 /// Waits until every `watch-sync` job that started has ended and `root` has nothing pending, so no sync of the

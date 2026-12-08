@@ -5,6 +5,7 @@ use super::super::hold_root::hold_root;
 use super::super::service_shared::ServiceShared;
 use super::super::BuilderService;
 use super::TestService;
+use super::super::builder_test_support::default_key;
 
 mod integration {
     use super::*;
@@ -34,7 +35,7 @@ mod integration {
                         }
                         // The end callback is the final write under test; discard the fixture's hold so the job need not
                         // rebuild a search sidecar. Drop it outside the state lock because it owns a watcher.
-                        let hold = state.holds.remove(&key);
+                        let hold = state.holds.remove(&default_key(&key));
                         drop(state);
                         drop(hold);
                     } else if line.contains(" job end catch-up ") {
@@ -44,7 +45,7 @@ mod integration {
                 });
                 let service = TestService(BuilderService::start(fixture.options.clone()).unwrap());
                 *shared.lock().unwrap() = Some(Arc::downgrade(&service.shared));
-                hold_root(&service.shared, &root);
+                hold_root(&service.shared, &root, None);
                 starting.recv_timeout(LONG).expect("catch-up is running before teardown");
                 send.send((root.to_path_buf(), ending)).unwrap();
                 if panics {

@@ -3,22 +3,33 @@
 use std::collections::{HashMap, HashSet};
 
 use super::hold::Hold;
+use super::hold_key::HoldKey;
 use super::job_outcome::JobOutcome;
 use super::maintenance::StepOutcome;
 use crate::{BuilderQueue, JobKind};
+use ::index::IndexResult;
 
-/// The queue, the held roots by canonical root, the roots whose seed or cold build is queued or running (the fork's
-/// `BuilderSeedHost.cold`) or whose abandoned index is being discarded, those whose build failed in this builder (not
-/// built again until it restarts), and the finished jobs someone waits on.
+/// The queue, the holds by root and folder (`HoldKey`: one root's indexes under two folder names are two holds), the
+/// root and folder pairs whose seed or cold build is queued or running (the fork's `BuilderSeedHost.cold`) or whose
+/// abandoned index is being discarded, those whose build failed in this builder (not built again until it restarts),
+/// the explicit builds whose job skips admission, and the finished jobs and build results someone waits on.
 pub(super) struct ServiceState {
     pub(super) queue: BuilderQueue,
-    pub(super) holds: HashMap<String, Hold>,
-    pub(super) building: HashSet<String>,
-    pub(super) failed_builds: HashSet<String>,
+    pub(super) holds: HashMap<HoldKey, Hold>,
+    pub(super) building: HashSet<HoldKey>,
+    pub(super) failed_builds: HashSet<HoldKey>,
     /// The keys of cold builds queued for a plain directory (no git at or above the root when queued), taken out by
     /// the job's start under the key it was queued with (`cold_build_job`). In memory only, so a job queued by an
     /// earlier builder is re-checked as not plain.
-    pub(super) plain_cold_builds: HashSet<String>,
+    pub(super) plain_cold_builds: HashSet<HoldKey>,
+    /// The keys of cold builds an explicit `init` or `index` queued (`await_explicit_build`), whose job takes the key
+    /// out at its start and skips the admission: the builder takes any root it is asked for (spec rule 40). In
+    /// memory only, so a job queued by an earlier builder runs the admission.
+    pub(super) explicit_builds: HashSet<HoldKey>,
+    /// The build result of each explicit cold-build job by job id, kept while the job has a waiter, until the
+    /// explicit waiter takes it (`await_explicit_build`), the last other waiter drops it (`init_root`), or the job
+    /// ends with no waiter (`finish_job`).
+    pub(super) builds: HashMap<String, IndexResult>,
     /// How many callers wait on each job id (`await_job`); only those jobs' outcomes are kept.
     pub(super) waiters: HashMap<String, usize>,
     /// Outcomes of finished jobs with waiters, until the last of them has taken it.
@@ -38,7 +49,8 @@ pub(super) struct ServiceState {
 }
 
 impl ServiceState {
-    /// A state over `queue`, with every seed and cold build a previous builder left queued counted as building.
+    /// A state over `queue`, with every seed and cold build a previous builder left queued counted as building, under
+    /// the root and folder it was queued with.
     pub(super) fn new(queue: BuilderQueue) -> ServiceState {
         let left = queue.state();
         let building = left
@@ -46,7 +58,7 @@ impl ServiceState {
             .iter()
             .chain(&left.waiting)
             .filter(|job| job.kind.is_cold() || job.kind == JobKind::Seed)
-            .map(|job| job.root.clone())
+            .map(|job| HoldKey { root: job.root.clone(), folder: job.folder.clone() })
             .collect();
         ServiceState {
             queue,
@@ -54,6 +66,8 @@ impl ServiceState {
             building,
             failed_builds: HashSet::new(),
             plain_cold_builds: HashSet::new(),
+            explicit_builds: HashSet::new(),
+            builds: HashMap::new(),
             waiters: HashMap::new(),
             outcomes: HashMap::new(),
             maintenance: HashMap::new(),
@@ -67,13 +81,13 @@ impl ServiceState {
     }
 
     /// The hold of `key` when it is still the one of `generation`.
-    pub(super) fn hold_mut(&mut self, key: &str, generation: u64) -> Option<&mut Hold> {
+    pub(super) fn hold_mut(&mut self, key: &HoldKey, generation: u64) -> Option<&mut Hold> {
         self.holds.get_mut(key).filter(|hold| hold.generation == generation)
     }
 
     /// Whether the hold of `key` and `generation` still takes writes: not released, this process's to write, and the
     /// service not stopping.
-    pub(super) fn is_live(&self, key: &str, generation: u64) -> bool {
+    pub(super) fn is_live(&self, key: &HoldKey, generation: u64) -> bool {
         !self.stopping
             && self
                 .holds

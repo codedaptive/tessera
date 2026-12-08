@@ -10,7 +10,7 @@ mod integration {
         let (options, _) = script(ANSWERING);
         let client = BuilderClient::start(options);
         assert_eq!(client.ensure("/x/r", Some("/x")), EnsureOutcome::Ready { root: "/x/r".into() });
-        assert_eq!(client.shared.lock().held.get("/x/r"), Some(&"/x/r".to_string()));
+        assert_eq!(client.shared.lock().held.get(&("/x/r".to_string(), None)), Some(&("/x/r".to_string(), None)));
     }
 
     #[test]

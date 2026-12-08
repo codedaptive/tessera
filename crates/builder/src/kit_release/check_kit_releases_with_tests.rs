@@ -4,17 +4,13 @@ use std::path::{Path, PathBuf};
 use super::check_kit_releases_with;
 use ::repo_state::VcsError;
 
-fn tags(names: &[&str]) -> String {
-    names
-        .iter()
-        .map(|tag| format!("0123456789abcdef0123456789abcdef01234567\trefs/tags/{tag}"))
-        .collect::<Vec<_>>()
-        .join("\n")
+fn tags(names: &[&str]) -> Vec<String> {
+    names.iter().map(|tag| format!("refs/tags/{tag}")).collect()
 }
 
 fn check(
     repos: &str,
-    answer: impl Fn(&Path) -> Result<String, VcsError>,
+    answer: impl Fn(&Path) -> Result<Vec<String>, VcsError>,
 ) -> (Result<String, String>, Vec<PathBuf>) {
     let calls = RefCell::new(Vec::new());
     let report = check_kit_releases_with(
@@ -46,7 +42,7 @@ fn no_entries_is_ok_and_asks_for_no_tags() {
 #[test]
 fn each_entry_asks_its_own_checkout_for_its_tags_in_order() {
     let (report, calls) = check("a|v1.0.0|/r/a;b|v2.0.0|/r/b", |dir| match dir.to_str() {
-        Some("/r/a") => Ok(tags(&["v1.0.0", "v1.2.0", "v1.3.0", "v1.3.0^{}"])),
+        Some("/r/a") => Ok(tags(&["v1.0.0", "v1.2.0", "v1.3.0"])),
         _ => Ok(tags(&["v2.0.0"])),
     });
     assert_eq!(report, Ok("a: newer than v1.0.0: v1.2.0, v1.3.0; b: none newer than v2.0.0".to_string()));

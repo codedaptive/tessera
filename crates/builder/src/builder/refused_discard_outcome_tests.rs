@@ -2,6 +2,7 @@
 //! they are integration tests.
 
 mod integration {
+    use super::super::builder_test_support::default_key;
     use std::path::Path;
     use std::time::Duration;
 
@@ -50,10 +51,10 @@ mod integration {
             .0;
             let key = root_key(&root);
             if building {
-                shared.lock().building.insert(key.clone());
+                shared.lock().building.insert(default_key(&key));
             }
             let want = answer(key.clone());
-            let got = refused_discard_outcome(&shared, &root, key);
+            let got = refused_discard_outcome(&shared, &root, default_key(&key));
             let queued = shared.lock().queue.state().waiting.iter().filter(|job| job.kind == JobKind::Open).count();
             let kept = database_path(&root).is_file();
             if (&got, queued, kept) != (&want, opens, true) {

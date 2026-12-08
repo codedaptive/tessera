@@ -1,4 +1,5 @@
 mod integration {
+    use super::super::super::builder_test_support::default_key;
     use super::super::super::builder_test_support::{idle_shared, indexed_repo, service_with};
     use super::super::super::caught_up::caught_up;
     use super::super::super::hold_root::hold_root;
@@ -10,7 +11,7 @@ mod integration {
     fn an_unheld_root_is_a_failed_step_naming_it() {
         let (shared, _) = idle_shared("truncate-unheld");
         assert_eq!(
-            truncate_wal_step(&shared, "/x/r"),
+            truncate_wal_step(&shared, "/x/r", None),
             StepOutcome::Failed("/x/r is not held for writing by the index builder".into())
         );
     }
@@ -20,9 +21,9 @@ mod integration {
         let repo = indexed_repo("truncate-held-repo");
         let (service, _) = service_with("truncate-held", |_| {});
         let key = root_key(&repo);
-        hold_root(&service.shared, &repo);
-        caught_up(&service.shared, &key);
-        assert_eq!(truncate_wal_step(&service.shared, &key), StepOutcome::Done("TRUNCATE checkpoint ran".into()));
+        hold_root(&service.shared, &repo, None);
+        caught_up(&service.shared, &key, None);
+        assert_eq!(truncate_wal_step(&service.shared, &key, None), StepOutcome::Done("TRUNCATE checkpoint ran".into()));
     }
 
     #[test]
@@ -30,16 +31,16 @@ mod integration {
         let repo = indexed_repo("truncate-closed-repo");
         let (service, _) = service_with("truncate-closed", |_| {});
         let key = root_key(&repo);
-        hold_root(&service.shared, &repo);
-        caught_up(&service.shared, &key);
-        service.shared.lock().holds.get_mut(&key).unwrap().closed = true;
+        hold_root(&service.shared, &repo, None);
+        caught_up(&service.shared, &key, None);
+        service.shared.lock().holds.get_mut(&default_key(&key)).unwrap().closed = true;
         assert_eq!(
-            truncate_wal_step(&service.shared, &key),
+            truncate_wal_step(&service.shared, &key, None),
             StepOutcome::Failed(format!("{key} is not held for writing by the index builder"))
         );
         // Reopen it: stop's teardown waits out a closed hold as one already being released, and nothing else here
         // removes it, so the guard's teardown wait would never end.
-        service.shared.lock().holds.get_mut(&key).unwrap().closed = false;
+        service.shared.lock().holds.get_mut(&default_key(&key)).unwrap().closed = false;
     }
 
     #[test]
@@ -47,11 +48,11 @@ mod integration {
         let repo = indexed_repo("truncate-not-owner-repo");
         let (service, _) = service_with("truncate-not-owner", |_| {});
         let key = root_key(&repo);
-        hold_root(&service.shared, &repo);
-        caught_up(&service.shared, &key);
-        service.shared.lock().holds.get_mut(&key).unwrap().owner = false;
+        hold_root(&service.shared, &repo, None);
+        caught_up(&service.shared, &key, None);
+        service.shared.lock().holds.get_mut(&default_key(&key)).unwrap().owner = false;
         assert_eq!(
-            truncate_wal_step(&service.shared, &key),
+            truncate_wal_step(&service.shared, &key, None),
             StepOutcome::Failed(format!("{key} is not held for writing by the index builder"))
         );
     }

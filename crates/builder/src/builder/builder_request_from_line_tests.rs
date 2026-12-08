@@ -6,22 +6,26 @@ fn each_op_reads_by_the_forks_names() {
     let read = |line: &str| BuilderRequest::from_line(line).unwrap();
     assert_eq!(
         read(r#"{"id":1,"op":"ensure","projectPath":"/p/src","anchorRoot":"/p"}"#),
-        BuilderRequest::Ensure { id: 1, project_path: "/p/src".into(), anchor_root: Some("/p".into()) }
+        BuilderRequest::Ensure { id: 1, project_path: "/p/src".into(), anchor_root: Some("/p".into()), folder: None }
     );
-    assert_eq!(read(r#"{"id":2,"op":"caughtUp","root":"/p"}"#), BuilderRequest::CaughtUp { id: 2, root: "/p".into() });
-    assert_eq!(read(r#"{"id":3,"op":"sync","root":"/p"}"#), BuilderRequest::Sync { id: 3, root: "/p".into() });
-    assert_eq!(read("{\"id\":4,\"op\":\"release\",\"root\":\"/p\"}\n"), BuilderRequest::Release { id: 4, root: "/p".into() });
+    assert_eq!(read(r#"{"id":2,"op":"caughtUp","root":"/p"}"#), BuilderRequest::CaughtUp { id: 2, root: "/p".into(), folder: None });
+    assert_eq!(read(r#"{"id":3,"op":"sync","root":"/p"}"#), BuilderRequest::Sync { id: 3, root: "/p".into(), folder: None });
+    assert_eq!(read("{\"id\":4,\"op\":\"release\",\"root\":\"/p\"}\n"), BuilderRequest::Release { id: 4, root: "/p".into(), folder: None });
     assert_eq!(
         read(r#"{"id":5,"op":"seedWorktree","projectPath":"/p/w"}"#),
-        BuilderRequest::SeedWorktree { id: 5, project_path: "/p/w".into() }
+        BuilderRequest::SeedWorktree { id: 5, project_path: "/p/w".into(), folder: None }
     );
     assert_eq!(
         read(r#"{"id":3,"op":"syncPaths","root":"/r","paths":["src/a.rs"]}"#),
-        BuilderRequest::SyncPaths { id: 3, root: "/r".into(), paths: vec!["src/a.rs".into()] }
+        BuilderRequest::SyncPaths { id: 3, root: "/r".into(), paths: vec!["src/a.rs".into()], folder: None }
     );
     assert_eq!(
         read(r#"{"id":8,"op":"register","root":"/r","base":"/b","kind":"overlay"}"#),
-        BuilderRequest::Register { id: 8, root: "/r".into(), base: "/b".into(), kind: ProjectKind::Overlay }
+        BuilderRequest::Register { id: 8, root: "/r".into(), base: "/b".into(), kind: ProjectKind::Overlay, folder: None }
+    );
+    assert_eq!(
+        read(r#"{"id":7,"op":"catchUpLayer","root":"/r","timeoutMs":50}"#),
+        BuilderRequest::CatchUpLayer { id: 7, root: "/r".into(), timeout_ms: 50, folder: None }
     );
 }
 
@@ -31,12 +35,100 @@ fn an_anchor_that_is_not_a_string_is_no_anchor() {
         let line = format!(r#"{{"id":1,"op":"ensure","projectPath":"/p","anchorRoot":{anchor}}}"#);
         assert_eq!(
             BuilderRequest::from_line(&line).unwrap(),
-            BuilderRequest::Ensure { id: 1, project_path: "/p".into(), anchor_root: None },
+            BuilderRequest::Ensure { id: 1, project_path: "/p".into(), anchor_root: None, folder: None },
             "{anchor}"
         );
     }
-    let without = BuilderRequest::Ensure { id: 1, project_path: "/p".into(), anchor_root: None };
+    let without = BuilderRequest::Ensure { id: 1, project_path: "/p".into(), anchor_root: None, folder: None };
     assert_eq!(serde_json::to_string(&without).unwrap(), r#"{"op":"ensure","id":1,"projectPath":"/p"}"#);
+}
+
+#[test]
+fn each_root_naming_op_reads_its_folder_and_an_absent_or_null_one_as_the_default() {
+    let alt = || Some("cg-alt".to_string());
+    let rows = [
+        (
+            r#"{"id":1,"op":"ensure","projectPath":"/p","folder":"cg-alt"}"#,
+            BuilderRequest::Ensure {
+                id: 1,
+                project_path: "/p".into(),
+                anchor_root: None,
+                folder: alt(),
+            },
+        ),
+        (
+            r#"{"id":2,"op":"seedWorktree","projectPath":"/p","folder":"cg-alt"}"#,
+            BuilderRequest::SeedWorktree { id: 2, project_path: "/p".into(), folder: alt() },
+        ),
+        (
+            r#"{"id":3,"op":"caughtUp","root":"/p","folder":"cg-alt"}"#,
+            BuilderRequest::CaughtUp { id: 3, root: "/p".into(), folder: alt() },
+        ),
+        (
+            r#"{"id":4,"op":"sync","root":"/p","folder":"cg-alt"}"#,
+            BuilderRequest::Sync { id: 4, root: "/p".into(), folder: alt() },
+        ),
+        (
+            r#"{"id":5,"op":"syncPaths","root":"/p","paths":[],"folder":"cg-alt"}"#,
+            BuilderRequest::SyncPaths {
+                id: 5,
+                root: "/p".into(),
+                paths: vec![],
+                folder: alt(),
+            },
+        ),
+        (
+            r#"{"id":6,"op":"catchUpLayer","root":"/p","timeoutMs":5,"folder":"cg-alt"}"#,
+            BuilderRequest::CatchUpLayer {
+                id: 6,
+                root: "/p".into(),
+                timeout_ms: 5,
+                folder: alt(),
+            },
+        ),
+        (
+            r#"{"id":7,"op":"release","root":"/p","folder":"cg-alt"}"#,
+            BuilderRequest::Release { id: 7, root: "/p".into(), folder: alt() },
+        ),
+        (
+            r#"{"id":8,"op":"register","root":"/p","base":"/b","kind":"overlay","folder":"cg-alt"}"#,
+            BuilderRequest::Register {
+                id: 8,
+                root: "/p".into(),
+                base: "/b".into(),
+                kind: ProjectKind::Overlay,
+                folder: alt(),
+            },
+        ),
+        (
+            r#"{"id":9,"op":"init","root":"/p","folder":"cg-alt"}"#,
+            BuilderRequest::Init { id: 9, root: "/p".into(), folder: alt() },
+        ),
+        (
+            r#"{"id":10,"op":"index","root":"/p","folder":"cg-alt"}"#,
+            BuilderRequest::Index { id: 10, root: "/p".into(), folder: alt() },
+        ),
+        (
+            r#"{"id":11,"op":"removeIndex","root":"/p","folder":"cg-alt"}"#,
+            BuilderRequest::RemoveIndex { id: 11, root: "/p".into(), folder: alt() },
+        ),
+        (
+            r#"{"id":12,"op":"sync","root":"/p"}"#,
+            BuilderRequest::Sync { id: 12, root: "/p".into(), folder: None },
+        ),
+        (
+            r#"{"id":13,"op":"release","root":"/p","folder":null}"#,
+            BuilderRequest::Release { id: 13, root: "/p".into(), folder: None },
+        ),
+    ];
+    for (line, expected) in rows {
+        assert_eq!(BuilderRequest::from_line(line).unwrap(), expected, "{line}");
+    }
+    let named = BuilderRequest::Sync { id: 4, root: "/p".into(), folder: alt() };
+    let written = serde_json::to_string(&named).unwrap();
+    assert_eq!(written, r#"{"op":"sync","id":4,"root":"/p","folder":"cg-alt"}"#);
+    let default = BuilderRequest::Sync { id: 4, root: "/p".into(), folder: None };
+    assert_eq!(serde_json::to_string(&default).unwrap(), r#"{"op":"sync","id":4,"root":"/p"}"#);
 }
 
 #[test]

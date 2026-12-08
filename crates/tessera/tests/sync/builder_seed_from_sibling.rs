@@ -275,7 +275,7 @@ fn zit_done15_seed_keeps_sibling_state_until_catch_up() {
     let target_head = git(&target, &["rev-parse", "HEAD"]);
     assert_ne!(source_head, target_head);
 
-    seed_from_sibling(&target, &source, None).unwrap();
+    seed_from_sibling(&target, &source, None, None).unwrap();
     let seeded = Store::open_reader(&database_path(&target)).unwrap();
     assert_eq!(seeded.metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap(), Some(source_head));
     assert_eq!(seeded.write_count().unwrap(), source_count);
@@ -316,7 +316,7 @@ fn zit_a_copy_names_the_siblings_revision_until_its_catch_up_finishes() {
             }
             let target_head = git(&target, &["rev-parse", "HEAD"]);
             assert_eq!(target_head == source_head, name == "whole-tree", "{name}");
-            seed_from_sibling(&target, &source, None).unwrap();
+            seed_from_sibling(&target, &source, None, None).unwrap();
             let db = database_path(&target);
             let store = Store::open_writer(&db).unwrap();
             assert_eq!(store.metadata(::index::INDEXED_AT_COMMIT_KEY).unwrap(), Some(source_head.clone()), "{name}: seeded revision");
@@ -363,6 +363,8 @@ fn zit_abandoned_ensure_seeds_from_sibling() {
     assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
     assert!(jobs.wait_ended_ok("seed", root));
     assert!(!jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
+    // The seeded root is held, which queues a catch-up; stop runs only a job already running to its end: wait for it before closing.
+    assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
     wire.close();
     serving.join().unwrap();
 }
@@ -380,6 +382,8 @@ fn zit_abandoned_seed_worktree_seeds_from_sibling() {
     assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
     assert!(jobs.wait_ended_ok("seed", root));
     assert!(!jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
+    // The seeded root is held, which queues a catch-up; stop runs only a job already running to its end: wait for it before closing.
+    assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
     wire.close();
     serving.join().unwrap();
 }
@@ -487,6 +491,8 @@ fn zit_seed_worktree_seeded_over_wire() {
     assert_ne!(record.flags & PROJECT_FLAG_SEEDED, 0);
     assert!(jobs.ended_ok("seed", root));
     assert!(!jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
+    // The seeded root is held, which queues a catch-up; stop runs only a job already running to its end: wait for it before closing.
+    assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
     wire.close();
     serving.join().unwrap();
 }
@@ -560,7 +566,7 @@ fn rit_s124_seed_rejects_indexed_target_without_changing_any_target_files() {
     let dir = code_graph_dir(&target);
     std::fs::write(dir.join("foreign"), b"foreign").unwrap();
     let before = snapshot(&dir);
-    assert_eq!(seed_from_sibling(&target, &source, None), Err(SeedError::TargetTaken(target.clone())));
+    assert_eq!(seed_from_sibling(&target, &source, None, None), Err(SeedError::TargetTaken(target.clone())));
     assert_eq!(snapshot(&dir), before);
 }
 
@@ -579,7 +585,7 @@ fn rit_s124_seed_failure_keeps_preexisting_target_files() {
     std::fs::write(dir.join(".gitignore"), b"user ignore").unwrap();
     std::fs::write(dir.join("foreign"), b"foreign").unwrap();
     let before = snapshot(&dir);
-    assert!(seed_from_sibling(&target, &source, None).is_err());
+    assert!(seed_from_sibling(&target, &source, None, None).is_err());
     assert_eq!(snapshot(&dir), before);
 }
 
@@ -593,6 +599,6 @@ fn rit_s124_seed_failure_removes_new_empty_data_directory() {
     let source_db = database_path(&source);
     std::fs::create_dir_all(source_db.parent().unwrap()).unwrap();
     std::fs::write(source_db, b"not a database").unwrap();
-    assert!(seed_from_sibling(&target, &source, None).is_err());
+    assert!(seed_from_sibling(&target, &source, None, None).is_err());
     assert!(!code_graph_dir(&target).exists());
 }
