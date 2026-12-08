@@ -50,8 +50,8 @@ fn pin_by_set_metadata_names_the_remedies() {
 fn stale_layer_display_names_the_layer_and_both_revisions() {
     let mut failures = Vec::new();
     for (case, pinned, expected) in [
-        ("pinned", Some(73), ["/p/overlay.db", "73", "91", "rebuild the overlay"]),
-        ("unpinned", None, ["/p/overlay.db", "not pinned", "91", "rebuild the overlay"]),
+        ("pinned", Some(73), ["/p/overlay.db", "pinned to base content revision 73", "its base is at 91", "rebuild the overlay"]),
+        ("unpinned", None, ["/p/overlay.db", "not pinned to a base content revision", "its base is at 91", "rebuild the overlay"]),
     ] {
         let message = StoreError::StaleLayer { layer: LayerId::new("/p/overlay.db"), pinned, base: 91 }.to_string();
         if !expected.iter().all(|part| message.contains(part)) { failures.push(case); }
