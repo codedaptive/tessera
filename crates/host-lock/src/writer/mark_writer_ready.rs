@@ -1,27 +1,14 @@
 //! Marking the writer caught up.
 
-use super::{read_writer_lock, writer_pid_path, WRITER_LOCK_FILE};
-use crate::lockfile::write_exclusive_temp;
+use super::{mark_writer_ready_at_path, read_index_identity, writer_pid_path, WRITER_LOCK_FILE};
 use std::path::Path;
 
-/// Rewrites this process's `writer.pid` on `project_root` with `ready: true`, keeping its stamp, as the fork's
-/// `markWriterReady`: through a private temp file renamed over the lock, so no reader sees it partly written.
-/// Nothing is written when the lock is not this process's or is already marked ready.
+/// Marks this process's `writer.pid` in `project_root`'s default index folder ready:
+/// `mark_writer_ready_at_path` on that file, judged against the root-based index identity.
 pub fn mark_writer_ready(project_root: &Path) -> std::io::Result<()> {
-    let Some(mut info) = read_writer_lock(project_root, WRITER_LOCK_FILE) else {
-        return Ok(());
-    };
-    if info.pid != std::process::id() {
-        return Ok(());
-    }
-    if info.ready == Some(true) {
-        return Ok(());
-    }
-    info.ready = Some(true);
-    let pid_path = writer_pid_path(project_root, WRITER_LOCK_FILE);
-    let body = serde_json::to_string(&info).unwrap_or_default() + "\n";
-    let tmp = write_exclusive_temp(&pid_path, &body)?;
-    let renamed = std::fs::rename(&tmp, &pid_path);
-    let _ = std::fs::remove_file(&tmp);
-    renamed
+    mark_writer_ready_at_path(
+        &writer_pid_path(project_root, WRITER_LOCK_FILE),
+        project_root,
+        || read_index_identity(project_root),
+    )
 }
