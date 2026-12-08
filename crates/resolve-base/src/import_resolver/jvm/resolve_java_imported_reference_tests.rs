@@ -1,5 +1,5 @@
 //! Dotted Java and Kotlin references through an imported type (fork `resolveJavaImportedReference`,
-//! import-resolver.ts:4113-4172). The nested-type path is the ZIT's, in `import_strategy_impl_tests.rs`.
+//! import-resolver.ts:4113-4172). The nested-type path is tested in `import_strategy_impl_tests.rs`.
 
 use super::resolve_java_imported_reference::resolve_java_imported_reference;
 use crate::import_text::extract_import_mappings;

@@ -24,27 +24,16 @@ fn zut_cpp_ranking_confidence_weighs_linked_candidates_as_well_as_objc() {
     assert_eq!(exact_name_confidence(&candidates[0], &r, &refs, &MemoryContext::default()), 0.7);
 }
 
-// Fork name-matcher.ts:14753-14760.
+// Fork name-matcher.ts:14763-14766, Rust exact_name_confidence.rs:27-36.
 #[test]
-fn zut_decisive_same_file_match() {
-    let candidates = [func("own", "run", "src/app.ts"), func("other", "lib::run", "lib/lib.ts")];
-    assert_eq!(weigh(0, &candidates, "src/app.ts"), 0.9);
-}
-
-#[test]
-fn zut_uniquely_closest_copy() {
-    let candidates = [func("near", "util::run", "lib/a/util.ts"), func("far", "util::run", "vendor/b/util.ts")];
-    assert_eq!(weigh(0, &candidates, "lib/a/main.ts"), 0.8);
-}
-
-#[test]
-fn zut_near_directory() {
-    let candidates = [func("near", "x::run", "a/b/x.ts"), func("far", "y::run", "z/y.ts")];
-    assert_eq!(weigh(0, &candidates, "a/b/main.ts"), 0.7);
-}
-
-#[test]
-fn zut_far_directory() {
-    let candidates = [func("near", "x::run", "a/b/x.ts"), func("far", "y::run", "z/y.ts")];
-    assert_eq!(weigh(1, &candidates, "a/b/main.ts"), 0.4);
+fn exact_name_confidence_tests() {
+    let rows = [
+        ("decisive same file", 0, "src/app.ts", [func("own", "run", "src/app.ts"), func("other", "lib::run", "lib/lib.ts")], 0.9),
+        ("closest copy", 0, "lib/a/main.ts", [func("near", "util::run", "lib/a/util.ts"), func("far", "util::run", "vendor/b/util.ts")], 0.8),
+        ("near directory", 0, "a/b/main.ts", [func("near", "x::run", "a/b/x.ts"), func("far", "y::run", "z/y.ts")], 0.7),
+        ("distant directory", 1, "a/b/main.ts", [func("near", "x::run", "a/b/x.ts"), func("far", "y::run", "z/y.ts")], 0.4),
+    ];
+    for (case, best, file, candidates, expected) in rows {
+        assert_eq!(weigh(best, &candidates, file), expected, "{case}");
+    }
 }

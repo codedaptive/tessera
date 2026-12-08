@@ -66,7 +66,7 @@ fn with_no_argument_wanted_every_method_is_kept() {
     assert_eq!(rust_specialized(gets(&ctx), "", cx).len(), 2);
 }
 
-/// Review U2 (where substring): an impl whose self type's name contains `where` keeps its arguments, so the concrete impl
+/// Where substring: an impl whose self type's name contains `where` keeps its arguments, so the concrete impl
 /// still wins over the blanket one.
 #[test]
 fn review_u2_a_self_name_containing_where_keeps_its_arguments_for_specialization() {
@@ -87,7 +87,7 @@ fn review_u2_a_self_name_containing_where_keeps_its_arguments_for_specialization
     assert_eq!(kept[0].start_line, 3);
 }
 
-/// Review U2 control (real where clause): a blanket impl's `where` clause is still cut, so its `T` is the generic one and
+/// Control (real where clause): a blanket impl's `where` clause is still cut, so its `T` is the generic one and
 /// the concrete `u8` impl wins.
 #[test]
 fn review_u2_a_real_where_clause_is_still_cut_for_specialization_control() {

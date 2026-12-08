@@ -61,28 +61,28 @@ fn open_names_struct(src: &str, name: &str) -> bool {
     })
 }
 
-/// Review U2 (where substring): `Somewhere` is a name, not a `where` clause, so the bare self type keeps its whole name.
+/// Where substring: `Somewhere` is a name, not a `where` clause, so the bare self type keeps its whole name.
 #[test]
 fn review_u2_a_bare_self_name_containing_where_names_its_struct() {
     let src = "pub struct Somewhere;\nimpl Somewhere {\n    pub fn open(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(open_names_struct(src, "Somewhere"));
 }
 
-/// Review U2 (where substring): a path self type whose last name contains `where` keeps the whole name.
+/// Where substring: a path self type whose last name contains `where` keeps the whole name.
 #[test]
 fn review_u2_a_path_self_name_containing_where_names_its_struct() {
     let src = "pub struct Somewhere;\nimpl crate::Somewhere {\n    pub fn open(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(open_names_struct(src, "Somewhere"));
 }
 
-/// Review U2 control (path self type without `where`): `crate::Holder` names its struct, so the path walk itself works.
+/// Control (path self type without `where`): `crate::Holder` names its struct, so the path walk itself works.
 #[test]
 fn review_u2_a_path_self_name_without_where_names_its_struct_control() {
     let src = "pub struct Holder;\nimpl crate::Holder {\n    pub fn open(&self) -> u8 {\n        1\n    }\n}\n";
     assert!(open_names_struct(src, "Holder"));
 }
 
-/// Review U2 control (bare self type without `where`): `Holder` names its struct.
+/// Control (bare self type without `where`): `Holder` names its struct.
 #[test]
 fn review_u2_a_bare_self_name_without_where_names_its_struct_control() {
     let src =

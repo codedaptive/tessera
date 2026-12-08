@@ -1,7 +1,8 @@
 //! Confidence of framework resolutions through extraction and a real store.
 
 use super::{check, edges_to, Row};
-use crate::frameworks_support::store_run_with_refs;
+use crate::frameworks_support::{hand_node, reference, store_run_with_refs};
+use ::shared::{EdgeKind, NodeKind, ReferenceKind};
 use crate::support::store_index::StoreIndex;
 use ::resolve::frameworks::{extract_frameworks, FrameworkRegistry};
 use ::resolve_base::context::MemoryContext;
@@ -11,6 +12,102 @@ use ::shared::Language;
 #[test]
 fn zit_confidence_frameworks() {
     let rows: &[Row] = &[
+        Row {
+            method: "Framework", case: "Rust service convention", value: 0.8, by: "framework",
+            fork: "fw/rust.ts:54", rust: "r/frameworks/rust/resolve_rust.rs:22",
+            files: &[("Cargo.toml", "[package]\nname = \"app\"\nversion = \"0.1.0\"\n"), ("src/main.rs", "#[cfg(unix)]\nstruct UserService;\n#[cfg(windows)]\nstruct UserService;\nfn main() { Router::new().route(\"/users\", get(UserService)); }\n")],
+            from: "src/main.rs", target: "UserService", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Rust model convention", value: 0.7, by: "framework",
+            fork: "fw/rust.ts:67", rust: "r/frameworks/rust/resolve_rust.rs:24",
+            files: &[("Cargo.toml", "[package]\nname = \"app\"\nversion = \"0.1.0\"\n"), ("src/main.rs", "#[cfg(unix)]\nstruct Account;\n#[cfg(windows)]\nstruct Account;\nfn main() { Router::new().route(\"/users\", get(Account)); }\n")],
+            from: "src/main.rs", target: "Account", imports: false,
+        },
+        Row {
+            method: "Framework", case: "SwiftUI view", value: 0.85, by: "framework",
+            fork: "fw/swift.ts:53", rust: "r/frameworks/swift/resolve_swiftui.rs:30",
+            files: &[("App/Caller.swift", "import SwiftUI\nfunc caller() { _ = HomeView() }\n"), ("App/A/HomeView.swift", "struct HomeView {}\n"), ("App/B/HomeView.swift", "struct HomeView {}\n"), ("App/C/HomeView.swift", "struct HomeView {}\n")],
+            from: "App/Caller.swift", target: "HomeView", imports: false,
+        },
+        Row {
+            method: "Framework", case: "SwiftUI view model", value: 0.85, by: "framework",
+            fork: "fw/swift.ts:66", rust: "r/frameworks/swift/resolve_swiftui.rs:50",
+            files: &[("App/Caller.swift", "import SwiftUI\nfunc caller() { _ = AccountViewModel() }\n"), ("App/A/AccountViewModel.swift", "class AccountViewModel {}\n"), ("App/B/AccountViewModel.swift", "class AccountViewModel {}\n"), ("App/C/AccountViewModel.swift", "class AccountViewModel {}\n")],
+            from: "App/Caller.swift", target: "AccountViewModel", imports: false,
+        },
+        Row {
+            method: "Framework", case: "SwiftUI model", value: 0.7, by: "framework",
+            fork: "fw/swift.ts:79", rust: "r/frameworks/swift/resolve_swiftui.rs:61",
+            files: &[("App/Caller.swift", "import SwiftUI\nfunc caller() { _ = Account() }\n"), ("App/A/Account.swift", "struct Account {}\n"), ("App/B/Account.swift", "struct Account {}\n"), ("App/C/Account.swift", "struct Account {}\n")],
+            from: "App/Caller.swift", target: "Account", imports: false,
+        },
+        Row {
+            method: "Framework", case: "UIKit controller", value: 0.85, by: "framework",
+            fork: "fw/swift.ts:122", rust: "r/frameworks/swift/resolve_uikit.rs:25",
+            files: &[("App/Caller.swift", "import UIKit\nfunc caller() { _ = SettingsViewController() }\n"), ("App/A/SettingsViewController.swift", "class SettingsViewController {}\n"), ("App/B/SettingsViewController.swift", "class SettingsViewController {}\n"), ("App/C/SettingsViewController.swift", "class SettingsViewController {}\n")],
+            from: "App/Caller.swift", target: "SettingsViewController", imports: false,
+        },
+        Row {
+            method: "Framework", case: "UIKit view", value: 0.8, by: "framework",
+            fork: "fw/swift.ts:135", rust: "r/frameworks/swift/resolve_uikit.rs:31",
+            files: &[("App/Caller.swift", "import UIKit\nfunc caller() { _ = ProfileView() }\n"), ("App/A/ProfileView.swift", "class ProfileView {}\n"), ("App/B/ProfileView.swift", "class ProfileView {}\n"), ("App/C/ProfileView.swift", "class ProfileView {}\n")],
+            from: "App/Caller.swift", target: "ProfileView", imports: false,
+        },
+        Row {
+            method: "Framework", case: "UIKit cell", value: 0.85, by: "framework",
+            fork: "fw/swift.ts:148", rust: "r/frameworks/swift/resolve_uikit.rs:43",
+            files: &[("App/Caller.swift", "import UIKit\nfunc caller() { _ = PhotoCell() }\n"), ("App/A/PhotoCell.swift", "class PhotoCell {}\n"), ("App/B/PhotoCell.swift", "class PhotoCell {}\n"), ("App/C/PhotoCell.swift", "class PhotoCell {}\n")],
+            from: "App/Caller.swift", target: "PhotoCell", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Vapor controller", value: 0.85, by: "framework",
+            fork: "fw/swift.ts:223", rust: "r/frameworks/swift/resolve_vapor.rs:35",
+            files: &[("App/Caller.swift", "import Vapor\nfunc caller() { _ = SearchController() }\n"), ("App/A/SearchController.swift", "class SearchController {}\n"), ("App/B/SearchController.swift", "class SearchController {}\n"), ("App/C/SearchController.swift", "class SearchController {}\n")],
+            from: "App/Caller.swift", target: "SearchController", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Vapor model", value: 0.75, by: "framework",
+            fork: "fw/swift.ts:236", rust: "r/frameworks/swift/resolve_vapor.rs:47",
+            files: &[("App/Caller.swift", "import Vapor\nfunc caller() { _ = Todo() }\n"), ("App/A/Todo.swift", "class Todo {}\n"), ("App/B/Todo.swift", "class Todo {}\n"), ("App/C/Todo.swift", "class Todo {}\n")],
+            from: "App/Caller.swift", target: "Todo", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Vapor middleware", value: 0.8, by: "framework",
+            fork: "fw/swift.ts:249", rust: "r/frameworks/swift/resolve_vapor.rs:58",
+            files: &[("App/Caller.swift", "import Vapor\nfunc caller() { _ = Auth2Middleware() }\n"), ("App/A/Auth2Middleware.swift", "struct Auth2Middleware {}\n"), ("App/B/Auth2Middleware.swift", "struct Auth2Middleware {}\n"), ("App/C/Auth2Middleware.swift", "struct Auth2Middleware {}\n")],
+            from: "App/Caller.swift", target: "Auth2Middleware", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Terraform ancestor provider", value: 0.9, by: "framework",
+            fork: "fw/terraform.ts:102", rust: "r/frameworks/terraform/resolve_terraform.rs:32",
+            files: &[("infra/provider.tf", "provider \"aws\" {\n  alias = \"east\"\n}\n"), ("infra/child/main.tf", "resource \"aws_instance\" \"web\" {\n  provider = aws.east\n}\n")],
+            from: "infra/child/main.tf", target: "provider.aws.east", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Swift call to Objective-C", value: 0.6, by: "framework",
+            fork: "fw/swift-objc.ts:198", rust: "r/frameworks/swift_objc/resolve_swift_call_to_objc.rs:20",
+            files: &[("Sources/Caller.swift", "import Foundation\nfunc load(cache: Cache) {\n    _ = cache.fetchEntry(forKey: \"x\")\n}\n"), ("Sources/Cache.h", "@interface Cache : NSObject\n- (id)fetchEntryForKey:(NSString *)key;\n@end\n"), ("Sources/Cache.m", "@implementation Cache\n- (id)fetchEntryForKey:(NSString *)key { return nil; }\n@end\n")],
+            from: "Sources/Caller.swift", target: "fetchEntryForKey:", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Objective-C call to Swift", value: 0.6, by: "framework",
+            fork: "fw/swift-objc.ts:239", rust: "r/frameworks/swift_objc/resolve_objc_call_to_swift.rs:29",
+            files: &[("Sources/Chart.swift", "import UIKit\nclass Chart {\n    @objc func animate(xAxisDuration: Double, yAxisDuration: Double) {}\n}\n"), ("Sources/Caller.m", "#import \"App-Swift.h\"\n@implementation Caller\n- (void)drawChart {\n    [self animateWithXAxisDuration:1 yAxisDuration:1];\n}\n@end\n")],
+            from: "Sources/Caller.m", target: "Chart::animate", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Vue route layout", value: 0.95, by: "framework",
+            fork: "fw/vue-router.ts:485", rust: "r/frameworks/vue_router/resolve_vue_router.rs:24",
+            files: &[("package.json", r#"{"dependencies":{"vue":"3","vue-router":"4"}}"#), ("src/router/index.js", "import { createRouter } from 'vue-router';\nimport Layout from '@/layout/Layout.vue';\nconst routes = [{ path: '/admin', component: Layout, redirect: '/admin/users', children: [{ path: 'users', component: () => import('@/views/Users.vue') }] }];\n"), ("src/layout/Layout.vue", "<template><router-view /></template>\n"), ("src/views/Users.vue", "<template><div>Users</div></template>\n")],
+            from: "src/router/index.js", target: "src/layout/Layout.vue::Layout", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Terraform remote output", value: 0.9, by: "framework",
+            fork: "fw/terraform.ts:184", rust: "r/frameworks/terraform/resolve_remote_output.rs:60",
+            files: &[("components/eks/main.tf", "module \"vpc\" {\n  source = \"cloudposse/stack-config/yaml//modules/remote-state\"\n  component = \"vpc\"\n}\noutput \"selected\" {\n  value = module.vpc.outputs.vpc_id\n}\n"), ("components/vpc/outputs.tf", "output \"vpc_id\" {\n  value = \"example\"\n}\n")],
+            from: "components/eks/main.tf", target: "output.vpc_id", imports: false,
+        },
         Row {
             method: "Framework", case: "Astro page component", value: 0.95, by: "framework",
             fork: "fw/page-component.ts:43", rust: "r/frameworks/astro/resolve_page_component.rs:10,26",
@@ -131,6 +228,100 @@ fn zit_confidence_frameworks() {
             files: &[("App/Program.cs", "var app = WebApplication.CreateBuilder(args);\n"), ("App/DTOs/Shop2Dto.cs", "public class Shop2Dto {}\n"), ("App/Other1/Shop2Dto.cs", "public class Shop2Dto {}\n"), ("App/Other2/Shop2Dto.cs", "public class Shop2Dto {}\n"), ("App/Pages/Index.razor", "<Shop2Dto />\n")],
             from: "App/Pages/Index.razor", target: "Shop2Dto", imports: false,
         },
+        Row {
+            method: "Framework", case: "Svelte lib alias", value: 0.9, by: "framework",
+            fork: "fw/svelte.ts:119", rust: "r/frameworks/svelte/resolve_svelte_lib_alias.rs:13",
+            files: &[("package.json", r#"{"dependencies":{"svelte":"5"}}"#), ("src/routes/page.js", "import { greet } from '$lib/greet';\nexport function page() { return greet(); }\n"), ("src/lib/greet.js", "export function greet() { return 1; }\n")],
+            from: "src/routes/page.js", target: "src/lib/greet.js", imports: true,
+        },
+        Row {
+            method: "Framework", case: "SvelteKit app module", value: 1.0, by: "framework",
+            fork: "fw/svelte.ts:132", rust: "r/frameworks/svelte/resolve_sveltekit_module.rs:22",
+            files: &[("package.json", r#"{"dependencies":{"svelte":"5"}}"#), ("src/routes/page.js", "import { goto } from '$app/navigation';\nexport function page() { goto('/'); }\n")],
+            from: "src/routes/page.js", target: "src/routes/page.js", imports: true,
+        },
+        Row {
+            method: "Framework", case: "SvelteKit env module", value: 1.0, by: "framework",
+            fork: "fw/svelte.ts:132", rust: "r/frameworks/svelte/resolve_sveltekit_module.rs:22",
+            files: &[("package.json", r#"{"dependencies":{"svelte":"5"}}"#), ("src/routes/page.js", "import { SECRET } from '$env/static/private';\nexport function page() { return SECRET; }\n")],
+            from: "src/routes/page.js", target: "src/routes/page.js", imports: true,
+        },
+        Row {
+            method: "Framework", case: "Astro global", value: 1.0, by: "framework",
+            fork: "fw/astro.ts:63", rust: "r/frameworks/astro/resolve_astro.rs:24",
+            files: &[("package.json", r#"{"dependencies":{"astro":"4"}}"#), ("src/components/Card.astro", "---\nAstro.redirect('/');\n---\n<h1>Card</h1>\n"), ("src/lib/Astro.ts", "export class Astro {}\n")],
+            from: "src/components/Card.astro", target: "src/components/Card.astro::Card", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Astro virtual module", value: 1.0, by: "framework",
+            fork: "fw/astro.ts:74", rust: "r/frameworks/astro/resolve_astro.rs:24",
+            files: &[("package.json", r#"{"dependencies":{"astro":"4"}}"#), ("src/components/Card.astro", "---\nimport { getEntry } from 'astro:content';\n---\n<h1>Card</h1>\n")],
+            from: "src/components/Card.astro", target: "src/components/Card.astro", imports: true,
+        },
+        Row {
+            method: "Framework", case: "Astro component", value: 0.8, by: "framework",
+            fork: "fw/astro.ts:95", rust: "r/frameworks/astro/resolve_astro.rs:27",
+            files: &[("package.json", r#"{"dependencies":{"astro":"4"}}"#), ("src/pages/index.astro", "---\n---\n<Card />\n"), ("src/pages/_ui/Card.astro", "<h1>Card</h1>\n"), ("src/a/Card.astro", "<h1>Card</h1>\n"), ("src/b/Card.astro", "<h1>Card</h1>\n")],
+            from: "src/pages/index.astro", target: "src/pages/_ui/Card.astro::Card", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Rust workspace module", value: 0.95, by: "framework",
+            fork: "fw/rust.ts:85", rust: "r/frameworks/rust/resolve_rust.rs:41",
+            files: &[("Cargo.toml", "[workspace]\nmembers = [\"crates/widget\"]\n"), ("crates/widget/Cargo.toml", "[package]\nname = \"widget\"\nversion = \"0.1.0\"\n"), ("crates/widget/src/lib.rs", "pub fn widget() {}\n"), ("src/main.rs", "fn main() { Router::new().route(\"/\", get(widget)); }\n")],
+            from: "src/main.rs", target: "crates/widget/src/lib.rs", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Rust local module", value: 0.6, by: "framework",
+            fork: "fw/rust.ts:85", rust: "r/frameworks/rust/resolve_rust.rs:41",
+            files: &[("Cargo.toml", "[package]\nname = \"app\"\nversion = \"0.1.0\"\n"), ("src/widget.rs", "pub fn widget() {}\n"), ("src/main.rs", "fn main() { Router::new().route(\"/\", get(widget)); }\n")],
+            from: "src/main.rs", target: "src/widget.rs", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Spring service", value: 0.85, by: "framework",
+            fork: "fw/java.ts:153", rust: "r/frameworks/spring/resolve_spring_convention.rs:38",
+            files: &[("build.gradle", "plugins { id 'org.springframework.boot' }\n"), ("src/Caller.java", "class Caller { void run() { new ShopService(); } }\n"), ("src/services/ShopService.java", "class ShopService {}\n"), ("src/a/ShopService.java", "class ShopService {}\n"), ("src/b/ShopService.java", "class ShopService {}\n")],
+            from: "src/Caller.java", target: "ShopService", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Spring repository", value: 0.85, by: "framework",
+            fork: "fw/java.ts:166", rust: "r/frameworks/spring/resolve_spring_convention.rs:39",
+            files: &[("build.gradle", "plugins { id 'org.springframework.boot' }\n"), ("src/Caller.java", "class Caller { void run() { new ShopRepository(); } }\n"), ("src/repository/ShopRepository.java", "class ShopRepository {}\n"), ("src/a/ShopRepository.java", "class ShopRepository {}\n"), ("src/b/ShopRepository.java", "class ShopRepository {}\n")],
+            from: "src/Caller.java", target: "ShopRepository", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Spring controller", value: 0.85, by: "framework",
+            fork: "fw/java.ts:179", rust: "r/frameworks/spring/resolve_spring_convention.rs:40",
+            files: &[("build.gradle", "plugins { id 'org.springframework.boot' }\n"), ("src/Caller.java", "class Caller { void run() { new ShopController(); } }\n"), ("src/controllers/ShopController.java", "class ShopController {}\n"), ("src/a/ShopController.java", "class ShopController {}\n"), ("src/b/ShopController.java", "class ShopController {}\n")],
+            from: "src/Caller.java", target: "ShopController", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Spring entity", value: 0.7, by: "framework",
+            fork: "fw/java.ts:192", rust: "r/frameworks/spring/resolve_spring_convention.rs:41",
+            files: &[("build.gradle", "plugins { id 'org.springframework.boot' }\n"), ("src/Caller.java", "class Caller { void run() { new Shop(); } }\n"), ("src/entities/Shop.java", "class Shop {}\n"), ("src/a/Shop.java", "class Shop {}\n"), ("src/b/Shop.java", "class Shop {}\n")],
+            from: "src/Caller.java", target: "Shop", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Spring component", value: 0.8, by: "framework",
+            fork: "fw/java.ts:205", rust: "r/frameworks/spring/resolve_spring_convention.rs:42",
+            files: &[("build.gradle", "plugins { id 'org.springframework.boot' }\n"), ("src/Caller.java", "class Caller { void run() { new Shop2Component(); } }\n"), ("src/components/Shop2Component.java", "class Shop2Component {}\n"), ("src/a/Shop2Component.java", "class Shop2Component {}\n"), ("src/b/Shop2Component.java", "class Shop2Component {}\n")],
+            from: "src/Caller.java", target: "Shop2Component", imports: false,
+        },
+        Row {
+            method: "Framework", case: "Spring config convention", value: 0.8, by: "framework",
+            fork: "fw/java.ts:205", rust: "r/frameworks/spring/resolve_spring_convention.rs:42",
+            files: &[("build.gradle", "plugins { id 'org.springframework.boot' }\n"), ("src/Caller.java", "class Caller { void run() { new Shop2Config(); } }\n"), ("src/config/Shop2Config.java", "class Shop2Config {}\n"), ("src/a/Shop2Config.java", "class Shop2Config {}\n"), ("src/b/Shop2Config.java", "class Shop2Config {}\n")],
+            from: "src/Caller.java", target: "Shop2Config", imports: false,
+        },
+        // Spring's config key with several matches, 0.75 (fw/java.ts:133), has no row here: no run reaches it. The
+        // `@Value` binding node carries the key's own name (r/frameworks/spring/spring_value_bindings.rs:58-67; fork
+        // java.ts:464-467), so exact-match answers it at 0.9, which outranks 0.75 (r/driver/resolve_framework_or_ordinary.rs:72-75;
+        // fork index.ts:2138). r/frameworks/spring/resolve_config_key_tests.rs pins the 0.75 beside the code.
+        Row {
+            method: "Framework", case: "UIKit delegate", value: 0.8, by: "framework",
+            fork: "fw/swift.ts:161", rust: "r/frameworks/swift/resolve_uikit.rs:49",
+            files: &[("App/Caller.swift", "import UIKit\nfunc caller() { _ = PhotoDelegate.self }\n"), ("App/A/PhotoDelegate.h", "@protocol PhotoDelegate\n@end\n"), ("App/B/PhotoDelegate.h", "@protocol PhotoDelegate\n@end\n"), ("App/C/PhotoDelegate.h", "@protocol PhotoDelegate\n@end\n")],
+            from: "App/Caller.swift", target: "PhotoDelegate", imports: false,
+        },
     ];
     check(rows, |row| {
         // The shared store fixture's kernel extractor cannot parse these languages. Feed it their real extraction
@@ -143,7 +334,30 @@ fn zit_confidence_frameworks() {
         let mut refs = Vec::new();
         let mut sources = Vec::new();
         for &(path, content) in row.files {
+            if path.ends_with("/PhotoDelegate.h") {
+                let node = hand_node(NodeKind::Protocol, "PhotoDelegate", "PhotoDelegate", path, Language::Objc, 1);
+                hand.push((path, content, Language::Objc, vec![node]));
+                continue;
+            }
+            if path == "Sources/Cache.h" {
+                let node = hand_node(NodeKind::Class, "Cache", "Cache", path, Language::Objc, 1);
+                hand.push((path, content, Language::Objc, vec![node]));
+                continue;
+            }
             let language = ::source_files::detect_language(path, Some(content), None, None);
+            if language == Language::Objc {
+                let (name, line) = if row.case == "Swift call to Objective-C" {
+                    ("fetchEntryForKey:", 2)
+                } else {
+                    ("drawChart", 3)
+                };
+                let node = hand_node(NodeKind::Method, name, name, path, Language::Objc, line);
+                if row.case == "Objective-C call to Swift" {
+                    refs.push(reference(&node.id, "animateWithXAxisDuration:yAxisDuration:", ReferenceKind::Edge(EdgeKind::Calls), Language::Objc, path, 4));
+                }
+                hand.push((path, content, language, vec![node]));
+                continue;
+            }
             if !matches!(
                 language,
                 Language::Astro

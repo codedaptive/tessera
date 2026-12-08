@@ -3,8 +3,6 @@
 use super::rust_traits_method_call;
 use crate::rust::modules::rust_ref_offset;
 use crate::rust::paths::match_rust_self_path;
-use crate::rust::paths::match_rust_trait_path;
-use crate::rust::paths::match_rust_type_path_method;
 use crate::rust::receivers::match_rust_as_mut_chain_call;
 use crate::rust::receivers::match_rust_self_call;
 use crate::rust::receivers::match_rust_self_field_call;
@@ -42,15 +40,11 @@ fn decision(r: &UnresolvedRef, cx: RustCx) -> (RustCallResult, bool) {
     if let Some(m) = rust_captures(r"^(\w+)::(\w+)$", &r.reference_name) {
         return owner_path_decision(&m[1], &m[2], r, cx);
     }
-    // A factory chain needs its callee's return type, not ordinary type-path lookup; leave it to the shared scoped strategy.
-    if rust_captures(r"^.+::.+\(\)\.\w+$", &r.reference_name).is_some() {
-        return (RustCallResult::NotApplicable, false);
-    }
+    // Any other path is the import step's (`via_rust_path`, the fork's `resolveRustPathReference`) or the shared
+    // strategies': a factory chain (`Foo::new().bar`) the scoped-chain strategy, the rest qualified-name, exact-name
+    // and fuzzy matching. The fork has no Rust-exclusive matcher for them.
     if r.reference_name.contains("::") {
-        return (
-            RustCallResult::Answer(match_rust_type_path_method(r, cx)),
-            false,
-        );
+        return (RustCallResult::NotApplicable, false);
     }
     match match_rust_as_mut_chain_call(r, cx) {
         RustCallResult::NotApplicable => (match_rust_written_receiver_call(r, cx), true),
@@ -81,7 +75,9 @@ fn receiver_decision(
     }
 }
 
-/// `Owner::method`: `Self`'s own path, a generic's bound traits, or an imported outside trait's impl.
+/// `Owner::method`: `Self`'s own path, or a generic's bound traits. Any other owner, an outside trait's `use` alias
+/// (`W::flush` under `use std::io::Write as W`) among them, is left to the fork's `matchMethodCall` receiver guesses
+/// (name-matcher.ts:25211-25225, :25438-25540): the first argument picks no impl.
 fn owner_path_decision(
     owner: &str,
     method: &str,
@@ -105,5 +101,5 @@ fn owner_path_decision(
             true,
         );
     }
-    (match_rust_trait_path(owner, method, r, cx), false)
+    (RustCallResult::NotApplicable, false)
 }

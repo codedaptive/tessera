@@ -1,4 +1,4 @@
-//! Java `Type.FIELD.m()` shapes the `match_reference` ZIT leaves out.
+//! Java `Type.FIELD.m()` shapes the `match_reference` integration test leaves out.
 
 use super::match_java_static_field_call::match_java_static_field_call;
 use crate::swift::type_visibility::SwiftMemo;

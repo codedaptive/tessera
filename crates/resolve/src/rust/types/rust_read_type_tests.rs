@@ -118,7 +118,7 @@ fn a_tuple_is_outside_the_project() {
     );
 }
 
-/// Review U2 (qualified wrapper): `crate::custom::Box` is the project's own path, not std's pointer, so the path stays
+/// Qualified wrapper: `crate::custom::Box` is the project's own path, not std's pointer, so the path stays
 /// on the named type. The fork's `rustReadType` unwraps only a bare or std/alloc/core-prefixed wrapper.
 #[test]
 fn review_u2_a_qualified_custom_box_stays_named_with_its_path() {
@@ -143,7 +143,7 @@ fn review_u2_a_bare_box_is_read_through_as_a_wrapper_control() {
     assert_eq!(wrappers, vec!["Box".to_string()]);
 }
 
-/// Review U2 control (std-prefixed wrapper): `std::boxed::Box<Item>` is the std pointer, read through, as the fork does.
+/// Control (std-prefixed wrapper): `std::boxed::Box<Item>` is the std pointer, read through, as the fork does.
 #[test]
 fn review_u2_a_std_qualified_box_is_read_through_as_a_wrapper_control() {
     let (kind, wrappers, _) = read(&written("std::boxed::Box<Item>"));

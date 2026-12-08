@@ -101,8 +101,57 @@ fn zit_confidence_pascal_vbnet_swift() {
             files: &[("AppSession.vb", "Public Class AppSession\n    Public Shared Sub OnTick()\n    End Sub\nEnd Class\n"), ("Caller.vb", "Public Class Caller\n    Public Sub Move()\n        Dim handler As Action = AddressOf AppSession.OnTick\n    End Sub\nEnd Class\n")],
             from: "Caller.vb", target: "AppSession::OnTick", imports: false,
         },
+        Row {
+            method: "Exact", case: "Pascal nested routine in scope", value: 0.95,
+            by: "exact-match", fork: "pascal-scope.ts:381", rust: "r/driver/pascal/nested_routine_in_scope.rs:10,36",
+            files: &[("Test.pas", "unit Test;\ninterface\ntype\n  TFoo = class\n    procedure Bar;\n  end;\nimplementation\nprocedure TFoo.Bar;\n  procedure Inner;\n  begin\n  end;\nbegin\n  Inner;\nend;\nend.")],
+            from: "Test.pas", target: "TFoo::Bar::Inner", imports: false,
+        },
+        Row {
+            method: "Import", case: "Pascal dotted path through unit", value: 0.9,
+            by: "import", fork: "pascal-scope.ts:523", rust: "r/driver/pascal/member_through_path.rs:10,30",
+            files: &[("Utils.pas", "unit Utils;\ninterface\nfunction Helper: Boolean;\nimplementation\nend."), ("U.pas", "unit U;\ninterface\nuses Utils;\ntype TFoo = class procedure Bar; end;\nimplementation\nprocedure TFoo.Bar;\nbegin\n if Utils.Helper then Bar;\nend;\nend.")],
+            from: "U.pas", target: "Helper", imports: false,
+        },
+        Row {
+            method: "Exact", case: "Pascal own declaration", value: 0.9,
+            by: "exact-match", fork: "pascal-scope.ts:501", rust: "r/driver/pascal/declaration_in_scope.rs:13,40",
+            files: &[("U.pas", "unit U;\ninterface\nfunction SetNow: Boolean;\ntype TfrmClaims = class procedure FormCreate; end;\nimplementation\nprocedure TfrmClaims.FormCreate;\nbegin\n if SetNow then FormCreate;\nend;\nend.")],
+            from: "U.pas", target: "SetNow", imports: false,
+        },
+        Row {
+            method: "IM", case: "VB.NET member-read head", value: 0.9,
+            by: "instance-method", fork: "vbnet-receivers.ts:1751", rust: "r/vbnet/match_vb_member_read.rs:100",
+            files: &[("Caller.vb", "Public Class Caller\n    Public Property Unknown As Object\n    Public Sub Go()\n        Dim n = Unknown.Missing\n    End Sub\nEnd Class\n")],
+            from: "Caller.vb", target: "Caller::Unknown", imports: false,
+        },
+        Row {
+            method: "IM", case: "VB.NET indexed call on value", value: 0.9,
+            by: "instance-method", fork: "vbnet-receivers.ts:1404", rust: "r/vbnet/call/vb_call_on_value.rs:31",
+            files: &[("Holder.vb", "Public Class Holder\n    Public Property Items As List(Of Integer)\nEnd Class\n"), ("Caller.vb", "Public Class Caller\n    Public Sub Go(h As Holder)\n        Dim n = h.Items(0)\n    End Sub\nEnd Class\n")],
+            from: "Caller.vb", target: "Holder::Items", imports: false,
+        },
+        Row {
+            method: "QN", case: "VB.NET indexed shared member read", value: 0.85,
+            by: "qualified-name", fork: "vbnet-receivers.ts:1375,1583", rust: "r/vbnet/call/match_vb_typed_call.rs:68; r/vbnet/read_through.rs:32",
+            files: &[("Holder.vb", "Public Class Holder\n    Public Shared Items As List(Of Integer)\nEnd Class\n"), ("Caller.vb", "Public Class Caller\n    Public Sub Go()\n        Dim n = Holder.Items(0)\n    End Sub\nEnd Class\n")],
+            from: "Caller.vb", target: "Holder::Items", imports: false,
+        },
     ];
     check(rows, |row| {
+        if row.case == "VB.NET indexed call on value" || row.case == "VB.NET indexed shared member read" {
+            let index = crate::support::store_index::store_index(row.files, row.imports, 10_000);
+            let node = |id: &str| index.nodes.iter().find(|n| n.id == id);
+            for edge in &index.edges {
+                if node(&edge.source).is_some_and(|n| n.file_path == row.from)
+                    && node(&edge.target).is_some_and(|n| n.qualified_name == row.target)
+                    && edge.metadata.as_ref().and_then(|m| m.get("resolvedBy")).and_then(|v| v.as_str()) == Some(row.by)
+                {
+                    assert_eq!(edge.kind, ::shared::EdgeKind::References, "{}", row.case);
+                }
+            }
+            return super::edges_to(&index, row.from, row.target);
+        }
         if !row.from.ends_with(".pas") {
             return store_found(row);
         }
@@ -124,7 +173,9 @@ fn zit_confidence_pascal_vbnet_swift() {
         }
         let name = match row.case {
             "Pascal enclosing class member" => "{call@TfrmClaims}.SetNow",
-            "Pascal declaration from used unit" => "{read@TfrmClaims}.SetNow",
+            "Pascal nested routine in scope" => "{call@TFoo}.Inner",
+            "Pascal dotted path through unit" => "{read@TFoo}.Utils.Helper",
+            "Pascal declaration from used unit" | "Pascal own declaration" => "{read@TfrmClaims}.SetNow",
             "Pascal dotted path through class" => {
                 "{recv@TfrmConsumer}.TJOSEConsumerBuilder.NewConsumer"
             }

@@ -1,4 +1,4 @@
-//! Orc #12061: the four RIT cases in r18-rust-path-claim-handback.md:38-42.
+//! Four Rust `#[path]` claim cases, as integration tests.
 //! Real source-files detection and extract output feed resolve's public ReferenceResolver through the shared
 //! e2e::Graph fixture; no nodes, calls or claims are fabricated. Case 3 leaves bare private_scale unasserted.
 
@@ -62,7 +62,7 @@ fn rit_rust_path_claim_makes_a_source_helper_part_of_the_declaring_test_target()
     assert_call(&g, "src/helper_impl.rs", 2, "tests/t.rs", "local");
 }
 
-// Case 3: only super::scale is asserted; neither presence nor absence of bare private_scale is pinned (#12061).
+// Case 3: only super::scale is asserted; neither presence nor absence of bare private_scale is pinned.
 #[test]
 fn rit_rust_path_claim_lets_an_external_unit_test_reach_its_declaring_modules_super() {
     let g = Graph::index(&[

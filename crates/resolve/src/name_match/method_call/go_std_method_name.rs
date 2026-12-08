@@ -5,7 +5,7 @@
 /// `Set`, `Close`, `Value`, `Next`) are left out. A call of one on a plain variable says nothing of its type, so the
 /// receiver's declaration decides it (`go_typed_receiver_call`), and a guess by the method's name needs the receiver
 /// to name the owner (`method_name_strategy`). Read by those steps and `match_go_stdlib_named_local_call`:
-/// `is_std_method_name`, which the tools lane calls, does not answer for Go.
+/// `is_std_method_name`, which the tools crates call, does not answer for Go.
 pub(crate) fn go_std_method_name(name: &str) -> bool {
     matches!(
         name,

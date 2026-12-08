@@ -21,7 +21,7 @@ fn zut_fork_bug_nested_query_name_is_read_as_route_name() {
 
 /// The correct answer for the fork bug above: a query name is not the destination's name.
 #[test]
-#[ignore = "fork bug (nested query name is treated as route name, vue-router.ts:313-319 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+#[ignore = "fork bug (nested query name is treated as route name, vue-router.ts:313-319 at 4fdda779): correct answer"]
 fn zut_correct_nested_query_name_is_not_a_route_name() {
     assert_eq!(route_name_in_expression("{ path: '/login', query: { name: 'home' } }"), None);
 }

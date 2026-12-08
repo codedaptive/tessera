@@ -1,7 +1,7 @@
-//! Callback-edge synthesis, the core (U1): the pass driver `synthesize_callback_edges` with synthetic passes defined
+//! Callback-edge synthesis, the core: the pass driver `synthesize_callback_edges` with synthetic passes defined
 //! here, `write_synthesized_edges`, the store-backed `StoreSynthesisGraph`, and the shared helpers `make_line_at`,
 //! `enclosing_fn`, `is_manual_mock_path` and `is_manual_mock_hidden_from`. Every expected value is read off the fork
-//! (codegraph-ours at 4fdda779): src/resolution/callback-synthesizer.ts (5471-5720, the driver), synth-utils.ts and
+//! at 4fdda779: src/resolution/callback-synthesizer.ts (5471-5720, the driver), synth-utils.ts and
 //! name-matcher.ts (2244-2257). No fork test covers the driver directly; these rest on its code.
 
 use std::collections::BTreeSet;

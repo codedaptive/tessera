@@ -1,9 +1,8 @@
-//! Resolve's FO-5a outside-type receiver gate over the whole extractor and resolver (`Graph`): a call written on a
+//! Resolve's outside-type receiver gate over the whole extractor and resolver (`Graph`): a call written on a
 //! receiver the project does not declare as a type stays closed in Rust, unless a project node of a type kind carries
 //! the receiver's name (fork `matchMethodCall` `typesOnly`, name-matcher.ts:25211-25220); Swift keeps it open on any
-//! namesake. S-157 item 3, the four cases of workcrews/resolve/ledger/reports/fo-5a-for-orc.md, "RIT cases for
-//! Nagatha". Each is a `rit_` (rule 11, S-155): extract's Rust and Swift extractors make the nodes and references, and
-//! resolve's name matcher binds them.
+//! namesake. Four cases, each an integration test: extract's Rust and Swift extractors make the nodes and
+//! references, and resolve's name matcher binds them.
 
 use crate::support::e2e::Graph;
 

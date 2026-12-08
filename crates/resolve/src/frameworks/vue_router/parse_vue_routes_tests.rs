@@ -85,7 +85,7 @@ fn zut_fork_bug_commented_import_opens_router_gate() {
 
 /// The correct answer for the fork bug above: a commented import does not admit a table.
 #[test]
-#[ignore = "fork bug (commented import opens router gate, vue-router.ts:136-138 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+#[ignore = "fork bug (commented import opens router gate, vue-router.ts:136-138 at 4fdda779): correct answer"]
 fn zut_correct_commented_import_does_not_open_router_gate() {
     assert!(parse_vue_routes(COMMENT_GATE, "src/app.ts").is_empty());
 }
@@ -101,7 +101,7 @@ fn zut_fork_bug_route_table_inside_string_is_read() {
 
 /// The correct answer for the fork bug above: a string is not a route table.
 #[test]
-#[ignore = "fork bug (table opener inside string is parsed, vue-router.ts:138,184-194 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+#[ignore = "fork bug (table opener inside string is parsed, vue-router.ts:138,184-194 at 4fdda779): correct answer"]
 fn zut_correct_string_does_not_declare_a_route() {
     assert!(parse_vue_routes(STRING_TABLE, "src/router/index.ts").is_empty());
 }

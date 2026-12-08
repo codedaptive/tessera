@@ -44,7 +44,7 @@ fn open_on(ctx: &MemoryContext, src: &str, file: &str, ty: &str) -> Option<Resol
     rust_derived_trait_method(&rust_read_type(&written, &r, cx), "open", &r, cx)
 }
 
-/// Review U2 (derive): `#[derive(Shape)]` belongs to `A`, the struct it is written on. The plain `B` written after it
+/// Derive: `#[derive(Shape)]` belongs to `A`, the struct it is written on. The plain `B` written after it
 /// gets no provided method from the derive, as the fork's `rustDerivedTraitMethod` reads only the selected declaration's
 /// own attributes.
 #[test]
@@ -53,7 +53,7 @@ fn review_u2_a_derive_on_the_struct_before_does_not_lend_it_to_a_plain_struct() 
     assert!(open_on(&ctx, DERIVED_SHAPE, "src/lib.rs", "B").is_none());
 }
 
-/// Review U2 control (derive): the struct the derive is written on gets the provided method.
+/// Control (derive): the struct the derive is written on gets the provided method.
 #[test]
 fn review_u2_the_struct_with_the_derive_gets_the_provided_method_control() {
     let ctx = rust_project(&[("src/lib.rs", DERIVED_SHAPE)]);
@@ -63,7 +63,7 @@ fn review_u2_the_struct_with_the_derive_gets_the_provided_method_control() {
     assert_eq!(found.target_node_id, open.id);
 }
 
-/// Review U2 (derive, other file): a `#[derive(Shape)]` on another file's `Thing` does not lend the derive to the `Thing`
+/// Derive, other file: a `#[derive(Shape)]` on another file's `Thing` does not lend the derive to the `Thing`
 /// the call's own file declares, the one the fork's lookup selects.
 #[test]
 fn review_u2_a_derive_on_a_same_named_struct_in_another_file_is_not_lent() {

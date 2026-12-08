@@ -1,6 +1,7 @@
-//! Fork rust-declared-type-scope.test.ts (f2b04c92), the two cases U1 deferred to U2 (see `main.rs`): the type a Rust value is
-//! declared with, read for `reader.as_mut().m()` and calls through a `Pin`, is its binding's in scope at the call. A
-//! `let` in a block the call is outside of is not it, and neither is a struct literal's `reader: ...` field.
+//! Fork rust-declared-type-scope.test.ts (f2b04c92), the two cases that need the typed-receiver readers (see
+//! `main.rs`): the type a Rust value is declared with, read for `reader.as_mut().m()` and calls through a `Pin`, is its
+//! binding's in scope at the call. A `let` in a block the call is outside of is not it, and neither is a struct
+//! literal's `reader: ...` field.
 //! Fixture as in the fork's `beforeAll`; `callees(name)` is `Graph::call_targets`, the qualified names of the callees.
 
 use crate::support::e2e::Graph;

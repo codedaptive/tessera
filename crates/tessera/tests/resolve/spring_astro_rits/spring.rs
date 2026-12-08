@@ -100,7 +100,7 @@ fn rit_spring_index_duplicate_value_key_reaches_profile_qualified_name_at_point_
         profile_key.id,
         "spring-config:src/main/resources/application-dev.properties:1:spring.datasource.url"
     );
-    // S-196: the real cold index keeps the fork's higher ordinary match, not Spring's 0.75.
+    // The real cold index keeps the fork's higher ordinary match, not Spring's 0.75.
     let edges = index
         .store
         .edges_out(&binding.id, &[EdgeKind::References])

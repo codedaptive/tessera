@@ -42,7 +42,7 @@ fn zut_python_docstring_export_clause_aliases_as_the_fork_reads_it() {
 }
 
 #[test]
-#[ignore = "fork-faithful, disputed: fork 4fdda779 import-resolver.ts:377-395 and alias-binding.ts:115 gives real; correct answer pinned under R-5 + S-7 item 3"]
+#[ignore = "fork-faithful, disputed: fork 4fdda779 import-resolver.ts:377-395 and alias-binding.ts:115 gives real; correct answer"]
 fn zut_correct_python_docstring_export_clause_binds_nothing() {
     let ctx = project(
         &[("mod.py", "\"\"\"\nexport { real as phantom };\n\"\"\"\n\n\ndef real():\n    return 1\n")],

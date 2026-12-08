@@ -156,7 +156,7 @@ fn an_external_type_alias_never_answers_with_a_project_namesakes_method() {
     assert!(answer.is_none_or(|found| found.target_node_id != run.id));
 }
 
-/// Review U2 control (custom Deref): `Other` derefs to `Item`, but a call on an `Other` reaches its own `open`, not the
+/// Control (custom Deref): `Other` derefs to `Item`, but a call on an `Other` reaches its own `open`, not the
 /// `open` of the type it derefs to.
 #[test]
 fn review_u2_a_custom_deref_owners_own_method_is_the_answer() {

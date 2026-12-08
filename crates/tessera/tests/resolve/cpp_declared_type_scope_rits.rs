@@ -87,7 +87,7 @@ fn rit_cpp_declared_type_scope_conditional_alias_uses_nearest_else_declaration()
     assert_type(&index, &holder, "timer_large_integer::type", &alternatives[1]);
 }
 
-// The three fork rows in parity-cpp-declared-type-edges' hiredis.txt:158-160;
+// The fork's three rows for hiredis at 4fdda779;
 // redis vendors the same Qt pair. Fixtures retain the unresolved QObject base, not Qt itself.
 #[test]
 fn rit_cpp_declared_type_scope_qt_members_reach_project_types_in_both_layouts() {

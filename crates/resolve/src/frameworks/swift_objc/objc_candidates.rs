@@ -59,7 +59,7 @@ pub(super) fn objc_candidates(
     // The cache holds one ordered method snapshot and its map. ResolutionContext has no stable identity,
     // so enumerate methods on every lookup and rebuild the map when the snapshot differs, as when the context changes.
     // The fork keeps one WeakMap entry per context and builds it once (swift-objc.ts:42-53, 116-141).
-    // Answers are the same; S-54 rules in this divergence.
+    // Answers are the same.
     let mut methods: Vec<Node> = ctx
         .get_all_files()
         .into_iter()

@@ -1,4 +1,4 @@
-//! FO-6b handback:49-53: Python bare-call filtering through index_repo -> resolve -> Store.
+//! Python bare-call filtering through index_repo -> resolve -> Store.
 
 use super::{assert_call, assert_unresolved, indexed, node};
 use ::shared::NodeKind;
@@ -7,7 +7,7 @@ use ::shared::NodeKind;
 fn rit_resolve_python_call_shape_module_tuple_binding_blocks_other_scripts_red() {
     let bound = "red, green = (lambda s: s, lambda s: s)\nred(\"x\")\n";
     let target = "red = lambda s: s\n";
-    // Orc #12315: tuple targets mint no symbol in either extractor. The other script must supply
+    // Tuple targets mint no symbol in either extractor. The other script must supply
     // a single-name variable so the caller's local-binding rejection has a real candidate to reject.
     for (caller, target_file) in [("a.py", "b.py"), ("b.py", "a.py")] {
         let (_repo, store) = indexed("py-tuple-bound", &[(caller, bound), (target_file, target)]);

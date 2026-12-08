@@ -6,9 +6,9 @@
 //! registered pass) and reads the stored edges back.
 //!
 //! Left out, each for its reason: the `aliasedPaths` table (:80-116), a unit test of the initializer reader, ported as
-//! ZUT rows in `crates/resolve/src/synthesis/const_alias/aliased_paths_tests.rs`; the sync cases (:485-559), the sync
-//! lane's; the named-symbol flow (`resolveNamedSymbolFlow`) and `describeSynthesizedHop` assertions, the tools
-//! lane's. Where the fork checks a flow, the test checks the stored edges that flow walks instead.
+//! unit-test rows in `crates/resolve/src/synthesis/const_alias/aliased_paths_tests.rs`; the sync cases (:485-559),
+//! sync's; the named-symbol flow (`resolveNamedSymbolFlow`) and `describeSynthesizedHop` assertions, the tools
+//! crates'. Where the fork checks a flow, the test checks the stored edges that flow walks instead.
 
 use ::shared::{EdgeKind, NodeKind, Provenance};
 
@@ -107,8 +107,8 @@ fn assert_rows(p: &SynthIndex, rows: &[(&str, &str, &[&str])]) {
 
 // fork const-alias-flow.test.ts:119 'links a conditional to both the members it can hold, and the flow carries on
 // through it', and :156 'a flow keeps going when neither the const nor the member is one the query names', the second
-// row: the same project with four namesake `extname` methods beside it. The flow (tools lane) is replaced by its stored
-// edges: getMime calls the const, which links to both members, and each member calls validateString.
+// row: the same project with four namesake `extname` methods beside it. The flow (tools crates) is replaced by its
+// stored edges: getMime calls the const, which links to both members, and each member calls validateString.
 #[test]
 fn zit_links_a_conditional_to_both_the_members_it_can_hold_and_the_flow_carries_on_through_it() {
     let others = "export class Other0 { extname() {} }\nexport class Other1 { extname() {} }\n\
@@ -146,7 +146,7 @@ fn zit_keeps_the_import_on_the_const() {
 }
 
 // fork const-alias-flow.test.ts:147 'says what bridged the hop, and where'. The `describeSynthesizedHop` summary is
-// the tools lane's and is not checked; `via` (what it summarizes) is.
+// the tools crates' and is not checked; `via` (what it summarizes) is.
 #[test]
 fn zit_says_what_bridged_the_hop_and_where() {
     let p = synthesized(&[("path.ts", PATHS)]);
@@ -197,7 +197,7 @@ export const cast = a.f as () => void;
 }
 
 // fork const-alias-flow.test.ts:188 'links a member of an imported namespace, however deep'. The flow from `run`
-// (tools lane) is replaced by the edge it starts on: run calls the const `chosen`.
+// (tools crates) is replaced by the edge it starts on: run calls the const `chosen`.
 #[test]
 fn zit_links_a_member_of_an_imported_namespace_however_deep() {
     let p = synthesized(&[

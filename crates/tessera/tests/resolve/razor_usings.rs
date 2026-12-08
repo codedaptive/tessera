@@ -2,7 +2,7 @@
 //! The files on disk under a root, extracted into a temp-folder store and resolved by `resolve_store_references` over
 //! a `StoreContext` (`support::store_index`), which detects the default frameworks from the indexed files.
 //!
-//! Each test is a `rit_`: it runs three lane zones' code for real: extract's `extract_file`, the store lane's real
+//! Each test is a `rit_`: it runs three crates' code for real: extract's `extract_file`, the store crate's real
 //! database, and resolve's `resolve_store_references` over it.
 
 use crate::support::store_index::store_index;

@@ -32,7 +32,7 @@ fn zut_fork_bug_nonliteral_children_walks_a_later_routes_array() {
 
 /// The correct answer for the fork bug above: nonliteral children do not walk a later route's array.
 #[test]
-#[ignore = "fork bug (nonliteral children consume a later array, vue-router.ts:162-166 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+#[ignore = "fork bug (nonliteral children consume a later array, vue-router.ts:162-166 at 4fdda779): correct answer"]
 fn zut_correct_nonliteral_children_do_not_walk_later_routes() {
     let mut walk = RouteWalk { safe: NONLITERAL_CHILDREN, out: vec![], seen: HashSet::new() };
     assert!(!walk.visit_children(36, "/first", &[], 0));
@@ -50,7 +50,7 @@ fn zut_fork_bug_trailing_slash_child_does_not_claim_parent_address() {
 
 /// The correct answer for the fork bug above: the normalized child claims the parent's address.
 #[test]
-#[ignore = "fork bug (trailing slash child misses parent claim, vue-router.ts:168-169 at 4fdda779) / R-5, S-7 item 3: correct answer"]
+#[ignore = "fork bug (trailing slash child misses parent claim, vue-router.ts:168-169 at 4fdda779): correct answer"]
 fn zut_correct_trailing_slash_child_suppresses_parent() {
     let entries = super::parse_vue_routes::parse_vue_routes(TRAILING_CHILD, "src/router/index.ts");
     assert_eq!(entries.iter().map(|e| (e.path.as_str(), e.name.as_deref())).collect::<Vec<_>>(), [("/admin", Some("child"))]);

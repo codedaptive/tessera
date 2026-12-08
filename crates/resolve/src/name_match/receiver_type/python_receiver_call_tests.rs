@@ -74,9 +74,9 @@ mod integration {
         assert_eq!(answer("backend", "write", &r, &ctx), None);
     }
 
-    // Fork bug row 12: the re-exported class really owns the called method.
+    // Fork bug: the re-exported class really owns the called method.
     #[test]
-    #[ignore = "fork bug row 12: the fork's way back (name-matcher.ts:28365) does not follow a package __init__ re-export; correct is FilesystemBackend::write"]
+    #[ignore = "fork bug: the fork's way back (name-matcher.ts:28365) does not follow a package __init__ re-export; correct is FilesystemBackend::write"]
     fn zit_correct_built_in_method_on_reexported_class_reaches_the_method() {
         let (ctx, r) = reexported_backend("write");
         assert_eq!(answer("backend", "write", &r, &ctx), Some(Some(("FilesystemBackend::write".into(), ResolvedBy::InstanceMethod, 0.9))));

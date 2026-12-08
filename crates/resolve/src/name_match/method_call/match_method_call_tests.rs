@@ -78,7 +78,7 @@ mod integration {
         assert_eq!(reached("thing.shake", 6), Some(("Bag::shake".into(), 0.7)));
     }
 
-    /// Fork wrong (R-5): `s: Store` types the receiver, Store has no `shake`, and the fork goes on to guess by name
+    /// Fork wrong: `s: Store` types the receiver, Store has no `shake`, and the fork goes on to guess by name
     /// (only an undeclared type stops it), so `s.shake()` reaches `Bag::shake`. This port matches the fork.
     // Fork name-matcher.ts:25211-25225.
     #[test]

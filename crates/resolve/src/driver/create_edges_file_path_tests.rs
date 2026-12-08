@@ -1,6 +1,6 @@
-//! resolve-file-path-match: hand-made nodes and references in a `MemoryContext` exercise file-path matching through
-//! `resolve_one` and `create_edges`, including the JS import strategy. The fork's matcher is in
-//! name-matcher.ts:63-126 and strategy 0 is at :32850-32853. Extractor-driven RIT cases belong to Nagatha.
+//! Hand-made nodes and references in a `MemoryContext` exercise file-path matching through `resolve_one` and
+//! `create_edges`, including the JS import strategy. The fork's matcher is in name-matcher.ts:63-126 and strategy 0
+//! is at :32850-32853. Extractor-driven cases are covered by integration tests.
 
 use super::ReferenceResolver;
 use ::resolve_base::context::MemoryContext;

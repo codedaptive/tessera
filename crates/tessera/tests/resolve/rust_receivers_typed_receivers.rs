@@ -3,10 +3,11 @@
 //! file names and line numbers). Case map (fork `it` number, line):
 //! 1 match arm variant (626) · 2 &/Box/Rc/Arc (632) · 3 path type and let value (639) · 4 use-named type (645) ·
 //! 5 trait impl in scope (650) · 6 impl/dyn Trait (654) · 7 Self (658) · 8 external type (662) · 9 shadowed binding (666) ·
-//! 10 name-strategy fallback (670): ported as U3 (the `u3_` tests after the note in this file) · 11 struct variant literal (677) ·
-//! 12 type alias impl (681) · 13 impl over trait declaration (688) · 14 one type among path names (692) ·
-//! 15 trait hands call on (696) · 16 Arc-held Pin-only method (700) · 17 impl on Arc before held (704) ·
-//! 18 Rc downcast (708) · 19 use in calling block (712) · 20 impl for reference (717).
+//! 10 name-strategy fallback (670): ported further down (the `u3_` tests after the note in this file) ·
+//! 11 struct variant literal (677) · 12 type alias impl (681) · 13 impl over trait declaration (688) ·
+//! 14 one type among path names (692) · 15 trait hands call on (696) · 16 Arc-held Pin-only method (700) ·
+//! 17 impl on Arc before held (704) · 18 Rc downcast (708) · 19 use in calling block (712) ·
+//! 20 impl for reference (717).
 
 use crate::support::e2e::Graph;
 

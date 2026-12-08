@@ -44,13 +44,13 @@ fn zut_non_go_owner_is_skipped() {
 }
 #[test]
 fn zut_first_same_directory_owner_wins() {
-    // Fork pin (R-5, S-7 item 3): callback-synthesizer.ts:1536-1544 (4fdda779) takes the first same-directory owner in getNodesByName's file-path order (then line, id; queries.ts:1828-1832), so build-tag and _test variants keep that pick. Correct answer: zut_owner_in_the_methods_build_variant_wins.
+    // Fork pin: callback-synthesizer.ts:1536-1544 (4fdda779) takes the first same-directory owner in getNodesByName's file-path order (then line, id; queries.ts:1828-1832), so build-tag and _test variants keep that pick. Correct answer: zut_owner_in_the_methods_build_variant_wins.
     let mut graph = go_graph();
     graph.nodes.push(node("later", NodeKind::Struct, "B", "B", "pkg/types_test.go", Language::Go, 1));
     assert_eq!(run(&graph), vec![go_edge()]);
 }
 #[test]
-#[ignore = "fork wrong: callback-synthesizer.ts:1536-1544; correct answer kept per S-7 item 3"]
+#[ignore = "fork wrong: callback-synthesizer.ts:1536-1544; correct answer"]
 fn zut_owner_in_the_methods_build_variant_wins() {
     let mut graph = go_graph();
     graph.nodes[0].file_path = "pkg/conn_linux.go".into();
@@ -80,14 +80,14 @@ fn zut_backslash_separator_keeps_equal_prefix_without_separators() {
 }
 #[test]
 fn zut_mixed_separator_prefixes_do_not_match_fork_pin() {
-    // Fork pin (R-5, S-7 item 3): callback-synthesizer.ts:1511-1514 (4fdda779) dirOf slices the original path, not the slash-normalised one. Correct answer: zut_mixed_separator_paths_to_one_directory_match.
+    // Fork pin: callback-synthesizer.ts:1511-1514 (4fdda779) dirOf slices the original path, not the slash-normalised one. Correct answer: zut_mixed_separator_paths_to_one_directory_match.
     let mut graph = go_graph();
     graph.nodes[0].file_path = "a\\pkg\\types.go".into();
     graph.nodes[1].file_path = "a/pkg/chain.go".into();
     assert!(run(&graph).is_empty());
 }
 #[test]
-#[ignore = "fork wrong: callback-synthesizer.ts:1511-1514; correct answer kept per S-7 item 3"]
+#[ignore = "fork wrong: callback-synthesizer.ts:1511-1514; correct answer"]
 fn zut_mixed_separator_paths_to_one_directory_match() {
     let mut graph = go_graph();
     graph.nodes[0].file_path = "a\\pkg\\types.go".into();

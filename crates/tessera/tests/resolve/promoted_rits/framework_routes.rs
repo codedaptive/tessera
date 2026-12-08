@@ -1,5 +1,5 @@
-//! FO-18 joins sync's cold index, resolve's framework detection/extraction and resolution, store and status facts.
-//! Cases: fo-18-express-chi-routes-handback.md:26-30 (Orc #11964). No claim covers the unported framework resolvers
+//! Express and chi routes join sync's cold index, resolve's framework detection/extraction and resolution, store
+//! and status facts. Cases: the Express and chi route cases below. No claim covers the unported framework resolvers
 //! or Express mount-prefix pass.
 
 use super::fixture::Indexed;

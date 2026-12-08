@@ -1,8 +1,9 @@
 //! A project indexed into a real store in a temp folder: files on disk under a root, each file's extraction written
 //! as one batch (as the builder does), the pending references resolved by `resolve_store_references` over a
-//! `StoreContext`, and every stored edge read back. A C# or VB.NET project file (`.csproj`, `.vbproj`, `.props`), and a
-//! file of no extracted language (a manifest such as `Cargo.toml`, `go.mod`, `package.json` or `pubspec.yaml`), is on
-//! disk only: the fork's index holds no node for it, and the rules read it from the root.
+//! `StoreContext`, and every stored edge read back. A C# or VB.NET project file (`.csproj`, `.vbproj`, `.props`), a
+//! file of no detected language (`Cargo.toml`, `go.mod`, `package.json`) and a YAML file (`pubspec.yaml`) are written
+//! to disk only and not stored: the rules read them from the root. The fork's index keeps no node for the first two
+//! and only a file record for YAML (grammars.ts:814), which no resolution here reads.
 
 use std::collections::HashSet;
 use std::path::PathBuf;

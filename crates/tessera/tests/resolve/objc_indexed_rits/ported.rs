@@ -1,4 +1,4 @@
-//! The six 'Ported' ObjC cases in objc-cfml-tests-handback.md:13-19, adapted from d1648519.
+//! The six ported ObjC cases, adapted from d1648519.
 //! Existing SynthIndex runs actual extraction, writes StoreBatch, then resolve_store_references.
 
 use crate::support::synth_index::SynthIndex;

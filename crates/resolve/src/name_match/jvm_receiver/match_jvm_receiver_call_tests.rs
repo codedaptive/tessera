@@ -1,4 +1,4 @@
-//! The decided shapes of a JVM typed-receiver call that the `match_reference` ZITs leave out.
+//! The decided shapes of a JVM typed-receiver call that the `match_reference` integration tests leave out.
 
 use super::match_jvm_receiver_call::match_jvm_receiver_call;
 use crate::swift::type_visibility::SwiftMemo;

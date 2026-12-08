@@ -4,7 +4,7 @@
 //! resolves, and indistinguishable inline-module owners are declined.
 //!
 //! Ported: the four cold `targets(...)` checks. Not ported: the second test's three `cg.sync()` rewrites (fork
-//! 42-47, the file edited back and forth under a sync): the sync lane's, the same as fork rust-receiver-chains 253.
+//! 42-47, the file edited back and forth under a sync): sync's, the same as fork rust-receiver-chains 253.
 //! The fork's `targets(file)` reads the `run` method of `Target` in `file`; here the method named `run` in that file
 //! (each fixture has one).
 
@@ -50,7 +50,7 @@ fn rit_does_not_borrow_a_missing_method_from_a_same_named_type_in_another_module
 #[test]
 fn rit_keeps_a_proven_local_owner_despite_a_same_named_type_and_method_in_another_module() {
     // fork :35-41, cold half (#1861): `caller.rs`'s own `reset` is the one `self.reset()` links to.
-    // The fork's sync rewrites (42-47) are the sync lane's.
+    // The fork's sync rewrites (42-47) are sync's.
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname=\"owners\"\nversion=\"0.1.0\"\nedition=\"2021\"\n"),
         ("src/lib.rs", "pub mod caller; pub mod decoy;"),

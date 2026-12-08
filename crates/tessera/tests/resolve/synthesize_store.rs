@@ -1,6 +1,6 @@
-//! Store synthesis and duplicate counts over a real store (fork 4fdda779:5471-5719). Moved from
-//! crates/resolve/src/synthesis/synthesize_store_tests.rs (Orc #11685); `edge` and `project` are copied, as the two
-//! read-error tests left there (they need crate-only items) use them too.
+//! Store synthesis and duplicate counts over a real store (fork 4fdda779:5471-5719). `edge` and `project` are
+//! copied from crates/resolve/src/synthesis/synthesize_store_tests.rs, as the two read-error tests there (they need
+//! crate-only items) use them too.
 
 use ::resolve::synthesis::{
     synth_passes, synthesize_callback_edges, synthesize_store, StoreSynthesisGraph,

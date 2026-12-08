@@ -1,6 +1,6 @@
-//! Rust framework answers and the Rust gates through the driver (S-41, moved from part A): a project with a root
-//! `Cargo.toml`, so `ReferenceResolver::new` detects the Rust framework, the kernel's own references, and
-//! `resolve_one`, the fork's `resolveOneIn` (index.ts 1458–1538).
+//! Rust framework answers and the Rust gates through the driver: a project with a root `Cargo.toml`, so
+//! `ReferenceResolver::new` detects the Rust framework, the kernel's own references, and `resolve_one`, the fork's
+//! `resolveOneIn` (index.ts 1458–1538).
 //!
 //! (a) Each rejection beside its permitted counterpart, the same shape in scope:
 //! - std supertype: an `implements` whose name a `use` takes from std never names a project namesake (index.ts 4133,
@@ -22,13 +22,14 @@
 //! - outside type path: the framework's `J::make_handler` candidate is rejected (`is_rust_path_call_reachable` 28–29:
 //!   a target with no trait-impl header); `Thing::make_handler` through `use crate::Thing` passes (25–26).
 //! - foreign impl, permitted side only: the Rust framework's `String::make_handler` answer is a function, which
-//!   `is_rust_foreign_impl_callable` passes at once (13–14). S-55: for normally indexed source, its rejection of a Rust
+//!   `is_rust_foreign_impl_callable` passes at once (13–14). For normally indexed source, its rejection of a Rust
 //!   framework answer is unreachable because the name branches and module fallback cannot answer with a method; the
 //!   ordering argument and the limits of this claim are beside the test below.
 //!
-//! (b) A retained framework candidate (below 0.9) against U3's late retry (`match_rust_scoped_fallback`, the driver's
-//! `resolve_framework_or_ordinary` 35–39; index.ts 1958–1967 defers only without candidates): with the framework's
-//! `_handler` candidate present the retry does not answer; with it absent the retry does.
+//! (b) A retained framework candidate (below 0.9) against the shared Rust routing's late retry
+//! (`match_rust_scoped_fallback`, the driver's `resolve_framework_or_ordinary` 35–39; index.ts 1958–1967 defers only
+//! without candidates): with the framework's `_handler` candidate present the retry does not answer; with it absent
+//! the retry does.
 
 use std::sync::Arc;
 
@@ -182,7 +183,8 @@ fn a_call_through_the_project_type_path_reaches_its_impl() {
     assert_eq!(ix.framework(&own), None);
 }
 
-/// The project's `impl From<Idi> for String` (fork rust-foreign-impl-calls.test.ts, `rust_receivers_u2_foreign_impl_calls`).
+/// The project's `impl From<Idi> for String` (fork rust-foreign-impl-calls.test.ts,
+/// `rust_receivers_foreign_impl_calls`).
 const FOREIGN: &[(&str, &str)] = &[
     ("Cargo.toml", "[package]\nname = \"cli\"\nversion = \"0.1.0\"\n"),
     ("src/main.rs", "mod cli;\nmod windows;\n\nfn main() {}\n"),
@@ -252,7 +254,7 @@ fn a_framework_candidate_for_a_project_type_path_call_passes_the_path_gate() {
     assert!(ix.rust_is_detected());
 }
 
-// Settled S-55: for normally indexed source the foreign-impl gate cannot reject a Rust framework answer. It passes
+// For normally indexed source the foreign-impl gate cannot reject a Rust framework answer. It passes
 // non-Method targets (is_rust_foreign_impl_callable.rs 12–14), and the name rules pick only functions, structs and
 // traits (resolve_rust.rs 19–22). The module rule prefers a Module, else the first node (resolve_rust_module.rs 17):
 // the Rust kernel emits the File first at line 1 (kernel/src/rustlang.rs 172–194), and MemoryContext keeps insertion

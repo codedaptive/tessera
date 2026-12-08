@@ -1,5 +1,5 @@
 //! `test_request_edges` on a Laravel suite (4fdda779 tier-synthesizer.ts:1179-1218); the store-backed Spring case is
-//! the resolve ZIT `synthesis_test_request`.
+//! the resolve integration test `synthesis_test_request`.
 
 use super::route_graph_fixture::{route, RouteGraph};
 use super::test_request_edges;

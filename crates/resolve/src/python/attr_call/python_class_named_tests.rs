@@ -51,7 +51,7 @@ mod integration {
         (ctx, owner, c)
     }
 
-    // S-172: pythonModuleClass only considers pkg.py, pkg/__init__.py and pkg.pyi.
+    // A fork bug, pinned with the fork's answer: pythonModuleClass only considers pkg.py, pkg/__init__.py and pkg.pyi.
     #[test]
     fn zit_fork_bug_s172_reexported_class_is_unknown() {
         let (ctx, owner, _) = reexport_fixture();
@@ -60,7 +60,7 @@ mod integration {
     }
 
     #[test]
-    #[ignore = "fork bug (re-exported class, nm:28365) / S-172: correct answer"]
+    #[ignore = "fork bug (re-exported class, nm:28365): correct answer"]
     fn zit_correct_s172_reexported_class() {
         let (ctx, owner, c) = reexport_fixture();
         assert_eq!(python_class_named("C", "use.py", &ctx, PythonDefKind::Class), Some(c.clone()));

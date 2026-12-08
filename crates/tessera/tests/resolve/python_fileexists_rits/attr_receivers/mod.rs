@@ -1,5 +1,5 @@
-//! FO-6e-2 handback cases 2-6: real index_repo extraction and resolution, then stored call/metadata reads.
-//! The re-export negative preserves the fork's S-172 answer; it does not claim the correct Python answer.
+//! Python attribute-receiver cases 2-6: real index_repo extraction and resolution, then stored call/metadata reads.
+//! The re-export negative preserves the fork's answer; it does not claim the correct Python answer.
 
 use super::{assert_call, assert_unresolved, calls_at, indexed, node};
 use ::shared::NodeKind;
@@ -90,7 +90,7 @@ fn rit_resolve_python_attr_receiver_list_attribute_does_not_borrow_project_appen
 
 #[test]
 fn rit_resolve_python_attr_receiver_type_from_survives_reopening_the_real_store() {
-    // The fork records the external owner's file, not the suffix-imported method's file (Orc #12547).
+    // The fork records the external owner's file, not the suffix-imported method's file.
     let (repo, store) = indexed("py-attr-type-from-store", &[
         ("config.py", "class Handler:\n    def execute(self):\n        pass\nclass Config:\n    client: Handler\n"),
         ("use.py", "from config import Config\ndef run():\n    cfg: Config = make()\n    cfg.client.execute()\n"),

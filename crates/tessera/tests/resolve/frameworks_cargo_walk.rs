@@ -5,8 +5,8 @@
 //! outside it. The five-level depth bound is `frameworks_cargo_patterns`' `deep/**` case.
 //!
 //! The cache: the fork keeps one crate map per context (`cargoWorkspaceMapCache`, a `WeakMap` keyed by the context,
-//! rust.ts 24–33). Here the map lives in the `RustMemo` the caller passes, one per context (S-54: the same answers, the
-//! cache keyed by the memo rather than by the context's identity). So one resolver serves two contexts, each with its own
+//! rust.ts 24–33). Here the map lives in the `RustMemo` the caller passes, one per context (the same answers, the cache
+//! keyed by the memo rather than by the context's identity). So one resolver serves two contexts, each with its own
 //! memo, with each context's own crates; and one context asked twice with one memo walks once.
 
 use std::cell::RefCell;

@@ -86,7 +86,7 @@ fn open_on_thing(a: &str, b: &str) -> (MemoryContext, Option<Option<ResolvedRef>
     (ctx, answer)
 }
 
-/// Review U2 (multiple owners): two `Thing`s in different files both have `open`, so the name is unread and the call
+/// Multiple owners: two `Thing`s in different files both have `open`, so the name is unread and the call
 /// gets no decision. The fork's `rustTypedMethodCall` returns `'unread'` unless exactly one owner has the method.
 #[test]
 fn review_u2_two_owners_that_both_have_the_method_are_unread() {
@@ -94,7 +94,7 @@ fn review_u2_two_owners_that_both_have_the_method_are_unread() {
     assert!(answer.is_none(), "a decision was taken between two owners");
 }
 
-/// Review U2 control (one owner has the method): the owner that has `open` answers for it.
+/// Control (one owner has the method): the owner that has `open` answers for it.
 #[test]
 fn review_u2_of_two_owners_only_the_one_with_the_method_answers() {
     let (ctx, answer) = open_on_thing(OWNER_WITH_OPEN, OWNER_WITH_CLOSE);

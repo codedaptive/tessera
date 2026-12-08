@@ -1,6 +1,6 @@
-//! Extract/resolve/store RITs for Orc #13192, vbnet-read-through-handback.md cases 1–6. Real VB.NET extraction
-//! feeds public indexing/resolution and store; no manufactured nodes. Case 4 has two independent outcomes (seven
-//! live tests); corpus count case 7 is orchestrator-owned validation, not a RIT. No timing or accuracy measurement.
+//! Extract/resolve/store integration tests for VB.NET read-through, cases 1–6. Real VB.NET extraction feeds public
+//! indexing/resolution and store; no manufactured nodes. Case 4 has two independent outcomes (seven live tests); the
+//! corpus count (case 7) belongs to validation, not tested here. No timing or accuracy measurement.
 
 #[path = "../promoted_rits/fixture.rs"]
 mod indexed_fixture;
@@ -240,7 +240,8 @@ fn attributed_module_graph() -> Graph {
 
 #[test]
 fn rit_extract_and_resolve_vb_three_attributes_pin_fork_module_binding_miss() {
-    // R-5/S-7 item 3: vbnet-receivers.ts:496-508 misses Module past its three-line window. Correct answer below.
+    // Fork bug, pinned with the fork's answer: vbnet-receivers.ts:496-508 misses Module past its three-line window.
+    // Correct answer below.
     let g = attributed_module_graph();
     assert_eq!(
         targets(&g, "Caller.vb", "Caller::Move"),
@@ -265,7 +266,7 @@ fn rit_extract_and_resolve_vb_three_attributes_pin_fork_module_binding_miss() {
 }
 
 #[test]
-#[ignore = "fork wrong: vbnet-receivers.ts:496-508 misses Module under three attributes; correct answer kept per R-5/S-7 item 3"]
+#[ignore = "fork wrong: vbnet-receivers.ts:496-508 misses Module under three attributes; correct answer"]
 fn rit_extract_and_resolve_vb_attributed_module_should_bind_win32_value() {
     let g = attributed_module_graph();
     assert!(!targets(&g, "Caller.vb", "Caller::Move").contains(&"Win32.vb:Win32".into()));

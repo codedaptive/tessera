@@ -1,5 +1,5 @@
 //! Real Go extraction -> Store -> StoreContext -> resolver -> stored edges, for the three package-gate
-//! handback cases (Orc #12364, unblocked by #12484). Negative answers first prove the stored pending reference.
+//! cases. Negative answers first prove the stored pending reference.
 //! These are the fork's visibility outcomes, not additional Go compiler or confidence/ranking requirements.
 
 use crate::support::pending_index::PendingIndex;

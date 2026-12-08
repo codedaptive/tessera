@@ -211,8 +211,8 @@ let more = resolver.unresolved_type_member_edges(&result.unresolved); // Swift `
 
 ## Rust resolution
 
-From the resolve lane's reports `workcrews/resolve/ledger/reports/resolve-rust-receivers.md`, "Exact guide
-integration text", and `resolve-rust-shared.md`, "Exact guide paragraphs" (2026-11-03).
+From the resolver's exact guide, the integration text and paragraphs for Rust receivers and shared paths
+(2026-11-03).
 
 Rust scope resolution (`resolve-rust-scope`) is implemented: Cargo crate/dependency readers, lexical bindings, scoped
 uses, module and re-export walking, prelude and private-item scope, renamed imports, and module-path resolution at 0.9
@@ -817,7 +817,7 @@ to both products, it brings its guards.
   `expand_workspace_glob`, `read_package_entries`, `read_workspace_globs`, `workspace_glob_matches`,
   `promote_edge_kind`, `load_effective_options`, `read_manifest_scope`, `extract_js_imports`, `find_named_reexports`,
   `find_wildcard_reexports`, `match_es_import`, `parse_import_modifier`) have no sibling of their own; indirect coverage
-  stands in. Plain data types have none either, nor has `resolve_store_references_in_files_with_progress` (it needs a real Store; its integration tests are Nagatha's). A few test files cover a group of small source files together
+  stands in. Plain data types have none either, nor has `resolve_store_references_in_files_with_progress` (it needs a real Store; the integration tests in `crates/tessera/tests/resolve` cover it). A few test files cover a group of small source files together
   (`import_resolver/default_export_tests.rs`, `module_refs_tests.rs`, `file_imports_tests.rs`, `import_path/indexed_target_tests.rs`).
 - `expect()` outside tests is used only for `Regex::new` of a literal pattern in a `OnceLock` (it cannot fail at run
   time and a panic names the pattern); nothing else in the lane unwraps. Most other literal patterns are compiled

@@ -1,5 +1,5 @@
 //! Store-backed fixtures for the interface synthesis tests (4fdda779, callback-synthesizer.ts:1740-1881), copied
-//! from crates/resolve/src/synthesis/interface/interface_fixture_tests.rs with the tests that use them (Orc #11685).
+//! from crates/resolve/src/synthesis/interface/interface_fixture_tests.rs with the tests that use them.
 
 use ::resolve::synthesis::interface::interface_override_edges;
 use ::resolve::synthesis::StoreSynthesisGraph;

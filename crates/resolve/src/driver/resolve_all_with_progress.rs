@@ -9,8 +9,7 @@ use ::shared::UnresolvedReference;
 
 /// How many references are tried between two progress reports. The CLI's watchdog (its `pulse()` in cli-index
 /// `index_commands/build_index.rs:37`) needs a pulse from inside a batch once sync raises the batch to 5,000
-/// references (S-182); 100 references is the batch size that kept a debug build well under the 60 s watchdog
-/// (K-28).
+/// references; 100 references is the batch size that kept a debug build well under the 60 s watchdog.
 const PROGRESS_EVERY: usize = 100;
 
 impl ReferenceResolver<'_> {

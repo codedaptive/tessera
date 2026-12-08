@@ -1,5 +1,5 @@
-//! Sibling tests of `rust_captures`, zone integration tests since each compiles through the thread-local `cached_regex`
-//! cache: the owned groups of a regex match, the whole match first, an unmatched optional group as empty text. A
+//! Sibling tests of `rust_captures`. Each compiles through the real thread-local `cached_regex` cache. They cover
+//! the owned groups of a regex match, the whole match first, an unmatched optional group as empty text. A
 //! pattern that does not compile and a text it does not match give none.
 
 use super::rust_captures::rust_captures;

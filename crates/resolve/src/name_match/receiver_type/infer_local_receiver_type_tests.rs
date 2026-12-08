@@ -136,8 +136,8 @@ pub fn spaced() -> usize {
 #[test]
 fn u3_rust_a_constructed_local_written_with_a_space_before_equals_gives_no_type() {
     // Control, fork name-matcher.ts:20264: the unannotated pattern has no `\s*` before `=`, so this spelling is no
-    // evidence for the shared inferrer. The whole resolver may still resolve the call through U2's reader; only the
-    // inferrer's answer is asserted here.
+    // evidence for the shared inferrer. The whole resolver may still resolve the call through the typed-receiver
+    // reader; only the inferrer's answer is asserted here.
     let ctx = rust_project(&[("src/lib.rs", SPACED)]);
     let r = uref(
         "c",

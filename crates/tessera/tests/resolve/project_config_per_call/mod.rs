@@ -1,5 +1,5 @@
-//! #13484: real extract/resolve/Store configuration reuse, sync refresh, and cold JSX synthesis.
-//! Handback project-config-per-call:66–72. Counts are context-read outcomes, never timing measures.
+//! Real extract/resolve/Store configuration reuse, sync refresh, and cold JSX synthesis.
+//! Counts are context-read outcomes, never timing measures.
 
 #[rustfmt::skip]
 #[path = "../promoted_rits/fixture.rs"]

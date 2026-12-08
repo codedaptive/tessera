@@ -72,7 +72,7 @@ fn a_name_no_use_binds_has_no_path() {
     assert_eq!(path_of(SRC, "missing", None), None);
 }
 
-/// Review U2 (same-scope duplicates): two file-level `use`s of one name, each under its own cfg, bind it in discovery
+/// Same-scope duplicates: two file-level `use`s of one name, each under its own cfg, bind it in discovery
 /// order. The fork's `rustUsePath` replaces a binding only with a strictly deeper block, so the first one written wins.
 #[test]
 fn review_u2_a_cfg_duplicate_file_level_use_the_first_discovered_wins() {
@@ -80,7 +80,7 @@ fn review_u2_a_cfg_duplicate_file_level_use_the_first_discovered_wins() {
     assert_eq!(path_of(src, "Item", None), path(&["crate", "a", "Item"]));
 }
 
-/// Review U2 (same-scope duplicates in one block): two `use`s of one name in the same function body, the first written
+/// Same-scope duplicates in one block: two `use`s of one name in the same function body, the first written
 /// wins, as in the fork.
 #[test]
 fn review_u2_a_duplicate_use_in_one_block_the_first_discovered_wins() {
@@ -92,7 +92,7 @@ fn review_u2_a_duplicate_use_in_one_block_the_first_discovered_wins() {
     );
 }
 
-/// Review U2 control (inner block): a deeper block's `use` still shadows the file-level one inside its block only.
+/// Control (inner block): a deeper block's `use` still shadows the file-level one inside its block only.
 #[test]
 fn review_u2_an_inner_block_use_still_shadows_the_file_level_one_control() {
     let src = "use crate::a::Item;\nfn g() {\n    use crate::c::Item;\n    let _last = 0;\n}\n";
@@ -104,7 +104,7 @@ fn review_u2_an_inner_block_use_still_shadows_the_file_level_one_control() {
     assert_eq!(path_of(src, "Item", None), path(&["crate", "a", "Item"]));
 }
 
-/// Review U2 control (repeat): asked twice of one context, the same name gets the same path.
+/// Control (repeat): asked twice of one context, the same name gets the same path.
 #[test]
 fn review_u2_a_repeated_lookup_gives_the_same_path_control() {
     let ctx = rust_project(&[("src/lib.rs", SRC)]);

@@ -1,4 +1,4 @@
-//! The store path, as a composition of the parts the lane exposes. Each source file goes through the parsing kernel
+//! The store path, as a composition of the parts resolve exposes. Each source file goes through the parsing kernel
 //! (`extract_file`) and is written as one `StoreBatch`; the framework registry then detects over the store, the
 //! framework extraction runs over each source file (`extract_frameworks`), and its nodes and references are written as
 //! batches of their own. The references are converted field by field into the store's `UnresolvedReference`.
@@ -149,7 +149,8 @@ pub fn store_run_with_refs(
     for (path, content) in src {
         write_file(&root, path, content);
         let language = detect_language(path, Some(content), None, None);
-        // A manifest (`package.json`, `Cargo.toml`) has no extracted language: it is on disk only, as in the fork's index.
+        // A file of no detected language (`package.json`, `Cargo.toml`) or a YAML file is written to disk only and not
+        // stored: framework detection reads it from the root, and no resolution here reads a file record for it.
         if matches!(language, Language::Unknown | Language::Yaml) {
             continue;
         }

@@ -633,7 +633,7 @@ mod integration {
         (ctx, r)
     }
 
-    // Fork name-matcher.ts:25415-25444; R-5, S-7 item 3, S-165 (2), fork-bugs row 11 pin the fork's guess.
+    // Fork name-matcher.ts:25415-25444: a fork bug, pinned with the fork's guess.
     #[test]
     fn zit_guess_python_sqlite_execute_fork_bug() {
         let (ctx, r) = sqlite_case();
@@ -641,9 +641,9 @@ mod integration {
         assert_eq!(answer(&ctx, &r), Some(("MootMemoryHandler::execute".into(), ResolvedBy::InstanceMethod, 0.7)));
     }
 
-    // Fork name-matcher.ts:25415-25444; row 11's correct answer is reserved for after parity.
+    // Fork name-matcher.ts:25415-25444; the correct answer is reserved for after parity.
     #[test]
-    #[ignore = "fork-bug row 11 (S-165 (2)): correct answer, fixed after parity"]
+    #[ignore = "fork bug (name-matcher.ts:25415-25444): correct answer, fixed after parity"]
     fn zit_guess_python_sqlite_execute_correct_answer() {
         let (ctx, r) = sqlite_case();
         assert_eq!(answer(&ctx, &r), None);

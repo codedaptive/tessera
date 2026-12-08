@@ -1,4 +1,4 @@
-//! Per-resolver exact-name reads (FO-9b, Goal 4).
+//! Per-resolver exact-name reads.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;

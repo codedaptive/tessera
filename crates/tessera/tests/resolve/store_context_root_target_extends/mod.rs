@@ -1,5 +1,5 @@
 //! `load_project_aliases` joins `StoreContext`, a real Store and disk configs for root-target extends.
-//! Orc #12459/#12537: absolute-root and ./ specs inherit ../root.json, not the in-root .json decoy.
+//! Absolute-root and ./ specs inherit ../root.json, not the in-root .json decoy.
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::path_aliases::load_project_aliases;

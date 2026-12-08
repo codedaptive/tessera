@@ -33,7 +33,8 @@ fn zut_python_matcher_refuses_equality_and_lowercase_callee() {
     assert_eq!(python_receiver_matcher("conn").unwrap()("conn = sqlite3.connect(p)"), Vec::<String>::new());
 }
 
-// Fork bug row 13, name-matcher.ts:22791,22796: its comment promises `pkg.Logger`, but the regex cannot read a lowercase prefix.
+// Fork bug, name-matcher.ts:22791,22796: its comment promises `pkg.Logger`, but the regex cannot read a
+// lowercase prefix.
 #[test]
 fn zut_python_matcher_quoted_annotations() {
     let read = python_receiver_matcher("lg").unwrap();
@@ -42,9 +43,9 @@ fn zut_python_matcher_quoted_annotations() {
     assert_eq!(read("lg: 'Pkg.Logger'"), vec!["Pkg.Logger"]);
 }
 
-// Correct answer kept for fork-bug row 13 (name-matcher.ts:22791-22796).
+// Correct answer for the fork bug at name-matcher.ts:22791-22796.
 #[test]
-#[ignore = "fork bug row 13: fork comment name-matcher.ts:22791-22795 promises the type, regex :22796 does not read it"]
+#[ignore = "fork bug: fork comment name-matcher.ts:22791-22795 promises the type, regex :22796 does not read it"]
 fn zut_correct_python_matcher_quoted_lowercase_module_annotation() {
     let read = python_receiver_matcher("lg").unwrap();
     assert_eq!(read("lg: 'pkg.Logger'"), vec!["pkg.Logger".to_string()]);

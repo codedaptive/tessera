@@ -15,7 +15,7 @@
 //! `expandGlobMember` has an empty static prefix, so the walk starts at the root and the negated pattern is matched
 //! against every walked path. The fork's Cargo tests do not pin this case; the expectations are the source's answer.
 //!
-//! Oversize glob members (S-38 / KD13 / fork bug 3): picomatch 4.0.7 `lib/parse.js` 364–369 throws for input longer
+//! Oversize glob members (a fork bug): picomatch 4.0.7 `lib/parse.js` 364–369 throws for input longer
 //! than `MAX_LENGTH` (65536 UTF-16 units). Such a glob expands to nothing; other members and resolution continue.
 //! Literal members bypass the matcher; supported glob forms within the limit follow the implemented picomatch subset.
 
@@ -107,7 +107,7 @@ fn valid_oversize_and_valid_members_in_one_workspace_leave_the_valid_ones_resolv
 
 #[test]
 fn resolution_goes_on_as_usual_after_an_oversize_member_in_the_same_context() {
-    // KD13, fork bug 3 (S38): picomatch 4.0.7 `lib/parse.js` 364–369 throws for a member over `MAX_LENGTH`, and the fork's
+    // A fork bug: picomatch 4.0.7 `lib/parse.js` 364–369 throws for a member over `MAX_LENGTH`, and the fork's
     // `expandGlobMember` lets it crash the whole crate map. Tessera skips that member only: the aliases before and after
     // it answer 0.95, it gets none, and the other name branches answer as ever in the same context (rust.ts: a local
     // `src/<name>.rs` module 0.6, a `_handler` function 0.8).

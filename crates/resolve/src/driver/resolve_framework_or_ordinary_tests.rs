@@ -124,7 +124,7 @@ mod integration {
         assert!(!edges(&fixture(), &reference("move", "{Win32}.SWP_NOSIZE", "Caller.vb", 3)).iter().any(|e| e.1 == "win32"));
     }
 
-    // The framework-tie tests fake the zone's FrameworkResolver with `Stub`, so they sit in their own module: the
+    // The framework-tie tests fake the crate's FrameworkResolver with `Stub`, so they sit in their own module: the
     // frameworks' `reference` helper would clash with this module's.
     mod framework_tie {
         use super::super::ReferenceResolver;

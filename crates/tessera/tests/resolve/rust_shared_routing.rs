@@ -1,4 +1,5 @@
-//! The U3 shared Rust routing, over the whole extractor and resolver (`Graph`).
+//! The shared Rust routing (the name-strategy fallback, the scoped call chain, the late retry), over the whole
+//! extractor and resolver (`Graph`).
 //!
 //! Ported, Rust half only: fork rust-go-call-shape.test.ts (f2b04c92, the Rust test at lines 83-87: a bare call is never
 //! a method, a std-named chained call needs a receiver named after its owner, a project chain name keeps its match),
@@ -10,7 +11,7 @@
 //! The std-type and no-member chain controls reject project namesakes: a scoped chain must validate the factory's
 //! return type and find the method on that type or a supertype.
 //! A path chain's own path call (`util::Foo::new`) follows the pinned fork resolver at 4fdda779 (rustPathTarget).
-//! Not ported: the Go half of rust-go-call-shape (U3 does not enable Go).
+//! Not ported: the Go half of rust-go-call-shape (this routing does not enable Go).
 
 use crate::support::e2e::Graph;
 use ::shared::EdgeKind;

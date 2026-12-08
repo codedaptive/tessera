@@ -1,13 +1,13 @@
-//! Fork rust-crate-path-calls.test.ts (f2b04c92), the type and trait path cases U1 deferred: cases 4, 5, 9-19 of the fork's
-//! `it` list (the U1 file `rust_crate_path_calls.rs` holds 1, 2, 3, 6, 7, 8 and 20). The whole fork fixture is kept, with
-//! every workspace crate, so each namesake (the crate a caller does not depend on, the inline `mod a`s, the fn-local
-//! `Cache`) is present as in the fork. Paths are the fork's own. The fork's `callsFrom` reads `kind name file`, which is
-//! `calls_from` here. Cases 10 and 14 follow the fork's file at the pin 4fdda779, where their answers differ from
-//! f2b04c92's.
+//! Fork rust-crate-path-calls.test.ts (f2b04c92), the type and trait path cases `rust_crate_path_calls.rs` leaves out:
+//! cases 4, 5, 9-19 of the fork's `it` list (`rust_crate_path_calls.rs` holds 1, 2, 3, 6, 7, 8 and 20). The whole fork
+//! fixture is kept, with every workspace crate, so each namesake (the crate a caller does not depend on, the inline
+//! `mod a`s, the fn-local `Cache`) is present as in the fork. Paths are the fork's own. The fork's `callsFrom` reads
+//! `kind name file`, which is `calls_from` here. Cases 10 and 14 follow the fork's file at the pin 4fdda779, where
+//! their answers differ from f2b04c92's.
 //!
 //! Known limit (case 16, the fork's `it.fails`): the fork's actual answer is pinned as an active test
 //! (`b::Cache::open`, line 19), and the correct answer (`a::Cache::open`, line 10) sits beside it as an ignored test
-//! (R-5, source citation in that test's reason). Nothing else is ignored.
+//! (source citation in that test's reason). Nothing else is ignored.
 
 use crate::support::e2e::Graph;
 use ::shared::EdgeKind;
@@ -547,7 +547,7 @@ fn rit_a_mod_in_the_body_shadows_module_a_so_its_a_path_never_reaches_module_a_s
 
 #[test]
 fn rit_known_limit_fork_actual_a_path_in_order_kit_reaches_b_s_open_not_a_s() {
-    // fork :628-642 (case 16, `it.fails`). The fork's actual answer, pinned active (R-5): `via_order`'s `a::Cache::open()`
+    // fork :628-642 (case 16, `it.fails`). The fork's actual answer, pinned active: `via_order`'s `a::Cache::open()`
     // reaches b's `open` (line 19). Source: name-matcher.ts rustModBlocks (8758-8773) sets a block's `parent` to the
     // innermost enclosing `mod` block, so the function-local `mod a` in `decoy` has the root's (null) parent, as the
     // root's `pub mod a` does; rustSubmodule (8965-8970) takes the first block named `a` with that parent in source
@@ -558,7 +558,7 @@ fn rit_known_limit_fork_actual_a_path_in_order_kit_reaches_b_s_open_not_a_s() {
 }
 
 #[test]
-#[ignore = "R-5 correct answer beside the fork's actual (known limit, fork it.fails at crate-path-calls.test.ts:628-642): \
+#[ignore = "Correct answer beside the fork's actual (known limit, fork it.fails at crate-path-calls.test.ts:628-642): \
             the root's `pub mod a` Cache::open at line 10 is what `a::Cache::open()` names; the fork's name-matcher.ts:8969 \
             walk takes the function-local `mod a` first. Unignore when the same-parent module walk is fixed."]
 fn rit_known_limit_correct_a_path_in_order_kit_reaches_a_s_open() {

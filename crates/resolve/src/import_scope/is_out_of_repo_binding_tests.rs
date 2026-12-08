@@ -18,7 +18,7 @@ fn zut_a_name_bound_from_a_declared_package_or_built_in_is_out_of_repo() {
         ("import path from 'node:path';\n", "path", true),
         ("import delay from 'delay';\n", "delay", true),
         ("const { load } = require('./m');\n", "load", false),
-        // S-168: an undeclared package is the project's namesake.
+        // An undeclared package is the project's namesake.
         ("const pad = require('left-pad');\n", "pad", false),
         ("var request = require('supertest');\n", "other", false),
     ];

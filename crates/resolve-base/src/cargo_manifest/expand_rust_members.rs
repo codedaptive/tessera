@@ -45,7 +45,8 @@ fn expand_glob(member: &str, first_glob: usize, ctx: &dyn ResolutionContext) -> 
     let mut out = Vec::new();
     let matcher = match CargoGlob::new(member) {
         Ok(matcher) => matcher,
-        // S-38 / KD13 / fork bug 3: picomatch crashes on oversized patterns; skip instead of aborting the workspace.
+        // A fork bug: picomatch crashes on a pattern past its 65,536-unit limit; such a member matches nothing here
+        // instead of aborting the workspace.
         Err(CargoGlobError::TooLong { .. }) => return out,
         // These inputs also crash the fork. Empty input is filtered out by its extractQuotedValues before expansion.
         Err(CargoGlobError::Throws { .. }) => return out,

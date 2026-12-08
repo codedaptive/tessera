@@ -9,7 +9,7 @@ fn zut_python_all_commented_entry_counts_as_the_fork_reads_it() {
 }
 
 #[test]
-#[ignore = "fork-faithful, disputed: fork 4fdda779 import-resolver.ts:1199-1203 gives shown and hidden; correct answer pinned under R-5 + S-7 item 3"]
+#[ignore = "fork-faithful, disputed: fork 4fdda779 import-resolver.ts:1199-1203 gives shown and hidden; correct answer"]
 fn zut_correct_python_all_commented_entry_is_not_exported() {
     let expected = ["shown".to_string()].into_iter().collect();
     assert_eq!(python_star_exports("__all__ = [\n    \"shown\",\n    # \"hidden\",\n]\n"), Some(expected));
@@ -22,7 +22,7 @@ fn zut_python_all_mixed_list_keeps_its_literals_as_the_fork_does() {
 }
 
 #[test]
-#[ignore = "fork-faithful, disputed: fork 4fdda779 import-resolver.ts:1199-1203 gives shown; correct answer pinned under R-5 + S-7 item 3"]
+#[ignore = "fork-faithful, disputed: fork 4fdda779 import-resolver.ts:1199-1203 gives shown; correct answer"]
 fn zut_correct_python_all_mixed_list_is_unknown() {
     assert_eq!(python_star_exports("__all__ = [\"shown\", dynamic_name]\n"), None);
 }

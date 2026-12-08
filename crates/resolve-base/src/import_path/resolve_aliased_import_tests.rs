@@ -43,12 +43,12 @@ mod integration {
 
     #[test]
     fn zit_row_14_fork_directory_shadows_later_file() {
-        // Fork bug row 14: import-resolver.ts:1457-1528 accepts the first directory candidate.
+        // Fork bug: import-resolver.ts:1457-1528 accepts the first directory candidate.
         assert_eq!(row_14_resolution().as_deref(), Some("a/thing"));
     }
 
     #[test]
-    #[ignore = "fork bug row 14: a directory paths candidate shadows a later file candidate (import-resolver.ts:1457-1528); tsc takes the file"]
+    #[ignore = "fork bug: a directory paths candidate shadows a later file candidate (import-resolver.ts:1457-1528); tsc takes the file"]
     fn zit_row_14_tsc_takes_later_file() {
         assert_eq!(row_14_resolution().as_deref(), Some("b/thing.ts"));
     }
