@@ -232,7 +232,8 @@ Test-only items are not listed.
   worktree functions that ask git take a `&dyn Vcs`; the notice, the warning and `pick_nearest_indexed_sibling` take
   none. Calls through `GitVcs` are ccvcslib's bounded reads (10 s without progress, 60 s in all); its copy, write and
   build-id calls are unbounded (ccvcslib's `Vcs` doc names them).
-- **crate `vcs`** (sync's since TS-WALLS, Bob 2026-11-20): re-exports the part of ccvcslib v0.2.1's public surface this
+- **crate `vcs`** (sync's): its `src/` holds only `lib.rs`, one `pub use` that re-exports the part of ccvcslib
+  v0.6.3's public surface (the workspace pins tag `v0.6.3`) this
   workspace uses: `Vcs`, `GitVcs`, `GitEnvPolicy`, `VcsError`, `VcsFailure` and the answer types. It spawns nothing
   itself. Tools' version-control calls go through ccvcslib:
   tool-support calls it directly (as do the `shared::git` helpers it uses), tool-blast and tool-orphans through
