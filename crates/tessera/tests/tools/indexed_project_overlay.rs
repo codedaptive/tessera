@@ -366,7 +366,7 @@ fn zit_overlay_tools_answer_merged_rows() {
     for symbol in ["RemovedOnly", "DeletedOnly"] {
         let result = handle_node(&project, &args(json!({"symbol":symbol})), None);
         assert!(
-            result.content[0].text.contains("not found"),
+            result.content[0].text.contains(&format!("No symbol \"{symbol}\" found in the index")),
             "node-{symbol}: {}",
             result.content[0].text
         );
@@ -453,7 +453,7 @@ fn zit_overlay_stack_answers_merged_rows_of_every_layer() {
     for name in ["RemovedOnly", "DeletedOnly"] {
         assert!(!answer.contains(name), "unexpected {name}: {answer}");
         let result = handle_node(&project, &args(json!({"symbol":name})), None);
-        assert!(result.content[0].text.contains("not found"), "{name}: {}", result.content[0].text);
+        assert!(result.content[0].text.contains(&format!("No symbol \"{name}\" found in the index")), "{name}: {}", result.content[0].text);
     }
     let hits = project.search_nodes("TopOnly", &[], 100).unwrap();
     assert!(hits.iter().any(|hit| hit.node.id == "top"), "{hits:?}");
@@ -522,7 +522,7 @@ fn zit_overlay_search_equals_one_synced_index() {
 }
 
 #[test]
-fn zit_overlay_stale_layer_reads_fail_in_plain_words() {
+fn zit_overlay_stale_layer_search_fails_in_plain_words() {
     let f = fixture("overlay-stale");
     let writer = Store::open_writer(&database_path(&f.base)).unwrap();
     let nodes = [node("later", NodeKind::Function, "Later", "later.rs", 1)];
@@ -535,15 +535,5 @@ fn zit_overlay_stale_layer_reads_fail_in_plain_words() {
     assert!(
         search_error.contains("rebuild the overlay"),
         "{search_error}"
-    );
-    let result = tool_nav::handlers::callers::handle_callers::handle_callers(
-        &project,
-        &args(json!({"symbol":"KeptUnique"})),
-        None,
-    );
-    assert!(
-        result.content[0].text.contains("rebuild the overlay"),
-        "{}",
-        result.content[0].text
     );
 }

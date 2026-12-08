@@ -1,5 +1,0 @@
-handlers::xiu_symbol::indexes_path_tests::zut_indexes_path
-handlers::xiu_symbol::root_relative_tests::zut_root_relative
-handlers::xiu_symbol::symbol_answer_of_tests::zut_symbol_answer_of
-handlers::xiu_symbol::symbol_definition_tests::zut_symbol_definition
-handlers::xiu_symbol::symbols_in_definition_tests::zut_symbols_in_definition

@@ -9,15 +9,15 @@ fn the_line_says_complete_or_lists_reasons_in_rule_46_order() {
     let rows = [
         (vec![], "Complete."),
         (
-            vec![reason(ReasonKind::NotIndexed, "1 file failed to parse")],
-            "May be missing edges: 1 file failed to parse",
+            vec![reason(ReasonKind::NotIndexed, "1 file not in the index")],
+            "May be missing edges: 1 file not in the index",
         ),
         (
             vec![
-                reason(ReasonKind::NotIndexed, "1 file failed to parse"),
+                reason(ReasonKind::NotIndexed, "1 file not in the index"),
                 reason(ReasonKind::Unresolved, "3 unresolved references named parse"),
             ],
-            "May be missing edges: 3 unresolved references named parse; 1 file failed to parse",
+            "May be missing edges: 3 unresolved references named parse; 1 file not in the index",
         ),
         (
             vec![

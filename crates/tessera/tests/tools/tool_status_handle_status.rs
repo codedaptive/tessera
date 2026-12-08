@@ -12,13 +12,22 @@ use ::tool_support::project::test_project::TestProject;
 use ::tool_status::handlers::status::handle_status_with_measure::handle_status_with_measure;
 
 #[test]
+fn zit_status_index_state_after_languages() {
+    let project = TestProject::new("status-index-state", &[("a.rs", Language::Rust, 2)], false);
+    let result = ::tool_status::handlers::status::handle_status::handle_status(&project.open(), &Map::new(), None);
+    assert!(!result.is_error);
+    let text = &result.content[0].text;
+    assert!(text.ends_with("**Languages:**\n- rust: 1\n\nIndex: no revision write 1"), "{text}");
+}
+
+#[test]
 fn rit_answers_the_status_text_of_the_project() {
     let project = TestProject::new("status", &[("a.rs", Language::Rust, 2)], false);
     let result = handle_status_with_measure(&project.open(), &Map::new(), None, |_, _, _| Ok(None));
     assert!(!result.is_error);
     let text = &result.content[0].text;
     assert!(text.starts_with("**CodeGraph Status**\n\n**Files indexed:** 1\n**Total nodes:** 2\n"));
-    assert!(text.ends_with("**Languages:**\n- rust: 1"), "{text}");
+    assert!(text.ends_with("**Languages:**\n- rust: 1\n\nIndex: no revision write 1"), "{text}");
 }
 
 #[test]

@@ -244,11 +244,11 @@ fn missing_symbol((which, incomplete): (&str, bool)) {
         "callees" => handle_callees(&project, args.as_object().unwrap(), None),
         _ => unreachable!(),
     };
-    let line = if which == "callees" { "" } else if incomplete {
+    let line = if incomplete {
         "May be missing edges: the index's last build or sync did not finish\n"
-    } else { "Complete.\n" };
+    } else if which == "callees" { "" } else { "Complete.\n" };
     assert!(!result.is_error);
-    assert_eq!(result.content[0].text, format!("Symbol \"zzzqqq\" not found in the codebase\n\n{line}Index: {REVISION} write {writes}"));
+    assert_eq!(result.content[0].text, format!("No symbol \"zzzqqq\" found in the index\n\n{line}Index: {REVISION} write {writes}"));
 }
 cases!(missing_symbol;
     zit_index_state_missing_callers_complete: ("callers", false),
@@ -258,13 +258,13 @@ cases!(missing_symbol;
     zit_index_state_missing_callees: ("callees", true),
 );
 
-/// Record the indexed file `path` as failed to parse (one extraction error) in an index job begun and finished at `at`
+/// Record the indexed file `path` as failed to parse (one `parse_error`) in an index job begun and finished at `at`
 /// with `metadata`, and return the store's write count after it.
 pub(super) fn mark_parse_failure(store: &Store, path: &str, at: i64, metadata: &[(&str, &str)]) -> u64 {
     let mut file = store.file_by_path(path).unwrap().unwrap();
     file.errors = Some(vec![::shared::ExtractionError {
         message: "extraction failed".into(), file_path: Some(path.into()),
-        line: None, column: None, severity: ::shared::Severity::Error, code: None,
+        line: None, column: None, severity: ::shared::Severity::Error, code: Some("parse_error".into()),
     }]);
     store.begin_index_job(at).unwrap();
     store.finish_index_job(&StoreBatch { files: &[file], ..StoreBatch::default() }, metadata, at).unwrap().1
@@ -281,7 +281,7 @@ fn missing_symbol_not_indexed(which: &str) {
         _ => unreachable!(),
     };
     assert!(!result.is_error);
-    assert_eq!(result.content[0].text, format!("Symbol \"zzzqqq\" not found in the codebase\n\nMay be missing edges: 1 file failed to parse\nIndex: {REVISION} write {writes}"));
+    assert_eq!(result.content[0].text, format!("No symbol \"zzzqqq\" found in the index\n\nMay be missing edges: 1 file not in the index\nIndex: {REVISION} write {writes}"));
 }
 cases!(missing_symbol_not_indexed;
     zit_index_state_missing_callers_not_indexed: "callers",

@@ -1,6 +1,8 @@
 //! Shared helpers for Xiu's answers: the hash of a file's bytes as read from disk, whether it is stale against its
 //! index record (`is_stale`, and `file_stale` against the record the index holds now), the one bounded sync that
-//! catches a stale file up (`catch_up`), the byte span of a stored line and column range in raw disk bytes, the
+//! catches a stale file up (`catch_up`), whether the folder's checked-out revision has moved since the index recorded
+//! one (`revision_moved`, git's answer `folder_revision_moved`, its `RevisionMove`) and which used files differ since
+//! the recorded revision (`moved_files`, git's answer `folder_moved_files`), the byte span of a stored line and column range in raw disk bytes, the
 //! symbol id, and the answers' shapes and JSON. It also holds the symbol lookup the answers share: a query read as an
 //! id (`id_file`, with `root_relative`), the nodes it names (`symbol_lookup`), whether a catch-up may change the
 //! answer (`behind`), one node as an answer (`symbol_answer_of`), the miss (`not_found`), the not-indexed
@@ -9,7 +11,8 @@
 //! answers' `files` array (`files_json`). The A1 and A2 tools that use them are tool-symbol's
 //! `handlers::xiu_symbol`, and the B1-B3 tools are tool-orphans' `handlers::{references, reachable, orphaned_by}`;
 //! tool-node's `is_file_stale_on_disk` also uses `is_stale`. `catch_up` is used by tool-symbol, tool-explore's
-//! `explore_parts`, tool-node, `lookup_target` and `read_caught_up`.
+//! `explore_parts`, tool-node, `lookup_target` and `read_caught_up`; `folder_revision_moved` and `folder_moved_files`
+//! by `explore_parts`.
 
 pub mod answer_of;
 pub mod behind;
@@ -19,11 +22,16 @@ pub mod candidates_json;
 pub mod catch_up;
 pub mod file_stale;
 pub mod files_json;
+pub mod folder_moved_files;
+pub mod folder_revision_moved;
 pub mod id_file;
 pub mod indexes_path;
 pub mod is_stale;
 pub mod lookup_target;
+pub mod moved_files;
 pub mod not_found;
+pub mod revision_move;
+pub mod revision_moved;
 pub mod root_relative;
 pub mod symbol_answer;
 pub mod symbol_answer_of;
@@ -42,11 +50,16 @@ pub use candidates_json::candidates_json;
 pub use catch_up::catch_up;
 pub use file_stale::file_stale;
 pub use files_json::files_json;
+pub use folder_moved_files::folder_moved_files;
+pub use folder_revision_moved::folder_revision_moved;
 pub use id_file::id_file;
 pub use indexes_path::{indexes_path, NOT_INDEXED};
 pub use is_stale::is_stale;
 pub use lookup_target::lookup_target;
+pub use moved_files::moved_files;
 pub use not_found::not_found;
+pub use revision_move::RevisionMove;
+pub use revision_moved::revision_moved;
 pub use root_relative::root_relative;
 pub use symbol_answer::SymbolAnswer;
 pub use symbol_answer_of::symbol_answer_of;
@@ -64,7 +77,11 @@ mod catch_up_tests;
 #[cfg(test)]
 mod indexes_path_tests;
 #[cfg(test)]
+mod moved_files_tests;
+#[cfg(test)]
 mod not_found_tests;
+#[cfg(test)]
+mod revision_moved_tests;
 #[cfg(test)]
 mod root_relative_tests;
 #[cfg(test)]

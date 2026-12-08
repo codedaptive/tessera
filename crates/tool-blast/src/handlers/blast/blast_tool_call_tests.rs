@@ -47,6 +47,7 @@ mod integration {
     use super::*;
     use ::server_core::protocol::{FreshSync, FreshSyncError};
     use ::shared::test_repo::git;
+    use ::store::StoreBatch;
     use std::path::{Path, PathBuf};
 
     #[derive(Default)]
@@ -65,7 +66,9 @@ mod integration {
         let root = tmp.path.clone();
         git(&root, &["init", "-q"]);
         git(&root, &["commit", "--allow-empty", "-q", "-m", "init"]);
-        Store::open_writer(&database_path(&root)).unwrap().close().unwrap();
+        let writer = Store::open_writer(&database_path(&root)).unwrap();
+        writer.finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
+        writer.close().unwrap();
         std::fs::write(root.join("pending.rs"), "fn pending() {}\n").unwrap();
         let opener: ProjectOpener = Arc::new(open_indexed_project);
         let call = ToolCall {

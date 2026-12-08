@@ -80,7 +80,7 @@ mod zit_index_state_all_answers_end_with_index_lines {
         grep_no_match: ("grep", json!({"pattern":"zzmissingxyz"}), "zzmissingxyz"),
         suspects: ("suspects", json!({}), "suspect"),
         node_symbol: ("node", json!({"symbol":"target"}), "src/lib.rs"),
-        node_symbol_not_found: ("node", json!({"symbol":"zzmissingxyz"}), "not found"),
+        node_symbol_not_found: ("node", json!({"symbol":"zzmissingxyz"}), "No symbol \"zzmissingxyz\" found in the index"),
         node_file_view: ("node", json!({"file":"src/lib.rs"}), "target"),
         explore: ("explore", json!({"query":"target"}), "src/lib.rs"),
     );

@@ -44,12 +44,12 @@ fn rit_one_definition_is_the_flat_list_with_labels() {
     let callers = answer(&project, NeighbourSide::Callers, json!({"symbol": "run"}));
     assert_eq!(
         callers,
-        "**Callers of run (2 found)**\n\n- main (function) - src/main.rs:3\n- serve (function) - src/serve.rs:7 — via import\n\nMay be missing edges: the index's last build or sync did not finish\nIndex: no revision write 0"
+        "**Callers of run (2 found)**\n\n- main (function) - src/main.rs:3\n- serve (function) - src/serve.rs:7 — via import\n\nComplete.\nIndex: no revision write 1"
     );
     let callees = answer(&project, NeighbourSide::Callees, json!({"symbol": "run"}));
     assert_eq!(
         callees,
-        "**Callees of run (2 found)**\n\n- helper (function) - src/cli.rs:30\n- new (method) - src/shape.rs:2 — via instantiation\n\nIndex: no revision write 0"
+        "**Callees of run (2 found)**\n\n- helper (function) - src/cli.rs:30\n- new (method) - src/shape.rs:2 — via instantiation\n\nIndex: no revision write 1"
     );
 }
 
@@ -63,21 +63,21 @@ fn rit_the_limit_cut_is_said() {
     );
     assert_eq!(
         text,
-        "**Callers of run (1 found)**\n\n- main (function) - src/main.rs:3\n\n> Showing 1 of 2 callers; pass `limit` (up to 100) to widen.\n\nMay be missing edges: cut short by the limit of 1; the index's last build or sync did not finish\nIndex: no revision write 0"
+        "**Callers of run (1 found)**\n\n- main (function) - src/main.rs:3\n\n> Showing 1 of 2 callers; pass `limit` (up to 100) to widen.\n\nMay be missing edges: cut short by the limit of 1\nIndex: no revision write 1"
     );
 }
 
 #[test]
-fn rit_none_found_and_not_found_have_the_forks_answers() {
+fn rit_none_found_and_not_found_answers() {
     let project = project("neighbours-none");
     let none = answer(&project, NeighbourSide::Callers, json!({"symbol": "main"}));
-    assert_eq!(none, "No callers found in the index for \"main\"\n\nMay be missing edges: the index's last build or sync did not finish\nIndex: no revision write 0");
+    assert_eq!(none, "No callers found in the index for \"main\"\n\nComplete.\nIndex: no revision write 1");
     let missing = answer(
         &project,
         NeighbourSide::Callees,
         json!({"symbol": "zzzqqq"}),
     );
-    assert_eq!(missing, "Symbol \"zzzqqq\" not found in the codebase\n\nIndex: no revision write 0");
+    assert_eq!(missing, "No symbol \"zzzqqq\" found in the index\n\nIndex: no revision write 1");
 }
 
 #[test]
@@ -115,7 +115,7 @@ fn rit_several_definitions_get_a_section_each_and_file_narrows() {
         text,
         "**Callers of insert — 2 distinct definitions (narrow with `file`)**\n\n\
          **Fed::insert** (method) — src/fed.rs:31\n- (no callers found in the index)\n\n\
-         **Outbox::insert** (method) — src/outbox.rs:44\n- append (method) - src/outbox.rs:76\n\nMay be missing edges: dynamic dispatch can reach insert; the index's last build or sync did not finish\nIndex: no revision write 0"
+         **Outbox::insert** (method) — src/outbox.rs:44\n- append (method) - src/outbox.rs:76\n\nMay be missing edges: dynamic dispatch can reach insert\nIndex: no revision write 1"
     );
     let narrowed = answer(
         &project,
@@ -124,7 +124,7 @@ fn rit_several_definitions_get_a_section_each_and_file_narrows() {
     );
     assert_eq!(
         narrowed,
-        "**Callers of insert (1 found)**\n\n- append (method) - src/outbox.rs:76\n\nMay be missing edges: dynamic dispatch can reach insert; the index's last build or sync did not finish\nIndex: no revision write 0"
+        "**Callers of insert (1 found)**\n\n- append (method) - src/outbox.rs:76\n\nMay be missing edges: dynamic dispatch can reach insert\nIndex: no revision write 1"
     );
     let unmatched = answer(
         &project,
@@ -132,7 +132,7 @@ fn rit_several_definitions_get_a_section_each_and_file_narrows() {
         json!({"symbol": "insert", "file": "nope.rs"}),
     );
     assert!(unmatched.ends_with(
-        "\n\n> **Note:** no definition of \"insert\" matches file \"nope.rs\" — showing all definitions instead.\n\nMay be missing edges: dynamic dispatch can reach insert; the index's last build or sync did not finish\nIndex: no revision write 0"
+        "\n\n> **Note:** no definition of \"insert\" matches file \"nope.rs\" — showing all definitions instead.\n\nMay be missing edges: dynamic dispatch can reach insert\nIndex: no revision write 1"
     ));
 }
 

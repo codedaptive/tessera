@@ -16,10 +16,11 @@ use super::status_facts::StatusFacts;
 /// availability from `project`, with the running binary's package version and extraction version, and the index build
 /// stamps (the version and extraction version it was built with, and whether a re-index is recommended).
 /// The measurement receives the open project's root, reader, the project's codegraph.json scan and the default bound
-/// and clock through `read_status_changes`; its errors mean unknown changes, while other store errors keep their text.
+/// and clock through `read_status_changes`, at most once per call (`FnMut`, so a retried one-state read can call it
+/// again); its errors mean unknown changes, while other store errors keep their text.
 pub(super) fn read_status_facts_with_measure(
     project: &IndexedProject,
-    measure: impl FnOnce(
+    measure: impl FnMut(
         &Path,
         &Store,
         &ChangesSinceIndexOptions<'_>,

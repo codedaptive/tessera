@@ -16,6 +16,7 @@ use vcs::{Revision, Vcs};
 /// query did not run (the index has not caught up with that many files); then `find_orphans`, its completeness
 /// (`orphans_completeness`), and the report with its format (`json` for the format `json`), its `index_state` and
 /// `stale_files` left empty for the caller that knows the state it was read from and the files that differ on disk.
+/// `unheld` is the count of paths a sparse folder with no base does not hold, added to the `not-indexed` reason.
 /// A search that cannot run or a name the text-mention check cannot settle is `ReadGuidance` (`✗ <message>`) with no
 /// used paths and why its query did not run. Only a failed store read is an `Err`.
 /// `io` builds the file reads and search from the merge base (the pre-image is read there): it is called once, with
@@ -27,6 +28,7 @@ pub fn run_orphans<'a>(
     io: &dyn Fn(&Revision) -> Box<dyn OrphansIo + 'a>,
     root: &Path,
     args: &OrphansArgs,
+    unheld: usize,
 ) -> Result<OrphansAnswer, StoreError> {
     let (diff, merge_base, json) = match checked(vcs, root, args) {
         Ok(passed) => passed,
@@ -46,7 +48,7 @@ pub fn run_orphans<'a>(
             return Ok(not_run(&msg, "the text-mention check could not settle a name".into()))
         }
     };
-    let completeness = orphans_completeness(&report, store, files)?;
+    let completeness = orphans_completeness(&report, store, files, unheld)?;
     let output = OrphansOutput {
         basis: diff.basis,
         merge_base,

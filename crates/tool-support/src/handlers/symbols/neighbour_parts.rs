@@ -25,11 +25,11 @@ use serde_json::{Map, Value};
 /// (`neighbour_sections`); the unlinked-callers note is `unlinked_suffix`. A lookup or
 /// traversal failure is `Failed` (`tool_failure`), with no further text. The answer's `body` is the listing, which
 /// may be cut; its `tail` is kept whole: the single empty answer (`No callers found in the index for "X"`) or
-/// `Symbol "X" not found in the codebase` with their notes, and, on a callers answer that prints no callers for a
+/// `No symbol "X" found in the index` with their notes, and, on a callers answer that prints no callers for a
 /// definition (that single answer or a section's `- (no callers found in the index)`), the unlinked-callers note when
 /// failed references carry the definitions' name. Completeness (SPEC-codegraph-server rules 45-47): a callers answer
 /// for a found symbol carries `callers_completeness` over the callers it prints, a callers answer for a symbol not
-/// found carries `not_found_completeness`, and callees carry none. Used files (rule 53): a found symbol's answer
+/// found carries `not_found_completeness`, and callees carry none of their own. Used files (rule 53): a found symbol's answer
 /// carries the records (`used_records`) of the definitions' files then the shown neighbours' files; a symbol not
 /// found uses no files.
 pub(crate) fn neighbour_parts(
@@ -50,7 +50,7 @@ pub(crate) fn neighbour_parts(
         return OneStateAnswer::Failed(tool_failure(&err.to_string()));
     }
     if matches.nodes.is_empty() {
-        let tail = format!("Symbol \"{symbol}\" not found in the codebase{}", matches.note);
+        let tail = format!("No symbol \"{symbol}\" found in the index{}", matches.note);
         let completeness = match side {
             NeighbourSide::Callers => match not_found_completeness(project, symbol) {
                 Ok(judged) => Some(judged),

@@ -14,7 +14,9 @@ use serde_json::{Map, Value};
 /// with the `not-run` reason saying why its query did not run), then its `Stale:` and `Index:` lines, or with `format`
 /// json is the JSON object of `message`, `completeness`, `indexState` and `staleFiles`; a refusal before the read has
 /// none of these.
-/// Only a failed store read (`orphans_text`'s `Err`) is a tool failure. The worktree notice is the caller's
+/// An index layer not caught up over its base's new revision answers (`orphans_text`) the catch-up guidance with its
+/// `not-run` completeness, in the same two forms. Only a failed store read that is not a stale layer (`orphans_text`'s
+/// `Err`) is a tool failure. The worktree notice is the caller's
 /// (`_mismatch` is unread).
 pub fn handle_orphans(
     project: &IndexedProject,

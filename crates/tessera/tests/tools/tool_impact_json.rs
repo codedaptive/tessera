@@ -141,12 +141,12 @@ fn zit_missing_impact_json_has_empty_results() {
     assert!(value["note"]
         .as_str()
         .unwrap()
-        .starts_with("Symbol \"NoSuchImpactSymbol\" not found in the codebase"));
+        .starts_with("No symbol \"NoSuchImpactSymbol\" found in the index"));
     assert_eq!(
         value["completeness"],
         json!({
             "complete": false,
-            "reasons": [{"kind": "not-indexed", "detail": "1 file failed to parse"}]
+            "reasons": [{"kind": "not-indexed", "detail": "1 file not in the index"}]
         })
     );
     assert_eq!(value["indexState"][0]["revision"], "fixture-revision");

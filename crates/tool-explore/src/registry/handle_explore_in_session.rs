@@ -38,8 +38,8 @@ pub(super) fn handle_explore_in_session(
     // Keep the lock through recording so another call cannot build against the same old view.
     // Only the resolved project's answer is built here; dispatch and admission stay outside the lock.
     // The answer is read in one state of the index (`explore_parts`), its build tried again while a write moves the
-    // index. When that read shows a stale file, the root is caught up once through the session's `fresh_sync` and
-    // read once more; only the emission of the read answered is recorded, once, and its diagnostics written once.
+    // index. When that read shows a stale file or the folder's revision moved from the one recorded, the root is caught
+    // up once through the session's `fresh_sync` and read once more; only the emission of the read answered is recorded, once, and its diagnostics written once.
     let view = state.view();
     let prior = view_for_project(Some(&view), &project.root().to_string_lossy());
     let query = match required_string(args, "query") {

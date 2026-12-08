@@ -17,8 +17,6 @@ pub use nothing_in_focus_text::nothing_in_focus_text;
 pub use session_focus_arg::SESSION_FOCUS_ARG;
 pub use split_by_focus::split_by_focus;
 #[cfg(test)]
-mod focus_prefixes_for_index_tests;
-#[cfg(test)]
 mod focus_prefixes_of_call_tests;
 #[cfg(test)]
 mod in_focus_tests;

@@ -1,7 +1,7 @@
 use ::tool_parse_check::handlers::xiu_imports::answer_imports;
 use serde_json::{json, Value};
 
-use crate::xiu_c_fixture::{assert_hash, json_answer, Repo};
+use crate::xiu_c_fixture::{assert_hash, json_answer, RecordingFreshSync, Repo, SyncingFreshSync};
 
 fn check(file: &str, imports: Value) {
     let repo = Repo::new();
@@ -43,9 +43,97 @@ fn zit_xiu_imports_stale() {
     assert!(result["indexState"].is_array());
 }
 
+fn assert_unsupported(result: &Value) {
+    assert_eq!(result["unsupported"], "not supported for javascript yet", "{result}");
+    assert!(result["indexState"].is_array(), "{result}");
+    assert_eq!(result.as_object().unwrap().len(), 2, "{result}");
+}
+
 #[test]
 fn zit_xiu_imports_unsupported() {
     let repo = Repo::new();
     let args = json!({"file":"other.js"});
-    assert_eq!(json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None)), json!({"unsupported":"not supported for javascript yet"}));
+    let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
+    assert_unsupported(&result);
+}
+
+#[test]
+fn zit_xiu_imports_unsupported_stale_skips_sync() {
+    let repo = Repo::new();
+    std::fs::write(repo.dir.path.join("other.js"), "export function changed() {}\n").unwrap();
+    let sync = RecordingFreshSync::default();
+    let args = json!({"file":"other.js"});
+    let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));
+    assert!(sync.0.lock().unwrap().is_empty());
+    assert_unsupported(&result);
+}
+
+fn assert_missing(result: &Value, file: &str, stale: bool) {
+    assert_eq!(result["file"], file, "{result}");
+    assert_eq!(result.get("hash"), Some(&Value::Null), "{result}");
+    assert_eq!(result["stale"], stale, "{result}");
+    assert_eq!(result["imports"], json!([]), "{result}");
+    assert!(result["indexState"].is_array(), "{result}");
+}
+
+#[test]
+fn zit_xiu_imports_deleted_synced() {
+    let repo = Repo::new();
+    std::fs::remove_file(repo.dir.path.join("src/orphan.rs")).unwrap();
+    let sync = SyncingFreshSync::default();
+    let args = json!({"file":"src/orphan.rs"});
+    let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));
+    assert!(sync.0.lock().unwrap().contains(&repo.dir.path));
+    assert_missing(&result, "src/orphan.rs", false);
+}
+
+#[test]
+fn zit_xiu_imports_deleted_sync_incomplete() {
+    let repo = Repo::new();
+    std::fs::remove_file(repo.dir.path.join("src/orphan.rs")).unwrap();
+    let sync = RecordingFreshSync::default();
+    let args = json!({"file":"src/orphan.rs"});
+    let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));
+    assert!(!sync.0.lock().unwrap().is_empty());
+    assert_missing(&result, "src/orphan.rs", true);
+}
+
+fn check_never_existing(file: &str, not_indexed: bool) {
+    let repo = Repo::new();
+    let args = json!({"file":file});
+    let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
+    assert_missing(&result, file, false);
+    if not_indexed {
+        assert_eq!(result["not_indexed"], ::tool_support::handlers::xiu::NOT_INDEXED);
+    } else {
+        assert!(result.get("not_indexed").is_none(), "{result}");
+    }
+}
+
+macro_rules! missing_rows {
+    ($(($name:ident, $file:expr, $not_indexed:expr)),+ $(,)?) => {
+        $(#[test] fn $name() { check_never_existing($file, $not_indexed); })+
+    };
+}
+missing_rows!(
+    (zit_xiu_imports_never_existing_rust, "src/never.rs", false),
+    (zit_xiu_imports_never_existing_unindexed, "notes.txt", true),
+);
+
+#[test]
+fn zit_xiu_imports_never_existing_unsupported() {
+    let repo = Repo::new();
+    let args = json!({"file":"src/never.js"});
+    let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
+    assert_unsupported(&result);
+}
+
+#[test]
+fn zit_xiu_imports_outside_root() {
+    let repo = Repo::new();
+    let args = json!({"file":"../outside.rs"});
+    let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
+    assert!(result["not_found"].as_str().is_some_and(|s| !s.is_empty()), "{result}");
+    assert_eq!(result["imports"], json!([]));
+    assert!(result.get("hash").is_none(), "{result}");
 }

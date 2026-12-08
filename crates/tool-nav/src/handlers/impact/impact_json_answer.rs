@@ -17,13 +17,13 @@ use super::look_up_impact::look_up_impact;
 /// `answer_json_in_one_state`: `impact_json` over the full radius of every definition (`look_up_impact`; session focus
 /// is not applied, as in the CLI), pretty-printed as `body`, never cut, with an empty `tail`, the lookup's
 /// completeness and its used files. A `file` that matched no definition gives the CLI's `note`; a symbol not found has
-/// no definitions, the `note` `Symbol "X" not found in the codebase` with its did-you-mean note, and the completeness
+/// no definitions, the `note` `No symbol "X" found in the index` with its did-you-mean note, and the completeness
 /// `not_found_completeness` judges, as the text answer has. A failed store read is `Failed` (`tool_failure`).
 pub(crate) fn impact_json_answer(project: &IndexedProject, args: &Map<String, Value>, symbol: &str) -> OneStateAnswer {
     let (body, completeness, used) = match look_up_impact(project, args, symbol) {
         Err(err) => return OneStateAnswer::Failed(tool_failure(&err.to_string())),
         Ok(ImpactLookup::NotFound { depth, file, note, completeness }) => {
-            let note = format!("Symbol \"{symbol}\" not found in the codebase{note}");
+            let note = format!("No symbol \"{symbol}\" found in the index{note}");
             (impact_json(symbol, depth, file, false, Some(&note), &[], &[]), completeness, Vec::new())
         }
         Ok(ImpactLookup::Found { depth, file, grouped, radii, completeness, used, .. }) => {

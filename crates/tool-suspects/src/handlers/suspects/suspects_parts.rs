@@ -12,7 +12,7 @@ use ::tool_support::project::IndexedProject;
 /// The ranked suspects of `project` for checked `args` (fork `suspectsTool.handle`), as `handle_suspects` runs it
 /// inside one state: the report in `args.format` (`run_suspects`) is the `body`, which the text answer may cut and
 /// the JSON answer never does. The project's facts are read through a `StoreContext` over its store and root. Its
-/// used files are the files the shown targets and edges name (`used_records`); it has no completeness line. A failed
+/// used files are the files the shown targets and edges name (`used_records`); it has no completeness line of its own. A failed
 /// store read is `Failed` (`tool_failure`).
 pub(crate) fn suspects_parts(project: &IndexedProject, args: &SuspectsArgs) -> OneStateAnswer {
     let store = project.graph().store();

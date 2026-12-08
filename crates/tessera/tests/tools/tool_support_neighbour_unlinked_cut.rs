@@ -61,7 +61,7 @@ fn rit_unlinked_note_survives_truncated_sectioned_callers() {
     let text = answer(&fixture, NeighbourSide::Callers, json!({"symbol": "target", "limit": 100}));
     assert!(text.contains("- (no callers found in the index)"));
     assert!(text.contains("... (output truncated)"));
-    assert!(text.ends_with("\n\n> 3 references named \"target\" were not linked to any definition; callers may be among them:\n> - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26\n\nMay be missing edges: 3 unresolved references named target; cut short by the 15,000-unit output cap; the index's last build or sync did not finish\nIndex: no revision write 0"), "unlinked note, completeness line or index line missing after truncation");
+    assert!(text.ends_with("\n\n> 3 references named \"target\" were not linked to any definition; callers may be among them:\n> - src/lib.rs:24\n> - src/lib.rs:25\n> - src/lib.rs:26\n\nMay be missing edges: 3 unresolved references named target; cut short by the 15,000-unit output cap\nIndex: no revision write 1"), "unlinked note, completeness line or index line missing after truncation");
     let cut = text.split("\n\n> 3 references named").next().unwrap();
     // Before the busy-1 rows: header 67 + 1, blank 1, a.rs heading 34 + 1, no-callers row 33 + 1, blank 1, b.rs
     // heading 34 + 1 (174), busy-0's 100 rows of 118 + digits + 1 (12,092), blank 1, d.rs heading 34 + 1: 12,302.

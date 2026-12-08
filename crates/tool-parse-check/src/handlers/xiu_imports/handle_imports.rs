@@ -1,6 +1,6 @@
 //! `handle_imports`: C2's answer for a caller with no fresh-sync handle.
 //!
-//! No sibling test: it only calls `answer_imports`, which the ZITs of
+//! No sibling test: it only calls `answer_imports`, which the integration tests of
 //! crates/tool-parse-check/tests/parse_check/xiu_imports.rs prove.
 
 use super::answer_imports;

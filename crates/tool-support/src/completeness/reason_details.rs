@@ -18,7 +18,7 @@ pub fn reason_details(kind: ReasonKind, count: usize, names: &[&str]) -> Option<
         }
         ReasonKind::NameOnly if counted => format!("{count} edge{s} bound by name only"),
         ReasonKind::Dynamic if named => format!("dynamic dispatch can reach {}", name_list(names)),
-        ReasonKind::NotIndexed if counted => format!("{count} file{s} failed to parse"),
+        ReasonKind::NotIndexed if counted => format!("{count} file{s} not in the index"),
         ReasonKind::Stale if counted && named => {
             let verb = if count == 1 { "differs" } else { "differ" };
             format!("{count} file{s} {verb} on disk from the index: {}", name_list(names))

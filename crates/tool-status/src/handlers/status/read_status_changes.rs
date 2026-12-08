@@ -14,10 +14,11 @@ use super::change_counts::ChangeCounts;
 
 /// Use the open project's root and reader so call arguments cannot redirect the measurement. The scan is the
 /// project's codegraph.json, read for each measurement; the bound and clock stay
-/// `::repo_state::changes_since_index`'s defaults. No answer or an error means unknown changes, not a failed status.
+/// `::repo_state::changes_since_index`'s defaults. `measure` is called once per call. No answer or an error means
+/// unknown changes, not a failed status.
 pub(super) fn read_status_changes(
     project: &IndexedProject,
-    measure: impl FnOnce(
+    mut measure: impl FnMut(
         &Path,
         &Store,
         &ChangesSinceIndexOptions<'_>,

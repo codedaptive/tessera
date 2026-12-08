@@ -11,7 +11,7 @@ use ::tool_support::project::IndexedProject;
 use ::tool_support::queries_shared::store_over;
 
 /// `run_blast` over `project`'s store, as the answer's parts: the used files are every file the report names, and
-/// the answer has no completeness line. A failed store read is `Failed` (`tool_failure`). JSON is the `body` with its
+/// the answer has no completeness line of its own. A failed store read is `Failed` (`tool_failure`). JSON is the `body` with its
 /// one closing newline, so `indexState` is spliced into the report object. Text and markdown are the `tail` with an
 /// empty body: a blast report is never cut (the CLI prints the same answer whole), and the `tail` is the part
 /// `one_state_text` keeps whole; its closing newline is trimmed because the footer starts with its own blank line.

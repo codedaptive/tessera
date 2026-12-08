@@ -18,7 +18,7 @@ use super::scoped_search_hits;
 /// held to 1..=100; fractions survive focus overfetch, integer slicing follows. `kind` and focus filter hits;
 /// `scope: "repo"` lifts focus. The hits are the `body`, which may be cut. With no hit, the `tail` is the sentence:
 /// how to widen when hits exist only outside the focus, else the plain not-found sentence. A read failure is `Failed`
-/// (`tool_failure`). The answer has no completeness line; its used files are the files of the hits in the
+/// (`tool_failure`). The answer has no completeness line of its own; its used files are the files of the hits in the
 /// answer (`used_records`).
 pub(crate) fn search_parts(project: &IndexedProject, args: &Map<String, Value>, query: &str) -> OneStateAnswer {
     let limit = clamped_number(args, "limit", 10.0, 1.0, 100.0);

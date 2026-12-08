@@ -17,7 +17,8 @@ use ::tool_nav::handlers::files::{files_definition, handle_files};
 use ::tool_nav::handlers::impact::handle_impact::handle_impact;
 use ::tool_node::handlers::node::handle_file_view;
 use ::tool_support::folder::{
-    is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, PARTIAL_INDEX_SIGN,
+    is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, unheld_path_count,
+    PARTIAL_INDEX_SIGN,
 };
 use ::tool_support::handlers::test_graph::symbol;
 use ::tool_support::project::open_indexed_project;
@@ -105,6 +106,84 @@ macro_rules! cases {
     ($runner:ident; $($name:ident: $arg:expr),+ $(,)?) => {
         $(#[test] fn $name() { $runner($arg); })+
     };
+}
+
+fn unheld_count((case, expected): (&str, usize)) {
+    let dir = TempDir::new("unheld-paths");
+    if case != "none" {
+        init_git(&dir.path);
+    }
+    match case {
+        "git-sparse" => git(&dir.path, &["sparse-checkout", "set", "inside"]),
+        "git-all" => git(&dir.path, &["sparse-checkout", "set", "inside", "outside"]),
+        "jj-sparse" => tree_state(&dir.path, &jj_field(3, &jj_field(1, b"inside"))),
+        "jj-all" => tree_state(&dir.path, &jj_field(3, &jj_field(1, b""))),
+        _ => {}
+    }
+    assert_eq!(unheld_path_count(&dir.path), expected, "{case}");
+}
+cases!(unheld_count;
+    zit_unheld_git_sparse: ("git-sparse", 1),
+    zit_unheld_git_all: ("git-all", 0),
+    zit_unheld_git_full: ("git-full", 0),
+    zit_unheld_jj_sparse: ("jj-sparse", 1),
+    zit_unheld_jj_all: ("jj-all", 0),
+    zit_unheld_no_repo: ("none", 0),
+);
+
+fn callers_unheld(partial: bool) {
+    let fixture = project(partial);
+    let args = json!({"symbol": "alpha"}).as_object().unwrap().clone();
+    let result = handle_callers(&fixture.open(), &args, None);
+    assert!(!result.is_error, "{:?}", result.content);
+    let line = if partial {
+        "May be missing edges: 1 file not in the index; 1 file differs on disk from the index: inside/a.rs"
+    } else {
+        "May be missing edges: 1 file differs on disk from the index: inside/a.rs"
+    };
+    assert!(result.content[0].text.ends_with(&format!("\n\n{line}\nStale: inside/a.rs\nIndex: no revision write 1")), "{}", result.content[0].text);
+}
+cases!(callers_unheld;
+    zit_callers_unheld_sparse: true,
+    zit_callers_unheld_full: false,
+);
+
+#[test]
+fn zit_callers_missing_unheld_sparse() {
+    let fixture = project(true);
+    let args = json!({"symbol":"zzzqqq"});
+    let result = handle_callers(&fixture.open(), args.as_object().unwrap(), None);
+    assert!(!result.is_error, "{:?}", result.content);
+    assert_eq!(result.content[0].text, concat!(
+        "No symbol \"zzzqqq\" found in the index\n\n",
+        "May be missing edges: 1 file not in the index\nIndex: no revision write 1"
+    ));
+}
+
+#[test]
+fn zit_orphans_unheld_sparse() {
+    let fixture = project(true);
+    let args = json!({"base":"HEAD"});
+    let result = ::tool_orphans::handlers::orphans::handle_orphans(
+        &fixture.open(), args.as_object().unwrap(), None,
+    );
+    assert!(!result.is_error, "{:?}", result.content);
+    let text = &result.content[0].text;
+    assert!(text.lines().any(|line| line == "May be missing edges: 1 file not in the index"), "{text}");
+}
+
+#[test]
+fn zit_reachable_unheld_sparse() {
+    let fixture = project(true);
+    let args = json!({"symbol":"alpha", "format":"json"});
+    let result = ::tool_orphans::handlers::reachable::answer_reachable(
+        &fixture.open(), args.as_object().unwrap(), None,
+    );
+    assert!(!result.is_error, "{:?}", result.content);
+    let value: serde_json::Value = serde_json::from_str(&result.content[0].text).unwrap();
+    assert!(value["completeness"]["reasons"].as_array().unwrap().contains(&json!({
+        "kind":"not-indexed", "detail":"1 file not in the index"
+    })), "{value}");
 }
 
 fn detection(case: &str) {
@@ -305,11 +384,11 @@ fn file_view(case: &str) {
     if matches!(case, "present" | "full" | "nowhere") {
         assert_eq!(
             text,
-            &format!("No indexed file matches \"{path}\". Codegraph indexes source files; configs/docs it doesn't parse won't appear — Read those directly.\n\nIndex: no revision write 0"),
+            &format!("No indexed file matches \"{path}\". Codegraph indexes source files; configs/docs it doesn't parse won't appear — Read those directly.\n\nIndex: no revision write 1"),
             "{case}"
         );
     } else {
-        assert_eq!(text, &format!("{}\n\nIndex: no revision write 0", outside_folder_text("outside/b.rs")), "{case}");
+        assert_eq!(text, &format!("{}\n\nIndex: no revision write 1", outside_folder_text("outside/b.rs")), "{case}");
     }
 }
 cases!(file_view;
@@ -326,7 +405,7 @@ fn partial_folder_files_outside() {
     let args = json!({"path": "outside"}).as_object().unwrap().clone();
     let result = handle_files(&fixture.open(), &args, None);
     assert!(!result.is_error);
-    assert_eq!(result.content[0].text, format!("{}\n\nIndex: no revision write 0", outside_folder_text("outside")));
+    assert_eq!(result.content[0].text, format!("{}\n\nIndex: no revision write 1", outside_folder_text("outside")));
 }
 
 #[test]
@@ -338,7 +417,7 @@ fn partial_folder_grep_outside() {
         .clone();
     let result = handle_grep(&fixture.open(), &args, None);
     assert!(!result.is_error);
-    assert_eq!(result.content[0].text, format!("{}\n\nIndex: no revision write 0", outside_folder_text("outside")));
+    assert_eq!(result.content[0].text, format!("{}\n\nIndex: no revision write 1", outside_folder_text("outside")));
 }
 
 fn symbol_answer(case: &str) {

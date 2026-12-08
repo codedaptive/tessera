@@ -103,7 +103,7 @@ fn zit_missing_callers_json_has_empty_results() {
     let mut file = store.file_by_path("target.ts").unwrap().unwrap();
     file.errors = Some(vec![::shared::ExtractionError {
         message: "extraction failed".into(), file_path: Some("target.ts".into()),
-        line: None, column: None, severity: ::shared::Severity::Error, code: None,
+        line: None, column: None, severity: ::shared::Severity::Error, code: Some("parse_error".into()),
     }]);
     store.begin_index_job(1000).unwrap();
     store.finish_index_job(&StoreBatch { files: &[file], ..StoreBatch::default() }, &[(INDEXED_AT_COMMIT_KEY, "fixture-revision")], 1000).unwrap();
@@ -113,8 +113,8 @@ fn zit_missing_callers_json_has_empty_results() {
     assert_eq!(value["callers"], json!([]));
     assert_eq!(value["total"], 0);
     assert_eq!(value["truncated"], false);
-    assert!(value["note"].as_str().unwrap().starts_with("Symbol \"NoSuchCallersSymbol\" not found in the codebase"));
-    assert_eq!(value["completeness"], json!({"complete": false, "reasons": [{"kind": "not-indexed", "detail": "1 file failed to parse"}]}));
+    assert!(value["note"].as_str().unwrap().starts_with("No symbol \"NoSuchCallersSymbol\" found in the index"));
+    assert_eq!(value["completeness"], json!({"complete": false, "reasons": [{"kind": "not-indexed", "detail": "1 file not in the index"}]}));
     assert_eq!(value["indexState"][0]["revision"], "fixture-revision");
 }
 

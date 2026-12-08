@@ -45,7 +45,7 @@ fn rit_the_depth_bounds_the_radius() {
     let project = chain("impact-depth");
     assert_eq!(
         answer(&project, json!({"symbol": "dispatch", "depth": 1})),
-        "**Impact: \"dispatch\" affects 2 symbols**\n\n**src/commands/mod.rs:**\ndispatch:31\n\n**src/main.rs:**\nmain:15\n\nMay be missing edges: cut short by depth 1; the index's last build or sync did not finish\nIndex: no revision write 0"
+        "**Impact: \"dispatch\" affects 2 symbols**\n\n**src/commands/mod.rs:**\ndispatch:31\n\n**src/main.rs:**\nmain:15\n\nMay be missing edges: cut short by depth 1\nIndex: no revision write 1"
     );
     let default = answer(&project, json!({"symbol": "dispatch"}));
     assert!(
@@ -74,12 +74,12 @@ fn rit_several_definitions_get_a_radius_each() {
         answer(&project, json!({"symbol": "insert"})),
         "**Impact of insert — 2 distinct definitions (each with its own blast radius; narrow with `file`)**\n\n\
          **Impact: \"Fed::insert (src/fed.rs:31)\" affects 1 symbols**\n\n**src/fed.rs:**\ninsert:31\n\n\n\
-         **Impact: \"Outbox::insert (src/outbox.rs:44)\" affects 1 symbols**\n\n**src/outbox.rs:**\ninsert:44\n\nMay be missing edges: dynamic dispatch can reach insert; the index's last build or sync did not finish\nIndex: no revision write 0"
+         **Impact: \"Outbox::insert (src/outbox.rs:44)\" affects 1 symbols**\n\n**src/outbox.rs:**\ninsert:44\n\nMay be missing edges: dynamic dispatch can reach insert\nIndex: no revision write 1"
     );
     let narrowed = answer(&project, json!({"symbol": "insert", "file": "fed.rs"}));
     assert_eq!(
         narrowed,
-        "**Impact: \"insert\" affects 1 symbols**\n\n**src/fed.rs:**\ninsert:31\n\nMay be missing edges: dynamic dispatch can reach insert; the index's last build or sync did not finish\nIndex: no revision write 0"
+        "**Impact: \"insert\" affects 1 symbols**\n\n**src/fed.rs:**\ninsert:31\n\nMay be missing edges: dynamic dispatch can reach insert\nIndex: no revision write 1"
     );
 }
 
@@ -88,6 +88,6 @@ fn rit_a_missing_symbol_is_not_found() {
     let project = chain("impact-missing");
     assert_eq!(
         answer(&project, json!({"symbol": "zzzqqq"})),
-        "Symbol \"zzzqqq\" not found in the codebase\n\nMay be missing edges: the index's last build or sync did not finish\nIndex: no revision write 0"
+        "No symbol \"zzzqqq\" found in the index\n\nComplete.\nIndex: no revision write 1"
     );
 }

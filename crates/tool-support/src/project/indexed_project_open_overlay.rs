@@ -33,8 +33,9 @@ impl IndexedProject {
     /// database refused) when a layer has no index file (`StoreError::NoIndex`), the bottom entry is itself an
     /// overlay (`StoreError::OverlayNeedsBase`), the overlay or an upper base is not an overlay
     /// (`StoreError::NotAnOverlay`), or a layer is not of this format (`StoreError::SchemaVersion`).
-    /// Whether each layer's pin still matches the layer below is not checked here: each read checks it and fails with
-    /// `StoreError::StaleLayer`'s text, which asks to rebuild the overlay.
+    /// Whether each layer's pin still matches the layer below is not checked here: each read through the graph checks
+    /// it and fails with `StoreError::StaleLayer`, and a tool's one-state answer then gives the catch-up guidance in
+    /// place of entries (`stale_layer_states`, `stale_layer_answer`).
     pub fn open_overlay(overlay_root: &Path, bases: &[PathBuf]) -> Result<IndexedProject, String> {
         let Some((bottom, upper)) = bases.split_last() else {
             return IndexedProject::open(overlay_root);

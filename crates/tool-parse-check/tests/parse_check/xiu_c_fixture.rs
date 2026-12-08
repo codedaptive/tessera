@@ -1,4 +1,8 @@
-use ::index::{index_repo, IndexOptions};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+use ::index::{index_repo, sync_repo, IndexOptions, NoSearchSink};
+use ::server_core::protocol::{FreshSync, FreshSyncError};
 use ::search::search::corpus::SearchWriter;
 use ::server_core::protocol::ToolResult;
 use ::shared::test_support::TempDir;
@@ -39,6 +43,31 @@ impl Repo {
         store.close().unwrap();
         let project = IndexedProject::open(&dir.path).unwrap();
         Self { dir, project }
+    }
+}
+
+#[derive(Default)]
+pub struct SyncingFreshSync(pub Mutex<Vec<PathBuf>>);
+
+impl FreshSync for SyncingFreshSync {
+    fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
+        self.0.lock().unwrap().push(root.to_path_buf());
+        let store = Store::open_writer(&database_path(root)).map_err(|e| FreshSyncError::Failed(e.to_string()))?;
+        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+        let synced = sync_repo(root, &store, &options, &mut NoSearchSink, &mut |_| {}, None)
+            .map_err(|e| FreshSyncError::Failed(e.to_string()))?;
+        store.close().map_err(|e| FreshSyncError::Failed(e.to_string()))?;
+        Ok(synced.added.len() + synced.modified.len() + synced.removed.len())
+    }
+}
+
+#[derive(Default)]
+pub struct RecordingFreshSync(pub Mutex<Vec<PathBuf>>);
+
+impl FreshSync for RecordingFreshSync {
+    fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
+        self.0.lock().unwrap().push(root.to_path_buf());
+        Ok(0)
     }
 }
 

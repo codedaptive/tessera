@@ -1,6 +1,6 @@
 //! `handle_module_path`: C1's answer in the shape `ProjectTool` serves.
 //!
-//! No sibling test: it only calls `answer_module_path`, which the ZITs of
+//! No sibling test: it only calls `answer_module_path`, which the integration tests of
 //! crates/tool-parse-check/tests/parse_check/xiu_module_path.rs prove.
 
 use super::answer_module_path;

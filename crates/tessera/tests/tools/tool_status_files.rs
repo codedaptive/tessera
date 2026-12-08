@@ -163,7 +163,10 @@ fn rit_status_is_the_forks_heading_counts_and_sections() {
     let mut sorted = names.clone();
     sorted.sort();
     assert_eq!(names, sorted);
-    assert_eq!(lines[languages + 1..], ["- python: 1", "- rust: 3"]);
+    assert_eq!(
+        lines[languages + 1..],
+        ["- python: 1", "- rust: 3", "", "Index: no revision write 1"]
+    );
 }
 
 /// No golden holds a stale index; the asserted lines are the fork's MCP `handleStatus` text (`4fdda779`,

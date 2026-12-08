@@ -63,7 +63,7 @@ mod integration {
         assert_eq!(
             view(&project, "commands/mod.rs", None, None, false),
             "**src/commands/mod.rs** — 6 lines, 1 symbol · used by 1 file: src/main.rs\n\n\
-             1\tpub mod a;\n2\tpub mod b;\n3\tpub fn dispatch() {\n4\t    a::run();\n5\t}\n6\t\n\nIndex: no revision write 0"
+             1\tpub mod a;\n2\tpub mod b;\n3\tpub fn dispatch() {\n4\t    a::run();\n5\t}\n6\t\n\nIndex: no revision write 1"
         );
     }
 
@@ -73,7 +73,7 @@ mod integration {
         let project = project("view-window");
         let expected = "**src/commands/mod.rs** — 6 lines, 1 symbol · used by 1 file: src/main.rs\n\n\
              3\tpub fn dispatch() {\n4\t    a::run();\n\n\
-             (lines 3–4 of 6 — pass `offset`/`limit` for another range, or `codegraph_node <symbol>` for one symbol in full)\n\nIndex: no revision write 0";
+             (lines 3–4 of 6 — pass `offset`/`limit` for another range, or `codegraph_node <symbol>` for one symbol in full)\n\nIndex: no revision write 1";
         assert_eq!(
             view(&project, "src/commands/mod.rs", Some(3.0), Some(2), false),
             expected
@@ -83,7 +83,7 @@ mod integration {
             expected
         );
         let past = view(&project, "src/commands/mod.rs", Some(9.0), None, false);
-        assert_eq!(past, "**src/commands/mod.rs** has 6 lines — offset 9 is past the end. used by 1 file: src/main.rs\n\nIndex: no revision write 0");
+        assert_eq!(past, "**src/commands/mod.rs** has 6 lines — offset 9 is past the end. used by 1 file: src/main.rs\n\nIndex: no revision write 1");
     }
 
     #[test]
@@ -93,7 +93,7 @@ mod integration {
         assert_eq!(
             view(&project, "mod.rs", None, None, true),
             "**src/commands/mod.rs** — 1 symbol, used by 1 file: src/main.rs\n\n**Symbols**\n\
-             - `dispatch` (function) () -> () — :3\n\n> Drop `symbolsOnly` (or pass `offset`/`limit`) to read the source, like Read.\n\nIndex: no revision write 0"
+             - `dispatch` (function) () -> () — :3\n\n> Drop `symbolsOnly` (or pass `offset`/`limit`) to read the source, like Read.\n\nIndex: no revision write 1"
         );
     }
 
@@ -102,7 +102,7 @@ mod integration {
         let project = project("view-misses");
         assert_eq!(
             view(&project, ".rs", None, None, false),
-            "\".rs\" matches 2 indexed files — pass a longer path:\n\n- src/commands/mod.rs\n- src/main.rs\n\nIndex: no revision write 0"
+            "\".rs\" matches 2 indexed files — pass a longer path:\n\n- src/commands/mod.rs\n- src/main.rs\n\nIndex: no revision write 1"
         );
         assert!(view(&project, "nope.ts", None, None, false)
             .starts_with("No indexed file matches \"nope.ts\". "));
@@ -128,13 +128,13 @@ mod integration {
         let text = view(&project, "src/commands/mod.rs", None, None, false);
         assert!(text.starts_with("**src/commands/mod.rs** — could not read from disk (it may have moved since indexing). used by 1 file"), "{text}");
         assert!(
-            text.ends_with("\n\n> Read `src/commands/mod.rs` directly for its current content.\n\nIndex: no revision write 0"),
+            text.ends_with("\n\n> Read `src/commands/mod.rs` directly for its current content.\n\nIndex: no revision write 1"),
             "{text}"
         );
         let empty = TestProject::with_rows("view-empty", &[], &[], &[], false);
         assert_eq!(
             view(&empty, "a.rs", None, None, false),
-            format!("No files indexed. Run `{PROGRAM_NAME} index` first.\n\nIndex: no revision write 0")
+            format!("No files indexed. Run `{PROGRAM_NAME} index` first.\n\nIndex: no revision write 1")
         );
     }
 

@@ -11,6 +11,20 @@ fn check_reachable(id: &str, file: &str, reached: bool, outside: bool, callers: 
     assert_eq!(result["from_outside"], outside, "{result}");
     assert_eq!(result["by"], callers, "{result}");
     assert_files(&result, &[file]);
+    match id {
+        "src/reach.rs::unused" => assert_eq!(result["completeness"], json!({"complete":true,"reasons":[]})),
+        "src/reach.rs::Foo::fmt" => assert_eq!(result["completeness"], json!({"complete":false,"reasons":[{"kind":"dynamic","detail":"dynamic dispatch can reach fmt"}]})),
+        _ => {}
+    }
+}
+
+#[test]
+fn zit_xiu_reachable_parse_failed_file() {
+    let repo = repo();
+    let store = ::store::Store::open_writer(&::store::location::database_path(repo.root())).unwrap();
+    crate::tool_index_state::mark_parse_failure(&store, "src/a.rs", 1000, &[]);
+    let result = answer(&repo, answer_reachable, json!({"symbol":"src/reach.rs::unused", "format":"json"}));
+    assert_eq!(result["completeness"], json!({"complete":false,"reasons":[{"kind":"not-indexed","detail":"1 file not in the index"}]}));
 }
 
 macro_rules! rows {

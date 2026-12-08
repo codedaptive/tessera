@@ -20,7 +20,7 @@ use serde_json::{json, Value};
 /// or Python, answers `{"id", "unsupported"}` in plain words (rule 57). A target whose own file is still stale on
 /// disk (`file_stale`) answers `{"id", "file", "hash", "stale": true}` with the disk bytes' `bytes_hash` and nothing
 /// more (rule 36). Otherwise its file's disk content gives `inline_facts` at the target's start: a function with no
-/// body answers `unsupported`, and one with facts answers `facts_answer`. These answers carry no completeness, since
+/// body answers `unsupported`, and one with facts answers `facts_answer`. These answers carry no completeness of their own, since
 /// they list no call sites; `used` holds the target file's record. A file that cannot be read is the `tool_failure`
 /// answer.
 pub(super) fn read_inline_check(project: &IndexedProject, target: &Node) -> OneStateAnswer {
@@ -60,7 +60,7 @@ fn unsupported_language(id: &str, language: Language) -> Value {
     json!({"id": id, "unsupported": format!("not supported for {} yet", language.as_str())})
 }
 
-/// `body` as an answer with no completeness, which used the target's own file.
+/// `body` as an answer with no completeness of its own, which used the target's own file.
 fn plain(project: &IndexedProject, target: &Node, body: Value) -> OneStateAnswer {
     OneStateAnswer::Answer {
         body: serde_json::to_string_pretty(&body).unwrap_or_default(),

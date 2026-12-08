@@ -6,7 +6,12 @@
 //! a `Stale:` line for each used file that differs on disk, and the `Index:` lines of the state it was read from. A
 //! JSON answer read the same way (`answer_json_in_one_state`, or `answer_json_in_one_state_caught_up`) gets those as
 //! the `completeness`, `indexState` and `staleFiles` keys of its object (`one_state_json`). Both caught-up answers
-//! read through `read_caught_up`. `crate::registry` adapts handlers to the server's `Tool`.
+//! read through `read_caught_up`. An answer SPEC-codegraph-server rule 45 names reads through
+//! `answer_judged_in_one_state` or `answer_json_judged_in_one_state` (or `answer_json_in_one_state_caught_up`). Over
+//! an overlay layer not caught up over its base's new revision, every one of these answers the catch-up guidance
+//! (`stale_layer_answer`, through `stale_layer_read`, which explore and orphans share), with its `not-run`
+//! completeness for the judged answers. `crate::registry` adapts handlers
+//! to the server's `Tool`.
 
 pub mod focus;
 pub mod node;
@@ -16,6 +21,8 @@ pub mod answer_in_one_state;
 pub mod answer_in_one_state_caught_up;
 pub mod answer_json_in_one_state;
 pub mod answer_json_in_one_state_caught_up;
+pub mod answer_judged_in_one_state;
+pub mod answer_json_judged_in_one_state;
 pub mod clamped_number;
 pub mod error_result;
 pub mod format_refusal;
@@ -29,11 +36,15 @@ mod read_caught_up;
 mod read_one_state;
 pub mod read_only_annotations;
 pub mod required_string;
+pub mod stale_layer_answer;
+pub mod stale_layer_read;
 pub mod tool_failure;
 pub use answer_in_one_state::answer_in_one_state;
 pub use answer_in_one_state_caught_up::answer_in_one_state_caught_up;
 pub use answer_json_in_one_state::answer_json_in_one_state;
 pub use answer_json_in_one_state_caught_up::answer_json_in_one_state_caught_up;
+pub use answer_judged_in_one_state::answer_judged_in_one_state;
+pub use answer_json_judged_in_one_state::answer_json_judged_in_one_state;
 pub use clamped_number::clamped_number;
 pub use error_result::error_result;
 pub use format_refusal::format_refusal;
@@ -45,6 +56,8 @@ pub use open_failure_guidance::OPEN_FAILURE_GUIDANCE;
 pub use project_path_property::project_path_property;
 pub use read_only_annotations::read_only_annotations;
 pub use required_string::required_string;
+pub use stale_layer_answer::stale_layer_answer;
+pub use stale_layer_read::stale_layer_read;
 pub use tool_failure::tool_failure;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_graph;
@@ -68,5 +81,7 @@ mod project_path_property_tests;
 mod read_only_annotations_tests;
 #[cfg(test)]
 mod required_string_tests;
+#[cfg(test)]
+mod stale_layer_answer_tests;
 #[cfg(test)]
 mod tool_failure_tests;

@@ -29,14 +29,14 @@ use super::uncertain_entries;
 /// uncertain edges (`uncertain_entries`) carries `[reached only through uncertain edges]` (SPEC-codegraph-server rule
 /// 49). A found symbol's `body` is the reports, trimmed of trailing newlines, with the lookup's completeness
 /// (`impact_completeness`, rules 45-47) and used files. A symbol not found is the `tail`
-/// `Symbol "X" not found in the codebase` with its note, with `not_found_completeness` and no used files. A failed
+/// `No symbol "X" found in the index` with its note, with `not_found_completeness` and no used files. A failed
 /// read is `Failed` (`tool_failure`), with no further text.
 pub(crate) fn impact_parts(project: &IndexedProject, args: &Map<String, Value>, symbol: &str) -> OneStateAnswer {
     let prefixes = focus_prefixes_of_call(project, args, false);
     let (file, note, grouped, radii, completeness, used) = match look_up_impact(project, args, symbol) {
         Err(err) => return OneStateAnswer::Failed(tool_failure(&err.to_string())),
         Ok(ImpactLookup::NotFound { note, completeness, .. }) => {
-            let tail = format!("Symbol \"{symbol}\" not found in the codebase{note}");
+            let tail = format!("No symbol \"{symbol}\" found in the index{note}");
             return OneStateAnswer::Answer { body: String::new(), tail, completeness: Some(completeness), used: Vec::new() };
         }
         Ok(ImpactLookup::Found { file, note, grouped, radii, completeness, used, .. }) => {

@@ -4,28 +4,32 @@ use std::path::Path;
 
 use serde_json::{Map, Value};
 
-use ::server_core::protocol::ToolResult;
-use ::store::Store;
-use ::store::StoreError;
 use ::repo_state::ChangesSinceIndexOptions;
 use ::repo_state::PendingChangeCounts;
 use ::repo_state::WorktreeIndexMismatch;
+use ::server_core::protocol::ToolResult;
+use ::store::Store;
+use ::store::StoreError;
+use ::tool_support::handlers::answer_in_one_state;
 use ::tool_support::project::IndexedProject;
 
 use super::handle_status_result::handle_status_result;
 use super::read_status_facts_with_measure::read_status_facts_with_measure;
 
-/// Use the same facts and result projection as runtime status with a supplied measurement, so unit tests can
-/// avoid the shared measurement worker. Arguments are unread, as in `handle_status`.
+/// Answer as `handle_status` does (the same one-state read, rendering, `Index:` lines and store-error path) with a
+/// supplied measurement, so unit tests can avoid the shared measurement worker. The one-state read may retry, so
+/// `measure` may be called once per try. Arguments are unread, as in `handle_status`.
 pub fn handle_status_with_measure(
     project: &IndexedProject,
     _args: &Map<String, Value>,
     mismatch: Option<&WorktreeIndexMismatch>,
-    measure: impl FnOnce(
+    mut measure: impl FnMut(
         &Path,
         &Store,
         &ChangesSinceIndexOptions<'_>,
     ) -> Result<Option<PendingChangeCounts>, StoreError>,
 ) -> ToolResult {
-    handle_status_result(read_status_facts_with_measure(project, measure), mismatch)
+    answer_in_one_state(project, |p| {
+        handle_status_result(read_status_facts_with_measure(p, &mut measure), mismatch)
+    })
 }

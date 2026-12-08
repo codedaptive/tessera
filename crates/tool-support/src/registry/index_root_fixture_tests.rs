@@ -90,7 +90,8 @@ pub fn answer(tool: &dyn Tool, form: Form, call: &ToolCall, slot: &SessionSlot) 
     answered.expect("the call answers")
 }
 
-/// An index at `root` holding one file record and file node per path in `paths`, written with `Store::write_batch`.
+/// An index at `root` holding one file record and file node per path in `paths`, written as one finished index job at
+/// time 1,000 (`Store::finish_index_job`: the index reads complete, write count 1).
 pub fn index_at(root: &Path, paths: &[&str]) {
     std::fs::create_dir_all(root).expect("the project folder");
     let nodes: Vec<Node> = paths
@@ -108,6 +109,8 @@ pub fn index_at(root: &Path, paths: &[&str]) {
         references: &[],
         files: &records,
     };
-    writer.write_batch(&batch).expect("write the rows");
+    writer
+        .finish_index_job(&batch, &[], 1_000)
+        .expect("write the rows as a finished job");
     writer.close().expect("close the writer");
 }

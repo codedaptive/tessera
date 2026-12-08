@@ -34,7 +34,7 @@ pub fn answer_orphaned_by(
     answer_json_in_one_state_caught_up(project, fresh_sync, |p| orphaned_by_read(p, &set))
 }
 
-/// The lookup's miss as the whole body, with no completeness and no files used.
+/// The lookup's miss as the whole body, with no completeness of its own and no files used.
 fn alone(miss: &Value) -> OneStateAnswer {
     OneStateAnswer::Answer {
         // Serializing a `Value` cannot fail: every key is a string.

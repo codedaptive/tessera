@@ -98,8 +98,7 @@ fn rit_tools_status_facts_hand_the_measure_the_trusted_root_reader_and_no_config
     let open = &opened;
     let calls = Cell::new(0);
     let counted = &calls;
-    // Moved into the measure and consumed there: the seam takes an FnOnce, not a Clone or Fn.
-    let owned = String::from("moved in, not cloned");
+    // The seam takes an FnMut (a retried one-state read calls it again), and one read calls it once.
     let facts = read_status_facts_with_measure(open, move |root, store, options| {
         counted.set(counted.get() + 1);
         let defaults = ChangesSinceIndexOptions::default();
@@ -118,7 +117,6 @@ fn rit_tools_status_facts_hand_the_measure_the_trusted_root_reader_and_no_config
         );
         assert_eq!(options.scan, defaults.scan);
         assert_eq!(options.timeout, defaults.timeout);
-        drop(owned);
         Ok(Some(PendingChangeCounts::default()))
     })
     .unwrap();

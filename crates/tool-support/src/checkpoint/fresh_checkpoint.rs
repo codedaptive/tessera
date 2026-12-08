@@ -3,9 +3,9 @@
 
 use std::time::{Duration, Instant};
 
-use ::repo_state::GitVcs;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::FreshSync;
+use ::shared::git::default_vcs;
 
 use super::synced_fresh_wait::synced_fresh_wait;
 use super::{checkpoint_of_wait, measure_pending, resolve_fresh_timeout_ms, AnswerCheckpoint};
@@ -29,5 +29,5 @@ pub fn fresh_checkpoint(project: &IndexedProject, fresh_sync: Option<&dyn FreshS
         &|| u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
         &mut |ms| std::thread::sleep(Duration::from_millis(ms)),
     );
-    checkpoint_of_wait(root, &GitVcs::default(), wait)
+    checkpoint_of_wait(root, &default_vcs(), wait)
 }

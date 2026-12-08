@@ -1,4 +1,4 @@
-//! `catch_up`: one bounded sync of the project's root before an answer reads a stale file.
+//! `catch_up`: one bounded sync of the project's root before an answer reads a stale file or a moved revision.
 
 use crate::checkpoint::resolve_fresh_timeout_ms;
 use crate::project::IndexedProject;
@@ -8,7 +8,7 @@ use std::time::Duration;
 
 /// Syncs the whole root through `fresh_sync`, bounded by the `fresh` wait's bound (`CODEGRAPH_FRESH_TIMEOUT_MS`), so a
 /// stale file is caught up before it is answered: symbol, explore and node each catch a stale file up this way
-/// before they answer (server spec rules 36 and 55). The sync's result is not read: an error, a held writer lock or
+/// before they answer, and explore also catches up a folder whose revision moved (server spec rules 36 and 55). The sync's result is not read: an error, a held writer lock or
 /// `Ok(0)` under another writer all leave the file as it was, so the caller re-checks staleness after this and
 /// answers stale when the file is still behind.
 pub fn catch_up(project: &IndexedProject, fresh_sync: &dyn FreshSync) {

@@ -29,7 +29,7 @@ mod integration {
     use ::shared::test_repo::git;
     use ::shared::test_support::TempDir;
     use ::store::location::database_path;
-    use ::store::Store;
+    use ::store::{Store, StoreBatch};
     use ::tool_support::project::open_indexed_project;
     use std::path::{Path, PathBuf};
     use std::sync::{Arc, Mutex};
@@ -50,7 +50,9 @@ mod integration {
         let root = tmp.path.clone();
         git(&root, &["init", "-q"]);
         git(&root, &["commit", "--allow-empty", "-q", "-m", "init"]);
-        Store::open_writer(&database_path(&root)).unwrap().close().unwrap();
+        let writer = Store::open_writer(&database_path(&root)).unwrap();
+        writer.finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
+        writer.close().unwrap();
         std::fs::write(root.join("pending.rs"), "fn pending() {}\n").unwrap();
         let opener: ProjectOpener = Arc::new(open_indexed_project);
         let call = ToolCall {

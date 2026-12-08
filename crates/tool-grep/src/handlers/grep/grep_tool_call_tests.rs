@@ -72,6 +72,7 @@ fn rit_nearest_sensitive_root_returns_unprefixed_error() {
 mod integration {
     use super::*;
     use ::server_core::protocol::{FreshSync, FreshSyncError};
+    use ::store::StoreBatch;
     use std::path::{Path, PathBuf};
 
     #[derive(Default)]
@@ -88,10 +89,9 @@ mod integration {
     fn fresh_fixture() -> (TempDir, PathBuf, ToolCall, GrepTool) {
         let tmp = TempDir::new("grep-fresh-route");
         let root = tmp.path.clone();
-        Store::open_writer(&database_path(&root))
-            .unwrap()
-            .close()
-            .unwrap();
+        let writer = Store::open_writer(&database_path(&root)).unwrap();
+        writer.finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
+        writer.close().unwrap();
         std::fs::write(root.join("pending.rs"), "fn pending() {}\n").unwrap();
         let opener: ProjectOpener = Arc::new(open_indexed_project);
         let call = ToolCall {

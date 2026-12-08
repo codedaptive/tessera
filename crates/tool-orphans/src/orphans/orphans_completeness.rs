@@ -6,13 +6,16 @@ use serde_json::Map;
 use shared::{EdgeKind, Language, NodeKind};
 use std::collections::{BTreeSet, HashMap};
 use store::{FileReads, StoreError};
-use tool_support::completeness::{dispatch_reachable, failed_parse_count, reason_details, Completeness, ReasonKind};
+use tool_support::completeness::{
+    dispatch_reachable, reason_details, stored_not_indexed_count, Completeness, ReasonKind,
+};
 use tool_support::queries_shared::is_candidate_edge;
 
 /// The judgement of one report: `unresolved` for the failed references that are evidence for a guessed entry, each
 /// counted once (`OrphansReport::unresolved_refs`), with the names of the guessed entries they name, `name-only`
 /// for their guess edges bound by name only, `dynamic` for the listed symbols (both lists) in rule 46's dispatch set
-/// (`dispatch_reachable`), and `not-indexed` for the indexed files with an error-severity extraction error. `stale`
+/// (`dispatch_reachable`), and `not-indexed` for store's failed-parse, needs-reindex and no-extractor files
+/// (`stored_not_indexed_count`) plus `unheld`, the paths a sparse folder with no base does not hold. `stale`
 /// and `incomplete-index` are added when the answer finishes, from the state it was read from and the listed files
 /// that differ on disk (`Completeness::add_state` in `render_orphans_answer`); `cut-short` applies only to a read whose every try saw the
 /// index change, which has no report.
@@ -20,6 +23,7 @@ pub(crate) fn orphans_completeness(
     report: &OrphansReport,
     store: &dyn OrphansStore,
     files: &dyn FileReads,
+    unheld: usize,
 ) -> Result<Completeness, StoreError> {
     let mut completeness = Completeness::default();
     let unresolved = report.guessed.iter().filter(|g| g.unresolved_count > 0).map(|g| g.entry.name.as_str());
@@ -31,7 +35,7 @@ pub(crate) fn orphans_completeness(
         .count();
     completeness.add(reason_details(ReasonKind::NameOnly, name_only, &[]));
     completeness.add(reason_details(ReasonKind::Dynamic, 0, &dispatch_names(report, store)?));
-    completeness.add(reason_details(ReasonKind::NotIndexed, failed_parse_count(files)?, &[]));
+    completeness.add(reason_details(ReasonKind::NotIndexed, stored_not_indexed_count(files)? + unheld, &[]));
     Ok(completeness)
 }
 

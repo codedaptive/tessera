@@ -1,6 +1,7 @@
 //! `is_partial_index`: `is_partial_folder` for an open project, kept per state of its index.
-//! No sibling test: it needs a real store whose state moves and a real git sparse checkout (rule 11). The ZIT
-//! `partial_folder_index_answer_follows_state` (crates/tessera/tests/tools/partial_folder.rs) proves it.
+//! No sibling test: it needs a real store whose state moves and a real git sparse checkout (the team's rule 11, kinds
+//! of test). The ZIT `partial_folder_index_answer_follows_state` (crates/tessera/tests/tools/partial_folder.rs)
+//! proves it.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -18,10 +19,11 @@ type Answers = Mutex<HashMap<PathBuf, (Vec<LayerState>, bool)>>;
 static ANSWERS: OnceLock<Answers> = OnceLock::new();
 
 /// Whether the project's root is a partial folder (`is_partial_folder`), answered again only when the index's state
-/// moves: its layers' recorded revisions, write counts or completion (SPEC-codegraph-server rule 52), read by `read_state`. A git
-/// working copy's answer costs one whole-index listing, so at an unchanged state the stored answer is given with no
-/// listing; a sparse-checkout change that leaves the index's state as it was is seen at the next index write. When the
-/// state cannot be read, the answer is computed and not stored. The lock is not held while the folder is read.
+/// moves: its layers' recorded revisions, write counts or completion (SPEC-codegraph-server rule 52; completion is
+/// rule 56's mark), read by `read_state`. A git working copy's answer costs one whole-index listing, so at an
+/// unchanged state the stored answer is given with no listing; a sparse-checkout change that leaves the index's state
+/// as it was is seen at the next index write. When the state cannot be read, the answer is computed and not stored.
+/// The lock is not held while the folder is read.
 pub fn is_partial_index(project: &IndexedProject) -> bool {
     let root = ProjectHandle::root(project);
     let states = match project.read_state(|_| Ok(())) {

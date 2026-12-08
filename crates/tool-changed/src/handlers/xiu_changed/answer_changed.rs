@@ -3,7 +3,8 @@
 use super::{changed_json, refusal_words};
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, FreshSyncError, ToolResult};
-use ::tool_support::handlers::error_result;
+use ::tool_support::completeness::used_records;
+use ::tool_support::handlers::{answer_json_in_one_state, error_result, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
@@ -17,9 +18,12 @@ const CONTENDED: &str = "Another process is writing this index; ask again.";
 /// Asks the lent builder to re-read the `paths` argument (repo-relative strings, passed once, as given and in order)
 /// under the project's root, and answers `{"accepted", "refused", "changed"}` (rule 38 gives the first two), each refusal's
 /// reason in plain words. When another process holds the writer lock, every named path is refused, in request order,
-/// with that reason and `changed` 0. With no handle, or a handle with no builder, it answers in plain words that
-/// nothing was accepted; a builder failure answers its message the same way. Only a `paths` that is not a non-empty
-/// array of non-empty strings is an error. A root with no index never reaches here: project admission answers it.
+/// with that reason and `changed` 0. Both JSON answers are read in one state of the index after the builder returns
+/// (`answer_json_in_one_state`, rules 53 and 54), so they end with the `indexState` that state shows and, when an
+/// accepted path still differs on disk from its record, `staleFiles`. With no handle, or a handle with no builder, it
+/// answers in plain words that nothing was accepted; a builder failure answers its message the same way; neither
+/// reads the index. Only a `paths` that is not a non-empty array of non-empty strings is an error. A root with no
+/// index never reaches here: project admission answers it.
 pub fn answer_changed(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -38,18 +42,30 @@ pub fn answer_changed(
                 .iter()
                 .map(|refused| (refused.path.as_str(), refusal_words(refused.reason)))
                 .collect();
-            ToolResult::text(changed_json(&sync.accepted, &refused, sync.changed).to_string())
+            answer_in_state(project, changed_json(&sync.accepted, &refused, sync.changed), &sync.accepted)
         }
         Err(FreshSyncError::LockContended(_)) => {
             let refused: Vec<(&str, &str)> =
                 paths.iter().map(|path| (path.as_str(), CONTENDED)).collect();
-            ToolResult::text(changed_json(&[], &refused, 0).to_string())
+            answer_in_state(project, changed_json(&[], &refused, 0), &[])
         }
         Err(FreshSyncError::NoBuilder) => ToolResult::text(NO_BUILDER),
         Err(FreshSyncError::Failed(message)) => ToolResult::text(format!(
             "The builder could not re-read these paths ({message}); nothing was accepted. Ask again."
         )),
     }
+}
+
+/// `body` pretty-printed and read in one state of `project`'s index, with the `accepted` paths' records as the files
+/// it used.
+fn answer_in_state(project: &IndexedProject, body: Value, accepted: &[String]) -> ToolResult {
+    answer_json_in_one_state(project, |project| OneStateAnswer::Answer {
+        // Serializing a `Value` cannot fail: every key is a string.
+        body: serde_json::to_string_pretty(&body).unwrap_or_default(),
+        tail: String::new(),
+        completeness: None,
+        used: used_records(project, accepted.iter().map(String::as_str)),
+    })
 }
 
 /// The `paths` argument when it is a non-empty array whose every item is a non-empty string.

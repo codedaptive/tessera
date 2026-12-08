@@ -11,11 +11,11 @@ use super::{FreshWait, READ_ONLY_SYNC_ERROR};
 /// nothing is synced: fresh only when nothing is pending, else `READ_ONLY_SYNC_ERROR`. A `timeout_ms` of 0 syncs
 /// nothing either: timed out unless nothing is pending. Lock contention, or a sync that leaves files pending, sleeps
 /// one poll (never past the deadline) and tries again; a failed sync stops with its message, and a handle with no
-/// builder stops as no handle does. An unmeasured count (`None`) counts as pending. Time comes only from `clock_ms`
-/// and passes only through `sleep_ms`. Each sync is passed the time left before the deadline; a sync that answers
-/// at or after the deadline ends the wait timed out, its error dropped. The bound holds only as well as the sync
-/// honours the time it is passed: a `FreshSync` handle that races its sync answers by then, while the trait's
-/// default `sync_within` calls `sync_now`, which blocks until the sync ends.
+/// builder stops as no handle does. An unmeasured count (`None`, as for an index not read as complete) counts as
+/// pending. Time comes only from `clock_ms` and passes only through `sleep_ms`. Each sync is passed the time left
+/// before the deadline; a sync that answers at or after the deadline ends the wait timed out, its error dropped. The
+/// bound holds only as well as the sync honours the time it is passed: a `FreshSync` handle that races its
+/// sync answers by then, while the trait's default `sync_within` calls `sync_now`, which blocks until the sync ends.
 pub fn wait_for_fresh(
     measure: &mut dyn FnMut() -> Option<usize>,
     sync: Option<&mut dyn FnMut(Duration) -> Result<usize, FreshSyncError>>,
