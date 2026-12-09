@@ -525,7 +525,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 | `builder/main.ts`, `client.ts` | `builder_process/` | On main (`builder_process/mod.rs` header cites both). |
 | `worktree-lifecycle/git.ts`, listing half | `worktree/list_git_worktrees.rs` | On main (`worktree/mod.rs` header). |
 | `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | `crates/builder/src/seed/` | Ported (worktree-seed); copies the search sidecar with the database when it can (below); ensure calls it through `builder/seed_or_build.rs` (U3) and replaces a worktree's own abandoned index (`seed/is_abandoned_index.rs`, `seed/discard_abandoned_index.rs`, `builder/discard_abandoned_root.rs`). |
-| `worktree-lifecycle/cold-build.ts`, `teardown.ts` | `builder/cold_build_job.rs` (the cold build, in process); `registry/tear_down_root.rs`, `registry/sweep_worktrees.rs` (teardown) | `cold-build.ts`'s subprocess runner is not ported: `cold_build_job.rs` builds in process, queued by ensure after the fork's admission (`builder/admit_cold_build.rs`, seed.ts:781-811). Teardown runs as the maintenance window's remove-gone step (`builder/maintenance/remove_gone_step.rs`); the user's explicit removal of a root's index is `builder/remove_index_root.rs`. |
+| `worktree-lifecycle/cold-build.ts`, `teardown.ts` | `builder/cold_build_job.rs` (admission), `builder/run_cold_build.rs` (the cold build, in process); `registry/tear_down_root.rs`, `registry/sweep_worktrees.rs` (teardown) | `cold-build.ts`'s subprocess runner is not ported: `cold_build_job.rs` builds in process (through `run_cold_build.rs`), queued by ensure after the fork's admission (`builder/admit_cold_build.rs`, seed.ts:781-811). Teardown runs as the maintenance window's remove-gone step (`builder/maintenance/remove_gone_step.rs`); the user's explicit removal of a root's index is `builder/remove_index_root.rs`. |
 | `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed), with layer records for a folder registered over a base (sync-overlay-registry). The builder's housekeeping pass is the maintenance window's remove-gone step (`HousekeepingHook` is kept, not called). The CLI is the server lane's (`crates/cli-host/src/project_command/`, item 10), as is a release-only housekeeping pass (`crates/server-host/src/housekeeping/`). |
 | fresh check (`fresh/checkpoint.ts`) | none in sync (tools': `crates/tool-support/src/checkpoint/`) | On main (tools-fresh, f9727d24); see `docs/lanes/tools.md`. |
 
@@ -657,7 +657,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
    `# <<< codegraph sync hook <<<` (`hooks/hook_markers.rs:4-6`), so a block either tool installed is found and
    replaced by the other; the commands inside use `PROGRAM_NAME` (MISSION, "Names").
 10. **Heal comment.** Done with the heal (ef132124): `builder_timings.rs` says the hold writer's busy timeout covers
-    holds and their sync batches, and cold builds open with their own 30 s (`cold_build_job.rs`).
+    holds and their sync batches, and cold builds open with their own 30 s (`run_cold_build.rs`).
 11. **Resolution batch of 5,000 (S-182; K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 5,000
     (`crates/index/src/index/resolve_step.rs:20`), the fork's default (`resolveAndPersistBatched`'s `batchSize`,
     `src/resolution/index.ts:2718`). The CLI watchdog (60 s with no progress and no database or WAL change) sees
