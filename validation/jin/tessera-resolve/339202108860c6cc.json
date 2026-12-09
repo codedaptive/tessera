@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/cli/jin.toml",
+      "file": "crates/tessera/tests/resolve/jin.toml",
       "fresh": null,
-      "id": "tessera-cli",
+      "id": "tessera-resolve",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,7 +26,7 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "cli",
+        "resolve",
         "--",
         "--skip",
         "unit::"
@@ -35,16 +35,16 @@
       "starts": null,
       "tools": []
     },
-    "definition_hash": "4d5dd212d7d23af8929647697e1878001c23070c213a598e18e7391d87513b1d",
-    "id": "tessera-cli",
+    "definition_hash": "be6b16c891d6c4e4b86984cdedde95e65429e0e4aede42587f8180910d9d5571",
+    "id": "tessera-resolve",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "d82116f8628199aec69da59bfbce4fe51e855e6b8958b767a21d9be9cda246a5",
-    "before": "d82116f8628199aec69da59bfbce4fe51e855e6b8958b767a21d9be9cda246a5",
-    "clean": true,
-    "commit": "b8aae2fafbdd36fcfd404e1b74dcf713d2cefd06",
+    "after": "3c1e0e044ea837d5a50ec3e1ae18b64f8aa5e955408f9ddef8df8a17bfbc216f",
+    "before": "3c1e0e044ea837d5a50ec3e1ae18b64f8aa5e955408f9ddef8df8a17bfbc216f",
+    "clean": false,
+    "commit": "23cdefff122155d7d5bf1429584e15eefaa5daa3",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -16328,6 +16328,8 @@
       "crates/watcher/src/watcher/worker_message.rs": "34037778cfffe2acbf8b4b526ebe20e2ca6ebc2857d3a9f7e8da4dbd04de49c8",
       "crates/watcher/tests/validation/main.rs": "2d64544cf93d44252423ef177b5b3a1246195f0b6fe2f9340bd311a06e245eab",
       "crates/watcher/tests/validation/support.rs": "3c71171638b586e4d704e2629948c463005cb61b3d80f1925706269fb0eaa586",
+      "install.ps1": "4070c09ec04576bc16fc72d985ee1497ad4bbfd877a6935e3fca340ac5cebc3a",
+      "install.sh": "3b441f29f836a9af8d14ff2468793ab4144fd3d9cbb57d4de3b99996a89ca5dc",
       "kernel-grammars/Cargo.toml": "6043a0c0b867703758eb517720c736781e1d5d8af273771668b083d35011eae4",
       "kernel-grammars/build.rs": "358895f74fee9d8251a6dec96b29491ad522635631557396aeed8c5e46d46438",
       "kernel-grammars/grammars/SOURCES": "5447507bd272a7663abca2b9ba9f734ccd4e9fba94cecd3e9abea58f3c62dd84",
@@ -16392,10 +16394,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "6237b67c8a788c30",
+  "id": "339202108860c6cc",
   "log": {
-    "chars": 44515,
-    "hash": "0f35b24b05c60f06ece9ffbc6926c86cee6c5945615f80b0b3088ef9c5205b1c"
+    "chars": 143501,
+    "hash": "bfa5f79d7181f6845f2fd58160542b26ac495d7d310378f4a0d79dd69e87d638"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16405,22 +16407,44 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "4e5dfe44ed59d3013d549ebe7f394c113214b133ac04e84f0b7adb3540f9228d",
+  "signature": "3e240b6a52b7de6472f27721a8c24fd9b1e4d1767d8e37e28dd7c8dc1fbd5638",
   "tests": {
-    "earlier_list": "bcd6e720dc4d9358",
+    "earlier_list": "cdeb47492f2d9b8e",
     "failed": 0,
     "failures": [],
-    "list": "bcd6e720dc4d9358",
+    "list": "cdeb47492f2d9b8e",
     "missing": [],
-    "passed": 158,
-    "skipped": 0
+    "passed": 1199,
+    "skipped": 20,
+    "skipped_names": [
+      "cfml_indexed::zit_relative_include_reaches_its_target",
+      "python_fileexists_rits::typed_receivers::rit_resolve_python_typed_receiver_reexport_backend_write_correct_answer",
+      "rust_receivers_crate_path_calls::rit_known_limit_correct_a_path_in_order_kit_reaches_a_s_open",
+      "rust_receivers_impl_in_fn_body::rit_a_fn_local_type_shadows_a_module_level_namesake_for_its_impl",
+      "rust_receivers_impl_in_fn_body::rit_a_path_qualified_implementing_type_names_the_module_level_type_never_a_fn_local_namesake",
+      "rust_receivers_impl_in_fn_body::rit_an_earlier_fns_local_type_does_not_take_a_top_level_impl",
+      "rust_receivers_impl_in_fn_body::rit_an_impl_inside_a_fn_for_a_module_level_type_implements_the_trait",
+      "rust_receivers_impl_in_fn_body::rit_impl_crate_m_deep_for_by_crate_path_in_a_fn_body_implements_deep",
+      "rust_receivers_impl_in_fn_body::rit_impl_plain_for_by_name_in_a_fn_body_implements_plain",
+      "rust_receivers_impl_in_fn_body::rit_impl_super_sup_for_by_super_in_a_fn_body_implements_sup",
+      "rust_trait_scope_glob::rit_super_glob_only_brings_in_the_imported_storage_trait",
+      "rust_unicode_scope::rit_correct_a_missing_crate_root_path_does_not_reach_an_inline_item",
+      "swift_composition_continuation::rit_a_type_with_a_composition_typealias_resolves_its_calls_and_composed_protocols",
+      "swift_external_member_ref::rit_a_local_that_shadows_a_project_type_correct_answer",
+      "swift_external_member_ref::rit_a_member_of_an_extension_with_a_continued_line_is_declared",
+      "swift_external_member_ref::rit_a_member_the_grammar_indexes_under_a_method_is_declared",
+      "swift_external_member_ref::rit_every_case_of_a_comma_separated_list_is_declared",
+      "swift_qualified_inheritance::rit_i_a_module_qualified_conformance_to_an_extended_only_name_correct_answer",
+      "swift_static_calls::rit_a_module_qualified_call_reaches_a_project_type_correct_answer",
+      "vbnet_read_through::rit_extract_and_resolve_vb_attributed_module_should_bind_win32_value"
+    ]
   },
   "time": {
-    "build_seconds": 28.66,
-    "cpu_seconds": 11.65,
+    "build_seconds": 4.87,
+    "cpu_seconds": 57.96,
     "load": null,
-    "started_ms": 1796780653500,
-    "wall_seconds": 46.621535208
+    "started_ms": 1796781511005,
+    "wall_seconds": 13.690389208
   },
   "tools": {
     "cargo": "1.95.0",

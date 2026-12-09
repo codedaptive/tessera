@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/parity/jin.toml",
+      "file": "crates/tessera/tests/cli/jin.toml",
       "fresh": null,
-      "id": "tessera-parity",
+      "id": "tessera-cli",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,7 +26,7 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "parity",
+        "cli",
         "--",
         "--skip",
         "unit::"
@@ -35,16 +35,16 @@
       "starts": null,
       "tools": []
     },
-    "definition_hash": "43dff4bec497793f7127d7b30f21ca68a424f9328e0d5aac81d00050158ad23b",
-    "id": "tessera-parity",
+    "definition_hash": "4d5dd212d7d23af8929647697e1878001c23070c213a598e18e7391d87513b1d",
+    "id": "tessera-cli",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "d82116f8628199aec69da59bfbce4fe51e855e6b8958b767a21d9be9cda246a5",
-    "before": "d82116f8628199aec69da59bfbce4fe51e855e6b8958b767a21d9be9cda246a5",
-    "clean": false,
-    "commit": "b8aae2fafbdd36fcfd404e1b74dcf713d2cefd06",
+    "after": "3c1e0e044ea837d5a50ec3e1ae18b64f8aa5e955408f9ddef8df8a17bfbc216f",
+    "before": "3c1e0e044ea837d5a50ec3e1ae18b64f8aa5e955408f9ddef8df8a17bfbc216f",
+    "clean": true,
+    "commit": "23cdefff122155d7d5bf1429584e15eefaa5daa3",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -16328,6 +16328,8 @@
       "crates/watcher/src/watcher/worker_message.rs": "34037778cfffe2acbf8b4b526ebe20e2ca6ebc2857d3a9f7e8da4dbd04de49c8",
       "crates/watcher/tests/validation/main.rs": "2d64544cf93d44252423ef177b5b3a1246195f0b6fe2f9340bd311a06e245eab",
       "crates/watcher/tests/validation/support.rs": "3c71171638b586e4d704e2629948c463005cb61b3d80f1925706269fb0eaa586",
+      "install.ps1": "4070c09ec04576bc16fc72d985ee1497ad4bbfd877a6935e3fca340ac5cebc3a",
+      "install.sh": "3b441f29f836a9af8d14ff2468793ab4144fd3d9cbb57d4de3b99996a89ca5dc",
       "kernel-grammars/Cargo.toml": "6043a0c0b867703758eb517720c736781e1d5d8af273771668b083d35011eae4",
       "kernel-grammars/build.rs": "358895f74fee9d8251a6dec96b29491ad522635631557396aeed8c5e46d46438",
       "kernel-grammars/grammars/SOURCES": "5447507bd272a7663abca2b9ba9f734ccd4e9fba94cecd3e9abea58f3c62dd84",
@@ -16392,10 +16394,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "3a88a85287b3a795",
+  "id": "d5618301d798528b",
   "log": {
-    "chars": 64615,
-    "hash": "1ebfae3c54ab982a62bcd9d9befcbeae0785e132b908a4fd5f748a74b566c43d"
+    "chars": 44809,
+    "hash": "4387013f6235b518435f6bec1377236b7ea81ff8a22f1af08fd9916ef42f3d1b"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16405,38 +16407,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "7468653dfadcba4bd7f5e8208fcaf41a31e4504a9fd927fab65a130ad06f0466",
+  "signature": "65e7e0c5803c02fed16829c8ff90c38d99d68570741106a4cc7ce4740c542daf",
   "tests": {
-    "earlier_list": "aacb6cf14e43e4c4",
+    "earlier_list": "bcd6e720dc4d9358",
     "failed": 0,
     "failures": [],
-    "list": "aacb6cf14e43e4c4",
+    "list": "bcd6e720dc4d9358",
     "missing": [],
-    "passed": 582,
-    "skipped": 14,
-    "skipped_names": [
-      "cleanup::inspection_tests::cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget",
-      "done::cold_index::run_done_4::entry::harness_done_4",
-      "done::completeness::run_done_13::entry::harness_done_13",
-      "done::freshness::run_done_15::entry::harness_done_15",
-      "done::overlay::run_done_6::entry::harness_done_6",
-      "done::served::run_done_7::entry::harness_done_7",
-      "done::uncertainty::run_done_14::entry::harness_done_14",
-      "done::vcs::run_done_9::entry::harness_done_9",
-      "done::xiu::run_done_11::entry::harness_done_11",
-      "run_compare::entry::harness_compare",
-      "run_lang::entry::harness_lang",
-      "run_normalise::entry::harness_normalise",
-      "run_scenarios::entry::harness_scenarios",
-      "scorecard::run_score::entry::harness_score"
-    ]
+    "passed": 158,
+    "skipped": 0
   },
   "time": {
-    "build_seconds": 3.55,
-    "cpu_seconds": 36.12,
+    "build_seconds": 8.56,
+    "cpu_seconds": 12.98,
     "load": null,
-    "started_ms": 1796780701186,
-    "wall_seconds": 31.448522833
+    "started_ms": 1796781439529,
+    "wall_seconds": 29.363662916
   },
   "tools": {
     "cargo": "1.95.0",
