@@ -23,8 +23,9 @@ impl Session {
     /// given the folder), is the error named `NOT_INITIALIZED`. The root stands as the command's launch directory:
     /// an absent `arguments.projectPath` is the root, the call is guarded by `cli_call_anchor`'s anchor (a control
     /// session has none), and the root goes to the seed gate and into the tool's `SessionCall` (`cli_index_root`),
-    /// in place of the server's own selection. The rest is `tools_call`'s, whose tool opens the root in the
-    /// server's own data folder; its tool result comes back with one more key, `indexRoot`, the root picked. The
+    /// in place of the server's own selection, with the folder (`cli_folder`) alongside. The rest is `tools_call`'s,
+    /// whose tool does not read `cli_folder` yet and opens the root in the server's own data folder; its tool result
+    /// comes back with one more key, `indexRoot`, the root picked. The
     /// builder holds and syncs only the server's own folder, so when the call's folder at the root is not the
     /// server's own (`in_servers_folder`) the builder is asked for no hold and the tool gets no fresh-sync handle.
     pub(super) fn cli_tool_call(
@@ -56,7 +57,7 @@ impl Session {
         let anchor = cli_call_anchor(&index_root, &index_root, project_path);
         let use_builder = in_servers_folder(&index_root, folder);
         let mut result =
-            self.tools_call(Some(&params), Some(&anchor), Some(&index_root), use_builder).map_err(unnamed)?;
+            self.tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, use_builder).map_err(unnamed)?;
         if let Some(object) = result.as_object_mut() {
             object.insert("indexRoot".into(), json!(index_root));
         }

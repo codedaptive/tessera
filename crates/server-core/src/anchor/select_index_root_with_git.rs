@@ -3,22 +3,24 @@
 use ::shared::git::{canonical_with_missing_tail, git_root_by_stat};
 use ::repo_state::classify_nested_repository_vcs;
 use ::repo_state::NestedVerdict;
-use super::nearest_index_root;
+use super::nearest_index_root_in;
 use std::path::{Path, PathBuf};
 
 /// Selection with the version-control system used for the nested-repository check injected: production
 /// passes `default_vcs()`, the program's one `Vcs` choice; tests pass `default_vcs()` against real repository
-/// fixtures.
+/// fixtures. Both index picks look for an index initialized in the data folder `folder` names
+/// (`nearest_index_root_in`).
 pub(crate) fn select_index_root_with_git(
     vcs: &dyn ::repo_state::Vcs,
     project_path: &Path,
     has_builder: bool,
+    folder: Option<&str>,
 ) -> Option<PathBuf> {
     let real = canonical_with_missing_tail(project_path);
-    let mut candidate = nearest_index_root(&real)?;
+    let mut candidate = nearest_index_root_in(&real, folder)?;
     if let Some(git_root) = git_root_by_stat(&real) {
         if candidate != git_root && candidate.starts_with(&git_root) {
-            candidate = nearest_index_root(&git_root)?;
+            candidate = nearest_index_root_in(&git_root, folder)?;
         }
         if has_builder && git_root != candidate && git_root.starts_with(&candidate) {
             return match classify_nested_repository_vcs(vcs, &real, &candidate) {

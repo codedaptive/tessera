@@ -321,3 +321,17 @@ fn dispatched_tool_has_no_fresh_sync_without_a_builder() {
     let reply = call(&session, json!({"name": "codegraph_explore", "arguments": {"projectPath": root}}));
     assert_eq!(text_of(&reply), "no fresh sync");
 }
+
+#[test]
+fn an_mcp_calls_tool_has_no_cli_folder() {
+    let tmp = TempDir::new("mcp-no-cli-folder");
+    let root = std::fs::canonicalize(&tmp.path).unwrap();
+    let mut registry = ToolRegistry::new();
+    registry.register(Box::new(super::session_cli_tool_call_tests::FolderProbe));
+    let anchor = ::server_core::anchor::RepoAnchor {
+        launch_dir: root.clone(), root: root.clone(), common_dir: None,
+    };
+    let session = Session::new(Some(anchor), &[], registry);
+    let reply = call(&session, json!({"name": "codegraph_explore", "arguments": {"projectPath": root}}));
+    assert_eq!(text_of(&reply), r#"{"cliFolder":null}"#);
+}

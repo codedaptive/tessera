@@ -48,11 +48,13 @@ fn with_a_builder_the_engine_asks_it_and_the_table_releases_through_it() {
 // indexed roots in temp folders (S-158: rit_).
 mod integration {
     use super::super::serve_engine::serve_engine;
-    use ::builder::registry::{pin_project, register_project, RegisterOptions};
+    use ::builder::registry::{layer_path, pin_project, register_project, ProjectKind, ProjectLayer, RegisterOptions};
     use ::index::{build_project_index, IndexOptions};
     use ::server_core::protocol::ToolRegistry;
     use ::shared::test_repo::TempDir;
-    use ::store::location::database_path;
+    use ::store::location::{database_path, database_path_in};
+    use ::store::{LayeredStore, Store, StoreBatch};
+    use ::tool_support::project::with_indexed_project;
     use std::path::{Path, PathBuf};
     use std::time::{Duration, Instant};
 
@@ -81,5 +83,48 @@ mod integration {
         drop(engine.projects.open(&peer.path).unwrap());
         assert_eq!(engine.projects.close_idle(Instant::now() + idle), [peer_root]);
         assert_eq!(engine.projects.roots(), [pinned_root]);
+    }
+
+    /// The data folder a request names in the layered rows.
+    const NAME: &str = ".codegraph-x";
+
+    /// `top` registered over `base` in `state` by a hand-written layer record (the record `project_layer_of` reads),
+    /// with `base` indexed in `base_folder` and `top`'s overlay in `NAME` stacked over that index.
+    fn layered(state: &Path, top: &Path, base: &Path, base_folder: Option<&str>) {
+        let canonical = |root: &Path| std::fs::canonicalize(root).unwrap().to_string_lossy().into_owned();
+        let record = ProjectLayer { root: canonical(top), kind: ProjectKind::Overlay, base: canonical(base) };
+        let path = layer_path(state, &record.root);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, serde_json::to_string(&record).unwrap()).unwrap();
+        let store = Store::open_writer(&database_path_in(base, base_folder)).unwrap();
+        store.finish_index_job(&StoreBatch::default(), &[], 0).unwrap();
+        store.close().unwrap();
+        let reader = Store::open_reader(&database_path_in(base, base_folder)).unwrap();
+        let overlay = LayeredStore::create(&database_path_in(top, Some(NAME)), Box::new(reader)).unwrap();
+        overlay.finish_index_job(&StoreBatch::default(), &[], 0).unwrap();
+    }
+
+    // Spec rule 39: in a named data folder the name applies to every layer's root, bases included.
+    #[test]
+    fn rit_open_in_a_named_folder_opens_over_the_base_stack_in_that_folder() {
+        for (base_folder, opens) in [(Some(NAME), true), (None, false)] {
+            let tmp = TempDir::new("serve-engine-layered");
+            let (state, top, base) = (tmp.path.join("state"), tmp.path.join("top"), tmp.path.join("base"));
+            std::fs::create_dir(&top).unwrap();
+            std::fs::create_dir(&base).unwrap();
+            layered(&state, &top, &base, base_folder);
+            let engine = serve_engine(ToolRegistry::new(), None, None, &state);
+            match engine.projects.open_in(&top, Some(NAME)) {
+                Ok(handle) => {
+                    assert!(opens, "{base_folder:?}: opened with the base indexed only in .codegraph");
+                    assert_eq!(with_indexed_project(handle.as_ref(), |p| p.has_base()), Some(true), "{base_folder:?}");
+                }
+                Err(refused) => {
+                    assert!(!opens, "{base_folder:?}: {refused}");
+                    assert!(refused.starts_with("Could not open the CodeGraph database at "), "{refused}");
+                    assert!(refused.contains(&database_path_in(&std::fs::canonicalize(&base).unwrap(), Some(NAME)).display().to_string()), "{refused}");
+                }
+            }
+        }
     }
 }

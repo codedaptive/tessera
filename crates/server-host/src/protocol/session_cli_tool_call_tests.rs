@@ -65,6 +65,27 @@ impl Tool for BuilderProbe {
     }
 }
 
+/// Answers with the CLI data folder its session carries.
+pub(super) struct FolderProbe;
+
+impl Tool for FolderProbe {
+    fn name(&self) -> &str {
+        "codegraph_explore"
+    }
+
+    fn definition(&self) -> Value {
+        json!({"name": self.name(), "inputSchema": {"type": "object"}})
+    }
+
+    fn call(&self, _: &ToolCall) -> Result<ToolResult, String> {
+        Err("the session context was not dispatched".into())
+    }
+
+    fn call_in_session(&self, _: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
+        Ok(ToolResult::text(json!({"cliFolder": session.cli_folder}).to_string()))
+    }
+}
+
 /// Finds one start uncovered, for the one data folder the call names.
 struct UncoveredAt(PathBuf, Option<&'static str>);
 
@@ -231,6 +252,29 @@ mod integration {
         assert_eq!(reply(&control, call(None))["error"], named(&sub));
         assert_eq!(reply(&gated, call(Some(".custom")))["error"], named(&index.path));
         assert_eq!((calls.load(Ordering::SeqCst), gated_calls.load(Ordering::SeqCst)), (1, 0));
+    }
+
+    /// The tool's session carries the call's folder: `.custom` at a root indexed in `.custom`, null with no
+    /// folder at a root indexed in the default folder.
+    #[test]
+    fn zit_cli_tool_call_gives_the_tool_the_calls_folder() {
+        assert_no_codegraph_dir();
+        let custom = TempDir::new("cli-tool-call-folder-custom");
+        marker_in(&custom.path, ".custom");
+        let own = TempDir::new("cli-tool-call-folder-own");
+        marker(&own.path);
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(FolderProbe));
+        let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
+        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+        let rows = [
+            ("folder .custom", json!({"name": "codegraph_explore", "arguments": {}, "start": custom.path, "folder": ".custom"}), json!(".custom")),
+            ("no folder", json!({"name": "codegraph_explore", "arguments": {}, "start": own.path}), Value::Null),
+        ];
+        for (case, params, expected) in rows {
+            let seen: Value = serde_json::from_str(&text_of(&reply(&session, params))).unwrap();
+            assert_eq!(seen, json!({"cliFolder": expected}), "{case}");
+        }
     }
 
     /// The builder holds and syncs only the server's own folder: a call whose root is indexed only in `.custom`,
