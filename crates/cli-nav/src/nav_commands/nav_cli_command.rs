@@ -14,12 +14,13 @@ use std::io::Write;
 use std::path::Path;
 
 /// The `CliCommand` registered under each navigation command's name. It renders with the command's own renderers,
-/// in the glyphs the CLI sent, from the server's open project at the request's index root.
+/// in the glyphs the CLI sent, from the server's open project at the request's index root in the request's data folder.
 pub struct NavCliCommand;
 
 impl CliCommand for NavCliCommand {
     /// Parses the request's words as the CLI did (a parse error is its message on stderr, exit 1), opens the index
-    /// root from the server's open-project table (never closed here: the table holds it), writes
+    /// root in the request's data folder (`folder`, its raw `CODEGRAPH_DIR`) through the server's open-project table
+    /// (`open_in`; never closed here: the table holds it), writes
     /// `warn_rebuild_in_progress`'s warning on stderr while another process rebuilds it, then answers: `files` with
     /// `files_command`, `cycles` with `answer_cycles`, the others with `signed_answer`, which adds a partial folder's
     /// sign. A failed open or read is `<failure prefix>: <why>` after the error glyph, exit 1. A `glyphs` value that
@@ -32,6 +33,7 @@ impl CliCommand for NavCliCommand {
                 &request.command,
                 &request.args,
                 &call.index_root,
+                request.folder.as_deref(),
                 &call.projects,
                 &choice.glyphs(),
                 &mut out,
@@ -54,6 +56,7 @@ fn answer_command(
     command: &str,
     args: &[String],
     root: &Path,
+    folder: Option<&str>,
     projects: &OpenProjects,
     glyphs: &Glyphs,
     out: &mut dyn Write,
@@ -70,7 +73,7 @@ fn answer_command(
             return 1;
         }
     };
-    let answered = projects.open(root).and_then(|handle| {
+    let answered = projects.open_in(root, folder).and_then(|handle| {
         with_indexed_project(handle.as_ref(), |project| {
             warn_rebuild_in_progress(root, glyphs, err)?;
             match command {

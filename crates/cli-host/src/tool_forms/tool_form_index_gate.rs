@@ -12,20 +12,28 @@ use std::path::Path;
 
 /// The server's CLI index gate for `<program> blast` and `<program> orphans`: their tool calls
 /// (`codegraph_blast`, `codegraph_orphans`) are uncovered when the start is in a git repository nested below the
-/// index root (`nested_repository_below`) and the index, opened through the server's table, holds no file under
-/// it; the start then has no index of its own. An index that cannot be opened, or whose files cannot be read, is no
-/// evidence the repository is left out, so it counts as covering it. Every other tool is covered.
+/// index root (`nested_repository_below`) and the index, opened through the server's table in the data folder the
+/// request names (`open_in`), holds no file under it; the start then has no index of its own. An index that cannot
+/// be opened, or whose files cannot be read, is no evidence the repository is left out, so it counts as covering
+/// it. Every other tool is covered.
 pub struct ToolFormIndexGate;
 
 impl CliIndexGate for ToolFormIndexGate {
-    fn uncovered(&self, tool: &str, start: &Path, index_root: &Path, projects: &OpenProjects) -> bool {
+    fn uncovered(
+        &self,
+        tool: &str,
+        start: &Path,
+        index_root: &Path,
+        folder: Option<&str>,
+        projects: &OpenProjects,
+    ) -> bool {
         if !matches!(tool, "codegraph_blast" | "codegraph_orphans") {
             return false;
         }
         let Some(nested) = nested_repository_below(&default_vcs(), start, index_root) else {
             return false;
         };
-        let Ok(handle) = projects.open(index_root) else {
+        let Ok(handle) = projects.open_in(index_root, folder) else {
             return false;
         };
         with_indexed_project(handle.as_ref(), |project| project.graph().store().all_files())

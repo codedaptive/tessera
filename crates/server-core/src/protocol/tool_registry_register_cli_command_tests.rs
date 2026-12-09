@@ -20,6 +20,7 @@ pub(super) fn answer_of(registry: &ToolRegistry, name: &str) -> Option<String> {
         launch_dir: PathBuf::from("/l"),
         start: PathBuf::from("/l"),
         start_is_root: false,
+        folder: None,
         glyphs: serde_json::Value::Null,
         env: Default::default(),
         stdin: None,

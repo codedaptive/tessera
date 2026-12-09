@@ -7,6 +7,14 @@ use std::path::Path;
 /// (`blast`, `orphans`: a nested repository with no index of its own). The server asks it on every
 /// `codegraph/cliToolCall` once the index root is known to be initialized; `true` is answered as not initialized.
 pub trait CliIndexGate: Send + Sync {
-    /// True when `start` is not covered by the index at `index_root` for the tool `tool`.
-    fn uncovered(&self, tool: &str, start: &Path, index_root: &Path, projects: &OpenProjects) -> bool;
+    /// True when `start` is not covered by the index at `index_root` for the tool `tool`, that index opened in the
+    /// data folder the request names (`folder`, its raw `CODEGRAPH_DIR`; None when unset).
+    fn uncovered(
+        &self,
+        tool: &str,
+        start: &Path,
+        index_root: &Path,
+        folder: Option<&str>,
+        projects: &OpenProjects,
+    ) -> bool;
 }

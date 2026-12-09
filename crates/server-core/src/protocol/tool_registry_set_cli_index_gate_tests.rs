@@ -6,7 +6,7 @@ use std::path::Path;
 pub(super) struct UncoveredFor(pub &'static str);
 
 impl CliIndexGate for UncoveredFor {
-    fn uncovered(&self, tool: &str, _: &Path, _: &Path, _: &OpenProjects) -> bool {
+    fn uncovered(&self, tool: &str, _: &Path, _: &Path, _: Option<&str>, _: &OpenProjects) -> bool {
         tool == self.0
     }
 }
@@ -14,7 +14,7 @@ impl CliIndexGate for UncoveredFor {
 /// What the registry's gate says for `tool`, or None with no gate.
 pub(super) fn gate_says(registry: &ToolRegistry, tool: &str) -> Option<bool> {
     let projects = OpenProjects::new(open_fake_project(), None);
-    registry.cli_index_gate().map(|gate| gate.uncovered(tool, Path::new("/s"), Path::new("/r"), &projects))
+    registry.cli_index_gate().map(|gate| gate.uncovered(tool, Path::new("/s"), Path::new("/r"), None, &projects))
 }
 
 #[test]

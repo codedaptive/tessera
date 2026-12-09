@@ -20,10 +20,11 @@ pub struct GrepCliCommand;
 
 impl CliCommand for GrepCliCommand {
     /// What `grep_command` prints for the request's words, searched in one state of the index at the call's
-    /// `index_root` (SPEC-codegraph-server rule 54), opened through the server's table: exit 0 for an answer, zero hits
-    /// and the guidance for an overlay layer not caught up over its base's new revision (rule 11) included; 1 with `✗`
-    /// lines on stderr for bad arguments (plus the usage), a failed open, any other store error from the read, a bad
-    /// pattern or scope, or a failed search. An answer ends with rule 53's and rule 56's lines: the
+    /// `index_root` (SPEC-codegraph-server rule 54), opened through the server's table in the request's data folder
+    /// (`folder`, its raw `CODEGRAPH_DIR`): exit 0 for an answer, zero hits and the guidance for an overlay layer not
+    /// caught up over its base's new revision (rule 11) included; 1 with `✗` lines on stderr for bad arguments (plus
+    /// the usage), a failed open, any other store error from the read, a bad pattern or scope, or a failed search. An
+    /// answer ends with rule 53's and rule 56's lines: the
     /// `incomplete-index` completeness line when the index is incomplete or unrecorded, a `Stale:` line for each
     /// file of its hits that differs on disk and the `Index:` lines of the state read, after the hits on stdout or
     /// after the zero-hit note on stderr; in `--json` they are the `completeness` (only then), `indexState` and
@@ -46,7 +47,7 @@ impl CliCommand for GrepCliCommand {
     }
 }
 
-/// Parses the request's words, opens its index root and writes the search's answer; the exit code.
+/// Parses the request's words, opens its index root in its data folder and writes the search's answer; the exit code.
 fn answer_grep(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let parsed = match parse_grep_args(&call.request.args) {
         Ok(parsed) => parsed,
@@ -56,7 +57,7 @@ fn answer_grep(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Wri
         }
     };
     let root = &call.index_root;
-    let searched = call.projects.open(root).and_then(|handle| {
+    let searched = call.projects.open_in(root, call.request.folder.as_deref()).and_then(|handle| {
         with_indexed_project(handle.as_ref(), |project| search(project, &parsed, out, err))
             .ok_or_else(|| format!("the project at {} is not an indexed project", root.display()))
     });

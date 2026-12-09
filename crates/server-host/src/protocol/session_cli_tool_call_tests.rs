@@ -39,13 +39,20 @@ impl Tool for RootProbe {
     }
 }
 
-/// Finds one start uncovered.
-struct UncoveredAt(PathBuf);
+/// Finds one start uncovered, for the one data folder the call names.
+struct UncoveredAt(PathBuf, Option<&'static str>);
 
 impl CliIndexGate for UncoveredAt {
-    fn uncovered(&self, tool: &str, start: &Path, _: &Path, _: &OpenProjects) -> bool {
-        tool == "codegraph_explore" && start == self.0
+    fn uncovered(&self, tool: &str, start: &Path, _: &Path, folder: Option<&str>, _: &OpenProjects) -> bool {
+        tool == "codegraph_explore" && start == self.0 && folder == self.1
     }
+}
+
+/// An empty index in the data folder `folder` names at `root`.
+fn marker_in(root: &Path, folder: &str) {
+    let path = ::store::location::database_path_in(root, Some(folder));
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    ::store::Store::open_writer(&path).unwrap().close().unwrap();
 }
 
 fn session(control: bool, gate: Option<UncoveredAt>) -> (Session, Arc<AtomicUsize>) {
@@ -141,7 +148,7 @@ mod integration {
         marker(&index.path);
         let bare = TempDir::new("cli-tool-call-gate-bare");
         let call = |arguments: Value, start: &Path| json!({"name": "codegraph_explore", "arguments": arguments, "start": start});
-        let (control, calls) = session(true, Some(UncoveredAt(nested.path.clone())));
+        let (control, calls) = session(true, Some(UncoveredAt(nested.path.clone(), None)));
         let rows = [
             ("unindexed start", call(json!({}), &bare.path), Some(named(&bare.path))),
             ("uncovered projectPath", call(json!({"projectPath": nested.path}), &index.path), Some(named(&nested.path))),
@@ -153,7 +160,7 @@ mod integration {
         }
         assert_eq!(calls.load(Ordering::SeqCst), 2);
 
-        let (root_gated, _) = session(true, Some(UncoveredAt(index.path.clone())));
+        let (root_gated, _) = session(true, Some(UncoveredAt(index.path.clone(), None)));
         for arguments in [json!({"projectPath": "x"}), json!({})] {
             assert_eq!(reply(&root_gated, call(arguments.clone(), &index.path))["error"], named(&index.path), "{arguments}");
         }
@@ -182,5 +189,25 @@ mod integration {
         let expected = format!("This codegraph session answers only for the repository it was launched in, {root}, and its git worktrees");
         assert!(refused.starts_with(&expected), "{refused}");
         assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
+
+    /// The root is picked in the data folder the call names, and the gate is given that folder: a start below a
+    /// root whose only index is in `.custom` resolves to it with that folder and is not initialized without one.
+    #[test]
+    fn zit_cli_tool_call_picks_the_root_in_the_calls_folder() {
+        let index = TempDir::new("cli-tool-call-folder");
+        marker_in(&index.path, ".custom");
+        let sub = index.join("sub");
+        std::fs::create_dir_all(&sub).unwrap();
+        let call = |folder: Option<&str>| match folder {
+            Some(folder) => json!({"name": "codegraph_explore", "arguments": {}, "start": sub, "folder": folder}),
+            None => json!({"name": "codegraph_explore", "arguments": {}, "start": sub}),
+        };
+        let (control, calls) = session(true, None);
+        let (gated, gated_calls) = session(true, Some(UncoveredAt(index.path.clone(), Some(".custom"))));
+        assert_eq!(reply(&control, call(Some(".custom")))["result"]["indexRoot"], json!(index.path));
+        assert_eq!(reply(&control, call(None))["error"], named(&sub));
+        assert_eq!(reply(&gated, call(Some(".custom")))["error"], named(&index.path));
+        assert_eq!((calls.load(Ordering::SeqCst), gated_calls.load(Ordering::SeqCst)), (1, 0));
     }
 }

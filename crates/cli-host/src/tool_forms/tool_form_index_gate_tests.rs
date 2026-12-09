@@ -31,7 +31,7 @@ mod integration {
         for (tool, covered, start, expected) in rows {
             let p = nested(covered);
             let projects = OpenProjects::new(Arc::new(open_indexed_project), None);
-            let uncovered = ToolFormIndexGate.uncovered(tool, &p.root().join(start), p.root(), &projects);
+            let uncovered = ToolFormIndexGate.uncovered(tool, &p.root().join(start), p.root(), None, &projects);
             assert_eq!(uncovered, expected, "{tool} covered={covered} {start}");
         }
     }
