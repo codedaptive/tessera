@@ -77,8 +77,8 @@ fn answer_status(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn W
 /// The status of the index open at `project_path` from the data folder `folder` (None resolved per root, as
 /// `code_graph_dir_in` gives it), read within one state of the index (`read_state`, server spec rule 54): the
 /// folder's path, its sizes, the changes since the index (the fork's unbounded `getChangedFiles`, walking the root
-/// past that folder), the sidecar, whether a rebuild of the root is in progress (`is_rebuild_in_progress`) and the
-/// extraction version, then the graph statistics (`read_status_facts`) and the index's status facts
+/// past that folder), the sidecar, whether a rebuild of the root is in progress in the server's own folder (the
+/// one this process's `CODEGRAPH_DIR` names, not `folder`: `is_rebuild_in_progress`) and the extraction version, then the graph statistics (`read_status_facts`) and the index's status facts
 /// (`read_index_status_facts`: build stamps, state, re-index advice, framework changes, health). A store error is its
 /// Display text.
 fn read_facts(
