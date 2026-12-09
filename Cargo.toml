@@ -50,7 +50,7 @@ queuekit = { git = "https://github.com/codedaptive/mootx01-ee", rev = "1570c8caa
 corpus-kit = { git = "https://github.com/codedaptive/mootx01-ee", rev = "1570c8caa70c10d04fb290d0fca34895c024ad84" }
 # The Code Chi VCS library: every question Tessera asks version control goes through it (MISSION, "Done" item 9),
 # pinned to a tag, which never changes. crates/vcs (src/lib.rs only) re-exports the part of it Tessera uses.
-ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", tag = "v0.6.3" }
+ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", tag = "v0.6.8" }
 # PersistenceKit's own SQLite binding, same version, no features of its own: it links the SQLite the Kit already
 # builds, so it adds no crate to the lock file. Store uses it only in tests, so it is declared in store's
 # [dev-dependencies]; production database access goes through PersistenceKit (S-49).
