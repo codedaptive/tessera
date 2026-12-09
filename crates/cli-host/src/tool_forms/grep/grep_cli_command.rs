@@ -10,6 +10,7 @@ use ::tool_grep::grep::grep_index;
 use ::store::StateRead;
 use ::tool_support::completeness::{stale_files, used_records};
 use ::tool_support::folder::{is_outside_folder, is_partial_index, outside_folder_text};
+use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read};
 use ::tool_support::project::{with_indexed_project, IndexedProject};
 use ::tool_support::text_search::{GrepError, GrepOptions};
 use std::io::Write;
@@ -20,8 +21,9 @@ pub struct GrepCliCommand;
 impl CliCommand for GrepCliCommand {
     /// What `grep_command` prints for the request's words, searched in one state of the index at the call's
     /// `index_root` (SPEC-codegraph-server rule 54), opened through the server's table: exit 0 for an answer, zero hits
-    /// included; 1 with `✗` lines on stderr for bad arguments (plus the usage), a failed open, a store error from the
-    /// read, a bad pattern or scope, or a failed search. An answer ends with rule 53's and rule 56's lines: the
+    /// and the guidance for an overlay layer not caught up over its base's new revision (rule 11) included; 1 with `✗`
+    /// lines on stderr for bad arguments (plus the usage), a failed open, any other store error from the read, a bad
+    /// pattern or scope, or a failed search. An answer ends with rule 53's and rule 56's lines: the
     /// `incomplete-index` completeness line when the index is incomplete or unrecorded, a `Stale:` line for each
     /// file of its hits that differs on disk and the `Index:` lines of the state read, after the hits on stdout or
     /// after the zero-hit note on stderr; in `--json` they are the `completeness` (only then), `indexState` and
@@ -67,7 +69,10 @@ fn answer_grep(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Wri
 /// The search with the parsed options in one state of the index (`IndexedProject::read_state`;
 /// SPEC-codegraph-server rule 54), its scope error restated for a scope outside a partial folder, with the records of
 /// the files its hits are in; the files among them that differ on disk (`stale_files`, tested after the read), and the
-/// outcome, written by `write_grep_answer`. A store error from the read is one `✗` line on `err`, exit 1.
+/// outcome, written by `write_grep_answer`. A read that failed over an overlay layer not caught up over its base's new
+/// revision answers on `out`, exit 0, the guidance naming that layer with no completeness of its own, grep not being a
+/// rule 45 answer (`stale_layer_read`, rendered by `one_state_text` or `one_state_json`; rule 11). Any other store
+/// error from the read is one `✗` line on `err`, exit 1.
 fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let options = GrepOptions {
         in_prefix: parsed.in_prefix.clone(),
@@ -95,8 +100,14 @@ fn search(project: &IndexedProject, parsed: &GrepCliArgs, out: &mut dyn Write, e
         }
         Ok(StateRead::Unsettled { states }) => (StateRead::Unsettled { states }, Vec::new()),
         Err(error) => {
-            let _ = writeln!(err, "✗ {error}");
-            return 1;
+            let Some(guidance) = stale_layer_read(project, false) else {
+                let _ = writeln!(err, "✗ {error}");
+                return 1;
+            };
+            let answer = if parsed.json { one_state_json(guidance, &[]) } else { one_state_text(guidance, &[]) };
+            let text: String = answer.content.into_iter().map(|item| item.text).collect();
+            let _ = writeln!(out, "{text}");
+            return 0;
         }
     };
     let answered = !matches!(read, StateRead::Read { value: Err(_), .. });

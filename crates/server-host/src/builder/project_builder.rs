@@ -2,6 +2,7 @@
 
 use super::ProjectEnsureOutcome;
 use std::path::Path;
+use std::time::Duration;
 
 /// The server's side of the index builder: the builder does every index write and the server is its only
 /// client (docs/SPEC-codegraph-server-2026-10-30.md item 9). An engine asks it to `ensure` when a call's index
@@ -9,8 +10,9 @@ use std::path::Path;
 /// named paths of one through the session's fresh-sync handle, a CLI's `project seed` routed through the
 /// server asks it to `seed` a worktree, and a CLI's `project register` routed through the server asks it to
 /// `register` a root over a base.
-/// The engine's table asks it to `release` each root whose row in the server's own data folder it lets go of; the
-/// maintenance timer asks it to `run_maintenance`.
+/// The engine's table asks it to `catch_up_layer` a stale layer of a root before each open of a root the table
+/// does not hold in the server's own data folder, and to `release` each root whose row in that folder it lets go
+/// of; the maintenance timer asks it to `run_maintenance`.
 /// Whoever made the engine `stop`s it once the engine has shut down.
 /// A builder that cannot help answers `None`.
 pub trait ProjectBuilder: Send + Sync {
@@ -61,6 +63,17 @@ pub trait ProjectBuilder: Send + Sync {
         _base: &str,
         _kind: ::builder::registry::ProjectKind,
     ) -> Option<Result<::builder::registry::RegisteredProject, ::watch_sync::WatchSyncError>> {
+        None
+    }
+
+    /// Have the builder catch the held layer `root` up now, waiting at most `timeout`, and return with its outcome:
+    /// caught up, or timed out with the catch-up still going; a root it does not hold, one another process writes,
+    /// or a failed catch-up is its error. `None` means this builder cannot help.
+    fn catch_up_layer(
+        &self,
+        _root: &Path,
+        _timeout: Duration,
+    ) -> Option<Result<::builder::CatchUpOutcome, ::watch_sync::WatchSyncError>> {
         None
     }
 

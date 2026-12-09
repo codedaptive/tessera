@@ -24,6 +24,9 @@ pub struct OpenProjects {
     /// Told the root and folder key of each row the table lets go of (`with_release_hook_in`); None: nobody is
     /// told.
     pub(super) release_hook: Option<Arc<dyn Fn(&Path, Option<&str>) + Send + Sync>>,
+    /// Told the canonical root before each open of a root the table does not hold in the server's own data
+    /// folder, outside the table's lock (`with_open_hook`); None: nobody is told.
+    pub(super) open_hook: Option<Arc<dyn Fn(&Path) + Send + Sync>>,
     /// Says whether a canonical root is pinned, so the idle close keeps it (`set_pin_check`); unset: no root
     /// is pinned.
     pub(super) pin_check: OnceLock<Arc<dyn Fn(&Path) -> bool + Send + Sync>>,
