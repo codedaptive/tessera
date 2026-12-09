@@ -12,7 +12,8 @@
 //! JSON, its `indexPath`), and against fixed text and JSON pins with only paths, sizes, times, versions and write
 //! counts masked, the text's WAL size line dropped and the index revision set to the fixture's HEAD; the text kind
 //! rows, which the pin collapses, are compared with `KIND_ROWS`. Sandboxed `sync`, `init`, `index` and `uninit`
-//! check that the server's builder can write and remove indexes without the CLI accessing `.codegraph`.
+//! check that the server's builder can write and remove indexes without the CLI accessing `.codegraph`. Init and
+//! index also check the builder's progress output, including verbose and quiet modes.
 
 use crate::masked_status_json::masked_status_json;
 use crate::masked_status_text::masked_status_text;
@@ -271,7 +272,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
         let answered = stdout.contains(&token) && (args[0] != "changed" || accepts_a_rs(&stdout));
         if !code_ok || !answered {
             failures.push(format!(
-                "{}: exit {:?}, stdout has {token:?}: {}; stderr: {}",
+                "{}: exit {:?}, answered with {token:?}: {}; stderr: {}",
                 args.join(" "),
                 output.status.code(),
                 answered,
@@ -296,7 +297,15 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     let stdout = String::from_utf8_lossy(&init.stdout);
     assert_eq!(init.status.code(), Some(0), "init: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&init.stderr));
     assert!(stdout.contains("Initialized in"), "init: {stdout}");
-    assert!(stdout.lines().any(|line| line.contains("Indexed ")), "init: {stdout}");
+    let after_init = stdout.split_once("Initialized in").unwrap().1;
+    // The rail before the phase lines is clack's glyph, which CODEGRAPH_ASCII does not set, so it is not pinned.
+    let after_parsing = after_init.split_once("\nScanning files...\nParsing code...\n")
+        .unwrap_or_else(|| panic!("init: missing scanning and parsing phase lines: {stdout}")).1;
+    let after_linking = after_parsing.split_once("Resolving refs...\nLinking dynamic dispatch...\n")
+        .unwrap_or_else(|| panic!("init: missing resolving and linking phase lines: {stdout}")).1;
+    let after_summary = after_linking.split_once("Indexed ")
+        .unwrap_or_else(|| panic!("init: missing summary after phases: {stdout}")).1;
+    assert!(after_summary.contains("Done"), "init: missing outro after summary: {stdout}");
     assert!(root2.join(".codegraph/tessera.db").is_file());
 
     let init_again = sandboxed(&server, &root2, &profile2, &["init", "-y", root2.to_str().unwrap()], &env, None);
@@ -306,13 +315,21 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     assert!(stdout.contains("index\" to re-index"), "init again: {stdout}");
     assert!(!stdout.contains(&format!("Initialized in {}", root2.display())), "init again: {stdout}");
 
-    let index = sandboxed(&server, &root, &profile, &["index"], &env, None);
+    let index = sandboxed(&server, &root, &profile, &["index", "--verbose"], &env, None);
     let stdout = String::from_utf8_lossy(&index.stdout);
     assert_eq!(index.status.code(), Some(0), "index: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&index.stderr));
     assert!(stdout.contains("Indexing project"), "index: {stdout}");
+    let after_heading = stdout.split_once("Indexing project").unwrap().1;
+    let phases = regex::Regex::new(r"(?m)^\[\d+\.\ds\] Phase: (scanning|parsing)$").unwrap();
+    let phases: Vec<_> = phases.captures_iter(after_heading).map(|caps| caps[1].to_owned()).collect();
+    assert!(phases.starts_with(&["scanning".to_owned(), "parsing".to_owned()]), "index phases: {stdout}");
+    let files_found = regex::Regex::new(r"(?m)^\[\d+\.\ds\]   1 files found$").unwrap();
+    assert!(files_found.is_match(after_heading), "index files found: {stdout}");
+    let counted = regex::Regex::new(r"(?m)^\[\d+\.\ds\]   \d+/\d+ \(\d+%\)(?: - .+)?$").unwrap();
+    assert!(counted.is_match(after_heading), "index counted progress: {stdout}");
     assert_eq!(stdout.lines().last(), Some("Done"), "index: {stdout}");
 
-    let quiet = sandboxed(&server, &root, &profile, &["index", "--quiet"], &env, None);
+    let quiet = sandboxed(&server, &root, &profile, &["index", "--quiet", "--verbose"], &env, None);
     assert_eq!(quiet.status.code(), Some(0), "quiet index: stdout: {}; stderr: {}", String::from_utf8_lossy(&quiet.stdout), String::from_utf8_lossy(&quiet.stderr));
     assert!(quiet.stdout.is_empty(), "quiet index: {}", String::from_utf8_lossy(&quiet.stdout));
 
@@ -347,6 +364,14 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     assert_eq!(uninit.status.code(), Some(0), "uninit: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&uninit.stderr));
     assert!(stdout.contains("Removed CodeGraph from"), "uninit: {stdout}");
     assert!(!root2.join(".codegraph/tessera.db").exists());
+
+    let verbose_init = sandboxed(&server, &root2, &profile2, &["init", "-y", "--verbose", root2.to_str().unwrap()], &env, None);
+    let stdout = String::from_utf8_lossy(&verbose_init.stdout);
+    assert_eq!(verbose_init.status.code(), Some(0), "verbose init: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&verbose_init.stderr));
+    assert!(stdout.contains("Initialized in"), "verbose init: {stdout}");
+    let scanning = regex::Regex::new(r"(?m)^\[\d+\.\ds\] Phase: scanning$").unwrap();
+    assert!(scanning.is_match(stdout.split_once("Initialized in").unwrap().1), "verbose init scanning: {stdout}");
+    assert!(!stdout.lines().any(|line| line == "Scanning files..."), "verbose init: {stdout}");
 
     let schemaless_fixture = Repo::new("no-cli-index-open-schemaless");
     let root3 = schemaless_fixture.repo();
