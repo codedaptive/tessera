@@ -95,6 +95,17 @@ fn rit_a_failed_command_names_itself_and_a_quiet_sync_stays_silent() {
     assert!(err.starts_with("[ERR] Failed to sync: "), "{err}");
 }
 
+#[test]
+fn rit_an_init_io_failure_prints_the_clack_error_line_on_the_rail() {
+    let tmp = TempDir::new("cli-maintenance-init-failure");
+    let home = TempDir::new("cli-maintenance-init-failure-home");
+    let env = ServeEnv { home: Some(home.path.clone()), state_dir: Some("relative".into()), ..ServeEnv::default() };
+    let (status, out, err) = maintenance("init", &["-y"], &tmp.path, &env);
+    assert_eq!(status, 1, "stdout: {out}; stderr: {err}");
+    assert!(out.contains("\n|\nx  Failed: "), "stdout: {out}; stderr: {err}");
+    assert!(out.contains("CODEGRAPH_STATE_DIR must be an absolute path"), "stdout: {out}; stderr: {err}");
+}
+
 mod integration {
     #[test]
     fn the_binary_entry_routes_maintenance_arguments_to_the_same_parsers() {

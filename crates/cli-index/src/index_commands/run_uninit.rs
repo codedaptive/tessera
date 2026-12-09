@@ -3,7 +3,7 @@
 use crate::index_support::IndexOptions;
 use ::cli_support::{cli_data_folder, Glyphs};
 use ::cli_support::ServeEnv;
-use ::server_host::control::{request_project_uninit, ControlFailure};
+use ::server_host::control::request_project_uninit;
 use ::store::location::is_initialized;
 use ::index::remove_git_sync_hook_vcs;
 use ::repo_state::GitVcs;
@@ -38,14 +38,7 @@ pub(crate) fn run_uninit(
     }
     let state = env.state_dir_for_serve(err).map_err(io::Error::other)?;
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
-    match request_project_uninit(&state, root, folder.as_deref(), true) {
-        Ok(_) => {}
-        Err(ControlFailure::Failed(message)) => return Err(io::Error::other(message)),
-        Err(ControlFailure::NotInitialized) => {
-            writeln!(out, "{} CodeGraph is not initialized in {}", c.paint(c.yellow, g.warn), root.display())?;
-            return Ok(0);
-        }
-    }
+    request_project_uninit(&state, root, folder.as_deref(), true).map_err(io::Error::other)?;
     let removed = remove_git_sync_hook_vcs(&GitVcs::default(), root, &DEFAULT_SYNC_HOOKS);
     if !removed.installed.is_empty() {
         let names = removed.installed.iter().map(|h| h.as_str()).collect::<Vec<_>>().join(", ");
