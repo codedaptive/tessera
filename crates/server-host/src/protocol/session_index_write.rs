@@ -27,7 +27,7 @@ impl Session {
     /// <op>", `undefined` when missing); then a missing, non-string or blank `root` ("Missing root"); then a `root`
     /// that is not absolute ("The root must be an absolute path: <root>"); then a `folder` (the CLI's raw
     /// `CODEGRAPH_DIR`; absent or null: the default folder) that is not a string ("Invalid folder"). `quiet` (a
-    /// bool, false when absent) is read for `index` only. `reindex` and `release` are not routed, and an engine
+    /// bool, false when absent) is read for every op but `sync`; only `index` uses it. `reindex` and `release` are not routed, and an engine
     /// with no builder routes nothing. A `sync` goes to the engine's builder as `held_sync` says, which queues it
     /// and answers when done (the request waits with it, with no timer), and `sync_answer` gives the reply. A root
     /// another writer process owns is the error naming that writer, worded by `writer_lock_held_message` from the

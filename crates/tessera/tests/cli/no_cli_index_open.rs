@@ -74,7 +74,7 @@ const SECOND: &str = "pub fn gamma() { beta(); }\n";
 /// `prompt-hook`, its injected context; for `changed`, its `accepted` key, whose list is parsed and must be
 /// `["src/a.rs"]` (`accepts_a_rs`), since the spec fixes no print style for it; for `parse-check`, its check of
 /// empty stdin. `checkpoint`'s token is `head=` followed by the fixture's HEAD, added where the rows are checked.
-/// The sandboxed `init`, `index` and `uninit` checks run separately with their own index state.
+/// The sandboxed `init` and `uninit` checks run on a second fixture; `index` runs on the first, after `sync`.
 const ROWS: &[(&[&str], &str)] = &[
     (&["query", "alpha"], "src/a.rs:1"),
     (&["callers", "beta"], "gamma"),
