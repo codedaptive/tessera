@@ -29,13 +29,16 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `open_writer_with_busy_timeout(path, Duration)`: the same with a busy timeout of the caller's choosing, for a
     sync that retries with its own backoff; the connection a failed `COMMIT` reopens (`reconnect`) keeps it.
   - `open_reader(path)`: `open_layer_reader(path, false)`. A missing file is `NoIndex`; never calls the Kit's `open`;
-    checks the recorded version. Its readers hold no read transaction between calls (the Kit's reads step each
-    statement to the end), so between calls they pin nothing. `open_layer_reader(path, overlay)` is the crate-private
-    read-only open; `LayeredStore::open_reader` calls it with `true`, which refuses a file not marked as an overlay
-    (`NotAnOverlay`).
+    when a version is recorded, checks the layer kind first (an overlay is `OverlayNeedsBase` at any recorded
+    version), then the recorded version (`SchemaVersion`). Its readers hold no read transaction between calls (the
+    Kit's reads step each statement to the end), so between calls they pin nothing. `open_layer_reader(path, overlay)`
+    is the crate-private read-only open; `LayeredStore::open_reader` calls it with `true`, which refuses a file that
+    records a version but is not marked as an overlay (`NotAnOverlay`, at any version) before the version check; an
+    overlay at another version is `SchemaVersion`.
   - Either open of a file whose `layer_kind` is overlay is `StoreError::OverlayNeedsBase { path }`: an overlay opens
     only as a `LayeredStore` over its base (`LayeredStore::open` or `LayeredStore::open_reader`; `LayeredStore::create`
-    makes a new one).
+    makes a new one). The reader checks the layer kind first at any recorded version; the writer refuses a version
+    newer than its own (`SchemaVersion`) first, then checks the kind.
   - `close()`, `path()`, `schema_version()`.
 - Writes (writer only, else `StoreError::ReadOnly`):
   - `write_batch(&StoreBatch { nodes, edges, references, files }) -> BatchReport`: one transaction, of one file's
@@ -303,10 +306,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `open_reader(overlay_path, Box<dyn OverlayBase>)` (read-only, as `Store::open_reader`: no Kit `open`, so no
   migration; a missing file is `NoIndex`, a file not marked as an overlay `NotAnOverlay`, another schema version
   `SchemaVersion`, contention past the busy timeout the retryable `StoreError::Kit`; every write is `ReadOnly`,
-  refused before any base read), `base_pin`, `clear_overlay` (clears and unpins in one transaction) and
-  `clear_overlay_removing(removed: &[&str])` (the same, and deletes the overlay's metadata row for each key of
-  `removed`; a reserved key is `ReservedMetadataKey` before anything is deleted; the layer kind and other metadata
-  stay), `write_batch_with_metadata` (a batch and metadata in one overlay transaction), `write_batch_pinned` (a batch
+  refused before any base read), `base_pin`, `clear_overlay_removing(removed: &[&str])` (clears and unpins in one
+  transaction, and deletes the overlay's metadata row for each key of `removed`; a reserved key is
+  `ReservedMetadataKey` before anything is deleted; the layer kind and other metadata stay), `write_batch_with_metadata` (a batch and metadata in one overlay transaction), `write_batch_pinned` (a batch
   and the pin in one), `own_metadata(key)` (the overlay's own value for the key, `None` when the overlay has none, never the
   base's; pin checked, `StoreError::StaleLayer`) and `into_store` (below). `OverlayBase` (`IndexRead + SegmentVocabReads + SyncReads`), sealed by
   `LayerDepth` and `LayeredRowIds`, implemented by `Store` and `LayeredStore`. `SyncReads` (`metadata`,
@@ -510,7 +512,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `store_index_layer.rs`), `LayerId`, and `SegmentVocabReads` (`segment_vocab_reads.rs`,
     `store_segment_vocab_reads.rs`);
   - `overlay/`: `LayeredStore` (`layered_store.rs`) and its lifecycle (`create`, `open`, `open_reader`, `base_pin`,
-    `write_batch_pinned`, `clear_overlay`, `clear_overlay_removing`), `OverlayBase`, `ShadowedReads` (what the
+    `write_batch_pinned`, `clear_overlay_removing`), `OverlayBase`, `ShadowedReads` (what the
     overlay hides), the merged reads and writes
     (`layered_*_reads.rs`, among them `layered_segment_vocab_reads.rs`, `layered_*_writes.rs`, `merged_*.rs`) and the layered row ids (`encode`, `decode`);
   - `keys/`: `EdgeKey` and `ReferenceKey`, each with its `From` conversion;
@@ -738,13 +740,13 @@ index (EXPLAIN).
 ## Dependencies
 - **In:** `crate::shared`, `persistence-kit`.
 - **Version control (in `shared`, MISSION Done 9):** `shared` asks version control only through ccvcslib.
-  `shared::git` depends on ccvcslib directly. It re-exports ccvcslib's `Vcs` and `GitEnvPolicy`, and nothing of the
+  `shared::git` depends on ccvcslib directly. It re-exports ccvcslib's `Vcs`, and nothing of the
   `vcs` crate, and exports `default_vcs`, the program's one choice of `Vcs` (ccvcslib's `GitVcs` under its default
   policy), and `default_vcs_under(control)`, its bounded form: the same `GitVcs` with each call under the caller's
   `ccvcslib::CallControl`. `git_common_dir` asks `default_vcs()` for `shared_store`; `git_root_by_stat` asks its `own_repository` up
   the ancestors, spawning no process, where a `.git` that is neither folder nor file marks no root.
   `working_copy_root(vcs: &dyn Vcs, dir)` asks the caller's `Vcs` (nearest existing directory, canonical, `None`
-  outside a repository); `git_worktree_root(dir, GitEnvPolicy)` asks `GitVcs` under the caller's policy. The rest are
+  outside a repository). The rest are
   path helpers (`canonical_path`, `canonical_with_missing_tail`, `is_same_or_below`, `nearest_existing_directory`,
   `resolve_path`).
 - **Out:** nothing in the crate calls `store` yet. The builder (sync), the tools and the server are its callers.

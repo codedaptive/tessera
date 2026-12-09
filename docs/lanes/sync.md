@@ -23,7 +23,8 @@ Citations naming `f2b04c92` lines stay true for that commit; the changes are in 
 Status in one line: the engine, watcher, builder, queue, hooks, policy and scan-config wiring are on main;
 the worktree seed and the project registry are ported (`crates/builder` `seed` and `registry`), and the registry
 records a folder registered over a base (server spec rule 11; see "registry/" below). Ensure seeds a
-worktree with no index from its nearest indexed sibling (`builder/seed_or_build.rs`, worktree-seed U3), else queues the
+worktree with no index from its nearest indexed sibling whose index is not an overlay (server spec rule 11;
+`builder/seed_or_build.rs`, worktree-seed U3), else queues the
 root's cold build after the fork's admission (`builder/cold_build_root.rs`, `admit_cold_build.rs`), and replaces a
 worktree's own abandoned index. Worktree teardown and the builder's housekeeping pass run as the maintenance window's remove-gone step
 (`registry/sweep_worktrees.rs`, `tear_down_root.rs`); the fork's
@@ -202,7 +203,11 @@ Test-only items are not listed.
   `WatchSyncError`; `SyncRunner` (`sync_runner.rs`), the seam a host or test gives the driver; `sync_with_store`;
   `PendingFile` (`pending_file.rs`, the stale-result banners); `is_file_state_current`, `classify_store_error`.
 - **builder/:** `BuilderService`, `BuilderServiceOptions` (`builder_service.rs`, `builder_service_options.rs`);
-  `BuilderRequest`, `BuilderToServer`, `BuilderReply`, `BuilderPush` (the JSON-line messages); `EnsureOutcome`,
+  `BuilderRequest`, `BuilderToServer`, `BuilderReply`, `BuilderPush` (the JSON-line messages); `init` and `index` also
+  push their build's progress before the reply: op `progress`, `request` (the request id), `progress` with `phase`,
+  `current`, `total`, and `currentFile` when there is one (`BuildProgress`, `build_progress.rs`). It carries every phase
+  change, whole-percent steps and the last item, scan counts at 1 and every 1000, the build's first pulse, and any
+  report a second or more after the last one pushed (`ProgressThinning::keep`, `progress_thinning_keep.rs`); `EnsureOutcome`,
   `CatchUpOutcome` (`catch_up_outcome.rs`, the `catchUpLayer` answer); `BuildAnswer`, `InitAnswer`, `SyncAnswer` (`build_answer.rs`, `init_answer.rs`,
   `sync_answer.rs`, the `init`, `index` and `sync` answers);
   `UnbuiltDirectory` (a plain root refused for being inside git answers a bare `none`, with no `unbuilt`; a first-open catch-up that fails for good is owed, and the next `ensure` queues it again); `BuilderFreshness`, `BuilderTimings`, `JobEvent`; `format_job_line`; `HousekeepingHook`
@@ -247,12 +252,12 @@ Test-only items are not listed.
   build-id calls, its stored-object read and `remote_refs` are unbounded (ccvcslib's `Vcs` doc names them). Sync's production callers get their
   `Vcs` from `shared::git::default_vcs()`; builder-process's Kit release check builds its own `GitVcs::under`.
 - **crate `vcs`** (sync's): its `src/` holds only `lib.rs`, one `pub use` that re-exports the part of ccvcslib
-  v0.6.3's public surface (the workspace pins tag `v0.6.3`) this workspace uses: `Vcs`, `GitVcs`, `GitEnvPolicy`,
+  v0.6.8's public surface (the workspace pins tag `v0.6.8`) this workspace uses: `Vcs`, `GitVcs`, `GitEnvPolicy`,
   `VcsError`, `VcsFailure`, the ignore-rule answer types `IgnoreRuleFile` and `IgnoreRole`, the other answer types,
   and `CallControl`, the deadline and cancel handle a `GitVcs::under` call runs under. It spawns nothing
   itself. Tools' version-control calls go through ccvcslib:
   tool-support calls it directly (as do the `shared::git` helpers it uses), tool-blast and tool-orphans through
-  `default_vcs`. Every sync read of version-control state goes through ccvcslib v0.6.3 (`locate_repository` through
+  `default_vcs`. Every sync read of version-control state goes through ccvcslib v0.6.8 (`locate_repository` through
   `Vcs::worktree_link` and `Vcs::shared_store`, `judged_worktree` through `Vcs::worktree_link`, the scope digest
   through `ignore_rule_files_by_role`).
   builder-process's `build.rs` runs `git describe` at build time; it is a build step, not shipped code, so it is
@@ -365,7 +370,7 @@ The builder's shutdown follows the fork (S-64, sync-builder-ends-with-server; fo
 - **The queue.** It closes at once and refuses enqueue, retry and lease (`BuilderQueue::close`, `BuilderQueueError::Stopping`). Waiting rows stay in the durable QueueKit file (R-13), where the fork's in-memory queue drops them; their waiters still fail with the stopping error.
 - **Holds.** Hold teardown is bounded at 2 s (`builder_service_stop.rs:13`). A root still busy is left held, with one "left held" line, which is Tessera's own text.
 - **API.** `BuilderService::stop(&self, Duration) -> Instant` and `BuilderProcessOptions.stop_signal`.
-- **Fences.** None: the fork's rebuild fences (`fence`, `drain`, `unfence`, `fences.releaseAll()`) are not ported. A rebuild by another live process is seen through `is_rebuild_in_progress` (host-lock) wherever the fork checked `rebuild_held`.
+- **Fences.** None: the fork's rebuild fences (`fence`, `drain`, `unfence`, `fences.releaseAll()`) are not ported. A rebuild by another live process is seen through `is_rebuild_in_progress` (host-lock; for a named folder, builder `is_rebuild_in_progress_in` calls host-lock `is_rebuild_in_progress_at_path` on that folder's `rebuild.pid`, judged against that folder's database identity) wherever the fork checked `rebuild_held`.
 
 The queue's lease is 3 s. Once that lease lapses, `builder.pid` is what keeps a second builder process off a live
 builder's jobs. So a caller of `BuilderQueue::open` or `BuilderService::start` outside `run_builder` must hold the
@@ -403,8 +408,8 @@ release, a stop (contention included), a queue refusal, a contended job the queu
 (`init_root.rs`) answers an `InitAnswer`, `{"outcome":"alreadyInitialized","root"}` or `{"outcome":"built","build":<BuildAnswer>}`;
 `index` (`index_root.rs`) rebuilds an initialized root from nothing and answers the `BuildAnswer`; `removeIndex`
 (`remove_index_root.rs`) lets go of the root, deletes its data folder and answers `{"removed":bool}`; `sync` answers
-`{"filesChanged":n,"sync":<SyncAnswer>}`. The clients are `BuilderClient::init`, `index`, `remove_index` and `sync_result` (`sync`
-still answers the `usize`). An explicit build skips `admit_cold_build`; the server keeps the unsafe-root refusal.
+`{"filesChanged":n,"sync":<SyncAnswer>}`. The clients are `BuilderClient::init`, `index`, `remove_index` and `sync_result` (the whole
+`SyncAnswer` for a sync; there is no `usize` form). An explicit build skips `admit_cold_build`; the server keeps the unsafe-root refusal.
 `BuilderClient::index` forgets the root client-side (held, building, freshness) before it asks, since the builder lets go of the
 root to rebuild it; the next `ensure` holds it again. The builder's `init` claims the root in `building` before it makes the
 data folder or discards a database left without its schema, so no seed or cold build of the root starts until init's own build
@@ -414,7 +419,8 @@ or SQLite with no schema) answers `Error` naming its path, and nothing is touche
 The remedy text is the server's (`cli-index foreign_db_remedy`), given before routing. A schemaless file is discarded and the
 root builds as a new one.
 The `index` request takes an optional `quiet` (absent means false); the clients are `BuilderClient::index(root, quiet)` and
-`index_in(root, folder, quiet)`.
+`index_in(root, folder, quiet)`. `init_in_with_progress` and `index_in_with_progress` hand the build's progress reports to a
+callback on the calling thread, in order, before the call returns.
 `init` and `index` hold the folder's `writer.pid` from before the build until after `errors.log` is written. After a build
 with errors they write `errors.log`, and after a clean one they remove it, as the CLI does; `index` with `quiet: true` leaves
 `errors.log` untouched. `removeIndex` refuses with 'Another index rebuild is already in progress.' when another process holds
@@ -581,7 +587,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
    The worktree registry (`crates/builder/src/registry/`) and
    worktree-seed (`crates/builder/src/seed/`) are ported and wired into ensure (worktree-seed U3,
    `builder/seed_or_build.rs`, the fork's `seedOrBuild`, seed.ts:1044-1107): on a worktree with no index and an
-   indexed sibling, ensure queues one `Seed` job and waits up to the open wait. It answers `ready` when the copy is
+   indexed sibling whose index is not an overlay (SPEC rule 11), ensure queues one `Seed` job and waits up to the open wait. It answers `ready` when the copy is
    done (the fork's server reads `seeded` as `ready`), `building` while it is still queued or running, and `none`
    if the copy failed, naming the worktree unless another process gave it an index meanwhile (seed.ts:1080, :1091;
    `seed_or_build.rs`): never a cold build, and the next call tries the copy again. The copy takes the search sidecar
@@ -593,7 +599,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
    (`index/search/check_search.rs`). Each `sync`, `catch-up` or `watch-sync` job on a held index root takes the hold's
    search writer, or opens one and checks it against the store, before its first write; a writer whose open or check
    warned is dropped and the job runs without one (`builder/hold_search/take_hold_search.rs`). A fold restamps the sidecar after its finish moves the
-   revision (`overlay/fold_in.rs`). With no sibling, ensure queues the root's cold build
+   revision (`overlay/fold_in.rs`). With no sibling (a sibling whose index is an overlay is none), ensure queues the root's cold build
    (`builder/cold_build_root.rs`, the fork's `seedOrBuild`, seed.ts:1095-1106) after the admission (`admit_cold_build`,
    seed.ts:781-811), which refuses with nothing queued; a failed build answers `none` and is not tried again until the builder restarts.
    A worktree's own abandoned index (`is_abandoned_index`, seed.ts:280-303) is discarded right before its seed or cold
