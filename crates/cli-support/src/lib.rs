@@ -27,7 +27,6 @@ mod glyph_choice;
 mod glyph_choice_glyphs;
 mod glyph_choice_of;
 mod glyphs;
-mod incomplete_index_alone;
 mod open_failure_reason;
 pub mod glyphs_for_terminal;
 pub mod index_commands;
@@ -63,7 +62,6 @@ pub use format_duration::format_duration;
 pub use glyph_choice::GlyphChoice;
 pub use glyphs::Glyphs;
 pub use glyphs_for_terminal::glyphs_for_terminal;
-pub use incomplete_index_alone::incomplete_index_alone;
 pub use serve_env::ServeEnv;
 pub use serve_mode::ServeMode;
 pub use supports_unicode::supports_unicode;
@@ -106,8 +104,6 @@ mod glyph_choice_of_tests;
 mod glyph_choice_tests;
 #[cfg(test)]
 mod glyphs_tests;
-#[cfg(test)]
-mod incomplete_index_alone_tests;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_out;
 #[cfg(test)]

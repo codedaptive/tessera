@@ -2,10 +2,9 @@
 //! state it was read from (SPEC-codegraph-server rules 53 and 56).
 
 use ::serde::Serialize;
-use ::cli_support::incomplete_index_alone;
 use ::store::LayerState;
 use ::tool_support::checkpoint::{AnswerCheckpoint, Dirty};
-use ::tool_support::completeness::{completeness_json, index_state_json};
+use ::tool_support::completeness::{completeness_json, index_state_json, state_completeness};
 use serde_json::Value;
 
 /// The fork's key order, then `completeness` (only from an unfinished or unrecorded index) and `indexState`; struct fields serialize in declaration order.
@@ -29,7 +28,7 @@ struct CheckpointJson<'a> {
 /// "indexState":[..]}` without a newline. A missing head or pending count is `null`; `dirtyHash` is `null` when the tree is clean (or git
 /// could not tell) and the hash of the uncommitted changes otherwise; `syncError` appears only when a sync failed;
 /// `completeness` appears only when a layer of `states` is unfinished or unrecorded, holding `incomplete-index` alone
-/// (`incomplete_index_alone`; SPEC-codegraph-server rule 56); `indexState` is `states` (`index_state_json`), the last
+/// (`state_completeness`; SPEC-codegraph-server rule 56); `indexState` is `states` (`index_state_json`), the last
 /// key.
 pub fn format_checkpoint_json(cp: &AnswerCheckpoint, states: &[LayerState]) -> String {
     serde_json::to_string(&CheckpointJson {
@@ -43,7 +42,7 @@ pub fn format_checkpoint_json(cp: &AnswerCheckpoint, states: &[LayerState]) -> S
         waited_ms: cp.waited_ms,
         timed_out: cp.timed_out,
         sync_error: cp.sync_error.as_deref(),
-        completeness: incomplete_index_alone(states).as_ref().map(completeness_json),
+        completeness: state_completeness(states).as_ref().map(completeness_json),
         index_state: index_state_json(states),
     })
     // Serializing strings, numbers, booleans and a `Value` into a String cannot fail.

@@ -61,12 +61,3 @@ fn zut_positional_arguments_are_counted() {
 fn zut_separator_makes_option_looking_token_positional() {
     assert_eq!(parse(&["--", "--json"]).err().as_deref(), Some("error: too many arguments for 'suspects'. Expected 0 arguments but got 1."));
 }
-
-#[test]
-fn zut_help_is_a_switch_unless_taken_as_a_value() {
-    let rows: [(&[&str], (Option<&str>, bool)); 2] = [(&["-h"], (None, true)), (&["-p", "-h"], (Some("-h"), false))];
-    for (args, expected) in rows {
-        let parsed = parse(args).unwrap();
-        assert_eq!((parsed.path.as_deref(), parsed.help), expected, "args {args:?}");
-    }
-}

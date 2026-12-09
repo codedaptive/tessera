@@ -5,13 +5,13 @@ use super::super::graph::{
 };
 use super::super::support::NavArgs;
 use super::{print_files_json, render_files};
-use ::cli_support::{incomplete_index_alone, Glyphs};
+use ::cli_support::Glyphs;
 use ::shared::FileRecord;
 use ::server_core::projects::ProjectHandle;
 use ::shared::PROGRAM_NAME;
 use ::store::{LayerState, StateRead, StoreError};
 use ::tool_nav::handlers::files::glob_matches;
-use ::tool_support::completeness::{stale_files, unsettled_json, unsettled_text};
+use ::tool_support::completeness::{stale_files, state_completeness, unsettled_json, unsettled_text};
 use ::tool_support::folder::{
     is_outside_folder, is_partial_index, outside_folder_text, PARTIAL_INDEX_SIGN,
 };
@@ -91,7 +91,7 @@ fn listed_files(
 
 /// Writes the answer on `out`, ending with the state members of `states` (`state_members`, SPEC-codegraph-server
 /// rules 53 and 56): `completeness` holding `incomplete-index` alone from an unfinished or unrecorded index
-/// (`incomplete_index_alone`), the listed files that differ on disk (`stale_files`) and the index state. Nothing
+/// (`state_completeness`), the listed files that differ on disk (`stale_files`) and the index state. Nothing
 /// indexed, and a `--filter` outside the partial folder, are guidance (`guidance_answer`); so is nothing matching in
 /// text, while under `--json` it is the empty list. The listing is `render_files` then one blank line and the state's
 /// lines (`state_member_lines`), or under `--json` the object `print_files_json` writes.
@@ -106,7 +106,7 @@ fn write_answer(
 ) -> Result<(), String> {
     let json = options.options.contains_key("--json");
     let stale = stale_files(project.root(), listed.unwrap_or_default());
-    let members = state_members(incomplete_index_alone(states).as_ref(), states, &stale);
+    let members = state_members(state_completeness(states).as_ref(), states, &stale);
     let guidance = match (listed, filter) {
         (None, _) => Some(format!("No files indexed. Run \"{PROGRAM_NAME} index\" first.")),
         (Some([]), Some(filter)) if is_outside_folder(project.root(), filter) => Some(outside_folder_text(filter)),

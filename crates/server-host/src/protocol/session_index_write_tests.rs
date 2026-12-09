@@ -1,6 +1,6 @@
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
-use ::builder::{BuildAnswer, InitAnswer, SeedOutcome, SyncAnswer};
+use ::builder::{BuildAnswer, BuildProgress, InitAnswer, SeedOutcome, SyncAnswer};
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::ToolRegistry;
@@ -98,6 +98,68 @@ impl ProjectBuilder for HoldingBuilder {
         Some(if self.holds && ensured { Ok(Some(self.sync.clone())) } else { Err(WatchSyncError::NotHeld("not held".into())) })
     }
     fn seed(&self, _: &Path) -> Option<SeedOutcome> { None }
+}
+
+/// A builder whose `init_with_progress` and `index_with_progress` hand `progress` the two `PROGRESS` reports, then
+/// answer as `FakeBuilder` does.
+pub(super) struct ProgressBuilder;
+
+/// The reports `ProgressBuilder` hands on, as `BuildProgress` reads them off the wire.
+const PROGRESS: [&str; 2] = [
+    r#"{"phase":"scanning","current":1,"total":0,"currentFile":"a.py"}"#,
+    r#"{"phase":"parsing","current":1,"total":2}"#,
+];
+
+/// The `codegraph/indexWriteEvent` lines `PROGRESS` is sent as, written out by hand.
+pub(super) const PROGRESS_LINES: [&str; 2] = [
+    r#"{"jsonrpc":"2.0","method":"codegraph/indexWriteEvent","params":{"event":{"kind":"progress","progress":{"phase":"scanning","current":1,"total":0,"currentFile":"a.py"}}}}"#,
+    r#"{"jsonrpc":"2.0","method":"codegraph/indexWriteEvent","params":{"event":{"kind":"progress","progress":{"phase":"parsing","current":1,"total":2}}}}"#,
+];
+
+fn report(progress: &mut dyn FnMut(&BuildProgress)) {
+    PROGRESS.iter().for_each(|line| progress(&serde_json::from_str(line).unwrap()));
+}
+
+impl ProjectBuilder for ProgressBuilder {
+    fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::None { worktree: None, unbuilt: None } }
+    fn release(&self, _: &Path) {}
+    fn stop(&self) {}
+    fn init_with_progress(&self, _: &Path, _: Option<&str>, progress: &mut dyn FnMut(&BuildProgress)) -> Option<Result<InitAnswer, WatchSyncError>> {
+        report(progress);
+        Some(Ok(InitAnswer::AlreadyInitialized { root: "/r".into() }))
+    }
+    fn index_with_progress(&self, _: &Path, _: Option<&str>, _: bool, progress: &mut dyn FnMut(&BuildProgress)) -> Option<Result<BuildAnswer, WatchSyncError>> {
+        report(progress);
+        Some(Ok(serde_json::from_value(build_json()).unwrap()))
+    }
+}
+
+/// A control session over an engine whose builder is `builder`.
+pub(super) fn builder_session(builder: Arc<dyn ProjectBuilder>) -> Session {
+    let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder);
+    Session::shared(None, &[], Arc::new(engine)).with_control_client(true)
+}
+
+#[test]
+fn init_and_index_send_each_progress_report_as_an_index_write_event_line_before_the_reply() {
+    let init = json!({"routed":true,"result":{"outcome":"alreadyInitialized","root":"/r"}});
+    let index = json!({"routed":true,"result":build_json()});
+    let progress: Arc<dyn ProjectBuilder> = Arc::new(ProgressBuilder);
+    let plain: Arc<dyn ProjectBuilder> = Arc::new(FakeBuilder::default());
+    let rows = [
+        ("init reporting", progress.clone(), "init", init.clone(), &PROGRESS_LINES[..]),
+        ("index reporting", progress, "index", index.clone(), &PROGRESS_LINES[..]),
+        ("init without reports", plain.clone(), "init", init, &[][..]),
+        ("index without reports", plain, "index", index, &[][..]),
+    ];
+    for (case, builder, op, expected, lines) in rows {
+        let request = json!({"jsonrpc":"2.0","id":3,"method":"codegraph/indexWrite","params":{"root":"/r","op":op}});
+        let mut events = Vec::new();
+        let answer = builder_session(builder).handle_line_with_events(&request.to_string(), &mut |line| events.push(line.to_string()));
+        let parse = |line: &str| serde_json::from_str::<Value>(line).unwrap();
+        assert_eq!(events.iter().map(|line| parse(line)).collect::<Vec<_>>(), lines.iter().map(|line| parse(line)).collect::<Vec<_>>(), "{case}");
+        assert_eq!(parse(&answer.unwrap())["result"], expected, "{case}");
+    }
 }
 
 fn session(builder: Option<Arc<FakeBuilder>>) -> Session {

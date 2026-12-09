@@ -3,10 +3,11 @@
 //! (SPEC-codegraph-server rules 53, 54 and 56).
 
 use super::{checkpoint_args::CheckpointArgs, format_checkpoint_json::format_checkpoint_json};
-use ::cli_support::incomplete_index_alone;
 use ::store::StateRead;
 use ::tool_support::checkpoint::{format_checkpoint_text, AnswerCheckpoint};
-use ::tool_support::completeness::{completeness_line, index_state_line, unsettled_json, unsettled_text};
+use ::tool_support::completeness::{
+    completeness_line, index_state_line, state_completeness, unsettled_json, unsettled_text,
+};
 use std::io::Write;
 
 /// The fork's `EXIT_NOT_FRESH`: files still pending, or the count unknown.
@@ -39,7 +40,7 @@ pub(crate) fn print_checkpoint(
         })
     } else {
         let completeness =
-            incomplete_index_alone(states).map(|c| format!("{}\n", completeness_line(&c))).unwrap_or_default();
+            state_completeness(states).map(|c| format!("{}\n", completeness_line(&c))).unwrap_or_default();
         writeln!(out, "{text}\n{completeness}{}", index_state_line(states))
     };
     written.map_err(|error| error.to_string())?;

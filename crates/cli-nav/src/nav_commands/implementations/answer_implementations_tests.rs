@@ -9,10 +9,10 @@
 //! unfinished index, the found and not-found answers carry `incomplete-index` alone (rule 56).
 
 use super::answer_implementations;
-use crate::nav_commands::support::NavArgs;
+use crate::nav_commands::support::{set_index_job, NavArgs};
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Edge, FileRecord, Language, Node};
-use ::store::{StateRead, Store, StoreBatch};
+use ::store::StateRead;
 use ::tool_support::project::test_project::{file_record, TestProject};
 use serde_json::{json, Value};
 use std::path::Path;
@@ -43,13 +43,7 @@ fn project_with(label: &str, files: &[FileRecord], finished: bool) -> TestProjec
     let edges: Vec<Edge> =
         vec![serde_json::from_value(json!({"source": "square", "target": "shape", "kind": "implements"})).unwrap()];
     let p = TestProject::with_rows(label, &nodes, &edges, files, true);
-    let writer = Store::open_writer(&::store::location::database_path(p.root())).unwrap();
-    if finished {
-        writer.finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
-    } else {
-        writer.begin_index_job(1_000).unwrap();
-    }
-    writer.close().unwrap();
+    set_index_job(p.root(), finished);
     p
 }
 

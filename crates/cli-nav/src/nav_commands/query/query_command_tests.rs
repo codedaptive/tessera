@@ -8,7 +8,7 @@ use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Language, NodeKind};
 use ::store::StateRead;
 use ::tool_support::handlers::test_graph::symbol;
-use crate::nav_commands::support::{empty_file_record, write_empty_files};
+use crate::nav_commands::support::{empty_file_record, set_index_job, write_empty_files};
 use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Value};
 
@@ -19,13 +19,7 @@ fn answer(finished: bool, stale: bool, json: bool) -> (String, u64) {
     let files = [empty_file_record("src/a.rs", Language::Rust, 1)];
     let p = TestProject::with_rows("nav-query-state", &[symbol("alpha", NodeKind::Function, "alpha", "src/a.rs", 1)], &[], &files, true);
     write_empty_files(p.root(), &files);
-    let writer = ::store::Store::open_writer(&::store::location::database_path(p.root())).unwrap();
-    if finished {
-        writer.finish_index_job(&::store::StoreBatch::default(), &[], 1_000).unwrap();
-    } else {
-        writer.begin_index_job(1_000).unwrap();
-    }
-    writer.close().unwrap();
+    set_index_job(p.root(), finished);
     if stale {
         std::fs::write(p.root().join("src/a.rs"), "pub fn alpha() {}\n").unwrap();
     }

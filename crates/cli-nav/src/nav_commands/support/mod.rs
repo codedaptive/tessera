@@ -15,6 +15,8 @@ mod warn_rebuild_in_progress;
 #[cfg(test)]
 mod empty_file_record;
 #[cfg(test)]
+mod set_index_job;
+#[cfg(test)]
 mod write_empty_files;
 #[cfg(test)]
 pub(crate) use empty_file_record::empty_file_record;
@@ -29,6 +31,8 @@ pub(crate) use nav_error::nav_error;
 pub(crate) use nav_start::nav_start;
 pub(crate) use not_initialized_text::not_initialized_text;
 pub(crate) use parse_nav_args::parse_nav_args;
+#[cfg(test)]
+pub(crate) use set_index_job::set_index_job;
 pub use strip_color_flags::strip_color_flags;
 pub(crate) use warn_rebuild_in_progress::warn_rebuild_in_progress;
 #[cfg(test)]

@@ -2,6 +2,7 @@
 
 mod absolute_param;
 mod builder_write_answer;
+mod index_write_event_line;
 pub mod frame_awaits_reply;
 mod needs_builder_ensure;
 mod not_initialized_error;
@@ -12,6 +13,7 @@ mod session_cli_command;
 mod session_cli_tool_call;
 mod session_dispatch;
 mod session_handle_line;
+mod session_handle_line_with_events;
 mod session_index_write;
 mod session_new;
 mod session_project_register;
@@ -31,6 +33,8 @@ mod builder_write_answer_tests;
 #[cfg(test)]
 mod frame_awaits_reply_tests;
 #[cfg(test)]
+mod index_write_event_line_tests;
+#[cfg(test)]
 mod needs_builder_ensure_tests;
 #[cfg(test)]
 mod seed_worktree_index_tests;
@@ -44,6 +48,8 @@ mod session_cli_tool_call_tests;
 mod session_dispatch_tests;
 #[cfg(test)]
 mod session_handle_line_tests;
+#[cfg(test)]
+mod session_handle_line_with_events_tests;
 #[cfg(test)]
 mod session_new_tests;
 #[cfg(test)]

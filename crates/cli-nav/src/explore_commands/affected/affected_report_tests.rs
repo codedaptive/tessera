@@ -86,53 +86,57 @@ fn indexed() -> TestProject {
     project
 }
 
-#[test]
-fn zut_affected_report_reads_one_state() {
-    let project = indexed();
-    let open = || Ok(Arc::new(project.open()) as Arc<dyn ProjectHandle>);
-    let opening = "Tests reached through the code graph, not tests shown to cover the change.\n";
-    let uncertain = " [reached only through uncertain edges]";
-    // The index records no revision; whether its last job finished and its write count come from it.
-    let opened = project.open();
-    let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
-    opened.close().unwrap();
-    let state = &states[0];
-    assert_eq!(state.recorded_revision, None);
-    let unfinished = match state.completion {
-        IndexCompletion::Complete => "",
-        _ => "; the index's last build or sync did not finish",
-    };
-    let end = format!("May be missing edges: 2 edges bound by name only{unfinished}\nIndex: no revision write {}\n", state.writes);
-    let heading = format!("{opening}\nAffected test files (2):\n\n");
-    // (row, options, expected stdout, expected stderr)
-    let rows: Vec<(&str, &[(&str, &str)], String, String)> = vec![
-        ("text", &[],
-            format!("{heading}  tests/both.test.ts\n  tests/fuzzy.test.ts{uncertain}\n\n{end}"),
-            String::new()),
-        ("a certain path past the depth", &[("--depth", "1")],
-            format!("{heading}  tests/both.test.ts{uncertain}\n  tests/fuzzy.test.ts{uncertain}\n\n\
-                {end}"),
-            String::new()),
-        ("quiet: entries on stdout, the mark and end lines on stderr", &[("--quiet", "")],
-            "tests/both.test.ts\ntests/fuzzy.test.ts\n".to_string(),
-            format!("Reached only through uncertain edges: tests/fuzzy.test.ts\n{end}")),
-    ];
-    let changed = ["src/core.ts".to_string()];
-    for (row, pairs, expected_out, expected_err) in rows {
-        let (mut out, mut err) = (Vec::new(), Vec::new());
-        let result =
-            affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, None, &open);
-        let printed = (String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
-        assert_eq!((result, printed), (Ok(()), (expected_out, expected_err)), "{row}");
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_affected_report_reads_one_state() {
+        let project = indexed();
+        let open = || Ok(Arc::new(project.open()) as Arc<dyn ProjectHandle>);
+        let opening = "Tests reached through the code graph, not tests shown to cover the change.\n";
+        let uncertain = " [reached only through uncertain edges]";
+        // The index records no revision; whether its last job finished and its write count come from it.
+        let opened = project.open();
+        let StateRead::Read { states, .. } = opened.read_state(|_| Ok(())).unwrap() else { panic!("unsettled") };
+        opened.close().unwrap();
+        let state = &states[0];
+        assert_eq!(state.recorded_revision, None);
+        let unfinished = match state.completion {
+            IndexCompletion::Complete => "",
+            _ => "; the index's last build or sync did not finish",
+        };
+        let end = format!("May be missing edges: 2 edges bound by name only{unfinished}\nIndex: no revision write {}\n", state.writes);
+        let heading = format!("{opening}\nAffected test files (2):\n\n");
+        // (row, options, expected stdout, expected stderr)
+        let rows: Vec<(&str, &[(&str, &str)], String, String)> = vec![
+            ("text", &[],
+                format!("{heading}  tests/both.test.ts\n  tests/fuzzy.test.ts{uncertain}\n\n{end}"),
+                String::new()),
+            ("a certain path past the depth", &[("--depth", "1")],
+                format!("{heading}  tests/both.test.ts{uncertain}\n  tests/fuzzy.test.ts{uncertain}\n\n\
+                    {end}"),
+                String::new()),
+            ("quiet: entries on stdout, the mark and end lines on stderr", &[("--quiet", "")],
+                "tests/both.test.ts\ntests/fuzzy.test.ts\n".to_string(),
+                format!("Reached only through uncertain edges: tests/fuzzy.test.ts\n{end}")),
+        ];
+        let changed = ["src/core.ts".to_string()];
+        for (row, pairs, expected_out, expected_err) in rows {
+            let (mut out, mut err) = (Vec::new(), Vec::new());
+            let result =
+                affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, None, &open);
+            let printed = (String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
+            assert_eq!((result, printed), (Ok(()), (expected_out, expected_err)), "{row}");
+        }
+        let mut out = Vec::new();
+        let result = affected_report(&["src/core.ts".to_string()], &options(&[("--json", "")]), &ASCII_GLYPHS, &mut out, &mut Vec::new(), None, &open);
+        let answer: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(result, Ok(()));
+        assert_eq!(
+            (&answer["affectedTests"], &answer["totalDependentsTraversed"], &answer["basis"], &answer["completeness"]["complete"]),
+            (&json!(["tests/both.test.ts", "tests/fuzzy.test.ts"]), &json!(3), &json!("graph-reachability"), &json!(false))
+        );
+        assert_eq!(answer["indexState"][0]["writes"], json!(state.writes));
+        assert_eq!(answer["uncertainTests"], json!(["tests/fuzzy.test.ts"]));
     }
-    let mut out = Vec::new();
-    let result = affected_report(&["src/core.ts".to_string()], &options(&[("--json", "")]), &ASCII_GLYPHS, &mut out, &mut Vec::new(), None, &open);
-    let answer: Value = serde_json::from_slice(&out).unwrap();
-    assert_eq!(result, Ok(()));
-    assert_eq!(
-        (&answer["affectedTests"], &answer["totalDependentsTraversed"], &answer["basis"], &answer["completeness"]["complete"]),
-        (&json!(["tests/both.test.ts", "tests/fuzzy.test.ts"]), &json!(3), &json!("graph-reachability"), &json!(false))
-    );
-    assert_eq!(answer["indexState"][0]["writes"], json!(state.writes));
-    assert_eq!(answer["uncertainTests"], json!(["tests/fuzzy.test.ts"]));
 }

@@ -7,7 +7,7 @@ mod integration {
     use std::time::{Duration, UNIX_EPOCH};
 
     #[test]
-    fn rit_the_holder_marks_its_record_ready_keeping_its_stamp() {
+    fn zit_the_holder_marks_its_record_ready_keeping_its_stamp() {
         let (_tmp, root) = project("ready", "p");
         try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap();
         let before = read_writer_lock(&root, WRITER_LOCK_FILE).unwrap();

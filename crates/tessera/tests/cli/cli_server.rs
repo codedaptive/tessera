@@ -13,7 +13,10 @@ pub(crate) struct Server {
 
 impl Server {
     pub(crate) fn new(state: PathBuf) -> Self {
-        Self { state, _state_dir: None }
+        Self {
+            state,
+            _state_dir: None,
+        }
     }
 
     /// A server whose state folder is a fresh temp folder of its own, outside every fixture root. A state folder
@@ -23,12 +26,16 @@ impl Server {
     /// finish". Use it wherever the server holds a root its state would otherwise sit in.
     pub(crate) fn outside_root() -> Self {
         let dir = ::shared::test_support::TempDir::new("cli-server-state");
-        Self { state: dir.path.clone(), _state_dir: Some(dir) }
+        Self {
+            state: dir.path.clone(),
+            _state_dir: Some(dir),
+        }
     }
 
     pub(crate) fn command(&self, cwd: &Path) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_ccting"));
-        command.current_dir(cwd)
+        command
+            .current_dir(cwd)
             .env("CODEGRAPH_STATE_DIR", &self.state)
             .env("CODEGRAPH_NO_WATCHDOG", "1")
             .env("CODEGRAPH_PPID_POLL_MS", "0")
@@ -75,4 +82,3 @@ pub(crate) fn started(server: &Server, cwd: &Path, root: &Path, args: &[&str]) -
     wait_for_catch_up(&server.state, root, before);
     output
 }
-

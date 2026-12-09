@@ -1,6 +1,10 @@
-//! Answers with their index state masked, for comparisons whose point is not the index state. Every fixture that
-//! `partial_answer_sign` and `routed_tool_commands` compare is settled against disk (`settle_index`) before each
-//! server start that answers it, so the catch-up sync the machine server's builder queues when a tool-form call holds
+//! Answers with their index state masked, for any comparison whose point is not the index state. Used by
+//! `partial_answer_sign`, `routed_tool_commands`, `cli_same_answer`, `server_answered_commands` and `xiu_commands`
+//! here, and by `xiu_part_b` in tests/server (through tests/server/main.rs's `#[path]`).
+//!
+//! Why the state differs where the answers do not, in `partial_answer_sign` and `routed_tool_commands`: every
+//! fixture they compare is settled against disk (`settle_index`) before each server start that answers it, so the
+//! catch-up sync the machine server's builder queues when a tool-form call holds
 //! the root (`crates/builder/src/builder/open_job.rs`) re-extracts nothing; it still runs a job, and the tests prime
 //! each server with `suspects` and wait for the builder's catch-up-end line (`wait_for_catch_up`) before they compare.
 //! Settling again after a sparse checkout raises the write count, and so does each server's catch-up

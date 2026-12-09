@@ -3,11 +3,12 @@
 //! A pid that fails the proof is never signalled. A CLI also asks the running server to release a project
 //! (`request_project_release`) or to seed one through its builder (`request_project_seed`), and has it sync a
 //! root (`request_project_sync`), register a root over a base (`request_project_register`), initialize a root
-//! (`request_project_init`), rebuild its index (`request_project_index`) or remove its data folder
-//! (`request_project_uninit`) through its builder,
+//! (`request_project_init`) or rebuild its index (`request_project_index`), each handing over the build's progress
+//! reports, or remove its data folder (`request_project_uninit`) through its builder,
 //! run one tool for a command (`call_tool`) or answer a CLI-only command
 //! (`ask_cli_command`, or `ask_cli_command_quietly` without the launcher's notices), reaching or starting it
-//! first (`control_request`, through `reach_or_start_server`, which every launcher uses).
+//! first (`control_request`, or `control_request_with_progress` to hand over the progress reports the server sends
+//! before the reply, both through `reach_or_start_server`, which every launcher uses).
 
 pub mod ask_cli_command;
 pub mod ask_cli_command_quietly;
@@ -15,6 +16,7 @@ pub mod call_tool;
 mod cli_command_answer;
 mod control_failure;
 mod control_request;
+mod control_request_with_progress;
 mod first_server_connection;
 mod index_write_reply;
 pub mod judge_lock_holder;
@@ -66,6 +68,8 @@ pub use stop_server::stop_server;
 mod ask_cli_command_tests;
 #[cfg(test)]
 mod call_tool_tests;
+#[cfg(test)]
+mod control_request_with_progress_tests;
 #[cfg(test)]
 mod first_server_connection_tests;
 #[cfg(test)]

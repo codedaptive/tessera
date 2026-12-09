@@ -80,146 +80,6 @@ fn text(result: &ToolResult) -> &str {
 }
 
 #[test]
-fn answers_from_the_nearest_index_through_the_servers_table() {
-    let project = TestProject::new("tool-call", &[("src/a.rs", Language::Rust, 2)], false);
-    let projects = indexed();
-    let inside = project.root().join("src");
-    // The status measurement is injected: the owner is not reached, and the admission is the table's.
-    let status_answer: ProjectAnswer = |project, args, mismatch| {
-        handle_status_with_measure(project, args, mismatch, |_, _, _| Ok(None))
-    };
-    let status = ProjectTool {
-        name: "codegraph_status",
-        definition: status_definition,
-        answer: status_answer,
-        worktree_notice: false,
-    }
-    .call_with_answer(
-        &tool_call(&inside, project.root(), Map::new(), projects.clone()),
-        false,
-        status_answer,
-    )
-    .unwrap();
-    assert!(text(&status).starts_with("**CodeGraph Status**\n\n**Files indexed:** 1\n"));
-    let files = call(
-        "codegraph_files",
-        &inside,
-        project.root(),
-        json!({"format": "flat"}),
-        projects.clone(),
-    )
-    .unwrap();
-    // The whole text proves which index answered: its one file, and nothing listed after it.
-    assert_eq!(
-        text(&files),
-        "**Files (1)**\n\n- src/a.rs (rust, 2 symbols)\n\nIndex: no revision write 1"
-    );
-    assert_eq!(projects.roots(), [project.root().to_path_buf()]);
-}
-
-#[test]
-fn no_index_is_the_not_indexed_text_and_opens_nothing() {
-    let dir = TempDir::new("tool-call-none");
-    let projects = indexed();
-    let result = call(
-        "codegraph_files",
-        &dir.path,
-        &dir.path,
-        json!({}),
-        projects.clone(),
-    )
-    .unwrap();
-    assert!(!result.is_error);
-    assert!(text(&result).starts_with(&format!(
-        "The project at {} isn't indexed",
-        dir.path.display()
-    )));
-    assert!(projects.roots().is_empty());
-}
-
-#[test]
-fn an_index_outside_the_anchor_is_refused_before_anything_else() {
-    let project = TestProject::new("tool-call-outside", &[("a.rs", Language::Rust, 1)], false);
-    let elsewhere = PathBuf::from("/nonexistent-anchor");
-    let result = call(
-        "codegraph_files",
-        project.root(),
-        &elsewhere,
-        json!({"path": 5}),
-        indexed(),
-    )
-    .unwrap();
-    assert!(!result.is_error);
-    assert!(text(&result).starts_with("This codegraph session answers only for the repository"));
-}
-
-#[test]
-fn a_bad_path_argument_is_refused_before_the_index_is_looked_for() {
-    let dir = TempDir::new("tool-call-bad-path");
-    let result = call(
-        "codegraph_files",
-        &dir.path,
-        &dir.path,
-        json!({"pattern": []}),
-        indexed(),
-    )
-    .unwrap();
-    assert!(result.is_error);
-    assert_eq!(text(&result), "Error: pattern must be a string");
-}
-
-#[test]
-fn an_index_that_will_not_open_is_the_database_open_failure() {
-    let project = TestProject::new("tool-call-broken", &[("a.rs", Language::Rust, 1)], false);
-    // The probe admits the nonzero store version, but the store's reader refuses the newer version.
-    let db = database_path(project.root());
-    remove_database_files(&db).unwrap();
-    SqliteStorage::new(EstateConfiguration::new(
-        RowKey::nil(),
-        BackendConfiguration::Sqlite {
-            path: db.to_str().expect("utf-8 path").to_string(),
-            busy_timeout_secs: 1.0,
-        },
-    ))
-    .unwrap()
-    .open(&SchemaDeclaration::new(
-        STORE_KIT_ID,
-        STORE_SCHEMA_VERSION + 1,
-        store_schema().tables,
-    ))
-    .unwrap();
-    let result = call(
-        "codegraph_status",
-        project.root(),
-        project.root(),
-        json!({}),
-        indexed(),
-    )
-    .unwrap();
-    assert!(result.is_error);
-    assert!(text(&result).starts_with("Error: Could not open the CodeGraph database at "));
-    assert!(text(&result).ends_with(
-        "\nRetry the call once; if it persists, continue without codegraph for this task and pass the message above \
-         on to the user."
-    ));
-}
-
-#[test]
-fn a_table_given_another_opener_is_a_fault() {
-    let project = TestProject::new("tool-call-fake", &[("a.rs", Language::Rust, 1)], false);
-    let fake = Arc::new(OpenProjects::new(open_fake_project(), None));
-    let err = call(
-        "codegraph_status",
-        project.root(),
-        project.root(),
-        json!({}),
-        fake,
-    )
-    .unwrap_err();
-    assert!(err.contains("not an indexed project"), "{err}");
-}
-
-#[test]
 fn the_definition_is_the_handlers() {
     let registry = tool_registry();
     let tool = registry.get("codegraph_status").unwrap();
@@ -233,122 +93,266 @@ fn the_definition_is_the_handlers() {
     );
 }
 
-#[test]
-fn tools_index_root_own_index_beats_a_subproject_index_in_every_form() {
-    let tmp = TempDir::new("index-root-own");
-    let repo = init_repo(&tmp.join("repo"));
-    index_at(&repo, &["root.rs"]);
-    index_at(&repo.join("src"), &["inner.rs"]);
-    let path = repo.join("src/deep/missing");
-    for form in FORMS {
-        let projects = open_table();
-        let slot = sentinel_slot();
-        let request = wire_call(&path, &repo, json!({}), &projects);
-        let result = answer("codegraph_files", form, &request, &slot);
-        assert!(text(&result).contains("root.rs"), "{form:?}: {}", text(&result));
-        assert!(!text(&result).contains("inner.rs"), "{form:?}: {}", text(&result));
-        assert_eq!(projects.roots(), [repo.clone()], "{form:?}");
-        assert!(sentinel_kept(&slot), "{form:?}");
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_answers_from_the_nearest_index_through_the_servers_table() {
+        let project = TestProject::new("tool-call", &[("src/a.rs", Language::Rust, 2)], false);
+        let projects = indexed();
+        let inside = project.root().join("src");
+        // The status measurement is injected: the owner is not reached, and the admission is the table's.
+        let status_answer: ProjectAnswer = |project, args, mismatch| {
+            handle_status_with_measure(project, args, mismatch, |_, _, _| Ok(None))
+        };
+        let status = ProjectTool {
+            name: "codegraph_status",
+            definition: status_definition,
+            answer: status_answer,
+            worktree_notice: false,
+        }
+        .call_with_answer(
+            &tool_call(&inside, project.root(), Map::new(), projects.clone()),
+            false,
+            status_answer,
+        )
+        .unwrap();
+        assert!(text(&status).starts_with("**CodeGraph Status**\n\n**Files indexed:** 1\n"));
+        let files = call(
+            "codegraph_files",
+            &inside,
+            project.root(),
+            json!({"format": "flat"}),
+            projects.clone(),
+        )
+        .unwrap();
+        // The whole text proves which index answered: its one file, and nothing listed after it.
+        assert_eq!(
+            text(&files),
+            "**Files (1)**\n\n- src/a.rs (rust, 2 symbols)\n\nIndex: no revision write 1"
+        );
+        assert_eq!(projects.roots(), [project.root().to_path_buf()]);
     }
-}
 
-#[test]
-fn tools_index_root_trusted_builder_refuses_an_ancestor_index_above_a_nested_repository() {
-    let tmp = TempDir::new("index-root-nested-refused");
-    let outer = init_repo(&tmp.join("outer"));
-    index_at(&outer, &["outer.rs"]);
-    let inner = init_repo(&outer.join("inner"));
-    let path = inner.join("src/missing");
-    let projects = open_table();
-    let slot = sentinel_slot();
-    let request = wire_call(&path, &outer, json!({}), &projects);
-    let result = answer("codegraph_files", Form::Session { has_builder: true }, &request, &slot);
-    assert!(
-        text(&result).starts_with(&format!("The project at {} isn't indexed", path.display())),
-        "{}",
-        text(&result)
-    );
-    assert!(projects.roots().is_empty());
-    assert!(sentinel_kept(&slot));
-}
+    #[test]
+    fn zit_no_index_is_the_not_indexed_text_and_opens_nothing() {
+        let dir = TempDir::new("tool-call-none");
+        let projects = indexed();
+        let result = call(
+            "codegraph_files",
+            &dir.path,
+            &dir.path,
+            json!({}),
+            projects.clone(),
+        )
+        .unwrap();
+        assert!(!result.is_error);
+        assert!(text(&result).starts_with(&format!(
+            "The project at {} isn't indexed",
+            dir.path.display()
+        )));
+        assert!(projects.roots().is_empty());
+    }
 
-#[test]
-fn tools_index_root_bare_and_untrusted_calls_keep_the_ancestor_index_above_a_nested_repository() {
-    let tmp = TempDir::new("index-root-nested-kept");
-    let outer = init_repo(&tmp.join("outer"));
-    index_at(&outer, &["outer.rs"]);
-    let inner = init_repo(&outer.join("inner"));
-    let path = inner.join("src/missing");
-    for form in [Form::Bare, Form::Session { has_builder: false }] {
+    #[test]
+    fn zit_an_index_outside_the_anchor_is_refused_before_anything_else() {
+        let project = TestProject::new("tool-call-outside", &[("a.rs", Language::Rust, 1)], false);
+        let elsewhere = PathBuf::from("/nonexistent-anchor");
+        let result = call(
+            "codegraph_files",
+            project.root(),
+            &elsewhere,
+            json!({"path": 5}),
+            indexed(),
+        )
+        .unwrap();
+        assert!(!result.is_error);
+        assert!(text(&result).starts_with("This codegraph session answers only for the repository"));
+    }
+
+    #[test]
+    fn zit_a_bad_path_argument_is_refused_before_the_index_is_looked_for() {
+        let dir = TempDir::new("tool-call-bad-path");
+        let result = call(
+            "codegraph_files",
+            &dir.path,
+            &dir.path,
+            json!({"pattern": []}),
+            indexed(),
+        )
+        .unwrap();
+        assert!(result.is_error);
+        assert_eq!(text(&result), "Error: pattern must be a string");
+    }
+
+    #[test]
+    fn zit_an_index_that_will_not_open_is_the_database_open_failure() {
+        let project = TestProject::new("tool-call-broken", &[("a.rs", Language::Rust, 1)], false);
+        // The probe admits the nonzero store version, but the store's reader refuses the newer version.
+        let db = database_path(project.root());
+        remove_database_files(&db).unwrap();
+        SqliteStorage::new(EstateConfiguration::new(
+            RowKey::nil(),
+            BackendConfiguration::Sqlite {
+                path: db.to_str().expect("utf-8 path").to_string(),
+                busy_timeout_secs: 1.0,
+            },
+        ))
+        .unwrap()
+        .open(&SchemaDeclaration::new(
+            STORE_KIT_ID,
+            STORE_SCHEMA_VERSION + 1,
+            store_schema().tables,
+        ))
+        .unwrap();
+        let result = call(
+            "codegraph_status",
+            project.root(),
+            project.root(),
+            json!({}),
+            indexed(),
+        )
+        .unwrap();
+        assert!(result.is_error);
+        assert!(text(&result).starts_with("Error: Could not open the CodeGraph database at "));
+        assert!(text(&result).ends_with(
+            "\nRetry the call once; if it persists, continue without codegraph for this task and pass the message above \
+             on to the user."
+        ));
+    }
+
+    #[test]
+    fn zit_a_table_given_another_opener_is_a_fault() {
+        let project = TestProject::new("tool-call-fake", &[("a.rs", Language::Rust, 1)], false);
+        let fake = Arc::new(OpenProjects::new(open_fake_project(), None));
+        let err = call(
+            "codegraph_status",
+            project.root(),
+            project.root(),
+            json!({}),
+            fake,
+        )
+        .unwrap_err();
+        assert!(err.contains("not an indexed project"), "{err}");
+    }
+
+    #[test]
+    fn zit_tools_index_root_own_index_beats_a_subproject_index_in_every_form() {
+        let tmp = TempDir::new("index-root-own");
+        let repo = init_repo(&tmp.join("repo"));
+        index_at(&repo, &["root.rs"]);
+        index_at(&repo.join("src"), &["inner.rs"]);
+        let path = repo.join("src/deep/missing");
+        for form in FORMS {
+            let projects = open_table();
+            let slot = sentinel_slot();
+            let request = wire_call(&path, &repo, json!({}), &projects);
+            let result = answer("codegraph_files", form, &request, &slot);
+            assert!(text(&result).contains("root.rs"), "{form:?}: {}", text(&result));
+            assert!(!text(&result).contains("inner.rs"), "{form:?}: {}", text(&result));
+            assert_eq!(projects.roots(), [repo.clone()], "{form:?}");
+            assert!(sentinel_kept(&slot), "{form:?}");
+        }
+    }
+
+    #[test]
+    fn zit_tools_index_root_trusted_builder_refuses_an_ancestor_index_above_a_nested_repository() {
+        let tmp = TempDir::new("index-root-nested-refused");
+        let outer = init_repo(&tmp.join("outer"));
+        index_at(&outer, &["outer.rs"]);
+        let inner = init_repo(&outer.join("inner"));
+        let path = inner.join("src/missing");
         let projects = open_table();
         let slot = sentinel_slot();
         let request = wire_call(&path, &outer, json!({}), &projects);
-        let result = answer("codegraph_files", form, &request, &slot);
-        assert!(text(&result).contains("outer.rs"), "{form:?}: {}", text(&result));
-        assert_eq!(projects.roots(), [outer.clone()], "{form:?}");
-        assert!(sentinel_kept(&slot), "{form:?}");
-    }
-}
-
-#[test]
-fn tools_index_root_a_subproject_index_is_not_answered_without_the_worktrees_own_index() {
-    let tmp = TempDir::new("index-root-sub-only");
-    let repo = init_repo(&tmp.join("repo"));
-    index_at(&repo.join("src"), &["inner.rs"]);
-    let path = repo.join("src/deep/missing");
-    for form in FORMS {
-        let projects = open_table();
-        let request = wire_call(&path, &repo, json!({}), &projects);
-        let result = answer("codegraph_files", form, &request, &sentinel_slot());
+        let result = answer("codegraph_files", Form::Session { has_builder: true }, &request, &slot);
         assert!(
             text(&result).starts_with(&format!("The project at {} isn't indexed", path.display())),
-            "{form:?}: {}",
+            "{}",
             text(&result)
         );
-        assert!(projects.roots().is_empty(), "{form:?}");
+        assert!(projects.roots().is_empty());
+        assert!(sentinel_kept(&slot));
     }
-}
 
-#[test]
-fn tools_index_root_wire_keys_named_like_the_trusted_flag_choose_nothing() {
-    let tmp = TempDir::new("index-root-forged");
-    let outer = init_repo(&tmp.join("outer"));
-    index_at(&outer, &["outer.rs"]);
-    let inner = init_repo(&outer.join("inner"));
-    let path = inner.join("src/missing");
-    let projects = open_table();
-    let forged_true = json!({"has_builder": true, "builder": true, "hasBuilder": true});
-    let request = wire_call(&path, &outer, forged_true, &projects);
-    let result = answer("codegraph_files", Form::Session { has_builder: false }, &request, &sentinel_slot());
-    assert!(text(&result).contains("outer.rs"), "{}", text(&result));
-    assert_eq!(projects.roots(), [outer.clone()]);
-    let projects = open_table();
-    let forged_false = json!({"has_builder": false, "builder": false, "hasBuilder": false});
-    let request = wire_call(&path, &outer, forged_false, &projects);
-    let slot = sentinel_slot();
-    let result = answer("codegraph_files", Form::Session { has_builder: true }, &request, &slot);
-    assert!(
-        text(&result).starts_with(&format!("The project at {} isn't indexed", path.display())),
-        "{}",
-        text(&result)
-    );
-    assert!(projects.roots().is_empty());
-    assert!(sentinel_kept(&slot));
-}
+    #[test]
+    fn zit_tools_index_root_bare_and_untrusted_calls_keep_the_ancestor_index_above_a_nested_repository() {
+        let tmp = TempDir::new("index-root-nested-kept");
+        let outer = init_repo(&tmp.join("outer"));
+        index_at(&outer, &["outer.rs"]);
+        let inner = init_repo(&outer.join("inner"));
+        let path = inner.join("src/missing");
+        for form in [Form::Bare, Form::Session { has_builder: false }] {
+            let projects = open_table();
+            let slot = sentinel_slot();
+            let request = wire_call(&path, &outer, json!({}), &projects);
+            let result = answer("codegraph_files", form, &request, &slot);
+            assert!(text(&result).contains("outer.rs"), "{form:?}: {}", text(&result));
+            assert_eq!(projects.roots(), [outer.clone()], "{form:?}");
+            assert!(sentinel_kept(&slot), "{form:?}");
+        }
+    }
 
-#[test]
-fn tools_index_root_a_directory_outside_git_answers_from_its_index_in_every_form() {
-    let tmp = TempDir::new("index-root-plain");
-    let plain = tmp.join("plain");
-    index_at(&plain, &["plain.rs"]);
-    let path = plain.join("src/missing");
-    for form in FORMS {
+    #[test]
+    fn zit_tools_index_root_a_subproject_index_is_not_answered_without_the_worktrees_own_index() {
+        let tmp = TempDir::new("index-root-sub-only");
+        let repo = init_repo(&tmp.join("repo"));
+        index_at(&repo.join("src"), &["inner.rs"]);
+        let path = repo.join("src/deep/missing");
+        for form in FORMS {
+            let projects = open_table();
+            let request = wire_call(&path, &repo, json!({}), &projects);
+            let result = answer("codegraph_files", form, &request, &sentinel_slot());
+            assert!(
+                text(&result).starts_with(&format!("The project at {} isn't indexed", path.display())),
+                "{form:?}: {}",
+                text(&result)
+            );
+            assert!(projects.roots().is_empty(), "{form:?}");
+        }
+    }
+
+    #[test]
+    fn zit_tools_index_root_wire_keys_named_like_the_trusted_flag_choose_nothing() {
+        let tmp = TempDir::new("index-root-forged");
+        let outer = init_repo(&tmp.join("outer"));
+        index_at(&outer, &["outer.rs"]);
+        let inner = init_repo(&outer.join("inner"));
+        let path = inner.join("src/missing");
         let projects = open_table();
+        let forged_true = json!({"has_builder": true, "builder": true, "hasBuilder": true});
+        let request = wire_call(&path, &outer, forged_true, &projects);
+        let result = answer("codegraph_files", Form::Session { has_builder: false }, &request, &sentinel_slot());
+        assert!(text(&result).contains("outer.rs"), "{}", text(&result));
+        assert_eq!(projects.roots(), [outer.clone()]);
+        let projects = open_table();
+        let forged_false = json!({"has_builder": false, "builder": false, "hasBuilder": false});
+        let request = wire_call(&path, &outer, forged_false, &projects);
         let slot = sentinel_slot();
-        let request = wire_call(&path, &plain, json!({}), &projects);
-        let result = answer("codegraph_files", form, &request, &slot);
-        assert!(text(&result).contains("plain.rs"), "{form:?}: {}", text(&result));
-        assert_eq!(projects.roots(), [plain.clone()], "{form:?}");
-        assert!(sentinel_kept(&slot), "{form:?}");
+        let result = answer("codegraph_files", Form::Session { has_builder: true }, &request, &slot);
+        assert!(
+            text(&result).starts_with(&format!("The project at {} isn't indexed", path.display())),
+            "{}",
+            text(&result)
+        );
+        assert!(projects.roots().is_empty());
+        assert!(sentinel_kept(&slot));
+    }
+
+    #[test]
+    fn zit_tools_index_root_a_directory_outside_git_answers_from_its_index_in_every_form() {
+        let tmp = TempDir::new("index-root-plain");
+        let plain = tmp.join("plain");
+        index_at(&plain, &["plain.rs"]);
+        let path = plain.join("src/missing");
+        for form in FORMS {
+            let projects = open_table();
+            let slot = sentinel_slot();
+            let request = wire_call(&path, &plain, json!({}), &projects);
+            let result = answer("codegraph_files", form, &request, &slot);
+            assert!(text(&result).contains("plain.rs"), "{form:?}: {}", text(&result));
+            assert_eq!(projects.roots(), [plain.clone()], "{form:?}");
+            assert!(sentinel_kept(&slot), "{form:?}");
+        }
     }
 }

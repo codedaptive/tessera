@@ -7,12 +7,16 @@
 //! unless a row says otherwise.
 
 use super::files_command;
-use crate::nav_commands::support::NavArgs;
+use crate::nav_commands::support::{empty_file_record, set_index_job, write_empty_files, NavArgs};
 use ::cli_support::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS as G};
+use ::shared::{FileRecord, Language, PROGRAM_NAME};
+use ::store::StateRead;
+use ::tool_support::project::test_project::TestProject;
+use serde_json::{json, Value};
 
 fn color_files(format: &str) -> String {
     let p = project("nav-files-color", &[empty_file_record("a.ts", Language::Typescript, 2)]);
-    set_job(&p, true);
+    set_index_job(p.root(), true);
     let project = p.open();
     let args = NavArgs { options: [("--format".into(), format.into())].into_iter().collect(), positionals: Vec::new() };
     let g = Glyphs { colors: ANSI_COLORS, ..G };
@@ -22,58 +26,11 @@ fn color_files(format: &str) -> String {
     String::from_utf8(out).unwrap()
 }
 
-#[test]
-fn rit_color_files_flat_header_and_metadata() {
-    let index = index(&[empty_file_record("a.ts", Language::Typescript, 2)]);
-    assert_eq!(color_files("flat"), format!("\x1b[1m\nFiles (1):\n\x1b[0m\n  a.ts \x1b[2m(typescript, 2 symbols)\x1b[0m\n\n{index}"));
-}
-
-#[test]
-fn rit_color_files_grouped_header_language_and_metadata() {
-    let index = index(&[empty_file_record("a.ts", Language::Typescript, 2)]);
-    assert_eq!(color_files("grouped"), format!("\x1b[1m\nFiles by Language (1 total):\n\x1b[0m\n\x1b[36mtypescript (1):\x1b[0m\n  a.ts \x1b[2m(2 symbols)\x1b[0m\n\n{index}"));
-}
-
-#[test]
-fn rit_color_files_tree_heading_and_metadata() {
-    let index = index(&[empty_file_record("a.ts", Language::Typescript, 2)]);
-    assert_eq!(color_files("tree"), format!("\x1b[1m\nProject Structure (1 files):\n\x1b[0m\n{}a.ts\x1b[2m (typescript, 2 symbols)\x1b[0m\n\n{index}", G.tree_last));
-}
-
-#[test]
-fn rit_color_files_empty_index_info() {
-    let p = project("nav-files-empty-color", &[]);
-    set_job(&p, true);
-    let project = p.open();
-    let args = NavArgs { options: Default::default(), positionals: Vec::new() };
-    let g = Glyphs { colors: ANSI_COLORS, ..G };
-    let mut out = Vec::new();
-    files_command(&project, &args, &g, &mut out, &mut Vec::new()).unwrap();
-    project.close().unwrap();
-    assert_eq!(String::from_utf8(out).unwrap(), format!("\x1b[34m{}\x1b[0m No files indexed. Run \"{PROGRAM_NAME} index\" first.\n\n{}", g.info, index(&[])));
-}
-use ::shared::{FileRecord, Language, PROGRAM_NAME};
-use ::store::StateRead;
-use crate::nav_commands::support::{empty_file_record, write_empty_files};
-use ::tool_support::project::test_project::TestProject;
-use serde_json::{json, Value};
-
 /// A `TestProject` indexing `files`, each written empty under its root.
 fn project(label: &str, files: &[FileRecord]) -> TestProject {
     let p = TestProject::with_rows(label, &[], &[], files, false);
     write_empty_files(p.root(), files);
     p
-}
-
-/// Leaves `p`'s index with its last job finished (`finish_index_job`) or begun and not finished (`begin_index_job`).
-fn set_job(p: &TestProject, finished: bool) {
-    let writer = ::store::Store::open_writer(&::store::location::database_path(p.root())).unwrap();
-    if finished {
-        writer.finish_index_job(&::store::StoreBatch::default(), &[], 1_000).unwrap();
-    } else {
-        writer.begin_index_job(1_000).unwrap();
-    }
-    writer.close().unwrap();
 }
 
 /// The write count `p`'s index shows, read back.
@@ -89,7 +46,7 @@ fn writes(p: &TestProject) -> u64 {
 /// one built as `run` builds it, finished and recording no revision, so no completeness line comes before it.
 fn index(files: &[FileRecord]) -> String {
     let p = project("nav-files-index", files);
-    set_job(&p, true);
+    set_index_job(p.root(), true);
     format!("Index: no revision write {}\n", writes(&p))
 }
 
@@ -103,7 +60,7 @@ fn records() -> Vec<FileRecord> {
 
 fn run(files: &[FileRecord], options: &[(&str, &str)]) -> (i32, String) {
     let p = project("nav-files", files);
-    set_job(&p, true);
+    set_index_job(p.root(), true);
     let project = p.open();
     let args = NavArgs {
         options: options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
@@ -120,84 +77,11 @@ fn flat(paths: &[&str]) -> String {
     format!("\nFiles ({}):\n\n{lines}\n{}", paths.len(), index(&records()))
 }
 
-#[test]
-fn rit_an_empty_index_says_to_index_first() {
-    assert_eq!(run(&[], &[]), (0, format!("{} No files indexed. Run \"{PROGRAM_NAME} index\" first.\n\n{}", G.info, index(&[]))));
-    let guidance: Value = serde_json::from_str(&run(&[], &[("--json", "true")]).1).unwrap();
-    let keys: Vec<&String> = guidance.as_object().unwrap().keys().collect();
-    assert_eq!(keys, ["message", "indexState"]);
-    assert_eq!(guidance["message"], format!("{} No files indexed. Run \"{PROGRAM_NAME} index\" first.", G.info));
-}
-
-#[test]
-fn rit_the_filter_is_a_plain_path_prefix_and_an_empty_one_is_unset() {
-    let flat_bare = [("--format", "flat"), ("--no-metadata", "true")];
-    assert_eq!(run(&records(), &[flat_bare[0], flat_bare[1], ("--filter", "src")]).1, flat(&["src/a.ts", "src/deep/b.ts"]));
-    assert_eq!(run(&records(), &[flat_bare[0], flat_bare[1], ("--filter", "src/de")]).1, flat(&["src/deep/b.ts"]));
-    assert_eq!(run(&records(), &[flat_bare[0], flat_bare[1], ("--filter", "")]).1, flat(&["lib/c.py", "src/a.ts", "src/deep/b.ts"]));
-}
-
-#[test]
-fn rit_the_pattern_is_an_unanchored_glob() {
-    let opts = |pattern| [("--format", "flat"), ("--no-metadata", "true"), ("--pattern", pattern)];
-    assert_eq!(run(&records(), &opts("*.ts")).1, flat(&["src/a.ts", "src/deep/b.ts"]));
-    assert_eq!(run(&records(), &opts("src/*.ts")).1, flat(&["src/a.ts"]));
-    assert_eq!(run(&records(), &opts("src/**.ts")).1, flat(&["src/a.ts", "src/deep/b.ts"]));
-    assert_eq!(run(&records(), &opts("c.p?")).1, flat(&["lib/c.py"]));
-}
-
-#[test]
-fn rit_nothing_left_after_the_filters_is_an_info_answer() {
-    assert_eq!(
-        run(&records(), &[("--filter", "nope")]),
-        (0, format!("{} No files found matching the criteria.\n\n{}", G.info, index(&records())))
-    );
-    let empty: Value = serde_json::from_str(&run(&records(), &[("--filter", "nope"), ("--json", "true")]).1).unwrap();
-    assert_eq!(empty["files"], json!([]));
-}
-
-#[test]
-fn rit_json_is_every_matching_record_in_the_stores_order_whatever_the_format() {
-    let (status, out) = run(&records(), &[("--json", "true"), ("--format", "flat"), ("--filter", "src")]);
-    assert_eq!(status, 0);
-    let answer: Value = serde_json::from_str(&out).unwrap();
-    let paths: Vec<&str> = answer["files"].as_array().unwrap().iter().map(|f| f["path"].as_str().unwrap()).collect();
-    assert_eq!(paths, ["src/a.ts", "src/deep/b.ts"]);
-}
-
-#[test]
-fn rit_max_depth_is_parse_int_and_an_empty_or_nan_one_limits_nothing() {
-    let (b, l) = (G.tree_branch, G.tree_last);
-    let bare = ("--no-metadata", "true");
-    let index = index(&records());
-    assert_eq!(run(&records(), &[bare, ("--max-depth", "1")]).1, format!("\nProject Structure (3 files):\n\n{b}lib\n{l}src\n\n{index}"));
-    assert_eq!(run(&records(), &[bare, ("--max-depth", "1.9")]).1, format!("\nProject Structure (3 files):\n\n{b}lib\n{l}src\n\n{index}"));
-    assert_eq!(run(&records(), &[bare, ("--max-depth", "0")]).1, format!("\nProject Structure (3 files):\n\n{index}"));
-    let all = run(&records(), &[bare]).1;
-    for depth in ["", "abc"] {
-        assert_eq!(run(&records(), &[bare, ("--max-depth", depth)]).1, all, "{depth:?}");
-    }
-}
-
-#[test]
-fn rit_grouped_and_flat_end_with_one_blank_line_then_the_index_line() {
-    let grouped = run(&records(), &[("--format", "grouped")]).1;
-    let index = index(&records());
-    assert_eq!(
-        grouped,
-        format!(
-            "\nFiles by Language (3 total):\n\ntypescript (2):\n  src/a.ts (2 symbols)\n  src/deep/b.ts (1 symbols)\n\n\
-             python (1):\n  lib/c.py (3 symbols)\n\n{index}"
-        )
-    );
-    assert!(run(&records(), &[("--format", "flat")]).1.ends_with(&format!("(typescript, 1 symbols)\n\n{index}")));
-}
-
 /// One answer of `files_command` with `options` on a project of `records()` whose index job is `finished` or not, and
 /// whose `src/a.ts` differs on disk when `stale`; with the write count its index shows.
 fn answer(finished: bool, stale: bool, options: &[(&str, &str)]) -> (String, u64) {
     let p = project("nav-files-state", &records());
-    set_job(&p, finished);
+    set_index_job(p.root(), finished);
     if stale {
         std::fs::write(p.root().join("src/a.ts"), "export const edited = 1;\n").unwrap();
     }
@@ -211,6 +95,110 @@ fn answer(finished: bool, stale: bool, options: &[(&str, &str)]) -> (String, u64
 
 mod integration {
     use super::*;
+
+    #[test]
+    fn zit_color_files_flat_header_and_metadata() {
+        let index = index(&[empty_file_record("a.ts", Language::Typescript, 2)]);
+        assert_eq!(color_files("flat"), format!("\x1b[1m\nFiles (1):\n\x1b[0m\n  a.ts \x1b[2m(typescript, 2 symbols)\x1b[0m\n\n{index}"));
+    }
+
+    #[test]
+    fn zit_color_files_grouped_header_language_and_metadata() {
+        let index = index(&[empty_file_record("a.ts", Language::Typescript, 2)]);
+        assert_eq!(color_files("grouped"), format!("\x1b[1m\nFiles by Language (1 total):\n\x1b[0m\n\x1b[36mtypescript (1):\x1b[0m\n  a.ts \x1b[2m(2 symbols)\x1b[0m\n\n{index}"));
+    }
+
+    #[test]
+    fn zit_color_files_tree_heading_and_metadata() {
+        let index = index(&[empty_file_record("a.ts", Language::Typescript, 2)]);
+        assert_eq!(color_files("tree"), format!("\x1b[1m\nProject Structure (1 files):\n\x1b[0m\n{}a.ts\x1b[2m (typescript, 2 symbols)\x1b[0m\n\n{index}", G.tree_last));
+    }
+
+    #[test]
+    fn zit_color_files_empty_index_info() {
+        let p = project("nav-files-empty-color", &[]);
+        set_index_job(p.root(), true);
+        let project = p.open();
+        let args = NavArgs { options: Default::default(), positionals: Vec::new() };
+        let g = Glyphs { colors: ANSI_COLORS, ..G };
+        let mut out = Vec::new();
+        files_command(&project, &args, &g, &mut out, &mut Vec::new()).unwrap();
+        project.close().unwrap();
+        assert_eq!(String::from_utf8(out).unwrap(), format!("\x1b[34m{}\x1b[0m No files indexed. Run \"{PROGRAM_NAME} index\" first.\n\n{}", g.info, index(&[])));
+    }
+
+    #[test]
+    fn zit_an_empty_index_says_to_index_first() {
+        assert_eq!(run(&[], &[]), (0, format!("{} No files indexed. Run \"{PROGRAM_NAME} index\" first.\n\n{}", G.info, index(&[]))));
+        let guidance: Value = serde_json::from_str(&run(&[], &[("--json", "true")]).1).unwrap();
+        let keys: Vec<&String> = guidance.as_object().unwrap().keys().collect();
+        assert_eq!(keys, ["message", "indexState"]);
+        assert_eq!(guidance["message"], format!("{} No files indexed. Run \"{PROGRAM_NAME} index\" first.", G.info));
+    }
+
+    #[test]
+    fn zit_the_filter_is_a_plain_path_prefix_and_an_empty_one_is_unset() {
+        let flat_bare = [("--format", "flat"), ("--no-metadata", "true")];
+        assert_eq!(run(&records(), &[flat_bare[0], flat_bare[1], ("--filter", "src")]).1, flat(&["src/a.ts", "src/deep/b.ts"]));
+        assert_eq!(run(&records(), &[flat_bare[0], flat_bare[1], ("--filter", "src/de")]).1, flat(&["src/deep/b.ts"]));
+        assert_eq!(run(&records(), &[flat_bare[0], flat_bare[1], ("--filter", "")]).1, flat(&["lib/c.py", "src/a.ts", "src/deep/b.ts"]));
+    }
+
+    #[test]
+    fn zit_the_pattern_is_an_unanchored_glob() {
+        let opts = |pattern| [("--format", "flat"), ("--no-metadata", "true"), ("--pattern", pattern)];
+        assert_eq!(run(&records(), &opts("*.ts")).1, flat(&["src/a.ts", "src/deep/b.ts"]));
+        assert_eq!(run(&records(), &opts("src/*.ts")).1, flat(&["src/a.ts"]));
+        assert_eq!(run(&records(), &opts("src/**.ts")).1, flat(&["src/a.ts", "src/deep/b.ts"]));
+        assert_eq!(run(&records(), &opts("c.p?")).1, flat(&["lib/c.py"]));
+    }
+
+    #[test]
+    fn zit_nothing_left_after_the_filters_is_an_info_answer() {
+        assert_eq!(
+            run(&records(), &[("--filter", "nope")]),
+            (0, format!("{} No files found matching the criteria.\n\n{}", G.info, index(&records())))
+        );
+        let empty: Value = serde_json::from_str(&run(&records(), &[("--filter", "nope"), ("--json", "true")]).1).unwrap();
+        assert_eq!(empty["files"], json!([]));
+    }
+
+    #[test]
+    fn zit_json_is_every_matching_record_in_the_stores_order_whatever_the_format() {
+        let (status, out) = run(&records(), &[("--json", "true"), ("--format", "flat"), ("--filter", "src")]);
+        assert_eq!(status, 0);
+        let answer: Value = serde_json::from_str(&out).unwrap();
+        let paths: Vec<&str> = answer["files"].as_array().unwrap().iter().map(|f| f["path"].as_str().unwrap()).collect();
+        assert_eq!(paths, ["src/a.ts", "src/deep/b.ts"]);
+    }
+
+    #[test]
+    fn zit_max_depth_is_parse_int_and_an_empty_or_nan_one_limits_nothing() {
+        let (b, l) = (G.tree_branch, G.tree_last);
+        let bare = ("--no-metadata", "true");
+        let index = index(&records());
+        assert_eq!(run(&records(), &[bare, ("--max-depth", "1")]).1, format!("\nProject Structure (3 files):\n\n{b}lib\n{l}src\n\n{index}"));
+        assert_eq!(run(&records(), &[bare, ("--max-depth", "1.9")]).1, format!("\nProject Structure (3 files):\n\n{b}lib\n{l}src\n\n{index}"));
+        assert_eq!(run(&records(), &[bare, ("--max-depth", "0")]).1, format!("\nProject Structure (3 files):\n\n{index}"));
+        let all = run(&records(), &[bare]).1;
+        for depth in ["", "abc"] {
+            assert_eq!(run(&records(), &[bare, ("--max-depth", depth)]).1, all, "{depth:?}");
+        }
+    }
+
+    #[test]
+    fn zit_grouped_and_flat_end_with_one_blank_line_then_the_index_line() {
+        let grouped = run(&records(), &[("--format", "grouped")]).1;
+        let index = index(&records());
+        assert_eq!(
+            grouped,
+            format!(
+                "\nFiles by Language (3 total):\n\ntypescript (2):\n  src/a.ts (2 symbols)\n  src/deep/b.ts (1 symbols)\n\n\
+                 python (1):\n  lib/c.py (3 symbols)\n\n{index}"
+            )
+        );
+        assert!(run(&records(), &[("--format", "flat")]).1.ends_with(&format!("(typescript, 1 symbols)\n\n{index}")));
+    }
 
     #[test]
     fn zit_files_ends_with_incomplete_index_alone_from_an_unfinished_index_then_stale_then_index_lines() {

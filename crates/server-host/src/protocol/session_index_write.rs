@@ -1,10 +1,11 @@
 //! `Session::index_write`: the `codegraph/indexWrite` request.
 
 use super::builder_write_answer::builder_write_answer;
+use super::index_write_event_line::index_write_event_line;
 use super::sync_answer::sync_answer;
 use super::Session;
 use crate::builder::ProjectBuilder;
-use ::builder::{SeedOutcome, SyncAnswer};
+use ::builder::{BuildProgress, SeedOutcome, SyncAnswer};
 use ::host_lock::writer::{read_writer_lock, writer_lock_held_message, writer_pid_path, WRITER_LOCK_FILE};
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ErrorCode;
@@ -34,10 +35,12 @@ impl Session {
     /// another writer process owns is the error naming that writer, worded by `writer_lock_held_message` from the
     /// root's writer lock in its default index folder (the builder's answer carries no message for it). The other
     /// routed ops go to the builder as `builder_write` says and the request waits for the builder's answer; for
-    /// `index` and `uninit` the server opens none of that root and folder until the builder answers. It is
+    /// `index` and `uninit` the server opens none of that root and folder until the builder answers. An `init` or
+    /// `index` hands `events` each of the build's progress reports as an `index_write_event_line`, in order, before
+    /// the reply. It is
     /// answered only on the codegraph CLI's control connection, and its `root` is still not checked against an
     /// anchor.
-    pub(super) fn index_write(&self, params: Option<&Value>) -> WriteReply {
+    pub(super) fn index_write(&self, params: Option<&Value>, events: &mut dyn FnMut(&str)) -> WriteReply {
         if !self.control_client {
             let message = "codegraph/indexWrite is only for the codegraph CLI".to_string();
             return Err((ErrorCode::InvalidRequest, message, None));
@@ -68,7 +71,7 @@ impl Session {
         };
         let root = Path::new(root);
         if op != "sync" {
-            return builder_write(&self.engine.projects, builder.as_ref(), op, root, folder, quiet);
+            return builder_write(&self.engine.projects, builder.as_ref(), op, root, folder, quiet, events);
         }
         let held_by = || {
             let existing = read_writer_lock(root, WRITER_LOCK_FILE);
@@ -96,7 +99,8 @@ fn folder_and_quiet(params: Option<&Value>) -> Option<(Option<&str>, bool)> {
 /// bullet; for `index` the fence is the server's own choice): the server lets go of its handle there once the calls
 /// using it have finished, and opens none of that root and folder until the builder has answered, since the builder
 /// rebuilds or deletes that index; a tool call meanwhile waits. An `uninit`'s result is `{"removed": bool}`, true
-/// when an index folder was deleted.
+/// when an index folder was deleted. An `init` or `index` asks the builder's `init_with_progress` or
+/// `index_with_progress` and hands `events` each progress report as an `index_write_event_line` as it comes.
 fn builder_write(
     projects: &OpenProjects,
     builder: &dyn ProjectBuilder,
@@ -104,12 +108,14 @@ fn builder_write(
     root: &Path,
     folder: Option<&str>,
     quiet: bool,
+    events: &mut dyn FnMut(&str),
 ) -> WriteReply {
+    let mut progress = |report: &BuildProgress| events(&index_write_event_line(report));
     match op {
         "seed" => Ok(seed_answer(builder.seed(root))),
-        "init" => builder_write_answer(builder.init(root, folder)),
+        "init" => builder_write_answer(builder.init_with_progress(root, folder, &mut progress)),
         "index" => builder_write_answer(projects.release_fenced_in(root, folder, || {
-            builder.index(root, folder, quiet)
+            builder.index_with_progress(root, folder, quiet, &mut progress)
         })),
         _ => {
             let removed = projects.release_fenced_in(root, folder, || builder.remove_index(root, folder));

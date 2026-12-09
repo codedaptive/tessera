@@ -37,12 +37,11 @@ fn zut_hyphenated_words_are_not_split() {
         commander_help_item(
             "suspects [options]",
             34,
-            "List call edges the resolver bound by name only, ranked by how likely each is wrong (std-collision (Rust and Swift), missing-import, several-definitions, low-confidence)",
+            "List call edges the resolver bound by name only (std-collision (Rust and Swift), missing-import, several-definitions, low-confidence)",
         ),
         concat!(
             "  suspects [options]                  List call edges the resolver bound by name\n",
-            "                                      only, ranked by how likely each is wrong\n",
-            "                                      (std-collision (Rust and Swift),\n",
+            "                                      only (std-collision (Rust and Swift),\n",
             "                                      missing-import, several-definitions,\n",
             "                                      low-confidence)\n",
         )

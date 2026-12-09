@@ -77,7 +77,7 @@ const COMMANDS: [(&str, &str); 38] = [
     ),
     (
         "orphans [options]",
-        "List the symbols added since the merge base of a base ref and HEAD that nothing uses",
+        "List the symbols added since the merge base of a base ref and HEAD with no callers found",
     ),
     (
         "suspects [options]",
