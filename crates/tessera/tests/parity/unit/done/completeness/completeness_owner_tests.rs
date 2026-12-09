@@ -3,10 +3,10 @@ use crate::done::completeness::{completeness_owner, read_done_answer};
 #[test]
 fn zut_completeness_owner() {
     for (row, json, expected) in [
-        ("call\tcallers/q\tcodegraph_callers\t{}", false, "tools crates/tool-support/src/handlers/one_state_text_with_folder.rs:50"),
-        ("call\timpact/q\tcodegraph_impact\t{}", true, "tools crates/tool-support/src/handlers/one_state_json_with_folder.rs:37"),
+        ("call\tcallers/q\tcodegraph_callers\t{}", false, "tools crates/tool-support/src/handlers/one_state_text_with_folder.rs:53"),
+        ("call\timpact/q\tcodegraph_impact\t{}", true, "tools crates/tool-support/src/handlers/one_state_json_with_folder.rs:46"),
         ("cli\tcallers/q\tcallers\tq", false, "server crates/cli-nav/src/nav_commands/graph/state_member_lines.rs:38"),
-        ("cli\timpact/q\timpact\tq\t-j", true, "server crates/cli-nav/src/nav_commands/graph/state_members.rs:16"),
+        ("cli\timpact/q\timpact\tq\t-j", true, "server crates/cli-nav/src/nav_commands/graph/state_members.rs:17"),
         ("cli\torphans/q\torphans\t-b\tx", false, "tools crates/tool-orphans/src/render/text_report.rs:49"),
         ("call\torphans/q\tcodegraph_orphans\t{}", true, "tools crates/tool-orphans/src/render/json_report.rs:32"),
         ("cli\taffected/q\taffected\tf\t-q", false, "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:110"),
