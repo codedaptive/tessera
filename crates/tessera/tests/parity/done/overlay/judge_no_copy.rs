@@ -19,7 +19,7 @@ pub fn judge_no_copy(base: &[StateFile], overlay: &[StateFile], overlay_kind: &s
             sidecars.join(", ")
         ),
         owner: "sync".into(),
-        site: "crates/index/src/overlay/build_overlay.rs:31".into(),
+        site: "crates/index/src/overlay/build_overlay.rs:35".into(),
     }
 }
 

@@ -21,6 +21,6 @@ fn zut_judge_no_copy() {
     ] {
         let got = judge_no_copy(&base, &overlay, kind);
         assert_eq!((got.id.as_str(), got.pass, got.evidence.as_str()), ("6a1", pass, evidence), "{case}");
-        assert_eq!((got.owner.as_str(), got.site.as_str()), ("sync", "crates/index/src/overlay/build_overlay.rs:31"), "{case}");
+        assert_eq!((got.owner.as_str(), got.site.as_str()), ("sync", "crates/index/src/overlay/build_overlay.rs:35"), "{case}");
     }
 }

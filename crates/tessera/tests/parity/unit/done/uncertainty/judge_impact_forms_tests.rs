@@ -37,7 +37,7 @@ fn zut_judge_impact_forms() {
         let verdict = judge_impact_forms("impact/q", kind, text, json);
         assert_eq!((verdict.rule, verdict.answer.as_str()), (50, "impact/q"), "{case}");
         let owner = match kind {
-            AnswerKind::ImpactCliText => "server crates/cli-nav/src/nav_commands/graph/print_impact_text.rs:53",
+            AnswerKind::ImpactCliText => "server crates/cli-nav/src/nav_commands/graph/print_impact_text.rs:66",
             _ => "tools crates/tool-nav/src/handlers/impact/format_focused_impact.rs:48",
         };
         assert_eq!(verdict.owner, owner, "{case}");

@@ -24,6 +24,6 @@ pub fn judge_base_untouched(
         pass: !init.is_empty() && restamped.is_empty(),
         evidence,
         owner: "sync".into(),
-        site: "crates/index/src/overlay/build_overlay.rs:31".into(),
+        site: "crates/index/src/overlay/build_overlay.rs:35".into(),
     }
 }

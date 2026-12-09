@@ -86,7 +86,7 @@ fn cut_line(answer: &DoneAnswer) -> Option<usize> {
 /// Where the answer decides whether its limit or depth cut it short.
 fn cut_owner(answer: &DoneAnswer) -> &'static str {
     match (answer.tool.as_str(), answer.cli) {
-        ("callers", true) => "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:97",
+        ("callers", true) => "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:98",
         ("callers", false) => "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:80",
         ("impact", _) => "tools crates/tool-nav/src/handlers/impact/impact_completeness.rs:24",
         _ => "tools crates/tool-support/src/completeness/reason_details.rs:26",

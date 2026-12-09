@@ -21,9 +21,9 @@ const QUERIES: [&str; 9] = [
 /// The server's project opener: a root's index is opened here.
 const OPENER: &str = "crates/tool-support/src/project/open_indexed_project.rs:13";
 /// A plain index's open: a fresh index that fails here gives no reference answer.
-const PLAIN_OPEN: &str = "crates/tool-support/src/project/indexed_project_open.rs:30";
+const PLAIN_OPEN: &str = "crates/tool-support/src/project/indexed_project_open.rs:18";
 /// The merged view of an overlay over its base: answers that differ from the fresh index's start here.
-const MERGED_VIEW: &str = "crates/tool-support/src/project/indexed_project_open_overlay.rs:36";
+const MERGED_VIEW: &str = "crates/tool-support/src/project/indexed_project_open_overlay.rs:30";
 
 /// Judges `answers`, each row (query name, the worktree's answer, the fresh index's answer) in lib.sh's capture form
 /// (stdout, then `--- stderr ---` and stderr when any, then `--- exit <code> ---`). Both assertions FAIL when a

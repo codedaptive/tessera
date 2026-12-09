@@ -3,7 +3,7 @@ use super::{answer_state, same_revision, state_owner};
 use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Where an index's recorded revision and write count are set, in the write that finishes a job (rule 52).
-const STATE_OWNER: &str = "store crates/store/src/database/index_state/finish_index_job.rs:19";
+const STATE_OWNER: &str = "store crates/store/src/database/index_state/finish_index_job.rs:17";
 
 /// The verdicts on `raw`, answer `answer` (`<tool>/<id>`), read from a clone indexed once at `head` and left alone.
 /// Rule 53: the answer names its state (text: `answer_state`'s foot; JSON: `indexState`), and lists no file stale,
