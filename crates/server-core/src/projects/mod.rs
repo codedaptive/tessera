@@ -45,6 +45,7 @@ pub mod spawn_idle_closer;
 pub use fake_project::FakeProject;
 pub use open_fake_project::open_fake_project;
 pub use open_projects::OpenProjects;
+pub use open_projects_folder_key::folder_key;
 pub use project_as_any::project_as_any;
 pub use project_handle::ProjectHandle;
 pub use project_idle_env::PROJECT_IDLE_ENV;

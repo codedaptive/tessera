@@ -10,7 +10,7 @@ use std::path::Path;
 /// unset or blank is the store's default folder (`.codegraph`, or `.codegraph-wsl` for a fresh project on a Windows
 /// drive under WSL), and an invalid name is `.codegraph`. It keys None only when it names the same folder as the
 /// server's, so a request and the server naming one folder share one row and one handle.
-pub(super) fn folder_key(root: &Path, folder: Option<&str>) -> Option<String> {
+pub fn folder_key(root: &Path, folder: Option<&str>) -> Option<String> {
     if same_data_folder(root, folder, server_data_folder().as_deref()) {
         return None;
     }

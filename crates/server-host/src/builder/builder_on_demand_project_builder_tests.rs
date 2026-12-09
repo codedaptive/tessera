@@ -101,3 +101,30 @@ fn freshness_before_ensure_or_after_stop_reads_nothing_and_starts_no_client() {
     assert_eq!(builder.freshness(Path::new("/r")), None);
     assert!(matches!(*builder.slot.lock().unwrap(), BuilderSlot::Stopped));
 }
+
+#[test]
+fn folder_forms_on_an_idle_slot_read_nothing_and_after_stop_answer_none() {
+    let builder = on_demand();
+    let root = Path::new("/r");
+    let folder = Some(".cg-alt");
+    assert_eq!(builder.freshness_in(root, folder), None);
+    builder.release_in(root, folder);
+    assert!(matches!(*builder.slot.lock().unwrap(), BuilderSlot::Idle));
+    builder.stop();
+    let rows = [
+        (
+            "ensure_in",
+            builder.ensure_in(Path::new("/r/src"), root, folder)
+                == ProjectEnsureOutcome::None { worktree: None, unbuilt: None },
+        ),
+        ("freshness_in", builder.freshness_in(root, folder).is_none()),
+        ("sync_in", builder.sync_in(root, folder).is_none()),
+        ("sync_paths_in", builder.sync_paths_in(root, &["src/a.rs".into()], folder).is_none()),
+        ("seed_in", builder.seed_in(root, folder).is_none()),
+    ];
+    for (case, answered_none) in rows {
+        assert!(answered_none, "{case}");
+    }
+    builder.release_in(root, folder);
+    assert!(matches!(*builder.slot.lock().unwrap(), BuilderSlot::Stopped));
+}

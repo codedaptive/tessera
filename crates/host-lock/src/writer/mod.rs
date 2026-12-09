@@ -18,6 +18,7 @@
 //! (None: the default folder); `try_acquire_writer_lock_at_path` passes None, and the root-based forms pass the
 //! process's own folder, the same one their lock path (`writer_pid_path`) is in. `is_rebuild_in_progress_in` is
 //! root-based too but takes the folder a request names (None: the default folder), never the process's own.
+//! `writer_pid_path_in` is the lock path in the folder a request names (None or blank: `writer_pid_path`'s).
 
 mod decode_writer_lock;
 mod index_identity;
@@ -35,6 +36,7 @@ pub mod writer_lock_held_message;
 mod writer_lock_info;
 mod writer_lock_info_stamped;
 pub mod writer_pid_path;
+pub mod writer_pid_path_in;
 mod is_foreign_lock_record_with_identity;
 pub mod read_index_identity_at_database;
 pub mod release_writer_lock_at_path;
@@ -73,6 +75,7 @@ pub use writer_lock_file::WRITER_LOCK_FILE;
 pub use writer_lock_held_message::writer_lock_held_message;
 pub use writer_lock_info::WriterLockInfo;
 pub use writer_pid_path::writer_pid_path;
+pub use writer_pid_path_in::writer_pid_path_in;
 #[cfg(test)]
 mod decode_writer_lock_tests;
 #[cfg(test)]
@@ -109,6 +112,8 @@ mod writer_lock_info_stamped_tests;
 mod writer_lock_info_tests;
 #[cfg(test)]
 mod writer_pid_path_tests;
+#[cfg(test)]
+mod writer_pid_path_in_tests;
 #[cfg(test)]
 mod try_acquire_writer_lock_at_path_tests;
 #[cfg(test)]

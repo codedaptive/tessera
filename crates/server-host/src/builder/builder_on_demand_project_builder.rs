@@ -11,15 +11,21 @@ use std::sync::{Arc, MutexGuard};
 use std::time::Duration;
 
 impl ProjectBuilder for BuilderOnDemand {
+    /// `ensure_in` in the server's own folder.
+    fn ensure(&self, project_path: &Path, anchor_root: &Path) -> ProjectEnsureOutcome {
+        self.ensure_in(project_path, anchor_root, None)
+    }
+
     /// Starts the client on the first call (`BuilderClient::start` never fails and returns once the child is
     /// spawned, so it runs under the slot's lock and two first calls start one client), then asks it
-    /// (`BuilderClient::ensure`) and translates its answer. After `stop`, answers `None`.
-    fn ensure(&self, project_path: &Path, anchor_root: &Path) -> ProjectEnsureOutcome {
+    /// (`BuilderClient::ensure_in`, in `folder`) and translates its answer. After `stop`, answers the default
+    /// outcome (nothing to serve).
+    fn ensure_in(&self, project_path: &Path, anchor_root: &Path, folder: Option<&str>) -> ProjectEnsureOutcome {
         let Some(client) = client(self) else {
             return ProjectEnsureOutcome::default();
         };
         let anchor_root = anchor_root.to_string_lossy();
-        project_ensure_outcome_from_sync(client.ensure(&project_path.to_string_lossy(), Some(&anchor_root)))
+        project_ensure_outcome_from_sync(client.ensure_in(&project_path.to_string_lossy(), Some(&anchor_root), folder))
     }
 
     /// Starts the client if needed, then asks for the builder's lowest-priority window.
@@ -27,23 +33,49 @@ impl ProjectBuilder for BuilderOnDemand {
         Some(client(self)?.run_maintenance())
     }
 
-    /// Starts the client if needed, then asks the builder to sync `root` now and waits for its whole result
-    /// (`BuilderClient::sync_result`). A root another writer process owns answers `Ok(None)`: that process syncs
-    /// it. After `stop`, answers `None`.
+    /// `sync_in` in the server's own folder.
     fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.sync_result(&root.to_string_lossy()))
+        self.sync_in(root, None)
     }
 
-    /// Starts the client if needed, then asks the builder to sync the named `paths` of `root` now and waits for its
-    /// answer, with no timeout (`BuilderClient::sync_paths`, as `sync`). After `stop`, answers `None`.
+    /// Starts the client if needed, then asks the builder to sync `root` in `folder` now and waits for its whole
+    /// result (`BuilderClient::sync_result_in`). A root another writer process owns answers `Ok(None)`: that process
+    /// syncs it. After `stop`, answers `None`.
+    fn sync_in(
+        &self,
+        root: &Path,
+        folder: Option<&str>,
+    ) -> Option<Result<Option<SyncAnswer>, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.sync_result_in(&root.to_string_lossy(), folder))
+    }
+
+    /// `sync_paths_in` in the server's own folder.
     fn sync_paths(&self, root: &Path, paths: &[String]) -> Option<Result<PathsSync, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.sync_paths(&root.to_string_lossy(), paths))
+        self.sync_paths_in(root, paths, None)
     }
 
-    /// Starts the client if needed, then asks the builder to seed the worktree `project_path` names and waits for
-    /// its outcome, with no timeout (`BuilderClient::seed_worktree` never fails). After `stop`, answers `None`.
+    /// Starts the client if needed, then asks the builder to sync the named `paths` of `root` in `folder` now and
+    /// waits for its answer, with no timeout (`BuilderClient::sync_paths_in`, as `sync_in`). After `stop`, answers
+    /// `None`.
+    fn sync_paths_in(
+        &self,
+        root: &Path,
+        paths: &[String],
+        folder: Option<&str>,
+    ) -> Option<Result<PathsSync, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.sync_paths_in(&root.to_string_lossy(), paths, folder))
+    }
+
+    /// `seed_in` in the server's own folder.
     fn seed(&self, project_path: &Path) -> Option<SeedOutcome> {
-        Some(client(self)?.seed_worktree(&project_path.to_string_lossy()))
+        self.seed_in(project_path, None)
+    }
+
+    /// Starts the client if needed, then asks the builder to seed the worktree `project_path` names in `folder` and
+    /// waits for its outcome, with no timeout (`BuilderClient::seed_worktree_in` never fails). After `stop`, answers
+    /// `None`.
+    fn seed_in(&self, project_path: &Path, folder: Option<&str>) -> Option<SeedOutcome> {
+        Some(client(self)?.seed_worktree_in(&project_path.to_string_lossy(), folder))
     }
 
     /// Starts the client if needed, then asks the builder to register `root` over `base` as a `kind` layer and waits
@@ -116,22 +148,28 @@ impl ProjectBuilder for BuilderOnDemand {
         Some(client(self)?.catch_up_layer(&root.to_string_lossy(), timeout))
     }
 
-    /// Reads a running client's pushed state only: no client start and no builder round trip.
+    /// `freshness_in` in the server's own folder.
     fn freshness(&self, root: &Path) -> Option<BuilderFreshness> {
-        let client = match &*slot(self) {
-            BuilderSlot::Running(client) => client.clone(),
-            BuilderSlot::Idle | BuilderSlot::Stopped => return None,
-        };
-        client.freshness(&root.to_string_lossy())
+        self.freshness_in(root, None)
     }
 
-    /// `BuilderClient::release` on a started client; a client not started (or stopped) holds nothing.
+    /// Reads a running client's pushed state for `root` in `folder` only (`BuilderClient::freshness_in`): no client
+    /// start and no builder round trip.
+    fn freshness_in(&self, root: &Path, folder: Option<&str>) -> Option<BuilderFreshness> {
+        running(self)?.freshness_in(&root.to_string_lossy(), folder)
+    }
+
+    /// `release_in` in the server's own folder.
     fn release(&self, root: &Path) {
-        let client = match &*slot(self) {
-            BuilderSlot::Running(client) => client.clone(),
-            BuilderSlot::Idle | BuilderSlot::Stopped => return,
-        };
-        client.release(&root.to_string_lossy());
+        self.release_in(root, None)
+    }
+
+    /// `BuilderClient::release_in` of `root` in `folder` on a started client; a client not started (or stopped)
+    /// holds nothing.
+    fn release_in(&self, root: &Path, folder: Option<&str>) {
+        if let Some(client) = running(self) {
+            client.release_in(&root.to_string_lossy(), folder);
+        }
     }
 
     /// Marks the slot stopped, then `BuilderClient::stop` on the client it held, if one was started.
@@ -154,6 +192,14 @@ fn client(builder: &BuilderOnDemand) -> Option<Arc<BuilderClient>> {
             *slot = BuilderSlot::Running(client.clone());
             Some(client)
         }
+    }
+}
+
+/// The client of a running slot, with the slot's lock let go; None when idle or stopped. Starts nothing.
+fn running(builder: &BuilderOnDemand) -> Option<Arc<BuilderClient>> {
+    match &*slot(builder) {
+        BuilderSlot::Running(client) => Some(client.clone()),
+        BuilderSlot::Idle | BuilderSlot::Stopped => None,
     }
 }
 
