@@ -5,7 +5,7 @@ use super::{
 };
 use std::path::Path;
 
-/// Takes the owner's selected `lock_file` of `project_root` with the root-based legacy identity source.
+/// Takes the owner's selected `lock_file` of `project_root` with the project's default index identity.
 /// Shared acquisition preserves same-PID ownership, live-holder refusal, and snapshot-checked takeover.
 /// Returns an error when the index folder cannot be created or the lock cannot be written.
 pub fn try_acquire_writer_lock(
