@@ -20,8 +20,8 @@ fn zut_judge_sites() {
     let stat = site("crates/shared/src/root.rs", 11, "dir.join(\".git\").exists()", SiteKind::DotGit);
     let filter = site(walk, 96, "if name == \".git\" {", SiteKind::DotGit);
     let test = site("crates/store/tests/a.rs", 3, "p.join(\".git\")", SiteKind::DotGit);
-    let build = site("crates/cli-index/build.rs", 14, "Command::new(\"git\")", SiteKind::Spawn);
-    let build_module = site("crates/cli-index/build/watched_ref.rs", 14, "let refs = common.join(\"refs\");", SiteKind::GitState);
+    let build = site("crates/cli-index/build.rs", 26, "|root| vcs.head_watch_paths(root),", SiteKind::GitState);
+    let build_module = site("crates/cli-index/build/head_watch_lines.rs", 14, "watch_paths_of: impl Fn(&Path) -> Result<Vec<PathBuf>, E>,", SiteKind::GitState);
     let lib = site("crates/brand-new/src/a.rs", 2, "use gix::open;", SiteKind::Gix);
     for (case, sites, classes, want) in [
         ("a name filter, a test and two build sites pass",
@@ -34,9 +34,10 @@ fn zut_judge_sites() {
                 tests: strings(&["crates/store/tests/a.rs:3 test code: listed apart, not judged (server spec rule 19 \
                     exempts the test helpers that build real repos): p.join(\".git\")"]),
                 builds: strings(&[
-                    "crates/cli-index/build.rs:14 build script: not production code, not judged: Command::new(\"git\")",
-                    "crates/cli-index/build/watched_ref.rs:14 build script: not production code, not judged: let refs = \
-                        common.join(\"refs\");",
+                    "crates/cli-index/build.rs:26 build script: not production code, not judged: \
+                        |root| vcs.head_watch_paths(root),",
+                    "crates/cli-index/build/head_watch_lines.rs:14 build script: not production code, not judged: \
+                        watch_paths_of: impl Fn(&Path) -> Result<Vec<PathBuf>, E>,",
                 ]),
                 stale: vec![],
             }),

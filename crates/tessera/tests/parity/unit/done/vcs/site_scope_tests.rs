@@ -4,7 +4,7 @@ use crate::done::vcs::{site_scope, Scope};
 fn zut_site_scope() {
     for (path, want) in [
         ("crates/cli-index/build.rs", Scope::Build),
-        ("crates/cli-index/build/watched_ref.rs", Scope::Build),
+        ("crates/cli-index/build/head_watch_lines.rs", Scope::Build),
         ("crates/cli-index/build/a/b.rs", Scope::Build),
         ("crates/cli-index/src/build/a.rs", Scope::Production),
         ("build/a.rs", Scope::Production),
