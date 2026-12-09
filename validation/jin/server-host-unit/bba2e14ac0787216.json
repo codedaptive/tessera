@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/server-core/jin.toml",
+      "file": "crates/server-host/jin.toml",
       "fresh": null,
-      "id": "server-core-unit",
+      "id": "server-host-unit",
       "ignore": [],
       "kind": "test",
       "level": "unit",
@@ -35,15 +35,15 @@
       "tools": []
     },
     "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
-    "id": "server-core-unit",
+    "id": "server-host-unit",
     "kind": "test",
     "level": "unit"
   },
   "code": {
-    "after": "511fc874bf957136b9aba9e9831ae379c95dfb9c26133750386a143a41a5d8a2",
-    "before": "511fc874bf957136b9aba9e9831ae379c95dfb9c26133750386a143a41a5d8a2",
-    "clean": false,
-    "commit": "14b2dfdf22eddffb64832ff08808d7ca316f9674",
+    "after": "5636858bdd3644c61ee4d7117cc5ff720b9d09d194f05a46f71cca740dbf643b",
+    "before": "5636858bdd3644c61ee4d7117cc5ff720b9d09d194f05a46f71cca740dbf643b",
+    "clean": true,
+    "commit": "5301442b55b612d5a2fb6f29e9f1a1edf70f0185",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -10186,7 +10186,7 @@
       "crates/server-host/src/protocol/seed_worktree_index_in_tests.rs": "d1e17a88bb2ed5c907d84dc6694c5c5ce01f6a2dc3314c88398e30099a36d50c",
       "crates/server-host/src/protocol/seed_worktree_index_tests.rs": "083fa8314fe8b12284557914525de2d4fda1ee065fe0f4a7725327ab824ab0b9",
       "crates/server-host/src/protocol/serve_lines.rs": "a27a3cf41964a751e32a012c309b9b8ed7dff6dd9f058429bf3765952197f91d",
-      "crates/server-host/src/protocol/serve_lines_tests.rs": "6e4bef9921fc20e7671ff6593ce1cf1f141f1bb6373876ef8ff3700947c874f2",
+      "crates/server-host/src/protocol/serve_lines_tests.rs": "27b6311d91e1165f5accb3a68b25f4fb1aa4307696ed1813eae661b5d9bbb599",
       "crates/server-host/src/protocol/session.rs": "71d3600164c0c0764c915ec3b598fee40adb2c9c90654fbb3294bc5fef7e7b6c",
       "crates/server-host/src/protocol/session_builder_bounded_tests.rs": "f9dc1d109d08310f4e92bfb8f66ac0fac4152f87bda2ce7d08bebe5d4bf8af05",
       "crates/server-host/src/protocol/session_builder_gate_tests.rs": "6a47a885001c02b1da9a0cb09b9a2dd95801c8e645165851379559a730146718",
@@ -10204,7 +10204,7 @@
       "crates/server-host/src/protocol/session_handle_line_with_events.rs": "58e71dc63255f641c7c6f356539a59961e5ae0614e33ec89bb133785bc5259cc",
       "crates/server-host/src/protocol/session_handle_line_with_events_tests.rs": "389b0d66407931e891f5c1eec067e18e844655a262555913202207a85e5023a1",
       "crates/server-host/src/protocol/session_index_write.rs": "83d2d5998c2488bd42068626636673313c7a9a33d18803e8df9673f723292cfd",
-      "crates/server-host/src/protocol/session_index_write_tests.rs": "a345d004cfd1546329dc9cf7f8898bbcecb989e4c217c709d970bdae3a856ff7",
+      "crates/server-host/src/protocol/session_index_write_tests.rs": "459546fa8f7a7bfd2ad50e1e3fa381e7e7f2169426f9e31bd6cb0954357826a1",
       "crates/server-host/src/protocol/session_new.rs": "8fc66aaaf47809ba98801d4b29f2ac3d15957cd54749223c12f7c982de48e60a",
       "crates/server-host/src/protocol/session_new_tests.rs": "d5495e27b16c49151ad78917e2dc0c4529ea7b4a0f8e5332d95a368ac66493f8",
       "crates/server-host/src/protocol/session_project_register.rs": "5aa6eef08a145b1ebdd15b62cb895cf5401148263ae7c8470f344c2ca526e941",
@@ -12087,10 +12087,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "8a868534be7bbd16",
+  "id": "bba2e14ac0787216",
   "log": {
-    "chars": 24224,
-    "hash": "9ea824e13cb5003fe5eade0036a97c7d0a270a76ac6c170ae78b48621a85eec3"
+    "chars": 45090,
+    "hash": "f28d513a8693287e426a2f0e8753a5adc1b98f6cf2b1e214a637c9121fac314f"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -12100,22 +12100,25 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "79914ded2bfb9fe78a8a0198e98e4a535ee7e93e3fd29101d1c0e6c0836f4f8e",
+  "signature": "6c15de72c5a6b6e8d75ab5bd5aed345a1d6d6f7ec5c59d05ee1c06377544780d",
   "tests": {
-    "earlier_list": "d5a396fe772dd04a",
+    "earlier_list": "c1063c6ffa8dc0ad",
     "failed": 0,
     "failures": [],
-    "list": "d5a396fe772dd04a",
-    "missing": [],
-    "passed": 168,
+    "list": "db54fe4bcec59a2c",
+    "missing": [
+      "protocol::serve_lines_tests::each_event_line_is_written_before_the_reply_in_order",
+      "protocol::session_index_write_tests::init_and_index_send_each_progress_report_as_an_index_write_event_line_before_the_reply"
+    ],
+    "passed": 408,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 1.25,
-    "cpu_seconds": 1.72,
+    "build_seconds": 0.74,
+    "cpu_seconds": 3.38,
     "load": null,
-    "started_ms": 1796820647149,
-    "wall_seconds": 5.372290917
+    "started_ms": 1796821472789,
+    "wall_seconds": 5.440992791
   },
   "tools": {
     "cargo": "1.95.0",
