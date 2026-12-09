@@ -204,7 +204,7 @@ working directory. Most accept `-j, --json`.
 |---|---|
 | `ccting grep <pattern>` | Text matches in every indexed file, grouped under the symbol that encloses each and ranked by incoming edges. `--in <path>`, `--fixed`, `-i, --ignore-case`, `--strict`, `--json` |
 | `ccting blast` | The symbols and files that depend on the lines changed since a base ref, grouped by directory. `-b, --base <ref>`, `-d, --depth <number>`, `-f, --format <format>`, `--strict` |
-| `ccting orphans` | The symbols added since the merge base of a base ref and HEAD that nothing uses. `-b, --base <ref>` (required), `--json` |
+| `ccting orphans` | The symbols added since the merge base of a base ref and HEAD with no callers found. `-b, --base <ref>` (required), `--json` |
 | `ccting suspects` | List call edges the resolver bound by name only (std-collision (Rust and Swift), missing-import, several-definitions, low-confidence). Edge confidence is a ranking of how the edge was bound, not a probability. `-l, --limit <n\|all>`, `-e, --edges <n>`, `--json` |
 
 ### The server and the rest
@@ -303,7 +303,7 @@ Tessera is built to serve the same MCP tools and CLI commands as CodeGraph, with
 |---|---|
 | `grep` | Text search grouped by enclosing symbol |
 | `blast` | What depends on the lines changed since a base ref |
-| `orphans` | Symbols added since a base ref that nothing uses |
+| `orphans` | Symbols added since a base ref with no callers found |
 | `suspects` | Call edges bound by name only |
 | `--fresh` | `checkpoint --fresh` on the command line and `fresh: true` on the tools: sync first, then answer |
 | Worktree indexes | An index for each git worktree, copied from a sibling on first use |

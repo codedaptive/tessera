@@ -56,7 +56,11 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `builder::{ProjectBuilder, BuilderOnDemand, BuilderFreshSync}`: `ensure`, `freshness`, `run_maintenance`, `sync`,
   `sync_paths`, `seed`, `register`, `catch_up_layer`, `init`, `index`, `remove_index`, `release`, `stop`; `release` and
   `stop` return no outcome. `init`, `index` and `remove_index` take the request's data folder; `BuilderOnDemand` sends
-  them to `BuilderClient::init_in`, `index_in` and `remove_index_in` and waits with no timeout. `sync` answers
+  them to `BuilderClient::init_in`, `index_in` and `remove_index_in` and waits with no timeout.
+  `init_with_progress` and `index_with_progress` are `init` and `index` that hand each build progress report
+  (`builder::BuildProgress`) to a callback in order, before they return; by default they call `init` / `index` and
+  report nothing, and `BuilderOnDemand` sends them to `BuilderClient::init_in_with_progress` and
+  `index_in_with_progress`. `sync` answers
   `Option<Result<Option<SyncAnswer>, WatchSyncError>>` (`Ok(None)`: another writer process owns the root);
   `BuilderOnDemand` sends it to `BuilderClient::sync_result`. `sync_paths` answers `None` by
   default; `BuilderOnDemand` sends it to `BuilderClient::sync_paths` and waits with no timeout, as `sync` does.
@@ -319,6 +323,12 @@ same kind of request. The CLI takes no lock; a refusal (rebuild in progress, hel
 nothing is deleted. Sync takes no lock either: it is a request to the builder (`request_project_sync`). No server is
 stopped.
 
+Init and index print the build's progress as the server streams it (`control_request_with_progress`). `init` prints
+the "Initialized in" header, a dim rail line and the fork's phase lines (`Scanning files...`, `Parsing code...`,
+`Resolving refs...`, `Linking dynamic dispatch...`; `phase_line`). `init --verbose` and `index --verbose` print the
+fork's timestamped progress instead (`verbose_progress`). Plain `index` prints no progress lines, as it never has
+(spec rule 39 keeps each command's text). `index --quiet` prints nothing on stdout.
+
 Init calls watch fallback in both new and already-initialized paths. When watching is disabled it offers
 owner-installed git sync hooks; `--yes` chooses hooks without prompting. Uninit removes only owned hook
 blocks and preserves unrelated user content. The noninteractive uninit confirmation cancels at EOF.
@@ -394,7 +404,10 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
   "codegraph/indexWrite is only for the codegraph CLI". `codegraph/indexWrite {op, root, folder?, quiet?}` routes
   `sync`, `seed`, `init`, `index` and `uninit` to the engine's builder (`reindex` and `release` answer `routed:false`).
   `index` and `uninit` run inside the server's fence on that root and folder. `init` answers an `InitAnswer`, `index` a
-  `BuildAnswer`, `uninit` `{removed}`. A sync answers
+  `BuildAnswer`, `uninit` `{removed}`. For `init` and `index`, the server sends one `codegraph/indexWriteEvent`
+  notification per progress report before the reply, the fork's form:
+  `{"jsonrpc":"2.0","method":"codegraph/indexWriteEvent","params":{"event":{"kind":"progress","progress":{"phase","current","total","currentFile"?}}}}`.
+  The CLI reads them with `control_request_with_progress`; other ops send none. A sync answers
   `{routed:true, result:{filesChanged, sync}}`, `filesChanged` the files the sync added, modified or removed and
   `sync` the builder's whole result (`SyncAnswer`). A root the builder does not hold is held (`ensure`) and synced
   again. A root another writer owns is a `LockUnavailableError` worded by `writer_lock_held_message`. A seed answers
@@ -428,7 +441,8 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
   may open a new handle.
   `codegraph/releaseProject` replies after release returns and is not checked against a session anchor.
   `codegraph/indexWrite`, on the CLI's control connection, replies when the builder's sync, seed, init, index or
-  uninit is done, and its root is not checked against an anchor either.
+  uninit is done (init and index stream their `codegraph/indexWriteEvent` progress first), and its root is not
+  checked against an anchor either.
 
 ### Trusted tool-session context
 
@@ -479,8 +493,8 @@ start; `blast` and `orphans` also apply their nested-repo check). It is `Some` o
 set by the server's control handler, never on an MCP session and never taken from wire arguments. A tool that finds
 it `Some` answers from that root. `cli_folder: Option<&str>` is set beside it (`with_cli_folder`): the CLI's raw
 `CODEGRAPH_DIR` for a CLI tool call, `None` on MCP. `answer_call` and grep open `cli_index_root` in it through
-tool-support's `call_data_folder`; `admit_call_root` and parse-check see it but do not open an index with it on a CLI
-call.
+tool-support's `call_data_folder`; no other tool reads it (`admit_call_root` picks in the server's own folder when
+the CLI chose no root).
 The tools lane owns production consumers of this context; providing the seam does not itself enable explore behavior.
 
 The worktree hook matches `mcp__codegraph__` tools, preserves original tool-input keys and replaces

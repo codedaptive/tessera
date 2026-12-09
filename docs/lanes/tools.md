@@ -233,9 +233,9 @@ server spec rules 33-36)
   as `✗ format must be text or json, got "<format>"`, any other value as `✗ format must be text or json.`). Its JSON
   is the CLI's `impact --json` object plus `completeness`, `indexState` and `staleFiles` (when any). Marked edges
   carry `confidence` and `nameOnly`; every affected entry carries `uncertainPath`. The explore, impact, orphans and
-  suspects MCP tool descriptions say confidence ranks how an edge was bound and is not a probability (rule 51). The
-  CLI's program help line for `suspects` (`crates/cli-support/src/program_help.rs`) does not: it says the name-only
-  edges are ranked by how likely each is wrong and names the suspect kinds.
+  suspects MCP tool descriptions say confidence ranks how an edge was bound and is not a probability (rule 51). So
+  does the CLI's program help line for `suspects` (`crates/cli-support/src/program_help.rs`), after naming the suspect
+  kinds: "Edge confidence is a ranking of how the edge was bound, not a probability."
 
 **Handlers** (`handlers/`)
 

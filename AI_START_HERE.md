@@ -64,7 +64,7 @@ The short version:
 | Find every caller of a function before changing its signature | `codegraph_callers`, `ccting callers` |
 | Judge how far a change reaches | `codegraph_impact`, `ccting impact`; for a diff, `ccting blast --base <ref>` |
 | Pick the tests to run for changed files | `ccting affected <files...>` |
-| Find code a change added that nothing uses | `ccting orphans --base <ref>` |
+| Find code a change added with no callers found | `ccting orphans --base <ref>` |
 | Search text but see which symbol each hit sits in | `ccting grep <pattern>` |
 | Check whether the index matches the working tree | `ccting checkpoint`, or `fresh: true` on a tool call |
 | Edit code, run tests, commit | Not Tessera. It reads and reports |
