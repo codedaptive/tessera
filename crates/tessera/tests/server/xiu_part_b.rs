@@ -54,7 +54,7 @@ pub(super) fn assert_completeness(value: &Value, text: &str, owed: bool) {
         return;
     }
     // Free functions avoid `dynamic`; calls bind through `use` and same-file names, avoiding `unresolved` and `name-only`.
-    // Every file in the Rust-only fixture is in a language Tessera parses, so none is `not-indexed`.
+    // Owed rows use `fixture(false)`: its files are all Rust, which Tessera parses, so none is `not-indexed`.
     assert_eq!(value["completeness"], json!({"complete": true, "reasons": []}), "{value}");
     let count = value["indexState"].as_array().unwrap().len();
     assert_eq!(text.lines().rev().nth(count), Some("Complete."));
