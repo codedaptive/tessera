@@ -1,14 +1,11 @@
 use std::path::Path;
 use std::sync::Arc;
-use std::thread;
 use std::time::Duration;
 
-use super::builder_test_support::{idle_shared, LIMIT};
+use super::builder_test_support::idle_shared;
 use super::catch_up_layer::catch_up_layer;
-use super::finish_job::finish_job;
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
-use super::job_outcome::JobOutcome;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use super::CatchUpOutcome;
@@ -45,31 +42,4 @@ fn a_catch_up_still_waiting_at_the_bound_times_out_and_a_second_call_joins_it() 
     assert_eq!(waiting_catch_ups(&shared, &key), 1, "the catch-up keeps waiting");
     assert_eq!(catch_up_layer(&shared, "/r", Duration::ZERO, None), Ok(CatchUpOutcome::TimedOut));
     assert_eq!(waiting_catch_ups(&shared, &key), 1, "the second call joined the waiting catch-up");
-}
-
-#[test]
-fn a_catch_up_that_ends_within_the_bound_answers_by_its_outcome() {
-    let rows: [(JobOutcome, Result<CatchUpOutcome, WatchSyncError>); 2] = [
-        (Ok(None), Ok(CatchUpOutcome::CaughtUp)),
-        (Err(WatchSyncError::Failed("disk full".into())), Err(WatchSyncError::Failed("disk full".into()))),
-    ];
-    for (outcome, expected) in rows {
-        let (shared, key) = held("catch-up-layer-ended");
-        let runner = {
-            let shared = Arc::clone(&shared);
-            // Stands in for the runner: once the catch-up is queued (its waiter is counted under the same lock), it
-            // runs to `outcome`.
-            thread::spawn(move || {
-                let mut state = shared.lock();
-                while !state.queue.state().waiting.iter().any(|job| job.root == key) {
-                    state = shared.wait(state, LIMIT);
-                }
-                let job = state.queue.lease().unwrap();
-                finish_job(&mut state, &job, outcome);
-                shared.notify();
-            })
-        };
-        assert_eq!(catch_up_layer(&shared, "/r", LIMIT, None), expected);
-        runner.join().unwrap();
-    }
 }

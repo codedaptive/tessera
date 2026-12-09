@@ -25,12 +25,11 @@ const RECHECK: Duration = Duration::from_secs(1);
 /// job still queued or running (it keeps going, so a later call answers) or with the hold still opening (the hold's
 /// own first catch-up follows its open). Another writer's lock met within the bound is the same case as any catch-up
 /// not finished within it: the queue retries the contended job under a new id, and the wait follows that retry,
-/// waiting or running, to the same deadline, so contention the queue retries ends in `CaughtUp` or `TimedOut`, or in
-/// `Failed` when the hold is released or the service stops first. Fails
-/// with `NotHeld` when the builder does not hold the root (as `sync_root`); with `LockUnavailable` only for a root
-/// another process owns at the start; with `Failed` when the hold is released or the service stops while the job
-/// waits (contention included), when a contended job was not retried, or when the queue refuses the job; and with the
-/// job's own failure.
+/// waiting or running, to the same deadline. Fails with `NotHeld` when the builder does not hold the root (as
+/// `sync_root`); with `LockUnavailable` only for a root another process owns at the start; with `Failed` when the hold
+/// is released or the service stops while the job waits (contention included), when the contended job got no retry
+/// (the queue could not write one) or its retry ended before this wait followed it, or when the queue refuses the
+/// job; and with the job's own failure.
 pub(super) fn catch_up_layer(
     shared: &ServiceShared,
     root: &str,
@@ -105,14 +104,13 @@ fn follow_catch_up<'a>(
 
 /// The id of the `CatchUp` job of `key` (its root and folder) waiting in the queue, if there is one.
 fn waiting_catch_up(state: &ServiceState, key: &HoldKey) -> Option<String> {
-    state.queue.state().waiting.into_iter().find(|job| is_catch_up_of(job, key)).map(|job| job.id)
+    state.queue.find_waiting(|job| is_catch_up_of(job, key)).map(|job| job.id.clone())
 }
 
 /// The id of the `CatchUp` job of `key` running or waiting in the queue (the retry of a contended job when one is
 /// queued), if there is one.
 fn queued_catch_up(state: &ServiceState, key: &HoldKey) -> Option<String> {
-    let queue = state.queue.state();
-    queue.running.into_iter().chain(queue.waiting).find(|job| is_catch_up_of(job, key)).map(|job| job.id)
+    state.queue.find_queued(|job| is_catch_up_of(job, key)).map(|job| job.id.clone())
 }
 
 /// Whether `job` is a `CatchUp` of `key`'s root and folder.
@@ -132,6 +130,5 @@ fn cut_short(error: WatchSyncError, state: &ServiceState, root: &str) -> WatchSy
 
 /// Whether job `id` is running or waiting in the queue.
 fn is_queued(state: &ServiceState, id: &str) -> bool {
-    let queue = state.queue.state();
-    queue.running.into_iter().chain(queue.waiting).any(|job| job.id == id)
+    state.queue.find_queued(|job| job.id == id).is_some()
 }

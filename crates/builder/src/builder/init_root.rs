@@ -156,15 +156,12 @@ fn await_under_way(
 /// The id of the `Seed` or `ColdBuild` job of `key` (its root and folder) running or waiting in the queue, if there is
 /// one.
 fn queued_job(state: &ServiceState, key: &HoldKey) -> Option<String> {
-    let queue = state.queue.state();
-    queue
-        .running
-        .into_iter()
-        .chain(queue.waiting)
-        .find(|job| {
+    state
+        .queue
+        .find_queued(|job| {
             job.root == key.root && job.folder == key.folder && matches!(job.kind, JobKind::Seed | JobKind::ColdBuild)
         })
-        .map(|job| job.id)
+        .map(|job| job.id.clone())
 }
 
 /// Whether `root` has an index in `key`'s folder (`is_initialized_in`).

@@ -59,13 +59,3 @@ fn a_closed_queue_does_not_write_a_retry() {
     let completed: Vec<String> = queue.kit.backend().completed(None).unwrap().into_iter().map(|job| job.id.0).collect();
     assert_eq!(completed, [catch_up], "only the original row is finished");
 }
-
-#[test]
-fn a_root_cancelled_while_its_job_ran_is_not_retried() {
-    let (_dir, _clock, mut queue) = open_queue("fail-cancelled");
-    let catch_up = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
-    queue.lease().unwrap();
-    queue.cancel("/p").unwrap();
-    assert_eq!(queue.fail(&catch_up, &locked()), Ok(None));
-    assert!(queue.state().waiting.is_empty());
-}

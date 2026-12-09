@@ -16,9 +16,10 @@ impl BuilderClient {
     /// sets no answer timeout of its own: the builder bounds its wait by `timeoutMs` and answers `TimedOut`, so a slow
     /// catch-up comes back as that outcome, never as a client-side "did not answer" failure. Fails with `Failed`
     /// saying the reply is not a catch-up outcome when it has no result or another one; with the builder's failure,
-    /// its kind kept (`NotHeld`, `LockUnavailable` for a root another process owns at the start, `Failed`; another
-    /// writer's lock met within the bound is `TimedOut`, or `Failed` when the root is released or the builder stops
-    /// first); and with `Failed` when the builder is down past the up wait, exits or is stopped first.
+    /// its kind kept (`NotHeld`; `LockUnavailable` for a root another process owns at the start; `TimedOut` for
+    /// another writer's lock met within the bound; `Failed` when the root is released or the builder stops first,
+    /// contention included, when a contended catch-up got no retry, when the queue refuses the job, or with the job's
+    /// own failure); and with `Failed` when the builder is down past the up wait, exits or is stopped first.
     pub fn catch_up_layer_in(
         &self,
         root: &str,
