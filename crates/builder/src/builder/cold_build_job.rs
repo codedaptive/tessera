@@ -69,9 +69,9 @@ pub(super) fn cold_build_job(
 /// sensitive or not a directory is not built). A refusal of a root that still resolves to itself also frees a
 /// `rebuild.pid` of this process's there (one its caller handed over, as `rehold_root` does), so nothing reports a
 /// rebuild of a root nobody is building. A build an explicit `init` or `index` queued (its key in `explicit_builds`,
-/// taken out here) pushes its kept progress reports to the requests attached to it (`build`) and runs no admission: the builder takes any root it is asked for (spec rule 40), the server having
-/// refused an unsafe one before asking unless `--force` overrode it (cli-index run_init.rs:37 and run_index.rs:35, as
-/// the fork does).
+/// taken out here) pushes its kept progress reports to the requests attached to it (`build`) and runs no admission:
+/// the builder takes any root it is asked for (spec rule 40), the server having refused an unsafe one before asking
+/// unless `--force` overrode it (cli-index run_init.rs:37 and run_index.rs:35, as the fork does).
 fn job<L, S, F>(
     shared: &ServiceShared,
     id: &str,

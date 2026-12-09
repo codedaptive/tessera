@@ -33,8 +33,8 @@ use ::watch_sync::WatchSyncError;
 /// `{ "removed": bool }` (`remove_index_root`), and `caughtUp` and `release` nothing. A failure is an `ok: false` reply
 /// with the message and its error name (`LockUnavailableError` for contention, `NotHeldError` for a root the builder
 /// does not hold, else `Error`). `init` and `index` also push their build's progress (`progress` pushes whose `request`
-/// is the request's id) before the reply. Blocks for as long as the request takes; `BuilderService::serve` runs each request
-/// on its own thread.
+/// is the request's id) before the reply. Blocks for as long as the request takes; `BuilderService::serve` runs each
+/// request on its own thread.
 pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     let id = request.id();
     let result = match request {

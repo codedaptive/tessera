@@ -6,7 +6,7 @@ use ::index::IndexPhase;
 
 /// `IndexProgress` on the wire: `phase` as its `progress_name` (`scanning`, `parsing`, `storing`, `resolving` or
 /// `linking`; any other name does not read), `current` and `total` as they are, and `currentFile` left out of the line
-/// when `None`, an absent one reading as `None`. Built only by the `From` conversions with `IndexProgress`, so the
+/// when `None`, an absent one reading as `None`. Made from an `IndexProgress` only by the `From` conversions, so the
 /// index types need no serde.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

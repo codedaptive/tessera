@@ -11,8 +11,7 @@ use ::watch_sync::WatchSyncError;
 impl BuilderClient {
     /// `index_in` (its forgetting of the hold before and after, its request, its wait with no timeout and its
     /// answers), handing `progress` the rebuild's progress reports (phase changes, thinned per-file progress, scan
-    /// counts and pulses) in order on the calling thread, all of them before the call returns. A call joined to a
-    /// rebuild of that root already under way gets the reports from then on.
+    /// counts and pulses) in order on the calling thread, all of them before the call returns.
     pub fn index_in_with_progress(
         &self,
         root: &str,

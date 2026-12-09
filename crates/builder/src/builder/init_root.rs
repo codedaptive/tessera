@@ -6,7 +6,8 @@
 //! zit_init_releases_named_folder_locks, zit_init_holds_named_writer_during_build, zit_init_refuses_foreign_rebuild,
 //! zit_init_keeps_schemaless_database_when_foreign_writer_holds_it,
 //! zit_init_builds_home_with_a_real_file_error_and_releases_building, zit_init_writes_errors_log and
-//! zit_init_removes_clean_errors_log.
+//! zit_init_removes_clean_errors_log; its progress pushes, in crates/tessera/tests/sync/builder_progress.rs by
+//! zit_init_in_with_progress.
 
 use std::io::ErrorKind;
 use std::path::Path;
@@ -48,9 +49,9 @@ use ::watch_sync::WatchSyncError;
 /// the key out of `building` and announces it. Then the build is an explicit one (`await_explicit_build`) with the key
 /// already in `building` and `writer.pid` already this process's: it holds it through the build and the `errors.log`
 /// step, and frees it, and pushes the build's kept progress reports to request `request` while it runs. An answer
-/// given before a build is waited for pushes no progress. No cold-build admission runs, as the builder takes any root it is asked for (spec rule 40),
-/// the server having refused an unsafe root before asking unless `--force` overrode it (cli-index run_init.rs:37, as
-/// the fork does). The root is not held afterwards; the next `ensure` holds it.
+/// given before a build is waited for pushes no progress. No cold-build admission runs, as the builder takes any root
+/// it is asked for (spec rule 40), the server having refused an unsafe root before asking unless `--force` overrode
+/// it (cli-index run_init.rs:37, as the fork does). The root is not held afterwards; the next `ensure` holds it.
 pub(super) fn init_root(
     shared: &ServiceShared,
     root: &str,
