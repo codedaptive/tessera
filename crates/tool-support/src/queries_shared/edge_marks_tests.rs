@@ -2,7 +2,7 @@ use super::mark_edge::mark_edge;
 use ::shared::EdgeKind;
 use serde_json::{json, Value};
 
-/// The `low_confidence` doc: an unreadable confidence is carried as NaN and is not low. How values coerce is
+/// `mark_edge`'s doc: an unreadable confidence is carried as NaN and is not low. How values coerce is
 /// `edge_confidence_tests`; the readable confidences' marks are `mark_edge_tests`.
 #[test]
 fn an_unreadable_confidence_is_nan_and_not_low() {

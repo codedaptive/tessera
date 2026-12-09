@@ -50,12 +50,10 @@ impl ProjectTool {
             Option<&WorktreeIndexMismatch>,
         ) -> ToolResult,
     ) -> Result<ToolResult, String> {
-        let folder = call_data_folder(cli_index_root, cli_folder);
         let root = match admit_call_root(
             call,
             has_builder,
             cli_index_root,
-            cli_folder,
             None,
             &["path", "pattern"],
             validate_project_path,
@@ -66,7 +64,7 @@ impl ProjectTool {
         let Some(root) = root else {
             return Ok(ToolResult::text(not_indexed_text(&call.project_path)));
         };
-        let handle = match call.projects.open_in(&root, folder.as_deref()) {
+        let handle = match call.projects.open_in(&root, call_data_folder(cli_index_root, cli_folder).as_deref()) {
             Ok(handle) => handle,
             Err(message) => return Ok(error_result(&format!("{message}{OPEN_FAILURE_GUIDANCE}"))),
         };

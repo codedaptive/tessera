@@ -29,8 +29,6 @@ mod call_data_folder_tests;
 #[cfg(test)]
 mod not_indexed_text_tests;
 #[cfg(test)]
-mod project_tool_answer_call_tests;
-#[cfg(test)]
 mod project_tool_call_tests;
 #[cfg(test)]
 mod refuse_path_argument_tests;

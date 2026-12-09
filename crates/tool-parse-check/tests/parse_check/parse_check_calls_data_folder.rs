@@ -1,3 +1,5 @@
+//! A parse check reads the CLI root when one is set, and otherwise picks its root in the server's own data folder.
+
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
@@ -11,10 +13,11 @@ use ::shared::test_support::TempDir;
 use ::store::location::database_path_in;
 use ::store::Store;
 
-use super::ParseCheckTool;
+use ::tool_parse_check::handlers::xiu_parse_check::ParseCheckTool;
 
 #[test]
-fn parse_check_reads_the_root_picked_in_the_calls_data_folder() {
+fn zit_parse_check_reads_the_cli_root_or_picks_in_the_servers_folder() {
+    assert!(std::env::var_os("CODEGRAPH_DIR").is_none(), "run with CODEGRAPH_DIR unset: the server's own data folder is read from it");
     let tmp = TempDir::new("parse-check-folder");
     // `project` holds an index in the default folder and no codegraph.json; `project/sub` holds one only in the
     // folder named `cli-data`, and a codegraph.json that maps `.foo` to TypeScript.
@@ -27,7 +30,6 @@ fn parse_check_reads_the_root_picked_in_the_calls_data_folder() {
     std::fs::write(sub.join("codegraph.json"), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
     let parses = json!({"parses": true});
     let unsupported = json!({"parses": false, "errors": [], "unsupported": "Tessera does not parse this kind of file."});
-    // The server's own folder is the default `.codegraph` while the test process leaves `CODEGRAPH_DIR` unset.
     let rows: [(&str, Option<&Path>, Value); 2] = [
         ("cli root with a named folder reads the cli root", Some(&sub), parses),
         ("folder without a cli root picks in the server's folder", None, unsupported),

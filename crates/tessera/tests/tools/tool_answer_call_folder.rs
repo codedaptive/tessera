@@ -1,3 +1,5 @@
+//! A tool call opens its root in the call's data folder: a CLI session's named folder, else the server's own.
+
 use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Map, Value};
@@ -10,9 +12,9 @@ use ::shared::test_support::TempDir;
 use ::store::location::database_path_in;
 use ::store::Store;
 
-use super::index_root_fixture_tests::{index_at, wire_call};
-use super::ProjectTool;
-use crate::project::{open_indexed_project, open_indexed_project_in, IndexedProject};
+use ::tool_support::project::{open_indexed_project, open_indexed_project_in, IndexedProject};
+use ::tool_support::registry::index_root_fixture_tests::{index_at, wire_call};
+use ::tool_support::registry::ProjectTool;
 
 fn unused(_: &IndexedProject, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
     ToolResult::text("unused")
@@ -32,13 +34,13 @@ enum Form<'a> {
 }
 
 #[test]
-fn answer_call_opens_the_root_in_the_calls_data_folder() {
+fn zit_answer_call_opens_the_root_in_the_calls_data_folder() {
+    assert!(std::env::var_os("CODEGRAPH_DIR").is_none(), "run with CODEGRAPH_DIR unset: the server's own data folder is read from it");
     let tmp = TempDir::new("answer-call-folder");
     let root = tmp.path.clone();
     index_at(&root, &["server.rs"]);
     Store::open_writer(&database_path_in(&root, Some("cli-data"))).unwrap().close().unwrap();
     let tool = ProjectTool { name: "sample", definition: || json!({}), answer: unused, worktree_notice: false };
-    // The server's own folder is the default `.codegraph` while the test process leaves `CODEGRAPH_DIR` unset.
     let rows = [
         ("cli session, named folder", Form::Cli(Some("cli-data")), "cli-data"),
         ("cli session, folder unset", Form::Cli(None), ".codegraph"),
