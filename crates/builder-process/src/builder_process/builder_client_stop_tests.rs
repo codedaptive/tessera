@@ -27,7 +27,7 @@ mod integration {
         let (options, _) = script(r#"printf '{"op":"ready","pid":1}\n'; while read -r line; do :; done"#);
         let client = std::sync::Arc::new(BuilderClient::start(options));
         let asking = client.clone();
-        let waiting = std::thread::spawn(move || asking.sync("/x/r"));
+        let waiting = std::thread::spawn(move || asking.sync_result("/x/r"));
         {
             let mut state = client.shared.lock();
             while state.pending.is_empty() {

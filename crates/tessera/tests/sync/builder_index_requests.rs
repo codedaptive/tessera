@@ -266,7 +266,7 @@ fn zit_remove_index_under_a_held_root_releases_it_and_removes_the_index() {
     assert!(client.remove_index(&root).unwrap());
     assert!(!repo.join(".codegraph").exists());
     assert_ne!(writer_pid(&repo), Some(pid));
-    assert!(matches!(client.sync(&root), Err(WatchSyncError::NotHeld(_))));
+    assert!(matches!(client.sync_result(&root), Err(WatchSyncError::NotHeld(_))));
 }
 
 const ALT: Option<&str> = Some("cg-alt");

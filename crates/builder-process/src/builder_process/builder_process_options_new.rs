@@ -12,7 +12,8 @@ use ::builder::check_kit_releases;
 use ::builder::BuilderServiceOptions;
 use ::builder::BuilderTimings;
 use ::index::SyncResult;
-use ::repo_state::{CallControl, GitVcs};
+use ::repo_state::CallControl;
+use ::shared::git::default_vcs_under;
 use ::shared::sensitive_path::real_home;
 use ::builder::SystemClock;
 use ::watcher::WatchOptions;
@@ -39,8 +40,9 @@ impl BuilderProcessOptions {
     /// (rotated past 4 MiB), diagnostics to stderr as `[CodeGraph builder] <line>`, each held root's watcher on the
     /// environment's debounce (`WatchOptions::from_env`) with its syncs, failures and degrade logged, the service's
     /// default timings, the exit grace from `CODEGRAPH_BUILDER_EXIT_GRACE_MS` (default 30 s), and a dead builder's
-    /// queue lease waited out for `BUILDER_LEASE_TTL` plus 1 s. Maintenance checks the build's Kit repository record:
-    /// each checkout's `remote_refs` listing of origin runs under a 60 s `CallControl` deadline, and a listing stopped
+    /// queue lease waited out for `BUILDER_LEASE_TTL` plus 1 s. Maintenance checks the build's Kit repository record
+    /// through the program's version-control choice (`default_vcs_under`, SPEC rule 19): each checkout's `remote_refs`
+    /// listing of origin runs under a 60 s `CallControl` deadline, and a listing stopped
     /// by it is a failed step. The service reads its environment (`CODEGRAPH_NO_AUTO_SEED`, the cold-build delay
     /// knob) from this process's, per call; its home is this process's (`real_home`), taken once here.
     pub fn new(state_dir: impl Into<PathBuf>) -> BuilderProcessOptions {
@@ -58,7 +60,7 @@ impl BuilderProcessOptions {
             housekeeping: None,
             kit_releases: Arc::new(|| {
                 check_kit_releases(
-                    &GitVcs::default().under(CallControl::default().deadline(KIT_RELEASE_DEADLINE)),
+                    &default_vcs_under(CallControl::default().deadline(KIT_RELEASE_DEADLINE)),
                     env!("TESSERA_KIT_REPOS"),
                 )
             }),

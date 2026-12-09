@@ -6,8 +6,8 @@ use ::builder::{BuilderRequest, PathsSync};
 use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
-    /// Sends a `syncPaths` request for `paths` under `root` in the index folder `folder` (None: the default folder)
-    /// and blocks until the builder answers or exits, with no timeout, as `sync_in` does. Answers the reply's result
+    /// Sends a `syncPaths` request for `paths` under `root` in the index folder `folder` (None: the default folder) and
+    /// blocks until the builder answers or exits, with no timeout, as `sync_result_in` does. Answers the reply's result
     /// as a `PathsSync`; fails with `Failed` saying the reply is not a paths-sync answer when it has no result or
     /// another one. Every other failure is `client_rpc`'s: the builder's failure with its kind and message kept
     /// (`NotHeld`, `LockUnavailable`, `Failed`), or `Failed` when the builder is down past the up wait, exits or is

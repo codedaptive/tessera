@@ -67,7 +67,7 @@ fn zit_sync_updates_each_folders_index() {
     }
     write(&repo, "src/new.rs", "pub fn new_file() {}\n");
     for folder in [None, ALT] {
-        client.sync_in(root, folder).unwrap();
+        client.sync_result_in(root, folder).unwrap();
         assert!(has_file(&repo, folder, "src/new.rs"), "{folder:?}");
     }
 }
@@ -90,7 +90,7 @@ macro_rules! release_case {
             assert!(client.freshness_in(root, $released).is_none());
             assert!(client.freshness_in(root, $remaining).is_some());
             write(&repo, "src/after_release.rs", "pub fn after_release() {}\n");
-            client.sync_in(root, $remaining).unwrap();
+            client.sync_result_in(root, $remaining).unwrap();
             assert!(has_file(&repo, $remaining, "src/after_release.rs"));
             assert!(!has_file(&repo, $released, "src/after_release.rs"));
         }
