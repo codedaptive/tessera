@@ -1,6 +1,6 @@
 //! `ProjectTool::answer_call`: the shared project admission and answer execution behind `call_with_answer` and
 //! `call_with_session_answer`.
-use super::{admit_call_root, not_indexed_text::not_indexed_text, project_tool::ProjectTool};
+use super::{admit_call_root, call_data_folder, not_indexed_text::not_indexed_text, project_tool::ProjectTool};
 use crate::checkpoint::{
     append_checkpoint_footer, fresh_asked, fresh_checkpoint, measure_pending, read_checkpoint,
 };
@@ -35,23 +35,27 @@ impl ProjectTool {
     /// JSON answers stay valid. Builder presence, the sync handle and captured capabilities come
     /// from typed context, not client-provided lookalike keys in the wire map. A CLI-chosen root
     /// (`cli_index_root`) replaces root selection and skips only the worktree notice: mismatch detection
-    /// still runs on that root and the answer still receives the mismatch.
+    /// still runs on that root and the answer still receives the mismatch. The root is picked and opened in the
+    /// call's data folder (`call_data_folder`): `cli_folder` on a CLI call, the server's own folder otherwise.
     pub(super) fn answer_call(
         &self,
         call: &ToolCall,
         has_builder: bool,
         fresh_sync: Option<&dyn FreshSync>,
         cli_index_root: Option<&Path>,
+        cli_folder: Option<&str>,
         answer: impl FnOnce(
             &IndexedProject,
             &Map<String, Value>,
             Option<&WorktreeIndexMismatch>,
         ) -> ToolResult,
     ) -> Result<ToolResult, String> {
+        let folder = call_data_folder(cli_index_root, cli_folder);
         let root = match admit_call_root(
             call,
             has_builder,
             cli_index_root,
+            cli_folder,
             None,
             &["path", "pattern"],
             validate_project_path,
@@ -62,7 +66,7 @@ impl ProjectTool {
         let Some(root) = root else {
             return Ok(ToolResult::text(not_indexed_text(&call.project_path)));
         };
-        let handle = match call.projects.open(&root) {
+        let handle = match call.projects.open_in(&root, folder.as_deref()) {
             Ok(handle) => handle,
             Err(message) => return Ok(error_result(&format!("{message}{OPEN_FAILURE_GUIDANCE}"))),
         };

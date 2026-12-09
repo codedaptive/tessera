@@ -10,7 +10,8 @@ use serde_json::{Map, Value};
 impl ProjectTool {
     /// `answer_call` with the session's builder presence and its fresh-sync handle, so a `fresh: true`
     /// wait syncs the project root through the session's builder when it has one. It also carries the
-    /// session's CLI-chosen root (`cli_index_root`), which the answer uses in place of its own selection.
+    /// session's CLI-chosen root (`cli_index_root`), which the answer uses in place of its own selection, and the
+    /// CLI's data folder (`cli_folder`), which the root is opened in on a CLI call.
     pub fn call_with_session_answer(
         &self,
         call: &ToolCall,
@@ -26,6 +27,7 @@ impl ProjectTool {
             session.has_builder,
             session.fresh_sync,
             session.cli_index_root,
+            session.cli_folder,
             answer,
         )
     }

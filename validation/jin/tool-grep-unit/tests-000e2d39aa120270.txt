@@ -31,6 +31,7 @@ grep::lookup::enclosing_node_tests::non_enclosing_kinds_are_skipped
 grep::lookup::enclosing_node_tests::ties_use_lines_then_columns_then_binary_id
 grep::lookup::is_line_only_language_tests::line_only_languages_are_exactly_the_fork_set
 handlers::grep::grep_definition_tests::grep_definition_is_the_fork_schema_in_property_order
+handlers::grep::grep_tool_call_tests::answer_from_nearest_picks_and_opens_in_the_calls_data_folder
 handlers::grep::grep_tool_call_tests::grep_definition_includes_answer_checkpoint_properties
 handlers::grep::grep_tool_call_tests::rit_bare_call_and_builder_session_use_their_own_index_selection
 handlers::grep::grep_tool_call_tests::rit_nearest_sensitive_root_returns_unprefixed_error

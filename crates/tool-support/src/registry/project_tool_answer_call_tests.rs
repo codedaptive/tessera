@@ -1,0 +1,74 @@
+use std::sync::{Arc, Mutex};
+
+use serde_json::{json, Map, Value};
+
+use ::repo_state::WorktreeIndexMismatch;
+use ::server_core::allowlist::ToolAllowlist;
+use ::server_core::projects::{OpenProjects, ProjectOpener, ProjectOpenerIn};
+use ::server_core::protocol::{SessionCall, ToolResult};
+use ::shared::test_support::TempDir;
+use ::store::location::database_path_in;
+use ::store::Store;
+
+use super::index_root_fixture_tests::{index_at, wire_call};
+use super::ProjectTool;
+use crate::project::{open_indexed_project, open_indexed_project_in, IndexedProject};
+
+fn unused(_: &IndexedProject, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
+    ToolResult::text("unused")
+}
+
+/// The name of the data folder the opened project's database is in.
+fn data_folder(project: &IndexedProject, _: &Map<String, Value>, _: Option<&WorktreeIndexMismatch>) -> ToolResult {
+    let folder = project.db_path().parent().and_then(|dir| dir.file_name());
+    ToolResult::text(folder.map(|name| name.to_string_lossy().into_owned()).unwrap_or_default())
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Form<'a> {
+    Bare,
+    Cli(Option<&'a str>),
+    McpWithFolder(&'a str),
+}
+
+#[test]
+fn answer_call_opens_the_root_in_the_calls_data_folder() {
+    let tmp = TempDir::new("answer-call-folder");
+    let root = tmp.path.clone();
+    index_at(&root, &["server.rs"]);
+    Store::open_writer(&database_path_in(&root, Some("cli-data"))).unwrap().close().unwrap();
+    let tool = ProjectTool { name: "sample", definition: || json!({}), answer: unused, worktree_notice: false };
+    // The server's own folder is the default `.codegraph` while the test process leaves `CODEGRAPH_DIR` unset.
+    let rows = [
+        ("cli session, named folder", Form::Cli(Some("cli-data")), "cli-data"),
+        ("cli session, folder unset", Form::Cli(None), ".codegraph"),
+        ("mcp session with a folder and no cli root", Form::McpWithFolder("cli-data"), ".codegraph"),
+        ("bare call", Form::Bare, ".codegraph"),
+    ];
+    let mut failures = Vec::new();
+    for (row, form, expected) in rows {
+        let opener: ProjectOpener = Arc::new(open_indexed_project);
+        let opener_in: ProjectOpenerIn = Arc::new(|root, name| open_indexed_project_in(root, Some(name)));
+        let projects = Arc::new(OpenProjects::new(opener, None).with_opener_in(opener_in));
+        let call = wire_call(&root, &root, json!({}), &projects);
+        let slot = Mutex::new(None);
+        let allowlist = ToolAllowlist::default();
+        let session = SessionCall::new(&slot, false, &allowlist);
+        let answered = match form {
+            Form::Bare => tool.call_with_answer(&call, false, data_folder),
+            Form::Cli(folder) => tool.call_with_session_answer(
+                &call,
+                &session.with_cli_index_root(&root).with_cli_folder(folder),
+                data_folder,
+            ),
+            Form::McpWithFolder(folder) => {
+                tool.call_with_session_answer(&call, &session.with_cli_folder(Some(folder)), data_folder)
+            }
+        };
+        match answered {
+            Ok(result) if result.content[0].text == expected => {}
+            other => failures.push(format!("{row}: expected {expected:?}, got {other:?}")),
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
