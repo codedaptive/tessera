@@ -7,17 +7,25 @@ use super::Attribution;
 const CRATES_VCS_CALLS: [&[&str]; 2] =
     [&["--literal-pathspecs", "ls-files"], &["config", "--bool", "core.sparseCheckout"]];
 
-/// The git subcommands that write the repository whatever follows them; is_write decides the conditional ones. A
-/// write fails 9b2 whoever runs it (server spec rule 19: Tessera never writes version control), so ccvcslib's own
-/// writes are listed here, not as reads.
-const WRITE_SUBCOMMANDS: [&str; 16] = [
+/// The git subcommands that write the repository whatever follows them; is_write decides the subcommands that write
+/// only in some forms. A write fails 9b2 whoever runs it (server spec rule 19: Tessera never writes version control),
+/// so ccvcslib's own writes are listed here, not as reads.
+const WRITE_SUBCOMMANDS: [&str; 15] = [
     "add", "commit", "checkout", "update-index", "init", "clone", "read-tree", "checkout-index", "write-tree",
-    "commit-tree", "update-ref", "restore", "fetch", "push", "hook", "maintenance",
+    "commit-tree", "update-ref", "restore", "fetch", "push", "maintenance",
 ];
 
-/// The reads ccvcslib v0.6.8 runs, whatever follows them once is_write has taken the writes. is_ccvcslib_read adds
-/// the conditional reads: `remote get-url`, `sparse-checkout list` and `check-rules`, `symbolic-ref` when it does
-/// not write, and `replay -h`.
+/// The subcommands that write when the first argument after them is one of the listed words.
+const WRITE_WHEN_FIRST: [(&str, &[&str]); 3] = [
+    ("sparse-checkout", &["set", "add", "disable", "init", "reapply"]),
+    ("remote", &["add", "rename", "remove", "rm", "set-head", "set-branches", "set-url", "prune", "update"]),
+    ("hook", &["run"]),
+];
+
+/// The reads ccvcslib v0.6.8 runs, counted whatever follows once is_write has taken the writes it knows. `config`
+/// counts as a read in any form is_write does not take; ccvcslib v0.6.8 runs only its read forms (`config --get`,
+/// `--get-regexp`, `--type=bool --get`). is_ccvcslib_read adds the conditional reads: `remote get-url`,
+/// `sparse-checkout list` and `check-rules`, `symbolic-ref` when it does not write, and `replay -h`.
 const CCVCSLIB_READS: [&str; 24] = [
     "rev-parse", "ls-files", "ls-tree", "ls-remote", "status", "diff", "show", "cat-file", "hash-object", "config",
     "check-ignore", "worktree", "rev-list", "merge-base", "diff-tree", "diff-index", "log", "for-each-ref",
@@ -56,20 +64,19 @@ pub fn attribute_git_call(args: &[String], crates_vcs: bool) -> Attribution {
     }
 }
 
-/// Whether git `subcommand` with the arguments after it, `tail`, writes the repository.
+/// Whether git `subcommand` with the arguments after it, `tail`, writes the repository. `replay -h` prints usage
+/// and exits before anything runs.
 fn is_write(subcommand: &str, tail: &[&str]) -> bool {
-    let first = tail.first().copied();
+    if let Some((_, words)) = WRITE_WHEN_FIRST.iter().find(|(name, _)| *name == subcommand) {
+        return tail.first().is_some_and(|first| words.contains(first));
+    }
     match subcommand {
-        "worktree" => first != Some("list"),
+        "worktree" => tail.first() != Some(&"list"),
         "hash-object" => tail.contains(&"-w"),
         "merge-tree" => tail.contains(&"--write-tree"),
-        "replay" => tail != ["-h"],
-        "symbolic-ref" => tail.iter().any(|a| matches!(*a, "-d" | "--delete")) || positional_count(tail) >= 2,
-        "sparse-checkout" => matches!(first, Some("set" | "add" | "disable" | "init" | "reapply")),
-        "remote" => matches!(
-            first,
-            Some("add" | "rename" | "remove" | "rm" | "set-head" | "set-branches" | "set-url" | "prune" | "update")
-        ),
+        "replay" => !tail.contains(&"-h"),
+        "interpret-trailers" => tail.contains(&"--in-place"),
+        "symbolic-ref" => symbolic_ref_writes(tail),
         other => WRITE_SUBCOMMANDS.contains(&other),
     }
 }
@@ -83,6 +90,12 @@ fn is_ccvcslib_read(subcommand: &str, tail: &[&str]) -> bool {
         "symbolic-ref" | "replay" => true,
         other => CCVCSLIB_READS.contains(&other),
     }
+}
+
+/// Whether `symbolic-ref` with `tail` writes: it deletes with `-d` or `--delete`, and sets a ref given two
+/// positional arguments.
+fn symbolic_ref_writes(tail: &[&str]) -> bool {
+    tail.iter().any(|a| matches!(*a, "-d" | "--delete")) || positional_count(tail) >= 2
 }
 
 /// The arguments in `tail` that are not options; the argument after `-m` is its value.
