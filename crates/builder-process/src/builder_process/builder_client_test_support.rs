@@ -4,6 +4,7 @@
 use std::time::Duration;
 
 use super::client_key::client_key;
+use ::index::{IndexPhase, IndexProgress};
 pub(super) use super::stand_in_builder::{script, LIMIT};
 use super::when_up::when_up;
 use super::BuilderClient;
@@ -27,6 +28,35 @@ done"#;
 pub(super) fn answering(answer: &str) -> BuilderClient {
     let body = format!(r#"printf '{{"op":"ready","pid":1}}\n'; read -r line; printf '%s\n' '{answer}'; read -r line"#);
     BuilderClient::start(script(&body).0)
+}
+
+/// A builder answering its first request, when it is `op` of `/x/r` with id 1, with three `progress` pushes for
+/// request 1 (`progressed`) and one for request 9 between them, then `answer`; anything else it answers with a
+/// failure.
+pub(super) fn progressing(op: &str, answer: &str) -> BuilderClient {
+    let body = format!(
+        r#"printf '{{"op":"ready","pid":1}}\n'; read -r line
+case "$line" in
+  *'"op":"{op}","id":1,"root":"/x/r"'*) printf '%s\n' \
+    '{{"op":"progress","request":1,"progress":{{"phase":"scanning","current":3,"total":0,"currentFile":"src/a.rs"}}}}' \
+    '{{"op":"progress","request":9,"progress":{{"phase":"parsing","current":1,"total":4}}}}' \
+    '{{"op":"progress","request":1,"progress":{{"phase":"parsing","current":2,"total":4,"currentFile":"src/b.rs"}}}}' \
+    '{{"op":"progress","request":1,"progress":{{"phase":"resolving","current":0,"total":0}}}}' \
+    '{answer}';;
+  *) printf '{{"id":1,"ok":false,"error":"not the {op} request","errorName":"Error"}}\n';;
+esac
+read -r line"#
+    );
+    BuilderClient::start(script(&body).0)
+}
+
+/// The reports `progressing` pushes for request 1, in order.
+pub(super) fn progressed() -> Vec<IndexProgress> {
+    vec![
+        IndexProgress { phase: IndexPhase::Scanning, current: 3, total: 0, current_file: Some("src/a.rs".into()) },
+        IndexProgress { phase: IndexPhase::Parsing, current: 2, total: 4, current_file: Some("src/b.rs".into()) },
+        IndexProgress { phase: IndexPhase::Resolving, current: 0, total: 0, current_file: None },
+    ]
 }
 
 /// A builder that, for each request, pushes a `freshness` for the root `/sent/<folder>` and then answers the request

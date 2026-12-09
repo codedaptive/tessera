@@ -1,4 +1,5 @@
 use std::cell::Cell;
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -16,6 +17,8 @@ use ::index::ProjectIndexError;
 use ::watch_sync::WatchSyncError;
 use ::search::search::corpus::search_sidecar_path;
 use super::builder_test_support::default_key;
+use super::{BuildProgress, BuilderPush, BuilderToServer};
+use ::index::{IndexPhase, IndexProgress};
 
 /// The id the jobs here run under; nothing waits on it unless a test says so.
 const JOB: &str = "job-1";
@@ -210,6 +213,59 @@ fn rit_an_unset_knob_never_sleeps_and_the_build_still_runs() {
     assert_eq!(built, Ok(()));
     assert!(!slept.get());
     assert!(composed.get());
+}
+
+#[test]
+fn an_explicit_build_pushes_its_kept_reports_to_its_request_in_order_and_another_build_pushes_none() {
+    // Each report is kept whatever the time (`ProgressThinning::keep`): the first scanning count, phase changes,
+    // whole-percent changes, the last item and the first pulse. The drops are progress_thinning_keep_tests' rows.
+    let script = [
+        (IndexPhase::Scanning, 1, 0, Some("src/a.rs")),
+        (IndexPhase::Parsing, 0, 4, None),
+        (IndexPhase::Parsing, 1, 4, Some("src/a.rs")),
+        (IndexPhase::Parsing, 4, 4, Some("src/b.rs")),
+        (IndexPhase::Parsing, 0, 0, None),
+        (IndexPhase::Storing, 2, 4, None),
+    ];
+    let pushed = |phase, current, total, file: Option<&str>| {
+        BuilderToServer::Push(BuilderPush::Progress {
+            request: 7,
+            progress: BuildProgress { phase, current, total, current_file: file.map(str::to_string) },
+        })
+    };
+    let kept = vec![
+        pushed(IndexPhase::Scanning, 1, 0, Some("src/a.rs")),
+        pushed(IndexPhase::Parsing, 0, 4, None),
+        pushed(IndexPhase::Parsing, 1, 4, Some("src/a.rs")),
+        pushed(IndexPhase::Parsing, 4, 4, Some("src/b.rs")),
+        pushed(IndexPhase::Parsing, 0, 0, None),
+        pushed(IndexPhase::Storing, 2, 4, None),
+    ];
+    // (row, whether the job was queued as an explicit build, what it sends); request 7 is attached to the job either way.
+    let rows = [("explicit", true, kept), ("ensure", false, vec![])];
+    for (row, explicit, sent) in rows {
+        let root = repo(&format!("cold-build-progress-{row}-repo"));
+        let (shared, recorded) = idle_shared(&format!("cold-build-progress-{row}"));
+        let key = root.to_string_lossy().into_owned();
+        {
+            let mut state = shared.lock();
+            state.building.insert(default_key(&key));
+            if explicit {
+                state.explicit_builds.insert(default_key(&key));
+            }
+            state.progress_requests = HashMap::from([(JOB.to_string(), vec![7])]);
+        }
+        let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, report, _| {
+            for (phase, current, total, file) in script {
+                report(&IndexProgress { phase, current, total, current_file: file.map(str::to_string) });
+            }
+            let mut result = new_index_result(0, 0.0);
+            result.success = true;
+            Ok(result)
+        });
+        assert_eq!(built, Ok(()), "{row}");
+        assert_eq!(recorded.sent.all(), sent, "{row}");
+    }
 }
 
 mod integration {

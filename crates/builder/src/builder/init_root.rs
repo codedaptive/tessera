@@ -16,8 +16,10 @@ use super::await_explicit_build::await_explicit_build;
 use super::await_work_under_way::await_work_under_way;
 use super::under_way_end::UnderWayEnd;
 use super::claim_init_root::claim_init_root;
+use super::detach_progress_request::detach_progress_request;
 use super::hold_key::HoldKey;
 use super::init_claim::InitClaim;
+use super::queued_job::queued_job;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::take_writer_in::take_writer_in;
@@ -35,7 +37,8 @@ use ::watch_sync::WatchSyncError;
 /// root has an index: that is checked first, so an indexed root is never put into `building` and an `ensure`
 /// meanwhile answers as for any indexed root. Otherwise the root is claimed (`claim_init_root`), so from then on no
 /// `ensure` can queue a cold build of it. A root whose work is under way here (`building`) is waited for
-/// (`await_under_way`) and then answered by whether it has an index. A root another process's rebuild holds is
+/// (`await_under_way`, which pushes an explicit build's progress from then on to request `request`) and then answered
+/// by whether it has an index. A root another process's rebuild holds is
 /// `LockUnavailable` with `REBUILD_IN_PROGRESS_MESSAGE`.
 /// Right after the claim, before anything in the data folder is read or changed, `writer.pid` is taken
 /// (`take_writer_in`, mode `init`; taking it makes the data folder when there is none), so the discard of a database
@@ -44,13 +47,15 @@ use ::watch_sync::WatchSyncError;
 /// claimed root is readied (`ready_root`); any answer it gives frees `writer.pid` (when it is this process's), takes
 /// the key out of `building` and announces it. Then the build is an explicit one (`await_explicit_build`) with the key
 /// already in `building` and `writer.pid` already this process's: it holds it through the build and the `errors.log`
-/// step, and frees it. No cold-build admission runs, as the builder takes any root it is asked for (spec rule 40),
+/// step, and frees it, and pushes the build's kept progress reports to request `request` while it runs. An answer
+/// given before a build is waited for pushes no progress. No cold-build admission runs, as the builder takes any root it is asked for (spec rule 40),
 /// the server having refused an unsafe root before asking unless `--force` overrode it (cli-index run_init.rs:37, as
 /// the fork does). The root is not held afterwards; the next `ensure` holds it.
 pub(super) fn init_root(
     shared: &ServiceShared,
     root: &str,
     folder: Option<&str>,
+    request: u64,
 ) -> Result<InitAnswer, WatchSyncError> {
     let root = canonical_path(Path::new(root));
     let key = HoldKey::of(&root, folder);
@@ -58,7 +63,7 @@ pub(super) fn init_root(
         return Ok(InitAnswer::AlreadyInitialized { root: key.root });
     }
     match claim_init_root(shared, &root, &key) {
-        InitClaim::UnderWay => return await_under_way(shared, shared.lock(), &root, key),
+        InitClaim::UnderWay => return await_under_way(shared, shared.lock(), &root, key, request),
         InitClaim::RebuildHeld => return Err(WatchSyncError::LockUnavailable(REBUILD_IN_PROGRESS_MESSAGE.into())),
         InitClaim::Claimed => {}
     }
@@ -72,7 +77,7 @@ pub(super) fn init_root(
             return unclaim(shared, &key, answer);
         }
     };
-    let result = await_explicit_build(shared, &root, key, false, false)?;
+    let result = await_explicit_build(shared, &root, key, false, false, request)?;
     Ok(InitAnswer::Built { build: (&result).into(), schemaless_rebuilt })
 }
 
@@ -141,27 +146,51 @@ fn ready_root(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool
 /// removed or discarded, or an `init` readying it, before its build is queued), the next announcement. Then
 /// `AlreadyInitialized` when `root` has an index, else `Failed` with the job's message or "the build under way ended
 /// with no index"; a stop meanwhile is `Failed`. The last waiter of an explicit build drops the result its own waiter
-/// did not take.
+/// did not take. When the job under way as the wait starts is an explicit build (`attach_to_explicit_build`),
+/// `request` is attached to its progress from then on, with no replay of the reports before, and detached
+/// (`detach_progress_request`) as the wait ends, however it ends; a seed or `ensure`'s cold build pushes none.
 fn await_under_way(
     shared: &ServiceShared,
-    state: MutexGuard<'_, ServiceState>,
+    mut state: MutexGuard<'_, ServiceState>,
     root: &Path,
     key: HoldKey,
+    request: u64,
 ) -> Result<InitAnswer, WatchSyncError> {
+    let attached = attach_to_explicit_build(&mut state, &key, request);
+    let detach = |state: &mut ServiceState| {
+        if let Some(job) = &attached {
+            detach_progress_request(state, job, request);
+        }
+    };
     let failure = match await_work_under_way(shared, state, &key) {
         UnderWayEnd::JobEnded { mut state, id, outcome } => {
+            detach(&mut state);
             if !state.waiters.contains_key(&id) {
                 state.builds.remove(&id);
             }
             outcome.err().map(|e| e.message().to_string())
         }
-        UnderWayEnd::NothingQueued => None,
-        UnderWayEnd::Stopping => return Err(WatchSyncError::Failed("the index builder is stopping".into())),
+        UnderWayEnd::NothingQueued => {
+            detach(&mut shared.lock());
+            None
+        }
+        UnderWayEnd::Stopping => {
+            detach(&mut shared.lock());
+            return Err(WatchSyncError::Failed("the index builder is stopping".into()));
+        }
     };
     if initialized(root, &key) {
         return Ok(InitAnswer::AlreadyInitialized { root: key.root });
     }
     Err(WatchSyncError::Failed(failure.unwrap_or_else(|| "the build under way ended with no index".into())))
+}
+
+/// Attaches `request` to the progress of the job under way on `key` (`queued_job`) when that job is an explicit build
+/// (it has an entry in `progress_requests`), answering the job's id; `None`, with nothing attached, otherwise.
+fn attach_to_explicit_build(state: &mut ServiceState, key: &HoldKey, request: u64) -> Option<String> {
+    let id = queued_job(state, key)?;
+    state.progress_requests.get_mut(&id)?.push(request);
+    Some(id)
 }
 
 /// Whether `root` has an index in `key`'s folder (`is_initialized_in`).

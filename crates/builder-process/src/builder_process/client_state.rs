@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 use super::build_ask::BuildAsk;
 use super::running_builder::RunningBuilder;
 use ::builder::BuilderFreshness;
+use ::index::IndexProgress;
 use ::watch_sync::WatchSyncError;
 
 /// One request's answer: `None` while it waits, then the reply's result or the failure (the builder exited, the
@@ -31,6 +32,9 @@ pub(super) struct ClientState {
     pub(super) held: HashMap<(String, Option<String>), (String, Option<String>)>,
     pub(super) building: Vec<((String, Option<String>), BuildAsk)>,
     pub(super) fresh: HashMap<(String, Option<String>), BuilderFreshness>,
+    /// The progress pushed for each request whose caller takes it (`client_rpc_with_progress` registers the
+    /// request), oldest first, not yet handed to that caller.
+    pub(super) progress: HashMap<u64, Vec<IndexProgress>>,
 }
 
 impl ClientState {
@@ -48,6 +52,7 @@ impl ClientState {
             held: HashMap::new(),
             building: Vec::new(),
             fresh: HashMap::new(),
+            progress: HashMap::new(),
         }
     }
 }
