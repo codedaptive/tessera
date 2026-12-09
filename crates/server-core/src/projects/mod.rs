@@ -7,7 +7,8 @@
 //! server's own, and a table opens another folder only with `with_opener_in`. A table may tell a hook the root and
 //! folder of each row it lets go of (`with_release_hook_in`): the server's releases the root from the index
 //! builder. `release_fenced_in` lets go of a root and folder and opens none of them until its work is done
-//! (the server's `uninit`, as spec rule 40 asks; its `index`, by its own choice, keeping a rebuild off a held index).
+//! (the server's `uninit`, as spec rule 40 asks; its `index`, by its own choice, keeping a rebuild off a held
+//! index).
 
 mod fake_project;
 mod fake_project_handle;

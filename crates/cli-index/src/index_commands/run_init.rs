@@ -24,9 +24,9 @@ use std::path::Path;
 
 /// Refuses an unsafe root (unless `--force`) and a data folder holding a file that is not a SQLite database, then
 /// asks the machine server's builder to initialize `root` (`request_project_init`), which indexes this exact
-/// project regardless of `--index`. An already initialized project only gets the hook offer. Prints in clack's
-/// frame as the fork does: the intro first, each message a clack log line, and an outro: "Done" after a build,
-/// empty after each early return. The build runs in the builder, so no progress lines print while it runs; its
+/// project regardless of `--index`. An already initialized project gets the "Already initialized" warning and the
+/// index/sync hint, then the hook offer. Prints in clack's frame as the fork does: the intro first, each message a
+/// clack log line, and an outro: "Done" after a build, empty after each early return. The build runs in the builder, so no progress lines print while it runs; its
 /// warnings go to `err`. Refusals and a failed request (the dispatcher prints it) fail the command; hook-offer
 /// errors are ignored. An unsuccessful build is printed without changing the command's exit code.
 pub(crate) fn run_init(

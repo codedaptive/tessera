@@ -92,11 +92,11 @@ fn folder_and_quiet(params: Option<&Value>) -> Option<(Option<&str>, bool)> {
 
 /// A routed `seed`, `init`, `index` or `uninit` of `root` in the index folder `folder`, asked of the builder and
 /// answered when it is done. `seed` answers as `seed_answer` says, the others as `builder_write_answer` says. An
-/// `index` or `uninit` runs inside `projects.release_fenced_in` on the root and folder (spec rule 40's `uninit` bullet; for `index` the fence is the server's own
-/// choice): the server
-/// lets go of its handle there once the calls using it have finished, and opens none of that root and folder until
-/// the builder has answered, since the builder rebuilds or deletes that index; a tool call meanwhile waits. An
-/// `uninit`'s result is `{"removed": bool}`, true when an index folder was deleted.
+/// `index` or `uninit` runs inside `projects.release_fenced_in` on the root and folder (spec rule 40's `uninit`
+/// bullet; for `index` the fence is the server's own choice): the server lets go of its handle there once the calls
+/// using it have finished, and opens none of that root and folder until the builder has answered, since the builder
+/// rebuilds or deletes that index; a tool call meanwhile waits. An `uninit`'s result is `{"removed": bool}`, true
+/// when an index folder was deleted.
 fn builder_write(
     projects: &OpenProjects,
     builder: &dyn ProjectBuilder,
