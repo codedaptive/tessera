@@ -1,11 +1,7 @@
-use super::request_project_sync;
 use super::request_project_sync::answer_of;
-use crate::daemon::ServerPaths;
+use super::ControlFailure;
 use ::builder::{BuildAnswer, SyncAnswer};
-use ::shared::test_repo::TempDir;
 use serde_json::json;
-use std::path::Path;
-use std::time::Duration;
 
 const SYNC: &str = r#"{"success":true,"cancelled":false,"filesChecked":4,"added":["a.py"],"modified":["b.py"],
     "removed":[],"unchanged":2,"failed":[],"nodesRemoved":1,"edgesReattached":0,"referencesResurrected":0,
@@ -28,35 +24,18 @@ fn answer() -> SyncAnswer {
 }
 
 #[test]
-fn a_reply_answers_the_routed_sync_or_none_for_the_in_process_path() {
+fn a_sync_result_is_the_routed_answer_or_the_failure_to_print() {
     let sync: serde_json::Value = serde_json::from_str(SYNC).unwrap();
+    let failed = |message: &str| Err(ControlFailure::Failed(message.to_string()));
     let rows = [
-        ("routed with sync", json!({"id": "sync", "result": {"routed": true, "result": {"filesChanged": 2, "sync": sync}}}), Some(Ok(answer()))),
-        ("routed without sync", json!({"id": "sync", "result": {"routed": true, "result": {"filesChanged": 0}}}), None),
-        ("not routed", json!({"id": "sync", "result": {"routed": false, "reason": "no builder"}}), None),
-        ("error", json!({"id": "sync", "error": {"code": -32000, "message": "index locked", "data": {"errorName": "LockUnavailableError"}}}), Some(Err("index locked".to_string()))),
-        ("malformed sync", json!({"id": "sync", "result": {"routed": true, "result": {"filesChanged": 1, "sync": {"success": true}}}}),
-            Some(Err("the CodeGraph server's sync reply is not a sync answer".to_string()))),
+        ("routed with sync", json!({"routed": true, "result": {"filesChanged": 2, "sync": sync}}), Ok(answer())),
+        ("not routed", json!({"routed": false, "reason": "no builder"}), failed("no builder")),
+        ("routed without sync", json!({"routed": true, "result": {"filesChanged": 0}}),
+            failed("the CodeGraph server's sync reply is not a sync answer")),
+        ("malformed sync", json!({"routed": true, "result": {"filesChanged": 1, "sync": {"success": true}}}),
+            failed("the CodeGraph server's sync reply is not a sync answer")),
     ];
-    for (name, reply, expected) in rows {
-        assert_eq!(answer_of(reply), expected, "{name}");
-    }
-}
-
-mod integration {
-    use super::*;
-
-    #[test]
-    fn zit_nonexistent_candidates_mean_no_server() {
-        let temp = TempDir::new("sync-no-server");
-        let paths = ServerPaths {
-            state_dir: temp.path.clone(),
-            state_id: "test".into(),
-            pid_file: temp.path.join("server.pid"),
-            log_file: temp.path.join("server.log"),
-            http_port_file: temp.path.join("http-port"),
-            sockets: vec![temp.path.join("missing-a.sock"), temp.path.join("missing-b.sock")],
-        };
-        assert_eq!(request_project_sync(&paths, Path::new("/r"), Duration::from_secs(1)), None);
+    for (name, result, expected) in rows {
+        assert_eq!(answer_of(result), expected, "{name}");
     }
 }
