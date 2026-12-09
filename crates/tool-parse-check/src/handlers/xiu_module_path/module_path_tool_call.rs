@@ -1,7 +1,7 @@
 //! `Tool` methods: shared admission, then `handle_module_path` on the project it opened.
 //!
-//! No sibling test: it only hands the opened project to `handle_module_path`. No test calls it through the tool
-//! registry; the integration tests call `answer_module_path` directly.
+//! No sibling test: it only hands the opened project to `handle_module_path`. `zit_module_path_existing` and
+//! `zit_module_path_future` (crates/tessera/tests/server/xiu_part_c.rs) call `call` through the tool registry.
 
 use super::{handle_module_path, module_path_tool::ModulePathTool};
 use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};

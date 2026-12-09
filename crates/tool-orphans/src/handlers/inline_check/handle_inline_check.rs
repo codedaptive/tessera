@@ -1,7 +1,8 @@
 //! `handle_inline_check`: C3's answer for a caller with no fresh-sync handle.
 //!
 //! No sibling test: it only calls `answer_inline_check`, which `zit_xiu_inline_check_rust` and its siblings in
-//! crates/tessera/tests/tools/xiu_inline_check.rs prove. No test calls this handler through the tool registry.
+//! crates/tessera/tests/tools/xiu_inline_check.rs prove. crates/tessera/tests/server/xiu_part_c.rs reaches it
+//! through the tool registry.
 
 use super::answer_inline_check;
 use ::repo_state::WorktreeIndexMismatch;
