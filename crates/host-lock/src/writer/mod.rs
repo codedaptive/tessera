@@ -42,6 +42,7 @@ pub mod try_acquire_writer_lock_at_path_in;
 pub mod read_writer_lock_at_path;
 pub mod mark_writer_ready_at_path;
 pub mod is_rebuild_in_progress_at_path;
+pub mod is_rebuild_in_progress_in;
 pub mod with_rebuild_locks_at_database;
 pub mod process_index_folder;
 mod writer_lock_info_stamped_with_identity;
@@ -53,6 +54,7 @@ pub use try_acquire_writer_lock_at_path_in::try_acquire_writer_lock_at_path_in;
 pub use read_writer_lock_at_path::read_writer_lock_at_path;
 pub use mark_writer_ready_at_path::mark_writer_ready_at_path;
 pub use is_rebuild_in_progress_at_path::is_rebuild_in_progress_at_path;
+pub use is_rebuild_in_progress_in::is_rebuild_in_progress_in;
 pub use with_rebuild_locks_at_database::with_rebuild_locks_at_database;
 pub use process_index_folder::process_index_folder;
 pub use decode_writer_lock::decode_writer_lock;
@@ -126,3 +128,5 @@ mod read_writer_lock_at_path_tests;
 mod mark_writer_ready_at_path_tests;
 #[cfg(test)]
 mod is_rebuild_in_progress_at_path_tests;
+#[cfg(test)]
+mod is_rebuild_in_progress_in_tests;
