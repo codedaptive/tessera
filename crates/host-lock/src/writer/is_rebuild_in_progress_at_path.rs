@@ -9,7 +9,7 @@ use std::path::Path;
 /// reopen the index. A record foreign to `project_root` judged against `identity` (a copied index's, or a
 /// killed rebuild's pid since reused) is no rebuild.
 /// The copied-index check probes the recorded root's `folder` index folder and database (the default
-/// `.codegraph` when None).
+/// folder when None).
 pub fn is_rebuild_in_progress_at_path(
     project_root: &Path,
     lock_path: &Path,

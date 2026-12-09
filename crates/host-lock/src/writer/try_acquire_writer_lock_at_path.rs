@@ -4,7 +4,7 @@ use super::{try_acquire_writer_lock_at_path_in, IndexIdentity, WriterAcquire};
 use std::path::Path;
 
 /// `try_acquire_writer_lock_at_path_in` with no folder name: a copied holder is judged against the
-/// recorded root's default `.codegraph` folder. A lock in a named index folder uses the `_in` form.
+/// recorded root's default folder. A lock in a named index folder uses the `_in` form.
 pub fn try_acquire_writer_lock_at_path(
     project_root: &Path,
     pid_path: &Path,

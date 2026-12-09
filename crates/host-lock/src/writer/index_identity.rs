@@ -1,7 +1,7 @@
 //! The identity of a project's index.
 
 /// The physical identity of an index: the `dev:ino` of its parent folder and database, and the database's
-/// hard-link count. Readers may use an explicit database or the root-based legacy identity location.
+/// hard-link count. Readers may use an explicit database or the project's default one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IndexIdentity {
     pub dir_id: String,

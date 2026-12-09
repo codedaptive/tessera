@@ -9,7 +9,7 @@ use std::path::Path;
 /// unreadable or undecodable, or when its record is foreign to `project_root` judged against `identity`
 /// (`is_foreign_lock_record_with_identity`: a reused PID, or a copied index).
 /// The copied-index check probes the recorded root's `folder` index folder and database (the default
-/// `.codegraph` when None).
+/// folder when None).
 pub fn read_writer_lock_at_path(
     project_root: &Path,
     lock_path: &Path,

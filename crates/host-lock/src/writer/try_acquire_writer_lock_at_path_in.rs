@@ -1,5 +1,5 @@
 //! Taking a writer slot at an exact lock-file path, judged against an index folder (the default
-//! `.codegraph` when none is named).
+//! folder when none is named).
 
 use super::{
     decode_writer_lock, is_foreign_lock_record_with_identity, IndexIdentity, WriterAcquire,
@@ -16,7 +16,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// Foreign, malformed and dead holders can be replaced only while that snapshot remains unchanged.
 /// This process's record is already acquired; another live holder or an unreadable lock stays taken.
 /// `identity` supplies the index used for both stamping and copied-record classification; the
-/// copied-index check probes the recorded root's `folder` index folder (the default `.codegraph` when None).
+/// copied-index check probes the recorded root's `folder` index folder (the default folder when None).
 pub fn try_acquire_writer_lock_at_path_in(
     project_root: &Path,
     pid_path: &Path,

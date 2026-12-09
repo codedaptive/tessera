@@ -1,6 +1,6 @@
 //! Classifying a writer record against a caller-selected index identity.
 
-use super::{read_index_identity, read_index_identity_at_database, IndexIdentity, WriterLockInfo};
+use super::{read_index_identity_at_database, IndexIdentity, WriterLockInfo};
 use ::store::location::{code_graph_dir_in, database_path_in};
 use crate::lockfile::is_process_alive;
 use crate::lockfile::process_start_time;
@@ -19,7 +19,8 @@ use std::path::Path;
 ///   database identity;
 /// - the recorded root's `folder` directory, stat'd now, absent or differing from the selected dir_id
 ///   (off unix it has no identity, so this always holds).
-/// `folder` None probes the default `.codegraph` folder and its `codegraph.db`.
+/// The probes are the recorded root's index folder and database as the store resolves them for `folder`
+/// (None: the default folder).
 /// These checks exempt a matching root, either matching recorded identity, a multiply linked selected
 /// database, and a recorded root whose current directory or database identity matches the selected identity.
 pub(crate) fn is_foreign_lock_record_with_identity(
@@ -57,15 +58,9 @@ pub(crate) fn is_foreign_lock_record_with_identity(
 
 /// Whether the recorded root's index in `folder` is the selected one now: its database or its directory.
 fn recorded_root_matches(root: &Path, folder: Option<&str>, current: &IndexIdentity) -> bool {
-    let (recorded, dir) = match folder {
-        None => (read_index_identity(root), root.join(".codegraph")),
-        Some(name) => (
-            read_index_identity_at_database(&database_path_in(root, Some(name))),
-            code_graph_dir_in(root, Some(name)),
-        ),
-    };
-    recorded.is_some_and(|recorded| recorded.db_id == current.db_id)
-        || dir_identity(&dir).is_some_and(|id| id == current.dir_id)
+    read_index_identity_at_database(&database_path_in(root, folder))
+        .is_some_and(|recorded| recorded.db_id == current.db_id)
+        || dir_identity(&code_graph_dir_in(root, folder)).is_some_and(|id| id == current.dir_id)
 }
 
 /// The `dev:ino` of `path`, None when it cannot be stat'd.

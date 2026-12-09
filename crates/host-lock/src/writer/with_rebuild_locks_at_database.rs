@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 /// The folder is made real before acquisition so root-symlink retargeting cannot redirect either guard.
 /// Cleanup retains the acquired paths through success, errors and unwinding, with PID-owned best effort.
 /// The release callback receives the canonical root; failed confirmation never reaches the work.
-/// Both guards judge a copied holder against the recorded root's `folder` (the default `.codegraph` when None).
+/// Both guards judge a copied holder against the recorded root's `folder` (the default folder when None).
 pub fn with_rebuild_locks_at_database<T>(
     root: &Path,
     db_path: &Path,

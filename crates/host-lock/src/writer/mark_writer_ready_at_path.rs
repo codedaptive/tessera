@@ -9,7 +9,7 @@ use std::path::Path;
 /// Nothing is written when the record (read by `read_writer_lock_at_path` against `identity`) is absent, not
 /// this process's, or already marked ready.
 /// The copied-index check probes the recorded root's `folder` index folder and database (the default
-/// `.codegraph` when None).
+/// folder when None).
 pub fn mark_writer_ready_at_path(
     project_root: &Path,
     lock_path: &Path,

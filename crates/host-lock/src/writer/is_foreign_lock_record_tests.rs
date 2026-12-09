@@ -37,7 +37,7 @@ fn a_record_copied_from_another_project_is_foreign() {
     };
     assert!(!is_foreign_lock_record(&moved, &root));
     // A database with a second name is shared: pid liveness decides.
-    std::fs::hard_link(root.join(".codegraph/codegraph.db"), tmp.join("shared")).unwrap();
+    std::fs::hard_link(::store::location::database_path_in(&root, None), tmp.join("shared")).unwrap();
     assert!(!is_foreign_lock_record(
         &record("/elsewhere", "9:9", "9:8"),
         &root
