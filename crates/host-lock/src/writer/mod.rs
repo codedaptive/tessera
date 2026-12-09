@@ -3,8 +3,8 @@
 //! `rebuild.pid`, taken by a rebuild or CLI sync) in the selected index folder holds the writer's record.
 //! Records carry the root and, when readable, an index identity and process start time for detecting copied
 //! indexes and reused PIDs. CLI selected-target calls use that database's identity; root-based public APIs
-//! use the project's database in the process's own folder (`CODEGRAPH_DIR`, `process_index_folder`, as the
-//! store resolves it), which need not be the selected database.
+//! other than `is_rebuild_in_progress_in` use the project's database in the process's own folder
+//! (`CODEGRAPH_DIR`, `process_index_folder`, as the store resolves it), which need not be the selected database.
 //! The copied-index rule checks the recorded root and identities against the caller-selected identity,
 //! including the recorded root's current index directory and database (in the caller's index folder,
 //! the default folder when None). Matching identities exempt a record because a holder can follow replacements
