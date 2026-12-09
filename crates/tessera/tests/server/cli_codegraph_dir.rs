@@ -205,3 +205,73 @@ fn zit_status_reports_a_rebuild_in_the_cli_folder() {
     fixture.locks.push(default);
     assert_eq!(rebuild(&fixture), false);
 }
+
+fn prompt_hook(server: &Server, root: &Path) -> String {
+    let mut child = server.command(root)
+        .env("CODEGRAPH_DIR", ".custom")
+        .arg("prompt-hook")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn().unwrap();
+    write!(child.stdin.take().unwrap(), "{}", json!({"prompt": "where is customOnly defined", "cwd": root})).unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert_eq!(output.status.code(), Some(0));
+    assert!(output.stderr.is_empty(), "{}", String::from_utf8_lossy(&output.stderr));
+    String::from_utf8(output.stdout).unwrap()
+}
+
+fn prompt_folder_case(custom: bool, has_answer: bool) {
+    let _slot = process_slot(false);
+    let fixture = Fixture::new(custom);
+    let server = fixture.start();
+    let answer = prompt_hook(&server, &fixture.root);
+    if has_answer {
+        assert!(answer.contains("custom_only.ts"), "{answer}");
+    } else {
+        assert!(answer.is_empty(), "{answer}");
+    }
+}
+
+fn prompt_rebuild_case(folder: &str, has_answer: bool) {
+    let _slot = process_slot(false);
+    let mut fixture = Fixture::new(true);
+    let server = fixture.start();
+    fixture.locks.push(hold(&fixture.root, folder, REBUILD_LOCK_FILE));
+    let answer = prompt_hook(&server, &fixture.root);
+    if has_answer {
+        assert!(answer.contains("custom_only.ts"), "{answer}");
+    } else {
+        assert!(answer.is_empty(), "{answer}");
+    }
+}
+
+fn nav_rebuild_case(folder: &str, has_warning: bool) {
+    let _slot = process_slot(false);
+    let mut fixture = Fixture::new(true);
+    let server = fixture.start();
+    fixture.locks.push(hold(&fixture.root, folder, REBUILD_LOCK_FILE));
+    let output = server.command(&fixture.root).env("CODEGRAPH_DIR", ".custom").arg("files").output().unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(0), "{stderr}");
+    assert_eq!(stderr.lines().any(|line| line.contains("An index rebuild") && line.contains("is running in another process")), has_warning, "{stderr}");
+}
+
+macro_rules! cli_folder_cases {
+    ($case:ident; $($name:ident => ($($arg:expr),*)),+ $(,)?) => {
+        $(#[test] fn $name() { $case($($arg),*); })+
+    };
+}
+
+cli_folder_cases!(prompt_folder_case;
+    zit_cli_folder_b2_prompt_indexed => (true, true),
+    zit_cli_folder_b2_prompt_uninitialized => (false, false),
+);
+cli_folder_cases!(prompt_rebuild_case;
+    zit_cli_folder_b2_prompt_custom_rebuild => (".custom", false),
+    zit_cli_folder_b2_prompt_default_rebuild => (".codegraph", true),
+);
+cli_folder_cases!(nav_rebuild_case;
+    zit_cli_folder_b2_nav_custom_rebuild => (".custom", true),
+    zit_cli_folder_b2_nav_default_rebuild => (".codegraph", false),
+);
