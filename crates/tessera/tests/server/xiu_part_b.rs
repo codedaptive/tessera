@@ -45,23 +45,33 @@ pub(super) fn answers(server: &Server, root: &Path, tool: &str, args: Value, wor
     (value, text)
 }
 
-/// When `owed`, JSON completeness is `{"complete": true, "reasons": []}` and `Complete.` precedes the `Index:` lines.
-/// When not owed, there is no `completeness` key and no completeness line.
-pub(super) fn assert_completeness(value: &Value, text: &str, owed: bool) {
-    if !owed {
+// `double(3)` in src/lib.rs binds by exact name across files: a plain `use` binds no name
+// (match_rust_use_bound_name.rs:106-114), so SPEC rule 50 marks it name-only. `owner` calls `helper` in the same file;
+// `bound` has no callers. Both are complete, and every fixture(false) file is Rust, so none is not-indexed (SPEC rule 46).
+/// The completeness JSON and text line for a complete answer.
+pub(super) fn complete() -> (Value, &'static str) {
+    (json!({"complete": true, "reasons": []}), "Complete.")
+}
+
+/// The completeness JSON and text line for one name-only edge.
+pub(super) fn name_only() -> (Value, &'static str) {
+    (json!({"complete": false, "reasons": [{"kind": "name-only", "detail": "1 edge bound by name only"}]}), "May be missing edges: 1 edge bound by name only")
+}
+
+/// When expected is present, pin its JSON and line before the `Index:` lines; otherwise neither is owed.
+pub(super) fn assert_completeness(value: &Value, text: &str, expected: Option<(Value, &str)>) {
+    let Some((json, line)) = expected else {
         assert!(value.get("completeness").is_none());
         assert!(text.lines().all(|line| line != "Complete." && !line.starts_with("May be missing edges: ")));
         return;
-    }
-    // Free functions avoid `dynamic`; calls bind through `use` and same-file names, avoiding `unresolved` and `name-only`.
-    // Owed rows use `fixture(false)`: its files are all Rust, which Tessera parses, so none is `not-indexed`.
-    assert_eq!(value["completeness"], json!({"complete": true, "reasons": []}), "{value}");
+    };
+    assert_eq!(value["completeness"], json, "{value}");
     let count = value["indexState"].as_array().unwrap().len();
-    assert_eq!(text.lines().rev().nth(count), Some("Complete."));
+    assert_eq!(text.lines().rev().nth(count), Some(line));
 }
 
 fn missed(value: &Value, text: &str, symbol: &str) {
-    assert_completeness(value, text, false);
+    assert_completeness(value, text, None);
     assert_eq!(value["candidates"], json!([]));
     assert!(value["not_found"].as_str().unwrap().contains(symbol));
     assert_eq!(text.lines().next(), value["not_found"].as_str());
@@ -84,7 +94,7 @@ fn references(symbol: &str, found: bool) {
     let files = value["files"].as_array().unwrap();
     assert!(files.iter().any(|f| f["file"] == "src/a.rs"));
     assert!(files.iter().any(|f| f["file"] == "src/lib.rs"));
-    assert_completeness(&value, &text, true);
+    assert_completeness(&value, &text, Some(name_only()));
     assert_eq!(text.lines().next(), Some("src/a.rs::double"));
     assert!(text.lines().any(|line| line == "Files:"));
 }
@@ -100,7 +110,7 @@ fn reachable(symbol: &str, found: bool) {
         return;
     }
     assert_eq!(value["id"], "src/a.rs::double");
-    assert_completeness(&value, &text, true);
+    assert_completeness(&value, &text, Some(name_only()));
     assert_eq!(value["reached"], true);
     assert!(value["by"].as_array().unwrap().iter().any(|entry| entry["id"] == "src/lib.rs::caller" && entry["kind"] == "call"), "{value}");
     assert_eq!(text.lines().next(), Some("src/a.rs::double"));
@@ -118,7 +128,7 @@ fn orphaned_by(symbol: &str, found: bool) {
         assert!(value.get("orphaned").is_none());
         return;
     }
-    assert_completeness(&value, &text, true);
+    assert_completeness(&value, &text, Some(complete()));
     assert_eq!(value["ids"], json!(["src/lib.rs::owner"]));
     assert!(value["orphaned"].as_array().unwrap().iter().any(|item| item["id"] == "src/lib.rs::helper"), "{value}");
     assert_eq!(text.lines().next(), Some("Set:"));
