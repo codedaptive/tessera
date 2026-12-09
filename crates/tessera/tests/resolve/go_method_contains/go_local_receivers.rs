@@ -12,7 +12,7 @@ use shared::EdgeKind;
 #[test]
 fn zit_go_local_receivers() {
     let index = Indexed::new(
-        "zit-go-local-receivers",
+        "go-local-receivers",
         &[
             ("go.mod", "module github.com/go-chi/chi/v5\n"),
             ("chi.go", r#"package chi

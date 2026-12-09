@@ -41,7 +41,7 @@ fn index(label: &str) -> Indexed {
 
 #[test]
 fn zit_go_package_function_ref_resolves_exported_function() {
-    let index = index("zit-go-package-function-ref-exported");
+    let index = index("go-package-function-ref-exported");
     let target = index.named("middleware/request_id.go", "RequestID");
     let edges = index.outgoing("main.go", "main", EdgeKind::References);
     let edge = edges.iter().find(|(_, node)| node.id == target.id);
@@ -56,7 +56,7 @@ fn zit_go_package_function_ref_resolves_exported_function() {
 
 #[test]
 fn zit_go_package_function_ref_rejects_subdirectory_and_unexported() {
-    let index = index("zit-go-package-function-ref-rejected");
+    let index = index("go-package-function-ref-rejected");
     let edges = index.outgoing("main.go", "main", EdgeKind::References);
     for (file, name) in [("middleware/sub/x.go", "Logger"), ("middleware/helper.go", "helper")] {
         let target = index.named(file, name);

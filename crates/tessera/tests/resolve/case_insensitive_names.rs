@@ -10,7 +10,7 @@ struct Graph(Indexed);
 
 impl Graph {
     fn index(files: &[(&str, &str)]) -> Self {
-        Self(Indexed::new("zit-case-insensitive", files))
+        Self(Indexed::new("case-insensitive", files))
     }
 
     fn edges(&self, file: &str, caller: &str, kind: EdgeKind) -> Vec<String> {

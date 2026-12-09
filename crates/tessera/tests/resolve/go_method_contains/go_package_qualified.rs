@@ -6,7 +6,7 @@ use shared::EdgeKind;
 #[test]
 fn zit_go_package_qualified_resolves_through_the_import() {
     let index = Indexed::new(
-        "zit-go-package-qualified",
+        "go-package-qualified",
         &[
             ("go.mod", "module github.com/go-chi/chi/v5\n"),
             ("chi.go", "package chi\nfunc NewRouter() *Mux { return &Mux{} }\n"),

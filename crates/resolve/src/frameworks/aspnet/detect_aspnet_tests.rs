@@ -10,7 +10,7 @@ fn zut_detect_aspnet_reads_projects_entry_points_and_sources() {
         ("root Program.cs", &[("Program.cs", "var app = WebApplication.Create(args);")], true),
         ("console Program.cs", &[("Program.cs", "Console.WriteLine(1);")], false),
         ("root Startup.cs", &[("Startup.cs", "")], true),
-        ("feature-folder controller", &[("Features/Users/UsersController.cs", "[ApiController]\nclass UsersController {}")], true),
+        ("feature-folder controller", &[("Features/Orders/OrdersController.cs", "[ApiController]\nclass OrdersController {}")], true),
         ("nested Program.cs", &[("src/Web/Program.cs", "builder.Services.AddControllers(); app.MapControllers();")], true),
         ("endpoint group", &[("src/Endpoints/TodoItems.cs", "class TodoItems : IEndpointGroup {}")], true),
         ("attribute outside a scanned file", &[("src/Models/User.cs", "[HttpGet]")], false),

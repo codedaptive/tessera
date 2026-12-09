@@ -6,7 +6,7 @@ use shared::EdgeKind;
 #[test]
 fn zit_go_stdlib_package_gate() {
     let index = Indexed::new(
-        "zit-go-stdlib-package-gate",
+        "go-stdlib-package-gate",
         &[
             ("go.mod", "module example.com/project\n"),
             ("main.go", r#"package main
