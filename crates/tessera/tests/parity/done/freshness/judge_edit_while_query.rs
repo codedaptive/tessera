@@ -53,7 +53,7 @@ pub fn judge_edit_while_query(case: &CaseFiles) -> Vec<RuleVerdict> {
         .collect()
 }
 
-/// Explore's read: caught up once, and read again, only when the read used a file that differs on disk.
-const OWNER_EXPLORE: &str = "tools crates/tool-explore/src/handlers/explore/explore_parts.rs:54";
+/// Explore's read: caught up once, and read again, only when the read used a file that differs on disk or the folder's revision moved.
+const OWNER_EXPLORE: &str = "tools crates/tool-explore/src/handlers/explore/explore_parts.rs:62";
 /// Node's section: a file that differs on disk gets the stale section, its source left out.
 const OWNER_NODE: &str = "tools crates/tool-node/src/handlers/node/render_node_section.rs:20";
