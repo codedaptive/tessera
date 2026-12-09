@@ -1,4 +1,6 @@
-//! Answers with their index state masked, for any comparison whose point is not the index state.
+//! Answers with their index state masked, for any comparison whose point is not the index state. Used by
+//! `partial_answer_sign`, `routed_tool_commands`, `cli_same_answer`, `server_answered_commands` and `xiu_commands`
+//! here, and by `xiu_part_b` in tests/server (through tests/server/main.rs's `#[path]`).
 //!
 //! Why the state differs where the answers do not, in `partial_answer_sign` and `routed_tool_commands`: every
 //! fixture they compare is settled against disk (`settle_index`) before each server start that answers it, so the

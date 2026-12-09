@@ -40,10 +40,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "269769ac0dc8dca8ce5a0f8e903ba797dbfe7db770106c4476ba6f4458eb1372",
-    "before": "269769ac0dc8dca8ce5a0f8e903ba797dbfe7db770106c4476ba6f4458eb1372",
+    "after": "263aa86610ee318bd53d92f46a4cf99de3b71b8c7b0a2e30833168c6b0abf5e9",
+    "before": "263aa86610ee318bd53d92f46a4cf99de3b71b8c7b0a2e30833168c6b0abf5e9",
     "clean": false,
-    "commit": "e71cac680b82e8ac9ca9b36932d7cdd0b84d2d47",
+    "commit": "810cd4d6278b1fb40502c350099aab25ed5c8280",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -962,7 +962,7 @@
       "crates/cli-host/src/server_stop_backstop.rs": "1e1eb939e3d49d4c181a1849d24b39564d282a0138820e248a54cbf791a51fd9",
       "crates/cli-host/src/stop_within.rs": "1f37d2ec25d2644b641eabc758f5978fc7d518cfde359b43a4ac1320858bcde2",
       "crates/cli-host/src/stop_within_tests.rs": "46d6ea37ce36099f92d9c76e13ff8b528b4d88e25983aa1ada7f3cafb334136f",
-      "crates/cli-host/src/tool_forms/ask_tool_form.rs": "76ca505ee6a29b2f179aa689424f7e1da9b60c970579fa5ab9c57ad7ab84a345",
+      "crates/cli-host/src/tool_forms/ask_tool_form.rs": "17389829f8d14bcb37648d174d7c84dc7ebb1b912c105067eeffcbad4a00ae72",
       "crates/cli-host/src/tool_forms/blast/blast_cli_args.rs": "f976ec7131972467ecfbb99bad859fb7e9c0fc3fbb9a938bc93e878bd5a81fab",
       "crates/cli-host/src/tool_forms/blast/blast_command.rs": "151869615277e30eab8f7011613c8c603562582329a1d866c876a0ef7b47fc0f",
       "crates/cli-host/src/tool_forms/blast/blast_command_tests.rs": "342ffad5b84f4015dfe89da100bbc486206a831c21d33df14ea6f9e5d18a0c99",
@@ -10640,7 +10640,7 @@
       "crates/server-host/src/engine/shutdown_settles_measurement.rs": "573f3e53f490e2337684716b3415df2b079572bbe0b6409ef01bcc43ea037b82",
       "crates/server-host/src/hook/clear_git_environment.rs": "dfea8537e3b0b8829f6f48ca26e5b3abca03c28c3fb9d4b9c2445dccf2a7abe4",
       "crates/server-host/src/hook/clear_git_environment_tests.rs": "130cf7c3b59494b5e9bbb87398bb1cc89c2fb785f799a9a48a869c5f1eeb376a",
-      "crates/server-host/src/hook/decide_hook_output.rs": "aecb9bfc936769fb86e5d048346f9170d180a7e9cf6af570d5909516915eb981",
+      "crates/server-host/src/hook/decide_hook_output.rs": "7ef2540bb7be950c4e79da69c40b0b7803673bef8db215c68333fca367b0898e",
       "crates/server-host/src/hook/decide_hook_output_tests.rs": "31c2512ca291ff60ba6377e826acb8f755ee094e610f75b448471b0ed73e1910",
       "crates/server-host/src/hook/mod.rs": "03327f6fb7679c9e907f84dba311ff8f00b99544c69e2862391de3e31f250d32",
       "crates/server-host/src/hook/run_worktree_hook.rs": "751c120c66a7e23470ebbed4fc51feeb377bfb26ce7b348b9e89126707618760",
@@ -14364,10 +14364,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "80d51e309b86ccb1",
+  "id": "2038c6b9e2aeba91",
   "log": {
-    "chars": 44474,
-    "hash": "a2f615d7b13a3c147f493935669921026521f86fd53ef1be4c692027a60ab76d"
+    "chars": 44761,
+    "hash": "26e5521cd10293fc5ce095d7cd9b1dac69024635c48ab3bf3f7ac77994b1ce40"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -14377,24 +14377,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "f541bcb37e8f07e90f7d883087d82923ca007ba34d8a2b2c47b36ffee5d2d86a",
+  "signature": "064d6c72225077994c25dcc04fbb37eca2867a1a3e2a283327b106262cd65a69",
   "tests": {
-    "earlier_list": "4ed257f704658b8f",
+    "earlier_list": "d3d2a460257f0a70",
     "failed": 0,
     "failures": [],
     "list": "d3d2a460257f0a70",
-    "missing": [
-      "tool_forms::suspects::parse_suspects_cli_args_tests::zut_help_is_a_switch_unless_taken_as_a_value"
-    ],
+    "missing": [],
     "passed": 369,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 0.43,
-    "cpu_seconds": 0.16,
+    "build_seconds": 5.36,
+    "cpu_seconds": 3.33,
     "load": null,
-    "started_ms": 1796816151633,
-    "wall_seconds": 2.217189958
+    "started_ms": 1796816761256,
+    "wall_seconds": 9.484008792000001
   },
   "tools": {
     "cargo": "1.95.0",
