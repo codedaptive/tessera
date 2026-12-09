@@ -235,6 +235,10 @@ mod integration {
     /// root indexed in `.codegraph`, with no folder, is ensured once as itself and its tool has both.
     #[test]
     fn zit_cli_tool_call_has_the_builder_hold_only_a_root_in_the_servers_folder() {
+        // The server's own folder is this process's `CODEGRAPH_DIR` (`in_servers_folder`); the rows assume it is unset.
+        if std::env::var_os("CODEGRAPH_DIR").is_some() {
+            return;
+        }
         let custom = TempDir::new("cli-tool-call-builder-custom");
         marker_in(&custom.path, ".custom");
         let own = TempDir::new("cli-tool-call-builder-own");
