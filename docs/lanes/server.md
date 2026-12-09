@@ -479,8 +479,8 @@ start; `blast` and `orphans` also apply their nested-repo check). It is `Some` o
 set by the server's control handler, never on an MCP session and never taken from wire arguments. A tool that finds
 it `Some` answers from that root. `cli_folder: Option<&str>` is set beside it (`with_cli_folder`): the CLI's raw
 `CODEGRAPH_DIR` for a CLI tool call, `None` on MCP. `answer_call` and grep open `cli_index_root` in it through
-tool-support's `call_data_folder`; `admit_call_root` and parse-check see it but do not open an index with it on a CLI
-call.
+tool-support's `call_data_folder`; no other tool reads it (`admit_call_root` picks in the server's own folder when
+the CLI chose no root).
 The tools lane owns production consumers of this context; providing the seam does not itself enable explore behavior.
 
 The worktree hook matches `mcp__codegraph__` tools, preserves original tool-input keys and replaces
