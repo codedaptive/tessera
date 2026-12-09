@@ -40,6 +40,31 @@ impl Tool for RootProbe {
     }
 }
 
+/// Answers with whether its session has a builder and an on-demand sync handle, and counts its calls.
+struct BuilderProbe {
+    calls: Arc<AtomicUsize>,
+}
+
+impl Tool for BuilderProbe {
+    fn name(&self) -> &str {
+        "codegraph_explore"
+    }
+
+    fn definition(&self) -> Value {
+        json!({"name": self.name(), "inputSchema": {"type": "object"}})
+    }
+
+    fn call(&self, _: &ToolCall) -> Result<ToolResult, String> {
+        Err("the session context was not dispatched".into())
+    }
+
+    fn call_in_session(&self, _: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        let seen = json!({"hasBuilder": session.has_builder, "freshSync": session.fresh_sync.is_some()});
+        Ok(ToolResult::text(seen.to_string()))
+    }
+}
+
 /// Finds one start uncovered, for the one data folder the call names.
 struct UncoveredAt(PathBuf, Option<&'static str>);
 
@@ -206,8 +231,8 @@ mod integration {
     }
 
     /// The builder holds and syncs only the server's own folder: a call whose root is indexed only in `.custom`,
-    /// named by its folder, asks the builder for no hold; the same root indexed in `.codegraph`, with no folder,
-    /// is ensured once as itself.
+    /// named by its folder, asks the builder for no hold and gives its tool no builder or sync handle; the same
+    /// root indexed in `.codegraph`, with no folder, is ensured once as itself and its tool has both.
     #[test]
     fn zit_cli_tool_call_has_the_builder_hold_only_a_root_in_the_servers_folder() {
         let custom = TempDir::new("cli-tool-call-builder-custom");
@@ -215,20 +240,23 @@ mod integration {
         let own = TempDir::new("cli-tool-call-builder-own");
         marker(&own.path);
         let own_root = own.path.to_str().unwrap();
-        // (case, start, folder, ensures asked)
+        // (case, start, folder, ensures asked, the tool's builder and sync handle)
         let rows = [
-            ("folder .custom", &custom.path, Some(".custom"), Vec::new()),
-            ("no folder", &own.path, None, vec![format!("ensure {own_root} {own_root}")]),
+            ("folder .custom", &custom.path, Some(".custom"), Vec::new(), false),
+            ("no folder", &own.path, None, vec![format!("ensure {own_root} {own_root}")], true),
         ];
-        for (case, start, folder, expected_ensures) in rows {
+        for (case, start, folder, expected_ensures, with_builder) in rows {
             let builder = Arc::new(RecordingBuilder::default());
             let calls = Arc::new(AtomicUsize::new(0));
             let mut registry = ToolRegistry::new();
-            registry.register(Box::new(RootProbe { calls: calls.clone() }));
+            registry.register(Box::new(BuilderProbe { calls: calls.clone() }));
             let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
             let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
             let params = json!({"name": "codegraph_explore", "arguments": {}, "start": start, "folder": folder});
-            assert_eq!(reply(&session, params)["result"]["indexRoot"], json!(start), "{case}");
+            let answer = reply(&session, params);
+            assert_eq!(answer["result"]["indexRoot"], json!(start), "{case}");
+            let seen: Value = serde_json::from_str(&text_of(&answer)).unwrap();
+            assert_eq!(seen, json!({"hasBuilder": with_builder, "freshSync": with_builder}), "{case}");
             assert_eq!(calls.load(Ordering::SeqCst), 1, "{case}");
             assert_eq!(ensures(&builder), expected_ensures, "{case}");
         }

@@ -1,18 +1,19 @@
-//! Tests of `in_servers_folder`. The server's own folder is `.codegraph` only while this process has no
-//! `CODEGRAPH_DIR` (the test never sets it: the env is shared by every test thread), so the rows are asserted only
-//! then.
+//! Tests of `same_data_folder`, the comparison `in_servers_folder` makes against this process's `CODEGRAPH_DIR`.
 
-use super::in_servers_folder::in_servers_folder;
+use super::in_servers_folder::same_data_folder;
 use std::path::Path;
 
 #[test]
-fn in_servers_folder_is_true_only_for_the_default_folder() {
-    if std::env::var_os("CODEGRAPH_DIR").is_some() {
-        return;
-    }
+fn same_data_folder_is_true_only_when_both_name_one_folder() {
     let root = Path::new("/r");
-    let rows = [(None, true), (Some(".codegraph"), true), (Some(".custom"), false)];
-    for (folder, expected) in rows {
-        assert_eq!(in_servers_folder(root, folder), expected, "{folder:?}");
+    let rows = [
+        (None, None, true),
+        (Some(".codegraph"), None, true),
+        (Some(".custom"), None, false),
+        (None, Some(".custom"), false),
+        (Some(".custom"), Some(".custom"), true),
+    ];
+    for (folder, server, expected) in rows {
+        assert_eq!(same_data_folder(root, folder, server), expected, "{folder:?} {server:?}");
     }
 }

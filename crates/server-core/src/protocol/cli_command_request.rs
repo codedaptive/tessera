@@ -23,8 +23,9 @@ pub struct CliCommandRequest {
     /// True when `start` names the index root itself, with no upward walk (grep's `-p`).
     #[serde(default)]
     pub start_is_root: bool,
-    /// The CLI's raw `CODEGRAPH_DIR`, None when unset: the data folder the server opens the index in (server spec
-    /// rule 39). Left out of the wire form when None.
+    /// The CLI's raw `CODEGRAPH_DIR`, None when unset: the server picks and opens the command's index in this folder
+    /// (server spec rule 39); prompt-hook's own reads use the server's own folder for now. Left out of the wire form
+    /// when None.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub folder: Option<String>,
     /// The glyph set the CLI process picked for its terminal, in the form the CLI side serializes it.
