@@ -5,6 +5,7 @@ mod in_servers_folder;
 pub mod frame_awaits_reply;
 mod needs_builder_ensure;
 mod not_initialized_error;
+mod same_data_folder;
 mod seed_worktree_index;
 pub mod serve_lines;
 mod session;
@@ -29,9 +30,9 @@ mod absolute_param_tests;
 #[cfg(test)]
 mod frame_awaits_reply_tests;
 #[cfg(test)]
-mod in_servers_folder_tests;
-#[cfg(test)]
 mod needs_builder_ensure_tests;
+#[cfg(test)]
+mod same_data_folder_tests;
 #[cfg(test)]
 mod seed_worktree_index_tests;
 #[cfg(test)]
