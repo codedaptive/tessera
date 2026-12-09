@@ -1,4 +1,6 @@
-// Build script: records the commit this binary was built from, for `version` (R-30, spec item 13).
+// Build script: records the commit this binary was built from, for `version`. It reads version control only through
+// ccvcslib (MISSION Done 9, docs/MISSION-tessera-2026-10-30.md:118; spec rule 19,
+// docs/SPEC-codegraph-server-2026-10-30.md:85-86).
 
 use std::path::PathBuf;
 
@@ -21,7 +23,8 @@ fn main() {
     let vcs = ccvcslib::GitVcs::default();
     let checked = vcs.checked_out(&dir).ok();
     let branch = checked.as_ref().and_then(|checked| checked.branch.clone());
-    // checked_out fails when HEAD names a ref outside refs/heads/; the commit is still read then.
+    // checked_out fails when HEAD names a ref outside refs/heads/: the commit is still read through revision, but that
+    // ref is not watched (no branch), until ccvcslib answers which files to watch for HEAD.
     let head = checked.and_then(|checked| checked.revision).or_else(|| vcs.revision(&dir).ok());
     let watched = watch_paths::watch_paths(
         vcs.own_store(&dir).ok().as_deref(),
