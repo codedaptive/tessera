@@ -27,7 +27,8 @@ pub struct SessionCall<'a> {
     pub cli_index_root: Option<&'a Path>,
     /// The data folder the CLI's raw `CODEGRAPH_DIR` names for a CLI command's tool call (server spec rule 39):
     /// `None` when the CLI had it unset, which resolves per root (as `OpenProjects::open_in(root, None)` does),
-    /// never as the server's own setting. Always `None` on an MCP session. The tools read it through tool-support's
-    /// `call_data_folder` and open `cli_index_root` with `open_in(root, cli_folder)`.
+    /// never as the server's own setting. Always `None` on an MCP session. The tools that open an index
+    /// (`answer_call`, grep) read it through tool-support's `call_data_folder` and open `cli_index_root` with
+    /// `open_in(root, cli_folder)`.
     pub cli_folder: Option<&'a str>,
 }
