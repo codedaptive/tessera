@@ -16,7 +16,6 @@ fn strings(lines: &[&str]) -> Vec<String> {
 #[test]
 fn zut_judge_sites() {
     let walk = "crates/source-files/src/walk.rs";
-    let locate = "crates/repo-state/src/locate.rs";
     let spawn = site("crates/vcs/src/run.rs", 42, "Command::new(\"git\")", SiteKind::Spawn);
     let stat = site("crates/shared/src/root.rs", 11, "dir.join(\".git\").exists()", SiteKind::DotGit);
     let filter = site(walk, 96, "if name == \".git\" {", SiteKind::DotGit);
@@ -24,7 +23,6 @@ fn zut_judge_sites() {
     let build = site("crates/cli-index/build.rs", 14, "Command::new(\"git\")", SiteKind::Spawn);
     let build_module = site("crates/cli-index/build/watched_ref.rs", 14, "let refs = common.join(\"refs\");", SiteKind::GitState);
     let lib = site("crates/brand-new/src/a.rs", 2, "use gix::open;", SiteKind::Gix);
-    let pointer = site(locate, 20, "read_line(&dot_git, \"gitdir: \")", SiteKind::GitState);
     for (case, sites, classes, want) in [
         ("a name filter, a test and two build sites pass",
             vec![filter.clone(), test.clone(), build.clone(), build_module.clone()],
@@ -82,26 +80,6 @@ fn zut_judge_sites() {
                 tests: vec![],
                 builds: vec![],
                 stale: strings(&["crates/source-files/src/walk.rs name == \".git\""]),
-            }),
-        ("open-question rows name the question and the sites still fail", vec![stat.clone(), pointer.clone()],
-            vec![class("crates/shared/src/root.rs", "dir.join", "open-question"), class(locate, "\"gitdir: \"", "open-question")],
-            SiteJudgement {
-                assertion: Assertion {
-                    id: "9a".into(),
-                    pass: false,
-                    evidence: "2 failures: crates/shared/src/root.rs:11 [store] a question to version control: reads \
-                        version control's files or state: dir.join(\".git\").exists() (an open question, not a new \
-                        finding: skips .git) (product.md lists crates/shared with the orchestrator; the zone guard \
-                        places it with store); crates/repo-state/src/locate.rs:20 [sync] a question to version control: \
-                        reads version control's files or state: read_line(&dot_git, \"gitdir: \") (an open question, \
-                        not a new finding: skips .git)".into(),
-                    owner: "store, sync".into(),
-                    site: "crates/shared/src/root.rs:11".into(),
-                },
-                name_filters: vec![],
-                tests: vec![],
-                builds: vec![],
-                stale: vec![],
             }),
     ] {
         assert_eq!(judge_sites(&sites, &classes), want, "{case}");

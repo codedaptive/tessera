@@ -13,7 +13,7 @@ pub fn state_owner(answer: &str, json: bool) -> &'static str {
         ("status", false) => "tools crates/tool-status/src/handlers/status/render_status.rs:28",
         ("status", true) => "server crates/cli-index/src/status_command/render_status_json.rs:12",
         ("search", true) => "server crates/cli-nav/src/nav_commands/query/print_query_json.rs:9",
-        ("files", true) => "server crates/cli-nav/src/nav_commands/listing/print_files_json.rs:32",
+        ("files", true) => "server crates/cli-nav/src/nav_commands/listing/print_files_json.rs:34",
         ("callers" | "callees" | "impact", true) => "server crates/cli-nav/src/nav_commands/graph/state_members.rs:18",
         ("context", false) => "server crates/cli-nav/src/explore_commands/context/build_context_text.rs:13",
         ("context", true) => "server crates/cli-nav/src/explore_commands/context/context_command.rs:17",

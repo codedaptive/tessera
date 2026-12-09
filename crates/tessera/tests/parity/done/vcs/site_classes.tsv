@@ -9,8 +9,6 @@
 # - a name test on a path: reads no version-control file or state (class name-filter: a walk or watcher skipping a
 #   path segment called .git, a skip list holding ".git", or a match of a relative path against ".git/info/exclude"):
 #   listed, not judged;
-# - an open question, not a new finding (class open-question): the site is still a failure, and its line names the
-#   question it waits on;
 # - test code: listed apart, not judged (server spec rule 19 exempts the test helpers that build real repos)
 #   (tests/ folders, *_tests.rs, test-support files);
 # - build script: not production code, not judged (build.rs and the crate-root build/ modules it includes).

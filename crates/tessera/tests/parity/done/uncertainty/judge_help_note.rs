@@ -5,13 +5,13 @@ use crate::transcript_body::transcript_body;
 
 /// Each helped command, whether its answers show the confidence number, and where its help text is written
 /// (develop d85cb7bfa). explore shows `[low confidence <n>]` and impact's JSON `confidence` (rule 49); suspects' JSON
-/// edges carry `confidence`; affected's answers mark entries only, never with the number. suspects has no help of
-/// its own: its one description is the program help's row.
+/// edges carry `confidence`; affected's answers mark entries only, never with the number. suspects has a help of
+/// its own, `SUSPECTS_HELP`.
 const HELPS: [(&str, bool, &str); 4] = [
     ("explore", true, "server crates/cli-nav/src/explore_commands/explore/explore_command.rs:20"),
     ("impact", true, "server crates/cli-nav/src/nav_commands/support/nav_command_help.rs:48"),
     ("affected", false, "server crates/cli-nav/src/explore_commands/affected/parse_affected_command.rs:23"),
-    ("suspects", true, "server crates/cli-support/src/program_help.rs:81"),
+    ("suspects", true, "server crates/cli-host/src/tool_forms/suspects/suspects_command.rs:17"),
 ];
 
 /// One rule 51 verdict on the help answer `id` (`help/<command>`; SPEC-codegraph-server rule 51): the help of a
