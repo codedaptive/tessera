@@ -6,7 +6,8 @@ use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use ::host_lock::writer::{read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path, WriterAcquire, WRITER_LOCK_FILE};
+use ::host_lock::writer::{read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path};
+use ::host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index::{build_project_index, IndexOptions};
 use ::store::location::database_path;
 use serde_json::{json, Value};
@@ -40,11 +41,7 @@ impl Fixture {
         build(&root);
         let mut locks = Vec::new();
         for folder in if custom { vec![".custom", ".codegraph"] } else { vec![".codegraph"] } {
-            let db = root.join(folder).join(database_path(&root).file_name().unwrap());
-            let lock = db.with_file_name(WRITER_LOCK_FILE);
-            let held = try_acquire_writer_lock_at_path(&root, &lock, "test-hold", || read_index_identity_at_database(&db));
-            assert!(matches!(held, Ok(WriterAcquire::Acquired { .. })), "{held:?}");
-            locks.push(lock);
+            locks.push(hold(&root, folder, WRITER_LOCK_FILE));
         }
         Self { temp, root, locks }
     }
@@ -64,6 +61,15 @@ impl Drop for Fixture {
             release_writer_lock_at_path(lock);
         }
     }
+}
+
+/// Takes `file` in `root`'s data folder `folder` for this process, stamped with that folder's database identity.
+fn hold(root: &Path, folder: &str, file: &str) -> PathBuf {
+    let db = root.join(folder).join(database_path(root).file_name().unwrap());
+    let lock = db.with_file_name(file);
+    let held = try_acquire_writer_lock_at_path(root, &lock, "test-hold", || read_index_identity_at_database(&db));
+    assert!(matches!(held, Ok(WriterAcquire::Acquired { .. })), "{held:?}");
+    lock
 }
 
 fn build(root: &Path) {
@@ -132,4 +138,24 @@ fn zit_mcp_keeps_server_folder_after_cli_override() {
     let files = answer["result"]["content"][0]["text"].as_str().unwrap();
     assert!(files.contains("default_only.ts"), "{files}");
     assert!(!files.contains("custom_only.ts"), "{files}");
+}
+
+/// `status` reads the rebuild lock of the CLI's folder: this process (live, not the server) holding `rebuild.pid` in
+/// `.custom` is a rebuild there, and holding it in `.codegraph` only is none.
+#[test]
+fn zit_status_reports_a_rebuild_in_the_cli_folder() {
+    let _slot = process_slot(false);
+    let mut fixture = Fixture::new(true);
+    let server = fixture.start();
+    let rebuild = |fixture: &Fixture| -> Value {
+        let status: Value = serde_json::from_str(&cli(&server, &fixture.root, &["status", "-j"])).unwrap();
+        status["rebuildInProgress"].clone()
+    };
+    let custom = hold(&fixture.root, ".custom", REBUILD_LOCK_FILE);
+    fixture.locks.push(custom.clone());
+    assert_eq!(rebuild(&fixture), true);
+    release_writer_lock_at_path(&custom);
+    let default = hold(&fixture.root, ".codegraph", REBUILD_LOCK_FILE);
+    fixture.locks.push(default);
+    assert_eq!(rebuild(&fixture), false);
 }
