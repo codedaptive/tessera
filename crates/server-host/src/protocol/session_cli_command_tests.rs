@@ -56,6 +56,7 @@ mod integration {
 
     #[test]
     fn zit_cli_command() {
+        assert_no_codegraph_dir();
         let index = TempDir::new("cli-command-index");
         marker(&index.path);
         let bare = TempDir::new("cli-command-bare");
@@ -102,6 +103,7 @@ mod integration {
     /// own index file holds no index (0 bytes); with `startIsRoot`, `start` itself or not initialized.
     #[test]
     fn zit_cli_command_picks_the_root_from_its_start() {
+        assert_no_codegraph_dir();
         let index = TempDir::new("cli-command-walk");
         marker(&index.path);
         let sub = index.path.join("sub");
