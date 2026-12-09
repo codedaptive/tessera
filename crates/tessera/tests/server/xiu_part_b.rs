@@ -52,8 +52,9 @@ pub(super) fn complete() -> (Value, &'static str) {
 }
 
 /// The completeness JSON and text line for one name-only edge. `double(3)` in src/lib.rs binds to src/a.rs's `double`
-/// by exact name, because a plain `use` binds no name (match_rust_use_bound_name.rs:106-114); SPEC rule 50 marks an
-/// exact-match call edge from another file name-only.
+/// by exact name: the resolver binds a `use`d name by import only when the `use` renames it
+/// (match_rust_use_bound_name.rs:106-114, as the fork does), and SPEC rule 50 marks an exact-match call edge from
+/// another file name-only.
 pub(super) fn name_only() -> (Value, &'static str) {
     (json!({"complete": false, "reasons": [{"kind": "name-only", "detail": "1 edge bound by name only"}]}), "May be missing edges: 1 edge bound by name only")
 }
@@ -91,7 +92,7 @@ fn references(symbol: &str, found: bool) {
     assert_eq!(value["id"], "src/a.rs::double");
     let places = value["places"].as_array().unwrap();
     assert!(places.iter().any(|p| p["file"] == "src/a.rs" && p["line"] == 1 && p["kind"] == "definition"), "{value}");
-    assert!(places.iter().any(|p| p["file"] == "src/lib.rs" && p["line"] == 4 && p["kind"] == "use"), "{value}");
+    assert!(places.iter().any(|p| p["file"] == "src/lib.rs" && p["line"] == 4 && p["kind"] == "use" && p["verified"] == false), "{value}");
     let files = value["files"].as_array().unwrap();
     assert!(files.iter().any(|f| f["file"] == "src/a.rs"));
     assert!(files.iter().any(|f| f["file"] == "src/lib.rs"));
