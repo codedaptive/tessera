@@ -80,7 +80,10 @@ fn zit_init_on_an_initialized_root_answers_already_initialized() {
         InitAnswer::AlreadyInitialized { root: root.clone() }
     );
     assert_eq!(guard.client.as_ref().unwrap().ensure(&root, None), EnsureOutcome::Ready { root });
-    assert_eq!(Store::open_reader(&database_path(&repo)).unwrap().metadata("init_test_marker").unwrap().as_deref(), Some("preserved"));
+    assert_eq!(
+        Store::open_reader(&database_path(&repo)).unwrap().metadata("init_test_marker").unwrap().as_deref(),
+        Some("preserved")
+    );
 }
 
 #[test]
@@ -144,6 +147,61 @@ fn zit_init_rebuilds_a_database_left_without_its_schema() {
     assert_eq!(build.files_indexed, 1);
     assert!(has_file(&repo, "src/a.rs"));
     assert!(::store::location::is_initialized(&repo));
+}
+
+#[test]
+fn zit_init_keeps_schemaless_database_when_foreign_writer_holds_it() {
+    let tree = temp_tree("builder-init-schemaless-foreign-writer");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    let path = database_path(&repo);
+    let folder = path.parent().unwrap();
+    std::fs::create_dir_all(folder).unwrap();
+    std::fs::write(&path, b"").unwrap();
+    assert!(::store::location::has_schemaless_db(&repo));
+    let foreign = ForeignProcess::start();
+    foreign.lock(folder, "writer.pid");
+    let lock_path = folder.join("writer.pid");
+    let lock_before = std::fs::read(&lock_path).unwrap();
+    let holder: ::host_lock::writer::WriterLockInfo = serde_json::from_slice(&lock_before).unwrap();
+    let message = ::host_lock::writer::writer_lock_held_message(Some(&holder), &lock_path);
+    let guard = client(&tree.root.join("state"));
+
+    let answer = guard.client.as_ref().unwrap().init(&repo.to_string_lossy());
+    assert_eq!(answer, Err(WatchSyncError::LockUnavailable(message)));
+    assert!(path.is_file(), "schemaless database was discarded");
+    assert_eq!(std::fs::read(&path).unwrap(), b"");
+    assert_eq!(std::fs::read(&lock_path).unwrap(), lock_before);
+}
+
+#[cfg(unix)]
+#[test]
+fn zit_init_builds_home_with_a_real_file_error_and_releases_building() {
+    use serde_json::json;
+
+    let tree = temp_tree("builder-init-home-file-error");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    let repo = std::fs::canonicalize(repo).unwrap();
+    let root = repo.to_str().unwrap();
+    std::fs::set_permissions(repo.join("src/a.rs"), std::fs::Permissions::from_mode(0o000)).unwrap();
+    let (mut wire, _, serving) = crate::builder_service_support::in_process_with(&tree.root.join("state"), |options| {
+        options.home = Some(repo.clone());
+    });
+
+    let reply = wire.request("init", json!({ "root": root }));
+    std::fs::set_permissions(repo.join("src/a.rs"), std::fs::Permissions::from_mode(0o644)).unwrap();
+    assert_eq!(reply["ok"], true, "{reply}");
+    let answer: InitAnswer = serde_json::from_value(reply["result"].clone()).unwrap();
+    let InitAnswer::Built { build, schemaless_rebuilt } = answer else {
+        panic!("expected a completed build: {answer:?}")
+    };
+    assert!(!schemaless_rebuilt);
+    assert_eq!(build.files_errored, 1);
+    assert!(build.success);
+    assert_ne!(wire.request("ensure", json!({ "projectPath": root }))["result"]["kind"], "building");
+    wire.close();
+    serving.join().unwrap();
 }
 
 #[test]
@@ -383,7 +441,10 @@ macro_rules! foreign_build_case {
             let foreign = ForeignProcess::start();
             foreign.lock(&folder, "rebuild.pid");
             if $init {
-                assert_eq!(client.init_in(root, ALT), Err(WatchSyncError::LockUnavailable(::builder::REBUILD_IN_PROGRESS_MESSAGE.into())));
+                assert_eq!(
+                    client.init_in(root, ALT),
+                    Err(WatchSyncError::LockUnavailable(::builder::REBUILD_IN_PROGRESS_MESSAGE.into()))
+                );
             } else {
                 let root = std::fs::canonicalize(&repo).unwrap();
                 assert_eq!(client.index_in(root.to_str().unwrap(), ALT, false),
@@ -435,7 +496,10 @@ macro_rules! error_log_case {
                         _ => assert!(byte.is_ascii_digit()),
                     }
                 }
-                assert_eq!(body, "1 files with errors\n\nsrc/a.rs: Failed to read file: Permission denied (os error 13)\n");
+                assert_eq!(
+                    body,
+                    "1 files with errors\n\nsrc/a.rs: Failed to read file: Permission denied (os error 13)\n"
+                );
             } else {
                 assert_eq!(answer.files_errored, 0);
                 assert!(!log.exists());

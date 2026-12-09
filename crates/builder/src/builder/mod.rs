@@ -21,6 +21,11 @@ mod admit_cold_build;
 mod await_job;
 mod await_job_until;
 mod await_explicit_build;
+mod await_work_under_way;
+mod catch_job_panic;
+mod panic_message;
+mod queued_job;
+mod under_way_end;
 mod builder_freshness;
 mod builder_push;
 mod builder_reply;
@@ -181,6 +186,14 @@ mod await_job_tests;
 mod admit_cold_build_tests;
 #[cfg(test)]
 mod await_job_until_tests;
+#[cfg(test)]
+mod await_work_under_way_tests;
+#[cfg(test)]
+mod catch_job_panic_tests;
+#[cfg(test)]
+mod panic_message_tests;
+#[cfg(test)]
+mod queued_job_tests;
 #[cfg(test)]
 mod builder_request_from_line_tests;
 #[cfg(test)]

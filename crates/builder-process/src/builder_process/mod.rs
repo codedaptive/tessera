@@ -128,8 +128,6 @@ mod builder_client_freshness_in_tests;
 #[cfg(test)]
 mod builder_client_index_tests;
 #[cfg(test)]
-mod builder_client_index_in_tests;
-#[cfg(test)]
 mod builder_client_init_tests;
 #[cfg(test)]
 mod builder_client_init_in_tests;

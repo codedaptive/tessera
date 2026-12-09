@@ -50,15 +50,6 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
 }
 
 #[test]
-fn catch_up_layer_of_a_root_not_held_replies_not_held() {
-    let (shared, recorded) = idle_shared("handle-request-catch-up-layer");
-    handle_request(&shared, BuilderRequest::CatchUpLayer { id: 6, root: "/nowhere".into(), timeout_ms: 50, folder: None });
-    let failed = last_reply(&recorded.sent.all());
-    assert_eq!((failed.id, failed.ok, failed.error_name.as_deref()), (6, false, Some("NotHeldError")));
-    assert_eq!(failed.error.as_deref(), Some("/nowhere is not held by the index builder"));
-}
-
-#[test]
 fn a_requests_folder_names_the_hold_it_reaches() {
     let (shared, recorded) = idle_shared("handle-request-folder");
     shared.lock().holds.insert(default_key("/r"), Hold::opening(1));

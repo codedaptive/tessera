@@ -13,5 +13,6 @@ fn rit_settling_drops_a_failed_writer_but_keeps_a_current_one() {
     let (kept, warning) = settle_search(kept, &db, true);
     assert!(kept.is_none() && warning.is_none());
     assert!(!search_sidecar_path(&db).exists());
-    assert_eq!(settle_search(None, &db, true).1, None);
+    let (kept, warning) = settle_search(None, &db, true);
+    assert!(kept.is_none() && warning.is_none());
 }
