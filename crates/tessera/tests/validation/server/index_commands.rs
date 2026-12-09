@@ -305,7 +305,7 @@ impl Drop for ServerGuard {
 
 #[cfg(unix)]
 #[test]
-fn validation_recovery_cli_sync_prints_the_builders_sync_of_an_edit() {
+fn validation_recovery_cli_sync_prints_the_summary_of_an_edit() {
     let _slot = process_slot(false);
     let p = Project::new();
     let server = ServerGuard::new(&p);

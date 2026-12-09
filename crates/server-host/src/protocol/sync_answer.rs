@@ -1,5 +1,6 @@
 //! `sync_answer`: the `codegraph/indexWrite` sync answer for what the builder's `sync` returned.
 
+use crate::builder::sync_files_changed;
 use ::builder::SyncAnswer;
 use ::server_core::protocol::ErrorCode;
 use ::watch_sync::WatchSyncError;
@@ -26,7 +27,7 @@ pub(super) fn sync_answer(
     match outcome {
         None => Ok(json!({"routed": false, "reason": "the index builder is not running"})),
         Some(Ok(Some(sync))) => Ok(json!({"routed": true, "result": {
-            "filesChanged": sync.added.len() + sync.modified.len() + sync.removed.len(),
+            "filesChanged": sync_files_changed(&sync),
             "sync": sync,
         }})),
         Some(Ok(None)) => Err((ErrorCode::InternalError, held_by(), Some("LockUnavailableError"))),

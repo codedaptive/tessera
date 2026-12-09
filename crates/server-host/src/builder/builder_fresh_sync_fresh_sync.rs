@@ -1,6 +1,6 @@
 //! `BuilderFreshSync` as a tool's `FreshSync`: `hold`, `sync_now`, `sync_within`, `sync_racing` and `sync_paths`.
 
-use super::{BuilderFreshSync, ProjectBuilder};
+use super::{sync_files_changed, BuilderFreshSync, ProjectBuilder};
 use ::builder::PathsSync;
 use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 use ::watch_sync::WatchSyncError;
@@ -65,7 +65,7 @@ impl FreshSync for BuilderFreshSync {
 /// process syncs it, so `0` does not mean fresh.
 fn translated_sync(builder: &dyn ProjectBuilder, root: &Path) -> Result<usize, FreshSyncError> {
     let synced = builder.sync(root).ok_or(FreshSyncError::NoBuilder)?.map_err(fresh_sync_error)?;
-    Ok(synced.map_or(0, |sync| sync.added.len() + sync.modified.len() + sync.removed.len()))
+    Ok(synced.as_ref().map_or(0, sync_files_changed))
 }
 
 /// A builder sync error as a tool sees it: a held writer lock is `LockContended`, every other error is `Failed`;
