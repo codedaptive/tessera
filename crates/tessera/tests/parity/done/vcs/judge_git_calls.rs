@@ -63,7 +63,7 @@ pub fn judge_git_calls(calls: &[GitCall], sites: &[Site]) -> Vec<Assertion> {
     }
     let counts: Vec<String> = by_subcommand.iter().map(|(name, n)| format!("{name} {n}")).collect();
     let mut evidence = format!(
-        "ccvcslib calls by subcommand (by design: ccvcslib spawns git, at the tag Cargo.toml:53 pins): {}; \
+        "ccvcslib calls by subcommand (by design: ccvcslib spawns git, at v0.6.8, the tag Cargo.toml:53 pins): {}; \
          callers are judged by 9a alone: a crate's own git spawn with a ccvcslib subcommand reads as ccvcslib here; \
          crates/vcs git spawns in the source: {}",
         if counts.is_empty() { "none".to_string() } else { counts.join(", ") },

@@ -2,29 +2,33 @@
 use super::Attribution;
 
 /// The argument starts of crates/vcs's own two calls: `ls-files` under `--literal-pathspecs`, and
-/// `config --bool core.sparseCheckout`. ccvcslib (the tag Cargo.toml:53 pins) runs neither, so they are crates/vcs's
-/// while the scanned source holds a production crates/vcs git spawn.
+/// `config --bool core.sparseCheckout`. ccvcslib v0.6.8 (the tag Cargo.toml:53 pins) runs neither, so they are
+/// crates/vcs's while the scanned source holds a production crates/vcs git spawn.
 const CRATES_VCS_CALLS: [&[&str]; 2] =
     [&["--literal-pathspecs", "ls-files"], &["config", "--bool", "core.sparseCheckout"]];
 
-/// The git subcommands that write the repository whatever follows them. `worktree` writes unless it is
-/// `worktree list`, and `hash-object` writes with `-w`: is_write decides those two.
-const WRITE_SUBCOMMANDS: [&str; 6] = ["add", "commit", "checkout", "update-index", "init", "clone"];
+/// The git subcommands that write the repository whatever follows them; is_write decides the conditional ones. A
+/// write fails 9b2 whoever runs it (server spec rule 19: Tessera never writes version control), so ccvcslib's own
+/// writes are listed here, not as reads.
+const WRITE_SUBCOMMANDS: [&str; 16] = [
+    "add", "commit", "checkout", "update-index", "init", "clone", "read-tree", "checkout-index", "write-tree",
+    "commit-tree", "update-ref", "restore", "fetch", "push", "hook", "maintenance",
+];
 
-/// The read subcommands counted as ccvcslib's: the reads ccvcslib v0.2.1 ran. The tag Cargo.toml:53 pins runs more
-/// (`sparse-checkout list`, for one), which read as Unattributed here. Its `worktree list --porcelain`
-/// (git_sibling_working_copies.rs:15) is a read; is_write takes its `worktree add`, `worktree remove` and
-/// `hash-object -w` as writes.
-const CCVCSLIB_READS: [&str; 14] = [
+/// The reads ccvcslib v0.6.8 runs, whatever follows them once is_write has taken the writes. is_ccvcslib_read adds
+/// the conditional reads: `remote get-url`, `sparse-checkout list` and `check-rules`, `symbolic-ref` when it does
+/// not write, and `replay -h`.
+const CCVCSLIB_READS: [&str; 24] = [
     "rev-parse", "ls-files", "ls-tree", "ls-remote", "status", "diff", "show", "cat-file", "hash-object", "config",
-    "check-ignore", "worktree", "rev-list", "merge-base",
+    "check-ignore", "worktree", "rev-list", "merge-base", "diff-tree", "diff-index", "log", "for-each-ref",
+    "show-ref", "check-ref-format", "version", "patch-id", "range-diff", "interpret-trailers",
 ];
 
 /// CratesVcs when `crates_vcs` (the scanned source holds a production crates/vcs git spawn) and `args` start as one of
 /// crates/vcs's own calls; else Write with the subcommand when the call writes; else Ccvcslib with the subcommand
-/// when it is a read ccvcslib runs; else Unattributed. The subcommand is the first
-/// argument after the global options ccvcslib passes: each `-c <value>` pair and `--literal-pathspecs` (its
-/// git_track_paths_with_kinds.rs:62 runs `-c core.autocrlf=false --literal-pathspecs add`).
+/// when it is a read ccvcslib runs; else Unattributed. The subcommand is the first argument after the global options
+/// ccvcslib v0.6.8 passes: each `-c <value>` pair and `--literal-pathspecs` (git_track_paths_with_kinds.rs:62),
+/// `--no-pager` (git_listing_size.rs:17) and `--attr-source=<x>` (git_merge_trees.rs:31).
 pub fn attribute_git_call(args: &[String], crates_vcs: bool) -> Attribution {
     if crates_vcs
         && CRATES_VCS_CALLS
@@ -39,23 +43,58 @@ pub fn attribute_git_call(args: &[String], crates_vcs: bool) -> Attribution {
             Some("-c") => {
                 rest.next();
             }
-            Some("--literal-pathspecs") => {}
+            Some("--literal-pathspecs" | "--no-pager") => {}
+            Some(option) if option.starts_with("--attr-source=") => {}
             other => break other,
         }
     };
     let tail: Vec<&str> = rest.collect();
     match subcommand {
         Some(name) if is_write(name, &tail) => Attribution::Write(name.to_string()),
-        Some(name) if CCVCSLIB_READS.contains(&name) => Attribution::Ccvcslib(name.to_string()),
+        Some(name) if is_ccvcslib_read(name, &tail) => Attribution::Ccvcslib(name.to_string()),
         _ => Attribution::Unattributed,
     }
 }
 
 /// Whether git `subcommand` with the arguments after it, `tail`, writes the repository.
 fn is_write(subcommand: &str, tail: &[&str]) -> bool {
+    let first = tail.first().copied();
     match subcommand {
-        "worktree" => tail.first() != Some(&"list"),
+        "worktree" => first != Some("list"),
         "hash-object" => tail.contains(&"-w"),
+        "merge-tree" => tail.contains(&"--write-tree"),
+        "replay" => tail != ["-h"],
+        "symbolic-ref" => tail.iter().any(|a| matches!(*a, "-d" | "--delete")) || positional_count(tail) >= 2,
+        "sparse-checkout" => matches!(first, Some("set" | "add" | "disable" | "init" | "reapply")),
+        "remote" => matches!(
+            first,
+            Some("add" | "rename" | "remove" | "rm" | "set-head" | "set-branches" | "set-url" | "prune" | "update")
+        ),
         other => WRITE_SUBCOMMANDS.contains(&other),
     }
+}
+
+/// Whether git `subcommand` with `tail` is a read ccvcslib v0.6.8 runs, once is_write has said it does not write.
+fn is_ccvcslib_read(subcommand: &str, tail: &[&str]) -> bool {
+    let first = tail.first().copied();
+    match subcommand {
+        "remote" => first == Some("get-url"),
+        "sparse-checkout" => matches!(first, Some("list" | "check-rules")),
+        "symbolic-ref" | "replay" => true,
+        other => CCVCSLIB_READS.contains(&other),
+    }
+}
+
+/// The arguments in `tail` that are not options; the argument after `-m` is its value.
+fn positional_count(tail: &[&str]) -> usize {
+    let mut args = tail.iter();
+    let mut count = 0;
+    while let Some(arg) = args.next() {
+        if *arg == "-m" {
+            args.next();
+        } else if !arg.starts_with('-') {
+            count += 1;
+        }
+    }
+    count
 }
