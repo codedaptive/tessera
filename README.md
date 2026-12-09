@@ -273,13 +273,23 @@ It leaves out CodeGraph's UI, installer, upgrade and telemetry.
 The parsing kernel under `kernel/` is CodeGraph's `codegraph-kernel/`, under its MIT license, at the commit
 [`docs/KERNEL.md`](docs/KERNEL.md) records, unchanged. A parser fix goes to team-codegraph, and Tessera moves its pin.
 
-## With Mortar and Temperare
+## How it fits Code Chi
 
-Tessera (`ccting`) reads the code, Mortar (`mr`) writes its history, and Temperare (`tm`) checks it. Each one works
-alone.
+Code Chi is a family of small tools for people and coding agents, each with one job. Each one works alone, and
+they are built to be used together.
 
-- Temperare can ask Tessera the questions its rules need the code graph for.
-- Tessera needs nothing from either.
+| Tool | Program | Its job |
+|---|---|---|
+| Code Chi Dan | `ccdan` | Turns a repository into a working team of coding agents, and connects the other tools |
+| **Code Chi Ting** | `ccting` | Reads the code into an index and answers questions about it |
+| [Code Chi Tao](https://github.com/codedaptive/tao) | `cctao` | Checks code against the rules a repository has chosen |
+| [Code Chi Jin](https://github.com/codedaptive/jin) | `ccjin` | Runs a repository's tests and builds and keeps a receipt of each run |
+| [Code Chi Wuji](https://github.com/codedaptive/wuji) | `ccwuji` | Writes the version-control history: folders, saves, joins, landings, the guard |
+| Code Chi Xiu | `ccxiu` | Changes source code by name |
+| [`ccvcslib`](https://github.com/codedaptive/ccvcslib) | a library | The one Rust library through which Code Chi tools read and write version control |
+
+Ting calls none of the other tools. It reads version control only through `ccvcslib`. Tao can ask Ting the
+questions its rules need the code graph for.
 
 ## Where to go next
 

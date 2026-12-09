@@ -1,7 +1,7 @@
 # docs/lanes/store.md (draft for the orchestrator to place; replaces the store-schema draft)
 
 ## Purpose
-`crates/store/src` is Tessera's index database, its own format on PersistenceKit (rulings R-2, R-3). It holds:
+`crates/store/src` is Tessera's index database, its own format on PersistenceKit (MISSION, "What it must match" item 3 and "What it's built from" item 2). It holds:
 - the format: tables and indexes as a Kit `SchemaDeclaration`, its kit id and version;
 - `Store`: opening the index as the one writer (the builder) or as a reader (the server), batched writes in one
   transaction, the lookups other lanes need, deleting a file's rows for a sync, parking failed references, counts;
@@ -386,7 +386,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   index whose `db.key` is lost answer the same,
   `create_directory(project_root) -> io::Result<()>` (with the fork's ensureGitignore),
   `remove_directory(project_root) -> io::Result<()>`. Each of `database_path`, `code_graph_dir`, `is_initialized`,
-  `has_schemaless_db`, `has_foreign_db_file`, `has_key_refused_db_file`, `create_directory` and `remove_directory` has
+  `has_schemaless_db`, `has_foreign_db_file`, `has_key_refused_db_file`, `create_directory`, `remove_directory` and
+  `find_indexed_subproject_roots` has
   an `_in(project_root, folder: Option<&str>)` form (spec rule 39: a CLI request's own index folder) that takes the
   data-folder name as `CODEGRAPH_DIR` would carry it. None or blank gives the default folder (`.codegraph`, or
   `.codegraph-wsl` for a fresh project on a Windows drive under WSL); an invalid name falls back to `.codegraph` with the
@@ -398,7 +399,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   when `shared::sensitive_path::unsafe_index_root_reason(root, home)` refuses the root. Otherwise it walks depth-first
   in `read_dir` order, bounded by `max_depth` (the root's children are level 1; default 4) and `max` (default 64). It
   skips hidden names and the fork's `SUBPROJECT_SCAN_SKIP` names, does not follow symlinks, and stops descending at
-  the first indexed directory. `looks_like_project_root(dir) -> bool`: whether any of the fork's workspace manifests
+  the first indexed directory. `find_indexed_subproject_roots_in(root, home, SubprojectScanOptions, folder:
+  Option<&str>) -> Vec<PathBuf>` is the scan itself: it tests each child in the data folder `folder` names
+  (`is_initialized_in`), and at every level also skips any child named as that data folder (`folder` trimmed and
+  validated, else `.codegraph`), so a project whose own directory has that name is not returned.
+  `find_indexed_subproject_roots` is that form called with `CODEGRAPH_DIR`. `looks_like_project_root(dir) -> bool`: whether any of the fork's workspace manifests
   exists in `dir`. It is the caller's gate, as in the fork's planFrontload; the scan does not apply it.
 - `store::wsl`: `WslSharedIndexError`.
 - `store::reference_tail`: `reference_name_tail(name, kind)`, `module_tail(path)`, `member_tail(name)`;
@@ -735,7 +740,8 @@ index (EXPLAIN).
 - **Version control (in `shared`, MISSION Done 9):** `shared` asks version control only through ccvcslib.
   `shared::git` depends on ccvcslib directly. It re-exports ccvcslib's `Vcs` and `GitEnvPolicy`, and nothing of the
   `vcs` crate, and exports `default_vcs`, the program's one choice of `Vcs` (ccvcslib's `GitVcs` under its default
-  policy). `git_common_dir` asks `default_vcs()` for `shared_store`; `git_root_by_stat` asks its `own_repository` up
+  policy), and `default_vcs_under(control)`, its bounded form: the same `GitVcs` with each call under the caller's
+  `ccvcslib::CallControl`. `git_common_dir` asks `default_vcs()` for `shared_store`; `git_root_by_stat` asks its `own_repository` up
   the ancestors, spawning no process, where a `.git` that is neither folder nor file marks no root.
   `working_copy_root(vcs: &dyn Vcs, dir)` asks the caller's `Vcs` (nearest existing directory, canonical, `None`
   outside a repository); `git_worktree_root(dir, GitEnvPolicy)` asks `GitVcs` under the caller's policy. The rest are
@@ -757,7 +763,7 @@ index (EXPLAIN).
 - `make zone-test-status`
 
 ## Open
-- PersistenceKit: no Kit changes (ruling R-6). The store works around issues 2 and 3 in `docs/MOOT-KIT-ISSUES.md`.
+- PersistenceKit: no Kit changes (MISSION, "What it's built from" item 2: a Kit problem is listed and worked around, not patched). The store works around issues 2 and 3 in `docs/MOOT-KIT-ISSUES.md`.
   The pinned Kit fixes issues 1, 4, 20 and 25: a settable page cache and temp store (`EstateConfiguration::with_sqlite_cache_size`,
   `with_sqlite_temp_store`), `Storage::with_bulk_writes`, a failed `COMMIT` rolled back by the Kit, `Storage::with_indices_dropped`, and the bulk-write bracket closing itself when a panic unwinds out of its block. The store has
   adopted the page cache and temp store (`kit_storage` asks for `cache_size` -64000 KiB and `temp_store` MEMORY on every

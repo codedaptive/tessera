@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Lines of code in Rust files, counted as R-10 counts them (docs/RULINGS.md).
+"""Lines of code in Rust files, counted as the small-files charter's 150-line ceiling counts them
+(docs/CHARTER-small-code-files-2026-10-30.md).
 
 A line of code is a statement. Comments and blank lines are not lines of code. One statement wrapped across several lines
 counts once, and several statements packed onto one line count each. 150 is a rough ceiling, not an exact count: this

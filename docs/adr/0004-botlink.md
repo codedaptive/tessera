@@ -2,7 +2,6 @@
 
 - Date of the decision: 2026-10-31
 - Decided by: Bob
-- Formerly RULINGS.md R-4
 
 ## What changed in the spec
 

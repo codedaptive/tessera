@@ -1,6 +1,6 @@
 # Architecture decision records
 
-An ADR records why and when the spec changed: the date of the decision, who made it, which document and section changed, why, and what followed. The spec says what to build. Nothing is built from an ADR, and an ADR is never cited for what to do: cite the spec. A new decision gets one new ADR, numbered next in order, in the same change that updates the spec. ADRs 0001 to 0026 were written on 2026-11-28 and are numbered by the date of the original decision; 0001 to 0025 come from the rulings in `docs/RULINGS.md`, which is now frozen.
+An ADR records why and when the spec changed: the date of the decision, who made it, which document and section changed, why, and what followed. The spec says what to build. Nothing is built from an ADR, and an ADR is never cited for what to do: cite the spec. A new decision gets one new ADR, numbered next in order, in the same change that updates the spec. ADRs 0001 to 0026 were written on 2026-11-28 and are numbered by the date of the original decision.
 
 - [0001](0001-kernel-differences-are-not-parity-failures.md) (2026-10-31): Kernel-only differences do not fail parity.
 - [0002](0002-own-database-format.md) (2026-10-31): Tessera uses its own database format, built on PersistenceKit.

@@ -76,8 +76,12 @@ README.md and CHANGELOG.md, or the code.
 
 ## Sibling tools
 
-Tessera (`ccting`) reads the code, Mortar (`mr`) writes its history, and Temperare (`tm`) checks it. Each works alone.
-Temperare can ask Tessera the questions its rules need the code graph for. Tessera needs nothing from either.
+Ting (`ccting`) is one of the Code Chi tools, each with one job: Code Chi Tao (`cctao`, https://github.com/codedaptive/tao)
+checks code against a repository's rules, Code Chi Jin (`ccjin`, https://github.com/codedaptive/jin) runs tests and keeps
+receipts, Code Chi Wuji (`ccwuji`, https://github.com/codedaptive/wuji) writes version-control history, and `ccvcslib`
+(https://github.com/codedaptive/ccvcslib) is the Rust library through which they read and write version control.
+Ting calls none of the other tools and reads version control only through `ccvcslib`. Tao can ask Ting the questions
+its rules need the code graph for.
 
 ## Third-party code
 

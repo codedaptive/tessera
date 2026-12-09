@@ -2,7 +2,6 @@
 
 - Date of the decision: 2026-11-04
 - Decided by: the designer, answering a question from the sync lane. The ruling said the spec text would change when Bob agreed; it was written into the spec on 2026-11-28, with Bob's go to fold the rulings in
-- Formerly RULINGS.md R-19
 
 ## What changed in the spec
 

@@ -2,7 +2,7 @@
 
 - Date of the decision: 2026-11-27
 - Decided by: Bob, through the designer
-- Not in RULINGS.md; the decision was first recorded in `docs/KERNEL.md`
+- First recorded in `docs/KERNEL.md`
 - Superseded by 0027 (2026-11-28)
 
 ## What changed in the spec
