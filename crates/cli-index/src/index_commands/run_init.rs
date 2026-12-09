@@ -8,7 +8,7 @@ use crate::index_support::{IndexOptions, LogStyle};
 use ::builder::{BuildAnswer, InitAnswer};
 use ::cli_support::{cli_data_folder, clack_intro, clack_log, clack_outro, ClackLevel, Glyphs};
 use ::cli_support::ServeEnv;
-use ::server_host::control::{request_project_init, ControlFailure};
+use ::server_host::control::request_project_init;
 use ::shared::unsafe_index_root_reason;
 use ::shared::git::canonical_with_missing_tail;
 use ::shared::PROGRAM_NAME;
@@ -40,7 +40,8 @@ pub(crate) fn run_init(
         clack_outro("", g, out)?;
         return Ok(1);
     }
-    // The paths the messages name are the physical target's; a symlink target's name must not imply a WSL directory choice.
+    // The foreign-db and schemaless messages name the physical target, where the file is; the data-folder notice
+    // names the selected folder, so a symlink target's name never reads as a WSL directory choice.
     let selected_db_path = database_path(root);
     let db_path = canonical_with_missing_tail(&selected_db_path);
     let mut selected_dir = selected_db_path;
@@ -64,8 +65,7 @@ pub(crate) fn run_init(
             clack_outro("", g, out)?;
             return Ok(0);
         }
-        Err(ControlFailure::Failed(message)) => return Err(io::Error::other(message)),
-        Err(ControlFailure::NotInitialized) => return Err(io::Error::other("the CodeGraph server answered that the root it was asked to initialize is not initialized")),
+        Err(message) => return Err(io::Error::other(message)),
     };
     if schemaless_rebuilt {
         clack_log(ClackLevel::Warn, &format!("Found a {DATABASE_FILENAME} without the codegraph schema in {} (left by an interrupted init?) — rebuilding it.", data_dir.display()), g, out)?;

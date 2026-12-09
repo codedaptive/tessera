@@ -7,7 +7,7 @@ use crate::index_support::{index_result_from_build_answer, print_index_result};
 use crate::index_support::{IndexOptions, LogStyle};
 use ::cli_support::{cli_data_folder, Glyphs};
 use ::cli_support::ServeEnv;
-use ::server_host::control::{request_project_index, ControlFailure};
+use ::server_host::control::request_project_index;
 use ::shared::unsafe_index_root_reason;
 use ::shared::git::resolve_path;
 use ::shared::PROGRAM_NAME;
@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 /// rebuild the root (`request_project_index`); the builder holds the writer, discards, rebuilds and, unless quiet,
 /// writes `errors.log`. Its warnings go to `err`. Quiet prints nothing after admission and exits 1 for an
 /// unsuccessful build, but never hides admission diagnostics; a failed request is the returned failure, which the
-/// dispatcher prints. The state dir's `CODEGRAPH_NO_DAEMON` notice goes to `err` unless quiet.
+/// dispatcher prints. The state dir's `CODEGRAPH_NO_DAEMON` notice goes to `err`, quiet or not (spec rule 42).
 /// Admission lines colour their glyph as the fork's `error`/`info` helpers do (codegraph.ts:1008-1018).
 pub(crate) fn run_index(
     cwd: &Path, options: &IndexOptions, env: &ServeEnv, g: &Glyphs,
@@ -37,15 +37,11 @@ pub(crate) fn run_index(
     if !is_initialized(&root) {
         return not_initialized(&root, cwd, options, g, out, err);
     }
-    let state = if options.quiet { env.state_dir_for_serve(&mut io::sink()) } else { env.state_dir_for_serve(err) }
-        .map_err(io::Error::other)?;
+    let state = env.state_dir_for_serve(err).map_err(io::Error::other)?;
     if !options.quiet { writeln!(out, "Indexing project")?; }
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
-    let build = match request_project_index(&state, &root, folder.as_deref(), options.quiet, !options.quiet) {
-        Ok(build) => build,
-        Err(ControlFailure::Failed(message)) => return Err(io::Error::other(message)),
-        Err(ControlFailure::NotInitialized) => return not_initialized(&root, cwd, options, g, out, err),
-    };
+    let build = request_project_index(&state, &root, folder.as_deref(), options.quiet, !options.quiet)
+        .map_err(io::Error::other)?;
     for warning in &build.warnings {
         writeln!(err, "{} {warning}", g.warn)?;
     }

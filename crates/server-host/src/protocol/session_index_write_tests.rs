@@ -7,17 +7,29 @@ use ::server_core::protocol::ToolRegistry;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
+use std::thread::JoinHandle;
+use std::time::Duration;
 
+#[derive(Default)]
 struct FakeBuilder {
     answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
     seed_answer: Option<SeedOutcome>,
     roots: Mutex<Vec<PathBuf>>,
-    /// What `init`, `index` and `remove_index` fail with; None: each answers `write_answers` gives.
+    /// What `init`, `index` and `remove_index` fail with; None: each answers what `FakeBuilder`'s methods give.
     write_error: Option<WatchSyncError>,
     /// Each `init`, `index` or `remove_index` asked: (method, root, folder, quiet; false for the two without it).
     writes: Mutex<Vec<(&'static str, PathBuf, Option<String>, bool)>>,
+    /// The engine's table, when set: each write starts an open of its root in the server's own folder on a thread
+    /// of its own (`probe`), gives it `PROBE_WINDOW`, and logs in `events` when it answers and when the open did.
+    projects: OnceLock<Arc<OpenProjects>>,
+    probe: Mutex<Option<JoinHandle<()>>>,
+    events: Arc<Mutex<Vec<&'static str>>>,
 }
+
+/// How long a probing write lets its open run before it answers. Only an open the server failed to hold back can
+/// finish in it; when the server holds it back, the order is the same however long or short this is.
+const PROBE_WINDOW: Duration = Duration::from_millis(50);
 
 /// The `extraction` of the sync row below, as a build answer on the wire.
 fn build_json() -> Value {
@@ -31,6 +43,15 @@ fn build_json() -> Value {
 impl FakeBuilder {
     fn write<T>(&self, method: &'static str, root: &Path, folder: Option<&str>, quiet: bool, ok: T) -> Option<Result<T, WatchSyncError>> {
         self.writes.lock().unwrap().push((method, root.to_owned(), folder.map(str::to_string), quiet));
+        if let Some(projects) = self.projects.get().cloned() {
+            let (root, events) = (root.to_owned(), self.events.clone());
+            *self.probe.lock().unwrap() = Some(std::thread::spawn(move || {
+                drop(projects.open_in(&root, None).unwrap());
+                events.lock().unwrap().push("opened");
+            }));
+            std::thread::sleep(PROBE_WINDOW);
+            self.events.lock().unwrap().push("builder answered");
+        }
         Some(self.write_error.clone().map_or(Ok(ok), Err))
     }
 }
@@ -86,11 +107,11 @@ fn session(builder: Option<Arc<FakeBuilder>>) -> Session {
 }
 
 fn builder(answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>) -> Arc<FakeBuilder> {
-    Arc::new(FakeBuilder { answer, seed_answer: None, roots: Mutex::new(Vec::new()), write_error: None, writes: Mutex::new(Vec::new()) })
+    Arc::new(FakeBuilder { answer, ..Default::default() })
 }
 
 fn seed_builder(seed_answer: Option<SeedOutcome>) -> Arc<FakeBuilder> {
-    Arc::new(FakeBuilder { answer: None, seed_answer, roots: Mutex::new(Vec::new()), write_error: None, writes: Mutex::new(Vec::new()) })
+    Arc::new(FakeBuilder { seed_answer, ..Default::default() })
 }
 
 fn reply(session: &Session, params: Value) -> Value {
@@ -146,7 +167,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_init_index_and_uninit_ask_the_builder_in_the_folder_and_answer_when_it_is_done() {
+    fn zit_init_index_and_uninit_route_to_their_builder_method_with_folder_and_quiet_and_reply_with_its_answer() {
         let held = || Some(WatchSyncError::LockUnavailable("held".into()));
         let some = |folder: &str| Some(folder.to_string());
         let rows = [
@@ -160,20 +181,31 @@ mod integration {
                 json!({"result":{"routed":true,"result":{"removed":true}}}), vec![("remove_index", some(".cg"), false)]),
             ("uninit, null folder", json!({"root":"/r","op":"uninit","folder":null}), None,
                 json!({"result":{"routed":true,"result":{"removed":true}}}), vec![("remove_index", None, false)]),
-            ("init contention", json!({"root":"/r","op":"init"}), held(),
-                json!({"error":{"code":-32603,"message":"held","data":{"errorName":"LockUnavailableError"}}}), vec![("init", None, false)]),
             ("uninit contention", json!({"root":"/r","op":"uninit"}), held(),
                 json!({"error":{"code":-32603,"message":"held","data":{"errorName":"LockUnavailableError"}}}), vec![("remove_index", None, false)]),
             ("non-string folder", json!({"root":"/r","op":"index","folder":5}), None,
                 json!({"error":{"code":-32602,"message":"Invalid folder"}}), vec![]),
         ];
         for (case, params, write_error, expected, asked) in rows {
-            let builder = Arc::new(FakeBuilder { answer: None, seed_answer: None, roots: Mutex::new(Vec::new()), write_error, writes: Mutex::new(Vec::new()) });
+            let builder = Arc::new(FakeBuilder { write_error, ..Default::default() });
             let answer = reply(&session(Some(builder.clone())), params);
             let key = if expected.get("error").is_some() { "error" } else { "result" };
             assert_eq!(json!({key: answer[key]}), expected, "{case}");
             let asked: Vec<_> = asked.into_iter().map(|(method, folder, quiet)| (method, PathBuf::from("/r"), folder, quiet)).collect();
             assert_eq!(*builder.writes.lock().unwrap(), asked, "{case}");
+        }
+    }
+
+    #[test]
+    fn zit_index_and_uninit_open_none_of_the_root_until_the_builder_answers() {
+        for op in ["index", "uninit"] {
+            let builder = Arc::new(FakeBuilder::default());
+            let engine = Arc::new(Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone()));
+            assert!(builder.projects.set(engine.projects.clone()).is_ok());
+            let session = Session::shared(None, &[], engine).with_control_client(true);
+            assert!(reply(&session, json!({"root":"/r","op":op})).get("result").is_some(), "{op}");
+            builder.probe.lock().unwrap().take().unwrap().join().unwrap();
+            assert_eq!(*builder.events.lock().unwrap(), ["builder answered", "opened"], "{op}");
         }
     }
 

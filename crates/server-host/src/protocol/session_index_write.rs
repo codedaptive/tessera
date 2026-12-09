@@ -26,13 +26,15 @@ impl Session {
     /// failure invalid params with no name: an `op` missing, not a string or not one of `FORK_OPS` ("Unknown op:
     /// <op>", `undefined` when missing); then a missing, non-string or blank `root` ("Missing root"); then a `root`
     /// that is not absolute ("The root must be an absolute path: <root>"); then a `folder` (the CLI's raw
-    /// `CODEGRAPH_DIR`; absent or null: the default folder) that is not a string ("Invalid folder"). `quiet` (a
-    /// bool, false when absent) is read for every op but `sync`; only `index` uses it. `reindex` and `release` are not routed, and an engine
+    /// `CODEGRAPH_DIR`; absent or null: the default folder) that is not a string ("Invalid folder"), both read by
+    /// `folder_and_quiet`. `quiet` (a bool, false when absent) is passed on only by `index`. `reindex` and
+    /// `release` are not routed, and an engine
     /// with no builder routes nothing. A `sync` goes to the engine's builder as `held_sync` says, which queues it
     /// and answers when done (the request waits with it, with no timer), and `sync_answer` gives the reply. A root
     /// another writer process owns is the error naming that writer, worded by `writer_lock_held_message` from the
     /// root's writer lock in its default index folder (the builder's answer carries no message for it). The other
-    /// routed ops go to the builder as `builder_write` says and the request waits for the builder's answer. It is
+    /// routed ops go to the builder as `builder_write` says and the request waits for the builder's answer; for
+    /// `index` and `uninit` the server opens none of that root and folder until the builder answers. It is
     /// answered only on the codegraph CLI's control connection, and its `root` is still not checked against an
     /// anchor.
     pub(super) fn index_write(&self, params: Option<&Value>) -> WriteReply {
@@ -54,10 +56,8 @@ impl Session {
         if !Path::new(root).is_absolute() {
             return invalid(format!("The root must be an absolute path: {root}"));
         }
-        let folder = match params.and_then(|p| p.get("folder")) {
-            None | Some(Value::Null) => None,
-            Some(Value::String(folder)) => Some(folder.as_str()),
-            Some(_) => return invalid("Invalid folder".to_string()),
+        let Some((folder, quiet)) = folder_and_quiet(params) else {
+            return invalid("Invalid folder".to_string());
         };
         if matches!(op, "reindex" | "release") {
             let reason = "this server routes only sync, seed, init, index and uninit";
@@ -68,7 +68,6 @@ impl Session {
         };
         let root = Path::new(root);
         if op != "sync" {
-            let quiet = params.and_then(|p| p.get("quiet")).and_then(Value::as_bool).unwrap_or(false);
             return builder_write(&self.engine.projects, builder.as_ref(), op, root, folder, quiet);
         }
         let held_by = || {
@@ -79,11 +78,24 @@ impl Session {
     }
 }
 
+/// The request's `folder` (the CLI's raw `CODEGRAPH_DIR`; None when absent or null) and `quiet` (false when absent
+/// or not a bool); None when `folder` is neither a string nor null.
+fn folder_and_quiet(params: Option<&Value>) -> Option<(Option<&str>, bool)> {
+    let folder = match params.and_then(|p| p.get("folder")) {
+        None | Some(Value::Null) => None,
+        Some(Value::String(folder)) => Some(folder.as_str()),
+        Some(_) => return None,
+    };
+    let quiet = params.and_then(|p| p.get("quiet")).and_then(Value::as_bool).unwrap_or(false);
+    Some((folder, quiet))
+}
+
 /// A routed `seed`, `init`, `index` or `uninit` of `root` in the index folder `folder`, asked of the builder and
 /// answered when it is done. `seed` answers as `seed_answer` says, the others as `builder_write_answer` says. An
-/// `index` or `uninit` first has `projects` let go of the root in that folder (`OpenProjects::release_in`, which
-/// returns once the calls using the server's handle have finished), since the builder rebuilds or deletes that
-/// index; an `uninit`'s result is `{"removed": bool}`, true when an index folder was deleted.
+/// `index` or `uninit` runs inside `projects.release_fenced_in` on the root and folder (spec rule 40): the server
+/// lets go of its handle there once the calls using it have finished, and opens none of that root and folder until
+/// the builder has answered, since the builder rebuilds or deletes that index; a tool call meanwhile waits. An
+/// `uninit`'s result is `{"removed": bool}`, true when an index folder was deleted.
 fn builder_write(
     projects: &OpenProjects,
     builder: &dyn ProjectBuilder,
@@ -95,13 +107,11 @@ fn builder_write(
     match op {
         "seed" => Ok(seed_answer(builder.seed(root))),
         "init" => builder_write_answer(builder.init(root, folder)),
-        "index" => {
-            projects.release_in(root, folder);
-            builder_write_answer(builder.index(root, folder, quiet))
-        }
+        "index" => builder_write_answer(projects.release_fenced_in(root, folder, || {
+            builder.index(root, folder, quiet)
+        })),
         _ => {
-            projects.release_in(root, folder);
-            let removed = builder.remove_index(root, folder);
+            let removed = projects.release_fenced_in(root, folder, || builder.remove_index(root, folder));
             builder_write_answer(removed.map(|r| r.map(|removed| json!({"removed": removed}))))
         }
     }

@@ -298,11 +298,22 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     assert!(stdout.lines().any(|line| line.contains("Indexed ")), "init: {stdout}");
     assert!(root2.join(".codegraph/tessera.db").is_file());
 
+    let init_again = sandboxed(&server, &root2, &profile2, &["init", "-y", root2.to_str().unwrap()], &env, None);
+    let stdout = String::from_utf8_lossy(&init_again.stdout);
+    assert_eq!(init_again.status.code(), Some(0), "init again: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&init_again.stderr));
+    assert!(stdout.contains("Already initialized in"), "init again: {stdout}");
+    assert!(stdout.contains("index\" to re-index"), "init again: {stdout}");
+    assert!(!stdout.contains(&format!("Initialized in {}", root2.display())), "init again: {stdout}");
+
     let index = sandboxed(&server, &root, &profile, &["index"], &env, None);
     let stdout = String::from_utf8_lossy(&index.stdout);
     assert_eq!(index.status.code(), Some(0), "index: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&index.stderr));
     assert!(stdout.contains("Indexing project"), "index: {stdout}");
     assert_eq!(stdout.lines().last(), Some("Done"), "index: {stdout}");
+
+    let quiet = sandboxed(&server, &root, &profile, &["index", "--quiet"], &env, None);
+    assert_eq!(quiet.status.code(), Some(0), "quiet index: stdout: {}; stderr: {}", String::from_utf8_lossy(&quiet.stdout), String::from_utf8_lossy(&quiet.stderr));
+    assert!(quiet.stdout.is_empty(), "quiet index: {}", String::from_utf8_lossy(&quiet.stdout));
 
     let empty = fixture.dir.join("empty");
     std::fs::create_dir(&empty).unwrap();
@@ -321,4 +332,15 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     assert_eq!(uninit.status.code(), Some(0), "uninit: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&uninit.stderr));
     assert!(stdout.contains("Removed CodeGraph from"), "uninit: {stdout}");
     assert!(!root2.join(".codegraph/tessera.db").exists());
+
+    let schemaless_fixture = Repo::new("no-cli-index-open-schemaless");
+    let root3 = schemaless_fixture.repo();
+    std::fs::create_dir(root3.join(".codegraph")).unwrap();
+    std::fs::write(root3.join(".codegraph/.gitignore"), "*\n").unwrap();
+    std::fs::write(root3.join(".codegraph/tessera.db"), "").unwrap();
+    let rebuilt = sandboxed(&server, &root3, &self::profile(&root3), &["init", "-y", root3.to_str().unwrap()], &env, None);
+    let stdout = String::from_utf8_lossy(&rebuilt.stdout);
+    assert_eq!(rebuilt.status.code(), Some(0), "schemaless init: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&rebuilt.stderr));
+    assert!(stdout.contains("without the codegraph schema"), "schemaless init: {stdout}");
+    assert!(stdout.contains("Initialized in"), "schemaless init: {stdout}");
 }
