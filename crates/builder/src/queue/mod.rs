@@ -31,6 +31,7 @@ mod builder_queue_retire;
 mod builder_queue_state;
 mod builder_queue_submit;
 mod builder_queue_take_running;
+mod builder_queue_write;
 mod builder_stream;
 mod coalesce_target;
 mod connect_queue_file;
@@ -105,6 +106,8 @@ mod builder_queue_state_tests;
 mod builder_queue_submit_tests;
 #[cfg(test)]
 mod builder_queue_take_running_tests;
+#[cfg(test)]
+mod builder_queue_write_tests;
 #[cfg(test)]
 mod coalesce_target_tests;
 #[cfg(test)]

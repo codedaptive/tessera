@@ -17,6 +17,15 @@ fn one_job_at_a_time_and_a_sync_queued_behind_a_running_cold_build_goes_before_t
 }
 
 #[test]
+fn lease_claims_a_written_job_after_its_initial_claim_failed() {
+    let (_dir, _clock, mut queue) = open_queue("lease-unclaimed");
+    queue.fail_submit_at = Some(queue.submits + 1);
+    assert!(queue.enqueue(JobKind::Open, "/unclaimed", None, &[]).is_err());
+    let leased = queue.lease();
+    assert_eq!(leased.as_ref().map(|job| (job.kind, job.root.as_str())), Some((JobKind::Open, "/unclaimed")));
+}
+
+#[test]
 fn one_projects_jobs_never_run_together() {
     let (_dir, _clock, mut queue) = open_queue("lease-project");
     let open = queue.enqueue(JobKind::Open, "/p", None, &[]).unwrap();

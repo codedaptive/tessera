@@ -31,6 +31,7 @@ impl BuilderQueue {
             waiting: Vec::new(),
             running: None,
             closed: false,
+            unclaimed: false,
             last_stamp: (0, 0),
             _lease: lease,
             #[cfg(test)]

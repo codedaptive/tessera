@@ -29,17 +29,21 @@ pub struct BuilderQueue {
     pub(super) running: Option<QueuedJob>,
     /// Set by `close`: refuse submissions, retries and leases, keeping waiting jobs for the next builder.
     pub(super) closed: bool,
+    /// A job row is written to the file and not yet claimed into `waiting` (`write`); the next `intake` (from a
+    /// lease, a submit or an open) claims it.
+    pub(super) unclaimed: bool,
     /// The stamp of the last job written or read back (`next_stamp`).
     pub(super) last_stamp: (i64, i32),
     /// Released when the queue is dropped: its heartbeat thread stops and releases the Kit lease.
     pub(super) _lease: BuilderLease,
     #[cfg(test)]
     pub(crate) clean_ups: usize,
-    /// Test-only: how many jobs `submit` has written since the queue was opened.
+    /// Test-only: how many jobs `write` has written since the queue was opened.
     #[cfg(test)]
     pub(crate) submits: usize,
-    /// Test-only fault hook: the `submit` whose count (`submits`, from 1) equals this writes its job and then
-    /// returns a `Kit` error instead of claiming it, the error-after-the-write case.
+    /// Test-only fault hook: once the write whose count (`submits`, from 1) equals this has left its job unclaimed,
+    /// the next `intake` returns a `Kit` error instead of claiming it, the error-after-the-write case. It fires
+    /// once, so a later claim takes the job.
     #[cfg(test)]
     pub(crate) fail_submit_at: Option<usize>,
     /// Test-only fault hook: when set, `clean_up` returns this error instead of its count.

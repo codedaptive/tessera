@@ -34,6 +34,20 @@ fn a_contended_catch_up_is_retried_at_the_back_of_its_class_one_attempt_up() {
 }
 
 #[test]
+fn a_written_retry_survives_a_failed_claim_and_retires_the_failed_job() {
+    let (_dir, _clock, mut queue) = open_queue("fail-retry-claim");
+    let catch_up = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
+    assert_eq!(queue.lease().unwrap().id, catch_up);
+    queue.fail_submit_at = Some(queue.submits + 1);
+    let result = queue.fail(&catch_up, &locked());
+    assert!(matches!(result, Ok(Some(_))), "a written retry must be returned: {result:?}");
+    let retry = result.unwrap().unwrap();
+    assert_ne!(retry, catch_up);
+    let completed: Vec<String> = queue.kit.backend().completed(None).unwrap().into_iter().map(|job| job.id.0).collect();
+    assert_eq!(completed, [catch_up], "the failed job's row is finished");
+}
+
+#[test]
 fn any_other_failure_is_final() {
     let (_dir, _clock, mut queue) = open_queue("fail-final");
     let catch_up = queue.enqueue(JobKind::CatchUp, "/p", None, &[]).unwrap();
