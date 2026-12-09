@@ -10,7 +10,7 @@
 //! - `explore_miss` and `explore_not_in_index`: a query that matches nothing, and an untracked file queried by path;
 //!   each answer still names the folder's revision before the `Index:` line.
 //! - `explore_stale_layer_guidance`: an index layer not caught up over its base's new revision answers its guidance,
-//!   ending with the `Folder:` line.
+//!   ending with the `Folder:` and `Index:` lines.
 //! - `unindexed_on_disk`: an untracked file absent from the index is never shown as indexed source.
 
 use std::path::{Path, PathBuf};
@@ -111,7 +111,7 @@ fn run_case(case: &str) {
     let calls = sync.calls.lock().unwrap();
     if case == "mid_sync_no_revision" {
         assert!(calls.is_empty(), "{case}: {calls:?}\n{text}");
-    } else if !matches!(case, "explore_miss" | "explore_not_in_index") {
+    } else {
         assert_eq!(*calls, [repo.root.clone()], "{case}: {text}");
     }
     assert!(!text.lines().any(|line| line.contains("only_pin")), "{case}: {text}");

@@ -1,7 +1,7 @@
 //! `folder_move`: the move of the folder's revision a source answer names, none while the index is copied in.
 //! No sibling test: it reads a real store's mark and runs the real `Vcs`. The integration tests
-//! `crates/tessera/tests/tools/tool_source_branch_switch.rs`, `tool_explore_branch_switch.rs` and
-//! `tool_explore_copied_in.rs` prove it through symbol, node and explore.
+//! `crates/tessera/tests/tools/tool_source_branch_switch.rs` and `tool_explore_branch_switch.rs` prove the moved case,
+//! and `tool_explore_copied_in.rs` proves the copied-in case through explore's settled read.
 
 use ::server_core::projects::ProjectHandle;
 use ::store::{LayerState, StoreError};

@@ -94,13 +94,12 @@ fn run_case(case: &str) {
     let result = registry.get(tool).unwrap().call_in_session(&call, &session).unwrap();
     let text = &result.content[0].text;
     assert!(!result.is_error, "{case}: {text}");
-    if !matches!(case, "node_not_found_include_code" | "node_file_not_in_index" | "node_symbols_only_none" | "node_without_include_code_none" | "symbol_miss") {
-        assert_eq!(*sync.calls.lock().unwrap(), [repo.root.clone()], "{case}: {text}");
-    }
     if matches!(case, "node_symbols_only_none" | "node_without_include_code_none") {
+        assert!(sync.calls.lock().unwrap().is_empty(), "{case}: {text}");
         assert!(!text.lines().any(|line| line.starts_with("Folder:")), "{case}: {text}");
         return;
     }
+    assert_eq!(*sync.calls.lock().unwrap(), [repo.root.clone()], "{case}: {text}");
 
     if symbol_tool {
         let answer: Value = serde_json::from_str(text).unwrap();
@@ -191,6 +190,7 @@ pub(super) fn run_guidance(tool: &str) {
     let result = registry.get(&format!("codegraph_{tool}")).unwrap().call_in_session(&call, &session).unwrap();
     let text = &result.content[0].text;
     assert!(!result.is_error, "{tool}: {text}");
+    assert_eq!(*sync.calls.lock().unwrap(), [overlay.root.clone()], "{tool}: {text}");
     let folder = overlay.root.canonicalize().unwrap().display().to_string();
     let guidance = format!("The index layer for {folder} is being brought up to date over its base's new revision, so it has no answer yet: call again shortly.");
     if tool == "symbol" {
