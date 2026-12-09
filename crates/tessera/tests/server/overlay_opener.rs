@@ -138,10 +138,11 @@ impl Drop for WriterLock {
 }
 
 #[test]
-fn zit_moved_base_past_the_bound_answers_guidance() {
+fn zit_moved_base_whose_catch_up_cannot_finish_answers_guidance() {
     let _slot = process_slot(false);
     let f = MovedBase::new("overlay-moved-bound");
-    // Keep the builder's opening hold from winning the race against the zero-bound read.
+    // Hold the overlay's writer lock so the builder's own catch-up on opening its hold cannot finish: the layer stays
+    // behind its base whatever the bound (the zero bound only means the server asks for no catch-up of its own).
     let WriterAcquire::Acquired { pid_path, .. } =
         try_acquire_writer_lock(&f.overlay, "test", WRITER_LOCK_FILE).unwrap() else {
             panic!("overlay writer lock was not acquired");

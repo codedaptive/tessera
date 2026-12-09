@@ -2,8 +2,9 @@
 //! caught up over its base's new revision (SPEC-codegraph-server rules 11 and 53).
 //! No sibling test: it needs a real overlay whose base has moved, which no unit test has (rule 11 of the team's
 //! kinds of test). `stale_layer_read`'s tools ZIT `zit_stale_pin_answers_guidance`
-//! (crates/tessera/tests/tools/tool_support_open_indexed_project_over.rs) proves the guidance text this writes; no
-//! test drives this writer through the CLI yet.
+//! (crates/tessera/tests/tools/tool_support_open_indexed_project_over.rs) proves the guidance text this writes, and
+//! `zit_moved_base_whose_catch_up_cannot_finish_answers_guidance` (crates/tessera/tests/server/overlay_opener.rs)
+//! drives this writer through the CLI.
 
 use ::store::StoreError;
 use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read};
