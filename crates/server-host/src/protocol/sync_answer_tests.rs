@@ -55,13 +55,13 @@ fn zut_sync_answer_replies_for_each_builder_outcome() {
     let rows: [(&str, Option<Result<Option<SyncAnswer>, WatchSyncError>>, Result<Value, (ErrorCode, String, Option<&str>)>); 7] = [
         ("no builder", None, Ok(json!({"routed": false, "reason": "the index builder is not running"}))),
         ("a sync", Some(Ok(Some(synced()))), Ok(json!({"routed": true, "result": {"filesChanged": 4, "sync": synced_json}}))),
-        ("a root another process owns", Some(Ok(None)), Ok(json!({"routed": true, "result": {"filesChanged": 0}}))),
+        ("a root another process owns", Some(Ok(None)), Err((ErrorCode::InternalError, "held by PID 7".into(), Some("LockUnavailableError")))),
         ("not held, absent", Some(Err(WatchSyncError::NotHeld("root is absent".into()))), Ok(not_held.clone())),
         ("not held, other writer", Some(Err(WatchSyncError::NotHeld("held by another writer".into()))), Ok(not_held)),
         ("a held lock", Some(Err(WatchSyncError::LockUnavailable("held".into()))), Err((ErrorCode::InternalError, "held".into(), Some("LockUnavailableError")))),
         ("a failure", Some(Err(WatchSyncError::Failed("boom".into()))), Err((ErrorCode::InternalError, "boom".into(), Some("Error")))),
     ];
     for (case, outcome, expected) in rows {
-        assert_eq!(sync_answer(outcome), expected, "{case}");
+        assert_eq!(sync_answer(outcome, &|| "held by PID 7".to_string()), expected, "{case}");
     }
 }

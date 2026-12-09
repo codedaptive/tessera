@@ -2,8 +2,11 @@
 
 use super::sync_answer::sync_answer;
 use super::Session;
-use ::builder::SeedOutcome;
+use crate::builder::ProjectBuilder;
+use ::builder::{SeedOutcome, SyncAnswer};
+use ::host_lock::writer::{read_writer_lock, writer_lock_held_message, writer_pid_path, WRITER_LOCK_FILE};
 use ::server_core::protocol::ErrorCode;
+use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
 
@@ -18,9 +21,11 @@ impl Session {
     /// invalid params with no name: an `op` missing, not a string or not one of the fork's ("Unknown op:
     /// <op>", `undefined` when missing); then a missing, non-string or blank `root` ("Missing root"); then a
     /// `root` that is not absolute ("The root must be an absolute path: <root>"). A fork op other than `sync` or
-    /// `seed` is not routed, and an engine with no builder routes neither. A `sync` goes to the engine's builder,
-    /// which queues it and answers when done (the request waits with it, with no timer), and `sync_answer` gives
-    /// the reply (a root the builder does not hold is not routed). A `seed` goes to the builder the same way and
+    /// `seed` is not routed, and an engine with no builder routes neither. A `sync` goes to the engine's builder
+    /// as `held_sync` says, which queues it and answers when done (the request waits with it, with no timer), and
+    /// `sync_answer` gives the reply. A root another writer process owns is the error naming that writer, worded
+    /// by `writer_lock_held_message` from the root's writer lock in the server's index folder for it (the
+    /// builder's answer carries no message for it). A `seed` goes to the builder the same way and
     /// its outcome is the routed result, a failed one too; a builder that cannot help (stopped) is not routed. It
     /// is answered only on the codegraph CLI's control connection, and its `root` is still not checked against an
     /// anchor.
@@ -55,7 +60,25 @@ impl Session {
         if op == "seed" {
             return Ok(seed_answer(builder.seed(Path::new(root))));
         }
-        sync_answer(builder.sync(Path::new(root)))
+        let root = Path::new(root);
+        let held_by = || {
+            let existing = read_writer_lock(root, WRITER_LOCK_FILE);
+            writer_lock_held_message(existing.as_ref(), &writer_pid_path(root, WRITER_LOCK_FILE))
+        };
+        sync_answer(held_sync(builder.as_ref(), root), &held_by)
+    }
+}
+
+/// `ProjectBuilder::sync` on `root`; when the builder does not hold the root, it is asked to hold it
+/// (`ensure` anchored at the root itself) and the sync is asked once more, and that second answer stands, a
+/// `NotHeld` included. Any other first answer stands as it is.
+fn held_sync(builder: &dyn ProjectBuilder, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    match builder.sync(root) {
+        Some(Err(WatchSyncError::NotHeld(_))) => {
+            builder.ensure(root, root);
+            builder.sync(root)
+        }
+        first => first,
     }
 }
 

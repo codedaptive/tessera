@@ -1,48 +1,31 @@
-//! Asking the running server's builder to sync one worktree.
+//! Asking the machine server's builder to sync one worktree.
 
-use super::first_server_connection::first_server_connection;
-use super::index_write_reply::index_write_reply;
-use crate::daemon::ServerPaths;
+use super::control_request::control_request;
+use super::ControlFailure;
 use ::builder::SyncAnswer;
 use serde_json::{json, Value};
-use std::io::BufReader;
 use std::path::Path;
-use std::time::Duration;
 
-/// The answer when the connection ends, or sends what is not JSON, before the sync's reply: the sync may have run
-/// or still be running, so it is a failure, never a reason to sync again in process.
-const CLOSED_EARLY: &str = "the CodeGraph server closed the connection before the sync finished";
-
-/// The answer when the server routed the sync but its `sync` is not a `SyncAnswer`.
+/// The failure when the server routed the sync but its `sync` is missing or is not a `SyncAnswer`.
 const NOT_AN_ANSWER: &str = "the CodeGraph server's sync reply is not a sync answer";
 
-/// Asks the server of `paths`' state dir to sync `root` through its builder: the first candidate socket whose
-/// protocol-1 hello comes within `hello_timeout` (`first_server_connection`) carries one `codegraph/indexWrite`
-/// `{op: "sync", root}` request (`index_write_reply`); the sync itself has no timeout. None when no candidate
-/// answered, the server did not route the sync (`routed: false`), or it routed it with no `sync` (another process
-/// owns the root): the caller syncs in process. Otherwise the builder's `SyncAnswer`, or Err with the error
-/// reply's message, `NOT_AN_ANSWER` or `CLOSED_EARLY`.
-pub fn request_project_sync(
-    paths: &ServerPaths,
-    root: &Path,
-    hello_timeout: Duration,
-) -> Option<Result<SyncAnswer, String>> {
-    let stream = first_server_connection(paths, hello_timeout)?;
-    match index_write_reply(BufReader::new(&stream), &stream, "sync", root) {
-        Some(reply) => answer_of(reply),
-        None => Some(Err(CLOSED_EARLY.to_string())),
-    }
+/// The builder's `SyncAnswer` for `root` from the machine server of `state_dir` (`control_request`, which reaches or
+/// starts it, its notices on stderr when `print_notices`): one `codegraph/indexWrite` `{op: "sync", root}` request;
+/// the sync itself has no timeout. Err is `control_request`'s (the server's error message, such as a held writer
+/// lock, is `Failed`), or `answer_of`'s for the reply's result.
+pub fn request_project_sync(state_dir: &Path, root: &Path, print_notices: bool) -> Result<SyncAnswer, ControlFailure> {
+    let params = json!({"op": "sync", "root": root});
+    answer_of(control_request(state_dir, "codegraph/indexWrite", "sync", params, print_notices)?)
 }
 
-/// What one `codegraph/indexWrite` sync reply means for the caller, as `request_project_sync` says; the control
-/// module's tests read replies through it.
-pub(super) fn answer_of(mut reply: Value) -> Option<Result<SyncAnswer, String>> {
-    if let Some(error) = reply.get("error") {
-        return Some(Err(error["message"].as_str().unwrap_or_default().to_string()));
+/// What one sync reply's `result` means: `routed: true` with a `sync` that is a `SyncAnswer` is that answer;
+/// `routed: false` is `Failed` with its `reason`; anything else is `Failed(NOT_AN_ANSWER)`.
+pub(super) fn answer_of(mut result: Value) -> Result<SyncAnswer, ControlFailure> {
+    if result["routed"] == json!(false) {
+        return Err(ControlFailure::Failed(result["reason"].as_str().unwrap_or_default().to_string()));
     }
-    if reply["result"]["routed"] != json!(true) {
-        return None;
-    }
-    let sync = reply["result"]["result"].get_mut("sync")?.take();
-    Some(serde_json::from_value(sync).map_err(|_| NOT_AN_ANSWER.to_string()))
+    let routed = result["routed"] == json!(true);
+    let sync = result.get_mut("result").and_then(|inner| inner.get_mut("sync")).filter(|_| routed).map(Value::take);
+    sync.and_then(|sync| serde_json::from_value(sync).ok())
+        .ok_or_else(|| ControlFailure::Failed(NOT_AN_ANSWER.to_string()))
 }

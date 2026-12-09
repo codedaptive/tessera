@@ -1,9 +1,9 @@
 //! Control of the machine server from outside it, as the fork's `server-control`: who holds the server lock
 //! and whether that holder is proven to be the server (its socket hello names the lock's pid and version).
 //! A pid that fails the proof is never signalled. A CLI also asks the running server to release a project
-//! (`request_project_release`) or to seed or sync one through its builder (`request_project_seed`,
-//! `request_project_sync`), and has it register a root over a base through its builder
-//! (`request_project_register`), run one tool for a command (`call_tool`) or answer a CLI-only command
+//! (`request_project_release`) or to seed one through its builder (`request_project_seed`), and has it sync a
+//! root (`request_project_sync`) or register a root over a base (`request_project_register`) through its builder,
+//! run one tool for a command (`call_tool`) or answer a CLI-only command
 //! (`ask_cli_command`, or `ask_cli_command_quietly` without the launcher's notices), reaching or starting it
 //! first (`control_request`, through `reach_or_start_server`, which every launcher uses).
 
