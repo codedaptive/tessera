@@ -31,7 +31,8 @@ fn kernel() -> Vec<Site> {
 }
 
 const SHIM: &str = "crates/tessera/tests/parity/bin/done-9.sh:1";
-const BY_DESIGN: &str = "ccvcslib calls by subcommand (by design: ccvcslib spawns git, at the tag Cargo.toml:53 pins): ";
+const BY_DESIGN: &str =
+    "ccvcslib calls by subcommand (by design: ccvcslib spawns git, at v0.6.8, the tag Cargo.toml:53 pins): ";
 const CALLERS: &str =
     "callers are judged by 9a alone: a crate's own git spawn with a ccvcslib subcommand reads as ccvcslib here";
 const SPAWNS: &str = "crates/vcs git spawns in the source: crates/vcs/src/spawn_git.rs:7";
@@ -65,20 +66,20 @@ fn zut_judge_git_calls() {
             vec![
                 call(&["ccting"], &["--literal-pathspecs", "ls-files", "--", "a.rs"]),
                 call(&["ccting"], &["diff"]),
-                call(&["ccting"], &["fetch", "origin"]),
+                call(&["ccting"], &["blame", "a.rs"]),
             ],
             vec![
                 assertion("9b1", true, "3 git calls from ccting seen by the shim", "parity", SHIM),
                 assertion("9b2", false, &format!("{BY_DESIGN}diff 1; {CALLERS}; {SPAWNS}; 2 calls outside ccvcslib: git \
-                    --literal-pathspecs ls-files -- a.rs (crates/vcs); git fetch origin ({UNATTRIBUTED})"), "sync, unknown",
-                    "crates/vcs/src/spawn_git.rs:7"),
+                    --literal-pathspecs ls-files -- a.rs (crates/vcs); git blame a.rs ({UNATTRIBUTED})"),
+                    "sync, unknown", "crates/vcs/src/spawn_git.rs:7"),
             ]),
         ("an unattributed call alone", kernel(),
-            vec![call(&["ccting"], &["fetch"])],
+            vec![call(&["ccting"], &["blame", "a.rs"])],
             vec![
                 assertion("9b1", true, "1 git calls from ccting seen by the shim", "parity", SHIM),
-                assertion("9b2", false, &format!("{BY_DESIGN}none; {CALLERS}; {SPAWNS}; 1 calls outside ccvcslib: git fetch \
-                    ({UNATTRIBUTED})"), "unknown", "unknown"),
+                assertion("9b2", false, &format!("{BY_DESIGN}none; {CALLERS}; {SPAWNS}; 1 calls outside ccvcslib: git \
+                    blame a.rs ({UNATTRIBUTED})"), "unknown", "unknown"),
             ]),
         ("writes fail at ccvcslib's callers", kernel(),
             vec![call(&["ccting"], &["worktree", "add", "../wt"]), call(&["ccting"], &["hash-object", "-w", "a.rs"])],
@@ -90,22 +91,23 @@ fn zut_judge_git_calls() {
             ]),
         ("all three outside kinds: owners distinct in order, site the crates/vcs spawn", kernel(),
             vec![
-                call(&["ccting"], &["fetch"]),
+                call(&["ccting"], &["blame", "a.rs"]),
                 call(&["ccting"], &["commit", "-q"]),
                 call(&["ccting"], &["config", "--bool", "core.sparseCheckout"]),
             ],
             vec![
                 assertion("9b1", true, "3 git calls from ccting seen by the shim", "parity", SHIM),
-                assertion("9b2", false, &format!("{BY_DESIGN}none; {CALLERS}; {SPAWNS}; 3 calls outside ccvcslib: git fetch \
-                    ({UNATTRIBUTED}); git commit -q (a write: server spec rule 19); git config --bool core.sparseCheckout \
-                    (crates/vcs)"), "sync, server, unknown", "crates/vcs/src/spawn_git.rs:7"),
+                assertion("9b2", false, &format!("{BY_DESIGN}none; {CALLERS}; {SPAWNS}; 3 calls outside ccvcslib: git \
+                    blame a.rs ({UNATTRIBUTED}); git commit -q (a write: server spec rule 19); git config --bool \
+                    core.sparseCheckout (crates/vcs)"), "sync, server, unknown", "crates/vcs/src/spawn_git.rs:7"),
             ]),
         ("a write and an unattributed call: the write's site", kernel(),
-            vec![call(&["ccting"], &["fetch"]), call(&["ccting"], &["init"])],
+            vec![call(&["ccting"], &["blame", "a.rs"]), call(&["ccting"], &["init"])],
             vec![
                 assertion("9b1", true, "2 git calls from ccting seen by the shim", "parity", SHIM),
-                assertion("9b2", false, &format!("{BY_DESIGN}none; {CALLERS}; {SPAWNS}; 2 calls outside ccvcslib: git fetch \
-                    ({UNATTRIBUTED}); git init (a write: server spec rule 19)"), "sync, server, unknown", CALLER_SITES),
+                assertion("9b2", false, &format!("{BY_DESIGN}none; {CALLERS}; {SPAWNS}; 2 calls outside ccvcslib: git \
+                    blame a.rs ({UNATTRIBUTED}); git init (a write: server spec rule 19)"), "sync, server, unknown",
+                    CALLER_SITES),
             ]),
         ("two crates/vcs spawns: the site joins them", two_spawns,
             vec![call(&["ccting"], &["config", "--bool", "core.sparseCheckout"])],
@@ -126,11 +128,14 @@ fn zut_judge_git_calls() {
                 assertion("9b2", true, &format!("{BY_DESIGN}config 1, ls-files 1; {CALLERS}; {NO_SPAWNS}"), "", ""),
             ]),
         ("kernel gone with an unattributed call", distractors(),
-            vec![call(&["ccting"], &["config", "--bool", "core.sparseCheckout"]), call(&["ccting"], &["fetch"])],
+            vec![
+                call(&["ccting"], &["config", "--bool", "core.sparseCheckout"]),
+                call(&["ccting"], &["blame", "a.rs"]),
+            ],
             vec![
                 assertion("9b1", true, "2 git calls from ccting seen by the shim", "parity", SHIM),
                 assertion("9b2", false, &format!("{BY_DESIGN}config 1; {CALLERS}; {NO_SPAWNS}; 1 calls outside ccvcslib: \
-                    git fetch ({UNATTRIBUTED})"), "unknown", "unknown"),
+                    git blame a.rs ({UNATTRIBUTED})"), "unknown", "unknown"),
             ]),
     ] {
         assert_eq!(judge_git_calls(&calls, &sites), want, "{case}");
