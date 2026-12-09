@@ -45,20 +45,21 @@ pub(super) fn answers(server: &Server, root: &Path, tool: &str, args: Value, wor
     (value, text)
 }
 
-// `double(3)` in src/lib.rs binds by exact name across files: a plain `use` binds no name
-// (match_rust_use_bound_name.rs:106-114), so SPEC rule 50 marks it name-only. `owner` calls `helper` in the same file;
-// `bound` has no callers. Both are complete, and every fixture(false) file is Rust, so none is not-indexed (SPEC rule 46).
-/// The completeness JSON and text line for a complete answer.
+/// The completeness JSON and text line for a complete answer. `owner` calls `helper` in its own file and `bound` has no
+/// callers, so theirs are complete; every `fixture(false)` file is Rust, so none is not-indexed (SPEC rule 46).
 pub(super) fn complete() -> (Value, &'static str) {
     (json!({"complete": true, "reasons": []}), "Complete.")
 }
 
-/// The completeness JSON and text line for one name-only edge.
+/// The completeness JSON and text line for one name-only edge. `double(3)` in src/lib.rs binds to src/a.rs's `double`
+/// by exact name, because a plain `use` binds no name (match_rust_use_bound_name.rs:106-114); SPEC rule 50 marks an
+/// exact-match call edge from another file name-only.
 pub(super) fn name_only() -> (Value, &'static str) {
     (json!({"complete": false, "reasons": [{"kind": "name-only", "detail": "1 edge bound by name only"}]}), "May be missing edges: 1 edge bound by name only")
 }
 
-/// When expected is present, pin its JSON and line before the `Index:` lines; otherwise neither is owed.
+/// `None`: no `completeness` key and no completeness line. `Some((json, line))`: `completeness` equals `json`, and
+/// `line` comes just before the `Index:` lines.
 pub(super) fn assert_completeness(value: &Value, text: &str, expected: Option<(Value, &str)>) {
     let Some((json, line)) = expected else {
         assert!(value.get("completeness").is_none());
