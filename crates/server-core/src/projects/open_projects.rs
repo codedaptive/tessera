@@ -9,8 +9,8 @@ use std::time::Duration;
 /// folder (spec rule 39), so one root's indexes under two folder names never share a handle. A project is opened
 /// on the first call that needs it (`open`, `open_in`), kept while it is used, and closed once it has gone unused
 /// for the idle timeout (`close_idle`, run by `spawn_idle_closer`) unless the pin check calls its root pinned
-/// (`set_pin_check`), or when a client asks (`release`, `release_in`), pinned or not. There is no cap on how many
-/// are open: the idle close is the only bound, as in the fork.
+/// (`set_pin_check`), or when a client asks (`release`, `release_in`, `release_fenced_in`), pinned
+/// or not. There is no cap on how many are open: the idle close is the only bound, as in the fork.
 pub struct OpenProjects {
     /// Opens a project from the server's own data folder.
     pub(super) opener: ProjectOpener,
@@ -19,7 +19,8 @@ pub struct OpenProjects {
     /// None: never close a project for being idle.
     pub(super) idle: Option<Duration>,
     pub(super) table: Mutex<ProjectTable>,
-    /// Signalled on every change to the table, so the idle closer re-reads its next deadline.
+    /// Signalled on every change to the table, so the idle closer re-reads its next deadline and an `open_in` held
+    /// by a fence (`release_fenced_in`) looks again.
     pub(super) changed: Condvar,
     /// Told the root and folder key of each row the table lets go of (`with_release_hook_in`); None: nobody is
     /// told.
