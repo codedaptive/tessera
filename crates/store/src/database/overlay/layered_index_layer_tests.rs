@@ -34,7 +34,7 @@ mod integration {
                     Err(StoreError::StaleLayer { layer: l, pinned: Some(p), base: b })
                         if l == LayerId::new(&path) && p == old && b == new));
                 assert_eq!(layer.layer_id().path(), path);
-                layer.clear_overlay().unwrap();
+                layer.clear_overlay_removing(&[]).unwrap();
                 assert!(matches!(IndexLayer::$method(&layer),
                     Err(StoreError::StaleLayer { layer: l, pinned: None, base: b })
                         if l == LayerId::new(&path) && b == new));

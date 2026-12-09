@@ -13,10 +13,10 @@ use super::overlay_tables::OVERLAY_TABLES;
 /// - adds the nullable `unresolved_refs.copy_ordinal`; the add finds the column present on a file the declared table
 ///   created. A full index's rows keep NULL, which is right: an index holds no copies.
 /// - on an overlay (its `LAYER_KIND_KEY` is `LAYER_KIND_OVERLAY`) that holds any `reference_overrides` row, deletes
-///   every row of `OVERLAY_TABLES` and its pin (`BASE_CONTENT_REVISION_KEY`), as `LayeredStore::clear_overlay` does.
-///   Such an overlay may hold copies of base references (written by `copy_base_references` at version 8), which would
-///   keep `copy_ordinal` NULL and read as the overlay's own rows while the override still hides their base rows, so
-///   the merged view would change. Cleared and unpinned, it answers `StoreError::StaleLayer` until it is rebuilt
+///   every row of `OVERLAY_TABLES` and its pin (`BASE_CONTENT_REVISION_KEY`), as `LayeredStore::clear_overlay_removing`
+///   does. Such an overlay may hold copies of base references (written by `copy_base_references` at version 8), which
+///   would keep `copy_ordinal` NULL and read as the overlay's own rows while the override still hides their base rows,
+///   so the merged view would change. Cleared and unpinned, it answers `StoreError::StaleLayer` until it is rebuilt
 ///   (server spec rule 11: the layer is brought up to date before it answers). An overlay with no override holds no
 ///   copy and only gains the column. A fresh file has no layer kind when the ladder runs, so nothing is deleted.
 ///

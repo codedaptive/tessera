@@ -29,7 +29,7 @@ mod integration {
         let (dir, base) = writer("pin-none");
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
         let revision = IndexLayer::content_revision(layer.base.as_ref()).unwrap();
-        layer.clear_overlay().unwrap();
+        layer.clear_overlay_removing(&[]).unwrap();
         assert!(matches!(layer.require_current_pin(),
             Err(StoreError::StaleLayer { layer, pinned: None, base: b })
                 if layer == LayerId::new(dir.join("overlay.db")) && b == revision));

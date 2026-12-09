@@ -12,7 +12,6 @@
 
 mod base_pin;
 mod belongs_to_base;
-mod clear_overlay;
 mod clear_overlay_removing;
 mod content_paths;
 mod copy_base_key_groups;
@@ -145,8 +144,6 @@ mod base_pin_tests;
 mod belongs_to_base_tests;
 #[cfg(test)]
 mod clear_overlay_removing_tests;
-#[cfg(test)]
-mod clear_overlay_tests;
 #[cfg(test)]
 mod copy_base_key_groups_tests;
 #[cfg(test)]

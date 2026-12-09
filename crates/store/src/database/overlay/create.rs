@@ -14,11 +14,11 @@ impl LayeredStore {
     /// Create an overlay file at `overlay_path` over `base`: a new store file (and its folder when missing), marked
     /// `LAYER_KIND_OVERLAY` and pinned to `base`'s current content revision, so the new, empty overlay is current.
     /// A path where anything already exists is `StoreError::LayerExists` and is left as it is: an existing index is
-    /// never turned into an overlay, and an existing overlay is rebuilt with `LayeredStore::clear_overlay` instead.
-    /// The base's revision is read before the file is made, so a failing base creates nothing. The kind is written
-    /// before the pin: a create that stops between them leaves an unpinned overlay, which reads as stale. The new
-    /// file's BM25 counts start built (`clear_search_counts_pending` on the pending flag the writer open sets on a new
-    /// file): it holds no nodes, so its counts are complete, and every later batch writes its own.
+    /// never turned into an overlay, and an existing overlay is rebuilt with `LayeredStore::clear_overlay_removing`
+    /// instead. The base's revision is read before the file is made, so a failing base creates nothing. The kind is
+    /// written before the pin: a create that stops between them leaves an unpinned overlay, which reads as stale. The
+    /// new file's BM25 counts start built (`clear_search_counts_pending` on the pending flag the writer open sets on a
+    /// new file): it holds no nodes, so its counts are complete, and every later batch writes its own.
     pub fn create(
         overlay_path: &Path,
         base: Box<dyn OverlayBase>,
