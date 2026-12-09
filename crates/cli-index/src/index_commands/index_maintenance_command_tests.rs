@@ -82,11 +82,10 @@ fn rit_a_help_flag_after_the_end_marker_is_a_path_not_a_help_request() {
 fn rit_a_failed_command_names_itself_and_a_quiet_sync_stays_silent() {
     let tmp = TempDir::new("cli-maintenance-failure");
     let home = TempDir::new("cli-maintenance-failure-home");
-    std::fs::write(tmp.join("a.py"), "def alpha():\n    return 1\n").unwrap();
-    let env = ServeEnv { home: Some(home.path.clone()), no_watchdog: Some("1".into()), ppid_poll: Some("0".into()), ..ServeEnv::default() };
-    assert_eq!(maintenance("init", &["--yes"], &tmp.path, &env).0, 0);
-    // A relative state dir is refused only after the project is confirmed initialized.
-    let broken = ServeEnv { state_dir: Some("relative".into()), ..env };
+    ::store::location::create_directory(&tmp.path).unwrap();
+    ::store::Store::open_writer(&::store::location::database_path(&tmp.path)).unwrap().close().unwrap();
+    // A relative state dir is refused only after the project is confirmed initialized, before any request.
+    let broken = ServeEnv { home: Some(home.path.clone()), state_dir: Some("relative".into()), ..ServeEnv::default() };
     let (status, _, err) = maintenance("index", &[], &tmp.path, &broken);
     assert_eq!(status, 1);
     assert!(err.starts_with("[ERR] Failed to index: CODEGRAPH_STATE_DIR must be an absolute path"), "{err}");
@@ -94,18 +93,6 @@ fn rit_a_failed_command_names_itself_and_a_quiet_sync_stays_silent() {
     let (status, _, err) = maintenance("sync", &[], &tmp.path, &broken);
     assert_eq!(status, 1);
     assert!(err.starts_with("[ERR] Failed to sync: "), "{err}");
-}
-
-#[test]
-fn rit_an_init_io_failure_prints_the_clack_error_line_on_the_rail() {
-    // A project root that is a regular file: creating `<root>/.codegraph` fails with ENOTDIR after the intro.
-    let tmp = TempDir::new("cli-maintenance-init-failure");
-    let home = TempDir::new("cli-maintenance-init-failure-home");
-    let root = tmp.join("not-a-folder");
-    std::fs::write(&root, "").unwrap();
-    let env = ServeEnv { home: Some(home.path.clone()), ..ServeEnv::default() };
-    assert_eq!(maintenance("init", &[root.to_str().unwrap()], &tmp.path, &env), (1,
-        "T  Initializing CodeGraph\n|\nx  Failed: Not a directory (os error 20)\n".to_string(), String::new()));
 }
 
 mod integration {

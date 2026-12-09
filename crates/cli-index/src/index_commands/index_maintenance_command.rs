@@ -15,7 +15,8 @@ use std::io::{self, BufRead, Write};
 use std::path::Path;
 
 /// Parses and dispatches init, uninit, index or sync, returning command status with command-specific diagnostic streams.
-/// These commands neither start the machine server nor compose store/search internals in the CLI.
+/// Past their local refusals and checks, each asks the machine server's builder, reaching or starting the server,
+/// and the builder does every data-folder write; the CLI composes no store or index internals.
 pub fn index_maintenance_command(
     command: &str, args: &[String], cwd: &Path, env: &ServeEnv, g: &Glyphs,
     input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
@@ -51,7 +52,7 @@ fn dispatch_index_command(
         },
         "index" => run_index(cwd, options, env, g, out, err),
         "sync" => run_sync(&resolve_project_path(options.path.as_deref(), cwd), options, env, g, out, err),
-        "uninit" => run_uninit(&resolve_project_path(options.path.as_deref(), cwd), options, g, input, out),
+        "uninit" => run_uninit(&resolve_project_path(options.path.as_deref(), cwd), options, env, g, input, out, err),
         _ => { let _ = writeln!(err, "error: unknown command '{command}'"); Ok(1) },
     }
 }

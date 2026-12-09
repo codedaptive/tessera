@@ -55,6 +55,22 @@ fn catch_up_layer_after_stop_answers_none() {
 }
 
 #[test]
+fn init_index_and_remove_index_after_stop_answer_none() {
+    let builder = on_demand();
+    builder.stop();
+    let root = Path::new("/r");
+    let rows = [
+        ("init", builder.init(root, Some(".cg")).is_none()),
+        ("index", builder.index(root, None, true).is_none()),
+        ("remove_index", builder.remove_index(root, Some(".cg")).is_none()),
+    ];
+    for (case, answered_none) in rows {
+        assert!(answered_none, "{case}");
+    }
+    assert!(matches!(*builder.slot.lock().unwrap(), BuilderSlot::Stopped));
+}
+
+#[test]
 fn maintenance_after_stop_answers_none() {
     let builder = on_demand();
     builder.stop();
