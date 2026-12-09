@@ -24,7 +24,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - **When deployed, it always wins.**
    - **When not deployed,** callers pass the path themselves.
    - **Either way, a call on a registered folder is answered over its base.** The folder's own rows answer where it has them, its base's rows answer the rest, and the two are merged into one answer that covers the whole repo (rule 11).
-8. **No security or access control of Tessera's own** beyond the repo anchor. The fork's own refusals stay, since Tessera answers as the fork does (MISSION): a call whose path, or the index root it resolves to, is a sensitive system directory is refused in the fork's words, on every tool call that opens an index (fork 4fdda779 `src/mcp/tools.ts:2696-2705`, `:2736`, `:2955`).
+8. **No security or access control of Tessera's own** beyond the repo anchor. The fork's own refusals stay, since Tessera answers as the fork does (MISSION): a call whose path, or the index root it resolves to, is a sensitive system directory is refused in the fork's words, on every tool call that opens an index (fork 4fdda779 `src/mcp/tools.ts:2696-2705`, `:2736`, `:2955`). The fork's private state stays too, and it is not access control in this rule's sense, which is about the calls that are answered. The state folder, the lock and record files written in it, and the socket or pipe belong to the user who runs the server alone: on Unix by the fork's modes (0700 and 0600; fork 4fdda779 `src/extensions/host/server/state-dir.ts:109`, `src/mcp/daemon.ts:282`), and on Windows, where those modes do nothing, by owner-only access, their Windows form (MISSION, Done 10).
 
 ## Index building
 

@@ -650,8 +650,9 @@ These are responsibility mappings, not claims that every fork feature is registe
   refused outer index takes no builder hold (the fork's tools.ts:3007-3012). An already-open index held by the builder with cached
   freshness skips ensure IPC when schema-aware selection finds an initialized index, no `rebuild.pid` is present,
   and no `.git` entry intervenes between the requested path and that index's root. `Building`
-  returns success-shaped guidance without running the handler, except when a decoded `rebuild.pid`
-  at the outcome root has mode `rebuild`, allowing the handler to use the existing index.
+  returns success-shaped guidance without running the handler, except when the server's selection finds an index
+  at the outcome root (an index only above it does not count) or a decoded `rebuild.pid` at the outcome root
+  has mode `rebuild`; then the handler answers from the existing index.
   Unbuilt-directory and unseeded-worktree guidance use server-owned outcome metadata and local server
   state, exercised through `RecordingBuilder`. The production adapter
   (`crates/server-host/src/builder/project_ensure_outcome_from_sync.rs`) maps sync's `NoIndex { worktree, unbuilt }`
