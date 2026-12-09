@@ -82,8 +82,7 @@ fn run_seed<'a>(
     let deadline = Instant::now() + shared.options.timing.open_wait;
     let (state, outcome) = await_job_until(shared, state, &id, Some(deadline), &|_| None);
     // A wait that ended at the deadline or a stop is a `Failed` too: a job still in the queue has not finished.
-    let queue = state.queue.state();
-    if queue.running.iter().chain(&queue.waiting).any(|job| job.id == id) {
+    if state.queue.find_queued(|job| job.id == id).is_some() {
         return EnsureOutcome::Building { root };
     }
     drop(state);

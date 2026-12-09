@@ -18,7 +18,8 @@
 //! `tsconfig.json`-only sync reopening the callers its path aliases bind, the index status and framework metadata
 //! written by builds and syncs, registry project listing, pinning, unpinning and removal over real record files,
 //! detection context's bounded file reads, named-path cancellation, sidecar and partial-git outcomes, and the
-//! builder's named-path sync, refusals and foreign-writer contention, its bounded `catchUpLayer` wait, the
+//! builder's named-path sync, refusals and foreign-writer contention, its bounded `catchUpLayer` wait and the client's
+//! reading of each `catchUpLayer` answer from a stand-in builder, the
 //! not-indexed counts a cold build, a whole-tree sync, a fold and a whole-folder layer write and a named-path sync
 //! leaves, a file read only by the fallback walker counted once in not-indexed, worktree teardown maintenance,
 //! a worktree's repository located from its `.git` file or the record, the stamped seed nonce and copied-in mark
@@ -26,6 +27,7 @@
 
 mod build_stamp;
 mod builder_catch_up_layer;
+mod builder_client_catch_up_layer;
 mod builder_cold_build_delay;
 mod builder_hold_folder;
 mod builder_index_requests;

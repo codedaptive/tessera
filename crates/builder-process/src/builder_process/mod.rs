@@ -18,6 +18,9 @@
 //! (`ClientShared`, `ClientState`, the `RunningBuilder` and each `BuildAsk`), the child's start and reader thread
 //! (`spawn_builder`, `read_builder`, `supervise`), and the steps they share (`client_rpc`, `when_up`, `ensure_with`,
 //! `apply_message`, `record_outcome`, `resend_asks`, `builder_exited`, `schedule_restart`, `client_key`).
+//!
+//! For tests (and, under the `test-support` feature, other crates' tests), `stand_in_builder` runs a `/bin/sh`
+//! stand-in builder through a client.
 
 mod apply_message;
 mod build_ask;
@@ -98,12 +101,12 @@ pub use builder_client_timings::BuilderClientTimings;
 pub use builder_process_options::BuilderProcessOptions;
 pub use layer_readiness::LayerReadiness;
 pub use run_builder::run_builder;
+#[cfg(any(test, feature = "test-support"))]
+pub mod stand_in_builder;
 #[cfg(test)]
 mod builder_client_test_support;
 #[cfg(test)]
 mod apply_message_tests;
-#[cfg(test)]
-mod builder_client_catch_up_layer_tests;
 #[cfg(test)]
 mod builder_client_catch_up_layer_in_tests;
 #[cfg(test)]

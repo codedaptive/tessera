@@ -15,7 +15,6 @@ impl BuilderQueue {
         let index = pick_next(&self.waiting, self.clock.now_ms())?;
         let job = self.waiting.remove(index);
         self.running = Some(job.clone());
-        self.running_cancelled = false;
         Some(job)
     }
 }

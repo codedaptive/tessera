@@ -30,7 +30,6 @@ impl BuilderQueue {
             clock,
             waiting: Vec::new(),
             running: None,
-            running_cancelled: false,
             closed: false,
             last_stamp: (0, 0),
             _lease: lease,

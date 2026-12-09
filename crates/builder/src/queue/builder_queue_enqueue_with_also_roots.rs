@@ -13,7 +13,7 @@ impl BuilderQueue {
     /// release finds it however a root is spelled later; return the id of the job that will do it. A `Sync` of a
     /// root and folder that already have one waiting returns that job's id and writes nothing (the fork's
     /// coalescing, keyed by root and folder); every other call writes a job into the queue file, where it waits
-    /// until it is leased, cancelled, or a later builder runs it. A `Kit` error can come after the write
+    /// until it is leased or a later builder runs it. A `Kit` error can come after the write
     /// (`submit`): the job then runs anyway, so enqueuing again on an error can queue it twice. A closed queue
     /// returns `Stopping` without coalescing or writing (4fdda779 queue.ts:100).
     pub fn enqueue_with_also_roots(

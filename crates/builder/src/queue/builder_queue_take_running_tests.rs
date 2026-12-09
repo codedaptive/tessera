@@ -2,7 +2,7 @@ use super::queue_test_support::open_queue;
 use super::{BuilderQueueError, JobKind};
 
 #[test]
-fn takes_only_the_running_job_and_its_cancelled_mark() {
+fn takes_only_the_running_job() {
     let (_dir, _clock, mut queue) = open_queue("take-running");
     let not_running = |id: &str| Err(BuilderQueueError::NotRunning { id: id.to_string() });
     assert_eq!(queue.take_running("nope"), not_running("nope"));
@@ -10,9 +10,6 @@ fn takes_only_the_running_job_and_its_cancelled_mark() {
     queue.lease().unwrap();
     assert_eq!(queue.take_running("other"), not_running("other"));
     assert!(queue.running.is_some(), "a wrong id keeps the running job");
-    queue.running_cancelled = true;
-    let (job, cancelled) = queue.take_running(&id).unwrap();
-    assert_eq!((job.id, cancelled), (id, true));
+    assert_eq!(queue.take_running(&id).unwrap().id, id);
     assert!(queue.running.is_none());
-    assert!(!queue.running_cancelled, "the mark goes with the job");
 }

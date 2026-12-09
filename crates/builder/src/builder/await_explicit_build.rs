@@ -112,8 +112,7 @@ fn finish(
 
 /// Whether job `id` is still running or waiting in the queue (a wait the service's stop ended early).
 fn job_unfinished(state: &ServiceState, id: &str) -> bool {
-    let queue = state.queue.state();
-    queue.running.into_iter().chain(queue.waiting).any(|job| job.id == id)
+    state.queue.find_queued(|job| job.id == id).is_some()
 }
 
 /// Updates `errors.log` in the data folder of `root` in `key`'s folder with `result`, stamped now.

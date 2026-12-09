@@ -19,7 +19,7 @@ use super::{QueueClock, QueuedJob};
 /// lease on the file for as long as it lives, so one builder at a time uses it, and it claims every row as it
 /// is written (intake passes `usize::MAX` as the claim's limit, so one claim takes every waiting row, in stamp
 /// order; the Kit's claim has no priority order), keeping the order and the waiting list itself. A row is
-/// finished when its job completes, fails or is cancelled.
+/// finished when its job completes or fails.
 pub struct BuilderQueue {
     pub(super) kit: QueueKit<PersistenceKitBackend>,
     pub(super) path: PathBuf,
@@ -27,8 +27,6 @@ pub struct BuilderQueue {
     /// Claimed jobs not started, in enqueue order.
     pub(super) waiting: Vec<QueuedJob>,
     pub(super) running: Option<QueuedJob>,
-    /// The running job's root was cancelled while it ran: its failure is not retried.
-    pub(super) running_cancelled: bool,
     /// Set by `close`: refuse submissions, retries and leases, keeping waiting jobs for the next builder.
     pub(super) closed: bool,
     /// The stamp of the last job written or read back (`next_stamp`).
