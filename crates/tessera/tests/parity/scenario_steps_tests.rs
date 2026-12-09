@@ -1,5 +1,5 @@
 //! Contract tests for the scenario step helpers sourced through bin/lib.sh.
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
@@ -18,7 +18,10 @@ fn run(script: &str) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child.stdin.take().unwrap().write_all(b"caller input\n").unwrap();
+    if let Err(e) = child.stdin.take().unwrap().write_all(b"caller input\n") {
+        // If the child has already exited when this write runs, it fails with BrokenPipe; no test reads its input.
+        assert_eq!(e.kind(), ErrorKind::BrokenPipe, "stdin write: {e}");
+    }
     child.wait_with_output().unwrap()
 }
 
