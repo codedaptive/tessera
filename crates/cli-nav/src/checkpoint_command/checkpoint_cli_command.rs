@@ -30,7 +30,7 @@ impl CliCommand for CheckpointCliCommand {
     /// opened through the server's table in the request's data folder (`folder`, its raw `CODEGRAPH_DIR`): the warning of a rebuild in progress, then the checkpoint with its index
     /// state (`print_checkpoint`).
     /// `--fresh` first has `call.fresh_sync` hold the root, then syncs through it (`fresh_checkpoint`), bounded by the request's
-    /// CODEGRAPH_FRESH_TIMEOUT_MS; a server with no builder, or a sync that fails, is the command's failure line,
+    /// CODEGRAPH_FRESH_TIMEOUT_MS; a server with no builder, a root in a data folder other than the server's own (no fresh-sync handle), or a sync that fails, is the command's failure line,
     /// exit 1. A sync still running at that bound is waited for after the checkpoint is printed, up to the
     /// request's CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS (10 minutes by default, at most 1 hour), so the answer waits
     /// too; past it, one stderr line says the sync keeps running in the index builder. Glyphs are the request's.
