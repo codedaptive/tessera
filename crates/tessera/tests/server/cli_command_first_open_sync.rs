@@ -93,7 +93,7 @@ fn zit_cli_command_first_open_queues_one_catch_up() {
     let builder = Arc::new(BuilderOnDemand::new(&launcher, &state));
     let releaser = builder.clone();
     let projects = OpenProjects::new(Arc::new(::tool_support::project::open_indexed_project), None)
-        .with_release_hook(Arc::new(move |root: &Path| releaser.release(root)));
+        .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| releaser.release(root)));
     let engine = Engine::new(::cli::registry::tool_registry(), projects).with_builder(builder.clone());
     let daemon = Daemon::start(&ServerPaths::for_state_dir(&state).unwrap(), engine, "test", None).unwrap();
     let mut writer = UnixStream::connect(&daemon.socket_path).unwrap();
