@@ -7,7 +7,7 @@ use ::cli_support::Glyphs;
 use std::io::{self, Write};
 
 /// Prints a sync's warnings and the pinned success summary, or returns a failure for the command's diagnostic.
-/// The answer is the server builder's when it routed the sync, else the in-process result's (`SyncAnswer::from`).
+/// The answer is the server builder's, as `request_project_sync` returns it.
 /// Pending-reference output waits for the owner's pending-only recovery contract.
 pub(super) fn print_sync_result(answer: &SyncAnswer, g: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> io::Result<()> {
     for warning in &answer.warnings { writeln!(err, "{} {warning}", g.warn)?; }

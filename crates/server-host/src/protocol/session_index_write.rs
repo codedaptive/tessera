@@ -24,7 +24,7 @@ impl Session {
     /// `seed` is not routed, and an engine with no builder routes neither. A `sync` goes to the engine's builder
     /// as `held_sync` says, which queues it and answers when done (the request waits with it, with no timer), and
     /// `sync_answer` gives the reply. A root another writer process owns is the error naming that writer, worded
-    /// by `writer_lock_held_message` from the root's writer lock in the server's index folder for it (the
+    /// by `writer_lock_held_message` from the root's writer lock in its default index folder (the
     /// builder's answer carries no message for it). A `seed` goes to the builder the same way and
     /// its outcome is the routed result, a failed one too; a builder that cannot help (stopped) is not routed. It
     /// is answered only on the codegraph CLI's control connection, and its `root` is still not checked against an
