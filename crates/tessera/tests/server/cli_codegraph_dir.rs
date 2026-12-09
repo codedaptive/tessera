@@ -51,9 +51,18 @@ impl Fixture {
     }
 
     fn start(&self) -> Server {
+        self.start_with_folder(None)
+    }
+
+    fn start_with_folder(&self, folder: Option<&str>) -> Server {
         let server = Server::outside_root();
-        // Start the detached server without opening either fixture index or inheriting the CLI's override.
-        let output = server.command(&self.temp.path).env_remove("CODEGRAPH_DIR").args(["status", "-j"]).output().unwrap();
+        // Start the detached server without opening either fixture index.
+        let mut command = server.command(&self.temp.path);
+        match folder {
+            Some(folder) => command.env("CODEGRAPH_DIR", folder),
+            None => command.env_remove("CODEGRAPH_DIR"),
+        };
+        let output = command.args(["status", "-j"]).output().unwrap();
         assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
         server
     }
@@ -84,9 +93,41 @@ fn build(root: &Path) {
 }
 
 fn cli(server: &Server, root: &Path, args: &[&str]) -> String {
-    let output = server.command(root).env("CODEGRAPH_DIR", ".custom").args(args).output().unwrap();
+    cli_with_folder(server, root, args, Some(".custom"))
+}
+
+fn cli_with_folder(server: &Server, root: &Path, args: &[&str], folder: Option<&str>) -> String {
+    let mut command = server.command(root);
+    match folder {
+        Some(folder) => command.env("CODEGRAPH_DIR", folder),
+        None => command.env_remove("CODEGRAPH_DIR"),
+    };
+    let output = command.args(args).output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
     String::from_utf8(output.stdout).unwrap()
+}
+
+#[test]
+fn zit_unset_cli_folder_ignores_the_servers_folder() {
+    let _slot = process_slot(false);
+    let fixture = Fixture::new(false);
+    let server = fixture.start_with_folder(Some(".srv"));
+    let output = cli_with_folder(&server, &fixture.root, &["status", "-j"], None);
+    let status: Value = serde_json::from_str(&output).unwrap();
+    assert_eq!(status["indexPath"], json!(fixture.root.join(".codegraph")), "{status}");
+    assert_eq!(status["initialized"], true, "{status}");
+    assert_eq!(status["fileCount"], 2, "{status}");
+}
+
+#[test]
+#[ignore = "the tools lane opens a CLI tool call's root with SessionCall.cli_folder (Orc #22488); un-ignore when it lands"]
+fn zit_tool_call_answers_from_cli_folder() {
+    let _slot = process_slot(false);
+    let fixture = Fixture::new(true);
+    let server = fixture.start();
+    let answer = cli(&server, &fixture.root, &["explore", "customOnly"]);
+    assert!(answer.contains("custom_only.ts"), "{answer}");
+    assert!(!answer.contains("default_only.ts"), "{answer}");
 }
 
 #[test]
