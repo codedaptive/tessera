@@ -15,7 +15,7 @@ pub(crate) fn with_index_writer<T>(
     root: &Path, db_path: &Path, mode: &str, work: impl FnOnce() -> io::Result<T>,
 ) -> io::Result<T> {
     // The folder `database_path` chose `db_path` by, so a copied holder is judged against that folder.
-    let folder = std::env::var("CODEGRAPH_DIR").ok();
+    let folder = ::host_lock::writer::process_index_folder();
     let _writer = match try_acquire_writer_lock_at_path_in(root, &db_path.with_file_name(WRITER_LOCK_FILE), mode,
         folder.as_deref(), || read_index_identity_at_database(db_path))? {
         WriterAcquire::Acquired { pid_path, .. } => CommandWriter(pid_path),

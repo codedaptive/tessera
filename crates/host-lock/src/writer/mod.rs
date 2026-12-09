@@ -3,7 +3,8 @@
 //! `rebuild.pid`, taken by a rebuild or CLI sync) in the selected index folder holds the writer's record.
 //! Records carry the root and, when readable, an index identity and process start time for detecting copied
 //! indexes and reused PIDs. CLI selected-target calls use that database's identity; root-based public APIs
-//! use the project's default database, which need not be the selected database.
+//! use the project's database in the process's own folder (`CODEGRAPH_DIR`, `process_index_folder`, as the
+//! store resolves it), which need not be the selected database.
 //! The copied-index rule checks the recorded root and identities against the caller-selected identity,
 //! including the recorded root's current index directory and database (in the caller's index folder,
 //! the default folder when None). Matching identities exempt a record because a holder can follow replacements
@@ -14,7 +15,8 @@
 //! A detected reused PID is foreign regardless of those exemptions.
 //! The `_at_path` forms that judge a holder at an explicit path (read, mark, test, and
 //! `try_acquire_writer_lock_at_path_in` to take) take the caller's index folder name with its index identity
-//! (None: the default folder); `try_acquire_writer_lock_at_path` and the root-based forms pass None.
+//! (None: the default folder); `try_acquire_writer_lock_at_path` passes None, and the root-based forms pass the
+//! process's own folder, the same one their lock path (`writer_pid_path`) is in.
 
 mod decode_writer_lock;
 mod index_identity;
@@ -41,6 +43,7 @@ pub mod read_writer_lock_at_path;
 pub mod mark_writer_ready_at_path;
 pub mod is_rebuild_in_progress_at_path;
 pub mod with_rebuild_locks_at_database;
+pub mod process_index_folder;
 mod writer_lock_info_stamped_with_identity;
 pub(crate) use is_foreign_lock_record_with_identity::is_foreign_lock_record_with_identity;
 pub use read_index_identity_at_database::read_index_identity_at_database;
@@ -51,6 +54,7 @@ pub use read_writer_lock_at_path::read_writer_lock_at_path;
 pub use mark_writer_ready_at_path::mark_writer_ready_at_path;
 pub use is_rebuild_in_progress_at_path::is_rebuild_in_progress_at_path;
 pub use with_rebuild_locks_at_database::with_rebuild_locks_at_database;
+pub use process_index_folder::process_index_folder;
 pub use decode_writer_lock::decode_writer_lock;
 pub use index_identity::IndexIdentity;
 pub use is_foreign_lock_record::is_foreign_lock_record;
