@@ -286,6 +286,8 @@ mod hold_key_of_tests;
 #[cfg(test)]
 mod hold_root_tests;
 #[cfg(test)]
+mod integration;
+#[cfg(test)]
 mod kind_name_tests;
 #[cfg(test)]
 mod lock_unavailable_tests;
@@ -329,8 +331,6 @@ mod release_hold_tests;
 mod release_root_tests;
 #[cfg(test)]
 mod root_key_tests;
-#[cfg(test)]
-mod run_cold_build_tests;
 #[cfg(test)]
 mod run_job_tests;
 #[cfg(test)]

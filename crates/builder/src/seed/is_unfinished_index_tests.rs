@@ -20,19 +20,20 @@ pub(super) mod integration {
         store.close().unwrap();
     }
 
-    fn database_file(root: &Path, bytes: &[u8]) {
+    /// Writes `bytes` as the database file of `root`; empty bytes are a build killed before its schema.
+    pub(in super::super) fn database_file(root: &Path, bytes: &[u8]) {
         let db = database_path(root);
         std::fs::create_dir_all(db.parent().unwrap()).unwrap();
         std::fs::write(db, bytes).unwrap();
     }
 
     #[test]
-    fn zit_is_unfinished_index_reads_the_build_state() {
+    fn zit_is_unfinished_index_is_true_only_before_the_schema() {
         let rows: [(&str, fn(&Path), bool); 8] = [
             ("no file", |_| {}, true),
-            ("indexing", |root| index_with_state(root, Some("indexing")), true),
-            ("complete", |root| index_with_state(root, Some("complete")), false),
-            ("no state row", |root| index_with_state(root, None), true),
+            ("schema with indexing state", |root| index_with_state(root, Some("indexing")), false),
+            ("schema with complete state", |root| index_with_state(root, Some("complete")), false),
+            ("schema with no state row", |root| index_with_state(root, None), false),
             ("0-byte file", |root| database_file(root, b""), true),
             ("not SQLite", |root| database_file(root, b"this file is plain text, not a SQLite database\n"), false),
             ("directory", |root| std::fs::create_dir_all(database_path(root)).unwrap(), false),

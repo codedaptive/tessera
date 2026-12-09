@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 pub enum SeedOutcome {
     /// `{"kind":"seeded","root"}`: the worktree `root` now has an index copied from a sibling worktree.
     Seeded { root: String },
-    /// `{"kind":"alreadyIndexed","root"}`: `root` has an index that is not an abandoned one (`is_abandoned_index`),
+    /// `{"kind":"alreadyIndexed","root"}`: `root` has an index with its store schema, a cut-short one included,
     /// its own or one another process or build gave it meanwhile; nothing was copied by this request.
     AlreadyIndexed { root: String },
     /// `{"kind":"noSibling"}`: nothing to copy: the path is not a folder, the folder is outside git, no sibling

@@ -1,8 +1,8 @@
-//! `run_cold_build` hands the shared build the program's version control; the rest of its behaviour is driven through
-//! `job_with` in `cold_build_job_tests.rs`.
+//! `run_cold_build` hands the shared build the program's version control, driven through `job_with`
+//! (cold_build_job.rs) over a real repository and rebuild lock.
 
-use super::builder_test_support::{idle_shared, repo};
-use super::cold_build_job::job_with;
+use super::super::builder_test_support::{idle_shared, repo};
+use super::super::cold_build_job::job_with;
 use ::index::new_index_result;
 
 #[test]

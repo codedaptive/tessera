@@ -36,11 +36,13 @@ use ::store::location::database_path_in;
 /// running job, or another process writes the root (the server opens read-only what is on disk); a rebuild answers
 /// `building`.
 ///
-/// An index a killed build left behind (`is_abandoned_index`) counts as none when it is the index of the path's own
-/// git worktree: the worktree is seeded or cold-built over it, the index discarded only right before the job that
-/// replaces it is queued, so a worktree that gets neither keeps it. One that is another root's (an index above the
-/// worktree) answers `none` and is left as it is (`4fdda779 seed.ts:983-984`, then `builder/service.ts:162`), as does
-/// a worktree the project-path check refuses (`sensitive_root`).
+/// An index a killed build left before its schema (`is_abandoned_index`) counts as none when it is the index of the
+/// path's own git worktree: the worktree is seeded or cold-built over it, the index discarded only right before the
+/// job that replaces it is queued, so a worktree that gets neither keeps it. One that is another root's (an index above
+/// the worktree) answers `none` and is left as it is (`4fdda779 seed.ts:983-984`, then `builder/service.ts:162`), as
+/// does a worktree the project-path check refuses (`sensitive_root`). An index a killed build left with its schema is
+/// not abandoned: it is held like any other, and its catch-up finishes it (SPEC rule 56), where the fork discards any
+/// unfinished index.
 ///
 /// The rest of the fork's root choice is not here yet: the session anchor, a git repository nested in an indexed one.
 pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str, folder: Option<&str>) -> EnsureOutcome {

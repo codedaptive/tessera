@@ -25,11 +25,12 @@ fn put_lock(root: &Path, lock_file: &str, pid: u32) {
     std::fs::write(writer_pid_path(root, lock_file), record).unwrap();
 }
 
-/// Makes `root` a checkout whose build was killed: a `.git` entry, an index left at "indexing" and a `rebuild.pid`
-/// naming a dead process.
+/// Makes a checkout whose build was killed before its store schema was written.
 fn killed_build(root: &Path) {
     std::fs::create_dir_all(root.join(".git")).unwrap();
-    index_with_state(root, Some("indexing"));
+    let db = database_path(root);
+    std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+    std::fs::write(db, []).unwrap();
     put_lock(root, REBUILD_LOCK_FILE, dead_pid());
 }
 
@@ -43,7 +44,8 @@ fn zit_is_abandoned_index_judges_a_killed_build() {
         ("no .git", |root| std::fs::remove_dir(root.join(".git")).unwrap(), false, false),
         ("rebuild held", |_| {}, true, false),
         ("rebuild.pid is this process's", |root| put_lock(root, REBUILD_LOCK_FILE, std::process::id()), false, false),
-        ("complete state", |root| index_with_state(root, Some("complete")), false, false),
+        ("schema with indexing state", |root| index_with_state(root, Some("indexing")), false, false),
+        ("schema with complete state", |root| index_with_state(root, Some("complete")), false, false),
         ("live writer.pid holder", |root| put_lock(root, WRITER_LOCK_FILE, std::process::id()), false, false),
     ];
     #[cfg(unix)]

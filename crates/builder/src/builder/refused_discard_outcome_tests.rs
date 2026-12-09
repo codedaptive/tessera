@@ -12,19 +12,17 @@ mod integration {
     use super::super::EnsureOutcome;
     use crate::JobKind;
     use ::host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
-    use ::index::INDEX_STATE_KEY;
     use ::repo_state::git::temp_dir;
     use ::shared::test_pids::dead_pid;
     use ::store::location::database_path;
-    use ::store::Store;
 
-    /// Makes `root` a checkout whose build was killed: a `.git` entry, an index left at "indexing" and a `rebuild.pid`
-    /// naming a dead process.
+    /// Makes `root` a checkout whose build was killed before its store schema: a `.git` entry, a 0-byte database file
+    /// and a `rebuild.pid` naming a dead process.
     fn killed_build(root: &Path) {
         std::fs::create_dir_all(root.join(".git")).unwrap();
-        let store = Store::open_writer(&database_path(root)).unwrap();
-        store.set_metadata(INDEX_STATE_KEY, "indexing", 1).unwrap();
-        store.close().unwrap();
+        let db = database_path(root);
+        std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+        std::fs::write(db, []).unwrap();
         let record = format!("{{\"pid\":{},\"mode\":\"rebuild\",\"startedAt\":1}}\n", dead_pid());
         std::fs::write(writer_pid_path(root, REBUILD_LOCK_FILE), record).unwrap();
     }
