@@ -44,11 +44,52 @@ asks Tessera where it would otherwise search text and read files.
 
 ## Install
 
+The program is `ccting`. Each release publishes signed builds for macOS, Linux and Windows.
+
+### curl (macOS and Linux)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/codedaptive/ting/main/install.sh | sh
+```
+
+The script picks the build for your OS and architecture, checks its SHA-256 sum and the minisign signature on
+`checksums.txt` (it needs `minisign` on your `PATH`), and on macOS checks the Developer ID signature. It installs to
+`~/.ccting/bin` and links `ccting` into `~/.local/bin`. It prints the installed version, and tells you how to put
+`~/.local/bin` on your `PATH` if it is not there.
+
+| Variable | Effect |
+|---|---|
+| `CCTING_VERSION` | Release tag to install, for example `v0.1.0` (default: the latest release) |
+| `CCTING_INSTALL_DIR` | Where the binary goes (default `~/.ccting/bin`) |
+| `CCTING_BIN_DIR` | Where the link goes (default `~/.local/bin`) |
+
+Upgrade by running the command again. Remove with `curl -fsSL .../install.sh | sh -s -- --uninstall` (run
+`ccting uninstall` first to remove what `ccting install` wired).
+
+### Homebrew (macOS and Linux)
+
+```bash
+brew install codedaptive/codechi/ccting
+```
+
+### Windows
+
+Download the script, read it, then run it; do not pipe it into the shell. `-ExecutionPolicy Bypass` applies to this
+one run only.
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+irm https://raw.githubusercontent.com/codedaptive/ting/main/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+It verifies `checksums.txt` and its signature, installs into `%LOCALAPPDATA%\ccting\bin` and adds that folder to your
+user `PATH`. `-Uninstall` removes both.
+
 ### Build from source
 
-This is the only way to get Tessera today, on macOS or Linux; it does not build for Windows. You need a recent
-stable Rust toolchain, a C compiler (the vendored grammars are compiled as C), `make`, `python3` and `git`. From a
-clone of this repository:
+You need a recent stable Rust toolchain, a C compiler (the vendored grammars are compiled as C), `make`, `python3` and
+`git`. From a clone of this repository:
 
 ```bash
 make bin-release

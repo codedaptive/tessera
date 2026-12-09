@@ -1,0 +1,603 @@
+name: Release
+
+# Builds and publishes ccting releases. This is not CI: nothing here runs the test suite.
+
+on:
+  push:
+    tags:
+      # Every 'v*' tag builds here, qualifier or not. A tag carrying a qualifier (v1.2.0-rc1) publishes as a
+      # GitHub pre-release, so it never becomes /releases/latest and never reaches the Homebrew tap.
+      - 'v*'
+  # Manual debug trigger: COMPILE-ONLY. Builds the chosen platforms from a branch to catch build breaks. It
+  # never signs, notarizes, uploads or publishes: every packaging, signing and upload step is gated on a tag
+  # PUSH event, and the signing and release jobs run on a tag push only. The event type is the trust boundary:
+  # a branch named like v1.2.3 passes the release-version pattern, so the tag string alone is not enough.
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform(s) to build (manual debug runs only; does not publish)'
+        type: choice
+        default: all
+        options:
+          - all
+          - macos
+          - linux
+          - windows
+          - none
+
+permissions:
+  # Least privilege. The build jobs run cargo build scripts and proc-macros, so no job but `release` holds a
+  # write token. Checkouts set persist-credentials: false so no token is written into .git/config.
+  contents: read
+
+env:
+  # The Git tag name is untrusted input. It reaches steps only as this environment variable, never as
+  # ${{ github.ref_name }} inside a `run:` script, and every step that uses it checks it against the strict
+  # release-version pattern first.
+  RELEASE_TAG: ${{ github.ref_name }}
+
+jobs:
+  # ---- macOS (arm64 and x86_64) ----
+  build-macos:
+    name: Build macOS ${{ matrix.arch }}
+    if: ${{ startsWith(github.ref, 'refs/tags/') || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'macos' }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # xcode-27 is the organization's macOS arm64 runner label (as mootx01-ce's release uses); the org
+          # has no hosted macos-14.
+          - arch: arm64
+            runner: xcode-27
+            target: aarch64-apple-darwin
+            smoke: true
+          # Built on the arm64 runner for the x86_64 target; an Intel binary is not run there.
+          - arch: x86_64
+            runner: xcode-27
+            target: x86_64-apple-darwin
+            smoke: false
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+
+      # The workspace takes Moot's Kits from the private codedaptive/mootx01-ee by git (Cargo.toml). The read
+      # secret below is used by this step only, so no build script or proc-macro ever sees it; the build that
+      # follows runs --offline. MOOTX01_EE_READ_TOKEN is the organization Actions secret name; Bob confirms it.
+      - name: Fetch dependencies
+        env:
+          MOOTX01_EE_READ_TOKEN: ${{ secrets.MOOTX01_EE_READ_TOKEN }}
+          CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+        run: |
+          if [ -z "$MOOTX01_EE_READ_TOKEN" ]; then
+            echo "::error::MOOTX01_EE_READ_TOKEN not set; the build cannot fetch the private mootx01-ee Kits." >&2
+            exit 1
+          fi
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="url.https://x-access-token:${MOOTX01_EE_READ_TOKEN}@github.com/codedaptive/mootx01-ee.insteadOf"
+          export GIT_CONFIG_VALUE_0="https://github.com/codedaptive/mootx01-ee"
+          cargo fetch --locked
+
+      # xcode-27 is a macOS 27 host; the target is pinned so the binary declares a minimum of macOS 11.0, not
+      # only the host's version.
+      - name: Build release binary
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: cargo build --release --locked --offline --bin ccting --target ${{ matrix.target }}
+
+      - name: Check minimum macOS
+        run: |
+          minos="$(vtool -show-build "target/${{ matrix.target }}/release/ccting" | awk '/minos/ {print $2; exit}')"
+          echo "ccting runs on macOS $minos and later"
+          if [ "$minos" != "11.0" ]; then
+            echo "::error::ccting needs macOS $minos; expected 11.0" >&2
+            exit 1
+          fi
+
+      - name: Smoke test
+        if: ${{ matrix.smoke }}
+        run: target/${{ matrix.target }}/release/ccting --version
+
+      # Signing needs six secrets. A missing one skips the signing and notarizing steps with a warning that
+      # names it; the release still publishes (unsigned). GitHub does not allow `secrets` in a step `if:`, so
+      # the check is here and later steps read SIGNING_READY.
+      - name: Signing preflight
+        if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
+        env:
+          APPLE_SIGNING_CERT_P12: ${{ secrets.APPLE_SIGNING_CERT_P12 }}
+          APPLE_SIGNING_CERT_PASSWORD: ${{ secrets.APPLE_SIGNING_CERT_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_KEY_ISSUER: ${{ secrets.APPLE_API_KEY_ISSUER }}
+        run: |
+          missing=""
+          for name in APPLE_SIGNING_CERT_P12 APPLE_SIGNING_CERT_PASSWORD APPLE_TEAM_ID \
+                      APPLE_API_KEY_P8 APPLE_API_KEY_ID APPLE_API_KEY_ISSUER; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::macOS signing and notarizing skipped; secret(s) not set:$missing. The macOS ${{ matrix.arch }} archive ships unsigned."
+            exit 0
+          fi
+          echo "SIGNING_READY=1" >> "$GITHUB_ENV"
+
+      - name: Import Developer ID certificate
+        if: ${{ env.SIGNING_READY == '1' }}
+        env:
+          CERT_P12_BASE64: ${{ secrets.APPLE_SIGNING_CERT_P12 }}
+          CERT_P12_PASSWORD: ${{ secrets.APPLE_SIGNING_CERT_PASSWORD }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/build.keychain"
+          KEYCHAIN_PASS="$(openssl rand -base64 32)"
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          echo "$CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" \
+            -k "$KEYCHAIN_PATH" \
+            -P "$CERT_P12_PASSWORD" \
+            -T /usr/bin/codesign
+          security set-key-partition-list \
+            -S apple-tool:,apple: \
+            -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          rm "$RUNNER_TEMP/cert.p12"
+
+      - name: Sign binary
+        if: ${{ env.SIGNING_READY == '1' }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          IDENTITY="Developer ID Application: Codedaptive, LLC ($APPLE_TEAM_ID)"
+          BIN="target/${{ matrix.target }}/release/ccting"
+          test -f "$BIN"
+          test -x "$BIN"
+          case "${{ matrix.arch }}" in
+            arm64)  file "$BIN" | grep -E 'Mach-O.*arm64' ;;
+            x86_64) file "$BIN" | grep -E 'Mach-O.*x86_64' ;;
+          esac
+          # sign-retry.sh: --timestamp contacts Apple's TSA; retry transient outages.
+          bash distribution/macos/sign-retry.sh codesign --options runtime --timestamp --sign "$IDENTITY" "$BIN"
+          codesign --verify --deep --strict --verbose=2 "$BIN"
+
+      - name: Notarize binary
+        if: ${{ env.SIGNING_READY == '1' }}
+        env:
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_KEY_ISSUER: ${{ secrets.APPLE_API_KEY_ISSUER }}
+        run: |
+          mkdir -p ~/.private_keys
+          KEYFILE=~/.private_keys/AuthKey_${APPLE_API_KEY_ID}.p8
+          echo "$APPLE_API_KEY_P8" | base64 --decode > "$KEYFILE"
+          zip -j "$RUNNER_TEMP/binaries.zip" "target/${{ matrix.target }}/release/ccting"
+          # --wait exits 0 on a rejected submission, so the verdict is read from the JSON.
+          SUBMIT_JSON="$(xcrun notarytool submit "$RUNNER_TEMP/binaries.zip" \
+            --key "$KEYFILE" \
+            --key-id "$APPLE_API_KEY_ID" \
+            --issuer "$APPLE_API_KEY_ISSUER" \
+            --output-format json --wait)"
+          echo "$SUBMIT_JSON"
+          SUBMIT_ID="$(printf '%s' "$SUBMIT_JSON" | python3 -c 'import sys,json;print(json.load(sys.stdin)["id"])')"
+          STATUS="$(printf '%s' "$SUBMIT_JSON" | python3 -c 'import sys,json;print(json.load(sys.stdin)["status"])')"
+          if [ "$STATUS" != "Accepted" ]; then
+            echo "::error::notarization $STATUS; Apple's notary log follows:"
+            xcrun notarytool log "$SUBMIT_ID" \
+              --key "$KEYFILE" \
+              --key-id "$APPLE_API_KEY_ID" \
+              --issuer "$APPLE_API_KEY_ISSUER" || true
+            rm -f "$KEYFILE"
+            exit 1
+          fi
+          rm -f "$KEYFILE"
+
+      - name: Package binary
+        if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
+        run: |
+          VERSION="$RELEASE_TAG"
+          if [[ ! "$VERSION" =~ ^v[0-9]+(\.[0-9]+){2}(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "ccting: invalid release tag: $VERSION" >&2
+            exit 1
+          fi
+          ASSET="ccting-${VERSION}-macos-${{ matrix.arch }}.tar.gz"
+          mkdir stage
+          cp "target/${{ matrix.target }}/release/ccting" LICENSE README.md stage/
+          tar -czf "${ASSET}" -C stage ccting LICENSE README.md
+          echo "ASSET=${ASSET}" >> "${GITHUB_ENV}"
+
+      - name: Upload asset
+        if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: macos-${{ matrix.arch }}
+          path: ${{ env.ASSET }}
+          retention-days: 1
+
+  # ---- Linux (x86_64 and arm64) ----
+  build-linux:
+    name: Build Linux ${{ matrix.arch }}
+    if: ${{ startsWith(github.ref, 'refs/tags/') || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'linux' }}
+    # The arm64 label is `ubuntu-22.04-arm`; the x86_64 build stays on 22.04 for broad glibc compatibility.
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+
+      # See the macOS job: the Kits come from the private mootx01-ee, fetched here with the read secret and
+      # built --offline.
+      - name: Fetch dependencies
+        env:
+          MOOTX01_EE_READ_TOKEN: ${{ secrets.MOOTX01_EE_READ_TOKEN }}
+          CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+        run: |
+          if [ -z "$MOOTX01_EE_READ_TOKEN" ]; then
+            echo "::error::MOOTX01_EE_READ_TOKEN not set; the build cannot fetch the private mootx01-ee Kits." >&2
+            exit 1
+          fi
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="url.https://x-access-token:${MOOTX01_EE_READ_TOKEN}@github.com/codedaptive/mootx01-ee.insteadOf"
+          export GIT_CONFIG_VALUE_0="https://github.com/codedaptive/mootx01-ee"
+          cargo fetch --locked
+
+      - name: Build release binary
+        run: cargo build --release --locked --offline --bin ccting
+
+      - name: Smoke test
+        run: target/release/ccting --version
+
+      - name: Package binary
+        if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
+        run: |
+          VERSION="$RELEASE_TAG"
+          if [[ ! "$VERSION" =~ ^v[0-9]+(\.[0-9]+){2}(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "ccting: invalid release tag: $VERSION" >&2
+            exit 1
+          fi
+          ASSET="ccting-${VERSION}-linux-${{ matrix.arch }}.tar.gz"
+          mkdir stage
+          cp target/release/ccting LICENSE README.md stage/
+          tar -czf "${ASSET}" -C stage ccting LICENSE README.md
+          echo "ASSET=${ASSET}" >> "${GITHUB_ENV}"
+
+      - name: Upload asset
+        if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: linux-${{ matrix.arch }}
+          path: ${{ env.ASSET }}
+          retention-days: 1
+
+  # ---- Windows (x64 and arm64): build ----
+  # Untrusted build job: cargo runs arbitrary build code, so this job holds no Azure secret. The signing
+  # credential lives in sign-windows, which runs no build code.
+  build-windows:
+    name: Build Windows ${{ matrix.arch }}
+    if: ${{ startsWith(github.ref, 'refs/tags/') || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'windows' }}
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+            target: x86_64-pc-windows-msvc
+          - arch: arm64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+
+      # See the macOS job: the Kits come from the private mootx01-ee, fetched here with the read secret and
+      # built --offline.
+      - name: Fetch dependencies
+        shell: pwsh
+        env:
+          MOOTX01_EE_READ_TOKEN: ${{ secrets.MOOTX01_EE_READ_TOKEN }}
+          CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+        run: |
+          if ([string]::IsNullOrEmpty($env:MOOTX01_EE_READ_TOKEN)) {
+            Write-Output "::error::MOOTX01_EE_READ_TOKEN not set; the build cannot fetch the private mootx01-ee Kits."
+            exit 1
+          }
+          $env:GIT_CONFIG_COUNT = "1"
+          $env:GIT_CONFIG_KEY_0 = "url.https://x-access-token:$($env:MOOTX01_EE_READ_TOKEN)@github.com/codedaptive/mootx01-ee.insteadOf"
+          $env:GIT_CONFIG_VALUE_0 = "https://github.com/codedaptive/mootx01-ee"
+          cargo fetch --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build release binary
+        # pwsh does not stop on a native command's non-zero exit, so the status is checked.
+        shell: pwsh
+        run: |
+          cargo build --release --locked --offline --bin ccting --target ${{ matrix.target }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Smoke test
+        # Both runners are native for their target, so the fresh exe runs here.
+        shell: pwsh
+        run: |
+          & "target/${{ matrix.target }}/release/ccting.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Stage binary
+        if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
+        shell: pwsh
+        run: |
+          Copy-Item "target/${{ matrix.target }}/release/ccting.exe" "ccting.exe"
+
+      - name: Upload unsigned binary
+        # Hands the exe to sign-windows. This job holds no signing capability.
+        if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: windows-${{ matrix.arch }}-unsigned
+          path: ccting.exe
+          retention-days: 1
+
+  # ---- Windows (x64 and arm64): signing and packaging ----
+  # Cargo-free sign job. It holds the Azure client secret for Artifact Signing and runs no build code. Tag
+  # push only: the secret must not be reachable from a manual or branch run at all.
+  sign-windows:
+    name: Sign Windows ${{ matrix.arch }}
+    if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
+    needs: build-windows
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+          - arch: arm64
+            runner: windows-11-arm
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          # This job holds the signing secret; never persist a git token beside it.
+          persist-credentials: false
+
+      - name: Download unsigned binary
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: windows-${{ matrix.arch }}-unsigned
+          path: .
+
+      - name: Check release tag
+        shell: pwsh
+        run: |
+          $version = $env:RELEASE_TAG
+          if ($version -notmatch '^v[0-9]+(\.[0-9]+){2}(-[0-9A-Za-z.-]+)?$') {
+            Write-Error "ccting: invalid release tag: $version"
+            exit 1
+          }
+
+      # A missing Azure secret skips the signing steps with a warning that names it; the release still
+      # publishes (unsigned).
+      - name: Azure signing preflight
+        shell: pwsh
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_CODESIGN_ENDPOINT: ${{ secrets.AZURE_CODESIGN_ENDPOINT }}
+          AZURE_CODESIGN_ACCOUNT: ${{ secrets.AZURE_CODESIGN_ACCOUNT }}
+          AZURE_CODESIGN_PROFILE: ${{ secrets.AZURE_CODESIGN_PROFILE }}
+        run: |
+          $names = @("AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_TENANT_ID", "AZURE_SUBSCRIPTION_ID",
+                     "AZURE_CODESIGN_ENDPOINT", "AZURE_CODESIGN_ACCOUNT", "AZURE_CODESIGN_PROFILE")
+          $missing = @($names | Where-Object { [string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($_)) })
+          if ($missing.Count -gt 0) {
+            Write-Output "::warning::Windows signing skipped; secret(s) not set: $($missing -join ', '). The Windows ${{ matrix.arch }} archive ships unsigned."
+            exit 0
+          }
+          "SIGNING_READY=1" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Azure login
+        if: ${{ env.SIGNING_READY == '1' }}
+        uses: azure/login@532459ea530d8321f2fb9bb10d1e0bcf23869a43 # v3.0.0
+        with:
+          # A service principal with a client secret: no federated credential to set up per repository.
+          creds: '{"clientId":"${{ secrets.AZURE_CLIENT_ID }}","clientSecret":"${{ secrets.AZURE_CLIENT_SECRET }}","subscriptionId":"${{ secrets.AZURE_SUBSCRIPTION_ID }}","tenantId":"${{ secrets.AZURE_TENANT_ID }}"}'
+
+      - name: Sign binary
+        if: ${{ env.SIGNING_READY == '1' }}
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          # A cache hit makes the action skip its own Install-Module step, and Invoke-ArtifactSigning is
+          # then not a recognised cmdlet.
+          cache-dependencies: false
+          endpoint: ${{ secrets.AZURE_CODESIGN_ENDPOINT }}
+          signing-account-name: ${{ secrets.AZURE_CODESIGN_ACCOUNT }}
+          certificate-profile-name: ${{ secrets.AZURE_CODESIGN_PROFILE }}
+          file-digest: SHA256
+          files: |
+            ${{ github.workspace }}\ccting.exe
+
+      - name: Package binary
+        shell: pwsh
+        run: |
+          $asset = "ccting-$($env:RELEASE_TAG)-windows-${{ matrix.arch }}.zip"
+          Compress-Archive -Path "ccting.exe", "LICENSE", "README.md" -DestinationPath $asset
+          "ASSET=$asset" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Upload asset
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: windows-${{ matrix.arch }}
+          path: ${{ env.ASSET }}
+          retention-days: 1
+
+  # ---- Create the GitHub release and notify the tap ----
+  release:
+    name: Create Release
+    # Real tag push only. A manual run on a tag ref must not publish.
+    if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
+    needs:
+      - build-macos
+      - build-linux
+      - sign-windows
+    # ubuntu-24.04: the minisign package is in the universe repository from Ubuntu 23.10 on.
+    runs-on: ubuntu-24.04
+    # The only job with write permission: it creates the release.
+    permissions:
+      contents: write
+    steps:
+      # Checkout comes before the artifact download: it cleans its working directory.
+      - name: Checkout repository
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          # The release is created through the GitHub API; nothing here needs a token in .git/config.
+          persist-credentials: false
+
+      # Version gate: a forgotten bump must not ship a binary whose --version disagrees with its tag.
+      - name: Verify the workspace version matches the release tag
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+(\.[0-9]+){2}(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::tag '$RELEASE_TAG' is not a vMAJOR.MINOR.PATCH release tag, with or without a pre-release qualifier" >&2
+            exit 1
+          fi
+          python3 scripts/release/verify_version.py "${RELEASE_TAG#v}"
+
+      - name: Download all assets
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          path: assets
+
+      - name: Generate checksums.txt
+        working-directory: assets
+        run: |
+          # Collect the archives from the artifact folders into one flat folder. The windows-*-unsigned
+          # artifacts are the build-to-sign handoff, not release assets, so they are excluded.
+          mkdir -p flat
+          # flat itself is left out too: find would meet the copies it just made and cp them onto themselves.
+          find . -not -path './windows-*-unsigned/*' -not -path './flat/*' \
+            \( -name '*.tar.gz' -o -name '*.zip' \) \
+            -exec cp {} flat/ \;
+          # All six archives must be present before anything is sealed or published.
+          for platform in macos-arm64.tar.gz macos-x86_64.tar.gz linux-x86_64.tar.gz linux-arm64.tar.gz \
+                          windows-x64.zip windows-arm64.zip; do
+            if [ ! -f "flat/ccting-${RELEASE_TAG}-${platform}" ]; then
+              echo "::error::missing release asset: ccting-${RELEASE_TAG}-${platform}" >&2
+              exit 1
+            fi
+          done
+          cd flat
+          sha256sum -- * > ../checksums.txt
+
+      # Signs checksums.txt with the project's Ed25519 key. install.sh, install.ps1 and the Homebrew
+      # formula check the archives against checksums.txt, and the installers verify this signature
+      # against the public key committed at distribution/minisign.pub. A missing key skips the signature
+      # with a warning that names it; the release still publishes.
+      - name: Sign checksums with minisign
+        # `secrets` is not allowed in a step `if:`, so the check is inside the script.
+        working-directory: assets
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          # Passphrase for the key (empty when the key has none).
+          MINISIGN_SECRET_KEY_PASSWORD: ${{ secrets.MINISIGN_SECRET_KEY_PASSWORD }}
+        run: |
+          if [ -z "${MINISIGN_SECRET_KEY}" ]; then
+            echo "::warning::MINISIGN_SECRET_KEY not set; checksums.txt.minisig skipped. The release publishes without a signature, and install.sh and install.ps1 will refuse it."
+            exit 0
+          fi
+          sudo apt-get update
+          sudo apt-get install -y minisign
+          # minisign -S needs a key file path, not inline key material.
+          MINISIGN_KEY_FILE="$(mktemp)"
+          chmod 600 "${MINISIGN_KEY_FILE}"
+          printf '%s' "${MINISIGN_SECRET_KEY}" > "${MINISIGN_KEY_FILE}"
+          echo "${MINISIGN_SECRET_KEY_PASSWORD}" \
+            | minisign -S -s "${MINISIGN_KEY_FILE}" -m checksums.txt
+          rm -f "${MINISIGN_KEY_FILE}"
+          echo "checksums.txt.minisig produced."
+
+      # A release for the tag may already exist, for example with hand-written notes. In that case only the
+      # assets are uploaded (--clobber replaces same-named ones) and its notes are left alone. Otherwise the
+      # release is created with the annotated tag's message as notes, or generated notes for a lightweight tag.
+      # A qualifier in the tag makes a pre-release, which keeps /releases/latest on the current stable release.
+      - name: Create release and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          files=(assets/flat/* assets/checksums.txt)
+          if [ -f assets/checksums.txt.minisig ]; then
+            files+=(assets/checksums.txt.minisig)
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG exists; uploading assets and keeping its notes."
+            gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+            exit 0
+          fi
+          args=(--verify-tag --title "$RELEASE_TAG")
+          case "$RELEASE_TAG" in
+            *-*) args+=(--prerelease) ;;
+          esac
+          if [ "$(git cat-file -t "refs/tags/$RELEASE_TAG" 2>/dev/null)" = "tag" ]; then
+            args+=(--notes-from-tag)
+          else
+            args+=(--generate-notes)
+          fi
+          gh release create "$RELEASE_TAG" "${args[@]}" "${files[@]}"
+
+      # Fires a repository_dispatch to the Homebrew tap so it re-runs its formula update for this tag. The
+      # tap also runs on a daily schedule as a safety net, so a failed dispatch heals itself. A pre-release
+      # (a qualifier in the tag) never reaches the tap. A missing token skips the dispatch with a warning that
+      # names it; the release itself is already published.
+      - name: Notify Homebrew tap
+        env:
+          HOMEBREW_TAP_PAT: ${{ secrets.HOMEBREW_TAP_PAT }}
+        run: |
+          case "$RELEASE_TAG" in
+            *-*)
+              echo "Pre-release $RELEASE_TAG: the Homebrew tap is not notified."
+              exit 0
+              ;;
+          esac
+          if [ -z "$HOMEBREW_TAP_PAT" ]; then
+            echo "::warning::HOMEBREW_TAP_PAT not set; Homebrew dispatch skipped (the tap's daily run will catch up)."
+            exit 0
+          fi
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $HOMEBREW_TAP_PAT" \
+            "https://api.github.com/repos/codedaptive/homebrew-codechi/dispatches" \
+            -d "{\"event_type\":\"release\",\"client_payload\":{\"tool\":\"ccting\",\"tag\":\"$RELEASE_TAG\"}}" \
+          || echo "::warning::Homebrew tap dispatch failed; the tap's daily run will catch up."
