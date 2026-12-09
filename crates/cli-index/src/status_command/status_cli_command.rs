@@ -99,9 +99,12 @@ fn read_facts(
             wal_heal_threshold: *WAL_HEAL_THRESHOLD_BYTES,
             changes: count_changes_since_index(project.root(), store, &scan)?,
             search_sidecar: matches!(project.search().as_deref(), Ok(Some(_))),
-            rebuild_in_progress: is_rebuild_in_progress_at_path(project_path, &index_path.join(REBUILD_LOCK_FILE), || {
-                read_index_identity_at_database(&database_path_in(project_path, folder))
-            }),
+            rebuild_in_progress: is_rebuild_in_progress_at_path(
+                project_path,
+                &index_path.join(REBUILD_LOCK_FILE),
+                folder,
+                || read_index_identity_at_database(&database_path_in(project_path, folder)),
+            ),
             mismatch: mismatch.clone(),
             current_extraction_version: EXTRACTION_VERSION,
             version: env!("CARGO_PKG_VERSION").to_string(),
