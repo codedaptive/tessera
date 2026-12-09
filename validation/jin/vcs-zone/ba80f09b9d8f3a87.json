@@ -41,13 +41,13 @@
     "level": "zone"
   },
   "code": {
-    "after": "b29d6cbe31990ce2c483ceea8aef0c6c3872283d7d89c648918817cc8e4fa232",
-    "before": "b29d6cbe31990ce2c483ceea8aef0c6c3872283d7d89c648918817cc8e4fa232",
+    "after": "6ada99a851778ef73ca3d4ecd8af59592ac7e6448926418e39063bb3d8a8d9d2",
+    "before": "6ada99a851778ef73ca3d4ecd8af59592ac7e6448926418e39063bb3d8a8d9d2",
     "clean": false,
-    "commit": "3195d9652bb793c460d0141618992145c77100a5",
+    "commit": "34007c8be1fe5d2815c87ba8b9a768a201687dbd",
     "cover": "package",
     "files": {
-      ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
+      ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
       ".gitignore": "a13a30bbc8045080235b4003056a035b81032ba6a075bf70f63aa461d62890e1",
       "Cargo.lock": "60b14f53eb546c56dcafec3863fa2727027aa932d5979522aa05f22a3d660473",
       "Cargo.toml": "accba5b7b08aacb9a61e162d730502b24564c602c36f264c5e72c857baa9f026",
@@ -266,10 +266,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "60ec25786d5a571b",
+  "id": "ba80f09b9d8f3a87",
   "log": {
-    "chars": 5616,
-    "hash": "0e37115764ccfea01c8804953fb20b7d9b55e30b02b5b5e2f495061c72f39156"
+    "chars": 5274,
+    "hash": "84cdf4c3d9d7d72b0ce1460832fed7823161c5568b04541b518c05f1e2e0b4dc"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -279,7 +279,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "85cace8f5fa519243cf638d1ec163c1c32cc14808918c0cdc25423ff6b9a4f4b",
+  "signature": "a1ece942f73d6b421e04b407b727fbf4b986781a134281f8a822834b7aeb84d5",
   "tests": {
     "earlier_list": "ed35808ae9ed2949",
     "failed": 0,
@@ -290,11 +290,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 4.01,
-    "cpu_seconds": 3.2800000000000002,
+    "build_seconds": 0.48,
+    "cpu_seconds": 1.74,
     "load": null,
-    "started_ms": 1796823352289,
-    "wall_seconds": 7.62348725
+    "started_ms": 1796826720435,
+    "wall_seconds": 21.320811
   },
   "tools": {
     "cargo": "1.95.0",
