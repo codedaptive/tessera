@@ -1,4 +1,7 @@
-use super::test_lock_records::{self, identity, put, record};
+use super::test_lock_records::{identity, put, record};
+// Only the unix symlink-alias test reads the module's alias helpers.
+#[cfg(unix)]
+use super::test_lock_records;
 use super::test_project::project;
 use super::{mark_writer_ready_at_path, WriterLockInfo};
 

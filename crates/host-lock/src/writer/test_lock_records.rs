@@ -33,7 +33,8 @@ pub(super) fn identity(dir: &str, db: &str) -> Option<IndexIdentity> {
 }
 
 /// The named index folder `sel` under `root` with its database written, and `alias/sel` a symlink to it;
-/// returns the database path.
+/// returns the database path. Unix only, as every test that uses it is: a Windows symlink needs a privilege a test
+/// cannot count on, so there is no Windows form.
 #[cfg(unix)]
 pub(super) fn named_folder_alias(root: &Path, alias: &Path) -> std::path::PathBuf {
     let db = ::store::location::database_path_in(root, Some("sel"));
@@ -44,7 +45,8 @@ pub(super) fn named_folder_alias(root: &Path, alias: &Path) -> std::path::PathBu
     db
 }
 
-/// A record held by `pid` at the canonical `alias` root, with stamps (`9:9`, `9:8`) no index has.
+/// A record held by `pid` at the canonical `alias` root, with stamps (`9:9`, `9:8`) no index has. Unix only, beside
+/// `named_folder_alias`, the symlink its tests read through.
 #[cfg(unix)]
 pub(super) fn alias_holder(alias: &Path, pid: u32) -> WriterLockInfo {
     WriterLockInfo {

@@ -1,5 +1,5 @@
 //! `run_project_register`: `project register <folder> --base <base> [--kind overlay|index]` (spec rule 11).
-//! It needs the real machine server and its builder, so it has no sibling test: proved by the ZITs in
+//! It needs the real machine server and its builder, so it has no sibling test: proved by the integration tests in
 //! crates/tessera/tests/cli/project_register_base_check.rs, crates/tessera/tests/cli/project_register.rs and
 //! crates/tessera/tests/cli/project_register_command.rs.
 

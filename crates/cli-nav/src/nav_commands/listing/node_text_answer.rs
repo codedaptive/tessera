@@ -1,5 +1,5 @@
 //! `node` without `--json`: the codegraph_node answer, asked of the machine server (server spec rule 39).
-//! Owed no ZUT (rule 11: every path past the arguments needs a real server); the ZITs in
+//! Owed no unit test (every path past the arguments needs a real server); the integration tests in
 //! crates/tessera/tests/cli/routed_tool_commands.rs and partial_answer_sign.rs run it through the built binary.
 
 use super::super::support::{nav_error, not_initialized_text, warn_rebuild_in_progress, NavArgs};

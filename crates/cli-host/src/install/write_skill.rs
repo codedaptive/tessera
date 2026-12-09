@@ -8,9 +8,9 @@ use std::io::Write;
 use std::path::Path;
 
 /// Writes the skill (`skill.md`, shipped inside the binary so it matches the installed version, with `{program}`
-/// as the name a person types, S-171 item 2) to `path` and records it with its digest. Anything already at `path`,
+/// as the name a person types) to `path` and records it with its digest. Anything already at `path`,
 /// a dangling symlink included, is replaced only when install recorded it as a skill and it is still a regular file
-/// with the recorded digest; otherwise it is left, never written through, and the skip is said on `out` (S-193.2).
+/// with the recorded digest; otherwise it is left, never written through, and the skip is said on `out`.
 pub(super) fn write_skill(path: &Path, harness: Harness, manifest: &mut InstallManifest, out: &mut dyn Write) -> Result<(), String> {
     if std::fs::symlink_metadata(path).is_ok() && !is_unchanged_skill(path, manifest) {
         let why = match recorded_item(manifest, ItemKind::Skill, path) {

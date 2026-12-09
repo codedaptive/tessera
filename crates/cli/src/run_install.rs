@@ -5,7 +5,7 @@ use std::io::{IsTerminal, Write};
 
 /// Runs `install_command` for `install`, else `uninstall_command`, on `out` and `err`, with the environment,
 /// executable, working directory and terminal `InstallEnv::from_process` reads; `install` also reads its answers
-/// from the process's stdin, `uninstall` asks nothing (S-201). An environment it cannot read is `error: <message>`
+/// from the process's stdin, `uninstall` asks nothing. An environment it cannot read is `error: <message>`
 /// on `err` and exit 1, before anything is placed or removed.
 pub fn run_install(command: &str, args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let env = match InstallEnv::from_process(

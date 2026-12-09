@@ -1,7 +1,5 @@
 //! Creating the state dir.
 
-#[cfg(unix)]
-use std::os::unix::fs::DirBuilderExt;
 use std::path::Path;
 
 /// Creates `dir` and any missing parents with mode 0700: the lock names the server's pid and the socket accepts
@@ -13,6 +11,12 @@ pub fn ensure_state_dir(dir: &Path) -> std::io::Result<()> {
     let mut builder = std::fs::DirBuilder::new();
     builder.recursive(true);
     #[cfg(unix)]
-    builder.mode(0o700);
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    // Off unix there is no mode to set (the doc above says why).
+    #[cfg(not(unix))]
+    {}
     builder.create(dir)
 }

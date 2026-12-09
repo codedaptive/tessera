@@ -23,9 +23,15 @@ watch-sync = { path = "../watch-sync" }
 libc.workspace = true
 
 [target.'cfg(windows)'.dependencies]
-# Win32_Security is named in no `use`, but windows-sys compiles CreateFileW, CreateNamedPipeW and CreateEventW
-# (local_ipc/windows) only with it: each takes a SECURITY_ATTRIBUTES pointer.
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WinSock", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading"] }
+# Win32_Security and Win32_Security_Authorization build the pipes' owner-only security descriptor
+# (local_ipc/windows); windows-sys also compiles CreateFileW, CreateNamedPipeW and CreateEventW only with
+# Win32_Security, since each takes a SECURITY_ATTRIBUTES pointer.
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WinSock", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading"] }
+
+[target.'cfg(windows)'.dev-dependencies]
+# GetUserNameExW (this feature) reads the current user's name; LookupAccountNameW (Win32_Security) turns it into
+# a SID.
+windows-sys = { version = "0.61", features = ["Win32_Security_Authentication_Identity"] }
 
 [dev-dependencies]
 index = { path = "../index" }

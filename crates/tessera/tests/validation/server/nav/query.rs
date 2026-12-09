@@ -129,7 +129,7 @@ fn validation_query_help_is_printed_without_an_index() {
 }
 
 #[test]
-#[ignore = "S-68, tools-search-raw-kind: fork sends the unknown kind to search with NaN"]
+#[ignore = "tools-search-raw-kind: fork sends the unknown kind to search with NaN"]
 fn validation_unknown_kind_and_nan_limit_report_the_forks_datatype_mismatch() {
     let _slot = process_slot(false);
     let r = fixture().run(&["query", "zzz", "--kind", "bogus", "--limit", "abc"]);
@@ -138,7 +138,7 @@ fn validation_unknown_kind_and_nan_limit_report_the_forks_datatype_mismatch() {
 }
 
 #[test]
-#[ignore = "S-68, tools-search-raw-kind: fork sends the unknown kind to search with Infinity"]
+#[ignore = "tools-search-raw-kind: fork sends the unknown kind to search with Infinity"]
 fn validation_unknown_kind_and_infinite_limit_report_the_forks_datatype_mismatch() {
     let _slot = process_slot(false);
     let huge = "9".repeat(400);

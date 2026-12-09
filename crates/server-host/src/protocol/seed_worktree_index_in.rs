@@ -3,6 +3,7 @@
 use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::insert_bounded::insert_bounded;
 use super::needs_builder_ensure::needs_builder_ensure;
+use ::shared::git::canonical_path;
 use ::shared::git::git_root_by_stat;
 use ::server_core::anchor::index_root_admission;
 use ::server_core::anchor::select_index_root_for_call;
@@ -19,10 +20,12 @@ use std::path::Path;
 /// name: another folder, `server_core::projects::folder_key`'s key), and so is the rebuild fence read.
 ///
 /// `cli_index_root` None (an MCP call, which `seed_worktree_index` asks in the server's own folder): the gate works
-/// on the server's own index selection for `project_path`. Building is an immediate success-shaped note unless a
-/// decoded rebuild.pid record at the outcome root has mode `rebuild`. That bypass preserves remembered guidance and
-/// continues disk selection, then guidance or the handler. Remembered guidance applies only if selection still finds
-/// no own index after ensure: the builder can create one during that call even while answering None. A selected
+/// on the server's own index selection for `project_path`. Building answers the building note only when there is
+/// no index at the outcome root to answer from: the selection finds no index, or one at another root. When the
+/// selected index is at the outcome root itself (the tool answers from it, naming its state: spec rule 56), or a
+/// decoded rebuild.pid record at the outcome root has mode `rebuild`, the gate leaves remembered guidance as it is
+/// and continues disk selection, then guidance or the handler. Remembered guidance applies only if selection still
+/// finds no own index after ensure: the builder can create one during that call even while answering None. A selected
 /// index the session's anchor refuses is never held: ensure is skipped and the handler runs, so the tool's own
 /// admission answers (the fork checks this first too, in `awaitProjectGate`).
 ///
@@ -66,6 +69,8 @@ pub(super) fn seed_worktree_index_in(
 }
 
 /// Ensures `project_path` in `folder` and records the outcome's guidance; Some is the building note to answer with.
+/// A Building outcome records nothing: it answers the note unless the server's own selection for `project_path`
+/// finds an index at the Building root (the handler answers from it) or a rebuild there has mode `rebuild`.
 fn ensure_and_remember(
     engine: &Engine,
     builder: &dyn ProjectBuilder,
@@ -75,11 +80,12 @@ fn ensure_and_remember(
 ) -> Option<String> {
     let outcome = builder.ensure_in(project_path, anchor_root, folder);
     if let ProjectEnsureOutcome::Building { root } = &outcome {
-        if !::builder::read_writer_lock_in(root, folder, REBUILD_LOCK_FILE).is_some_and(|lock| lock.mode == "rebuild") {
-            return Some(building_note(root));
+        if select_index_root_for_call(project_path, true).is_some_and(|selected| canonical_path(&selected) == canonical_path(root))
+            || ::builder::read_writer_lock_in(root, folder, REBUILD_LOCK_FILE).is_some_and(|lock| lock.mode == "rebuild")
+        {
+            return None;
         }
-        // A bypassed explicit rebuild does not update or clear either remembered map.
-        return None;
+        return Some(building_note(root));
     }
     let (worktree, unbuilt) = match outcome {
         ProjectEnsureOutcome::None { unbuilt: Some(unbuilt), .. } => (None, Some(unbuilt)),

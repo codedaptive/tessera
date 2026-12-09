@@ -110,7 +110,7 @@ fn write_breakdown(title: &str, rows: &[(String, usize)], g: &Glyphs, out: &mut 
 
 /// The pending changes, nonzero counts unformatted as the fork prints them, and the sync advice. "Up to date" is
 /// printed only when every layer is `complete` (SPEC-codegraph-server rules 46 and 56) and no file changed; the
-/// index's health (`filesNeedingReindex`, `filesWithParseErrors`; sync's `index-status-facts`) is not checked yet.
+/// index's health (`filesNeedingReindex`, `filesWithParseErrors`; sync's `index-status-facts`) is not read here.
 fn write_changes(facts: &StatusFacts, complete: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
     let changes = &facts.changes;

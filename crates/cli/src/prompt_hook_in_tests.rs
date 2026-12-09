@@ -1,6 +1,5 @@
-//! `prompt-hook` when the working directory cannot be read: the arguments are answered first (Kong
-//! cli-wire-nav-hook#2): help prints with 0, an unknown option or a positional is refused with 1, and no arguments
-//! end silently with 0.
+//! `prompt-hook` when the working directory cannot be read: the arguments are answered first: help prints with 0,
+//! an unknown option or a positional is refused with 1, and no arguments end silently with 0.
 
 use super::prompt_hook_in::prompt_hook_in;
 use ::cli_support::ASCII_GLYPHS;
@@ -29,7 +28,7 @@ fn zut_no_arguments_and_no_directory_end_silently_with_0() {
     assert_eq!(without_cwd(&[]), (0, String::new(), String::new()));
 }
 
-/// The argument checks run in cli-host's `prompt_hook_command`, server's zone (S-160): repo integration tests.
+/// The argument checks run in cli-host's `prompt_hook_command`, run here against the real cli-host crate.
 mod integration {
     use super::without_cwd;
     use ::shared::PROGRAM_NAME;

@@ -1,8 +1,6 @@
 //! A private temporary file beside the lock.
 
 use std::io::Write;
-#[cfg(unix)]
-use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -25,9 +23,14 @@ pub fn write_exclusive_temp(target: &Path, text: &str) -> std::io::Result<PathBu
     let path = PathBuf::from(name);
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
-    // Off unix std has no per-file mode bits; the file takes its folder's default (on Windows, its inherited ACL).
     #[cfg(unix)]
-    options.mode(0o600);
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    // Off unix std has no per-file mode bits; the file takes its folder's default (on Windows, its inherited ACL).
+    #[cfg(not(unix))]
+    {}
     let mut file = options.open(&path)?;
     if let Err(e) = file
         .write_all(text.as_bytes())

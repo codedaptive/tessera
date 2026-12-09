@@ -13,7 +13,7 @@ use std::rc::Rc;
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant, SystemTime};
 
-// S-34: a hang guard under machine load, not a bound under test.
+// A hang guard under machine load, not a bound under test.
 const HANG_GUARD: Duration = Duration::from_secs(60);
 
 /// One `serve --mcp` process: its stdin, and its stdout lines as they arrive.

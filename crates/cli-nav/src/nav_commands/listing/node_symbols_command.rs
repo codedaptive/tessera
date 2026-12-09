@@ -1,5 +1,5 @@
 //! `node --file <path> --symbols-only --json`: look the file up in the index and print its symbols as JSON.
-//! It reads a real index, so its tests are the ZITs in `node_symbols_command_tests.rs`.
+//! It reads a real index, so its tests are the integration tests in `node_symbols_command_tests.rs`.
 
 use super::node_symbols_json;
 use ::tool_node::handlers::node::resolve_indexed_file;

@@ -1,4 +1,4 @@
-//! `worktree-hook`: the worktree PreToolUse hook as a command of the one binary (ruling S-2).
+//! `worktree-hook`: the worktree PreToolUse hook as a command of the one binary.
 
 use ::server_host::hook::clear_git_environment;
 use ::server_host::hook::run_worktree_hook;

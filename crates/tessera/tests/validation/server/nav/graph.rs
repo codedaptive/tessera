@@ -1,5 +1,5 @@
 //! `callers`, `callees` and `impact` end to end through the binary (fork `codegraph.ts` at 4fdda779:2578-2865;
-//! `cli-definition-grouping.test.ts`, `cli-truncation.test.ts`, `cli-no-color.test.ts`), and S-45: every numeric
+//! `cli-definition-grouping.test.ts`, `cli-truncation.test.ts`, `cli-no-color.test.ts`), and every numeric
 //! flag value gives the fork's answer. Node ids and edges come from the owners (`lookup`, `GraphTraverser`) for the
 //! same index; the text around them is the fork's, written out, except the unlinked-callers note of the `callers`
 //! text answer, which is the MCP callers answer's, the empty-answer lines of `callers` and `callees` (rule 47) and the
@@ -1014,7 +1014,7 @@ fn validation_impact_json_and_text_are_the_forks() {
     );
 }
 
-// ---- S-45: every numeric value gives the fork's answer ----
+// ---- Every numeric value gives the fork's answer ----
 
 /// `callees source` (three callees) with `limit_args`: the JSON's top-level callee names, `limit` and `truncated`
 /// (the one definition says the same), its raw text, and the text answer.

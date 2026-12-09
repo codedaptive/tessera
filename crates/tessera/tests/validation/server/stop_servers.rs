@@ -4,14 +4,14 @@
 //! calls setsid between fork and exec, and that child has no daemon environment for this scan to see.
 //!
 //! Uses unsafe for macOS process inspection, geteuid and POSIX signals: std cannot inspect or stop detached
-//! servers. This test-support fixture keeps both platforms and the procargs parser together (R-10).
+//! servers. This test-support fixture keeps both platforms and the procargs parser together.
 
 use std::io;
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime};
 
-// S-34: a hang guard under machine load, not a bound under test.
+// A hang guard under machine load, not a bound under test.
 const HANG_GUARD: Duration = Duration::from_secs(60);
 
 // Kernel command names omit the terminating NUL: macOS MAXCOMLEN and Linux TASK_COMM_LEN - 1.
@@ -380,6 +380,6 @@ fn read_process_info(pid: i32) -> io::Result<Option<ProcessInfo>> {
 
 #[cfg(target_os = "linux")]
 fn started_since(_start: u64, _since: SystemTime) -> bool {
-    // S-82 allows Linux to omit the creation-time filter; start ticks still identify pid reuse.
+    // Linux may omit the creation-time filter; start ticks still identify pid reuse.
     true
 }

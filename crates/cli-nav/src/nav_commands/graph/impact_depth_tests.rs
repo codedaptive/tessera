@@ -30,7 +30,7 @@ fn parse_int_then_clamped_to_one_through_ten() {
 
 #[test]
 fn no_digits_stay_nan_through_the_clamp() {
-    // Math.min(Math.max(NaN, 1), 10) is NaN: the walk then has no depth limit (S-45 rule 2).
+    // Math.min(Math.max(NaN, 1), 10) is NaN: the walk then has no depth limit.
     for text in ["abc", "-", " ", "Infinity"] {
         assert!(impact_depth(Some(text)).is_nan(), "{text:?}");
     }

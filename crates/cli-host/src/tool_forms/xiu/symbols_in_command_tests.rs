@@ -1,6 +1,6 @@
 //! `symbols-in`'s missing-operand refusal through its command function, answered before any server contact; the
-//! other refusal wordings are `parse_xiu_cli_args_tests.rs`'s. Its answers through the server are the ZITs in
-//! crates/tessera/tests/cli/xiu_commands.rs.
+//! other refusal wordings are `parse_xiu_cli_args_tests.rs`'s. Its answers through the server
+//! are the integration tests in crates/tessera/tests/cli/xiu_commands.rs.
 
 use super::symbols_in_command::symbols_in_command;
 use cli_support::ASCII_GLYPHS;

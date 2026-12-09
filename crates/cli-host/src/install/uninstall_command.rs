@@ -12,8 +12,8 @@ use std::io::Write;
 /// left, said on `out`, and dropped from the record, since it is not install's. An item whose removal failed
 /// stays recorded, with the recorded directories that still exist: the manifest is written back with those, so a later
 /// uninstall retries them, and is deleted only when none remain. Without a manifest it says there is nothing to uninstall and touches nothing. The
-/// manifest is read from `install.json` in `default_state_dir` (`CODEGRAPH_STATE_DIR` is not read). It never asks
-/// (S-201), so `-y` changes nothing. Returns 1 for an argument error, an unreadable manifest, or when a removal failed
+/// manifest is read from `install.json` in `default_state_dir` (`CODEGRAPH_STATE_DIR` is not read). It never asks,
+/// so `-y` changes nothing. Returns 1 for an argument error, an unreadable manifest, or when a removal failed
 /// (each `error: ` on `err`; the rest still run); else 0.
 pub fn uninstall_command(
     args: &[String],

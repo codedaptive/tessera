@@ -2,7 +2,7 @@
 
 use super::uninstall_options::UninstallOptions;
 
-/// Reads `-h`/`--help`. `-y`/`--yes` is accepted and ignored, since uninstall never asks (S-201); anything else is
+/// Reads `-h`/`--help`. `-y`/`--yes` is accepted and ignored, since uninstall never asks; anything else is
 /// an error (the message after `error: `).
 pub(super) fn parse_uninstall_args(args: &[String]) -> Result<UninstallOptions, String> {
     let mut opts = UninstallOptions { help: false };

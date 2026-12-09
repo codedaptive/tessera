@@ -12,7 +12,7 @@ use std::path::Path;
 /// `path` that exists as anything, a dangling symlink included, is read first, and a read error is returned, so a
 /// link is never written through to a missing target. An entry already there in any form `has_toml_codegraph_entry`
 /// reads is replaced only when install recorded it and `remove_toml_mcp_entry` finds its table with the recorded
-/// command line; otherwise the file is left byte for byte and the skip is said on `out` (S-193.2).
+/// command line; otherwise the file is left byte for byte and the skip is said on `out`.
 pub(super) fn wire_toml_mcp(
     harness: Harness,
     path: &Path,

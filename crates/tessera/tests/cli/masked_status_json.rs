@@ -1,8 +1,8 @@
 //! Masks in JSON status the paths (a temporary folder), the versions and extraction versions (they change with the
 //! build), `lastIndexed` (the time of the write), the file sizes (SQLite's pages and checkpoint timing) and each
-//! `indexState` entry's `folder` and `writes` (the server's catch-ups raise the count), so the CLI ZIT can pin the
-//! rest of the answer. Null fields stay visible.
-//! No sibling test: test support for the CLI ZITs, which prove it by reading through it.
+//! `indexState` entry's `folder` and `writes` (the server's catch-ups raise the count), so the CLI integration
+//! tests can pin the rest of the answer. Null fields stay visible.
+//! No sibling test: test support for the CLI integration tests, which prove it by reading through it.
 
 use serde_json::Value;
 

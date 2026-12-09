@@ -1,6 +1,6 @@
 //! The CLI side of a navigation command the machine server answers (server spec rule 39, third bullet).
-//! Owed no ZUT (rule 11: everything it does needs a real server); the ZITs in crates/tessera/tests/cli/nav_through_server.rs and partial_answer_sign.rs run it
-//! through the built binary.
+//! Owed no unit test (everything it does needs a real server); the integration tests in
+//! crates/tessera/tests/cli/nav_through_server.rs and partial_answer_sign.rs run it through the built binary.
 
 use super::nav_command_form;
 use super::support::{nav_error, not_initialized_text};

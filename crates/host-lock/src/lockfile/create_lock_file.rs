@@ -2,8 +2,6 @@
 
 use super::write_exclusive_temp;
 use std::io::{ErrorKind, Write};
-#[cfg(unix)]
-use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 
 /// Creates `path` holding `body` (mode 0600 on unix, default permissions off unix), exclusively, as the fork's
@@ -29,7 +27,14 @@ fn create_exclusively(path: &Path, body: &str) -> std::io::Result<bool> {
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
-    options.mode(0o600);
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    // Off unix std has no per-file mode bits: the lock takes its folder's default permissions (on Windows, the
+    // ACL it inherits), as `create_lock_file`'s doc says.
+    #[cfg(not(unix))]
+    {}
     match options.open(path) {
         Ok(mut file) => file.write_all(body.as_bytes()).map(|_| true),
         Err(e) if e.kind() == ErrorKind::AlreadyExists => Ok(false),

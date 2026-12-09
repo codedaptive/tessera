@@ -1,5 +1,5 @@
 //! The blast command's CLI side: its refusals, all answered before any index is looked for. Its no-index line and
-//! its answers through the server are the ZITs in crates/tessera/tests/cli/tool_form_commands.rs.
+//! its answers through the server are the integration tests in crates/tessera/tests/cli/tool_form_commands.rs.
 
 mod integration {
     use super::super::blast_command::blast_command;

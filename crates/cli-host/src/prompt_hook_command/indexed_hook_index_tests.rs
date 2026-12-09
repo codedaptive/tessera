@@ -1,5 +1,5 @@
 // `IndexedHookIndex` is the tools lane's symbol lookup, segment matching and explore over the store, so its tests run them for real
-// on an index in a temp folder (S-155: rit_).
+// on an index in a temp folder (the rit_ tests).
 mod integration {
     use super::super::hook_index::HookIndex;
     use super::super::indexed_hook_index::IndexedHookIndex;

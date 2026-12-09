@@ -1,4 +1,4 @@
-//! `run_project` hands its arguments to cli-host's `project_command`, server's zone (S-160): repo integration tests.
+//! `run_project` hands its arguments to cli-host's `project_command`, run here against the real cli-host crate.
 
 mod integration {
     use super::super::run_project::run_project;

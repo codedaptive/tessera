@@ -1,5 +1,5 @@
 //! The index folder this process names for itself. No sibling test: one would read or set process env, so it is
-//! not a ZUT.
+//! not a unit test.
 
 /// The process's own `CODEGRAPH_DIR`, read raw on every call exactly as the store's `database_path` and
 /// `code_graph_dir` read it: unset or not valid UTF-8 gives None; nothing is trimmed or checked here, since the

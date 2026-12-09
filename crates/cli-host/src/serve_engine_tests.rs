@@ -43,7 +43,7 @@ fn with_a_builder_the_engine_asks_it_and_the_table_releases_through_it() {
 }
 
 // The pin check reads the real registry (`builder::registry`) and the table opens real indexes, so these run on
-// indexed roots in temp folders (S-158: rit_).
+// indexed roots in temp folders (the rit_ tests).
 mod integration {
     use super::super::serve_engine::serve_engine;
     use ::builder::registry::{layer_path, pin_project, register_project, ProjectKind, ProjectLayer, RegisterOptions};

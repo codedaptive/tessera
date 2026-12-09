@@ -1,7 +1,7 @@
 //! `<program> parse-check <path>`: whether stdin's text parses as the file at `<path>` would
 //! (`codegraph_parse_check`).
 //!
-//! Owed no unit test for its server answers: the ZIT `zit_xiu_parse_check_reports_stdin_content` in
+//! Owed no unit test for its server answers: the integration test `zit_xiu_parse_check_reports_stdin_content` in
 //! crates/tessera/tests/cli/xiu_commands.rs runs them.
 
 use super::super::ask_tool_form::ask_tool_form;

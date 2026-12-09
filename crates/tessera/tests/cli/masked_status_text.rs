@@ -1,7 +1,7 @@
 //! Masks the temporary project path, the kind rows (checked separately, in order), the DB size (SQLite's pages) and
 //! each `Index:` line's write count (the server's catch-ups raise it) in text status, and drops the WAL size line
-//! (shown according to checkpoint timing), so the CLI ZIT can pin the rest of the answer.
-//! No sibling test: test support for the CLI ZITs, which prove it by reading through it.
+//! (shown according to checkpoint timing), so the CLI integration tests can pin the rest of the answer.
+//! No sibling test: test support for the CLI integration tests, which prove it by reading through it.
 
 pub(crate) fn masked_status_text(text: &str) -> String {
     let mut result = String::new();

@@ -14,7 +14,7 @@
 //! end does not end the wait, because the builder retries a catch-up that met another writer's lock after writing that
 //! end (`crates/builder/src/queue/retry_after.rs`) and `builder.log` does not say whether a retry follows; the
 //! failures' reasons are named if no `ok` end comes.
-//! No sibling test: test support for the CLI ZITs, which prove it by reading through it.
+//! No sibling test: test support for the CLI integration tests, which prove it by reading through it.
 
 use std::path::Path;
 use std::time::{Duration, Instant};

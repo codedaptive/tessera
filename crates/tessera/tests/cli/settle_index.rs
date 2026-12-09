@@ -18,7 +18,7 @@ use ::store::{Store, StoreBatch};
 ///
 /// Two write transactions: it runs as setup before any server opens the index, so no reader sees the gap between
 /// them. A removed file's incoming edges are not turned back into pending references as a sync removal does; the
-/// fixtures record no extracted rows for the files they remove. Proved by the ZITs that read through it:
+/// fixtures record no extracted rows for the files they remove. Proved by the integration tests that read through it:
 /// `partial_answer_sign` (the `zit_cli_partial_*` answers), `routed_tool_commands` (the explore and guidance
 /// comparisons, the `suspects_case` reports and the exact `node -f` answers) and `cli_same_answer` (its `callers`,
 /// `callees`, `impact`, `implementations` and `affected` checks).

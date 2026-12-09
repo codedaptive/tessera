@@ -8,7 +8,7 @@ use ::host_lock::writer::is_foreign_lock_record;
 use ::store::location::code_graph_dir;
 use std::path::Path;
 
-/// The fork's `FileLock` file, which its index writes take. Tessera's writes do not take it (S-73), but `unlock`
+/// The fork's `FileLock` file, which its index writes take. Tessera's writes do not take it, but `unlock`
 /// still repairs it exactly as the fork's does, for a lock a fork process left behind.
 const LOCK_FILE: &str = "codegraph.lock";
 

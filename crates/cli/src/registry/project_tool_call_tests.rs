@@ -88,7 +88,7 @@ fn the_definition_is_the_handlers() {
         tool.definition()["inputSchema"]["properties"]
             .as_object()
             .map(Map::len),
-        // projectPath, plus the fresh and checkpoint properties ProjectTool::definition adds (S-112).
+        // projectPath, plus the fresh and checkpoint properties ProjectTool::definition adds.
         Some(3)
     );
 }

@@ -20,7 +20,7 @@ use super::hook_plan::hook_plan;
 /// written on `out` and 0. A caught panic's message, which the fork's silent `catch` never prints, goes to the stderr
 /// of the process that ran the hook (the machine server, through Rust's panic hook), not to `err` and so not into the
 /// hook's answer. `cwd` is the directory the hook was launched in.
-#[allow(clippy::too_many_arguments)] // The fixed entry (Orc S-150): the payload, its probes and its outputs.
+#[allow(clippy::too_many_arguments)] // The fixed entry: the payload, its probes and its outputs.
 pub(super) fn run_prompt_hook(
     cwd: &Path,
     input: &mut dyn Read,

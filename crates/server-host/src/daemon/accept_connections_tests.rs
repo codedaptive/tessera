@@ -38,7 +38,7 @@ fn serves_each_connection_and_ends_on_the_stop_flag() {
 // slow: the hang guard waits for a blocked accept loop on failure.
 #[test]
 fn stops_without_a_connection_after_socket_is_unlinked() {
-    // S-34: a hang guard under machine load, not a bound under test.
+    // A hang guard under machine load, not a bound under test.
     const HANG_GUARD: std::time::Duration = std::time::Duration::from_secs(10);
     let tmp = TempDir::new("accept-unlinked");
     let path = tmp.join("s.sock");

@@ -1,6 +1,6 @@
 //! `parse-check`'s refusals through its command function, answered before any server contact: a missing operand
-//! before stdin is read, and a failed stdin read. Its answers through the server are the ZIT
-//! `zit_xiu_parse_check_reports_stdin_content` in crates/tessera/tests/cli/xiu_commands.rs.
+//! before stdin is read, and a failed stdin read. Its answers through the server are the integration
+//! test `zit_xiu_parse_check_reports_stdin_content` in crates/tessera/tests/cli/xiu_commands.rs.
 
 use super::parse_check_command::parse_check_command;
 use cli_support::ASCII_GLYPHS;

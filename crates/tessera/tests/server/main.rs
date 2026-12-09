@@ -10,6 +10,7 @@
 //! and check each text answer's `Index:` tail and, where owed, its completeness line against the JSON.
 //! `cli_command_first_open_sync` checks catch-up of an old index opened by a CLI control request.
 //! `cli_codegraph_dir` checks CLI index-folder selection and the machine server's MCP folder.
+//! `cut_short_callers` checks MCP callers answers from an incomplete index while a build is reported.
 
 // These CLI fixtures are shared with this binary; some of their other helpers are unused here.
 #[allow(dead_code)]
@@ -34,6 +35,7 @@ mod builder_fresh_sync_paths;
 mod checkpoint_cli;
 mod cli_codegraph_dir;
 mod cli_command_first_open_sync;
+mod cut_short_callers;
 mod daemon_start_hello;
 mod fake_tool;
 mod fixture;

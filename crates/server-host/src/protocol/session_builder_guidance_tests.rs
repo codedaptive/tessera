@@ -46,8 +46,10 @@ fn rit_only_a_decoded_rebuild_mode_record_at_the_outcome_root_bypasses_the_build
     let root = tmp.join("plain");
     let inside = root.join("src");
     std::fs::create_dir_all(&inside).unwrap();
-    marker(&root);
+    // No index at the Building root: one there would answer the call itself (spec rule 56), so only the lock
+    // record can decide between the note and the handler.
     let lock = writer_pid_path(&root, REBUILD_LOCK_FILE);
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
     let h = Harness::new(&root, None);
     h.outcome(ProjectEnsureOutcome::Building { root: root.clone() });
 

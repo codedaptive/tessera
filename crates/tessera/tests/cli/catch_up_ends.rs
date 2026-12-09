@@ -1,5 +1,6 @@
 //! The catch-up jobs on one root the builder has recorded as ended, and how each ended, read from its job log.
-//! No sibling test: test support for the CLI ZITs, which prove it by waiting through it (`wait_for_catch_up`).
+//! No sibling test: test support for the CLI integration tests, which prove it by waiting through
+//! it (`wait_for_catch_up`).
 
 use std::path::Path;
 

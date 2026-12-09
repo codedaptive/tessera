@@ -11,7 +11,7 @@ use std::path::Path;
 
 /// Sets `mcpServers.codegraph` in `path` to run `command`, keeping every other key in its order, and writes the
 /// file back pretty-printed. An entry already there is replaced only when install recorded it with the command it
-/// still has; otherwise it is left and the skip is said on `out` (S-193.2). A file that is not a JSON object, or
+/// still has; otherwise it is left and the skip is said on `out`. A file that is not a JSON object, or
 /// whose `mcpServers` is not one, is an error and is not written; so is anything at `path` that cannot be read, a
 /// dangling symlink included, which is never written through. The record says whether install created the file and
 /// whether it added the `mcpServers` key, so uninstall can take out exactly what install put in.

@@ -54,8 +54,10 @@ impl Daemon {
             let _ = thread.join();
         }
         remove_own_server_lock(&self.pid_file, self.lock.pid);
-        // A named pipe has no file to remove: it goes when its last handle closes (fork src/mcp/daemon.ts:482-483).
         #[cfg(unix)]
         let _ = std::fs::remove_file(&self.socket_path);
+        // A named pipe has no file to remove: it goes when its last handle closes (fork src/mcp/daemon.ts:482-483).
+        #[cfg(windows)]
+        {}
     }
 }

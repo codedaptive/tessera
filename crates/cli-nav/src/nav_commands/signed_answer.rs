@@ -1,6 +1,6 @@
 //! The answer of `node --json`, `query`, `implementations` or a graph command, followed by a partial folder's sign,
 //! computed in the machine server (`NavCliCommand`).
-//! Owed no ZUT (rule 11: it needs a real index and git); the ZITs in
+//! Owed no unit test (it needs a real index and git); the integration tests in
 //! crates/tessera/tests/cli/partial_answer_sign.rs cover it.
 
 use super::graph::graph_command;

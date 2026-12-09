@@ -3,8 +3,8 @@
 //!
 //! It needs the real machine server, so it is owed no unit test (rule 11). Its refusals are `parse_xiu_cli_args`',
 //! tested there and, for each command's missing operand, through the command's function; its answers need a real
-//! server, which the ZITs in crates/tessera/tests/cli/xiu_commands.rs, crates/tessera/tests/server/xiu_part_b.rs and
-//! crates/tessera/tests/server/xiu_part_c.rs run.
+//! server, which the integration tests in crates/tessera/tests/cli/xiu_commands.rs,
+//! crates/tessera/tests/server/xiu_part_b.rs and crates/tessera/tests/server/xiu_part_c.rs run.
 
 use super::super::ask_tool_form::ask_tool_form;
 use super::parse_xiu_cli_args::parse_xiu_cli_args;

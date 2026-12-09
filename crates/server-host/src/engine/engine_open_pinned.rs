@@ -6,9 +6,9 @@ use ::server_core::protocol::building_note::building_note;
 use std::path::Path;
 
 impl Engine {
-    /// Opens `root` for the pinned opener the way a tool call that names it would, with no session: the builder
+    /// Opens `root` for the pinned opener, with no session: the builder
     /// takes its hold first (`ensure`, with `root` as its own anchor), then the table opens the row. Err when there
-    /// is no builder, when the builder answers that it is building (the building note a call would get), or with
+    /// is no builder, with the building note when the builder answers that it is building, or with
     /// the table's message when it cannot open (as when the server is shutting down). If the open fails, no table
     /// row exists to release the hold later, so it is released at once.
     pub fn open_pinned(&self, root: &Path) -> Result<(), String> {

@@ -123,9 +123,10 @@ fn rit_a_rebuild_pid_beside_a_cached_index_requires_ensure_even_with_a_pushed_ho
     )
     .unwrap();
     h.outcome(ProjectEnsureOutcome::Building { root: root.clone() });
-    assert_text(call(&h.session, &root), &building_text(&root));
+    // The selected index is at the Building root, so the call answers from it (spec rule 56).
+    assert_text(call(&h.session, &root), HANDLER_TEXT);
     assert_eq!(ensures(&h.builder).len(), 2);
-    assert_eq!(h.count(), 1);
+    assert_eq!(h.count(), 2);
 }
 
 #[test]
