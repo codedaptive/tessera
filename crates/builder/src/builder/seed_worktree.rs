@@ -4,9 +4,10 @@
 
 use std::path::Path;
 use std::sync::MutexGuard;
-use std::time::Duration;
 
 use super::await_job_until::await_job_until;
+use super::await_work_under_way::await_work_under_way;
+use super::under_way_end::UnderWayEnd;
 use super::discard_abandoned_root::discard_abandoned_root;
 use super::hold_key::HoldKey;
 use super::hold_root::hold_root;
@@ -17,16 +18,11 @@ use super::service_state::ServiceState;
 use super::{SeedOutcome, REBUILD_IN_PROGRESS_MESSAGE};
 use crate::folder::{index_folder, is_rebuild_in_progress_in};
 use crate::registry::copy_in_applies;
-use crate::JobKind;
 use crate::seed::is_abandoned_index;
 use ::repo_state::git_worktree_root;
 use ::shared::git::{canonical_path, default_vcs};
 use ::shared::sensitive_path::validate_project_path_with_home;
 use ::store::location::is_initialized_in;
-
-/// How long the wait for a discard under way sleeps between rechecks when nothing is announced: every removal
-/// from `building` is announced, so this only bounds a missed wake-up.
-const RECHECK: Duration = Duration::from_secs(1);
 
 /// Seeds the folder `path` names from its nearest indexed sibling worktree and answers how that went, all of it in
 /// the index folder `folder` (None: the default folder): the root's key, its lock files, its index and the sibling's
@@ -166,56 +162,34 @@ fn seed_from<'a>(
     }
 }
 
-/// Waits, the lock released meanwhile, for the work under way on `key` and answers by the job queued for it. A `Seed`
-/// or `ColdBuild` job of `key` running or waiting is waited for to its end (`await_job_until`, registered while the
-/// lock still shows the job, so its outcome is kept): `existing_index` when `root` then has an index, else `Failed`
-/// with the job's message (or that it ended with no index). While `key` is in `building` with no such job (a
-/// discard under way, whose caller queues the job under the lock the discard answers) it waits for the next
-/// announcement and looks again; a stop meanwhile is `Failed`. Once `key` is not building and nothing is queued:
-/// `existing_index` when `root` has an index, else `Failed` saying nothing was queued.
+/// Waits, the lock released meanwhile, for the work under way on `key` (`await_work_under_way`) and answers by the job
+/// queued for it. A job of `key` that was waited for to its end: `existing_index` when `root` then has an index, else
+/// `Failed` with the job's message (or that it ended with no index); `builds` is left as it is, for an explicit build's
+/// own waiter. Once `key` is not building and nothing is queued: `existing_index` when
+/// `root` has an index, else `Failed` saying nothing was queued. A stop meanwhile is `Failed`.
 fn await_under_way(
     shared: &ServiceShared,
-    mut state: MutexGuard<'_, ServiceState>,
+    state: MutexGuard<'_, ServiceState>,
     root: &Path,
     key: HoldKey,
 ) -> SeedOutcome {
     let folder = key.folder.clone();
     let folder = folder.as_deref();
-    loop {
-        if let Some(id) = queued_job(&state, &key) {
-            let (state, outcome) = await_job_until(shared, state, &id, None, &|_| None);
+    match await_work_under_way(shared, state, &key) {
+        UnderWayEnd::JobEnded { state, outcome, .. } => {
             drop(state);
-            return match outcome {
+            match outcome {
                 _ if initialized(root, folder) => existing_index(root, key),
                 Err(e) => SeedOutcome::Failed { message: e.message().to_string() },
-                Ok(_) => SeedOutcome::Failed { message: format!("the seed or build of {} ended with no index", key.root) },
-            };
+                Ok(_) => {
+                    SeedOutcome::Failed { message: format!("the seed or build of {} ended with no index", key.root) }
+                }
+            }
         }
-        if !state.building.contains(&key) {
-            break;
-        }
-        if state.stopping {
-            return SeedOutcome::Failed { message: "the index builder is stopping".into() };
-        }
-        state = shared.wait(state, RECHECK);
+        UnderWayEnd::NothingQueued if initialized(root, folder) => existing_index(root, key),
+        UnderWayEnd::NothingQueued => SeedOutcome::Failed {
+            message: format!("no seed or build of {} was queued after the work under way", key.root),
+        },
+        UnderWayEnd::Stopping => SeedOutcome::Failed { message: "the index builder is stopping".into() },
     }
-    drop(state);
-    if initialized(root, folder) {
-        return existing_index(root, key);
-    }
-    SeedOutcome::Failed { message: format!("no seed or build of {} was queued after the work under way", key.root) }
-}
-
-/// The id of the `Seed` or `ColdBuild` job of `key` (its root and folder) running or waiting in the queue, if there is
-/// one.
-fn queued_job(state: &ServiceState, key: &HoldKey) -> Option<String> {
-    let queue = state.queue.state();
-    queue
-        .running
-        .into_iter()
-        .chain(queue.waiting)
-        .find(|job| {
-            job.root == key.root && job.folder == key.folder && matches!(job.kind, JobKind::Seed | JobKind::ColdBuild)
-        })
-        .map(|job| job.id)
 }

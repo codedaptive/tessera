@@ -93,8 +93,6 @@ mod is_absent_tests;
 #[cfg(test)]
 mod is_stale_record_lock_tests;
 #[cfg(test)]
-mod judged_worktree_tests;
-#[cfg(test)]
 mod layer_path_tests;
 #[cfg(test)]
 mod list_registered_projects_tests;

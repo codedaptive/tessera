@@ -1,5 +1,6 @@
 //! `cold_build_job`: the body of a `cold-build` job (4fdda779 seed-host.ts:75-83 for the admission).
 
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
@@ -9,6 +10,7 @@ use super::build_outcome::build_outcome;
 use super::cold_build_delay_wait::wait_cold_build_delay;
 use super::cold_build_knob_wait::cold_build_knob_wait;
 use super::hold_key::HoldKey;
+use super::panic_message::panic_message;
 use super::service_shared::ServiceShared;
 use crate::folder::{index_folder, release_writer_lock_in, try_acquire_writer_lock_in};
 use ::host_lock::writer::WriterAcquire;
@@ -51,20 +53,23 @@ pub(super) fn cold_build_job(
 }
 
 /// Builds the index of `key`'s root in `key`'s folder from nothing (`compose`) with that folder's `rebuild.pid` taken
-/// in mode `cold-build`, so no other
-/// process's hold opens the root while it is half written (this builder's own `ensure` answers `building` from its
-/// `building` set until the job ends). With `rebuild.pid` taken it reads the delay knob through `lookup` and waits
-/// any delay with `sleep`. Whatever the outcome the root stops counting as building; a failed build is remembered,
-/// so `ensure` answers `none` for it until this builder restarts. Another live process holding `rebuild.pid` is
-/// contention, not a failed build. Unless the build is an explicit one (below), one refusal comes before
-/// `rebuild.pid` is taken, and it is not a failed build, since nothing was tried: the admission applied when the job
-/// was queued (`admit_cold_build`), run again on what the root names now with the service's home and as plain when
-/// `plain_cold_builds` held its key, which it takes out (a root moved, a plain one now inside git, unsafe, sensitive
-/// or not a directory is not built). A refusal of a root that still resolves to itself also frees a `rebuild.pid` of
-/// this process's there (one its caller handed over, as `rehold_root` does), so nothing reports a rebuild of a root
-/// nobody is building. A build an explicit `init` or `index` queued (its key in `explicit_builds`, taken out here)
-/// runs no admission: the builder takes any root it is asked for (spec rule 40), the server having refused an unsafe
-/// one before asking unless `--force` overrode it (cli-index run_init.rs:37 and run_index.rs:35, as the fork does).
+/// in mode `cold-build`, so no other process's hold opens the root while it is half written (this builder's own
+/// `ensure` answers `building` from its `building` set). With `rebuild.pid` taken it reads the delay knob through
+/// `lookup` and waits any delay with `sleep`. Whatever the outcome the root stops counting as building when the job
+/// ends, except after an explicit build (below), whose key stays in `building` for its waiter (`await_explicit_build`)
+/// to take out after its `errors.log` step and its release of `writer.pid`, so no `ensure` of this builder holds the
+/// root, and shares that `writer.pid`, in between. A failed build is remembered, so `ensure` answers `none` for it
+/// until this builder restarts; a build that panics frees `rebuild.pid` and is a failed build. Another live process
+/// holding `rebuild.pid` is contention, not a failed build. Unless the build is an explicit one (below), one refusal
+/// comes before `rebuild.pid` is taken, and it is not a failed build, since nothing was tried: the admission applied
+/// when the job was queued (`admit_cold_build`), run again on what the root names now with the service's home and as
+/// plain when `plain_cold_builds` held its key, which it takes out (a root moved, a plain one now inside git, unsafe,
+/// sensitive or not a directory is not built). A refusal of a root that still resolves to itself also frees a
+/// `rebuild.pid` of this process's there (one its caller handed over, as `rehold_root` does), so nothing reports a
+/// rebuild of a root nobody is building. A build an explicit `init` or `index` queued (its key in `explicit_builds`,
+/// taken out here) runs no admission: the builder takes any root it is asked for (spec rule 40), the server having
+/// refused an unsafe one before asking unless `--force` overrode it (cli-index run_init.rs:37 and run_index.rs:35, as
+/// the fork does).
 fn job<L, S, F>(
     shared: &ServiceShared,
     id: &str,
@@ -99,7 +104,10 @@ where
         .map(|()| build(shared, explicit.then_some(id), path, folder, || cold_build_knob_wait(lookup, sleep), compose));
     let mut state = shared.lock();
     // The queued key, not what the root resolves to now, so a root since swapped for a link stops counting as building.
-    state.building.remove(&key);
+    // An explicit build's key is its waiter's to take out.
+    if !explicit {
+        state.building.remove(&key);
+    }
     if matches!(outcome, Ok(Err(WatchSyncError::Failed(_) | WatchSyncError::NotHeld(_)))) {
         state.failed_builds.insert(key);
     }
@@ -131,8 +139,8 @@ where
 /// Caller-owned rebuild lock around the shared store/search build composition, all in the index folder `folder`
 /// (None: the default folder; a named one also scans with `project_scan_config_in`, so the walk skips that folder).
 /// `rebuild.pid` is taken with no service lock held: no other work of this builder takes it while the root is in
-/// `building`. Once it is taken, `wait` runs (it
-/// reads the knob and waits its delay, as the fork reads and waits right after taking it, 4fdda779 cold-build.ts:117);
+/// `building`. Once it is taken, `wait` runs (it reads the knob and waits its delay, as the fork reads and waits right
+/// after taking it, 4fdda779 cold-build.ts:117);
 /// a stop ends that wait and the build then goes on as any running job does (it gets the stop's grace to end, then
 /// is left held). A `rebuild.pid` not taken never reads the knob nor waits. When taking it fails (an error, not
 /// another process's live record), a `rebuild.pid` of this process's at a root that still resolves to itself (one a
@@ -140,7 +148,8 @@ where
 /// The job logs result warnings and failed-discard diagnostics, then classifies the engine's result. For an explicit
 /// build (`explicit`, its job id) a result the engine returned, a success or not, is kept in `builds` under that id
 /// while the job has a waiter, for the `init` or `index` that answers with it (`await_explicit_build`). Other builds
-/// keep none, so a waiter that never takes a result leaves nothing behind.
+/// keep none, so a waiter that never takes a result leaves nothing behind. A `compose` that panics frees
+/// `rebuild.pid`, keeps no result and fails the build with the panic's message.
 fn build<W, F>(
     shared: &ServiceShared,
     explicit: Option<&str>,
@@ -174,14 +183,20 @@ where
         scan: folder.map(|name| project_scan_config_in(root, name)),
         ..IndexOptions::default()
     };
-    let built = compose(
-        root,
-        &db_path,
-        &options,
-        COLD_BUILD_BUSY_TIMEOUT,
-        &mut |_| {},
-        None,
-    );
+    // Unwinding past `compose` is safe to assert: after a panic only `root` and `folder` are read, which it borrows
+    // shared and cannot change.
+    let composed = AssertUnwindSafe(|| compose(root, &db_path, &options, COLD_BUILD_BUSY_TIMEOUT, &mut |_| {}, None));
+    let built = match catch_unwind(composed) {
+        Ok(built) => built,
+        Err(payload) => {
+            release_writer_lock_in(root, folder, REBUILD_LOCK_FILE);
+            return Err(WatchSyncError::Failed(format!(
+                "the cold build of {} panicked: {}",
+                root.display(),
+                panic_message(payload.as_ref())
+            )));
+        }
+    };
     if let Err(error) = &built {
         error
             .warnings

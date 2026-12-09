@@ -12,7 +12,8 @@ use ::index::IndexResult;
 /// The queue, the holds by root and folder (`HoldKey`: one root's indexes under two folder names are two holds), the
 /// root and folder pairs whose seed or cold build is queued or running (the fork's `BuilderSeedHost.cold`) or whose
 /// abandoned index is being discarded, those whose build failed in this builder (not built again until it restarts),
-/// the explicit builds whose job skips admission, and the finished jobs and build results someone waits on.
+/// the explicit builds whose job skips admission, the finished jobs and build results someone waits on, and the retry
+/// each failed job's waiters follow.
 pub(super) struct ServiceState {
     pub(super) queue: BuilderQueue,
     pub(super) holds: HashMap<HoldKey, Hold>,
@@ -34,6 +35,9 @@ pub(super) struct ServiceState {
     pub(super) waiters: HashMap<String, usize>,
     /// Outcomes of finished jobs with waiters, until the last of them has taken it.
     pub(super) outcomes: HashMap<String, JobOutcome>,
+    /// The retry id of each failed job whose waiters follow it (`finish_job` counts them on the retry), kept until the
+    /// failed job's last waiter has followed it (`await_job_until`).
+    pub(super) retries: HashMap<String, String>,
     /// Step results by job id, retained with the job outcome while any waiter remains.
     pub(super) maintenance: HashMap<String, StepOutcome>,
     pub(super) next_generation: u64,
@@ -70,6 +74,7 @@ impl ServiceState {
             builds: HashMap::new(),
             waiters: HashMap::new(),
             outcomes: HashMap::new(),
+            retries: HashMap::new(),
             maintenance: HashMap::new(),
             next_generation: 1,
             stopping: false,

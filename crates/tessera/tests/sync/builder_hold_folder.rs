@@ -112,12 +112,12 @@ fn zit_rebuild_walk_skips_index_folders_without_gitignore() {
     }
     write(&repo, "cg-alt/stray.rs", "pub fn stray() {}\n");
     write(&repo, ".codegraph/stray.rs", "pub fn stray_default() {}\n");
-    assert!(client.index_in(root, None).unwrap().success);
+    assert!(client.index_in(root, None, false).unwrap().success);
     assert!(!has_file(&repo, None, "cg-alt/stray.rs"));
     assert!(!has_file(&repo, None, ".codegraph/stray.rs"));
     // Without its `.gitignore`, only the walk's own folder skip keeps `cg-alt/` out of the cg-alt index (rule 39).
     std::fs::remove_file(repo.join("cg-alt/.gitignore")).unwrap();
-    assert!(client.index_in(root, ALT).unwrap().success);
+    assert!(client.index_in(root, ALT, false).unwrap().success);
     let store = Store::open_reader(&database_path_in(&repo, ALT)).unwrap();
     assert!(store.all_files().unwrap().iter().all(|file|
         !file.path.starts_with("cg-alt/") && !file.path.starts_with(".codegraph/")));

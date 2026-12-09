@@ -1,20 +1,94 @@
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
-use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use super::builder_test_support::{idle_shared, LIMIT};
-use super::catch_up_layer::catch_up_layer;
+use super::builder_test_support::{idle_shared, recorded, LIMIT, LONG};
 use super::finish_job::finish_job;
+use super::service_state::ServiceState;
+use super::catch_up_layer::catch_up_layer;
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
-use super::job_outcome::JobOutcome;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use super::CatchUpOutcome;
-use crate::JobKind;
+use crate::{BuilderQueue, JobKind, QueueClock};
 use ::watch_sync::WatchSyncError;
 use super::builder_test_support::default_key;
+
+mod integration {
+    use super::*;
+
+    struct TestClock(AtomicU64);
+
+    impl QueueClock for TestClock {
+        fn now_ms(&self) -> u64 {
+            self.0.load(Ordering::SeqCst)
+        }
+    }
+
+    #[derive(Clone, Copy)]
+    enum RetryCase {
+        Finished,
+        ClaimFailed,
+        Closed,
+    }
+
+    fn contended_catch_up(case: RetryCase) -> Result<CatchUpOutcome, WatchSyncError> {
+        let recorded = recorded("catch-up-retry-follow", LONG);
+        let clock = Arc::new(TestClock(AtomicU64::new(1_000)));
+        let queue = BuilderQueue::open(&recorded.options.state_dir, clock.clone()).unwrap();
+        let shared = Arc::new(ServiceShared::new(recorded.options.clone(), ServiceState::new(queue)));
+        let key = root_key(Path::new("/r"));
+        shared.lock().holds.insert(default_key(&key), Hold { phase: HoldPhase::Held, owner: true, ..Hold::opening(1) });
+        let waiter_shared = shared.clone();
+        let timeout = if matches!(case, RetryCase::ClaimFailed) { Duration::from_millis(300) } else { LONG };
+        let waiter = std::thread::spawn(move || catch_up_layer(&waiter_shared, "/r", timeout, None));
+        let deadline = Instant::now() + LIMIT;
+        let mut state = shared.lock();
+        loop {
+            if state.queue.state().waiting.iter().any(|job| job.kind == JobKind::CatchUp && state.waiters.contains_key(&job.id)) {
+                break;
+            }
+            assert!(Instant::now() < deadline, "hang guard: catch-up waiter was not counted");
+            state = shared.wait(state, Duration::from_millis(1));
+        }
+        if matches!(case, RetryCase::ClaimFailed) {
+            state.queue.fail_submit_at = Some(state.queue.submits + 1);
+        }
+        let job = state.queue.lease().unwrap();
+        if matches!(case, RetryCase::Closed) {
+            state.queue.close();
+        }
+        finish_job(&mut state, &job, Err(WatchSyncError::LockUnavailable("held".into())));
+        if matches!(case, RetryCase::Finished) {
+            clock.0.store(2_000, Ordering::SeqCst);
+            let retry = state.queue.lease().unwrap();
+            finish_job(&mut state, &retry, Ok(None));
+        }
+        drop(state);
+        shared.notify();
+        waiter.join().unwrap()
+    }
+
+    #[test]
+    fn retry_finished_before_the_waiter_follows_it_answers_caught_up() {
+        assert_eq!(contended_catch_up(RetryCase::Finished), Ok(CatchUpOutcome::CaughtUp));
+    }
+
+    #[test]
+    fn retry_with_failed_claim_is_followed_to_the_deadline() {
+        assert_eq!(contended_catch_up(RetryCase::ClaimFailed), Ok(CatchUpOutcome::TimedOut));
+    }
+
+    #[test]
+    fn contended_catch_up_without_a_retry_answers_failed() {
+        assert_eq!(
+            contended_catch_up(RetryCase::Closed),
+            Err(WatchSyncError::Failed("the catch-up of /r met another writer's lock and was not retried".into()))
+        );
+    }
+}
 
 /// A service with no runner and `/r` held by this process, with the key it is held under.
 fn held(name: &str) -> (Arc<ServiceShared>, String) {
@@ -45,31 +119,4 @@ fn a_catch_up_still_waiting_at_the_bound_times_out_and_a_second_call_joins_it() 
     assert_eq!(waiting_catch_ups(&shared, &key), 1, "the catch-up keeps waiting");
     assert_eq!(catch_up_layer(&shared, "/r", Duration::ZERO, None), Ok(CatchUpOutcome::TimedOut));
     assert_eq!(waiting_catch_ups(&shared, &key), 1, "the second call joined the waiting catch-up");
-}
-
-#[test]
-fn a_catch_up_that_ends_within_the_bound_answers_by_its_outcome() {
-    let rows: [(JobOutcome, Result<CatchUpOutcome, WatchSyncError>); 2] = [
-        (Ok(None), Ok(CatchUpOutcome::CaughtUp)),
-        (Err(WatchSyncError::Failed("disk full".into())), Err(WatchSyncError::Failed("disk full".into()))),
-    ];
-    for (outcome, expected) in rows {
-        let (shared, key) = held("catch-up-layer-ended");
-        let runner = {
-            let shared = Arc::clone(&shared);
-            // Stands in for the runner: once the catch-up is queued (its waiter is counted under the same lock), it
-            // runs to `outcome`.
-            thread::spawn(move || {
-                let mut state = shared.lock();
-                while !state.queue.state().waiting.iter().any(|job| job.root == key) {
-                    state = shared.wait(state, LIMIT);
-                }
-                let job = state.queue.lease().unwrap();
-                finish_job(&mut state, &job, outcome);
-                shared.notify();
-            })
-        };
-        assert_eq!(catch_up_layer(&shared, "/r", LIMIT, None), expected);
-        runner.join().unwrap();
-    }
 }

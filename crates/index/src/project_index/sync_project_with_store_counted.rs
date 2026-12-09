@@ -20,7 +20,7 @@ use ::search::search::corpus::SearchWriter;
 /// walk (`sync_paths_counted`): `Some` when the sync walked the whole tree, `None` for named paths (server spec rule
 /// 46). A writer opened here whose open or check warned is discarded and dropped before the sync (`open_checked`),
 /// so the sync runs without search and a half rebuild is never accepted unstamped; the check's warning comes first
-/// in the result's warnings.
+/// in the warnings, of the result or of the error when the sync fails.
 pub(crate) fn sync_project_with_store_counted(
     root: &Path,
     store: &Store,
@@ -55,7 +55,7 @@ pub(crate) fn sync_project_with_store_counted(
             let (_, discarded) = settle_search(writer, db_path, true);
             return Err(ProjectIndexError {
                 error,
-                warnings: discarded.into_iter().collect(),
+                warnings: opened.into_iter().chain(discarded).collect(),
             });
         }
     };

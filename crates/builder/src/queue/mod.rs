@@ -11,7 +11,6 @@ mod builder_lease_drop;
 mod builder_lease_take;
 mod builder_lease_ttl;
 mod builder_queue;
-mod builder_queue_cancel;
 mod builder_queue_clean_up;
 mod builder_queue_close;
 mod builder_queue_complete;
@@ -20,6 +19,8 @@ mod builder_queue_enqueue_with_also_roots;
 mod builder_queue_error;
 mod builder_queue_error_display;
 mod builder_queue_fail;
+mod builder_queue_find_queued;
+mod builder_queue_find_waiting;
 mod builder_queue_filename;
 mod builder_queue_intake;
 mod builder_queue_kit_call;
@@ -30,6 +31,7 @@ mod builder_queue_retire;
 mod builder_queue_state;
 mod builder_queue_submit;
 mod builder_queue_take_running;
+mod builder_queue_write;
 mod builder_stream;
 mod coalesce_target;
 mod connect_queue_file;
@@ -69,8 +71,6 @@ mod builder_lease_take_tests;
 #[cfg(test)]
 mod builder_lease_ttl_tests;
 #[cfg(test)]
-mod builder_queue_cancel_tests;
-#[cfg(test)]
 mod builder_queue_clean_up_tests;
 #[cfg(test)]
 mod builder_queue_close_tests;
@@ -84,6 +84,10 @@ mod builder_queue_enqueue_with_also_roots_tests;
 mod builder_queue_error_display_tests;
 #[cfg(test)]
 mod builder_queue_fail_tests;
+#[cfg(test)]
+mod builder_queue_find_queued_tests;
+#[cfg(test)]
+mod builder_queue_find_waiting_tests;
 #[cfg(test)]
 mod builder_queue_intake_tests;
 #[cfg(test)]
@@ -102,6 +106,8 @@ mod builder_queue_state_tests;
 mod builder_queue_submit_tests;
 #[cfg(test)]
 mod builder_queue_take_running_tests;
+#[cfg(test)]
+mod builder_queue_write_tests;
 #[cfg(test)]
 mod coalesce_target_tests;
 #[cfg(test)]

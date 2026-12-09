@@ -75,11 +75,11 @@ pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&s
 /// Whether the cold build of `key` owns `building`: a `ColdBuild` job of `key`'s root and folder waits or runs, or
 /// `key` has already left `building`, which only that job's end does while this caller holds it.
 fn cold_build_queued(state: &ServiceState, key: &HoldKey) -> bool {
-    let queue = state.queue.state();
     !state.building.contains(key)
-        || queue.running.iter().chain(&queue.waiting).any(|job| {
-            job.kind == JobKind::ColdBuild && job.root == key.root && job.folder == key.folder
-        })
+        || state
+            .queue
+            .find_queued(|job| job.kind == JobKind::ColdBuild && job.root == key.root && job.folder == key.folder)
+            .is_some()
 }
 
 /// Takes `key` out of `building` under the service lock, then announces it with the lock dropped.

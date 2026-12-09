@@ -188,6 +188,75 @@ fn zit_cancelled_sync_is_incomplete_and_named_sync_recovers_the_whole_tree() {
     }
 }
 
+macro_rules! step_mark_case {
+    ($name:ident, $before:expr, $hook:expr, $changed:expr, $calls:expr) => {
+        #[test]
+        fn $name() {
+            let tree = temp_tree(stringify!($name));
+            let root = tree.root.join("repo");
+            repository(&root);
+            let vcs = GitVcs::default();
+            let db = database_path(&root);
+            if $before != IndexCompletion::Unrecorded {
+                assert!(build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap().success);
+            }
+            let store = Store::open_writer(&db).unwrap();
+            if $before == IndexCompletion::Incomplete {
+                store.begin_index_job(1).unwrap();
+            }
+            assert_eq!(store.own_completion().unwrap(), $before);
+            if $changed {
+                write(&root, "a.rs", "pub fn changed_a() {}\n");
+                write(&root, "b.rs", "pub fn changed_b() {}\n");
+            }
+            let count = std::cell::Cell::new(0);
+            let begin = || { count.set(count.get() + 1); Ok(()) };
+            let opts = IndexOptions { job_step: true, step_begin: if $hook { Some(&begin) } else { None }, ..options(&vcs) };
+            let changes = ChangeSet { changed: vec!["a.rs".into(), "b.rs".into()], ..Default::default() };
+            let result = ::index::sync_paths(&root, &store, &changes, &opts, None, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap();
+            assert!(result.success, "{result:?}");
+            assert_eq!(count.get(), $calls);
+            assert_eq!(store.own_completion().unwrap(), $before);
+            if $changed {
+                assert!(store.nodes_by_file("a.rs").unwrap().iter().any(|node| node.name == "changed_a"));
+                assert!(store.nodes_by_file("b.rs").unwrap().iter().any(|node| node.name == "changed_b"));
+            }
+        }
+    };
+}
+step_mark_case!(zit_step_complete_does_not_mark, IndexCompletion::Complete, false, true, 0);
+step_mark_case!(zit_step_incomplete_does_not_mark, IndexCompletion::Incomplete, false, true, 0);
+step_mark_case!(zit_step_unrecorded_does_not_mark, IndexCompletion::Unrecorded, false, true, 0);
+step_mark_case!(zit_step_hook_runs_once_for_multiple_writes, IndexCompletion::Complete, true, true, 1);
+step_mark_case!(zit_step_hook_is_not_called_without_writes, IndexCompletion::Complete, true, false, 0);
+
+#[test]
+fn zit_step_hook_error_is_returned_and_next_sync_retries() {
+    let tree = temp_tree("step-hook-retry");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let vcs = GitVcs::default();
+    let db = database_path(&root);
+    assert!(build_project_index(&root, &db, &options(&vcs), Duration::ZERO, &mut |_| {}, None).unwrap().success);
+    let store = Store::open_writer(&db).unwrap();
+    write(&root, "a.rs", "pub fn changed_a() {}\n");
+    let count = std::cell::Cell::new(0);
+    let begin = || {
+        count.set(count.get() + 1);
+        if count.get() == 1 { Err(::store::StoreError::ReadOnly) } else { Ok(()) }
+    };
+    let opts = IndexOptions { job_step: true, step_begin: Some(&begin), ..options(&vcs) };
+    let changes = ChangeSet { changed: vec!["a.rs".into()], ..Default::default() };
+    let run = || ::index::sync_paths(&root, &store, &changes, &opts, None, &mut ::index::NoSearchSink, &mut |_| {}, None);
+    assert!(matches!(run(), Err(::store::StoreError::ReadOnly)));
+    assert_eq!(count.get(), 1);
+    assert_eq!(store.own_completion().unwrap(), IndexCompletion::Complete);
+    assert!(run().unwrap().success);
+    assert_eq!(count.get(), 2);
+    assert_eq!(store.own_completion().unwrap(), IndexCompletion::Complete);
+    assert!(store.nodes_by_file("a.rs").unwrap().iter().any(|node| node.name == "changed_a"));
+}
+
 #[test]
 fn zit_a_named_sync_on_an_unrecorded_index_checks_the_whole_tree() {
     let tree = temp_tree("freshness-unrecorded-named");
@@ -202,8 +271,15 @@ fn zit_a_named_sync_on_an_unrecorded_index_checks_the_whole_tree() {
     store.write_batch(&StoreBatch { files: &files, ..StoreBatch::default() }).unwrap();
     assert_eq!(store.completion().unwrap(), IndexCompletion::Unrecorded);
     let named = ChangeSet { changed: vec!["a.rs".into()], ..ChangeSet::default() };
-    let result = sync_project_with_store(&root, &store, &mut None, &named, &options(&vcs), &mut |_| {}, None).unwrap();
+    let mut first_completion = None;
+    let mut progress = |_: &IndexProgress| {
+        if first_completion.is_none() {
+            first_completion = Some(store.own_completion().unwrap());
+        }
+    };
+    let result = sync_project_with_store(&root, &store, &mut None, &named, &options(&vcs), &mut progress, None).unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
+    assert_eq!(first_completion, Some(IndexCompletion::Incomplete));
     assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
     for (path, name) in [("b.rs", "old_b"), ("c.rs", "old_c")] {
         assert!(store.nodes_by_file(path).unwrap().iter().any(|node| node.name == name), "{path} missing {name}");

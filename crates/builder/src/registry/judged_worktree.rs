@@ -1,5 +1,6 @@
 //! `judged_worktree`: the working tree whose listing decides a registered root (fork 4fdda779 teardown.ts
-//! `judgedWorktree`).
+//! `judgedWorktree`). It needs real git worktrees and record files, so it has no sibling test: proved in
+//! crates/tessera/tests/sync/builder_registry.rs by zit_judge_root_chooses_the_worktree.
 
 use std::path::{Path, PathBuf};
 

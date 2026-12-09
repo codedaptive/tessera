@@ -97,6 +97,42 @@ fn rit_a_killed_builder_is_restarted_answers_the_request_that_waited_and_holds_t
     assert_eq!(builder_pid_file(&state), Some(u64::from(replacement)), "the dead builder's lock was taken over");
 }
 
+#[test]
+fn zit_index_in_uses_the_requested_folder_and_quiet_flag() {
+    let mut failed = Vec::new();
+    for (name, folder, quiet) in [
+        ("default-quiet", None, true),
+        ("default-loud", None, false),
+        ("named-quiet", Some("cg-alt"), true),
+        ("named-loud", Some("cg-alt"), false),
+    ] {
+        let result = std::panic::catch_unwind(|| {
+            let tree = temp_tree(&format!("index-in-{name}"));
+            let repo = tree.root.join("repo");
+            write(&repo, "src/a.rs", "pub fn a() {}\n");
+            let root = repo.to_str().unwrap();
+            let guard = TestClient::start(client_options(&tree.root.join("state"), LIMIT));
+            let client = guard.client.as_ref().unwrap();
+            assert!(matches!(client.init_in(root, folder).unwrap(), ::builder::InitAnswer::Built { .. }), "{name}");
+            let selected = ::store::location::code_graph_dir_in(&repo, folder);
+            let other = ::store::location::code_graph_dir_in(&repo, if folder.is_some() { None } else { Some("cg-alt") });
+            std::fs::create_dir_all(&other).unwrap();
+            std::fs::write(selected.join("errors.log"), b"selected\n").unwrap();
+            std::fs::write(other.join("errors.log"), b"other\n").unwrap();
+            let answer = client.index_in(root, folder, quiet).unwrap();
+            assert!(answer.success, "{name}: {answer:?}");
+            assert_eq!(std::fs::read(other.join("errors.log")).unwrap(), b"other\n", "{name}");
+            if quiet {
+                assert_eq!(std::fs::read(selected.join("errors.log")).unwrap(), b"selected\n", "{name}");
+            } else {
+                assert!(!selected.join("errors.log").exists(), "{name}");
+            }
+        });
+        if result.is_err() { failed.push(name); } else { eprintln!("{name}: PASS"); }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
+
 // Hang guard far above load for a builder child's stdout and exit, and for a cancelled watchdog to finish.
 // For the child waits, the watchdog attempts a kill on timeout so a blocked read or wait can return and fail.
 const CHILD_HANG: Duration = Duration::from_secs(600);

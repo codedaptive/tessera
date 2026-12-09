@@ -7,7 +7,8 @@
 //! `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
 //! (crates/tessera/tests/sync/layer_scope_catch_up.rs), and `zit_full_tree_layer_rebuild_writes_both_counts` and
 //! `zit_layer_walked_full_then_sparse_drops_its_counts_and_reads_the_base`
-//! (crates/tessera/tests/sync/layer_not_indexed_counts.rs).
+//! (crates/tessera/tests/sync/layer_not_indexed_counts.rs), and
+//! `zit_catch_up_overlay_cancel_keeps_marks_until_completed` (crates/tessera/tests/sync/overlay_wire.rs).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -84,13 +85,20 @@ pub(super) fn sync_overlay(
     let result = sync_paths(folder, handle, &changes, &sync_options, None, &mut NoSearchSink, progress, cancel)
         .map_err(OverlayError::Store)?;
     if result.success && !result.cancelled {
-        let updated_at = options.indexed_at.unwrap_or_else(now_ms);
         let (counts, removed) = layer_count_changes(sparseness, &stats);
-        let mut metadata =
-            vec![(OVERLAY_BUILD_KEY, ""), (INDEXED_AT_COMMIT_KEY, head.0.as_str()), (LAYER_SCOPE_DIGEST_KEY, digest.as_str())];
+        let mut metadata = vec![
+            (OVERLAY_BUILD_KEY, ""),
+            (INDEXED_AT_COMMIT_KEY, head.0.as_str()),
+            (LAYER_SCOPE_DIGEST_KEY, digest.as_str()),
+        ];
         metadata.extend(counts.iter().map(|(key, value)| (*key, value.as_str())));
         handle
-            .finish_index_job_removing(&StoreBatch::default(), &metadata, removed, updated_at)
+            .finish_index_job_removing(
+                &StoreBatch::default(),
+                &metadata,
+                removed,
+                options.indexed_at.unwrap_or_else(now_ms),
+            )
             .map_err(OverlayError::Store)?;
     }
     Ok(result)

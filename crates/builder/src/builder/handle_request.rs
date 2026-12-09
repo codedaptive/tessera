@@ -28,7 +28,8 @@ use ::watch_sync::WatchSyncError;
 /// `syncPaths` its `PathsSync` (`{ "accepted", "refused", "changed" }`), `catchUpLayer` its `CatchUpOutcome`
 /// (`catch_up_layer`: `{ "kind": "caughtUp" }` or `{ "kind": "timedOut" }`), `cleanUpQueue` `{ "removed": n }`,
 /// `runMaintenance` its `MaintenanceReport`, `register` the `RegisteredProject` record written (`register_root`),
-/// `init` its `InitAnswer` (`init_root`), `index` the rebuild's `BuildAnswer` (`index_root`), `removeIndex`
+/// `init` its `InitAnswer` (`init_root`), `index` the rebuild's `BuildAnswer` (`index_root`, which leaves
+/// `errors.log` alone when the request is `quiet`), `removeIndex`
 /// `{ "removed": bool }` (`remove_index_root`), and `caughtUp` and `release` nothing. A failure is an `ok: false` reply
 /// with the message and its error name (`LockUnavailableError` for contention, `NotHeldError` for a root the builder
 /// does not hold, else `Error`). Blocks for as long as the request takes; `BuilderService::serve` runs each request
@@ -72,7 +73,7 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
         BuilderRequest::Init { root, folder, .. } => {
             init_root(shared, &root, folder.as_deref()).map(|answer| serde_json::to_value(answer).ok())
         }
-        BuilderRequest::Index { root, folder, .. } => index_root(shared, &root, folder.as_deref())
+        BuilderRequest::Index { root, folder, quiet, .. } => index_root(shared, &root, folder.as_deref(), quiet)
             .map(|result| serde_json::to_value(BuildAnswer::from(&result)).ok()),
         BuilderRequest::RemoveIndex { root, folder, .. } => remove_index_root(shared, &root, folder.as_deref())
             .map(|removed| Some(serde_json::json!({ "removed": removed }))),

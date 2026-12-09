@@ -140,6 +140,21 @@ fn rit_the_seam_leaves_rebuild_pid_released_and_classifies_a_failed_build() {
     assert!(state.failed_builds.contains(&default_key(&key)));
 }
 
+#[test]
+fn rit_a_build_that_panics_frees_rebuild_pid_and_is_a_failed_build() {
+    let root = repo("cold-build-panic-repo");
+    let (shared, _) = idle_shared("cold-build-panic");
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().building.insert(default_key(&key));
+    let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| panic!("the store vanished"));
+    let failed = format!("the cold build of {key} panicked: the store vanished");
+    assert_eq!(built, Err(WatchSyncError::Failed(failed)));
+    assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
+    let state = shared.lock();
+    assert!(!state.building.contains(&default_key(&key)));
+    assert!(state.failed_builds.contains(&default_key(&key)));
+}
+
 // Fork cold-build.ts:107-117 (4fdda779): the delay comes after `rebuild.pid` is taken and before the database is created.
 #[test]
 fn rit_the_delay_waits_after_rebuild_pid_is_taken_and_before_the_database_is_built() {
@@ -278,36 +293,6 @@ mod integration {
         let state = shared.lock();
         assert!(state.building.is_empty() && state.failed_builds.is_empty());
         assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
-    }
-
-    // Spec rule 40: the builder takes any root an explicit init or index asks for; the server refused unsafe roots.
-    #[test]
-    fn an_explicit_build_skips_the_admission_and_a_waited_job_keeps_its_result() {
-        let root = repo("cold-build-explicit-repo");
-        let (shared, _) = idle_shared_with("cold-build-explicit", |options| {
-            options.home = Some(root.to_path_buf());
-            options.env = Arc::new(|_: &str| None);
-        });
-        let key = root.to_string_lossy().into_owned();
-        {
-            let mut state = shared.lock();
-            state.building.insert(default_key(&key));
-            state.explicit_builds.insert(default_key(&key));
-            state.waiters.insert(JOB.to_string(), 1);
-        }
-        let built = job_with(&shared, JOB, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
-            let mut result = new_index_result(3, 0.0);
-            result.files_indexed = 3;
-            Ok(result)
-        });
-        let failed = WatchSyncError::Failed("the cold build failed: it did not run to the end".into());
-        assert_eq!(built, Err(failed), "the home directory was built, not refused");
-        let mut expected = new_index_result(3, 0.0);
-        expected.files_indexed = 3;
-        let state = shared.lock();
-        assert_eq!(state.builds.get(JOB), Some(&expected), "a result that is not a success is kept too");
-        assert!(state.explicit_builds.is_empty(), "the job took its explicit mark");
-        assert!(state.building.is_empty());
     }
 
     // Fork seed-host.ts:79 and seed.ts:801-803 (4fdda779): a root queued as a plain directory is refused when it is

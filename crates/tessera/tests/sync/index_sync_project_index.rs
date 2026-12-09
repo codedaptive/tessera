@@ -103,8 +103,15 @@ fn rit_cancellation_and_sidecar_open_warnings_reach_the_caller() {
     )
     .unwrap();
     assert!(result.success);
-    assert!(!result.warnings.is_empty());
-    assert!(result.warnings.iter().all(|warning| warning.starts_with("search sidecar:")), "{:?}", result.warnings);
+    // The writer opens lazily, so a folder at the sidecar path fails at the sync's first begin, and the
+    // end-of-sync discard cannot delete a folder.
+    assert!(
+        result.warnings.len() == 2
+            && result.warnings[0].starts_with("search sidecar: begin failed")
+            && result.warnings[1].starts_with("search sidecar: discard failed"),
+        "{:?}",
+        result.warnings
+    );
 }
 
 #[test]
@@ -125,7 +132,22 @@ fn rit_a_sidecar_whose_check_warns_is_dropped_before_the_sync_writes() {
     drop(store);
 
     std::fs::write(root.join("b.rs"), "pub fn b() {}\n").unwrap();
-    let result = sync_project_index(&root.path, &db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
+    let sidecar_path = search_sidecar_path(&db);
+    let mut sidecar_seen = Vec::new();
+    let result = sync_project_index(
+        &root.path,
+        &db,
+        &options,
+        Duration::ZERO,
+        &mut |_| sidecar_seen.push(sidecar_path.exists()),
+        None,
+    )
+    .unwrap();
+    assert!(!sidecar_seen.is_empty(), "no progress callback fired during the sync");
+    assert!(
+        sidecar_seen.iter().all(|exists| !exists),
+        "the sidecar file existed during the sync, so the warned writer was not dropped before it: {sidecar_seen:?}"
+    );
     assert!(result.success, "{result:?}");
     assert_eq!(
         result.warnings.iter().filter(|warning| warning.starts_with("search sidecar:")).count(),
@@ -180,8 +202,13 @@ fn rit_pinned_target_sidecar_failure_warns_at_the_supplied_database() {
     )
     .unwrap();
     assert!(result.success);
-    assert!(!result.warnings.is_empty());
-    assert!(result.warnings.iter().all(|warning| warning.starts_with("search sidecar:")), "{:?}", result.warnings);
+    assert!(
+        result.warnings.len() == 2
+            && result.warnings[0].starts_with("search sidecar: begin failed")
+            && result.warnings[1].starts_with("search sidecar: discard failed"),
+        "{:?}",
+        result.warnings
+    );
     assert!(Store::open_reader(&db)
         .unwrap()
         .file_by_path("a.rs")

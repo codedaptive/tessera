@@ -5,9 +5,57 @@ use std::path::Path;
 
 use ::builder::registry::{
     list_registered_projects, pin_project, register_project, registered_project_of, unpin_project,
-    unregister_project, RegisterOptions,
+    unregister_project, judge_root, RegisterOptions, TeardownVerdict,
 };
-use crate::support::temp_tree;
+use crate::support::{git, temp_tree};
+
+#[test]
+fn zit_judge_root_chooses_the_worktree() {
+    let mut failed = Vec::new();
+    for name in ["seeded", "pinned", "dangling-git-file", "linked-git-file"] {
+        let result = std::panic::catch_unwind(|| {
+            let tree = temp_tree(&format!("judge-root-{name}"));
+            let repo = tree.root.join("repo");
+            fs::create_dir(&repo).unwrap();
+            git(&repo, &["init", "-q"]);
+            let root = repo.join("nested");
+            let common = root_string(&repo.join(".git"));
+            if name == "linked-git-file" {
+                git(&repo, &["commit", "--allow-empty", "-q", "-m", "fixture"]);
+                git(&repo, &["worktree", "add", "-q", "--detach", "nested"]);
+            } else {
+                fs::create_dir(&root).unwrap();
+            }
+            if name == "dangling-git-file" {
+                fs::write(root.join(".git"), "gitdir: /nowhere\n").unwrap();
+            }
+            let options = RegisterOptions {
+                seeded: name == "seeded",
+                common_dir: (name != "linked-git-file").then_some(common.clone()),
+                ..Default::default()
+            };
+            let mut rec = register_project(&tree.root.join("state"), &root, &options).unwrap();
+            if name == "pinned" {
+                rec = pin_project(&tree.root.join("state"), &root).unwrap();
+            }
+            if name == "dangling-git-file" {
+                let mut parent = rec.clone();
+                parent.root = root_string(&repo);
+                assert_eq!(judge_root(&::repo_state::GitVcs::default(), &parent), TeardownVerdict::Live { common_dir: None });
+            }
+            let expected = match name {
+                "seeded" => TeardownVerdict::Gone,
+                "pinned" => TeardownVerdict::Live { common_dir: None },
+                "dangling-git-file" => TeardownVerdict::Indeterminate,
+                "linked-git-file" => TeardownVerdict::Live { common_dir: Some(common) },
+                _ => unreachable!(),
+            };
+            assert_eq!(judge_root(&::repo_state::GitVcs::default(), &rec), expected, "{name}");
+        });
+        if result.is_err() { failed.push(name); } else { eprintln!("{name}: PASS"); }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
+}
 
 fn root_string(root: &Path) -> String {
     fs::canonicalize(root).unwrap().to_string_lossy().into_owned()
