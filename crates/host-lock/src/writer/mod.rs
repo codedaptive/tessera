@@ -16,7 +16,8 @@
 //! The `_at_path` forms that judge a holder at an explicit path (read, mark, test, and
 //! `try_acquire_writer_lock_at_path_in` to take) take the caller's index folder name with its index identity
 //! (None: the default folder); `try_acquire_writer_lock_at_path` passes None, and the root-based forms pass the
-//! process's own folder, the same one their lock path (`writer_pid_path`) is in.
+//! process's own folder, the same one their lock path (`writer_pid_path`) is in. `is_rebuild_in_progress_in` is
+//! root-based too but takes the folder a request names (None: the default folder), never the process's own.
 
 mod decode_writer_lock;
 mod index_identity;
