@@ -1,4 +1,5 @@
-use super::session_builder_support_tests::marker;
+use super::session_builder_support_tests::{ensures, marker, marker_in};
+use crate::builder::test_builder::RecordingBuilder;
 use super::Session;
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
@@ -46,13 +47,6 @@ impl CliIndexGate for UncoveredAt {
     fn uncovered(&self, tool: &str, start: &Path, _: &Path, folder: Option<&str>, _: &OpenProjects) -> bool {
         tool == "codegraph_explore" && start == self.0 && folder == self.1
     }
-}
-
-/// An empty index in the data folder `folder` names at `root`.
-fn marker_in(root: &Path, folder: &str) {
-    let path = ::store::location::database_path_in(root, Some(folder));
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    ::store::Store::open_writer(&path).unwrap().close().unwrap();
 }
 
 fn session(control: bool, gate: Option<UncoveredAt>) -> (Session, Arc<AtomicUsize>) {
@@ -209,5 +203,34 @@ mod integration {
         assert_eq!(reply(&control, call(None))["error"], named(&sub));
         assert_eq!(reply(&gated, call(Some(".custom")))["error"], named(&index.path));
         assert_eq!((calls.load(Ordering::SeqCst), gated_calls.load(Ordering::SeqCst)), (1, 0));
+    }
+
+    /// The builder holds and syncs only the server's own folder: a call whose root is indexed only in `.custom`,
+    /// named by its folder, asks the builder for no hold; the same root indexed in `.codegraph`, with no folder,
+    /// is ensured once as itself.
+    #[test]
+    fn zit_cli_tool_call_has_the_builder_hold_only_a_root_in_the_servers_folder() {
+        let custom = TempDir::new("cli-tool-call-builder-custom");
+        marker_in(&custom.path, ".custom");
+        let own = TempDir::new("cli-tool-call-builder-own");
+        marker(&own.path);
+        let own_root = own.path.to_str().unwrap();
+        // (case, start, folder, ensures asked)
+        let rows = [
+            ("folder .custom", &custom.path, Some(".custom"), Vec::new()),
+            ("no folder", &own.path, None, vec![format!("ensure {own_root} {own_root}")]),
+        ];
+        for (case, start, folder, expected_ensures) in rows {
+            let builder = Arc::new(RecordingBuilder::default());
+            let calls = Arc::new(AtomicUsize::new(0));
+            let mut registry = ToolRegistry::new();
+            registry.register(Box::new(RootProbe { calls: calls.clone() }));
+            let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            let params = json!({"name": "codegraph_explore", "arguments": {}, "start": start, "folder": folder});
+            assert_eq!(reply(&session, params)["result"]["indexRoot"], json!(start), "{case}");
+            assert_eq!(calls.load(Ordering::SeqCst), 1, "{case}");
+            assert_eq!(ensures(&builder), expected_ensures, "{case}");
+        }
     }
 }

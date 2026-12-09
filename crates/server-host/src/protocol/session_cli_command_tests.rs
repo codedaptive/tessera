@@ -1,4 +1,4 @@
-use super::session_builder_support_tests::{ensures, fresh, marker};
+use super::session_builder_support_tests::{ensures, fresh, marker, marker_in};
 use super::Session;
 use crate::builder::test_builder::RecordingBuilder;
 use crate::engine::Engine;
@@ -6,7 +6,7 @@ use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, ToolRegistry};
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -44,13 +44,6 @@ fn session(control: bool) -> (Session, Arc<AtomicUsize>) {
     registry.register_cli_command("callers", Box::new(RequestProbe { calls: calls.clone(), own_index: false, own_root: None }));
     let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
     (Session::shared(None, &[], Arc::new(engine)).with_control_client(control), calls)
-}
-
-/// An empty index in the data folder `folder` names at `root`.
-fn marker_in(root: &Path, folder: &str) {
-    let path = ::store::location::database_path_in(root, Some(folder));
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    ::store::Store::open_writer(&path).unwrap().close().unwrap();
 }
 
 fn reply(session: &Session, params: Value) -> Value {
@@ -168,8 +161,8 @@ mod integration {
     }
 
     /// A command that picks its own index is never answered `NOT_INITIALIZED`. The root it picks, indexed or a
-    /// plain folder, is ensured once under its own anchor and is the command's root; when it picks none, the builder
-    /// is asked for no hold and the command's root is its start.
+    /// plain folder, is ensured once under its own anchor and is the command's root, whatever data folder the
+    /// request names; when it picks none, the builder is asked for no hold and the command's root is its start.
     #[test]
     fn zit_cli_command_that_picks_its_own_index_is_given_its_root() {
         let start = TempDir::new("cli-command-own-start");
@@ -178,13 +171,15 @@ mod integration {
         let plain = TempDir::new("cli-command-own-plain");
         let start_path = start.path.to_str().unwrap();
         let (indexed_path, plain_path) = (indexed.path.to_str().unwrap(), plain.path.to_str().unwrap());
-        // (case, the root the command picks, the root it is given, ensures asked)
+        // (case, the root the command picks, the request's folder, the root it is given, ensures asked)
         let rows = [
-            ("indexed root", Some(&indexed.path), indexed_path, vec![format!("ensure {indexed_path} {indexed_path}")]),
-            ("plain folder root", Some(&plain.path), plain_path, vec![format!("ensure {plain_path} {plain_path}")]),
-            ("no root", None, start_path, Vec::new()),
+            ("indexed root", Some(&indexed.path), None, indexed_path, vec![format!("ensure {indexed_path} {indexed_path}")]),
+            ("indexed root, folder .custom", Some(&indexed.path), Some(".custom"), indexed_path,
+                vec![format!("ensure {indexed_path} {indexed_path}")]),
+            ("plain folder root", Some(&plain.path), None, plain_path, vec![format!("ensure {plain_path} {plain_path}")]),
+            ("no root", None, None, start_path, Vec::new()),
         ];
-        for (case, own_root, given, expected_ensures) in rows {
+        for (case, own_root, folder, given, expected_ensures) in rows {
             let builder = Arc::new(RecordingBuilder::default());
             let calls = Arc::new(AtomicUsize::new(0));
             let probe = RequestProbe { calls: calls.clone(), own_index: true, own_root: own_root.cloned() };
@@ -192,7 +187,8 @@ mod integration {
             registry.register_cli_command("prompt-hook", Box::new(probe));
             let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
             let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
-            let params = json!({"command": "prompt-hook", "args": [], "launchDir": "/launch", "start": start_path});
+            let params =
+                json!({"command": "prompt-hook", "args": [], "launchDir": "/launch", "start": start_path, "folder": folder});
             assert_eq!(
                 reply(&session, params)["result"],
                 json!({"stdout": format!("prompt-hook [] {given}\n"), "stderr": "fresh sync: true\n", "exitCode": 3}),

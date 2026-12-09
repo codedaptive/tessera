@@ -1,6 +1,7 @@
 //! Line-based protocol serving and server session dispatch.
 
 mod absolute_param;
+mod in_servers_folder;
 pub mod frame_awaits_reply;
 mod needs_builder_ensure;
 mod not_initialized_error;
@@ -27,6 +28,8 @@ pub use session::Session;
 mod absolute_param_tests;
 #[cfg(test)]
 mod frame_awaits_reply_tests;
+#[cfg(test)]
+mod in_servers_folder_tests;
 #[cfg(test)]
 mod needs_builder_ensure_tests;
 #[cfg(test)]

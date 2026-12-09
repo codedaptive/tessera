@@ -1,6 +1,7 @@
 //! `Session::cli_tool_call`: the `codegraph/cliToolCall` request.
 
 use super::absolute_param::absolute_param;
+use super::in_servers_folder::in_servers_folder;
 use super::not_initialized_error::not_initialized_error;
 use super::Session;
 use ::server_core::anchor::{is_inside_anchor, nearest_index_root_in, resolve_repo_anchor, RepoAnchor};
@@ -23,7 +24,9 @@ impl Session {
     /// an absent `arguments.projectPath` is the root, the call is guarded by `cli_call_anchor`'s anchor (a control
     /// session has none), and the root goes to the seed gate and into the tool's `SessionCall` (`cli_index_root`),
     /// in place of the server's own selection. The rest is `tools_call`'s, whose tool opens the root in the
-    /// server's own data folder; its tool result comes back with one more key, `indexRoot`, the root picked.
+    /// server's own data folder; its tool result comes back with one more key, `indexRoot`, the root picked. The
+    /// builder holds and syncs only the server's own folder, so when the call's folder at the root is not the
+    /// server's own (`in_servers_folder`) the builder is asked for no hold and the tool gets no fresh-sync handle.
     pub(super) fn cli_tool_call(
         &self,
         params: Option<&Value>,
@@ -51,7 +54,9 @@ impl Session {
             }
         }
         let anchor = cli_call_anchor(&index_root, &index_root, project_path);
-        let mut result = self.tools_call(Some(&params), Some(&anchor), Some(&index_root)).map_err(unnamed)?;
+        let use_builder = in_servers_folder(&index_root, folder);
+        let mut result =
+            self.tools_call(Some(&params), Some(&anchor), Some(&index_root), use_builder).map_err(unnamed)?;
         if let Some(object) = result.as_object_mut() {
             object.insert("indexRoot".into(), json!(index_root));
         }
