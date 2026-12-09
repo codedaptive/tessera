@@ -286,8 +286,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     let sync = sandboxed(&server, &root, &profile, &["sync"], &env, None);
     let stdout = String::from_utf8_lossy(&sync.stdout);
     assert_eq!(sync.status.code(), Some(0), "sync: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&sync.stderr));
-    assert!(stdout.contains("Done"), "sync: {stdout}");
-    assert!(stdout.contains("Already up to date") || stdout.contains("Synced"), "sync: {stdout}");
+    assert!(stdout.contains("[i] Already up to date\nDone\n"), "sync: {stdout}");
 
     let empty = fixture.dir.join("empty");
     std::fs::create_dir(&empty).unwrap();

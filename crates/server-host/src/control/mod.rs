@@ -32,6 +32,7 @@ pub mod request_project_sync;
 mod stop_outcome;
 mod stop_report;
 pub mod stop_server;
+mod sync_reply_answer;
 pub use ask_cli_command::ask_cli_command;
 pub use ask_cli_command_quietly::ask_cli_command_quietly;
 pub use call_tool::call_tool;
@@ -87,12 +88,12 @@ mod request_project_release_tests;
 #[cfg(test)]
 mod request_project_seed_tests;
 #[cfg(test)]
-mod request_project_sync_tests;
-#[cfg(test)]
 mod stop_outcome_tests;
 #[cfg(test)]
 mod stop_report_tests;
 #[cfg(test)]
 mod stop_server_tests;
+#[cfg(test)]
+mod sync_reply_answer_tests;
 #[cfg(test)]
 mod test_server;

@@ -1,4 +1,4 @@
-use super::request_project_sync::answer_of;
+use super::sync_reply_answer::sync_reply_answer;
 use super::ControlFailure;
 use ::builder::{BuildAnswer, SyncAnswer};
 use serde_json::json;
@@ -36,6 +36,6 @@ fn a_sync_result_is_the_routed_answer_or_the_failure_to_print() {
             failed("the CodeGraph server's sync reply is not a sync answer")),
     ];
     for (name, result, expected) in rows {
-        assert_eq!(answer_of(result), expected, "{name}");
+        assert_eq!(sync_reply_answer(result), expected, "{name}");
     }
 }

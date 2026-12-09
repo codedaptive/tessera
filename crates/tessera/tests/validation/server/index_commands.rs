@@ -19,8 +19,9 @@ impl Project {
     }
     fn source(&self, name: &str) { std::fs::write(self.0.join("a.py"), format!("def {name}():\n    return 1\n")).unwrap(); }
     fn run(&self, args: &[&str]) -> (i32, String) { run(&self.0, &self.0.join("state"), args) }
-    fn init(&self) {
-        self.source("alpha"); let r = self.run(&["init", "--yes"]);
+    fn init(&self) { self.init_env(&[]); }
+    fn init_env(&self, env: &[(&str, &str)]) {
+        self.source("alpha"); let r = run_env(&self.0, &self.0.join("state"), env, &["init", "--yes"]);
         assert_eq!(r.0, 0, "{}", r.1);
         assert!(r.1.contains("Initialized in"), "{}", r.1);
     }
@@ -172,21 +173,23 @@ fn validation_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
     let p = Project::new();
     #[cfg(unix)]
     let _server = ServerGuard::new(&p);
-    p.init();
-    let warm = p.run(&["sync"]); assert_eq!(warm.0, 0, "{}", warm.1);
+    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let state = p.0.join("state");
+    p.init_env(&env);
+    let warm = run_env(&p.0, &state, &env, &["sync"]); assert_eq!(warm.0, 0, "{}", warm.1);
     p.source("updated");
     let child = p.0.join("child"); std::fs::create_dir_all(&child).unwrap();
-    let r = run(&child, &p.0.join("state"), &["sync"]); assert_eq!(r.0, 0, "{}", r.1);
+    let r = run_env(&child, &state, &env, &["sync"]); assert_eq!(r.0, 0, "{}", r.1);
     assert!(r.1.contains("Synced 1 changed files"), "{}", r.1);
     assert!(p.names().iter().any(|n| n == "updated"));
-    let quiet = p.run(&["sync", "--quiet"]); assert_eq!(quiet, (0, String::new()));
-    let cancelled = p.run(&["uninit"]); assert_eq!(cancelled.0, 0); assert!(cancelled.1.contains("Cancelled"));
+    let quiet = run_env(&p.0, &state, &env, &["sync", "--quiet"]); assert_eq!(quiet, (0, String::new()));
+    let cancelled = run_env(&p.0, &state, &env, &["uninit"]); assert_eq!(cancelled.0, 0); assert!(cancelled.1.contains("Cancelled"));
     assert!(database_path(&p.0).is_file());
-    let removed = run(&child, &p.0.join("state"), &["uninit", "--force"]);
+    let removed = run_env(&child, &state, &env, &["uninit", "--force"]);
     assert_eq!(removed.0, 0, "{}", removed.1); assert!(removed.1.contains("Removed CodeGraph from"));
     assert!(!p.0.join(".codegraph").exists());
-    assert_eq!(p.run(&["sync", "-q"]), (1, String::new()));
-    assert_eq!(p.run(&["uninit", "-f"]).0, 0);
+    assert_eq!(run_env(&p.0, &state, &env, &["sync", "-q"]), (1, String::new()));
+    assert_eq!(run_env(&p.0, &state, &env, &["uninit", "-f"]).0, 0);
 }
 
 #[test]
@@ -306,11 +309,12 @@ fn validation_recovery_cli_sync_updates_index_through_a_started_server() {
     let _slot = process_slot(false);
     let p = Project::new();
     let server = ServerGuard::new(&p);
-    p.init();
-    let warm = run_output(&p.0, &server.state, &[], &["sync"]);
+    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    p.init_env(&env);
+    let warm = run_output(&p.0, &server.state, &env, &["sync"]);
     assert_eq!(warm.status.code(), Some(0), "{}", String::from_utf8_lossy(&warm.stderr));
     p.source("updated");
-    let r = run_output(&p.0, &server.state, &[], &["sync"]);
+    let r = run_output(&p.0, &server.state, &env, &["sync"]);
     assert_eq!(r.status.code(), Some(0), "{}", String::from_utf8_lossy(&r.stderr));
     assert!(String::from_utf8_lossy(&r.stdout).contains("Synced 1 changed files"), "{}", String::from_utf8_lossy(&r.stdout));
     assert!(server.state.join("server.pid").is_file());
@@ -339,7 +343,7 @@ fn validation_recovery_cli_sync_refuses_a_live_foreign_writer_through_a_started_
 fn resolution_failing_project() -> Project {
     let p = Project::new();
     std::fs::write(p.0.join("a.py"), "def helper():\n    return 1\n\ndef run():\n    return helper()\n").unwrap();
-    let r = p.run(&["init", "--yes"]);
+    let r = run_env(&p.0, &p.0.join("state"), &[("CODEGRAPH_NO_WATCH", "1")], &["init", "--yes"]);
     assert_eq!(r.0, 0, "{}", r.1);
     p
 }
@@ -362,13 +366,16 @@ fn validation_recovery_cli_sync_exits_one_when_the_owner_resolution_fails() {
     let _slot = process_slot(false);
     let p = resolution_failing_project();
     let server = ServerGuard::new(&p);
-    let warm = run_output(&p.0, &server.state, &[], &["sync"]);
+    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let warm = run_output(&p.0, &server.state, &env, &["sync"]);
     assert_eq!(warm.status.code(), Some(0), "{}", String::from_utf8_lossy(&warm.stderr));
     fail_next_resolution(&p);
-    let r = run_output(&p.0, &server.state, &[], &["sync"]);
+    let r = run_output(&p.0, &server.state, &env, &["sync"]);
     let stderr = String::from_utf8_lossy(&r.stderr);
     assert_eq!(r.status.code(), Some(1), "{stderr}");
     assert!(stderr.contains("Failed to sync:"), "{stderr}");
+    assert!(stderr.contains("refused by the fixture"), "{stderr}");
+    assert!(!stderr.contains("does not hold"), "{stderr}");
     assert!(server.state.join("server.pid").is_file());
 }
 
@@ -378,10 +385,11 @@ fn validation_recovery_cli_sync_exits_one_when_the_owner_resolution_fails_quiet(
     let _slot = process_slot(false);
     let p = resolution_failing_project();
     let server = ServerGuard::new(&p);
-    let warm = run_output(&p.0, &server.state, &[], &["sync"]);
+    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let warm = run_output(&p.0, &server.state, &env, &["sync"]);
     assert_eq!(warm.status.code(), Some(0), "{}", String::from_utf8_lossy(&warm.stderr));
     fail_next_resolution(&p);
-    let r = run_output(&p.0, &server.state, &[], &["sync", "--quiet"]);
+    let r = run_output(&p.0, &server.state, &env, &["sync", "--quiet"]);
     assert_eq!(r.status.code(), Some(1));
     assert!(r.stdout.is_empty(), "{}", String::from_utf8_lossy(&r.stdout));
     assert!(r.stderr.is_empty(), "{}", String::from_utf8_lossy(&r.stderr));
@@ -437,12 +445,14 @@ fn validation_selected_target_rebuild_then_sync_reuses_the_database_file() {
     use std::os::unix::fs::MetadataExt;
     let p = Project::new();
     let _server = ServerGuard::new(&p);
-    p.init(); p.source("replacement");
-    let r = p.run(&["index", "--quiet"]);
+    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let state = p.0.join("state");
+    p.init_env(&env); p.source("replacement");
+    let r = run_env(&p.0, &state, &env, &["index", "--quiet"]);
     assert_eq!(r, (0, String::new()));
     let rebuilt = std::fs::metadata(database_path(&p.0)).unwrap().ino();
     p.source("updated");
-    let r = p.run(&["sync"]);
+    let r = run_env(&p.0, &state, &env, &["sync"]);
     assert_eq!(r.0, 0, "{}", r.1);
     assert_eq!(std::fs::metadata(database_path(&p.0)).unwrap().ino(), rebuilt, "sync must reuse the file the rebuild wrote");
     assert!(p.names().iter().any(|n| n == "updated"));

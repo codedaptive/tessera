@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 /// The `result` of a routed sync, or the error to reply with (code, message, the `errorName` for `data`), for
 /// `ProjectBuilder::sync`'s answer. This is the one place that decides what a sync outcome means to the CLI;
-/// `routed: false` and every error are failures the CLI prints.
+/// `routed: false` and every error are failures the CLI exits 1 on, printed unless `--quiet`.
 /// - None (the builder cannot help, e.g. stopped): `{"routed": false, "reason": "the index builder is not
 ///   running"}`.
 /// - `Ok(Some(sync))`: `{"routed": true, "result": {"filesChanged": n, "sync": sync}}`, `n` the files the sync
