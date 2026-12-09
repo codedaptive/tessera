@@ -4,7 +4,8 @@
 /// The owning zone and file:line that print the state of the answer `answer` (`<tool>/<id>`) in its form (`json`).
 /// The route is tool/tessera_args.mjs's: checkpoint, the CLI-only tools, the `-j` rows of search, callers, impact,
 /// files and status, and done-15's own CLI extras (`callees/json-*`, `grep/cli-*`) are the CLI's; every other row is
-/// the MCP tool's, whose text ends through `one_state_text_with_folder` and whose JSON through `one_state_json`.
+/// the MCP tool's, whose text ends through `one_state_text_with_folder` and whose JSON through
+/// `one_state_json_with_folder`.
 pub fn state_owner(answer: &str, json: bool) -> &'static str {
     let (tool, id) = answer.split_once('/').unwrap_or((answer, ""));
     match (tool, json) {
@@ -26,6 +27,6 @@ pub fn state_owner(answer: &str, json: bool) -> &'static str {
         ("cli-explore", _) => "server crates/cli-nav/src/explore_commands/explore/explore_command.rs:39",
         ("grep", false) if id.starts_with("cli-") => "server crates/cli-host/src/tool_forms/grep/write_grep_answer.rs:118",
         (_, false) => "tools crates/tool-support/src/handlers/one_state_text_with_folder.rs:54",
-        (_, true) => "tools crates/tool-support/src/handlers/one_state_json.rs:32",
+        (_, true) => "tools crates/tool-support/src/handlers/one_state_json_with_folder.rs:39",
     }
 }

@@ -3,7 +3,7 @@ use crate::done::xiu::XiuOwner::{self, *};
 #[test]
 fn zut_xiu_owner_display() {
     let rows: [(XiuOwner, &str); 11] = [
-        (Symbol, "tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbol.rs:29"),
+        (Symbol, "tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbol.rs:35"),
         (
             Span,
             "tools, crates/tool-support/src/handlers/xiu/byte_range.rs:9 (byte_range), called from \
