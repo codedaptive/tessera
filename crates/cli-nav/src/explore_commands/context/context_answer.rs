@@ -1,17 +1,16 @@
 //! `context_answer`: the context command's stdout, naming the index state it was read from
 //! (SPEC-codegraph-server rules 53, 54 and 56).
 
-use ::cli_support::incomplete_index_alone;
 use ::store::StateRead;
 use ::tool_support::completeness::{
-    completeness_json, completeness_line, index_state_json, index_state_line, stale_file_lines, unsettled_json,
-    unsettled_text,
+    completeness_json, completeness_line, index_state_json, index_state_line, stale_file_lines, state_completeness,
+    unsettled_json, unsettled_text,
 };
 use serde_json::{json, Map, Value};
 
 /// The answer for `read`, a newline-terminated string. A settled read holds the context text and the stale
 /// files it names. The index the state read shows unfinished or unrecorded gives `incomplete-index` alone
-/// (`incomplete_index_alone`); a finished one gives no completeness, never `Complete.`. In markdown: the text
+/// (`state_completeness`); a finished one gives no completeness, never `Complete.`. In markdown: the text
 /// without its trailing newlines, one blank line, that completeness line, a `Stale: <path>` line per stale file
 /// and the `Index:` lines; under `json`, the text's object with that `completeness`, `indexState` and, when any
 /// file is stale, `staleFiles` appended as its last members, pretty-printed as the text was. A read every try of
@@ -22,7 +21,7 @@ pub(super) fn context_answer(read: &StateRead<(String, Vec<String>)>, json: bool
         StateRead::Unsettled { states } if json => return Ok(format!("{}\n", unsettled_json(states))),
         StateRead::Unsettled { states } => return Ok(format!("{}\n", unsettled_text(states))),
     };
-    let completeness = incomplete_index_alone(states);
+    let completeness = state_completeness(states);
     if !json {
         let line = completeness.map(|c| format!("{}\n", completeness_line(&c))).unwrap_or_default();
         let stale = if stale.is_empty() { String::new() } else { format!("{}\n", stale_file_lines(stale)) };

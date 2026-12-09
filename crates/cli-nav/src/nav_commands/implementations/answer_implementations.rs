@@ -9,14 +9,14 @@ use super::{
     collect_implementations, implementations_depth, implementations_json,
     print_implementations_text, CollectedImplementations, ImplementationsAnswer,
 };
-use ::cli_support::{incomplete_index_alone, Glyphs};
+use ::cli_support::Glyphs;
 use ::graph::graph::go_package::GoPackageReader;
 use ::graph::graph::symbol_lookup::{group_definitions, lookup_symbol_nodes};
 use ::graph::graph::type_hierarchy::{build_type_hierarchy, can_have_hierarchy};
 use ::server_core::projects::ProjectHandle;
 use ::shared::{FileRecord, Node};
 use ::store::{StateRead, StoreError};
-use ::tool_support::completeness::{stale_files, used_records};
+use ::tool_support::completeness::{stale_files, state_completeness, used_records};
 use ::tool_support::folder::is_outside_folder;
 use ::tool_support::handlers::symbols::file_miss_note_text;
 use ::tool_support::project::IndexedProject;
@@ -44,7 +44,7 @@ enum Found {
 /// files' source for their test marks) in one state of the index (`read_state`;
 /// SPEC-codegraph-server rule 54), then names that state (rule 53). Implementations are not a
 /// rule 45 answer, so the only completeness is rule 56's `incomplete-index` alone, from an
-/// unfinished or unrecorded index (`incomplete_index_alone`); from a finished one there is none.
+/// unfinished or unrecorded index (`state_completeness`); from a finished one there is none.
 /// Found: the fork's text, then one blank line, that completeness line, a `Stale:` line for each
 /// file of a shown type or subtype that differs on disk, and the `Index:` lines; under `--json`
 /// the fork's object with that `completeness`, `indexState` and, when any, `staleFiles` appended
@@ -81,7 +81,7 @@ pub(in crate::nav_commands) fn answer_implementations(
         Found::Nothing(_) | Found::NotAType(_) => &[],
     };
     let stale = stale_files(ProjectHandle::root(project), used);
-    let members = state_members(incomplete_index_alone(&states).as_ref(), &states, &stale);
+    let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
     let (filtered_out, collected) = match found {
         Found::Nothing(names) => {
             let names = names?;

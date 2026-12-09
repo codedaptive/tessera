@@ -3,18 +3,20 @@
 
 use super::super::support::NavArgs;
 use super::{print_cycles_json, print_cycles_text};
-use ::cli_support::{incomplete_index_alone, Glyphs};
+use ::cli_support::Glyphs;
 use ::graph::graph::queries::GraphQueryManager;
 use ::server_core::projects::ProjectHandle;
 use ::store::StateRead;
-use ::tool_support::completeness::{stale_files, unsettled_json, unsettled_text, used_records};
+use ::tool_support::completeness::{
+    stale_files, state_completeness, unsettled_json, unsettled_text, used_records,
+};
 use ::tool_support::project::IndexedProject;
 use std::io::Write;
 
 /// Reads the project's import cycles and the records of the files they name in one state of the index
 /// (`read_state`), then prints them as JSON (`--json`) or text with that state, the named files that
 /// differ on disk (`stale_files`) and, from an unfinished or unrecorded index, rule 56's `incomplete-index`
-/// completeness alone (`incomplete_index_alone`; none from a finished one, since rule 45 does not name
+/// completeness alone (`state_completeness`; none from a finished one, since rule 45 does not name
 /// cycles), and returns 1 when there are any cycles and 0 when there are none, so the
 /// whole report is written before the status (the fork sets `process.exitCode`, 3192). A read every try of
 /// which saw a write prints `unsettled_json` or `unsettled_text` and a newline, status 0. A store error the
@@ -42,7 +44,7 @@ pub(in crate::nav_commands) fn answer_cycles(
         }
     };
     let stale = stale_files(project.root(), &used);
-    let completeness = incomplete_index_alone(&states);
+    let completeness = state_completeness(&states);
     if json {
         print_cycles_json(&cycles, completeness.as_ref(), &states, &stale, out)
     } else {

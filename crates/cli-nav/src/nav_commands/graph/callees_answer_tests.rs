@@ -4,10 +4,10 @@
 //! a symbol not found one object of `message`, with that `completeness` and `indexState` last.
 
 use super::callees_answer;
-use crate::nav_commands::support::NavArgs;
+use crate::nav_commands::support::{set_index_job, NavArgs};
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Edge, Node};
-use ::store::{IndexCompletion, LayerState, StateRead, Store, StoreBatch};
+use ::store::{IndexCompletion, LayerState, StateRead};
 use ::tool_nav::handlers::callees::handle_callees;
 use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Map, Value};
@@ -27,13 +27,7 @@ fn project(label: &str, finished: bool) -> TestProject {
         serde_json::from_value(json!({"source": "c", "target": "p", "kind": "calls"})).unwrap();
     let nodes = [node("p", "parseToken", "lex.ts"), node("c", "caller", "main.ts")];
     let p = TestProject::with_rows(label, &nodes, &[edge], &[], true);
-    let writer = Store::open_writer(&::store::location::database_path(p.root())).unwrap();
-    if finished {
-        writer.finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
-    } else {
-        writer.begin_index_job(1_000).unwrap();
-    }
-    writer.close().unwrap();
+    set_index_job(p.root(), finished);
     p
 }
 

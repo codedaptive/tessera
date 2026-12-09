@@ -1,12 +1,13 @@
 //! `write_grep_answer`: a grep answer read in one state of the index to the streams and the exit code (fork
 //! grep-command.ts `runGrepCommand`, the result and its catch, plus the lines of SPEC-codegraph-server rules 53, 54 and 56).
 
-use ::cli_support::{incomplete_index_alone, write_partial_index_sign};
+use ::cli_support::write_partial_index_sign;
 use ::store::{LayerState, StateRead};
 use ::tool_grep::grep::format::{format_grep_result, grep_result_json, zero_hit_note};
 use ::tool_grep::grep::result::GrepResult;
 use ::tool_support::completeness::{
-    completeness_line, index_state_line, stale_file_lines, unsettled_completeness,
+    completeness_line, index_state_line, stale_file_lines, state_completeness,
+    unsettled_completeness,
 };
 use ::tool_support::handlers::{one_state_json, OneStateAnswer};
 use ::tool_support::text_search::GrepError;
@@ -34,26 +35,66 @@ pub(crate) fn write_grep_answer(
     err: &mut dyn Write,
 ) -> i32 {
     let (text, on_err) = match read {
-        StateRead::Read { value: Err(error), .. } => {
+        StateRead::Read {
+            value: Err(error), ..
+        } => {
             let _ = writeln!(err, "✗ {}", error_text(error, pattern));
             return 1;
         }
-        StateRead::Read { value: Ok(result), states } if json => {
+        StateRead::Read {
+            value: Ok(result),
+            states,
+        } if json => {
             // `one_state_json` gives the rule 56 completeness (`incomplete-index` alone) to an answer that has none.
             let body = grep_result_json(&result);
-            let answer = OneStateAnswer::Answer { body, tail: String::new(), completeness: None, used: Vec::new() };
-            (json_text(StateRead::Read { value: answer, states }, stale), false)
+            let answer = OneStateAnswer::Answer {
+                body,
+                tail: String::new(),
+                completeness: None,
+                used: Vec::new(),
+            };
+            (
+                json_text(
+                    StateRead::Read {
+                        value: answer,
+                        states,
+                    },
+                    stale,
+                ),
+                false,
+            )
         }
-        StateRead::Read { value: Ok(result), states } if result.total_hits == 0 => {
-            (format!("{}\n\n{}", zero_hit_note(&result), state_lines(stale, &states)), true)
+        StateRead::Read {
+            value: Ok(result),
+            states,
+        } if result.total_hits == 0 => (
+            format!(
+                "{}\n\n{}",
+                zero_hit_note(&result),
+                state_lines(stale, &states)
+            ),
+            true,
+        ),
+        StateRead::Read {
+            value: Ok(result),
+            states,
+        } => (
+            format!(
+                "{}\n{}",
+                format_grep_result(&result),
+                state_lines(stale, &states)
+            ),
+            false,
+        ),
+        StateRead::Unsettled { states } if json => {
+            (json_text(StateRead::Unsettled { states }, stale), false)
         }
-        StateRead::Read { value: Ok(result), states } => {
-            (format!("{}\n{}", format_grep_result(&result), state_lines(stale, &states)), false)
-        }
-        StateRead::Unsettled { states } if json => (json_text(StateRead::Unsettled { states }, stale), false),
         StateRead::Unsettled { states } => {
             let cut_short = completeness_line(&unsettled_completeness());
-            (format!("{cut_short}\n{}\n", index_state_line(&states)), false)
+            (
+                format!("{cut_short}\n{}\n", index_state_line(&states)),
+                false,
+            )
         }
     };
     if on_err {
@@ -75,7 +116,9 @@ pub(crate) fn write_grep_answer(
 /// The completeness line of `states` (none from a complete index), the `Stale:` lines of `stale` (none when it is
 /// empty) and the `Index:` lines of `states`, each ending in "\n".
 fn state_lines(stale: &[String], states: &[LayerState]) -> String {
-    let line = incomplete_index_alone(states).map(|c| format!("{}\n", completeness_line(&c))).unwrap_or_default();
+    let line = state_completeness(states)
+        .map(|c| format!("{}\n", completeness_line(&c)))
+        .unwrap_or_default();
     let stale_lines = match stale {
         [] => String::new(),
         _ => format!("{}\n", stale_file_lines(stale)),
@@ -85,7 +128,11 @@ fn state_lines(stale: &[String], states: &[LayerState]) -> String {
 
 /// The one-state JSON answer of `read` (`one_state_json`) as one document ending in "\n".
 fn json_text(read: StateRead<OneStateAnswer>, stale: &[String]) -> String {
-    let texts: String = one_state_json(read, stale).content.into_iter().map(|item| item.text).collect();
+    let texts: String = one_state_json(read, stale)
+        .content
+        .into_iter()
+        .map(|item| item.text)
+        .collect();
     format!("{texts}\n")
 }
 

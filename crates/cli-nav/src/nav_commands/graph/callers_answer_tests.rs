@@ -4,10 +4,10 @@
 //! object under `--json` is `zit_cli_callers_missing_symbol_is_json`'s (crates/tessera/tests/cli).
 
 use super::callers_answer;
-use crate::nav_commands::support::NavArgs;
+use crate::nav_commands::support::{set_index_job, NavArgs};
 use ::cli_support::UNICODE_GLYPHS as G;
 use ::shared::{Edge, Node};
-use ::store::{IndexCompletion, LayerState, StateRead, Store};
+use ::store::{IndexCompletion, LayerState, StateRead};
 use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -114,9 +114,7 @@ mod integration {
             &[("p", "parseToken", "lex.ts"), ("c", "caller", "main.ts"), ("q", "parseToken", "lex2.ts"), ("d", "other", "use.ts")],
             &[("c", "p"), ("d", "q")],
         );
-        let writer = Store::open_writer(&::store::location::database_path(two.root())).unwrap();
-        writer.begin_index_job(1_000).unwrap();
-        writer.close().unwrap();
+        set_index_job(two.root(), false);
         let index = format!("Index: no revision write {}\n", layer_state(&two).writes);
         let value: Value = serde_json::from_str(&run(&two, "parseToken", &[("--json", "true"), ("--limit", "1")])).unwrap();
         let cut = json!({"complete": false, "reasons": [

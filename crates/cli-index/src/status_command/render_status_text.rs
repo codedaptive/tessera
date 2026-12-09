@@ -4,10 +4,10 @@ use super::backend_label::backend_label;
 use super::log_message::log_message;
 use super::status_facts::StatusFacts;
 use crate::index_support::format_number;
-use ::cli_support::{incomplete_index_alone, Glyphs};
+use ::cli_support::Glyphs;
 use ::repo_state::worktree_mismatch_warning;
 use ::shared::PROGRAM_NAME;
-use ::tool_support::completeness::{completeness_line, index_state_line};
+use ::tool_support::completeness::{completeness_line, index_state_line, state_completeness};
 use ::tool_support::text::megabytes_fixed_two;
 use std::io::{self, Write};
 
@@ -27,7 +27,7 @@ pub(crate) fn render_status_text(facts: &StatusFacts, g: &Glyphs, out: &mut dyn 
     write_statistics(facts, g, out)?;
     write_breakdown("Nodes by Kind:", &facts.nodes_by_kind, g, out)?;
     write_breakdown("Files by Language:", &facts.files_by_language, g, out)?;
-    let completeness = incomplete_index_alone(&facts.layer_states);
+    let completeness = state_completeness(&facts.layer_states);
     if let Some(completeness) = &completeness {
         log_message(out, g, c.yellow, g.warn, &completeness_line(completeness))?;
     }

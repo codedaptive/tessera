@@ -1,4 +1,4 @@
-//! `<program> orphans`: the symbols added since the merge base of a base ref and HEAD that nothing uses (fork
+//! `<program> orphans`: the symbols added since the merge base of a base ref and HEAD with no callers found (fork
 //! orphans/extension.ts:37-67).
 
 use super::super::ask_tool_form::ask_tool_form;

@@ -2,9 +2,10 @@
 //! (symbol, symbols-in, changed, references, reachable, orphaned-by, module-path, imports, inline-check and
 //! parse-check) share.
 //!
-//! It needs the real machine server, so it is owed no unit test (rule 11): its no-index line and everything else it
-//! does are covered by the ZITs crates/tessera/tests/cli/tool_form_commands.rs and
-//! crates/tessera/tests/server/orphans_cli.rs.
+//! It needs the real machine server, so it is owed no unit test (rule 11). Tests through the built binary and a real
+//! server cover it: its no-index line and the blast and orphans forms in
+//! crates/tessera/tests/cli/tool_form_commands.rs, the orphans form also in
+//! crates/tessera/tests/server/orphans_cli.rs, and the Xiu forms in crates/tessera/tests/cli/xiu_commands.rs.
 
 use ::cli_support::{ask_server_tool, ControlFailure};
 use ::server_core::protocol::ToolResult;

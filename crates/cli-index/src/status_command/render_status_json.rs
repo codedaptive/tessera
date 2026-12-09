@@ -2,10 +2,9 @@
 
 use super::backend_label::backend_label;
 use super::status_facts::StatusFacts;
-use ::cli_support::incomplete_index_alone;
 use ::serde_json::{json, Map, Value};
 use ::shared::iso_utc;
-use ::tool_support::completeness::{completeness_json, index_state_json};
+use ::tool_support::completeness::{completeness_json, index_state_json, state_completeness};
 
 /// The JSON line, every key of the fork's in its order, without a trailing newline. `nodesByKind` holds the node
 /// counts of the kinds with a count above zero; `languages` the names of the languages with a file; `filesByLanguage`
@@ -59,7 +58,7 @@ pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
             "filesWithParseErrors": facts.health.parse_errors.len(),
         },
     });
-    if let Some(completeness) = incomplete_index_alone(&facts.layer_states) {
+    if let Some(completeness) = state_completeness(&facts.layer_states) {
         value["completeness"] = completeness_json(&completeness);
     }
     value["indexState"] = index_state_json(&facts.layer_states);

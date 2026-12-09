@@ -6,11 +6,11 @@ use super::{
     print_graph_text, read_graph_answer, state_member_lines, state_members, suggested_names,
     unsettled_answer, write_answer_end, GraphAnswer,
 };
-use ::cli_support::{incomplete_index_alone, Glyphs};
+use ::cli_support::Glyphs;
 use ::server_core::projects::ProjectHandle;
 use ::shared::FileRecord;
 use ::store::StateRead;
-use ::tool_support::completeness::{stale_files, used_records};
+use ::tool_support::completeness::{stale_files, state_completeness, used_records};
 use ::tool_support::project::IndexedProject;
 use serde_json::Value;
 use std::io::Write;
@@ -20,7 +20,7 @@ use std::path::Path;
 /// of the index (for a symbol not found, the search's names instead: `suggested_names`), then
 /// names the state and the used files that differ on disk. Callees are not a rule 45 answer, so
 /// the only completeness is rule 56's `incomplete-index` alone, from an unfinished or unrecorded
-/// index (`incomplete_index_alone`); from a finished one there is none. Text: the fork's callees
+/// index (`state_completeness`); from a finished one there is none. Text: the fork's callees
 /// text, or `not_found_line` over those names for a symbol not found, then one blank line and the
 /// end lines (`state_member_lines`: that completeness line, `Stale:` lines, then `Index:` lines).
 /// `--json`: `graph_json`'s object with that `completeness`, `indexState` and, when any,
@@ -56,7 +56,7 @@ pub(super) fn callees_answer(
         StateRead::Unsettled { states } => return unsettled_answer(&states, json, out),
     };
     let stale = stale_files(ProjectHandle::root(project), &used);
-    let members = state_members(incomplete_index_alone(&states).as_ref(), &states, &stale);
+    let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
     let answer = match found {
         Ok(answer) => answer,
         Err(names) => {

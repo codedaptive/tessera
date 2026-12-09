@@ -9,14 +9,26 @@ fn module_path(file: &str, expected: &str, missing: bool) {
     let fixture = fixture(true);
     let root = fixture.path.as_path();
     let server = server(root);
-    let (value, text) = answers(&server, root, "codegraph_module_path", json!({"file": file, "language": "rust"}), &["module-path", file, "rust"]);
+    let (value, text) = answers(
+        &server,
+        root,
+        "codegraph_module_path",
+        json!({"file": file, "language": "rust"}),
+        &["module-path", file, "rust"],
+    );
     assert_completeness(&value, &text, None);
     assert_eq!(value["module_path"], expected);
     assert_eq!(value["crate"], "xiu_example");
     assert_eq!(value["parent"], "src/lib.rs");
-    if missing { assert!(value["hash"].is_null()); }
+    if missing {
+        assert!(value["hash"].is_null());
+    }
     assert_eq!(text.lines().next(), Some(file));
-    assert!(text.lines().any(|line| line == format!("module_path {expected}")), "{text}");
+    assert!(
+        text.lines()
+            .any(|line| line == format!("module_path {expected}")),
+        "{text}"
+    );
 }
 
 #[test]
@@ -25,13 +37,23 @@ fn zit_imports_rust_use_statements() {
     let fixture = fixture(false);
     let root = fixture.path.as_path();
     let server = server(root);
-    let (value, text) = answers(&server, root, "codegraph_imports", json!({"file": "src/lib.rs"}), &["imports", "src/lib.rs"]);
+    let (value, text) = answers(
+        &server,
+        root,
+        "codegraph_imports",
+        json!({"file": "src/lib.rs"}),
+        &["imports", "src/lib.rs"],
+    );
     assert_completeness(&value, &text, None);
     let imports = value["imports"].as_array().unwrap();
     assert!(imports.contains(&json!({"line": 2, "text": "use crate::a::double;", "names": ["double"], "from": "crate::a"})), "{value}");
     assert!(imports.contains(&json!({"line": 3, "text": "use std::collections::{HashMap, HashSet};", "names": ["HashMap", "HashSet"], "from": "std::collections"})), "{value}");
     assert_eq!(text.lines().next(), Some("src/lib.rs"));
-    assert!(text.lines().any(|line| line == "3  use std::collections::{HashMap, HashSet};"), "{text}");
+    assert!(
+        text.lines()
+            .any(|line| line == "3  use std::collections::{HashMap, HashSet};"),
+        "{text}"
+    );
 }
 
 fn inline_check(symbol: &str, inlinable: bool) {
@@ -39,14 +61,33 @@ fn inline_check(symbol: &str, inlinable: bool) {
     let fixture = fixture(false);
     let root = fixture.path.as_path();
     let server = server(root);
-    let (value, text) = answers(&server, root, "codegraph_inline_check", json!({"symbol": symbol}), &["inline-check", symbol]);
-    assert_completeness(&value, &text, Some(if inlinable { name_only() } else { complete() }));
+    let (value, text) = answers(
+        &server,
+        root,
+        "codegraph_inline_check",
+        json!({"symbol": symbol}),
+        &["inline-check", symbol],
+    );
+    assert_completeness(
+        &value,
+        &text,
+        Some(if inlinable { name_only() } else { complete() }),
+    );
     assert_eq!(value["inlinable"], inlinable);
     if inlinable {
         assert_eq!(value["id"], "src/a.rs::double");
         assert_eq!(value["body"], "x * 2");
         assert_eq!(value["params"], json!([{"name": "x", "text": "x: i32"}]));
-        assert!(value["call_sites"].as_array().unwrap().iter().any(|site| site["file"] == "src/lib.rs" && site["line"] == 4 && site["side_effects"] == false), "{value}");
+        assert!(
+            value["call_sites"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|site| site["file"] == "src/lib.rs"
+                    && site["line"] == 4
+                    && site["side_effects"] == false),
+            "{value}"
+        );
         assert_eq!(text.lines().next(), Some("src/a.rs::double"));
         assert_eq!(text.lines().nth(1), Some("inlinable"));
         assert_eq!(text.lines().nth(2), Some("body: x * 2"));

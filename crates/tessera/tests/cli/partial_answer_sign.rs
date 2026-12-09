@@ -153,7 +153,8 @@ const REASON_WORDS: [&str; 8] = [
 ];
 const NOT_INDEXED_RANK: usize = 3;
 
-/// The answers that judge nodes, whose completeness counts the paths a sparse folder does not hold.
+/// `callers`, `impact` and `orphans`: the three answers whose completeness counts the paths a sparse folder does not
+/// hold.
 fn counts_unheld(command: &str) -> bool {
     matches!(command, "callers" | "impact" | "orphans")
 }

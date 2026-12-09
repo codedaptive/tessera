@@ -12,13 +12,13 @@ const CODEGRAPH_TOOL_PREFIX: &str = "mcp__codegraph__";
 /// The hook's stdout for one stdin payload: one JSON line, or None to print nothing.
 ///
 /// A line only when `tool_name` starts with `mcp__codegraph__`, `tool_input` is a JSON object, `cwd` names an
-/// existing directory and the program's `Vcs` reports a working-copy root for it. `updatedInput` replaces the
-/// whole tool input, so it carries every original key with `projectPath` set (or added) to that root: an agent
-/// in a linked worktree queries its own worktree, and one that passed no projectPath, or a wrong one, gets the
-/// right one. It is paired with permissionDecision "allow" so the call does not prompt each time; the user's
+/// existing directory and the `Vcs` that `default_vcs()` returns reports a working-copy root for it.
+/// `updatedInput` replaces the whole tool input, so it carries every original key with `projectPath` set (or
+/// added) to that root: an agent in a linked worktree queries its own worktree, and one that passed no
+/// projectPath, or a wrong one, gets the right one. It is paired with permissionDecision "allow" so the call does not prompt each time; the user's
 /// own deny and ask rules are still evaluated after a hook's allow.
 ///
-/// The root is asked of the program's `Vcs` (`default_vcs`) from the payload's cwd. The hook command clears this
+/// The root is asked of the `Vcs` that `default_vcs()` returns, from the payload's cwd. The hook command clears this
 /// process's inherited `GIT_*` but `GIT_EXEC_PATH` before this runs, so the root comes from the cwd alone.
 /// Anything unexpected (bad JSON, a missing field, a cwd outside a repository, the `Vcs` failing) gives None:
 /// the hook fails open and the call goes ahead as the agent wrote it.

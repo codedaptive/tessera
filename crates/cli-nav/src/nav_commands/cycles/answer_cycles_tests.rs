@@ -5,10 +5,10 @@ use super::answer_cycles;
 
 mod integration {
     use super::*;
-    use super::super::super::support::NavArgs;
+    use super::super::super::support::{set_index_job, NavArgs};
     use ::cli_support::UNICODE_GLYPHS;
     use ::shared::{Edge, Language, NodeKind};
-    use ::store::{StateRead, Store, StoreBatch};
+    use ::store::StateRead;
     use ::tool_support::project::test_project::{file_record, node, TestProject};
     use serde_json::json;
 
@@ -25,13 +25,7 @@ mod integration {
         let p = TestProject::with_rows(label, &nodes, &edges, &[file_record("src/a.ts", ts, 1)], false);
         std::fs::create_dir(p.root().join("src")).unwrap();
         std::fs::write(p.root().join("src/a.ts"), "import './b';\n").unwrap();
-        let writer = Store::open_writer(&::store::location::database_path(p.root())).unwrap();
-        if finished {
-            writer.finish_index_job(&StoreBatch::default(), &[], 1_000).unwrap();
-        } else {
-            writer.begin_index_job(1_000).unwrap();
-        }
-        writer.close().unwrap();
+        set_index_job(p.root(), finished);
         p
     }
 

@@ -145,7 +145,7 @@ fn initialize(port: u16, launch: &Path, focus: &str, tools: &str) -> Response {
 }
 
 #[test]
-fn zit_http_port_is_recorded_loopback_only_and_released_on_stop() {
+fn zit_http_binds_the_recorded_port_loopback_only_and_releases_it_on_stop() {
     let width = HTTP_TEST_PORTS.end - HTTP_TEST_PORTS.start;
     let (tmp, server, port) = (0..32).find_map(|attempt| {
         let port = u16::try_from(HTTP_TEST_PORTS.start + (std::process::id() % width + attempt) % width).unwrap();

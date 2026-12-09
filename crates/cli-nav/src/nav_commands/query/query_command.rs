@@ -3,14 +3,16 @@
 use super::super::graph::state_members;
 use super::super::support::NavArgs;
 use super::{cut_query_results, print_query_json, print_query_text, query_limit, rank_query_results};
-use ::cli_support::{incomplete_index_alone, Glyphs};
+use ::cli_support::Glyphs;
 use ::graph::graph::symbol_lookup::SymbolLookupHost;
 use ::search::search::query::parse_query;
 use ::search::search::rank::SearchResult;
 use ::server_core::projects::ProjectHandle;
 use ::shared::{FileRecord, NodeKind};
 use ::store::StateRead;
-use ::tool_support::completeness::{stale_files, unsettled_json, unsettled_text, used_records};
+use ::tool_support::completeness::{
+    stale_files, state_completeness, unsettled_json, unsettled_text, used_records,
+};
 use ::tool_support::project::IndexedProject;
 use std::io::Write;
 
@@ -20,7 +22,7 @@ type Hits = (Vec<SearchResult>, bool, Vec<FileRecord>);
 /// Searches, stably down-ranks generated files and cuts to the limit, all in one state of the index
 /// (`IndexedProject::read_state`; SPEC-codegraph-server rule 54), then prints the chosen format. The text answer ends
 /// with the state members (`state_members`, SPEC-codegraph-server rules 53 and 56): `completeness` holding
-/// `incomplete-index` alone from an unfinished or unrecorded index (`incomplete_index_alone`), the hits' files that
+/// `incomplete-index` alone from an unfinished or unrecorded index (`state_completeness`), the hits' files that
 /// differ on disk (`stale_files`) and that state, as lines (`print_query_text`) or after the fork's array in one object
 /// under `--json` (`print_query_json`). A read that never settled is `unsettled_text` (`unsettled_json` under `--json`), status 0. A
 /// failed search or a store error the read met is `Err`.
@@ -57,7 +59,7 @@ pub(crate) fn query_command(
         }
     };
     let stale = stale_files(project.root(), &used);
-    let members = state_members(incomplete_index_alone(&states).as_ref(), &states, &stale);
+    let members = state_members(state_completeness(&states).as_ref(), &states, &stale);
     if json {
         print_query_json(&results, members, truncated, limit, out, err)
     } else {
