@@ -1,4 +1,4 @@
-//! ZUT for `stack_completion`: the fold of layer completions (server spec rules 52 and 56).
+//! Tests for `stack_completion`: the fold of layer completions (server spec rules 52 and 56).
 
 use super::stack_completion::stack_completion;
 use crate::database::index_state::IndexCompletion::{Complete, Incomplete, Unrecorded};
