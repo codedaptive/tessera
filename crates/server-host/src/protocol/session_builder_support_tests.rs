@@ -43,7 +43,7 @@ pub(super) fn marker_in(root: &Path, folder: &str) {
     ::store::Store::open_writer(&path).unwrap().close().unwrap();
 }
 
-/// The server's own data folder (`in_servers_folder`) is read from this process's `CODEGRAPH_DIR`, so a test whose
+/// The server's own data folder (`server_core::anchor::in_servers_folder`) is read from this process's `CODEGRAPH_DIR`, so a test whose
 /// rows depend on it fails here when that is set rather than passing on the wrong folder.
 pub(super) fn assert_no_codegraph_dir() {
     assert!(

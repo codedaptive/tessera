@@ -1,10 +1,11 @@
 //! `Session::cli_tool_call`: the `codegraph/cliToolCall` request.
 
 use super::absolute_param::absolute_param;
-use super::in_servers_folder::in_servers_folder;
 use super::not_initialized_error::not_initialized_error;
 use super::Session;
-use ::server_core::anchor::{is_inside_anchor, nearest_index_root_in, resolve_repo_anchor, RepoAnchor};
+use ::server_core::anchor::{
+    in_servers_folder, is_inside_anchor, nearest_index_root_in, resolve_repo_anchor, RepoAnchor,
+};
 use ::server_core::protocol::ErrorCode;
 use ::shared::git::{canonical_path, resolve_path};
 use serde_json::{json, Value};
