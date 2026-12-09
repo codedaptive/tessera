@@ -1,13 +1,14 @@
 //! `answer_reachable`: Xiu's B2 answer, who reaches one symbol (server spec rules 57 and 60).
 //!
 //! It opens the index and reads files on disk, so it has no unit test. The integration test
-//! `crates/tessera/tests/tools/xiu_reachable.rs` proves it.
+//! `crates/tessera/tests/tools/xiu_reachable.rs` proves it; the ZIT `zit_reachable_sparse_shape_follows_index_state`
+//! (`crates/tessera/tests/tools/partial_folder.rs`) proves its sparse shape follows the index state.
 
 use super::read_reachable::read_reachable;
 use crate::orphans::reach::FolderShape;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, ToolResult};
-use ::tool_support::folder::is_partial_folder;
+use ::tool_support::folder::is_partial_index;
 use ::tool_support::handlers::xiu::lookup_target;
 use ::tool_support::handlers::{
     answer_json_in_one_state_caught_up, answer_json_judged_in_one_state, error_result, OneStateAnswer,
@@ -19,7 +20,8 @@ use serde_json::{Map, Value};
 /// error; a `format` other than `json` is guidance, read from no state. The symbol is looked up as `symbol` does
 /// (`lookup_target`, caught up once when `fresh_sync` is lent): a name matching several symbols, or none, answers
 /// that `candidates` or `not_found` object with the state it was read from (rule 57) and no completeness of its own. Otherwise
-/// `read_reachable` answers in one state of the index, caught up once when it used a stale file. Either read, when an
+/// `read_reachable` answers in one state of the index, caught up once when it used a stale file; the folder's sparse
+/// shape is read with `is_partial_index` in that same state (rule 54). Either read, when an
 /// index layer is not caught up over its base's new revision, answers the catch-up guidance object with its `not-run`
 /// completeness instead (rule 11).
 pub fn answer_reachable(
@@ -48,6 +50,8 @@ pub fn answer_reachable(
             });
         }
     };
-    let shape = FolderShape { sparse: is_partial_folder(project.root()), has_base: project.has_base() };
-    answer_json_in_one_state_caught_up(project, fresh_sync, |project| read_reachable(project, &target, &shape))
+    answer_json_in_one_state_caught_up(project, fresh_sync, |project| {
+        let shape = FolderShape { sparse: is_partial_index(project), has_base: project.has_base() };
+        read_reachable(project, &target, &shape)
+    })
 }

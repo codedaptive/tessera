@@ -23,7 +23,8 @@ use serde_json::{json, Map, Value};
 /// the answer names the file by its index key, with the hash of its disk bytes (null when it is not on disk), read in
 /// one state of the index: a file on disk that the index reads, or that Tessera would index, as another language
 /// answers `not_found`; any other file answers `module_path_json` of `module_path` over the index and the disk. The
-/// answer reads `mod` declarations from disk, not the file's indexed rows, so a stale file is not caught up.
+/// answer reads `mod` declarations from disk and the indexed files and the file's language from the store, and does
+/// not catch a stale file up.
 pub fn answer_module_path(project: &IndexedProject, args: &Map<String, Value>) -> ToolResult {
     let (file, language) = match (required_string(args, "file"), required_string(args, "language")) {
         (Ok(file), Ok(language)) => (file, language),
