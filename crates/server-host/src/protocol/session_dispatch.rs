@@ -17,7 +17,7 @@ impl Session {
     /// connect (`resources/list`, `resources/templates/list`, `prompts/list`) get empty lists rather than a
     /// method-not-found error their logs would show as a failure. A `tools/call` is guarded by the session's own
     /// anchor and never carries a CLI index root. `codegraph/releaseProject` (`release_project`),
-    /// `codegraph/indexWrite` (`index_write`, a CLI's sync or seed routed to the builder),
+    /// `codegraph/indexWrite` (`index_write`, a CLI's sync, seed, init, index or uninit routed to the builder),
     /// `codegraph/projectRegister` (`project_register`, a CLI's `project register` routed to the builder),
     /// `codegraph/cliToolCall` (`cli_tool_call`, a CLI command's tool call carrying the index root it picked) and
     /// `codegraph/cliCommand` (`cli_command`, a CLI-only command the server answers with its output and exit code)

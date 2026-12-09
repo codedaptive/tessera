@@ -1,38 +1,41 @@
 //! `Session::index_write`: the `codegraph/indexWrite` request.
 
+use super::builder_write_answer::builder_write_answer;
 use super::sync_answer::sync_answer;
 use super::Session;
 use crate::builder::ProjectBuilder;
 use ::builder::{SeedOutcome, SyncAnswer};
 use ::host_lock::writer::{read_writer_lock, writer_lock_held_message, writer_pid_path, WRITER_LOCK_FILE};
+use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ErrorCode;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
 use std::path::Path;
 
-/// The fork's index-write ops; this server routes `sync` and `seed` and answers the others as not routed.
-const FORK_OPS: [&str; 6] = ["init", "index", "reindex", "sync", "seed", "release"];
+/// The fork's index-write ops and `uninit`; this server routes `sync`, `seed`, `init`, `index` and `uninit` and
+/// answers the others as not routed.
+const FORK_OPS: [&str; 7] = ["init", "index", "reindex", "sync", "seed", "release", "uninit"];
+
+type WriteReply = Result<Value, (ErrorCode, String, Option<&'static str>)>;
 
 impl Session {
-    /// The `result` of `codegraph/indexWrite {op, root}`, or the error to reply with (code, message, and the
-    /// `errorName` for `data` when the error has one). As the fork's `handleIndexWrite`, a session that is not the
-    /// codegraph CLI's control connection is refused first, invalid request ("codegraph/indexWrite is only for
-    /// the codegraph CLI"), before any param is read. Params are then checked in the fork's order, each failure
-    /// invalid params with no name: an `op` missing, not a string or not one of the fork's ("Unknown op:
-    /// <op>", `undefined` when missing); then a missing, non-string or blank `root` ("Missing root"); then a
-    /// `root` that is not absolute ("The root must be an absolute path: <root>"). A fork op other than `sync` or
-    /// `seed` is not routed, and an engine with no builder routes neither. A `sync` goes to the engine's builder
-    /// as `held_sync` says, which queues it and answers when done (the request waits with it, with no timer), and
-    /// `sync_answer` gives the reply. A root another writer process owns is the error naming that writer, worded
-    /// by `writer_lock_held_message` from the root's writer lock in its default index folder (the
-    /// builder's answer carries no message for it). A `seed` goes to the builder the same way and
-    /// its outcome is the routed result, a failed one too; a builder that cannot help (stopped) is not routed. It
-    /// is answered only on the codegraph CLI's control connection, and its `root` is still not checked against an
+    /// The `result` of `codegraph/indexWrite {op, root, folder?, quiet?}`, or the error to reply with (code,
+    /// message, and the `errorName` for `data` when the error has one). As the fork's `handleIndexWrite`, a session
+    /// that is not the codegraph CLI's control connection is refused first, invalid request ("codegraph/indexWrite
+    /// is only for the codegraph CLI"), before any param is read. Params are then checked in the fork's order, each
+    /// failure invalid params with no name: an `op` missing, not a string or not one of `FORK_OPS` ("Unknown op:
+    /// <op>", `undefined` when missing); then a missing, non-string or blank `root` ("Missing root"); then a `root`
+    /// that is not absolute ("The root must be an absolute path: <root>"); then a `folder` (the CLI's raw
+    /// `CODEGRAPH_DIR`; absent or null: the default folder) that is not a string ("Invalid folder"). `quiet` (a
+    /// bool, false when absent) is read for `index` only. `reindex` and `release` are not routed, and an engine
+    /// with no builder routes nothing. A `sync` goes to the engine's builder as `held_sync` says, which queues it
+    /// and answers when done (the request waits with it, with no timer), and `sync_answer` gives the reply. A root
+    /// another writer process owns is the error naming that writer, worded by `writer_lock_held_message` from the
+    /// root's writer lock in its default index folder (the builder's answer carries no message for it). The other
+    /// routed ops go to the builder as `builder_write` says and the request waits for the builder's answer. It is
+    /// answered only on the codegraph CLI's control connection, and its `root` is still not checked against an
     /// anchor.
-    pub(super) fn index_write(
-        &self,
-        params: Option<&Value>,
-    ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+    pub(super) fn index_write(&self, params: Option<&Value>) -> WriteReply {
         if !self.control_client {
             let message = "codegraph/indexWrite is only for the codegraph CLI".to_string();
             return Err((ErrorCode::InvalidRequest, message, None));
@@ -51,21 +54,56 @@ impl Session {
         if !Path::new(root).is_absolute() {
             return invalid(format!("The root must be an absolute path: {root}"));
         }
-        if !matches!(op, "sync" | "seed") {
-            return Ok(json!({"routed": false, "reason": "this server routes only sync and seed"}));
+        let folder = match params.and_then(|p| p.get("folder")) {
+            None | Some(Value::Null) => None,
+            Some(Value::String(folder)) => Some(folder.as_str()),
+            Some(_) => return invalid("Invalid folder".to_string()),
+        };
+        if matches!(op, "reindex" | "release") {
+            let reason = "this server routes only sync, seed, init, index and uninit";
+            return Ok(json!({"routed": false, "reason": reason}));
         }
         let Some(builder) = &self.engine.builder else {
             return Ok(json!({"routed": false, "reason": "the server has no index builder"}));
         };
-        if op == "seed" {
-            return Ok(seed_answer(builder.seed(Path::new(root))));
-        }
         let root = Path::new(root);
+        if op != "sync" {
+            let quiet = params.and_then(|p| p.get("quiet")).and_then(Value::as_bool).unwrap_or(false);
+            return builder_write(&self.engine.projects, builder.as_ref(), op, root, folder, quiet);
+        }
         let held_by = || {
             let existing = read_writer_lock(root, WRITER_LOCK_FILE);
             writer_lock_held_message(existing.as_ref(), &writer_pid_path(root, WRITER_LOCK_FILE))
         };
         sync_answer(held_sync(builder.as_ref(), root), &held_by)
+    }
+}
+
+/// A routed `seed`, `init`, `index` or `uninit` of `root` in the index folder `folder`, asked of the builder and
+/// answered when it is done. `seed` answers as `seed_answer` says, the others as `builder_write_answer` says. An
+/// `index` or `uninit` first has `projects` let go of the root in that folder (`OpenProjects::release_in`, which
+/// returns once the calls using the server's handle have finished), since the builder rebuilds or deletes that
+/// index; an `uninit`'s result is `{"removed": bool}`, true when an index folder was deleted.
+fn builder_write(
+    projects: &OpenProjects,
+    builder: &dyn ProjectBuilder,
+    op: &str,
+    root: &Path,
+    folder: Option<&str>,
+    quiet: bool,
+) -> WriteReply {
+    match op {
+        "seed" => Ok(seed_answer(builder.seed(root))),
+        "init" => builder_write_answer(builder.init(root, folder)),
+        "index" => {
+            projects.release_in(root, folder);
+            builder_write_answer(builder.index(root, folder, quiet))
+        }
+        _ => {
+            projects.release_in(root, folder);
+            let removed = builder.remove_index(root, folder);
+            builder_write_answer(removed.map(|r| r.map(|removed| json!({"removed": removed}))))
+        }
     }
 }
 

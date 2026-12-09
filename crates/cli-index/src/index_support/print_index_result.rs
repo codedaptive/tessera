@@ -8,8 +8,8 @@ use ::index::IndexResult;
 use std::io::{self, Write};
 
 /// Prints the fork's result branches in `style`, each line at the level of the fork's `clack.log` call. The
-/// command maintains `errors.log` separately before this call. Unsupported-extension detail is omitted even when
-/// the result supplies it; no local rescan is performed.
+/// builder that ran the build maintains `errors.log`; this only prints. Unsupported-extension detail is omitted
+/// even when the result supplies it; no local rescan is performed.
 pub(crate) fn print_index_result(
     r: &IndexResult, project: bool, style: LogStyle, g: &Glyphs, out: &mut dyn Write,
 ) -> io::Result<()> {
