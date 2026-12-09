@@ -13,18 +13,20 @@ use ::source_files::{hash_content, PROJECT_CONFIG_FILENAME};
 /// matches its main checkout's has the main checkout's digest, and a plain repository, whose rules already name its
 /// one exclude file, frames it once.
 ///
-/// Both exclude files come from `vcs.ignore_rule_files_by_role` (an Err counts as no entries). The own file is
-/// `root`'s `WorkingCopyExclude` entry, else its `RepositoryExclude` entry; a root that is a subfolder of a working
-/// copy has none. The shared file is `root`'s `RepositoryExclude` entry; when `root` has no exclude entry at all, it
-/// is the `RepositoryExclude` entry of the working copy root `vcs.working_copy_root(root)` names, when that differs
-/// from `root`.
+/// Both exclude files come from `vcs.ignore_rule_files_by_role` (an Err counts as no entries). The own file is `root`'s
+/// `WorkingCopyExclude` entry, else its `RepositoryExclude` entry: the exclude file of the folder's own git directory,
+/// then the common git directory's (server spec rule 11, Scope files); a root that is a subfolder of a working copy has
+/// none. The shared file is `root`'s `RepositoryExclude` entry; when `root` has no exclude entry at all, it is the
+/// `RepositoryExclude` entry of the working copy root `vcs.working_copy_root(root)` names, when that differs from
+/// `root`.
 ///
-/// Each piece is framed as its role label, then the byte length of its content and the content when the bytes are
-/// valid UTF-8, else `hex` and the lowercase hex of the bytes (`hex` is never a length, so no two lists of contents
-/// give the same text). A file's path is never hashed: a linked worktree's exclude file sits at another path from its
-/// main checkout's and sets the same scope. A missing or unreadable file is the marker `absent` under its label; when
-/// version control cannot name its rule files the whole list is the marker `unknown`. Nested `.gitignore` files are
-/// left out: version control reports their changes as paths (rule 11).
+/// Each piece is framed as its label (the fixed strings `codegraph.json`, `.gitignore`, `rule` and `common-exclude`
+/// above), then the byte length of its content and the content when the bytes are valid UTF-8, else `hex` and the
+/// lowercase hex of the bytes (`hex` is never a length, so no two lists of contents give the same text). A file's path
+/// is never hashed: a linked worktree's exclude file sits at another path from its main checkout's and sets the same
+/// scope. A missing or unreadable file is the marker `absent` under its label; when version control cannot name its
+/// rule files the whole list is the marker `unknown`. Nested `.gitignore` files are left out: version control reports
+/// their changes as paths (rule 11).
 pub(crate) fn scope_digest(vcs: &dyn Vcs, root: &Path) -> String {
     let mut framed = String::new();
     frame(&mut framed, "codegraph.json", &root.join(PROJECT_CONFIG_FILENAME));
@@ -58,8 +60,11 @@ fn common_exclude(vcs: &dyn Vcs, root: &Path, roles: &[IgnoreRuleFile]) -> Optio
     if roles.iter().any(|entry| entry.role != IgnoreRole::ExcludesFile) {
         return role_path(roles, IgnoreRole::RepositoryExclude);
     }
-    let top = vcs.working_copy_root(root).ok().filter(|top| top != root)?;
-    role_path(&vcs.ignore_rule_files_by_role(&top).unwrap_or_default(), IgnoreRole::RepositoryExclude)
+    role_path(
+        &vcs.ignore_rule_files_by_role(&vcs.working_copy_root(root).ok().filter(|top| top != root)?)
+            .unwrap_or_default(),
+        IgnoreRole::RepositoryExclude,
+    )
 }
 
 /// Appends `label`, then the byte length and the text of `path`'s content when it is valid UTF-8, else `hex` and its

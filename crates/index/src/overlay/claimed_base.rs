@@ -1,4 +1,7 @@
 //! `ClaimedBase`: what `base_claim` reads from a layer's base that has settled on a revision.
+//!
+//! No sibling test: a plain struct, proven through `zit_catch_up_treats_an_empty_claim_or_fold_mark_as_a_moved_base`
+//! (crates/tessera/tests/sync/overlay_wire.rs).
 
 /// A base's settled revision, as `base_claim` read it.
 #[derive(Debug, Clone, PartialEq, Eq)]

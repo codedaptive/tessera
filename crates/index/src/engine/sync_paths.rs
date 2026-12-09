@@ -28,12 +28,12 @@ use crate::SyncResult;
 /// sync is healed the same way by `sync_repo`). It still runs before the sync's own node writes: those add vocabulary
 /// rows, so a heal after them would find it non-empty and skip the unchanged names (the fork captures emptiness
 /// before its writes and backfills after, src/index.ts:1205-1212, :1852-1860). A failed mark is returned; any other
-/// heal error is dropped, as the heal is advisory. With `job_step` it calls `IndexOptions::step_begin` there, if given, and marks nothing. Names this sync deletes keep
-/// their rows until the next full index's prune, as the fork's incremental syncs leave them. A heal moves
-/// `Store::revision` only when it writes a vocabulary row. An owned sync whose heal wrote is then marked, so its
-/// finish moves the revision and stamps the sidecar even with no file to send; with `job_step` a sync that sends no
-/// batch leaves the sidecar's stamp behind and it is rebuilt on its next open, as for `run_sync`'s refresh-only step
-/// of a caller's job; a batch stamps the revision it finds.
+/// heal error is dropped, as the heal is advisory. With `job_step` it calls `IndexOptions::step_begin` there, if given,
+/// and marks nothing. Names this sync deletes keep their rows until the next full index's prune, as the fork's
+/// incremental syncs leave them. A heal moves `Store::revision` only when it writes a vocabulary row. An owned sync
+/// whose heal wrote is then marked, so its finish moves the revision and stamps the sidecar even with no file to send;
+/// with `job_step` a sync that sends no batch leaves the sidecar's stamp behind and it is rebuilt on its next open, as
+/// for `run_sync`'s refresh-only step of a caller's job; a batch stamps the revision it finds.
 ///
 /// A supplied `scope` judges named paths without another `build_scope_ignore` and its `git ls-files` pass.
 /// `FileWatcher::scope` supplies the watcher's current matcher; the caller must keep it coherent with the effective

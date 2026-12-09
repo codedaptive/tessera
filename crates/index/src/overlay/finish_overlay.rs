@@ -23,8 +23,8 @@ use ::store::Store;
 ///
 /// `catch_up_overlay` calls it on a marked overlay, and through it the builder's open and sync of a layer root, so
 /// that a build that stopped partway is finished before the stack answers (spec rule 11: a stack is brought up to
-/// date before it answers, and never answers from mixed revisions). The handle's reads check the pin, so an overlay whose base has moved on is
-/// `OverlayError::Store` with `StoreError::StaleLayer`, for the caller's catch-up to handle.
+/// date before it answers, and never answers from mixed revisions). The handle's reads check the pin, so an overlay
+/// whose base has moved on is `OverlayError::Store` with `StoreError::StaleLayer`, for the caller's catch-up to handle.
 pub fn finish_overlay(
     handle: &Store,
     vcs: &dyn Vcs,

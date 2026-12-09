@@ -1,5 +1,8 @@
 //! `path_scope_in`: the scope reading of named paths for the index kept in a folder. Lead allowance: no sibling
-//! test, since `build_scope_ignore` runs git; the sync integration tests prove it.
+//! test, since `build_scope_ignore` runs git. Integration tests prove it: both arms by
+//! `zit_named_index_folder_excludes_embedded_repo_from_scope_rules` (`crates/tessera/tests/sync/
+//! index_sync_project_with_store.rs`), and the default folder through `guard_paths` by
+//! `zit_refused_paths_leave_the_store_unchanged` (`crates/tessera/tests/sync/builder_sync_paths.rs`).
 
 use std::path::Path;
 

@@ -118,7 +118,7 @@ pub(super) fn fold_start(
 }
 
 /// `paths` without those inside a CodeGraph data folder of the index kept in `folder` (`is_in_data_folder`).
-fn outside_data_folder(paths: Vec<String>, folder: &str) -> Vec<String> {
+pub(super) fn outside_data_folder(paths: Vec<String>, folder: &str) -> Vec<String> {
     paths.into_iter().filter(|path| !is_in_data_folder(path, folder)).collect()
 }
 

@@ -5,7 +5,8 @@
 //! `zit_overlay_plus_base_equals_one_index_synced_with_the_same_changes`,
 //! `zit_writer_open_finishes_a_stopped_overlay_build`, `zit_overlay_without_own_commit_reads_stale`,
 //! `zit_unsettled_catch_up_keeps_a_current_layer`, `zit_unsettled_refresh_over_incomplete_base_never_takes_a_pin` and
-//! `zit_catch_up_overlay_cancel_keeps_marks_until_completed` (crates/tessera/tests/sync/overlay_wire.rs), and
+//! `zit_catch_up_overlay_cancel_keeps_marks_until_completed` and `zit_rebuild_cut_after_clear_leaves_layer_incomplete`
+//! (crates/tessera/tests/sync/overlay_wire.rs), and
 //! `zit_scope_layer_edit_rebuilds_the_merged_view`,
 //! `zit_scope_layer_codegraph_json_edit_rebuilds_the_merged_view`,
 //! `zit_scope_layer_gitignore_edit_rebuilds_the_merged_view`, `zit_scope_layer_empty_digest_rebuilds_once` and
@@ -19,12 +20,13 @@ use std::sync::atomic::AtomicBool;
 use super::base_claim::base_claim;
 use super::build_overlay::build_overlay;
 use super::finish_overlay::finish_overlay;
+use super::layer_count_changes::LAYER_COUNT_KEYS;
 use super::overlay_currency::OverlayCurrency;
 use super::overlay_currency_of::overlay_currency_of;
 use super::overlay_error::OverlayError;
 use super::LAYER_SCOPE_DIGEST_KEY;
 use crate::engine::scope_digest;
-use crate::{IndexOptions, IndexProgress, SyncResult, NOT_INDEXED_IGNORED_PATHS_KEY, NOT_INDEXED_PASSED_OVER_KEY};
+use crate::{now_ms, IndexOptions, IndexProgress, SyncResult};
 use ::repo_state::{Revision, Vcs};
 use ::store::{LayeredStore, OverlayBase, Store};
 
@@ -41,12 +43,15 @@ use ::store::{LayeredStore, OverlayBase, Store};
 /// as is, with no sync and whatever the base's incomplete mark, only when `refresh` is not set and the layer's own
 /// `LAYER_SCOPE_DIGEST_KEY` is recorded, not empty, and equal to `scope_digest` of `folder` now. Otherwise (`Stale`, or
 /// `Current` needing a rebuild) the layer takes a new pin, so a job under way on the base is `OverlayError::BaseMoving`
-/// with nothing written (server spec rule 56; the rebuild waits until the job finishes). Else it is cleared
+/// with nothing written (server spec rule 56; the rebuild waits until the job finishes). Else the layer's job is begun
+/// first (`LayeredStore::begin_index_job`, stamped `options.indexed_at` or the clock: the incomplete mark is the
+/// rebuild's first write, rule 56, so a rebuild cut after the clear leaves the layer incomplete), then it is cleared
 /// (`LayeredStore::clear_overlay_removing`, which also removes the layer's own not-indexed counts, so the merged read
-/// answers the base's until the rebuild finishes) and built again: `refresh` asks for a rebuild, since one picks up
-/// working-copy edits the changed set no longer names (a file reverted to the base's content); a layer with no digest
-/// reads as one whose scope changed, and a changed digest means the scope files changed while nothing watched, so the
-/// rebuild walks the folder against the base (spec rule 11, Scope files).
+/// answers the base's until the rebuild finishes) and built again (`build_overlay`, whose own begin repeats the mark
+/// as an upsert). `refresh` asks for a rebuild, since one picks up working-copy edits the changed set no longer names
+/// (a file reverted to the base's content); a layer with no digest reads as one whose scope changed, and a changed
+/// digest means the scope files changed while nothing watched, so the rebuild walks the folder against the base (spec
+/// rule 11, Scope files).
 #[allow(clippy::too_many_arguments)] // the overlay, its base, the change source, refresh and sync's four: no natural grouping.
 pub fn catch_up_overlay(
     overlay_path: &Path,
@@ -75,9 +80,8 @@ pub fn catch_up_overlay(
                 return Err(OverlayError::BaseMoving);
             }
             OverlayCurrency::Current | OverlayCurrency::Stale => {
-                layer
-                    .clear_overlay_removing(&[NOT_INDEXED_IGNORED_PATHS_KEY, NOT_INDEXED_PASSED_OVER_KEY])
-                    .map_err(OverlayError::Store)?;
+                layer.begin_index_job(options.indexed_at.unwrap_or_else(now_ms)).map_err(OverlayError::Store)?;
+                layer.clear_overlay_removing(LAYER_COUNT_KEYS).map_err(OverlayError::Store)?;
                 layer
             }
         }
