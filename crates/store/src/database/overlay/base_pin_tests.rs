@@ -17,7 +17,7 @@ mod integration {
     fn zit_a_cleared_overlay_has_no_pin() {
         let (dir, base) = writer("base-pin-none");
         let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
-        layer.clear_overlay().unwrap();
+        layer.clear_overlay_removing(&[]).unwrap();
         assert_eq!(layer.base_pin().unwrap(), None);
     }
 

@@ -33,7 +33,7 @@ mod integration {
         assert_eq!(snapshot(&Store::open_reader(&base_path).unwrap()), base_before);
         assert_eq!(snapshot(&layer.overlay), overlay_before);
 
-        for name in ["write_batch", "replace_file_rows", "delete_file_rows", "delete_edges_by_key", "park_references_by_key", "delete_references_by_key", "requeue_parked_references", "requeue_parked_references_by_language", "requeue_retryable_parked_references", "replace_edges_by_key_with_references", "set_metadata", "replace_synthesized_edges", "write_batch_pinned", "clear_overlay"] {
+        for name in ["write_batch", "replace_file_rows", "delete_file_rows", "delete_edges_by_key", "park_references_by_key", "delete_references_by_key", "requeue_parked_references", "requeue_parked_references_by_language", "requeue_retryable_parked_references", "replace_edges_by_key_with_references", "set_metadata", "replace_synthesized_edges", "write_batch_pinned", "clear_overlay_removing"] {
             let result = match name {
                 "write_batch" => layer.write_batch(&StoreBatch::default()).map(|_| ()),
                 "replace_file_rows" => layer.replace_file_rows(&["b.ts"], &StoreBatch::default()).map(|_| ()),
@@ -48,7 +48,7 @@ mod integration {
                 "set_metadata" => layer.set_metadata("key", "value", 1),
                 "replace_synthesized_edges" => layer.replace_synthesized_edges(&[], &[]).map(|_| ()),
                 "write_batch_pinned" => layer.write_batch_pinned(&StoreBatch::default(), 1).map(|_| ()),
-                "clear_overlay" => layer.clear_overlay(),
+                "clear_overlay_removing" => layer.clear_overlay_removing(&[]),
                 _ => unreachable!(),
             };
             assert!(matches!(result, Err(StoreError::ReadOnly)), "{name}: {result:?}");

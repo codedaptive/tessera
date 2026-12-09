@@ -22,7 +22,7 @@ mod integration {
                 Store::open_writer(&path).unwrap().write_batch(&StoreBatch {
                     files: &[file("moved.ts", "v1")], ..Default::default()
                 }).unwrap();
-            } else if pin == "none" { layer.clear_overlay().unwrap(); }
+            } else if pin == "none" { layer.clear_overlay_removing(&[]).unwrap(); }
             match expected {
                 Some(expected) => assert_eq!(layer.copied_in().unwrap(), expected, "{case}"),
                 None => assert!(matches!(layer.copied_in(), Err(StoreError::StaleLayer { .. })), "{case}"),
