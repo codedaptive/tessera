@@ -1,4 +1,4 @@
-use super::session_builder_support_tests::{ensures, fresh, marker, marker_in};
+use super::session_builder_support_tests::{assert_no_codegraph_dir, ensures, fresh, marker, marker_in};
 use super::Session;
 use crate::builder::test_builder::RecordingBuilder;
 use crate::engine::Engine;
@@ -131,6 +131,7 @@ mod integration {
     /// root already open and held, with no rebuild fence, is not asked again.
     #[test]
     fn zit_cli_command_has_the_builder_hold_the_picked_root() {
+        assert_no_codegraph_dir();
         let index = TempDir::new("cli-command-ensure");
         marker(&index.path);
         let root = index.path.to_str().unwrap();
@@ -204,6 +205,7 @@ mod integration {
     /// no fresh-sync handle. Without a folder, the `.codegraph` index is picked and held.
     #[test]
     fn zit_cli_command_picks_the_root_in_the_requests_folder() {
+        assert_no_codegraph_dir();
         let index = TempDir::new("cli-command-folder");
         marker_in(&index.path, ".custom");
         let sub = index.path.join("sub");

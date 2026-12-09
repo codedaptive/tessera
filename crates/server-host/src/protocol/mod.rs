@@ -30,6 +30,8 @@ mod absolute_param_tests;
 #[cfg(test)]
 mod frame_awaits_reply_tests;
 #[cfg(test)]
+mod in_servers_folder_tests;
+#[cfg(test)]
 mod needs_builder_ensure_tests;
 #[cfg(test)]
 mod same_data_folder_tests;
