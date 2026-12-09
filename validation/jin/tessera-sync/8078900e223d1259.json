@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/tools/jin.toml",
+      "file": "crates/tessera/tests/sync/jin.toml",
       "fresh": null,
-      "id": "tessera-tools",
+      "id": "tessera-sync",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,7 +26,7 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "tools",
+        "sync",
         "--",
         "--skip",
         "unit::"
@@ -35,16 +35,16 @@
       "starts": null,
       "tools": []
     },
-    "definition_hash": "c7182ba252a6e8ccef4d9f1f76f9b122f732e63b564ae2a9309abb63f71ea95e",
-    "id": "tessera-tools",
+    "definition_hash": "f71781f1fa49ecb0bb61a88a35e79876c1d64a3d442b7d066eb79223633fa22e",
+    "id": "tessera-sync",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "b64a7d835fc2884d05e37ed09644cc2b8a174294c305c61c7630cb6c937478e7",
-    "before": "b64a7d835fc2884d05e37ed09644cc2b8a174294c305c61c7630cb6c937478e7",
+    "after": "5b85f4f09fcf1fdb12c3f6767e2d97e4272bfd00228322089484382b2c7876ca",
+    "before": "5b85f4f09fcf1fdb12c3f6767e2d97e4272bfd00228322089484382b2c7876ca",
     "clean": true,
-    "commit": "fa20e5292203b07a4823008997e037999d4706ea",
+    "commit": "f5ba816002a88d0455f4799ad0c8dacf00c71668",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -13135,7 +13135,7 @@
       "crates/tessera/tests/parity/done/cold_index/side.rs": "593a48177a1199b02c832c68ea5f2c56630cfc3af1336ae5e5b3d380dbc860ae",
       "crates/tessera/tests/parity/done/cold_index/side_name.rs": "7d2e5d5571235404daadc072d8c174fd01af6a7fa7973afa35884a6991c8bae6",
       "crates/tessera/tests/parity/done/completeness/completeness_line_details.rs": "53e141b9570b4a37f4b6c8cdeb3162e2be19c1277a28f7fabdb8bb2823c87d60",
-      "crates/tessera/tests/parity/done/completeness/completeness_owner.rs": "d09c5508cfebba8eaa651de1af8ba660fc82d32016eb7658c56d14e0e7ae81cd",
+      "crates/tessera/tests/parity/done/completeness/completeness_owner.rs": "813b8e45a2340f3c03003eb6a85d7c1327d8a872b4069cb433757c9085717bee",
       "crates/tessera/tests/parity/done/completeness/completeness_stream.rs": "3566961e086368dd14aff4fe0e1bb772f4dc1993da79a26ac08eae624e97b93a",
       "crates/tessera/tests/parity/done/completeness/done_answer.rs": "2c979a7cba14a125eec74c6a6b4b9e33ab112238d15a25c8b977584e0b6f6012",
       "crates/tessera/tests/parity/done/completeness/forms.tsv": "df822c0783576c179d06381e05e9f0f5d309ba5e7902c36c329ed9c30e5a0ef2",
@@ -13177,7 +13177,7 @@
       "crates/tessera/tests/parity/done/freshness/run_done_15.rs": "06e1b29e8ce65185158cf6cfaa14fc0411a890839f9d5fe129f8b1e89cd69fe8",
       "crates/tessera/tests/parity/done/freshness/same_revision.rs": "b36e863b6500f9a249828a638e034c8b13027af6dea33551fff3b00bef6a0992",
       "crates/tessera/tests/parity/done/freshness/split_raw.rs": "685de57d3cfc5f9816d20fae31eeea286d99288e5ee7c3bf4229e3ec67ff7438",
-      "crates/tessera/tests/parity/done/freshness/state_owner.rs": "67df6583c7f28f9cb86a68b54bb573599459618ea33e899221e9406461bfd078",
+      "crates/tessera/tests/parity/done/freshness/state_owner.rs": "3e946df3ae633453ad4e3f1a448a268c31620274a7c50be9a46b776eeacd2d74",
       "crates/tessera/tests/parity/done/freshness/step_state.rs": "4f896bfd8943de938364acc01988c485270167a954521ada8be20b120a4d2a4c",
       "crates/tessera/tests/parity/done/freshness/text_state.rs": "c5addb2b3de91ea76f4214a2bd723fd0f3994db28ad65d115f2e3ac03fe727d1",
       "crates/tessera/tests/parity/done/mod.rs": "93db3ebab74d713551df54c044735fc610b21f0fb454c91532cfddda72e44c5c",
@@ -13298,7 +13298,7 @@
       "crates/tessera/tests/parity/done/xiu/xiu_outcome.rs": "5aff3f8466602de96a2260fe58f61d0152094cd3b1bc4b480884a6bac67ed7aa",
       "crates/tessera/tests/parity/done/xiu/xiu_outcome_display.rs": "85c6f6e132aba45a14cf68612a2c8ee5d2d96748bc7a65c0f0cf2a68b9195571",
       "crates/tessera/tests/parity/done/xiu/xiu_owner.rs": "cc9129191bb563bee92a4338049c30e1db135676fbfba9eff2780a961a85dca3",
-      "crates/tessera/tests/parity/done/xiu/xiu_owner_display.rs": "46b573efe02efb15ed8fbeb426656f3431d917a376d7fa05fcd0a289cacfaa2f",
+      "crates/tessera/tests/parity/done/xiu/xiu_owner_display.rs": "e2d2edf7ebccf179b048555b4506785cbf30f216f712527d65c1f50f7c12d471",
       "crates/tessera/tests/parity/done/xiu/xiu_verdict.rs": "12c665d463608eb66635cca3b3a573c7c64a7006a0dc78b3e48bd3575e0dd028",
       "crates/tessera/tests/parity/done_11_sh_tests.rs": "10a7eb79c49e12dfe29e9adcdde8e2235447fcaa4630ac691078cb3b18736705",
       "crates/tessera/tests/parity/done_15_sh_tests.rs": "4d46c6c6cdd6b26c5cd92a45302c75bc42bbe505f5f7862f8bfbbdc8cac66ed3",
@@ -13693,7 +13693,7 @@
       "crates/tessera/tests/parity/unit/done/cold_index/seconds_text_tests.rs": "b12075f9e73b8c676ca944d2aba10eaf38d9c561ae9b359e9e35de5504e9a30d",
       "crates/tessera/tests/parity/unit/done/cold_index/side_name_tests.rs": "9fefc0d6d8a794271ef79dfb6ff0aa01e1b9f34f422f4c507df75f8b4b449b4d",
       "crates/tessera/tests/parity/unit/done/completeness/completeness_line_details_tests.rs": "10fc4429506b37f5bb81da6bc3f4bf7da94053bfebe4f6759fb397328fb8c37b",
-      "crates/tessera/tests/parity/unit/done/completeness/completeness_owner_tests.rs": "a7316fba62f93e90732f0f8cea7a832077674da1ca182646196058567df919f0",
+      "crates/tessera/tests/parity/unit/done/completeness/completeness_owner_tests.rs": "8bdcf1cbb6ffe694e81d5c4fece8347130b9272d7c4c079c79e25c85773740d0",
       "crates/tessera/tests/parity/unit/done/completeness/completeness_stream_tests.rs": "4f905bad9f23a12b648eaad33801544d06d2be860a7a5179b9a785f1661bbd74",
       "crates/tessera/tests/parity/unit/done/completeness/judge_affected_basis_tests.rs": "47afc18a7975aebcc2daf62f8a122484233456eeefdf3c8716efa2e57a952d55",
       "crates/tessera/tests/parity/unit/done/completeness/judge_completeness_tests.rs": "d801f82ec10d1d553e250e34092ae02404d02033941c8bf41bc27c2a321de83e",
@@ -13797,7 +13797,7 @@
       "crates/tessera/tests/parity/unit/done_xiu_review_items_tests.rs": "c40359aef755737d6e69d0c53217840166a4002afd25b7952b798169bceca33a",
       "crates/tessera/tests/parity/unit/done_xiu_summary_line_tests.rs": "dda525ecec8602df3df47f5c110424b9e06027c8774344d9896153ecb3442075",
       "crates/tessera/tests/parity/unit/done_xiu_support.rs": "3f3550c86492b7e147c4dc673f6da7859e24d71fc5aa42e0c98b4c588259058f",
-      "crates/tessera/tests/parity/unit/done_xiu_xiu_owner_display_tests.rs": "b2ad771706121263b47089d6f5b5114c6ca70b1acd6f76f70c154214b883c365",
+      "crates/tessera/tests/parity/unit/done_xiu_xiu_owner_display_tests.rs": "3c05c70138214948b1138f16ca448a2750d478395a3c27d56077f8396ee82a8f",
       "crates/tessera/tests/parity/unit/json_core_entries_tests.rs": "fdc6ac45e17b3f191ddd75ab72782e32b509cd5ccc7ea6c2225bc7c6199cbd2c",
       "crates/tessera/tests/parity/unit/judge_core_answer_tests.rs": "5b2fd51500627722d893f18d139ba389bbd32e8e611e1ec0b51fd273a5637d64",
       "crates/tessera/tests/parity/unit/judge_scenario_core_tests.rs": "a816897eec55dc0a90fb5f362d996e43b3ce36522cb3aa08dc7dcc1178405ada",
@@ -16518,10 +16518,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "b4a56f8ccbb77ea6",
+  "id": "8078900e223d1259",
   "log": {
-    "chars": 58262,
-    "hash": "3ff6f3268a82add3dc449a4fd4ccc5f68ae168fead22adc2ceb8edd6675ae711"
+    "chars": 57713,
+    "hash": "530adc1f06b6f9dfc532bdd72b3b73c44b5fbf78493b766d2698e8213406ff86"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16531,26 +16531,27 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "2c27c9ce94e2588cda77aa35caab9a883cbb280d1626ab113eacf2df5b1b42f0",
+  "signature": "75c5a45eef85de70c4230e0a534b1989955c3355fdb4d02c124504615ea7fea3",
   "tests": {
-    "earlier_list": "5c7ba10f4b6eaaea",
+    "earlier_list": "136b24e6d58b2122",
     "failed": 0,
     "failures": [],
-    "list": "5c7ba10f4b6eaaea",
+    "list": "136b24e6d58b2122",
     "missing": [],
-    "passed": 632,
-    "skipped": 2,
+    "passed": 453,
+    "skipped": 3,
     "skipped_names": [
-      "search_rank_timing::rit_search_nodes_at_twenty_thousand_nodes",
-      "search_sidecar::measure_rebuild_and_replace_at_twenty_thousand_nodes"
+      "builder_process::rit_builder_child",
+      "builder_service::rit_second_process",
+      "freshness_killed_jobs::child_index_job"
     ]
   },
   "time": {
-    "build_seconds": 10.0,
-    "cpu_seconds": 62.05,
+    "build_seconds": 15.56,
+    "cpu_seconds": 66.74,
     "load": null,
-    "started_ms": 1796842743692,
-    "wall_seconds": 36.008533375
+    "started_ms": 1796844154189,
+    "wall_seconds": 85.201451458
   },
   "tools": {
     "cargo": "1.95.0",
