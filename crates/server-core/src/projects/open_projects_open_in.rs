@@ -7,13 +7,19 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
 
+/// The answer to an open once `close_all` has run.
+const SHUTTING_DOWN: &str = "The server is shutting down.";
+
 impl OpenProjects {
     /// The project at `root` (any spelling) from the data folder a request names (`folder`, its raw
     /// `CODEGRAPH_DIR`; None when unset), opened now if the table does not hold it, and marked used now. Rows are
     /// keyed by canonical root and `folder_key`: the server's own folder opens with the table's opener, another
     /// folder with its opener for other folders (`with_opener_in`), refused when it has none. Opens run under the
-    /// table's lock, so two sessions racing on a first call never open one project twice. `Err` is the opener's
-    /// message, the refusal, or the shutdown text once `close_all` has run.
+    /// table's lock, so two sessions racing on a first call never open one project twice. With an open hook
+    /// (`with_open_hook`), a root the table does not hold in the server's own folder is first told to the hook
+    /// with the lock let go, then the lock is taken again and the table read again: a session that opened the
+    /// root meanwhile is used. `Err` is the opener's message, the refusal, or the shutdown text once `close_all`
+    /// has run.
     pub fn open_in(
         &self,
         root: &Path,
@@ -23,7 +29,17 @@ impl OpenProjects {
         let key = folder_key(&root, folder);
         let mut table = self.table.lock().unwrap_or_else(|e| e.into_inner());
         if table.closed {
-            return Err("The server is shutting down.".to_string());
+            return Err(SHUTTING_DOWN.to_string());
+        }
+        if let (Some(hook), None) = (&self.open_hook, &key) {
+            if !table.rows.iter().any(|r| r.root == root && r.folder.is_none()) {
+                drop(table);
+                hook(&root);
+                table = self.table.lock().unwrap_or_else(|e| e.into_inner());
+                if table.closed {
+                    return Err(SHUTTING_DOWN.to_string());
+                }
+            }
         }
         let row = match table.rows.iter().position(|r| r.root == root && r.folder == key) {
             Some(i) => table.rows.remove(i),
