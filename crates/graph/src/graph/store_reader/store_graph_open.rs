@@ -9,8 +9,8 @@ use super::store_graph::StoreGraph;
 
 impl StoreGraph {
     /// Open the index at `path` for reading (`Store::open_reader`: a missing file is `StoreError::NoIndex` and is
-    /// not created; a file of another format version is `StoreError::SchemaVersion`; after that check, an overlay
-    /// file is `StoreError::OverlayNeedsBase`, which carries its path).
+    /// not created; an overlay file, at any recorded version, is `StoreError::OverlayNeedsBase`, which carries its
+    /// path; a file of another format version that is not an overlay is `StoreError::SchemaVersion`).
     pub fn open(path: &Path) -> Result<StoreGraph, StoreError> {
         Ok(StoreGraph::from_store(Store::open_reader(path)?))
     }
