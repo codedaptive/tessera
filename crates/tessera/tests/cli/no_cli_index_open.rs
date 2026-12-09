@@ -298,7 +298,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     assert_eq!(init.status.code(), Some(0), "init: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&init.stderr));
     assert!(stdout.contains("Initialized in"), "init: {stdout}");
     let after_init = stdout.split_once("Initialized in").unwrap().1;
-    // The rail before the phase lines is clack's glyph, which CODEGRAPH_ASCII does not set, so it is not pinned.
+    // The rail line before the phase lines is not pinned: only the phase lines and their order are.
     let after_parsing = after_init.split_once("\nScanning files...\nParsing code...\n")
         .unwrap_or_else(|| panic!("init: missing scanning and parsing phase lines: {stdout}")).1;
     let after_linking = after_parsing.split_once("Resolving refs...\nLinking dynamic dispatch...\n")
