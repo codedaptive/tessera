@@ -10,11 +10,26 @@ fn try_acquire_writer_lock_in_takes_the_lock_in_the_named_folder_only() {
     for lock_file in ["writer.pid", "rebuild.pid"] {
         let root = temp_dir("acquire-in");
         let taken = try_acquire_writer_lock_in(&root, Some("cg-alt"), "test", lock_file).unwrap();
-        assert!(matches!(taken, WriterAcquire::Acquired { .. }), "{lock_file}: {taken:?}");
-        let path = std::fs::canonicalize(&root).unwrap().join("cg-alt").join(lock_file);
-        assert!(path.is_file(), "{lock_file}: the lock is in the named folder");
-        assert_eq!(read_writer_lock_in(&root, Some("cg-alt"), lock_file).map(|holder| holder.pid), Some(std::process::id()));
-        assert!(!root.join(".codegraph").exists(), "{lock_file}: the default folder is never touched");
+        assert!(
+            matches!(taken, WriterAcquire::Acquired { .. }),
+            "{lock_file}: {taken:?}"
+        );
+        let path = std::fs::canonicalize(&root)
+            .unwrap()
+            .join("cg-alt")
+            .join(lock_file);
+        assert!(
+            path.is_file(),
+            "{lock_file}: the lock is in the named folder"
+        );
+        assert_eq!(
+            read_writer_lock_in(&root, Some("cg-alt"), lock_file).map(|holder| holder.pid),
+            Some(std::process::id())
+        );
+        assert!(
+            !root.join(".codegraph").exists(),
+            "{lock_file}: the default folder is never touched"
+        );
         release_writer_lock_in(&root, Some("cg-alt"), lock_file);
     }
 }
@@ -39,28 +54,34 @@ fn try_acquire_writer_lock_in_keeps_a_named_folder_alias_holder_but_replaces_a_c
     std::fs::copy(&db, database_path_in(&copy, Some("cg-alt"))).unwrap();
     let path = root.join("cg-alt/writer.pid");
     let pid = std::os::unix::process::parent_id();
-    let mut failed = Vec::new();
-    for (name, recorded_root, kept) in [("alias", &alias, true), ("independent copy", &copy, false)] {
+    for (name, recorded_root, kept) in [("alias", &alias, true), ("independent copy", &copy, false)]
+    {
         let holder = WriterLockInfo {
-            pid, mode: "test".into(), started_at: 1, ready: None,
+            pid,
+            mode: "test".into(),
+            started_at: 1,
+            ready: None,
             root: Some(recorded_root.to_str().unwrap().into()),
-            dir_id: Some("9:9".into()), db_id: Some("9:8".into()), pid_start: None,
+            dir_id: Some("9:9".into()),
+            db_id: Some("9:8".into()),
+            pid_start: None,
         };
         std::fs::write(&path, serde_json::to_vec(&holder).unwrap()).unwrap();
         let before = std::fs::read(&path).unwrap();
         let got = try_acquire_writer_lock_in(&root, Some("cg-alt"), "test", "writer.pid").unwrap();
         let after = std::fs::read(&path).unwrap();
+        if kept {
+            assert!(
+                matches!(got, WriterAcquire::Taken { existing: Some(ref info), .. } if info.pid == pid),
+                "{name}: {got:?}"
+            );
+            assert_eq!(after, before, "{name}");
+        } else {
+            assert!(
+                matches!(got, WriterAcquire::Acquired { ref info, .. } if info.pid == std::process::id()),
+                "{name}: {got:?}"
+            );
+        }
         std::fs::remove_file(&path).unwrap();
-        let result = std::panic::catch_unwind(|| {
-            if kept {
-                assert!(matches!(got, WriterAcquire::Taken { existing: Some(ref info), .. } if info.pid == pid), "{name}: {got:?}");
-                assert_eq!(after, before, "{name}");
-            } else {
-                assert!(matches!(got, WriterAcquire::Acquired { ref info, .. } if info.pid == std::process::id()), "{name}: {got:?}");
-            }
-        });
-        eprintln!("{name}: {}", if result.is_ok() { "pass" } else { "FAIL" });
-        if result.is_err() { failed.push(name); }
     }
-    assert!(failed.is_empty(), "failed rows: {failed:?}");
 }

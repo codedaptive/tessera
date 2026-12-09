@@ -15,32 +15,45 @@ fn read_writer_lock_in_judges_a_named_folder_record_as_host_lock_does() {
     std::fs::write(&db, "selected db").unwrap();
     let identity = read_index_identity_at_database(&db).unwrap();
     let pid = std::process::id();
-    let this_root = format!(r#"{{"pid":4242,"mode":"test","startedAt":1,"root":"{}"}}"#, canonical.display());
-    let copied = format!(r#"{{"pid":{pid},"mode":"test","root":"/elsewhere","dirId":"9:9","dbId":"9:8"}}"#);
-    let matching = format!(r#"{{"pid":{pid},"mode":"test","root":"/elsewhere","dirId":"9:9","dbId":"{}"}}"#, identity.db_id);
+    let this_root = format!(
+        r#"{{"pid":4242,"mode":"test","startedAt":1,"root":"{}"}}"#,
+        canonical.display()
+    );
+    let copied =
+        format!(r#"{{"pid":{pid},"mode":"test","root":"/elsewhere","dirId":"9:9","dbId":"9:8"}}"#);
+    let matching = format!(
+        r#"{{"pid":{pid},"mode":"test","root":"/elsewhere","dirId":"9:9","dbId":"{}"}}"#,
+        identity.db_id
+    );
     let reused = format!(r#"{{"pid":{pid},"mode":"test","pidStart":"another start"}}"#);
     let rows = [
         ("this root", Some(this_root), Some(4242)),
-        ("another root", Some(r#"{"pid":4242,"mode":"test","root":"/elsewhere"}"#.into()), Some(4242)),
+        (
+            "another root",
+            Some(r#"{"pid":4242,"mode":"test","root":"/elsewhere"}"#.into()),
+            Some(4242),
+        ),
         ("copied", Some(copied), None),
         ("named database identity", Some(matching), Some(pid)),
         ("reused pid", Some(reused), None),
-        ("no root", Some(r#"{"pid":4242,"mode":"test"}"#.into()), Some(4242)),
+        (
+            "no root",
+            Some(r#"{"pid":4242,"mode":"test"}"#.into()),
+            Some(4242),
+        ),
         ("not a record", Some("4242".into()), None),
         ("no file", None, None),
     ];
     let path = canonical.join("cg-alt/writer.pid");
-    let mut failed = Vec::new();
     for (name, record, expected) in rows {
         let _ = std::fs::remove_file(&path);
         if let Some(record) = record {
             std::fs::write(&path, record).unwrap();
         }
-        let result = std::panic::catch_unwind(|| {
-            assert_eq!(read_writer_lock_in(&root, Some("cg-alt"), "writer.pid").map(|holder| holder.pid), expected, "{name}");
-        });
-        eprintln!("{name}: {}", if result.is_ok() { "pass" } else { "FAIL" });
-        if result.is_err() { failed.push(name); }
+        assert_eq!(
+            read_writer_lock_in(&root, Some("cg-alt"), "writer.pid").map(|holder| holder.pid),
+            expected,
+            "{name}"
+        );
     }
-    assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
