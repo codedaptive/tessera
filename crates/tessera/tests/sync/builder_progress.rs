@@ -29,8 +29,11 @@ fn assert_build(build: &BuildAnswer) {
 fn assert_progress(events: &[IndexProgress]) {
     let first = events.first().expect("build must send progress before its reply");
     assert_eq!(first.phase, IndexPhase::Scanning, "{events:?}");
-    assert_eq!(first.current, 1, "{events:?}");
-    assert!(events.iter().any(|event| event.current == 0 && event.total == 0 && event.current_file.is_none()), "{events:?}");
+    assert!(events.iter().any(|event| event.phase == IndexPhase::Scanning && event.current == 1 && event.total == 0), "{events:?}");
+    // A pulse proper: a report of no count in the same phase as the report before it (a phase's own first report
+    // can also be 0 of 0).
+    let pulse = |event: &IndexProgress| event.current == 0 && event.total == 0 && event.current_file.is_none();
+    assert!(events.windows(2).any(|pair| pulse(&pair[1]) && pair[1].phase == pair[0].phase), "{events:?}");
 
     let parsing = events.iter().position(|event| event.phase == IndexPhase::Parsing).expect("Parsing phase");
     let resolving = events.iter().position(|event| event.phase == IndexPhase::Resolving).expect("Resolving phase");

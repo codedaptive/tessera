@@ -15,9 +15,9 @@ impl ProgressThinning {
     /// Whether `report`, made at `now`, is pushed, updating what was last pushed when it is. Kept: a report whose phase
     /// differs from the last pushed one (its percent starts again); with a `total`, one whose whole percent differs
     /// from the last pushed one in this phase, or the last item (`current == total`); a scanning count (`total` 0)
-    /// at 1 and at every 1000; the first pulse (`total` and `current` 0) of the build; and any report at least
-    /// `PULSE_INTERVAL` after the last pushed one, which renders nothing new but keeps the caller's watchdog fed while
-    /// a percent takes long. Everything else is dropped.
+    /// at 1 and at every 1000; the build's first pulse (`total` and `current` 0, in the phase already pushed); and any
+    /// report at least `PULSE_INTERVAL` after the last pushed one, which renders nothing new but keeps the caller's
+    /// watchdog fed while a percent takes long. Everything else is dropped.
     ///
     /// This keeps every line the CLI renders: its verbose progress (cli-index verbose_progress.rs) prints on a phase
     /// change, on a 5-point step from the last printed percent or the last item, and "N files found" at 1 and every
@@ -42,7 +42,9 @@ impl ProgressThinning {
         }
         self.phase = Some(report.phase);
         self.pushed_at = Some(now);
-        self.pulsed |= pulse;
+        // A phase's first report can look like a pulse (`Scanning` starts at 0 of 0); it is kept as the phase change
+        // and is not the build's first pulse.
+        self.pulsed |= pulse && !new_phase;
         true
     }
 }

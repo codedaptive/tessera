@@ -9,6 +9,7 @@ use IndexPhase::{Parsing, Scanning, Storing};
 fn a_build_keeps_each_rendered_line_the_first_pulse_and_one_report_a_second() {
     // (what the row shows, ms since the build started, phase, current, total, kept), in the order one build reports.
     let rows = [
+        ("the scanning phase starting, no count yet", 0, Scanning, 0, 0, true),
         ("the first scanning count", 0, Scanning, 1, 0, true),
         ("a scanning count of 2", 1, Scanning, 2, 0, false),
         ("a scanning count of 999", 2, Scanning, 999, 0, false),
