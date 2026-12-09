@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/index/jin.toml",
+      "file": "crates/repo-state/jin.toml",
       "fresh": null,
-      "id": "index-unit",
+      "id": "repo-state-unit",
       "ignore": [],
       "kind": "test",
       "level": "unit",
@@ -35,15 +35,15 @@
       "tools": []
     },
     "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
-    "id": "index-unit",
+    "id": "repo-state-unit",
     "kind": "test",
     "level": "unit"
   },
   "code": {
-    "after": "c82cfdcf17a0eff19407a791776d46ccd7e82aa1565de71d7bfe11007292b0c2",
-    "before": "c82cfdcf17a0eff19407a791776d46ccd7e82aa1565de71d7bfe11007292b0c2",
+    "after": "123fce642364e2a36c127c843b37e9e2415415ff628b680a85793d46c29f6283",
+    "before": "123fce642364e2a36c127c843b37e9e2415415ff628b680a85793d46c29f6283",
     "clean": true,
-    "commit": "682b0ee85b84c6fd5941d32f6f6b606a72ace9f4",
+    "commit": "5b9dea1f18de7507cfabae210a2056063432e3a2",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -5124,7 +5124,7 @@
       "crates/resolve/src/frameworks/aspnet/aspnet_framework.rs": "0bdf245807057c6d455f95ecc37cf4b511480335cfe9189cc0aa89b55ae196b0",
       "crates/resolve/src/frameworks/aspnet/aspnet_framework_tests.rs": "62cd2764e8b78c6ba26506d2b163dfeae114e476cc5aefbb3c7def1dc62c0297",
       "crates/resolve/src/frameworks/aspnet/detect_aspnet.rs": "c507b3ede84b03ff941e93953ff1c800c15e02f27b323826e5d37871abd39e42",
-      "crates/resolve/src/frameworks/aspnet/detect_aspnet_tests.rs": "75b1c290d855f6a92250ce192c9087e28333ce6301c8b38c2dde387318e25ed4",
+      "crates/resolve/src/frameworks/aspnet/detect_aspnet_tests.rs": "cbb92bacdaa3ef5ff60d8329e345bfc965b6747a89e41f27feeaecee51d819a2",
       "crates/resolve/src/frameworks/aspnet/mod.rs": "5e5b3663637beef9c61ca038bce188d9290411cd6327a9bb3ae9c449cfbb3f9b",
       "crates/resolve/src/frameworks/aspnet/resolve_aspnet.rs": "8c33ade41de5d03f4eac3eb4963d43f4312b7a06c9095760515028334c4fbf1e",
       "crates/resolve/src/frameworks/aspnet/resolve_aspnet_tests.rs": "d41364e13e1eee702d472a7c59bf59237b748c614f31ffdb2ac5500a05cac277",
@@ -10496,10 +10496,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "8f56ffd285e34b1c",
+  "id": "0aff747b8fadd7f1",
   "log": {
-    "chars": 51273,
-    "hash": "535cb8aecffe6c7916a789e62d05d2a7f005cde77860c9fb8b390eaf7641f3ce"
+    "chars": 18719,
+    "hash": "bfdd062d717451e6d9e2cd000be062ec4c227adbb84c0cf678468ef72cd0a5ec"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -10509,25 +10509,25 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "a4714dd3db43ddf1258257d190e2b6c75276251b64b50d942612a44c15c799c7",
+  "signature": "6450c585eeb2fc2f2b9fcba69a90604269e0d3560ff6c8a2df2351d001f7466f",
   "tests": {
-    "earlier_list": "1cad991e75e82d88",
+    "earlier_list": "f4a491ef911de660",
     "failed": 0,
     "failures": [],
-    "list": "1cad991e75e82d88",
+    "list": "f4a491ef911de660",
     "missing": [],
-    "passed": 501,
+    "passed": 124,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 14.63,
-    "cpu_seconds": 11.07,
+    "build_seconds": 3.49,
+    "cpu_seconds": 4.01,
     "load": null,
-    "started_ms": 1796838725326,
-    "wall_seconds": 20.282968333
+    "started_ms": 1796852002899,
+    "wall_seconds": 19.314662417
   },
   "tools": {
-    "cargo": "1.95.0",
-    "rustc": "1.95.0"
+    "cargo": "1.100.1",
+    "rustc": "1.100.1"
   }
 }

@@ -102,17 +102,45 @@ impl Drop for Other {
     }
 }
 
-#[test]
-fn a_state_folder_that_cannot_be_made_is_exit_two() {
-    let dir = temp_dir("run-builder-no-folder");
-    std::fs::write(dir.join("file"), "").unwrap();
-    let out = Captured::default();
-    assert_eq!(run_builder(Cursor::new(Vec::new()), out.clone(), options(&dir.join("file").join("state"))), 2);
-    assert!(out.messages().is_empty());
-}
-
 mod integration {
     use super::*;
+
+    #[test]
+    fn a_state_folder_that_cannot_be_made_is_exit_two() {
+        let dir = temp_dir("run-builder-no-folder");
+        std::fs::write(dir.join("file"), "").unwrap();
+        let out = Captured::default();
+        assert_eq!(run_builder(Cursor::new(Vec::new()), out.clone(), options(&dir.join("file").join("state"))), 2);
+        assert!(out.messages().is_empty());
+    }
+
+    #[test]
+    fn zit_a_builder_on_a_fresh_state_folder_makes_it_owner_only() {
+        let dir = temp_dir("run-builder-private");
+        let state = dir.join("state");
+        assert!(!state.exists());
+        assert_eq!(run_builder(Cursor::new(Vec::new()), Captured::default(), options(&state)), 0);
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(&state).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode, 0o700, "state folder mode: {mode:o}");
+        }
+        #[cfg(windows)]
+        {
+            use ::host_lock::owner_only::{current_user_sid, path_owner_and_dacl};
+            let sid = current_user_sid().unwrap();
+            let (owned_by_user, dacl) = path_owner_and_dacl(&state);
+            let expected = [
+                format!("D:P(A;OICI;GA;;;{sid})"),
+                format!("D:P(A;OICI;FA;;;{sid})"),
+                format!("D:P(A;;FA;;;{sid})(A;OICIIO;GA;;;{sid})"),
+            ];
+            assert!(owned_by_user, "state folder owner is not current user {sid}");
+            assert!(expected.contains(&dacl), "state folder DACL: {dacl}");
+        }
+    }
 
     #[test]
     fn rit_a_closed_pipe_after_ready_exits_zero_and_lets_the_folder_go() {

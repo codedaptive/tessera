@@ -8,7 +8,7 @@ use ::builder_process::{BuilderClient, LayerReadiness};
 use ::store::location::{database_path, database_path_in};
 use ::store::Store;
 
-use crate::builder_process_support::{client_options, wait_until, BUILDER_NO_WATCH, LIMIT};
+use crate::builder_process_support::{client_options, wait_for, BUILDER_NO_WATCH, LIMIT};
 use crate::support::{git, temp_tree, write};
 use crate::test_client::TestClient;
 
@@ -50,7 +50,7 @@ fn zit_two_folders_are_held_and_watched_independently() {
     assert!(default.is_file());
     assert!(alternate.is_file());
     for folder in [None, ALT] {
-        assert!(wait_until(|| client.freshness_in(root, folder).is_some_and(|f| f.watching)), "{folder:?}");
+        assert!(wait_for(|| client.freshness_in(root, folder).is_some_and(|f| f.watching)), "{folder:?}");
     }
 }
 
@@ -84,7 +84,7 @@ macro_rules! release_case {
             let client = guard.client.as_ref().unwrap();
             for folder in [None, ALT] {
                 init_and_hold(client, root, folder);
-                assert!(wait_until(|| client.freshness_in(root, folder).is_some()), "{folder:?}");
+                assert!(wait_for(|| client.freshness_in(root, folder).is_some()), "{folder:?}");
             }
             client.release_in(root, $released);
             assert!(client.freshness_in(root, $released).is_none());
@@ -133,11 +133,11 @@ fn zit_named_watcher_skips_its_folder_but_syncs_source() {
     let guard = client(&tree.root.join("state"), true);
     let client = guard.client.as_ref().unwrap();
     init_and_hold(client, root, ALT);
-    assert!(wait_until(|| client.freshness_in(root, ALT).is_some_and(|f| f.watching)));
+    assert!(wait_for(|| client.freshness_in(root, ALT).is_some_and(|f| f.watching)));
     std::fs::remove_file(repo.join("cg-alt/.gitignore")).unwrap();
     write(&repo, "cg-alt/stray2.rs", "pub fn stray2() {}\n");
     write(&repo, "src/w.rs", "pub fn watched() {}\n");
-    assert!(wait_until(|| has_file(&repo, ALT, "src/w.rs")), "watcher did not sync src/w.rs");
+    assert!(wait_for(|| has_file(&repo, ALT, "src/w.rs")), "watcher did not sync src/w.rs");
     assert!(!has_file(&repo, ALT, "cg-alt/stray2.rs"));
     let fresh = client.freshness_in(root, ALT).unwrap();
     assert!(!fresh.pending_files.iter().any(|path| path == "cg-alt/stray2.rs"), "{fresh:?}");
@@ -154,12 +154,12 @@ fn zit_old_client_forms_use_the_default_folder() {
     assert!(matches!(client.init_in(root, None).unwrap(), InitAnswer::Built { .. }));
     assert_eq!(client.ensure(root, None), EnsureOutcome::Ready { root: root.into() });
     client.caught_up(root);
-    assert!(wait_until(|| client.freshness_in(root, None).is_some()));
+    assert!(wait_for(|| client.freshness_in(root, None).is_some()));
     client.release_in(root, None);
     assert!(client.freshness(root).is_none());
     assert_eq!(client.ensure_in(root, None, None), EnsureOutcome::Ready { root: root.into() });
     client.caught_up_in(root, None);
-    assert!(wait_until(|| client.freshness(root).is_some()));
+    assert!(wait_for(|| client.freshness(root).is_some()));
     client.release(root);
     assert!(client.freshness_in(root, None).is_none());
 }

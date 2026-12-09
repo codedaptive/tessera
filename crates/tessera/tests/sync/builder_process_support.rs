@@ -18,7 +18,7 @@ use ::builder_process::BuilderClientOptions;
 use ::builder_process::BuilderClientTimings;
 use ::builder_process::BuilderProcessOptions;
 
-use crate::builder_service_support::{options as service_options, JobLines};
+use crate::builder_service_support::{options as service_options, JobLines, EVENT_HANG_GUARD};
 
 /// Set in the builder process: the state folder it runs on.
 pub const BUILDER_STATE_DIR: &str = "TESSERA_BUILDER_PROCESS_TEST_STATE";
@@ -86,6 +86,20 @@ pub fn spawn_builder(state_dir: &Path, exit_grace_ms: Option<&str>, envs: &[(&st
 /// changes (its files), which announces nothing to wait on.
 pub fn wait_until(check: impl Fn() -> bool) -> bool {
     let deadline = Instant::now() + LIMIT;
+    while !check() {
+        if Instant::now() >= deadline {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+    true
+}
+
+/// Polls `check` every 25 ms until it holds, at most `EVENT_HANG_GUARD`; whether it did. For an outcome a working
+/// builder and watcher reach (a freshness push, a watched file synced) after real file events under machine load:
+/// the guard only ends a hang so a builder that never gets there fails, and is not a bound under test.
+pub fn wait_for(check: impl Fn() -> bool) -> bool {
+    let deadline = Instant::now() + EVENT_HANG_GUARD;
     while !check() {
         if Instant::now() >= deadline {
             return false;

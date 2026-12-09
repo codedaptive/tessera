@@ -10,10 +10,10 @@
       "env": {},
       "file": "crates/watch-sync/jin.toml",
       "fresh": null,
-      "id": "watch-sync-unit",
+      "id": "watch-sync-zone-lib",
       "ignore": [],
       "kind": "test",
-      "level": "unit",
+      "level": "zone",
       "limit_secs": null,
       "numbers": [],
       "outside": [],
@@ -27,23 +27,22 @@
         "Cargo.toml",
         "--lib",
         "--",
-        "--skip",
         "integration::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
-    "id": "watch-sync-unit",
+    "definition_hash": "3e582e34be94105ba561ed45129fcccde7edc58f7c5a680ca585d5d46c8b54ce",
+    "id": "watch-sync-zone-lib",
     "kind": "test",
-    "level": "unit"
+    "level": "zone"
   },
   "code": {
-    "after": "555dedbb699b397874c10e65d24275a2588bdb77a101e3e6b06f53278f030ec9",
-    "before": "555dedbb699b397874c10e65d24275a2588bdb77a101e3e6b06f53278f030ec9",
+    "after": "edc51431222a118eabe46473744192a86d3e299c9050f32c971dfc3ed3ea382f",
+    "before": "edc51431222a118eabe46473744192a86d3e299c9050f32c971dfc3ed3ea382f",
     "clean": true,
-    "commit": "682b0ee85b84c6fd5941d32f6f6b606a72ace9f4",
+    "commit": "44a416f3d5173774b7f2e04598600f4df7cdc8ca",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -5124,7 +5123,7 @@
       "crates/resolve/src/frameworks/aspnet/aspnet_framework.rs": "0bdf245807057c6d455f95ecc37cf4b511480335cfe9189cc0aa89b55ae196b0",
       "crates/resolve/src/frameworks/aspnet/aspnet_framework_tests.rs": "62cd2764e8b78c6ba26506d2b163dfeae114e476cc5aefbb3c7def1dc62c0297",
       "crates/resolve/src/frameworks/aspnet/detect_aspnet.rs": "c507b3ede84b03ff941e93953ff1c800c15e02f27b323826e5d37871abd39e42",
-      "crates/resolve/src/frameworks/aspnet/detect_aspnet_tests.rs": "75b1c290d855f6a92250ce192c9087e28333ce6301c8b38c2dde387318e25ed4",
+      "crates/resolve/src/frameworks/aspnet/detect_aspnet_tests.rs": "cbb92bacdaa3ef5ff60d8329e345bfc965b6747a89e41f27feeaecee51d819a2",
       "crates/resolve/src/frameworks/aspnet/mod.rs": "5e5b3663637beef9c61ca038bce188d9290411cd6327a9bb3ae9c449cfbb3f9b",
       "crates/resolve/src/frameworks/aspnet/resolve_aspnet.rs": "8c33ade41de5d03f4eac3eb4963d43f4312b7a06c9095760515028334c4fbf1e",
       "crates/resolve/src/frameworks/aspnet/resolve_aspnet_tests.rs": "d41364e13e1eee702d472a7c59bf59237b748c614f31ffdb2ac5500a05cac277",
@@ -10574,10 +10573,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "a4a135b33f63516e",
+  "id": "bffd222642c12fec",
   "log": {
-    "chars": 9624,
-    "hash": "97ceb24de4d6d57ad2bcab36693bffd154fd46a14b8510891d2118d7a5b78229"
+    "chars": 6842,
+    "hash": "133578ed84801a9f6250d581f85e9cb8030f632752fff70e104678c09d66be33"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -10586,26 +10585,29 @@
     "verdict": "proven"
   },
   "platform": "macos-arm64",
+  "replaces": [
+    "2f67d69b392d4926"
+  ],
   "selection": "all",
-  "signature": "74b48a79b4645e8de39d4e3d27e9fa292abfa485e0586fa1583f02f0140bca48",
+  "signature": "ba406e0bed2a3e5695bcaea76ee0586ad912590b50e8079f28dc92fbb04a0996",
   "tests": {
-    "earlier_list": "cf6f36b6cd2abe50",
+    "earlier_list": "ab847ebc04a22306",
     "failed": 0,
     "failures": [],
-    "list": "cf6f36b6cd2abe50",
+    "list": "ab847ebc04a22306",
     "missing": [],
-    "passed": 56,
+    "passed": 12,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 7.32,
-    "cpu_seconds": 3.84,
+    "build_seconds": 2.52,
+    "cpu_seconds": 2.5300000000000002,
     "load": null,
-    "started_ms": 1796838828006,
-    "wall_seconds": 10.873567709
+    "started_ms": 1796849121631,
+    "wall_seconds": 7.498798459
   },
   "tools": {
-    "cargo": "1.95.0",
-    "rustc": "1.95.0"
+    "cargo": "1.100.1",
+    "rustc": "1.100.1"
   }
 }

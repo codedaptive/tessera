@@ -47,7 +47,20 @@ where
 {
     let log = options.service.log.clone();
     let state_dir = options.service.state_dir.clone();
-    if let Err(e) = std::fs::create_dir_all(&state_dir) {
+    // Owner-only, as the state folder holds builder.pid and the queue. On Windows its protected, inheritable DACL is
+    // what the files and folders created later under it rely on, the registry folders among them
+    // (crates/builder/src/registry/create_private_dir.rs:14-16). A folder that already exists keeps its mode or ACL.
+    #[cfg(windows)]
+    let made = host_lock::owner_only::create_owner_only_dir_all(&state_dir);
+    #[cfg(not(windows))]
+    let made = {
+        let mut dir_builder = std::fs::DirBuilder::new();
+        dir_builder.recursive(true);
+        #[cfg(unix)]
+        std::os::unix::fs::DirBuilderExt::mode(&mut dir_builder, 0o700);
+        dir_builder.create(&state_dir)
+    };
+    if let Err(e) = made {
         log(&format!("cannot make the state folder {}: {e}", state_dir.display()));
         return EXIT_NO_START;
     }

@@ -19,6 +19,7 @@ libc.workspace = true
 
 [dev-dependencies]
 builder = { path = "../builder", features = ["test-support"] }
+host-lock = { path = "../host-lock", features = ["test-support"] }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 
 [features]
