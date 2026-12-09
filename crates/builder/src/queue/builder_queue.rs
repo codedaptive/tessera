@@ -19,7 +19,7 @@ use super::{QueueClock, QueuedJob};
 /// lease on the file for as long as it lives, so one builder at a time uses it, and it claims every row as it
 /// is written (intake passes `usize::MAX` as the claim's limit, so one claim takes every waiting row, in stamp
 /// order; the Kit's claim has no priority order), keeping the order and the waiting list itself. A row is
-/// finished when its job completes or fails.
+/// finished when its job completes or fails, is coalesced into a waiting `Sync`, or cannot be read.
 pub struct BuilderQueue {
     pub(super) kit: QueueKit<PersistenceKitBackend>,
     pub(super) path: PathBuf,
