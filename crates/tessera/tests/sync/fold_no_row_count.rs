@@ -70,5 +70,5 @@ fn zit_fold_a_commit_of_rows_already_indexed_keeps_the_write_count() {
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head.clone()));
     assert!(store.metadata(FOLD_IN_KEY).unwrap().unwrap_or_default().is_empty());
     assert_eq!(indexed_dirty_paths(&store, &head).unwrap(), Some(Vec::new()));
-    assert!(result.files_checked < 4, "fold checked the whole tree: {result:?}");
+    assert_eq!(result.files_checked, 1, "fold must check only the committed path: {result:?}");
 }

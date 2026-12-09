@@ -16,16 +16,16 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::fold_plan::FoldPlan;
+use super::fold_start::outside_data_folder;
 use super::overlay_error::OverlayError;
 use super::FOLD_IN_KEY;
 use crate::engine::close_index_state;
 use crate::{INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
 use ::repo_state::Vcs;
 use ::store::{Store, StoreBatch};
-use ::watcher::is_in_data_folder;
 
 /// Records the landed revision in one transaction: the dirty set under `plan.head` (the plan's dirty paths, those
-/// dirty now outside a CodeGraph data folder of the index kept in `folder` (`is_in_data_folder`, as `fold_start`
+/// dirty now outside a CodeGraph data folder of the index kept in `folder` (`outside_data_folder`, as `fold_start`
 /// reads them), and `failed`, sorted without repeats, in the `{"commit", "paths"}` shape `indexed_dirty_paths`
 /// reads), `plan.head` as the base's commit, an empty `FOLD_IN_KEY`, and, when the fold reconciled the whole tree
 /// (`plan.changes.full_rescan`), the repair of a killed full index's `indexing` state (`close_index_state`; its sync,
@@ -48,12 +48,14 @@ pub(super) fn fold_stamp(
     not_indexed: Option<&[(&'static str, String); 2]>,
     updated_at: i64,
 ) -> Result<(), OverlayError> {
-    let now = vcs.dirty_paths(root).map_err(OverlayError::Vcs)?;
-    let now = now.iter().filter(|path| !is_in_data_folder(path, folder));
-    let dirty: BTreeSet<&str> = plan.dirty.iter().chain(now).chain(failed).map(String::as_str).collect();
+    let now = outside_data_folder(vcs.dirty_paths(root).map_err(OverlayError::Vcs)?, folder);
+    let dirty: BTreeSet<&str> = plan.dirty.iter().chain(&now).chain(failed).map(String::as_str).collect();
     let state = serde_json::json!({ "commit": plan.head.0, "paths": dirty }).to_string();
-    let mut metadata =
-        vec![(INDEXED_DIRTY_PATHS_KEY, state.as_str()), (INDEXED_AT_COMMIT_KEY, plan.head.0.as_str()), (FOLD_IN_KEY, "")];
+    let mut metadata = vec![
+        (INDEXED_DIRTY_PATHS_KEY, state.as_str()),
+        (INDEXED_AT_COMMIT_KEY, plan.head.0.as_str()),
+        (FOLD_IN_KEY, ""),
+    ];
     if plan.changes.full_rescan {
         metadata.extend(close_index_state(store));
         metadata.push((SCOPE_DIGEST_KEY, plan.scope_digest.as_str()));
@@ -62,6 +64,9 @@ pub(super) fn fold_stamp(
     let written = if plan.begun {
         store.finish_index_job(&StoreBatch::default(), &metadata, updated_at).map(|_| ())
     } else if store.copied_in().map_err(OverlayError::Store)? {
+        // A fold never begun wrote no row, so failing here leaves the base in its last finished state (server spec
+        // rule 56) and the next catch-up over the moved base (rule 11) brings the landed paths in. The caller treats
+        // the error as a fold not done: `sync_base` returns the store error and `fold_in` records nothing.
         store.record_caught_up(&metadata, updated_at)
     } else {
         store.write_batch_with_metadata(&StoreBatch::default(), &metadata, updated_at).map(|_| ())

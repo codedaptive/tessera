@@ -269,7 +269,8 @@ mod integration {
         let error = run_maintenance(shared).expect_err("a failed enqueue fails the window");
 
         assert!(error.message().starts_with("could not queue the maintenance window: "), "{error:?}");
-        // The failed submit wrote the pins job but did not claim it; the next enqueue's claim takes it with its own job.
+        // The failed submit wrote the pins job but did not claim it; the runner's next lease or the next enqueue,
+        // whichever comes first, claims it.
         let cleanup = shared.lock().queue.enqueue(JobKind::MaintainCleanUp, MAINTENANCE_ROOT, None, &[]).unwrap();
         shared.notify();
         let pins_ended = format!(" job end {} {MAINTENANCE_ROOT}", STEPS[3]);

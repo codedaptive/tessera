@@ -1,7 +1,7 @@
 //! Overlays and their base: the changes an overlay must re-read or drop relative to its base revision
 //! (`overlay_changes`) and the paths whose scope differs from the merged view (`scope_changes`), the overlay build
-//! over those changes (`build_overlay`), which marks itself under way (`OVERLAY_BUILD_KEY`) until its rows are
-//! written and then records the scope digest it saw (`LAYER_SCOPE_DIGEST_KEY`) with its commit and, only when
+//! over those changes (`build_overlay`), which marks itself under way (`OVERLAY_BUILD_KEY`) until its sync
+//! succeeds and then records the scope digest it saw (`LAYER_SCOPE_DIGEST_KEY`) with its commit and, only when
 //! `folder_is_sparse` says its folder holds the whole tree, its not-indexed counts, the finish of a
 //! build that stopped partway (`finish_overlay`), whether a layer is current, marked or stale (`OverlayCurrency`,
 //! `overlay_currency_of`), the settled revision a layer's base claims (`base_claim`, `ClaimedBase`), the writer's

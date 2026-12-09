@@ -98,12 +98,16 @@ pub enum BuilderRequest {
         folder: Option<String>,
     },
     /// Tessera's own op: rebuild the index of the initialized `root` from nothing and answer when it is done; the
-    /// reply's result is its `BuildAnswer`.
+    /// reply's result is its `BuildAnswer`. With `quiet` set, the rebuild neither writes nor removes the index
+    /// folder's `errors.log`, as the CLI's `index --quiet`; it is left out of the line when false, and an absent
+    /// `quiet` reads as false.
     Index {
         id: u64,
         root: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         folder: Option<String>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        quiet: bool,
     },
     /// Tessera's own op: let go of `root` and delete its index folder; the reply's result is `{ "removed": bool }`.
     RemoveIndex {

@@ -203,6 +203,9 @@ fn zit_no_auto_seed_preserves_worktrees() {
             }
             _ => unreachable!(),
         }
+        if matches!(name, "healthy" | "knob-off") {
+            assert!(jobs.wait_ended_ok("catch-up", target.to_str().unwrap()), "{name}: {:?}", jobs.all());
+        }
         wire.close();
         serving.join().unwrap();
         if knob == "1" {
@@ -363,7 +366,7 @@ fn zit_abandoned_ensure_seeds_from_sibling() {
     assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
     assert!(jobs.wait_ended_ok("seed", root));
     assert!(!jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
-    // The seeded root is held, which queues a catch-up; stop runs only a job already running to its end: wait for it before closing.
+    // The held root queues a catch-up; stop gives a running job its grace to finish, then leaves it held.
     assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
     wire.close();
     serving.join().unwrap();
@@ -382,7 +385,7 @@ fn zit_abandoned_seed_worktree_seeds_from_sibling() {
     assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
     assert!(jobs.wait_ended_ok("seed", root));
     assert!(!jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
-    // The seeded root is held, which queues a catch-up; stop runs only a job already running to its end: wait for it before closing.
+    // The held root queues a catch-up; stop gives a running job its grace to finish, then leaves it held.
     assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
     wire.close();
     serving.join().unwrap();
@@ -491,7 +494,7 @@ fn zit_seed_worktree_seeded_over_wire() {
     assert_ne!(record.flags & PROJECT_FLAG_SEEDED, 0);
     assert!(jobs.ended_ok("seed", root));
     assert!(!jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
-    // The seeded root is held, which queues a catch-up; stop runs only a job already running to its end: wait for it before closing.
+    // The held root queues a catch-up; stop gives a running job its grace to finish, then leaves it held.
     assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
     wire.close();
     serving.join().unwrap();

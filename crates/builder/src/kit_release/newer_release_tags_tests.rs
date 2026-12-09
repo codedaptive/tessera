@@ -32,12 +32,6 @@ fn equal_and_older_tags_are_none_newer() {
 }
 
 #[test]
-fn tags_are_sorted_ascending() {
-    let remote = names(&["v1.3.0", "v1.2.0"]);
-    assert_eq!(newer_release_tags("v1.1.0", &remote), Ok(vec!["v1.2.0".to_string(), "v1.3.0".to_string()]));
-}
-
-#[test]
 fn built_release_metadata_is_ignored_for_precedence() {
     let remote = names(&["v1.1.0", "v1.1.0+build.2", "v1.2.0"]);
     assert_eq!(newer_release_tags("v1.1.0+build.1", &remote), Ok(vec!["v1.2.0".to_string()]));

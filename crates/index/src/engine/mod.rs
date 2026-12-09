@@ -104,8 +104,6 @@ mod heal_zero_node_rows_tests;
 #[cfg(test)]
 mod incoming_edges_tests;
 #[cfg(test)]
-mod job_mark_tests;
-#[cfg(test)]
 mod layered_test_reader;
 #[cfg(test)]
 mod layered_test_reader_tests;

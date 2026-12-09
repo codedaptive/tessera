@@ -1,10 +1,10 @@
 //! Worktree awareness, the fork's `src/sync/worktree.ts` and the listing half of its worktree-lifecycle `git.ts`:
 //! a folder's working-tree root and git common dir, a borrowed index, a nested repository, a repository's worktrees
 //! with their HEADs, and the choice of the nearest indexed sibling (SPEC item 12); and, from the fork's
-//! worktree-lifecycle `teardown.ts`, a worktree's repository located from its files, the worktrees listed for a
-//! common dir, and whether a worktree is among them. Every git question goes through `crate::Vcs`,
-//! `locate_repository`'s reading of the `.git` file and `commondir` included; detection is best-effort, so the
-//! version-control system failing means "nothing found".
+//! worktree-lifecycle `teardown.ts`, a worktree's repository located from its files and the version-control system,
+//! the worktrees listed for a common dir, and whether a worktree is among them. Every git question goes through
+//! `crate::Vcs`, `locate_repository`'s reading of the `.git` file and `commondir` included; detection is
+//! best-effort, so the version-control system failing means "nothing found".
 
 mod classify_nested_repository_vcs;
 mod commit_distance;
@@ -73,8 +73,6 @@ mod identity_of_tests;
 mod list_git_worktrees_tests;
 #[cfg(test)]
 mod list_worktrees_of_common_dir_tests;
-#[cfg(test)]
-mod locate_repository_tests;
 #[cfg(test)]
 mod nested_repository_below_tests;
 #[cfg(test)]

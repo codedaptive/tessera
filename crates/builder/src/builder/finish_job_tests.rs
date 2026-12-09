@@ -90,3 +90,20 @@ fn a_cold_build_whose_waiter_has_gone_leaves_no_build_result() {
     finish_job(&mut state, &job, Ok(None));
     assert!(state.builds.is_empty(), "nobody waits for it: {:?}", state.builds);
 }
+
+#[test]
+fn a_retried_catch_up_moves_its_waiters_to_the_retry_and_keeps_no_outcome_for_itself() {
+    let (shared, _) = idle_shared("finish-retried-waiters");
+    let mut state = shared.lock();
+    state.holds.insert(default_key("/r"), Hold::opening(1));
+    let id = state.queue.enqueue(JobKind::CatchUp, "/r", None, &[]).unwrap();
+    state.waiters.insert(id.clone(), 2);
+    let job = state.queue.lease().unwrap();
+    finish_job(&mut state, &job, Err(WatchSyncError::LockUnavailable("held".into())));
+    let retry = state.queue.state().waiting[0].id.clone();
+    assert_ne!(retry, id);
+    assert_eq!(state.waiters.get(&retry), Some(&2), "both waiters are counted on the retry");
+    assert_eq!(state.retries.get(&id), Some(&retry));
+    assert!(state.outcomes.is_empty(), "no outcome for the failed job: {:?}", state.outcomes);
+    assert!(!state.holds[&default_key("/r")].caught_up);
+}

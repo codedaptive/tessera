@@ -55,18 +55,17 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// `refresh_synthesis`, :1824-1834); its store error is returned and leaves the flag set.
 ///
 /// A sync that owns its job (`IndexOptions::job_step` off) sets the incomplete mark once (`JobMark`, server spec rule
-/// 56). Its caller opens the mark (`sync_repo_counted`, `sync_paths_counted`), which sets it at once on an index that is not
-/// complete, and both set it right before their first healed vocabulary row, `sync_repo_counted` also before its first healed
-/// zero-node row is deleted. Here it is set right before
-/// the first row write: before the stat refresh when there are stats to refresh, before the removals when there are
-/// files to remove, before the re-extraction when there are files to extract and the sync is not cancelled, or
-/// before `module_config_step`'s first reopen write. A job step sets none: at the first of those points it calls its
-/// caller's `step_begin` hook (`IndexOptions::step_begin`), once. A git start that leaves the stored commit or dirty set to clear
-/// (`GitIndexSnapshot::clear`) writes nothing then: the clear goes into the finish, so a sync cut short leaves its
-/// mark and the commit its last finished job recorded (server spec rules 55 and 56). A sync that finishes a job cut
-/// short (`JobMark::resumes`) does not trust that stored commit's dirty set for a partial git start. Synthesis
-/// pending and a partial git start (the stamp kept) leave the index at its last finished state when the sync stops
-/// right after them, so they set no mark.
+/// 56). Its caller opens the mark (`sync_repo_counted`, `sync_paths_counted`), which sets it at once on an index that
+/// is not complete, and both set it right before their first healed vocabulary row, `sync_repo_counted` also before its
+/// first healed zero-node row is deleted. Here it is set right before the first row write: before the stat refresh when
+/// there are stats to refresh, before the removals when there are files to remove, before the re-extraction when there
+/// are files to extract and the sync is not cancelled, or before `module_config_step`'s first reopen write. A job step
+/// sets none: at the first of those points it calls its caller's `step_begin` hook (`IndexOptions::step_begin`), once.
+/// A git start that leaves the stored commit or dirty set to clear (`GitIndexSnapshot::clear`) writes nothing then: the
+/// clear goes into the finish, so a sync cut short leaves its mark and the commit its last finished job recorded
+/// (server spec rules 55 and 56). A sync that finishes a job cut short (`JobMark::resumes`) does not trust that stored
+/// commit's dirty set for a partial git start. Synthesis pending and a partial git start (the stamp kept) leave the
+/// index at its last finished state when the sync stops right after them, so they set no mark.
 ///
 /// A successful sync that set the mark then finishes (`finish_sync`): the repair of a killed full index's `indexing`
 /// state and the walk's not-indexed counts (`SyncScope::not_indexed`) on a whole-tree sync, the git state (with the

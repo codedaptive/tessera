@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::MutexGuard;
 use std::time::{Duration, Instant};
 
-use super::await_job_until::await_job_until;
+use super::await_job_until::{await_job_until, DEADLINE_PASSED};
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
@@ -22,15 +22,13 @@ const RECHECK: Duration = Duration::from_secs(1);
 /// `timeout` (a timeout too large for the clock is no bound). A `CatchUp` of the root already waiting in the queue is
 /// joined instead of queueing another; a running one is not, since it may have read the tree before the caller's
 /// change. Answers `CaughtUp` when the job finished ok within the bound, and `TimedOut` when the bound passed with the
-/// job still queued or running (it keeps going, so a later call answers) or with the hold still opening (the hold's
+/// job (or its retry) still queued, running or written unclaimed (it keeps going, so a later call answers) or with the hold still opening (the hold's
 /// own first catch-up follows its open). Another writer's lock met within the bound is the same case as any catch-up
 /// not finished within it: the queue retries the contended job under a new id, and the wait follows that retry,
-/// waiting or running, to the same deadline, so contention the queue retries ends in `CaughtUp` or `TimedOut`, or in
-/// `Failed` when the hold is released or the service stops first. Fails
-/// with `NotHeld` when the builder does not hold the root (as `sync_root`); with `LockUnavailable` only for a root
-/// another process owns at the start; with `Failed` when the hold is released or the service stops while the job
-/// waits (contention included), when a contended job was not retried, or when the queue refuses the job; and with the
-/// job's own failure.
+/// waiting, running or written and not yet claimed, to the same deadline. Fails with `NotHeld` when the builder does
+/// not hold the root (as `sync_root`); with `LockUnavailable` only for a root another process owns at the start; with
+/// `Failed` when the hold is released or the service stops while the job waits (contention included), when the queue
+/// wrote no retry of the contended job, or when the queue refuses the job; and with the job's own failure.
 pub(super) fn catch_up_layer(
     shared: &ServiceShared,
     root: &str,
@@ -69,50 +67,36 @@ pub(super) fn catch_up_layer(
     follow_catch_up(shared, state, root, &key, generation, id, deadline)
 }
 
-/// Waits for catch-up `id` of the held `root` until `deadline`, following each retry the queue gives a contended
-/// job (the running or waiting `CatchUp` of `key`) under the same deadline; the guard is the one `id` was queued under, as
-/// each retry is queued under the guard its failed job's outcome comes back with, so no outcome is missed.
+/// Waits for catch-up `id` of the held `root` until `deadline`, following each retry the queue gives a contended job
+/// under the same deadline (`await_job_until`); the guard is the one `id` was queued under, so no outcome is missed.
 fn follow_catch_up<'a>(
     shared: &'a ServiceShared,
-    mut state: MutexGuard<'a, ServiceState>,
+    state: MutexGuard<'a, ServiceState>,
     root: &str,
     key: &HoldKey,
     generation: u64,
-    mut id: String,
+    id: String,
     deadline: Option<Instant>,
 ) -> Result<CatchUpOutcome, WatchSyncError> {
     let abandon = |state: &ServiceState| {
         (!state.is_live(key, generation)).then(|| format!("{root} was released by the index builder"))
     };
-    loop {
-        let (next, outcome) = await_job_until(shared, state, &id, deadline, &abandon);
-        state = next;
-        match outcome {
-            Ok(_) => return Ok(CatchUpOutcome::CaughtUp),
-            Err(e) if !state.is_live(key, generation) => return Err(cut_short(e, &state, root)),
-            Err(_) if is_queued(&state, &id) => return Ok(CatchUpOutcome::TimedOut),
-            Err(WatchSyncError::LockUnavailable(_)) => match queued_catch_up(&state, key) {
-                Some(retry) => id = retry,
-                None => {
-                    let why = format!("the catch-up of {root} met another writer's lock and was not retried");
-                    return Err(WatchSyncError::Failed(why));
-                }
-            },
-            Err(e) => return Err(e),
+    let (state, outcome) = await_job_until(shared, state, &id, deadline, &abandon);
+    match outcome {
+        Ok(_) => Ok(CatchUpOutcome::CaughtUp),
+        Err(e) if !state.is_live(key, generation) => Err(cut_short(e, &state, root)),
+        // No outcome by the deadline: the job or its retry is still waiting, running or written unclaimed.
+        Err(WatchSyncError::Failed(why)) if why == DEADLINE_PASSED => Ok(CatchUpOutcome::TimedOut),
+        Err(WatchSyncError::LockUnavailable(_)) => {
+            Err(WatchSyncError::Failed(format!("the catch-up of {root} met another writer's lock and was not retried")))
         }
+        Err(e) => Err(e),
     }
 }
 
 /// The id of the `CatchUp` job of `key` (its root and folder) waiting in the queue, if there is one.
 fn waiting_catch_up(state: &ServiceState, key: &HoldKey) -> Option<String> {
-    state.queue.state().waiting.into_iter().find(|job| is_catch_up_of(job, key)).map(|job| job.id)
-}
-
-/// The id of the `CatchUp` job of `key` running or waiting in the queue (the retry of a contended job when one is
-/// queued), if there is one.
-fn queued_catch_up(state: &ServiceState, key: &HoldKey) -> Option<String> {
-    let queue = state.queue.state();
-    queue.running.into_iter().chain(queue.waiting).find(|job| is_catch_up_of(job, key)).map(|job| job.id)
+    state.queue.find_waiting(|job| is_catch_up_of(job, key)).map(|job| job.id.clone())
 }
 
 /// Whether `job` is a `CatchUp` of `key`'s root and folder.
@@ -128,10 +112,4 @@ fn cut_short(error: WatchSyncError, state: &ServiceState, root: &str) -> WatchSy
         WatchSyncError::LockUnavailable(_) => WatchSyncError::Failed(format!("{root} was released by the index builder")),
         other => other,
     }
-}
-
-/// Whether job `id` is running or waiting in the queue.
-fn is_queued(state: &ServiceState, id: &str) -> bool {
-    let queue = state.queue.state();
-    queue.running.into_iter().chain(queue.waiting).any(|job| job.id == id)
 }
