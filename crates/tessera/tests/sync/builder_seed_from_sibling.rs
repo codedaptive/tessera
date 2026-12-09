@@ -3,7 +3,7 @@
 use std::{collections::BTreeMap, path::{Path, PathBuf}, process::Command, sync::{mpsc, Arc, Mutex}, time::Duration};
 use repo_state::git::temp_dir;
 use serde_json::json;
-use store::{location::{code_graph_dir, database_path, is_initialized}, LayeredStore, Store};
+use store::{location::{code_graph_dir, database_path, is_initialized}, schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION}, LayeredStore, Store, StoreError};
 use ::builder::{BuilderService, SeedOutcome};
 use ::builder::registry::{registered_project_of, PROJECT_FLAG_SEEDED};
 use ::builder::seed::{seed_from_sibling, SeedError};
@@ -394,6 +394,31 @@ fn zit_ensure_cold_builds_when_only_sibling_index_is_overlay() {
     assert_eq!(reply["result"], json!({ "kind": "building", "root": root }));
     assert!(jobs.wait_ended_ok("cold-build", root));
     assert!(jobs.all().iter().any(|line| line.ends_with(&format!(" job start cold-build {root}"))));
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn zit_ensure_cold_builds_when_sibling_overlay_is_another_version() {
+    let (tree, source, target) = worktrees("seed-overlay-another-version");
+    let base = tree.root.join("base");
+    std::fs::create_dir(&base).unwrap();
+    index(&base);
+    drop(LayeredStore::create(&database_path(&source), Box::new(Store::open_reader(&database_path(&base)).unwrap())).unwrap());
+    assert_eq!(rusqlite::Connection::open(database_path(&source)).unwrap().execute(
+        "UPDATE \"_storagekit_migrations\" SET \"version\" = ?1 WHERE \"kit_id\" = ?2",
+        rusqlite::params![STORE_SCHEMA_VERSION - 1, STORE_KIT_ID],
+    ).unwrap(), 1);
+    assert!(is_initialized(&source));
+    let error = Store::open_reader(&database_path(&source)).err();
+    assert!(matches!(error, Some(StoreError::OverlayNeedsBase { .. })), "{error:?}");
+
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let root = target.to_str().unwrap();
+    let reply = wire.request("ensure", json!({ "projectPath": root }));
+    assert_eq!(reply["result"], json!({ "kind": "building", "root": root }));
+    assert!(!jobs.all().iter().any(|line| line.contains(" job start seed ")), "{:?}", jobs.all());
+    assert!(jobs.wait_ended_ok("cold-build", root));
     wire.close();
     serving.join().unwrap();
 }
