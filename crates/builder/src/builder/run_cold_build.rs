@@ -78,7 +78,8 @@ where
     let options = IndexOptions {
         files_per_batch: COLD_BUILD_FILES_PER_BATCH,
         scan: folder.map(|name| project_scan_config_in(root, name)),
-        // Records HEAD as `indexed_at_commit`; None leaves worktrees registered over this root answering not initialized.
+        // Records HEAD as `indexed_at_commit`. None records no revision, so base_claim answers BaseMoving: a layer
+        // over this base reads stale and no overlay is built.
         git: Some(&vcs),
         ..IndexOptions::default()
     };

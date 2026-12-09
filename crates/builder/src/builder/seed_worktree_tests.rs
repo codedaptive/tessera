@@ -37,9 +37,9 @@ mod integration {
                     .env("GIT_CONFIG_NOSYSTEM", "1").args(args).status().unwrap().success(), "{name}");
             }
             index(&source);
-            let store = Store::open_writer(&database_path(&target)).unwrap();
-            store.set_metadata(::index::INDEX_STATE_KEY, "indexing", 1).unwrap();
-            store.close().unwrap();
+            let db = database_path(&target);
+            std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+            std::fs::write(db, []).unwrap();
             let lock = ::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::REBUILD_LOCK_FILE);
             std::fs::write(lock, format!("{{\"pid\":{},\"mode\":\"rebuild\",\"startedAt\":1}}\n", ::shared::test_pids::dead_pid())).unwrap();
             let (shared, _) = idle_shared_with(name, |options| {
@@ -84,61 +84,39 @@ mod integration {
     }
 
     #[test]
-    fn zit_seed_worktree_answers_failed_for_an_abandoned_index_a_refused_discard_kept() {
-        let mut failures = Vec::new();
-        for name in ["refused discard"] {
-            let tree = temp_dir("seed-refused-discard");
-            let home = tree.join("home");
-            let source = tree.join("source");
-            let target = tree.join("target");
-            std::fs::create_dir(&home).unwrap();
-            std::fs::create_dir(&source).unwrap();
-            std::fs::write(source.join("file.rs"), "fn fixture() {}\n").unwrap();
-            for args in [
-                vec!["init", "-q"],
-                vec!["add", "."],
-                vec!["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-q", "-m", "fixture"],
-                vec!["worktree", "add", "-q", "--detach", target.to_str().unwrap()],
-            ] {
-                assert!(std::process::Command::new("git").current_dir(&source).env("HOME", &home)
-                    .env("GIT_CONFIG_NOSYSTEM", "1").args(args).status().unwrap().success(), "{name}");
-            }
-            index(&source);
-            let db = database_path(&target);
-            let store = Store::open_writer(&db).unwrap();
-            store.set_metadata(::index::INDEX_STATE_KEY, "indexing", 1).unwrap();
-            store.close().unwrap();
-            let lock = ::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::REBUILD_LOCK_FILE);
-            std::fs::write(lock, format!("{{\"pid\":{},\"mode\":\"rebuild\",\"startedAt\":1}}\n", ::shared::test_pids::dead_pid())).unwrap();
-            let (service, recorded) = super::super::builder_test_support::service_with(name, |options| {
-                options.home = Some(home.to_path_buf());
-                options.env = std::sync::Arc::new(|_: &str| None);
-            });
-            let key = canonical(&target);
-            {
-                let mut state = service.shared.lock();
-                state.holds.insert(default_key(&key), super::super::hold::Hold::opening(1));
-            }
-            let outcome = seed_worktree(&service.shared, &target, None);
-            service.shared.lock().holds.remove(&default_key(&key));
-            let expected = SeedOutcome::Failed { message: format!("the abandoned index of {key} could not be discarded") };
-            if outcome != expected {
-                failures.push(format!("{name}: expected {expected:?}, got {outcome:?}"));
-            }
-            if !db.exists() {
-                failures.push(format!("{name}: target database was removed"));
-            } else {
-                let store = Store::open_reader(&db).unwrap();
-                let state = store.metadata(::index::INDEX_STATE_KEY).unwrap();
-                if state.as_deref() != Some("indexing") {
-                    failures.push(format!("{name}: expected index state indexing, got {state:?}"));
-                }
-            }
-            if recorded.jobs.all().iter().any(|line| line.contains(" job start seed ")) {
-                failures.push(format!("{name}: a seed job started"));
-            }
+    fn zit_seed_worktree_answers_already_indexed_for_a_cut_short_index() {
+        let tree = temp_dir("seed-cut-short");
+        let home = tree.join("home");
+        let source = tree.join("source");
+        let target = tree.join("target");
+        std::fs::create_dir(&home).unwrap();
+        std::fs::create_dir(&source).unwrap();
+        std::fs::write(source.join("file.rs"), "fn fixture() {}\n").unwrap();
+        for args in [
+            vec!["init", "-q"],
+            vec!["add", "."],
+            vec!["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-q", "-m", "fixture"],
+            vec!["worktree", "add", "-q", "--detach", target.to_str().unwrap()],
+        ] {
+            assert!(std::process::Command::new("git").current_dir(&source).env("HOME", &home)
+                .env("GIT_CONFIG_NOSYSTEM", "1").args(args).status().unwrap().success());
         }
-        assert!(failures.is_empty(), "{failures:#?}");
+        index(&source);
+        let db = database_path(&target);
+        let store = Store::open_writer(&db).unwrap();
+        store.set_metadata(::index::INDEX_STATE_KEY, "indexing", 1).unwrap();
+        store.close().unwrap();
+        let lock = ::host_lock::writer::writer_pid_path(&target, ::host_lock::writer::REBUILD_LOCK_FILE);
+        std::fs::write(lock, format!("{{\"pid\":{},\"mode\":\"rebuild\",\"startedAt\":1}}\n", ::shared::test_pids::dead_pid())).unwrap();
+        let (service, recorded) = super::super::builder_test_support::service_with("cut short", |options| {
+            options.home = Some(home.to_path_buf());
+            options.env = std::sync::Arc::new(|_: &str| None);
+        });
+        let outcome = seed_worktree(&service.shared, &target, None);
+        assert_eq!(outcome, SeedOutcome::AlreadyIndexed { root: canonical(&target) });
+        let state = Store::open_reader(&db).unwrap().metadata(::index::INDEX_STATE_KEY).unwrap();
+        assert_eq!(state.as_deref(), Some("indexing"), "the cut-short index is kept as it was");
+        assert!(!recorded.jobs.all().iter().any(|line| line.contains(" job start seed ")), "a seed job started");
     }
 
     #[test]

@@ -50,7 +50,7 @@ fn no_seed_or_cold_build(jobs: &JobLines) {
 }
 
 #[test]
-fn zit_sensitive_root_with_sibling_keeps_abandoned_index() {
+fn zit_sensitive_root_with_sibling_keeps_schema_index() {
     for op in ["ensure", "seedWorktree"] {
         let tree = temp_tree(&format!("sensitive-root-{op}"));
         let home = tree.root.join("home");
@@ -71,7 +71,7 @@ fn zit_sensitive_root_with_sibling_keeps_abandoned_index() {
         let reply = wire.request(op, json!({ "projectPath": target.to_str().unwrap() }));
         assert_eq!(reply["ok"], true, "{op}");
         if op == "ensure" {
-            assert_eq!(reply["result"], json!({ "kind": "none" }), "{op}");
+            assert_eq!(reply["result"], json!({ "kind": "ready", "root": target.to_str().unwrap() }), "{op}");
         } else {
             assert_eq!(reply["result"]["kind"], "failed", "{op}");
             assert!(reply["result"]["message"].as_str().is_some_and(|message| !message.is_empty()), "{op}");
@@ -84,7 +84,7 @@ fn zit_sensitive_root_with_sibling_keeps_abandoned_index() {
 }
 
 #[test]
-fn zit_ensure_rejects_git_home_before_discard_or_build() {
+fn zit_ensure_holds_indexed_git_home_but_rejects_unbuilt_home() {
     for (name, has_index) in [("abandoned", true), ("unbuilt", false)] {
         let tree = temp_tree(&format!("git-home-{name}"));
         let home = tree.root.join("home");
@@ -103,9 +103,8 @@ fn zit_ensure_rejects_git_home_before_discard_or_build() {
         let root = home.to_str().unwrap();
         let reply = wire.request("ensure", json!({ "projectPath": root }));
         if has_index {
-            assert_eq!(reply["result"], json!({ "kind": "none" }), "{name}");
+            assert_eq!(reply["result"], json!({ "kind": "ready", "root": root }), "{name}");
             assert_eq!(metadata(&home, "fixture").as_deref(), Some("abandoned"));
-            assert_eq!(metadata(&home, ::index::INDEX_STATE_KEY).as_deref(), Some("indexing"));
         } else {
             assert_eq!(reply["result"], json!({ "kind": "none", "worktree": root }), "{name}");
             assert!(!code_graph_dir(&home).exists());
@@ -183,9 +182,8 @@ fn zit_no_auto_seed_preserves_worktrees() {
         let reply = wire.request("ensure", json!({ "projectPath": target.to_str().unwrap() }));
         match name {
             "abandoned" => {
-                assert_eq!(reply["result"], json!({ "kind": "none" }), "{name}");
+                assert_eq!(reply["result"], json!({ "kind": "ready", "root": target.to_str().unwrap() }), "{name}");
                 assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"), "{name}");
-                assert_eq!(metadata(&target, ::index::INDEX_STATE_KEY).as_deref(), Some("indexing"), "{name}");
             }
             "unbuilt" => {
                 assert_eq!(reply["result"], json!({ "kind": "none" }), "{name}");
@@ -424,59 +422,69 @@ fn zit_ensure_cold_builds_when_sibling_overlay_is_another_version() {
 }
 
 #[test]
-fn zit_abandoned_ensure_seeds_from_sibling() {
-    let (tree, source, target) = worktrees("abandoned-ensure-seed");
+fn zit_abandoned_ensure_keeps_index_with_sibling() {
+    let (tree, source, target) = worktrees("abandoned-ensure-keep");
     index(&source);
     abandoned(&target);
     let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
     let root = target.to_str().unwrap();
     let reply = wire.request("ensure", json!({ "projectPath": root }));
-    assert_eq!(reply["ok"], true);
-    assert!(reply["result"] == json!({ "kind": "ready", "root": root }) || reply["result"] == json!({ "kind": "building", "root": root }));
-    if reply["result"]["kind"] == "building" {
-        assert!(jobs.wait_ended_ok("seed", root));
-    }
-    assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
-    assert!(jobs.wait_ended_ok("seed", root));
-    assert!(!jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
-    // The held root queues a catch-up; stop gives a running job its grace to finish, then leaves it held.
+    assert_eq!(reply["result"], json!({ "kind": "ready", "root": root }));
+    assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"));
     assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
+    no_seed_or_cold_build(&jobs);
     wire.close();
     serving.join().unwrap();
 }
 
 #[test]
-fn zit_abandoned_seed_worktree_seeds_from_sibling() {
-    let (tree, source, target) = worktrees("abandoned-explicit-seed");
+fn zit_abandoned_seed_worktree_keeps_index_with_sibling() {
+    let (tree, source, target) = worktrees("abandoned-explicit-keep");
     index(&source);
     abandoned(&target);
     let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
     let root = target.to_str().unwrap();
     let reply = wire.request("seedWorktree", json!({ "projectPath": root }));
-    assert_eq!(reply["ok"], true);
-    assert_eq!(reply["result"], json!({ "kind": "seeded", "root": root }));
-    assert_eq!(metadata(&target, "fixture").as_deref(), Some("value"));
-    assert!(jobs.wait_ended_ok("seed", root));
-    assert!(!jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
-    // The held root queues a catch-up; stop gives a running job its grace to finish, then leaves it held.
-    assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
+    assert_eq!(reply["result"], json!({ "kind": "alreadyIndexed", "root": root }));
+    assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"));
+    no_seed_or_cold_build(&jobs);
     wire.close();
     serving.join().unwrap();
 }
 
 #[test]
-fn zit_abandoned_ensure_without_sibling_cold_builds() {
-    let (tree, _source, target) = worktrees("abandoned-ensure-cold");
+fn zit_abandoned_ensure_keeps_index_without_sibling() {
+    let (tree, _source, target) = worktrees("abandoned-ensure-keep-no-sibling");
     abandoned(&target);
     let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
     let root = target.to_str().unwrap();
     let reply = wire.request("ensure", json!({ "projectPath": root }));
-    assert_eq!(reply["result"], json!({ "kind": "building", "root": root }));
-    assert!(jobs.wait_ended_ok("cold-build", root));
-    assert!(jobs.all().iter().any(|line| line.ends_with(&format!(" job start cold-build {root}"))));
-    assert_ne!(metadata(&target, "fixture").as_deref(), Some("abandoned"));
+    assert_eq!(reply["result"], json!({ "kind": "ready", "root": root }));
+    assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"));
+    assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
+    no_seed_or_cold_build(&jobs);
     wire.close();
     serving.join().unwrap();
+}
+
+#[test]
+fn zit_abandoned_schemaless_ensure_replaces_index() {
+    for has_sibling in [false, true] {
+        let (tree, source, target) = worktrees(&format!("abandoned-schemaless-{has_sibling}"));
+        if has_sibling { index(&source); }
+        abandoned(&target);
+        std::fs::write(database_path(&target), []).unwrap();
+        let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+        let root = target.to_str().unwrap();
+        let reply = wire.request("ensure", json!({ "projectPath": root }));
+        let kind = if has_sibling { "seed" } else { "cold-build" };
+        assert!(reply["result"] == json!({ "kind": "building", "root": root })
+            || (has_sibling && reply["result"] == json!({ "kind": "ready", "root": root })), "{kind}: {reply}");
+        assert!(jobs.wait_ended_ok(kind, root), "{kind}: {:?}", jobs.all());
+        if has_sibling { assert_eq!(metadata(&target, "fixture").as_deref(), Some("value")); }
+        wire.close();
+        serving.join().unwrap();
+    }
 }
 
 #[test]
@@ -485,7 +493,7 @@ fn zit_abandoned_seed_worktree_without_sibling_keeps_index() {
     abandoned(&target);
     let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
     let reply = wire.request("seedWorktree", json!({ "projectPath": target.to_str().unwrap() }));
-    assert_eq!(reply["result"], json!({ "kind": "noSibling" }));
+    assert_eq!(reply["result"], json!({ "kind": "alreadyIndexed", "root": target.to_str().unwrap() }));
     assert!(database_path(&target).is_file());
     assert_eq!(metadata(&target, "fixture").as_deref(), Some("abandoned"));
     assert_eq!(metadata(&target, ::index::INDEX_STATE_KEY).as_deref(), Some("indexing"));
@@ -541,11 +549,10 @@ fn zit_abandoned_parent_index_is_kept() {
     git(&parent, &["commit", "-q", "-m", "fixture"]);
     git(&parent, &["worktree", "add", "-q", "--detach", "wt"]);
     abandoned(&parent);
-    let before = snapshot(&code_graph_dir(&parent));
     let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
     let reply = wire.request("ensure", json!({ "projectPath": parent.join("wt").to_str().unwrap() }));
-    assert_eq!(reply["result"], json!({ "kind": "none" }));
-    assert_eq!(snapshot(&code_graph_dir(&parent)), before);
+    assert_eq!(reply["result"], json!({ "kind": "ready", "root": parent.to_str().unwrap() }));
+    assert_eq!(metadata(&parent, "fixture").as_deref(), Some("abandoned"));
     no_seed_or_cold_build(&jobs);
     wire.close();
     serving.join().unwrap();
