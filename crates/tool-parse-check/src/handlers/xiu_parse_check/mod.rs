@@ -17,5 +17,3 @@ mod handle_parse_check_tests;
 mod parse_check_definition_tests;
 #[cfg(test)]
 mod parse_check_json_tests;
-#[cfg(test)]
-mod parse_check_tool_call_tests;

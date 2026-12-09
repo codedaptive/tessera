@@ -62,7 +62,7 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `ProjectTool`: `registry/project_tool.rs`. A handler served as the server's `Tool`; shares the admission path in
   `registry/project_tool_answer_call.rs`.
 - `ProjectAnswer`: `registry/project_answer.rs`. The answer function a project tool is served by.
-- `admit_call_root()`: `registry/admit_call_root.rs`. Picks the call's root (CLI root, `select_index_root_for_call_in` in the call's data folder (`call_data_folder`), else the caller's
+- `admit_call_root()`: `registry/admit_call_root.rs`. Picks the call's root (CLI root, `select_index_root_for_call_in` in the server's own data folder (`server_data_folder`), else the caller's
   no-index fallback), then refuses, in order: a root outside the anchor, the named path arguments, a sensitive
   `projectPath` or picked root.
 - `refuse_path_argument()`, `not_indexed_text()`: `registry/`. Refusal and not-indexed answers.
@@ -418,7 +418,7 @@ Checkpoint footer even without `checkpoint: true` (`append_checkpoint_footer.rs`
 
 Each registered project tool passes the same admission path (`registry/project_tool_answer_call.rs`, behind
 `call_with_answer` and `call_with_session_answer`): index root (the CLI-chosen root on the CLI's control
-connection, else `select_index_root_for_call_in` in the call's data folder (`call_data_folder`)), path-argument refusal, open, worktree-mismatch detection, the trusted
+connection, else `select_index_root_for_call_in` in the server's own data folder (`server_data_folder`)), path-argument refusal, open, worktree-mismatch detection, the trusted
 focus argument, the fresh wait when `fresh: true`, the answer, the worktree notice (not on a CLI-chosen root), and the
 Checkpoint footer. `codegraph_status` sets its worktree notice off because it prints its own warning from the
 mismatch, so it keeps that warning on a CLI-chosen root. A CLI call opens its root with
@@ -449,7 +449,7 @@ tool-session context").
   on only when one connection holds one durable context (tools-explore-dedup-optin, 2026-11-03; Kong K-15).
 - **Builder presence.** `SessionCall.has_builder` reports the engine's configuration, not readiness. It is set
   only from the engine. Tools pass it, through `call_in_session`, to the server's
-  `select_index_root_for_call_in`, called from `admit_call_root` (`registry/admit_call_root.rs`) in the call's data folder (`call_data_folder`: the CLI's folder on a CLI call, else the server's own) for every project tool and
+  `select_index_root_for_call_in`, called from `admit_call_root` (`registry/admit_call_root.rs`) in the server's own data folder (`server_data_folder`) for every project tool and
   explore (through `registry/project_tool_answer_call.rs`) and for `codegraph_parse_check`, unless the
   session carries a CLI-chosen root (`SessionCall.cli_index_root`), which replaces that selection; `codegraph_grep`
   applies the same root in place of its nearest-index rule; a bare `call` uses the no-builder rules. The plain `ToolCall` carries no such flag.
@@ -550,7 +550,7 @@ Each item says where the difference is recorded.
 3. **Latest index time.** Closed by tools-index-root: status reads `Store::last_indexed_at`
    (`handlers/status/read_status_facts.rs`), the fork's aggregate.
 4. **Index root.** Closed by tools-index-root: each tool call selects its index root with the server's
-   `select_index_root_for_call_in` with the call's data folder (`call_data_folder`) (the fork's `selectIndexRoot` rules, `crates/server-core/src/anchor/`) and the session's trusted
+   `select_index_root_for_call_in` in the server's own data folder (`server_data_folder`) (the fork's `selectIndexRoot` rules, `crates/server-core/src/anchor/`) and the session's trusted
    `has_builder`.
 5. **Shared helpers.** Tools use `crate::shared::is_test_file` and `crate::shared::locale_compare`; the tools copies
    are gone (tools-index-root). `locale_compare` orders printable ASCII as ICU does and other characters by code

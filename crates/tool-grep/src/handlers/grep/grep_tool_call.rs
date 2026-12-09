@@ -1,6 +1,6 @@
 //! `Tool` methods share admission, then apply grep-mcp.ts `resolveRoot` inside the answer closure;
-//! on the CLI's control connection the CLI-chosen index root takes the place of the nearest root, and the CLI's
-//! data folder that of the server's own when the root is opened.
+//! on the CLI's control connection the CLI-chosen index root is used instead of the nearest root, and the root is
+//! opened in the CLI's data folder instead of the server's own.
 use super::{grep_tool::GrepTool, handle_grep::handle_grep};
 use ::repo_state::WorktreeIndexMismatch;
 use ::server_core::anchor::index_root_admission;
