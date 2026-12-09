@@ -1,4 +1,4 @@
-//! `call_data_folder`: the data folder a tool call picks and opens its index root in.
+//! `call_data_folder`: the data folder a tool call opens its index root in (grep also picks in it).
 
 use ::server_core::anchor::server_data_folder;
 use std::path::Path;
