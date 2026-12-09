@@ -26,9 +26,8 @@ use ::watch_sync::WatchSyncError;
 /// did not succeed still answers its result.
 ///
 /// First, with no service lock held, `writer.pid` in that folder is taken (`take_writer_in`, mode `index` with
-/// `rebuild_handed`, else `init`; this process's own record counts as taken). For `init` it is already this process's,
-/// taken by `init_root` before it readied the root; for `index`, this process's own record, as `index_root` leaves
-/// it, counts as taken. Then the job
+/// `rebuild_handed`, else `init`; this process's own record counts as taken: for `init` it is already this process's,
+/// taken by `init_root` before it readied the root, and for `index` it is as `index_root` leaves it). Then the job
 /// is queued as an explicit build and waited for with no deadline. The job runs no cold-build admission
 /// (`explicit_builds`): the builder takes any root it is asked for (spec rule 40), the server having refused an unsafe
 /// root before asking unless `--force` overrode it (cli-index run_init.rs:37 and run_index.rs:35, as the fork does).

@@ -4,7 +4,8 @@
 //! zit_init_makes_the_folder_and_its_gitignore, zit_init_on_an_initialized_root_answers_already_initialized,
 //! zit_init_rebuilds_a_database_left_without_its_schema, zit_init_leaves_a_database_that_is_not_an_index_untouched,
 //! zit_init_releases_named_folder_locks, zit_init_holds_named_writer_during_build, zit_init_refuses_foreign_rebuild,
-//! zit_init_keeps_schemaless_database_when_foreign_writer_holds_it, zit_init_writes_errors_log and
+//! zit_init_keeps_schemaless_database_when_foreign_writer_holds_it,
+//! zit_init_builds_home_with_a_real_file_error_and_releases_building, zit_init_writes_errors_log and
 //! zit_init_removes_clean_errors_log.
 
 use std::io::ErrorKind;
@@ -99,7 +100,7 @@ fn unclaim(
 /// because the Kit's open keeps a table already there under one of our names without checking its layout
 /// (persistence_kit sqlite.rs:660-661, 2090-2104). The fork's warning line is kept (4fdda779
 /// src/bin/codegraph.ts:771-773); its probe is src/directory.ts:221-229. That discard is
-/// init's own, not `--force`'s: SPEC rule 40 (docs/SPEC-codegraph-server-2026-10-30.md:168) has `--force` discard
+/// init's own, not `--force`'s: SPEC rule 40 (docs/SPEC-codegraph-server-2026-10-30.md:169) has `--force` discard
 /// nothing. A failed make or discard is `Failed`.
 fn ready_root(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool, Result<InitAnswer, WatchSyncError>> {
     let already = || Err(Ok(InitAnswer::AlreadyInitialized { root: key.root.clone() }));

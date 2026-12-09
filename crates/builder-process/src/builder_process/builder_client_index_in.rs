@@ -1,4 +1,6 @@
-//! `BuilderClient::index_in`: rebuild an initialized root's index in a folder through the builder.
+//! `BuilderClient::index_in`: rebuild an initialized root's index in a folder through the builder. It needs the
+//! zone's real builder, so it has no sibling test: proved in crates/tessera/tests/sync/builder_process.rs by
+//! zit_index_in_uses_the_requested_folder_and_quiet_flag.
 
 use super::client_key::client_key;
 use super::client_rpc::client_rpc;

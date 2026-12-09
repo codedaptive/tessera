@@ -19,7 +19,8 @@ const RECHECK: Duration = Duration::from_secs(1);
 /// or waiting (`queued_job`) is waited for to its end (`await_job_until`, with no deadline, registered while the lock
 /// still shows the job, so its outcome is kept): `JobEnded`. While `key` is in `building` with no such job (a discard,
 /// close or removal under way, or an `init` readying it before its build is queued) it waits for the next announcement
-/// and looks again. `key` out of `building` with nothing queued is `NothingQueued`; a stop meanwhile is `Stopping`.
+/// and looks again. `key` out of `building` with nothing queued is `NothingQueued`; a stop meanwhile is `Stopping`
+/// (a stop during the wait for a job ends it as `JobEnded` with the stop's `Failed` as the `outcome`).
 /// The queue is looked at first, then `building`, then the stop.
 pub(super) fn await_work_under_way<'a>(
     shared: &'a ServiceShared,
