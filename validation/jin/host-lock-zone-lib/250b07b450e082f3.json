@@ -8,12 +8,12 @@
         "package": null
       },
       "env": {},
-      "file": "crates/store/jin.toml",
+      "file": "crates/host-lock/jin.toml",
       "fresh": null,
-      "id": "store-validation",
+      "id": "host-lock-zone-lib",
       "ignore": [],
       "kind": "test",
-      "level": "validation",
+      "level": "zone",
       "limit_secs": null,
       "numbers": [],
       "outside": [],
@@ -25,18 +25,18 @@
         "test",
         "--manifest-path",
         "Cargo.toml",
-        "--release",
-        "--test",
-        "validation"
+        "--lib",
+        "--",
+        "integration::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "19bc0ebd346bcb059e89bc60b3b9c99ac0f7596831dd681accec404de55a7130",
-    "id": "store-validation",
+    "definition_hash": "3e582e34be94105ba561ed45129fcccde7edc58f7c5a680ca585d5d46c8b54ce",
+    "id": "host-lock-zone-lib",
     "kind": "test",
-    "level": "validation"
+    "level": "zone"
   },
   "code": {
     "after": "c73aec3864b8c7e1330f8d7bf7980a55db86e322e9b4e14109d49ca569e50a3f",
@@ -1379,31 +1379,19 @@
   "outcome": {
     "exit_code": 0,
     "reason": "",
-    "verdict": "no tests"
+    "verdict": "proven"
   },
   "platform": "macos-arm64",
-  "replaces": [
-    "c8fc12e6004aa67b"
-  ],
   "selection": "all",
   "signature": "397e7d190c1ca9555ef80d2af2fc2ea5374ae5f7c5f284228e743fa3a7c741ca",
   "tests": {
-    "earlier_list": "cb92e7118cb886f5",
+    "earlier_list": "3131aaaea2f9c43f",
     "failed": 0,
     "failures": [],
-    "list": "cb92e7118cb886f5",
+    "list": "3131aaaea2f9c43f",
     "missing": [],
-    "passed": 0,
-    "skipped": 7,
-    "skipped_names": [
-      "measurement::measure_the_one_file_replace",
-      "measurement::measure_the_revision_bump",
-      "measurement::measure_the_store_at_mootx01_scale",
-      "measurement::measure_writes_10_files_per_batch",
-      "measurement::measure_writes_200_files_per_batch",
-      "measurement::measure_writes_50_files_per_batch",
-      "search_terms_measurement::measure_the_search_terms_write"
-    ]
+    "passed": 3,
+    "skipped": 0
   },
   "time": {
     "build_seconds": 17.58,

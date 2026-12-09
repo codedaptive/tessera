@@ -2,6 +2,7 @@ use super::test_opener::{counting_opener, Counts};
 use super::OpenProjects;
 use ::shared::test_repo::TempDir;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 /// The hook reads the same table back (`roots`, which takes its lock): it returns only because the hook runs
@@ -46,4 +47,42 @@ fn the_hook_is_told_a_canonical_root_it_does_not_hold_in_its_own_folder_outside_
         assert_eq!(*told.lock().unwrap(), want, "{name}");
     }
     assert_eq!(counts.get().0, 1, "one project opened");
+}
+
+/// While the hook runs the lock is free, so another session may open the root or close the table; the table is
+/// read again after the hook. Here the hook plays that session once: it opens the same root (the row it made is
+/// used, so the root is opened once and held in one row), or closes the table (the call answers the shutdown).
+#[test]
+fn the_table_is_read_again_after_the_hook() {
+    let tmp = TempDir::new("proj-open-hook-reread");
+    let a = tmp.join("a");
+    std::fs::create_dir_all(&a).unwrap();
+    for closes in [false, true] {
+        let counts = Arc::new(Counts::default());
+        let back: Arc<OnceLock<Arc<OpenProjects>>> = Arc::default();
+        let (reader, done) = (back.clone(), Arc::new(AtomicBool::new(false)));
+        let table = Arc::new(OpenProjects::new(counting_opener(counts.clone()), None).with_open_hook(Arc::new(
+            move |root: &Path| {
+                if done.swap(true, Ordering::SeqCst) {
+                    return;
+                }
+                let table = reader.get().unwrap();
+                if closes {
+                    table.close_all();
+                } else {
+                    table.open(root).unwrap();
+                }
+            },
+        )));
+        assert!(back.set(table.clone()).is_ok());
+        let opened = table.open(&a);
+        if closes {
+            assert_eq!(opened.err().as_deref(), Some("The server is shutting down."), "close during the hook");
+            assert_eq!(counts.get().0, 0, "nothing opened after a close during the hook");
+        } else {
+            assert!(opened.is_ok(), "open during the hook");
+            assert_eq!(counts.get().0, 1, "the root opened during the hook is not opened again");
+            assert_eq!(table.roots().len(), 1, "one row");
+        }
+    }
 }

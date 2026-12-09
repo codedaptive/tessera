@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/server/jin.toml",
+      "file": "crates/tessera/tests/parity/jin.toml",
       "fresh": null,
-      "id": "tessera-server-partial-index-listing",
+      "id": "tessera-parity",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,22 +26,25 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "server_partial_index_listing"
+        "parity",
+        "--",
+        "--skip",
+        "unit::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "730ff4c0b374da86d2c7685362032b7a94e2b58fbc7c540322e78aaf67a8d669",
-    "id": "tessera-server-partial-index-listing",
+    "definition_hash": "43dff4bec497793f7127d7b30f21ca68a424f9328e0d5aac81d00050158ad23b",
+    "id": "tessera-parity",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "01d5879cbff0cb6e6fbfeeee0bacc851afd8d3bcff7125b1e9f8b4e12bad69e7",
-    "before": "01d5879cbff0cb6e6fbfeeee0bacc851afd8d3bcff7125b1e9f8b4e12bad69e7",
+    "after": "d82116f8628199aec69da59bfbce4fe51e855e6b8958b767a21d9be9cda246a5",
+    "before": "d82116f8628199aec69da59bfbce4fe51e855e6b8958b767a21d9be9cda246a5",
     "clean": false,
-    "commit": "24173a31e2204b359615cca248d40a1997f05712",
+    "commit": "b8aae2fafbdd36fcfd404e1b74dcf713d2cefd06",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -16378,7 +16381,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "e79fb7318d1e184bffe03c9e2626be2e62af4086ae12ccc511d0d10cfd26bb94",
-      "llms.txt": "714f2fad586349d3cc02ce7bd1d7fec791b4165e672f8b4a093a4204798cddc7",
+      "llms.txt": "1c925a87ee8b5697065bbd81f781af014b460f7f5d833927f3febcb31b1ad8d2",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -16389,10 +16392,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "a09bd4df256f17b8",
+  "id": "3a88a85287b3a795",
   "log": {
-    "chars": 4479,
-    "hash": "b06a3b9c2f0b7557c28df6107ec562ff0bc8ca965e669fd613f5e9d29581d1c0"
+    "chars": 64615,
+    "hash": "1ebfae3c54ab982a62bcd9d9befcbeae0785e132b908a4fd5f748a74b566c43d"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16402,22 +16405,38 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "62bdfe5f603141537bf297ec8e72a771560261fc16d1b1204d520c4e3642d64c",
+  "signature": "7468653dfadcba4bd7f5e8208fcaf41a31e4504a9fd927fab65a130ad06f0466",
   "tests": {
-    "earlier_list": "755077d658897bb2",
+    "earlier_list": "aacb6cf14e43e4c4",
     "failed": 0,
     "failures": [],
-    "list": "755077d658897bb2",
+    "list": "aacb6cf14e43e4c4",
     "missing": [],
-    "passed": 1,
-    "skipped": 0
+    "passed": 582,
+    "skipped": 14,
+    "skipped_names": [
+      "cleanup::inspection_tests::cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget",
+      "done::cold_index::run_done_4::entry::harness_done_4",
+      "done::completeness::run_done_13::entry::harness_done_13",
+      "done::freshness::run_done_15::entry::harness_done_15",
+      "done::overlay::run_done_6::entry::harness_done_6",
+      "done::served::run_done_7::entry::harness_done_7",
+      "done::uncertainty::run_done_14::entry::harness_done_14",
+      "done::vcs::run_done_9::entry::harness_done_9",
+      "done::xiu::run_done_11::entry::harness_done_11",
+      "run_compare::entry::harness_compare",
+      "run_lang::entry::harness_lang",
+      "run_normalise::entry::harness_normalise",
+      "run_scenarios::entry::harness_scenarios",
+      "scorecard::run_score::entry::harness_score"
+    ]
   },
   "time": {
-    "build_seconds": 5.43,
-    "cpu_seconds": 2.12,
+    "build_seconds": 3.55,
+    "cpu_seconds": 36.12,
     "load": null,
-    "started_ms": 1796778427636,
-    "wall_seconds": 7.550829708
+    "started_ms": 1796780701186,
+    "wall_seconds": 31.448522833
   },
   "tools": {
     "cargo": "1.95.0",
