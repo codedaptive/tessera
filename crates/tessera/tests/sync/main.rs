@@ -21,8 +21,8 @@
 //! builder's named-path sync, refusals and foreign-writer contention, its bounded `catchUpLayer` wait, the
 //! not-indexed counts a cold build, a whole-tree sync, a fold and a whole-folder layer write and a named-path sync
 //! leaves, a file read only by the fallback walker counted once in not-indexed, worktree teardown maintenance,
-//! a worktree's repository located from its `.git` file or the record, and Kit release checks over real git and a
-//! stopped remote process.
+//! a worktree's repository located from its `.git` file or the record, the stamped seed nonce and copied-in mark
+//! reaching the main file alone, and Kit release checks over real git and a stopped remote process.
 
 mod build_stamp;
 mod builder_catch_up_layer;
@@ -87,6 +87,7 @@ mod scope_digest_revert;
 mod search_rebuild_beside_resolve;
 mod seed_catch_up_fold;
 mod seed_copied_in_mark;
+mod seed_stamp_nonce;
 mod sidecar_catch_up;
 mod support;
 mod support_tests;
