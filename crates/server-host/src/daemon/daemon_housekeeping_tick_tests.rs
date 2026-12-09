@@ -38,7 +38,9 @@ mod integration {
         let released = Arc::new(Mutex::new(Vec::<PathBuf>::new()));
         let told = released.clone();
         let projects = OpenProjects::new(open_fake_project(), None)
-            .with_release_hook(Arc::new(move |root: &Path| told.lock().unwrap().push(root.to_path_buf())));
+            .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| {
+                told.lock().unwrap().push(root.to_path_buf())
+            }));
         let paths = ServerPaths::for_state_dir(&state).unwrap();
         let daemon = Daemon::start(&paths, Engine::new(ToolRegistry::new(), projects), "1", None).unwrap();
         daemon.engine.projects.open(&gone).unwrap();

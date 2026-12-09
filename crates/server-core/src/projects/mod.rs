@@ -5,8 +5,8 @@
 //! `::tool_support::project::open_indexed_project`, given by the CLI), and the stand-in `FakeProject` serves the tests.
 //! Rows are keyed by canonical root and data folder (spec rule 39): `open_in` opens a request's folder, `open` the
 //! server's own, and a table opens another folder only with `with_opener_in`. A table may tell a hook the root and
-//! folder of each row it lets go of (`with_release_hook_in`, or `with_release_hook` for the root alone): the
-//! server's releases the root from the index builder.
+//! folder of each row it lets go of (`with_release_hook_in`): the server's releases the root from the index
+//! builder.
 
 mod fake_project;
 mod fake_project_handle;
@@ -29,7 +29,6 @@ mod open_projects_roots;
 mod open_projects_set_pin_check;
 mod open_projects_tell_released;
 mod open_projects_with_opener_in;
-mod open_projects_with_release_hook;
 mod open_projects_with_release_hook_in;
 pub mod project_as_any;
 mod project_handle;
@@ -93,10 +92,6 @@ mod open_projects_roots_tests;
 mod open_projects_tell_released_tests;
 #[cfg(test)]
 mod open_projects_tests;
-#[cfg(test)]
-mod open_projects_with_opener_in_tests;
-#[cfg(test)]
-mod open_projects_with_release_hook_tests;
 #[cfg(test)]
 mod open_projects_with_release_hook_in_tests;
 #[cfg(test)]
