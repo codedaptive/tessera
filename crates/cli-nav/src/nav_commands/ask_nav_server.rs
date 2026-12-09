@@ -31,6 +31,8 @@ pub(in crate::nav_commands) fn ask_nav_server(
         launch_dir: cwd.to_path_buf(),
         start: start.to_path_buf(),
         start_is_root: false,
+        // ask_server_command sends the folder the CLI's environment names.
+        folder: None,
         glyphs: serde_json::to_value(GlyphChoice::of(glyphs)).unwrap_or_default(),
         // The server-side renderers read no environment variable of the command's.
         env: BTreeMap::new(),

@@ -1,0 +1,19 @@
+//! Tests of `same_data_folder`, the comparison `in_servers_folder` makes against this process's `CODEGRAPH_DIR`.
+
+use super::same_data_folder::same_data_folder;
+use std::path::Path;
+
+#[test]
+fn same_data_folder_is_true_only_when_both_name_one_folder() {
+    let root = Path::new("/r");
+    let rows = [
+        (None, None, true),
+        (Some(".codegraph"), None, true),
+        (Some(".custom"), None, false),
+        (None, Some(".custom"), false),
+        (Some(".custom"), Some(".custom"), true),
+    ];
+    for (folder, server, expected) in rows {
+        assert_eq!(same_data_folder(root, folder, server), expected, "{folder:?} {server:?}");
+    }
+}

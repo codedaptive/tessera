@@ -1,4 +1,4 @@
-use super::session_builder_support_tests::{ensures, fresh, marker};
+use super::session_builder_support_tests::{assert_no_codegraph_dir, ensures, fresh, marker, marker_in};
 use super::Session;
 use crate::builder::test_builder::RecordingBuilder;
 use crate::engine::Engine;
@@ -56,6 +56,7 @@ mod integration {
 
     #[test]
     fn zit_cli_command() {
+        assert_no_codegraph_dir();
         let index = TempDir::new("cli-command-index");
         marker(&index.path);
         let bare = TempDir::new("cli-command-bare");
@@ -102,6 +103,7 @@ mod integration {
     /// own index file holds no index (0 bytes); with `startIsRoot`, `start` itself or not initialized.
     #[test]
     fn zit_cli_command_picks_the_root_from_its_start() {
+        assert_no_codegraph_dir();
         let index = TempDir::new("cli-command-walk");
         marker(&index.path);
         let sub = index.path.join("sub");
@@ -131,6 +133,7 @@ mod integration {
     /// root already open and held, with no rebuild fence, is not asked again.
     #[test]
     fn zit_cli_command_has_the_builder_hold_the_picked_root() {
+        assert_no_codegraph_dir();
         let index = TempDir::new("cli-command-ensure");
         marker(&index.path);
         let root = index.path.to_str().unwrap();
@@ -161,8 +164,8 @@ mod integration {
     }
 
     /// A command that picks its own index is never answered `NOT_INITIALIZED`. The root it picks, indexed or a
-    /// plain folder, is ensured once under its own anchor and is the command's root; when it picks none, the builder
-    /// is asked for no hold and the command's root is its start.
+    /// plain folder, is ensured once under its own anchor and is the command's root, whatever data folder the
+    /// request names; when it picks none, the builder is asked for no hold and the command's root is its start.
     #[test]
     fn zit_cli_command_that_picks_its_own_index_is_given_its_root() {
         let start = TempDir::new("cli-command-own-start");
@@ -171,13 +174,15 @@ mod integration {
         let plain = TempDir::new("cli-command-own-plain");
         let start_path = start.path.to_str().unwrap();
         let (indexed_path, plain_path) = (indexed.path.to_str().unwrap(), plain.path.to_str().unwrap());
-        // (case, the root the command picks, the root it is given, ensures asked)
+        // (case, the root the command picks, the request's folder, the root it is given, ensures asked)
         let rows = [
-            ("indexed root", Some(&indexed.path), indexed_path, vec![format!("ensure {indexed_path} {indexed_path}")]),
-            ("plain folder root", Some(&plain.path), plain_path, vec![format!("ensure {plain_path} {plain_path}")]),
-            ("no root", None, start_path, Vec::new()),
+            ("indexed root", Some(&indexed.path), None, indexed_path, vec![format!("ensure {indexed_path} {indexed_path}")]),
+            ("indexed root, folder .custom", Some(&indexed.path), Some(".custom"), indexed_path,
+                vec![format!("ensure {indexed_path} {indexed_path}")]),
+            ("plain folder root", Some(&plain.path), None, plain_path, vec![format!("ensure {plain_path} {plain_path}")]),
+            ("no root", None, None, start_path, Vec::new()),
         ];
-        for (case, own_root, given, expected_ensures) in rows {
+        for (case, own_root, folder, given, expected_ensures) in rows {
             let builder = Arc::new(RecordingBuilder::default());
             let calls = Arc::new(AtomicUsize::new(0));
             let probe = RequestProbe { calls: calls.clone(), own_index: true, own_root: own_root.cloned() };
@@ -185,13 +190,46 @@ mod integration {
             registry.register_cli_command("prompt-hook", Box::new(probe));
             let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
             let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
-            let params = json!({"command": "prompt-hook", "args": [], "launchDir": "/launch", "start": start_path});
+            let params =
+                json!({"command": "prompt-hook", "args": [], "launchDir": "/launch", "start": start_path, "folder": folder});
             assert_eq!(
                 reply(&session, params)["result"],
                 json!({"stdout": format!("prompt-hook [] {given}\n"), "stderr": "fresh sync: true\n", "exitCode": 3}),
                 "{case}"
             );
             assert_eq!(calls.load(Ordering::SeqCst), 1, "{case}");
+            assert_eq!(ensures(&builder), expected_ensures, "{case}");
+        }
+    }
+
+    /// A request naming a data folder picks the nearest root whose index is in that folder, past a `.codegraph`
+    /// index nearer its start; that root, in a folder other than the server's own, is asked for no hold and given
+    /// no fresh-sync handle. Without a folder, the `.codegraph` index is picked and held.
+    #[test]
+    fn zit_cli_command_picks_the_root_in_the_requests_folder() {
+        assert_no_codegraph_dir();
+        let index = TempDir::new("cli-command-folder");
+        marker_in(&index.path, ".custom");
+        let sub = index.path.join("sub");
+        marker(&sub);
+        let (root, sub_path) = (index.path.to_str().unwrap(), sub.to_str().unwrap());
+        // (case, folder, root given, fresh-sync handle, ensures asked)
+        let rows = [
+            ("folder .custom", Some(".custom"), root, false, Vec::new()),
+            ("no folder", None, sub_path, true, vec![format!("ensure {sub_path} {sub_path}")]),
+        ];
+        for (case, folder, given, fresh_sync, expected_ensures) in rows {
+            let builder = Arc::new(RecordingBuilder::default());
+            let mut registry = ToolRegistry::new();
+            registry.register_cli_command("callers", Box::new(RequestProbe { calls: Arc::new(AtomicUsize::new(0)), own_index: false, own_root: None }));
+            let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            let params = json!({"command": "callers", "args": [], "launchDir": "/launch", "start": sub_path, "folder": folder});
+            assert_eq!(
+                reply(&session, params)["result"],
+                json!({"stdout": format!("callers [] {given}\n"), "stderr": format!("fresh sync: {fresh_sync}\n"), "exitCode": 3}),
+                "{case}"
+            );
             assert_eq!(ensures(&builder), expected_ensures, "{case}");
         }
     }

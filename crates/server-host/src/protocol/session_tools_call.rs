@@ -18,8 +18,9 @@ const SESSION_ARGS: [&str; 3] = ["__cgSessionFocus", "__cgSessionTools", "_cgExp
 
 impl Session {
     /// The `result` of one tool call, or the JSON-RPC error to reply with: an MCP `tools/call` (`anchor` the
-    /// session's own, `cli_index_root` None) or a CLI `codegraph/cliToolCall` (`anchor` resolved from the
-    /// request's launch directory, `cli_index_root` the index root the command picked). As the fork's
+    /// session's own, `cli_index_root` and `cli_folder` None) or a CLI `codegraph/cliToolCall` (`anchor` resolved
+    /// from the request's launch directory, `cli_index_root` the index root the command picked, `cli_folder` the
+    /// data folder the CLI's raw `CODEGRAPH_DIR` names, None when it had none). As the fork's
     /// `dispatchToolCall`, each step before any tool runs: a missing or blank tool name, then a name the
     /// registry does not hold, are invalid params; then the call guard (required `projectPath` inside `anchor`)
     /// answers with its success-shaped text when it refuses; then a tool the session's allowlist does not let
@@ -29,13 +30,17 @@ impl Session {
     /// eligible cached indexes can avoid IPC after disk, rebuild and repository-boundary checks; a selected
     /// index the anchor refuses is not ensured, and the tool answers. The tool runs only if the gate has no
     /// note, with the guard's path, session scope and a borrowed `SessionCall` with opaque state, builder
-    /// presence, this session's allowlist, `cli_index_root` when Some and, when the engine has a builder, a
-    /// fresh-sync handle that syncs through it.
+    /// presence, this session's allowlist, `cli_index_root` with `cli_folder` when the root is Some and, when the
+    /// engine has a builder, a fresh-sync handle that syncs through it. With `use_builder` false the call is
+    /// answered as by an engine with no builder: the builder gate does not run (no note), the tool gets no
+    /// fresh-sync handle and its builder presence is false.
     pub(super) fn tools_call(
         &self,
         params: Option<&Value>,
         anchor: Option<&RepoAnchor>,
         cli_index_root: Option<&Path>,
+        cli_folder: Option<&str>,
+        use_builder: bool,
     ) -> Result<Value, (ErrorCode, String)> {
         let params = params.and_then(Value::as_object);
         let name = match params.and_then(|p| p.get("name")).and_then(Value::as_str) {
@@ -68,7 +73,10 @@ impl Session {
             (Ok(project_path), Some(anchor)) => {
                 let spelled = project_path.to_string_lossy().into_owned();
                 args.insert("projectPath".to_string(), Value::String(spelled));
-                if let Some(note) = seed_worktree_index(&self.engine, &project_path, anchor, cli_index_root) {
+                let note = use_builder
+                    .then(|| seed_worktree_index(&self.engine, &project_path, anchor, cli_index_root))
+                    .flatten();
+                if let Some(note) = note {
                     ToolResult::text(note)
                 } else {
                     let call = ToolCall {
@@ -78,15 +86,15 @@ impl Session {
                         anchor: anchor.clone(),
                         projects: self.engine.projects.clone(),
                     };
-                    let fresh_sync = self.engine.builder.clone().map(BuilderFreshSync::new);
-                    let session =
-                        SessionCall::new(&self.session_state, self.engine.builder.is_some(), &self.allowlist);
+                    let builder = self.engine.builder.clone().filter(|_| use_builder);
+                    let session = SessionCall::new(&self.session_state, builder.is_some(), &self.allowlist);
+                    let fresh_sync = builder.map(BuilderFreshSync::new);
                     let session = match &fresh_sync {
                         Some(handle) => session.with_fresh_sync(handle),
                         None => session,
                     };
                     let session = match cli_index_root {
-                        Some(root) => session.with_cli_index_root(root),
+                        Some(root) => session.with_cli_index_root(root).with_cli_folder(cli_folder),
                         None => session,
                     };
                     tool.call_in_session(&call, &session)

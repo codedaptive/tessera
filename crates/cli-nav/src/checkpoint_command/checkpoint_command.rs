@@ -53,6 +53,8 @@ pub fn checkpoint_command(
         launch_dir: cwd.to_path_buf(),
         start: start.clone(),
         start_is_root: false,
+        // ask_server_command sends the folder the CLI's environment names.
+        folder: None,
         glyphs: serde_json::json!(GlyphChoice::of(glyphs)),
         env: ENV.iter().filter_map(|name| Some(((*name).to_string(), std::env::var(name).ok()?))).collect(),
         stdin: None,

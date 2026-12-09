@@ -49,6 +49,8 @@ pub fn grep_command(
         launch_dir: cwd.to_path_buf(),
         start: explicit.clone().unwrap_or_else(|| cwd.to_path_buf()),
         start_is_root: explicit.is_some(),
+        // ask_server_command sends the folder the CLI's environment names.
+        folder: None,
         glyphs: serde_json::json!(GlyphChoice::of(glyphs)),
         // The server-side answer reads no environment variable of the command's.
         env: Default::default(),

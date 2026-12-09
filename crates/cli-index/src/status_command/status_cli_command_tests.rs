@@ -7,33 +7,47 @@ mod integration {
     use shared::test_support::TempDir;
     use std::path::Path;
     use std::sync::Arc;
-    use store::{location::database_path, Store};
-    use tool_support::project::open_indexed_project;
+    use store::location::{database_path, database_path_in};
+    use store::Store;
+    use tool_support::project::{open_indexed_project, open_indexed_project_in};
 
-    /// A project of one source file, indexed.
+    /// A project of one source file, indexed in `<root>/.codegraph`.
     fn indexed() -> TempDir {
         let dir = TempDir::new("status-cli-command");
-        std::fs::create_dir(dir.path.join("src")).unwrap();
-        std::fs::write(dir.path.join("src/app.ts"), "export const x = 1;\n").unwrap();
-        let store = Store::open_writer(&database_path(&dir.path)).unwrap();
-        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
-        assert!(index_repo(&dir.path, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
-        store.close().unwrap();
+        index_at(&dir, &database_path(&dir.path));
         dir
     }
 
+    /// Indexes the one-source-file project in `dir` into the database at `db`.
+    fn index_at(dir: &TempDir, db: &Path) {
+        std::fs::create_dir(dir.path.join("src")).unwrap();
+        std::fs::write(dir.path.join("src/app.ts"), "export const x = 1;\n").unwrap();
+        let store = Store::open_writer(db).unwrap();
+        let options = IndexOptions { threads: 1, ..IndexOptions::default() };
+        assert!(index_repo(&dir.path, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+        store.close().unwrap();
+    }
+
     fn answer(root: &Path, args: &[&str]) -> CliCommandAnswer {
+        answer_in(root, args, None)
+    }
+
+    /// The answer to a request naming the data folder `folder`, from a table that opens other folders as the server's does.
+    fn answer_in(root: &Path, args: &[&str], folder: Option<&str>) -> CliCommandAnswer {
         let request = CliCommandRequest {
             command: "status".into(),
             args: args.iter().map(|arg| arg.to_string()).collect(),
             launch_dir: root.to_path_buf(),
             start: root.to_path_buf(),
             start_is_root: false,
+            folder: folder.map(str::to_string),
             glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)),
             env: Default::default(),
             stdin: None,
         };
-        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
+        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None).with_opener_in(Arc::new(
+            |root: &Path, name: &str| open_indexed_project_in(root, Some(name)),
+        )));
         StatusCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None })
     }
 
@@ -72,5 +86,25 @@ mod integration {
             missing.stderr.starts_with("[ERR] Failed to get status: Could not open the CodeGraph database at"),
             "{missing:?}"
         );
+    }
+
+    #[test]
+    fn zit_status_reads_the_index_in_the_requests_data_folder() {
+        let dir = TempDir::new("status-cli-command-folder");
+        index_at(&dir, &database_path_in(&dir.path, Some(".custom")));
+        let root = dir.path.display().to_string();
+
+        let json = answer_in(&dir.path, &["-j"], Some(".custom"));
+        assert_eq!((json.exit_code, json.stderr.as_str()), (0, ""), "{json:?}");
+        let value: serde_json::Value = serde_json::from_str(&json.stdout).unwrap();
+        assert_eq!(
+            (&value["indexPath"], &value["fileCount"]),
+            (&serde_json::json!(format!("{root}/.custom")), &serde_json::json!(1)),
+            "{value}"
+        );
+
+        let own = answer_in(&dir.path, &["-j"], None);
+        assert_eq!((own.exit_code, own.stdout.as_str()), (1, ""), "{own:?}");
+        assert!(own.stderr.starts_with("[ERR] Failed to get status: Could not open the CodeGraph database at"), "{own:?}");
     }
 }
