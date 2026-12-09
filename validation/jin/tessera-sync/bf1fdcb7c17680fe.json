@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/parity/jin.toml",
+      "file": "crates/tessera/tests/sync/jin.toml",
       "fresh": null,
-      "id": "tessera-parity",
+      "id": "tessera-sync",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,7 +26,7 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "parity",
+        "sync",
         "--",
         "--skip",
         "unit::"
@@ -35,22 +35,22 @@
       "starts": null,
       "tools": []
     },
-    "definition_hash": "43dff4bec497793f7127d7b30f21ca68a424f9328e0d5aac81d00050158ad23b",
-    "id": "tessera-parity",
+    "definition_hash": "f71781f1fa49ecb0bb61a88a35e79876c1d64a3d442b7d066eb79223633fa22e",
+    "id": "tessera-sync",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "7689adc4e38fc99c61fde1fc7b1596df1f19e1984f7353d11a3f02eaec415f55",
-    "before": "7689adc4e38fc99c61fde1fc7b1596df1f19e1984f7353d11a3f02eaec415f55",
-    "clean": true,
-    "commit": "6af3149a3fb1128583bbc240b1a42ffd895c0051",
+    "after": "ab980a4e36904f5caba6a8656ef23b660d69692cd2d4df991fe89c58819b8115",
+    "before": "ab980a4e36904f5caba6a8656ef23b660d69692cd2d4df991fe89c58819b8115",
+    "clean": false,
+    "commit": "18afcf3c90f5ca5029bc6601a18d74cce4287c30",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
       ".gitignore": "a13a30bbc8045080235b4003056a035b81032ba6a075bf70f63aa461d62890e1",
-      "Cargo.lock": "3997f731891a84138ce58084cf3b6b0fe438f1b3ae9a4830fcc85c5dfea9ff91",
-      "Cargo.toml": "10ee813b30ec2a69b5e1b73f76fcc6378ccc4daeed5a49f99d693a34582bab46",
+      "Cargo.lock": "d6a71abfe343c1a0cf9c5b8c3f6aaa6ffad80b7550feb4dc625e56a580c751d5",
+      "Cargo.toml": "accba5b7b08aacb9a61e162d730502b24564c602c36f264c5e72c857baa9f026",
       "LICENSE": "3ca62d355c9c84319d0e0f210d1f3df46bed2269a1fd54a7a8078086377d7c3f",
       "Makefile": "c6c7ea43813ce2c92b8a54a4200a344d203ba351741f14271d310378fa79747d",
       "crates/builder-process/Cargo.toml": "5e36c28fe483e8956c29c206e7c166a7d254993a81b9b855314a99fc00ca3b57",
@@ -16440,10 +16440,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "c2a32aa4551199fb",
+  "id": "bf1fdcb7c17680fe",
   "log": {
-    "chars": 66722,
-    "hash": "17b72e76686300d57c9ba9a477bbe092a53a9ae553d831e08645b636d7153299"
+    "chars": 56263,
+    "hash": "902d989984c546c7fd5c2b1ac5867095d83b6d4b49a82f696ff97e6ee003d4b1"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16453,38 +16453,27 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "c0d3955f6a5d4dd20164b9dab49234b95a2185b88324ee9d6aae3511c1b1847c",
+  "signature": "b77c6c79a53ce46c859140339404d29d3caa70268aec0b3d65b8ca281267bde7",
   "tests": {
-    "earlier_list": "aacb6cf14e43e4c4",
+    "earlier_list": "24a09fea787081f6",
     "failed": 0,
     "failures": [],
-    "list": "aacb6cf14e43e4c4",
+    "list": "24a09fea787081f6",
     "missing": [],
-    "passed": 582,
-    "skipped": 14,
+    "passed": 445,
+    "skipped": 3,
     "skipped_names": [
-      "cleanup::inspection_tests::cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget",
-      "done::cold_index::run_done_4::entry::harness_done_4",
-      "done::completeness::run_done_13::entry::harness_done_13",
-      "done::freshness::run_done_15::entry::harness_done_15",
-      "done::overlay::run_done_6::entry::harness_done_6",
-      "done::served::run_done_7::entry::harness_done_7",
-      "done::uncertainty::run_done_14::entry::harness_done_14",
-      "done::vcs::run_done_9::entry::harness_done_9",
-      "done::xiu::run_done_11::entry::harness_done_11",
-      "run_compare::entry::harness_compare",
-      "run_lang::entry::harness_lang",
-      "run_normalise::entry::harness_normalise",
-      "run_scenarios::entry::harness_scenarios",
-      "scorecard::run_score::entry::harness_score"
+      "builder_process::rit_builder_child",
+      "builder_service::rit_second_process",
+      "freshness_killed_jobs::child_index_job"
     ]
   },
   "time": {
-    "build_seconds": 116.0,
-    "cpu_seconds": 70.76,
+    "build_seconds": 28.16,
+    "cpu_seconds": 68.68,
     "load": null,
-    "started_ms": 1796795570398,
-    "wall_seconds": 183.51571725
+    "started_ms": 1796796858990,
+    "wall_seconds": 77.110146125
   },
   "tools": {
     "cargo": "1.95.0",
