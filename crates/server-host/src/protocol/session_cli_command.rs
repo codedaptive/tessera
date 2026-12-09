@@ -1,13 +1,12 @@
 //! `Session::cli_command`: the `codegraph/cliCommand` request.
 
 use super::absolute_param::absolute_param;
-use super::in_servers_folder::in_servers_folder;
 use super::not_initialized_error::not_initialized_error;
 use super::seed_worktree_index::seed_worktree_index;
 use super::Session;
 use crate::builder::BuilderFreshSync;
 use crate::engine::Engine;
-use ::server_core::anchor::{nearest_index_root_in, resolve_repo_anchor};
+use ::server_core::anchor::{in_servers_folder, nearest_index_root_in, resolve_repo_anchor};
 use ::server_core::protocol::{CliCommandCall, CliCommandRequest, ErrorCode, FreshSync};
 use ::store::location::is_initialized_in;
 use serde_json::Value;
