@@ -31,3 +31,26 @@ pub(super) fn identity(dir: &str, db: &str) -> Option<IndexIdentity> {
         db_links: 1,
     })
 }
+
+/// The named index folder `sel` under `root` with its database written, and `alias/sel` a symlink to it;
+/// returns the database path.
+#[cfg(unix)]
+pub(super) fn named_folder_alias(root: &Path, alias: &Path) -> std::path::PathBuf {
+    let db = ::store::location::database_path_in(root, Some("sel"));
+    std::fs::create_dir_all(root.join("sel")).unwrap();
+    std::fs::write(&db, "selected db").unwrap();
+    std::fs::create_dir_all(alias).unwrap();
+    std::os::unix::fs::symlink(root.join("sel"), alias.join("sel")).unwrap();
+    db
+}
+
+/// A record held by `pid` at the canonical `alias` root, with stamps (`9:9`, `9:8`) no index has.
+#[cfg(unix)]
+pub(super) fn alias_holder(alias: &Path, pid: u32) -> WriterLockInfo {
+    WriterLockInfo {
+        root: Some(std::fs::canonicalize(alias).unwrap().to_str().unwrap().into()),
+        dir_id: Some("9:9".into()),
+        db_id: Some("9:8".into()),
+        ..record(pid)
+    }
+}

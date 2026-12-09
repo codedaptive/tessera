@@ -16,10 +16,6 @@
 //! `try_acquire_writer_lock_at_path_in` to take) take the caller's index folder name with its index identity
 //! (None: the default folder); `try_acquire_writer_lock_at_path` and the root-based forms pass None.
 
-#[cfg(test)]
-mod with_rebuild_locks_tests;
-mod with_rebuild_locks;
-pub use with_rebuild_locks::with_rebuild_locks;
 mod decode_writer_lock;
 mod index_identity;
 mod is_foreign_lock_record;

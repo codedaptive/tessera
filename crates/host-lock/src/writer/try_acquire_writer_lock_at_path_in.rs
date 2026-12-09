@@ -1,4 +1,5 @@
-//! Taking a writer slot at an exact lock-file path, judged against a named index folder.
+//! Taking a writer slot at an exact lock-file path, judged against an index folder (the default
+//! `.codegraph` when none is named).
 
 use super::{
     decode_writer_lock, is_foreign_lock_record_with_identity, IndexIdentity, WriterAcquire,

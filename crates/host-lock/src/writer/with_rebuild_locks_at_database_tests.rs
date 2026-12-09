@@ -195,3 +195,26 @@ fn selected_db_keeps_its_exact_paths_when_the_root_is_retargeted() {
     assert_eq!(std::fs::read_to_string(b_dir.join(REBUILD_LOCK_FILE)).unwrap(), b_raw);
     assert_eq!(std::fs::read_to_string(b_dir.join(WRITER_LOCK_FILE)).unwrap(), b_raw);
 }
+
+#[cfg(unix)]
+#[test]
+fn named_folder_keeps_a_live_alias_fence_holder() {
+    let (tmp, root) = project("selected-rebuild-named", "repo");
+    let alias = tmp.join("alias");
+    let db = super::test_lock_records::named_folder_alias(&root, &alias);
+    let fence = root.join("sel").join(REBUILD_LOCK_FILE);
+    super::test_lock_records::put(&fence, &super::test_lock_records::alias_holder(&alias, 1));
+    let before = std::fs::read(&fence).unwrap();
+    let err = with_rebuild_locks_at_database(
+        &root,
+        &db,
+        Some("sel"),
+        || super::read_index_identity_at_database(&db),
+        |_| -> ReleaseOutcome { panic!("must not release") },
+        || -> Result<(), String> { panic!("must not rebuild") },
+    )
+    .unwrap_err();
+    assert_eq!(err, "Another index rebuild is already in progress.");
+    assert_eq!(std::fs::read(&fence).unwrap(), before);
+    assert!(!root.join("sel").join(WRITER_LOCK_FILE).exists());
+}

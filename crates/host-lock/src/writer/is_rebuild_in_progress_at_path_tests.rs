@@ -1,4 +1,4 @@
-use super::test_lock_records::{identity, put, record};
+use super::test_lock_records::{self, identity, put, record};
 use super::test_project::project;
 use super::{is_rebuild_in_progress_at_path, WriterLockInfo};
 use ::shared::test_pids::dead_pid;
@@ -37,4 +37,17 @@ fn only_another_live_holder_at_the_given_path_is_a_rebuild() {
         assert_eq!(got, expected, "{case}");
     }
     assert!(!root.join(".codegraph/rebuild.pid").exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn another_live_pid_s_named_folder_alias_record_is_a_rebuild() {
+    let (tmp, root) = project("rebuild-at-path-named", "p");
+    let alias = tmp.join("alias");
+    let db = test_lock_records::named_folder_alias(&root, &alias);
+    let pid_path = root.join("sel/rebuild.pid");
+    put(&pid_path, &test_lock_records::alias_holder(&alias, 1));
+    assert!(is_rebuild_in_progress_at_path(&root, &pid_path, Some("sel"), || {
+        super::read_index_identity_at_database(&db)
+    }));
 }

@@ -1,4 +1,4 @@
-use super::test_lock_records::{identity, put, record};
+use super::test_lock_records::{self, identity, put, record};
 use super::test_project::project;
 use super::{read_writer_lock_at_path, WriterLockInfo};
 
@@ -48,18 +48,9 @@ fn reads_the_record_at_the_given_path_judged_by_the_given_identity() {
 #[test]
 fn reads_a_named_folder_alias_holder_with_stale_stamps() {
     let (tmp, root) = project("read-at-path-named", "p");
-    let db = ::store::location::database_path_in(&root, Some("sel"));
-    std::fs::create_dir(root.join("sel")).unwrap();
-    std::fs::write(&db, "selected db").unwrap();
     let alias = tmp.join("alias");
-    std::fs::create_dir(&alias).unwrap();
-    std::os::unix::fs::symlink(root.join("sel"), alias.join("sel")).unwrap();
-    let holder = WriterLockInfo {
-        root: Some(std::fs::canonicalize(&alias).unwrap().to_str().unwrap().into()),
-        dir_id: Some("9:9".into()),
-        db_id: Some("9:8".into()),
-        ..record(std::process::id())
-    };
+    let db = test_lock_records::named_folder_alias(&root, &alias);
+    let holder = test_lock_records::alias_holder(&alias, std::process::id());
     let pid_path = root.join("sel/writer.pid");
     put(&pid_path, &holder);
     let got = read_writer_lock_at_path(&root, &pid_path, Some("sel"), || {

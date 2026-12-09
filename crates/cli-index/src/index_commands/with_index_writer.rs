@@ -2,7 +2,7 @@
 
 use ::host_lock::writer::read_index_identity_at_database;
 use ::host_lock::writer::release_writer_lock_at_path;
-use ::host_lock::writer::try_acquire_writer_lock_at_path;
+use ::host_lock::writer::try_acquire_writer_lock_at_path_in;
 use ::host_lock::writer::writer_lock_held_message;
 use ::host_lock::writer::WriterAcquire;
 use ::host_lock::writer::WRITER_LOCK_FILE;
@@ -14,8 +14,10 @@ use std::path::{Path, PathBuf};
 pub(crate) fn with_index_writer<T>(
     root: &Path, db_path: &Path, mode: &str, work: impl FnOnce() -> io::Result<T>,
 ) -> io::Result<T> {
-    let _writer = match try_acquire_writer_lock_at_path(root, &db_path.with_file_name(WRITER_LOCK_FILE), mode,
-        || read_index_identity_at_database(db_path))? {
+    // The folder `database_path` chose `db_path` by, so a copied holder is judged against that folder.
+    let folder = std::env::var("CODEGRAPH_DIR").ok();
+    let _writer = match try_acquire_writer_lock_at_path_in(root, &db_path.with_file_name(WRITER_LOCK_FILE), mode,
+        folder.as_deref(), || read_index_identity_at_database(db_path))? {
         WriterAcquire::Acquired { pid_path, .. } => CommandWriter(pid_path),
         WriterAcquire::Taken { existing, pid_path } => {
             return Err(io::Error::other(writer_lock_held_message(existing.as_ref(), &pid_path)));

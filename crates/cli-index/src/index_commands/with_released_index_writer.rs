@@ -22,7 +22,9 @@ pub(super) fn with_released_index_writer<T>(
 ) -> io::Result<T> {
     let state = state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), effective_home(env).as_deref());
     let paths = ServerPaths::for_state_dir(&state.map_err(io::Error::other)?);
-    with_rebuild_locks_at_database(root, db_path, None, || read_index_identity_at_database(db_path), |real| {
+    // The folder `database_path` chose `db_path` by, so a copied holder is judged against that folder.
+    let folder = std::env::var("CODEGRAPH_DIR").ok();
+    with_rebuild_locks_at_database(root, db_path, folder.as_deref(), || read_index_identity_at_database(db_path), |real| {
         // The fork allows 20 s for active calls and the builder to release the project.
         paths.as_ref().map_or(ReleaseOutcome::NoServer, |paths| {
             request_project_release(paths, real, Duration::from_secs(20))
