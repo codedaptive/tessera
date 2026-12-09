@@ -25,8 +25,8 @@ pub fn stamp_seed_nonce(db_file: &Path) -> Result<String, SeedError> {
     let store = Store::open_writer(db_file)?;
     store.set_metadata(SEED_NONCE_KEY, &nonce, now_ms)?;
     store.mark_copied_in(now_ms)?;
-    // The outcome is not checked: this connection is the only one on the file, so nothing holds the checkpoint off,
-    // and closing it (the store drops here) checkpoints again as SQLite's last connection does.
+    // The outcome is not checked: another connection on the file could hold the
+    // checkpoint off; closing this one (the store drops here) checkpoints again only if it is the file's last.
     let _ = store.truncate_wal();
     Ok(nonce)
 }
