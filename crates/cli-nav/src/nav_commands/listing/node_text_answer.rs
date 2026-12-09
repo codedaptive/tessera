@@ -4,7 +4,7 @@
 
 use super::super::support::{nav_error, not_initialized_text, warn_rebuild_in_progress, NavArgs};
 use super::{node_args, node_offset, node_wire_offset};
-use ::cli_support::{ask_server_tool, write_partial_index_sign, ControlFailure, Glyphs};
+use ::cli_support::{ask_server_tool, cli_data_folder, write_partial_index_sign, ControlFailure, Glyphs};
 use ::tool_support::folder::PARTIAL_INDEX_SIGN;
 use std::io::Write;
 use std::path::Path;
@@ -12,7 +12,8 @@ use std::path::Path;
 /// Sends `codegraph_node` with `node_args` and the `--offset` number as `node_wire_offset` sends it, through
 /// `ask_server_tool` with `start` and no `projectPath` (the server answers from the nearest initialized index at
 /// or above `start`, which is also the call's `projectPath`); prints `warn_rebuild_in_progress`'s warning for the
-/// root the reply names on stderr while another process rebuilds that index, then the answer's first text (for a
+/// root the reply names on stderr while another process rebuilds that index in the CLI's data folder
+/// (`cli_data_folder`, the one `ask_server_tool` names to the server), then the answer's first text (for a
 /// +Infinity offset, its past-the-end sentence saying `offset Infinity`) and a newline, then, when the answer is not
 /// an error and carries the server's sign item (a partial folder's), `PARTIAL_INDEX_SIGN` after a blank line.
 /// Returns 1 for a tool error, or after `Node lookup failed: <why>` on stderr when the server cannot be named,
@@ -36,7 +37,7 @@ pub(crate) fn node_text_answer(
         Err(ControlFailure::NotInitialized) => return nav_error(glyphs, err, &not_initialized_text("node", start)),
         Err(ControlFailure::Failed(why)) => return nav_error(glyphs, err, &format!("Node lookup failed: {why}")),
     };
-    if let Err(error) = warn_rebuild_in_progress(&root, glyphs, err) {
+    if let Err(error) = warn_rebuild_in_progress(&root, cli_data_folder(&|name| std::env::var(name).ok()).as_deref(), glyphs, err) {
         return nav_error(glyphs, err, &format!("Node lookup failed: {error}"));
     }
     let first = reply.content.first().map_or("", |item| item.text.as_str());

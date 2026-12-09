@@ -21,7 +21,7 @@ impl CliCommand for NavCliCommand {
     /// Parses the request's words as the CLI did (a parse error is its message on stderr, exit 1), opens the index
     /// root in the request's data folder (`folder`, its raw `CODEGRAPH_DIR`) through the server's open-project table
     /// (`open_in`; never closed here: the table holds it), writes
-    /// `warn_rebuild_in_progress`'s warning (read in the server's own folder) on stderr while another process
+    /// `warn_rebuild_in_progress`'s warning (read in the request's data folder) on stderr while another process
     /// rebuilds the root, then answers: `files` with
     /// `files_command`, `cycles` with `answer_cycles`, the others with `signed_answer`, which adds a partial folder's
     /// sign. A failed open or read is `<failure prefix>: <why>` after the error glyph, exit 1. A `glyphs` value that
@@ -76,7 +76,7 @@ fn answer_command(
     };
     let answered = projects.open_in(root, folder).and_then(|handle| {
         with_indexed_project(handle.as_ref(), |project| {
-            warn_rebuild_in_progress(root, glyphs, err)?;
+            warn_rebuild_in_progress(root, folder, glyphs, err)?;
             match command {
                 "files" => files_command(project, &options, glyphs, out, err),
                 "cycles" => answer_cycles(project, &options, glyphs, out),

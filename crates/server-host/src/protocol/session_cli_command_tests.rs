@@ -164,25 +164,28 @@ mod integration {
     }
 
     /// A command that picks its own index is never answered `NOT_INITIALIZED`. The root it picks, indexed or a
-    /// plain folder, is ensured once under its own anchor and is the command's root, whatever data folder the
-    /// request names; when it picks none, the builder is asked for no hold and the command's root is its start.
+    /// plain folder, is the command's root; in the server's own folder it is ensured once under its own anchor and
+    /// the command gets a fresh-sync handle, in another folder neither. When it picks none, the builder is asked for
+    /// no hold, the command's root is its start, and the handle follows the folder at the start.
     #[test]
     fn zit_cli_command_that_picks_its_own_index_is_given_its_root() {
+        assert_no_codegraph_dir();
         let start = TempDir::new("cli-command-own-start");
         let indexed = TempDir::new("cli-command-own-indexed");
         marker(&indexed.path);
         let plain = TempDir::new("cli-command-own-plain");
         let start_path = start.path.to_str().unwrap();
         let (indexed_path, plain_path) = (indexed.path.to_str().unwrap(), plain.path.to_str().unwrap());
-        // (case, the root the command picks, the request's folder, the root it is given, ensures asked)
+        // (case, the root the command picks, the request's folder, the root it is given, fresh-sync handle, ensures)
         let rows = [
-            ("indexed root", Some(&indexed.path), None, indexed_path, vec![format!("ensure {indexed_path} {indexed_path}")]),
-            ("indexed root, folder .custom", Some(&indexed.path), Some(".custom"), indexed_path,
+            ("indexed root", Some(&indexed.path), None, indexed_path, true,
                 vec![format!("ensure {indexed_path} {indexed_path}")]),
-            ("plain folder root", Some(&plain.path), None, plain_path, vec![format!("ensure {plain_path} {plain_path}")]),
-            ("no root", None, None, start_path, Vec::new()),
+            ("indexed root, folder .custom", Some(&indexed.path), Some(".custom"), indexed_path, false, Vec::new()),
+            ("plain folder root", Some(&plain.path), None, plain_path, true, vec![format!("ensure {plain_path} {plain_path}")]),
+            ("no root", None, None, start_path, true, Vec::new()),
+            ("no root, folder .custom", None, Some(".custom"), start_path, false, Vec::new()),
         ];
-        for (case, own_root, folder, given, expected_ensures) in rows {
+        for (case, own_root, folder, given, fresh_sync, expected_ensures) in rows {
             let builder = Arc::new(RecordingBuilder::default());
             let calls = Arc::new(AtomicUsize::new(0));
             let probe = RequestProbe { calls: calls.clone(), own_index: true, own_root: own_root.cloned() };
@@ -194,7 +197,8 @@ mod integration {
                 json!({"command": "prompt-hook", "args": [], "launchDir": "/launch", "start": start_path, "folder": folder});
             assert_eq!(
                 reply(&session, params)["result"],
-                json!({"stdout": format!("prompt-hook [] {given}\n"), "stderr": "fresh sync: true\n", "exitCode": 3}),
+                json!({"stdout": format!("prompt-hook [] {given}\n"), "stderr": format!("fresh sync: {fresh_sync}\n"),
+                       "exitCode": 3}),
                 "{case}"
             );
             assert_eq!(calls.load(Ordering::SeqCst), 1, "{case}");
