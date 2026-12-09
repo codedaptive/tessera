@@ -35,8 +35,9 @@ impl ProjectTool {
     /// JSON answers stay valid. Builder presence, the sync handle and captured capabilities come
     /// from typed context, not client-provided lookalike keys in the wire map. A CLI-chosen root
     /// (`cli_index_root`) replaces root selection and skips only the worktree notice: mismatch detection
-    /// still runs on that root and the answer still receives the mismatch. The root is picked and opened in the
-    /// call's data folder (`call_data_folder`): `cli_folder` on a CLI call, the server's own folder otherwise.
+    /// still runs on that root and the answer still receives the mismatch. The root is picked in the server's own
+    /// data folder (`admit_call_root`) and opened in the call's data folder (`call_data_folder`): `cli_folder` on a
+    /// CLI call, the server's own folder otherwise.
     pub(super) fn answer_call(
         &self,
         call: &ToolCall,
