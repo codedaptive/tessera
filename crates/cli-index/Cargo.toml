@@ -24,5 +24,8 @@ cli = { path = "../cli" }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
 
+[build-dependencies]
+ccvcslib.workspace = true
+
 [features]
 test-support = []

@@ -321,6 +321,7 @@ name = "cli-index"
 version = "0.1.0"
 dependencies = [
  "builder",
+ "ccvcslib",
  "cli",
  "cli-support",
  "extract-base",
