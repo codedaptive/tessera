@@ -37,6 +37,7 @@ mod integration {
             launch_dir: PathBuf::from("/launch"),
             start: PathBuf::from("/launch/sub"),
             start_is_root: false,
+            folder: None,
             glyphs: json!(null),
             env: Default::default(),
             stdin: None,

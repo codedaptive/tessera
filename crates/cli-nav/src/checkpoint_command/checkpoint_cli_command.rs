@@ -27,7 +27,7 @@ pub struct CheckpointCliCommand;
 
 impl CliCommand for CheckpointCliCommand {
     /// What `checkpoint_command` prints for the request's words, computed on the index at the call's `index_root`,
-    /// opened through the server's table: the warning of a rebuild in progress, then the checkpoint with its index
+    /// opened through the server's table in the request's data folder (`folder`, its raw `CODEGRAPH_DIR`): the warning of a rebuild in progress, then the checkpoint with its index
     /// state (`print_checkpoint`).
     /// `--fresh` first has `call.fresh_sync` hold the root, then syncs through it (`fresh_checkpoint`), bounded by the request's
     /// CODEGRAPH_FRESH_TIMEOUT_MS; a server with no builder, or a sync that fails, is the command's failure line,
@@ -45,7 +45,7 @@ impl CliCommand for CheckpointCliCommand {
     }
 }
 
-/// Reads the request's glyphs and words, opens its index root and prints the answer; the exit code.
+/// Reads the request's glyphs and words, opens its index root in its data folder and prints the answer; the exit code.
 fn answer_checkpoint(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let request = call.request;
     let glyphs = match serde_json::from_value::<GlyphChoice>(request.glyphs.clone()) {
@@ -59,7 +59,7 @@ fn answer_checkpoint(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut d
             return 1;
         }
     };
-    let handle = match call.projects.open(&call.index_root) {
+    let handle = match call.projects.open_in(&call.index_root, request.folder.as_deref()) {
         Ok(handle) => handle,
         Err(message) => return failed(&glyphs, err, &message),
     };

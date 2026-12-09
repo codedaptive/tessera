@@ -22,6 +22,7 @@ mod integration {
             launch_dir: root.to_path_buf(),
             start: root.to_path_buf(),
             start_is_root: false,
+            folder: None,
             glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)),
             env: Default::default(),
             stdin: Some(input.to_string()),

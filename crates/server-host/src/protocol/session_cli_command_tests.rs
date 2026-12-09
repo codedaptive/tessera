@@ -6,7 +6,7 @@ use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, ToolRegistry};
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -44,6 +44,13 @@ fn session(control: bool) -> (Session, Arc<AtomicUsize>) {
     registry.register_cli_command("callers", Box::new(RequestProbe { calls: calls.clone(), own_index: false, own_root: None }));
     let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
     (Session::shared(None, &[], Arc::new(engine)).with_control_client(control), calls)
+}
+
+/// An empty index in the data folder `folder` names at `root`.
+fn marker_in(root: &Path, folder: &str) {
+    let path = ::store::location::database_path_in(root, Some(folder));
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    ::store::Store::open_writer(&path).unwrap().close().unwrap();
 }
 
 fn reply(session: &Session, params: Value) -> Value {
@@ -192,6 +199,37 @@ mod integration {
                 "{case}"
             );
             assert_eq!(calls.load(Ordering::SeqCst), 1, "{case}");
+            assert_eq!(ensures(&builder), expected_ensures, "{case}");
+        }
+    }
+
+    /// A request naming a data folder picks the nearest root whose index is in that folder, past a `.codegraph`
+    /// index nearer its start; that root, in a folder other than the server's own, is asked for no hold and given
+    /// no fresh-sync handle. Without a folder, the `.codegraph` index is picked and held.
+    #[test]
+    fn zit_cli_command_picks_the_root_in_the_requests_folder() {
+        let index = TempDir::new("cli-command-folder");
+        marker_in(&index.path, ".custom");
+        let sub = index.path.join("sub");
+        marker(&sub);
+        let (root, sub_path) = (index.path.to_str().unwrap(), sub.to_str().unwrap());
+        // (case, folder, root given, fresh-sync handle, ensures asked)
+        let rows = [
+            ("folder .custom", Some(".custom"), root, false, Vec::new()),
+            ("no folder", None, sub_path, true, vec![format!("ensure {sub_path} {sub_path}")]),
+        ];
+        for (case, folder, given, fresh_sync, expected_ensures) in rows {
+            let builder = Arc::new(RecordingBuilder::default());
+            let mut registry = ToolRegistry::new();
+            registry.register_cli_command("callers", Box::new(RequestProbe { calls: Arc::new(AtomicUsize::new(0)), own_index: false, own_root: None }));
+            let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            let params = json!({"command": "callers", "args": [], "launchDir": "/launch", "start": sub_path, "folder": folder});
+            assert_eq!(
+                reply(&session, params)["result"],
+                json!({"stdout": format!("callers [] {given}\n"), "stderr": format!("fresh sync: {fresh_sync}\n"), "exitCode": 3}),
+                "{case}"
+            );
             assert_eq!(ensures(&builder), expected_ensures, "{case}");
         }
     }

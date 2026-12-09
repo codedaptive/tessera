@@ -67,6 +67,7 @@ mod integration {
             launch_dir: root.to_path_buf(),
             start: root.to_path_buf(),
             start_is_root: false,
+            folder: None,
             glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)),
             env: env.iter().map(|(name, value)| (name.to_string(), value.to_string())).collect(),
             stdin: None,

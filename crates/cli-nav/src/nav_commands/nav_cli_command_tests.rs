@@ -1,5 +1,6 @@
 //! `NavCliCommand` as the server runs it: a `codegraph/cliCommand` request answered from an open-project table that
-//! opens indexes as the server's does (`open_indexed_project`). `serve` is the harness the commands' own tests use
+//! opens indexes as the server's does (`open_indexed_project`, and `open_indexed_project_in` for a request naming
+//! another data folder). `serve` is the harness the commands' own tests use
 //! for their answers over a real index.
 
 pub(in crate::nav_commands) mod integration {
@@ -9,31 +10,36 @@ pub(in crate::nav_commands) mod integration {
     use ::server_core::protocol::{CliCommand, CliCommandCall, CliCommandRequest};
     use ::shared::test_support::TempDir;
     use ::shared::Language;
-    use ::tool_support::project::open_indexed_project;
+    use ::tool_support::project::{open_indexed_project, open_indexed_project_in};
     use ::tool_support::project::test_project::TestProject;
     use serde_json::{json, Value};
     use std::path::Path;
     use std::sync::Arc;
 
-    fn request(command: &str, args: &[&str], root: &Path, glyphs: Value) -> (i32, String, String) {
+    /// `command args` answered from the index at `root` in the data folder `folder` (the request's raw
+    /// `CODEGRAPH_DIR`), in `glyphs`: status, stdout, stderr.
+    fn request(command: &str, args: &[&str], root: &Path, folder: Option<&str>, glyphs: Value) -> (i32, String, String) {
         let request = CliCommandRequest {
             command: command.to_string(),
             args: args.iter().map(|arg| (*arg).to_string()).collect(),
             launch_dir: root.to_path_buf(),
             start: root.to_path_buf(),
             start_is_root: false,
+            folder: folder.map(str::to_string),
             glyphs,
             env: Default::default(),
             stdin: None,
         };
-        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
+        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None).with_opener_in(Arc::new(
+            |root: &Path, name: &str| open_indexed_project_in(root, Some(name)),
+        )));
         let answer = NavCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
 
     /// `command args` answered by the server from the index at `root`, in Unicode glyphs: status, stdout, stderr.
     pub(in crate::nav_commands) fn serve(command: &str, args: &[&str], root: &Path) -> (i32, String, String) {
-        request(command, args, root, serde_json::to_value(GlyphChoice::of(&UNICODE_GLYPHS)).unwrap())
+        request(command, args, root, None, serde_json::to_value(GlyphChoice::of(&UNICODE_GLYPHS)).unwrap())
     }
 
     #[test]
@@ -51,12 +57,30 @@ pub(in crate::nav_commands) mod integration {
             ("callers", &["x"][..], project.root(), Some(json!("plain")), 1, "", "callers failed: the request's glyphs are not a glyph choice: "),
         ] {
             let (status, stdout, stderr) = match glyphs {
-                Some(glyphs) => request(command, args, root, glyphs),
+                Some(glyphs) => request(command, args, root, None, glyphs),
                 None => serve(command, args, root),
             };
             assert_eq!(status, code, "{command} {args:?}: {stderr}");
             assert!(stdout.starts_with(out) && (out.is_empty() == stdout.is_empty()), "{command} {args:?}: {stdout}");
             assert!(stderr.starts_with(err) && (err.is_empty() == stderr.is_empty()), "{command} {args:?}: {stderr}");
+        }
+    }
+
+    /// With the project's only index in `.custom`, a request naming `.custom` (spec rule 39) answers from it, and
+    /// one naming no folder looks in `.codegraph`, where there is none.
+    #[test]
+    fn zit_the_server_opens_the_index_in_the_requests_folder() {
+        let project = TestProject::new("nav-cli-command-folder", &[("src/a.ts", Language::Typescript, 2)], false);
+        std::fs::rename(project.root().join(".codegraph"), project.root().join(".custom")).unwrap();
+        let unicode = serde_json::to_value(GlyphChoice::of(&UNICODE_GLYPHS)).unwrap();
+        for (folder, code, out, err) in [
+            (Some(".custom"), 0, "✓ No circular imports found\n", ""),
+            (None, 1, "", "✗ cycles failed: Could not open the CodeGraph database at "),
+        ] {
+            let (status, stdout, stderr) = request("cycles", &[], project.root(), folder, unicode.clone());
+            assert_eq!(status, code, "{folder:?}: {stderr}");
+            assert!(stdout.starts_with(out) && (out.is_empty() == stdout.is_empty()), "{folder:?}: {stdout}");
+            assert!(stderr.starts_with(err) && (err.is_empty() == stderr.is_empty()), "{folder:?}: {stderr}");
         }
     }
 }
