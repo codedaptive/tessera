@@ -3,7 +3,7 @@
 use std::{collections::BTreeMap, path::{Path, PathBuf}, process::Command, sync::{mpsc, Arc, Mutex}, time::Duration};
 use repo_state::git::temp_dir;
 use serde_json::json;
-use store::{location::{code_graph_dir, database_path, is_initialized}, Store};
+use store::{location::{code_graph_dir, database_path, is_initialized}, LayeredStore, Store};
 use ::builder::{BuilderService, SeedOutcome};
 use ::builder::registry::{registered_project_of, PROJECT_FLAG_SEEDED};
 use ::builder::seed::{seed_from_sibling, SeedError};
@@ -348,6 +348,54 @@ fn zit_a_copy_names_the_siblings_revision_until_its_catch_up_finishes() {
     }).collect();
     let failed: Vec<_> = cases.into_iter().filter_map(|(name, case)| case.join().err().map(|_| name)).collect();
     assert!(failed.is_empty(), "failed cases: {failed:?}");
+}
+
+#[test]
+fn zit_seed_skips_nearer_overlay_for_full_sibling() {
+    let (tree, far, target) = worktrees("seed-skips-near-overlay");
+    index(&far);
+    let store = Store::open_writer(&database_path(&far)).unwrap();
+    store.set_metadata("fixture", "far-full-index", 1).unwrap();
+    store.close().unwrap();
+    git(&far, &["worktree", "add", "-q", "--detach", "../near"]);
+    let near = tree.root.join("near");
+    write(&near, "file.rs", "fn second_commit() {}\n");
+    git(&near, &["add", "file.rs"]);
+    git(&near, &["commit", "-q", "-m", "second"]);
+    let second = git(&near, &["rev-parse", "HEAD"]);
+    git(&target, &["checkout", "-q", "--detach", &second]);
+    drop(LayeredStore::create(&database_path(&near), Box::new(Store::open_reader(&database_path(&far)).unwrap())).unwrap());
+    assert!(is_initialized(&near));
+
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let root = target.to_str().unwrap();
+    let reply = wire.request("seedWorktree", json!({ "projectPath": root }));
+    assert_eq!(reply["result"], json!({ "kind": "seeded", "root": root }));
+    assert_eq!(metadata(&target, "fixture").as_deref(), Some("far-full-index"));
+    assert!(jobs.wait_ended_ok("seed", root));
+    assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn zit_ensure_cold_builds_when_only_sibling_index_is_overlay() {
+    let (tree, source, target) = worktrees("seed-overlay-only");
+    let base = tree.root.join("base");
+    std::fs::create_dir(&base).unwrap();
+    index(&base);
+    drop(LayeredStore::create(&database_path(&source), Box::new(Store::open_reader(&database_path(&base)).unwrap())).unwrap());
+    assert!(is_initialized(&source));
+
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let root = target.to_str().unwrap();
+    let reply = wire.request("ensure", json!({ "projectPath": root }));
+    assert!(!jobs.all().iter().any(|line| line.contains(" job start seed ")), "{:?}", jobs.all());
+    assert_eq!(reply["result"], json!({ "kind": "building", "root": root }));
+    assert!(jobs.wait_ended_ok("cold-build", root));
+    assert!(jobs.all().iter().any(|line| line.ends_with(&format!(" job start cold-build {root}"))));
+    wire.close();
+    serving.join().unwrap();
 }
 
 #[test]

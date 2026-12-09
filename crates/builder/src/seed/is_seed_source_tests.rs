@@ -21,7 +21,9 @@ fn source_requires_database_initialized_and_no_rebuild_fence() {
         (true, true, true, true, false),
     ];
     for (db, initialized, held, pid_file, expected) in cases {
-        assert_eq!(is_seed_source(db, initialized, held, pid_file), expected,
-            "db={db} initialized={initialized} held={held} pid_file={pid_file}");
+        for (overlay, expected) in [(false, expected), (true, false)] {
+            assert_eq!(is_seed_source(db, initialized, held, pid_file, overlay), expected,
+                "db={db} initialized={initialized} held={held} pid_file={pid_file} overlay={overlay}");
+        }
     }
 }
