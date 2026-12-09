@@ -1,6 +1,7 @@
 //! Catch-up requests against held overlay layers, through the client and the service wire.
 
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 
@@ -88,9 +89,11 @@ fn zit_catch_up_layer_times_out_behind_a_running_job_and_a_later_call_answers_ca
     let root = f.layer.to_str().unwrap();
     let cold_root = cold.to_str().unwrap();
     let (entered_tx, entered_rx) = mpsc::channel();
-    let (release_tx, release_rx) = mpsc::channel::<()>();
-    let release_rx = Mutex::new(release_rx);
+    let mut release_tx = None;
     let (mut wire, jobs, serving) = in_process_with(&f.state, |options| {
+        let (sender, receiver) = mpsc::channel::<()>();
+        release_tx = Some(sender);
+        let release_rx = Mutex::new(receiver);
         let watch_options = options.watch_options.clone();
         options.watch_options = Arc::new(move || {
             let mut options = watch_options();
@@ -107,8 +110,8 @@ fn zit_catch_up_layer_times_out_behind_a_running_job_and_a_later_call_answers_ca
             }
         });
     });
-    // Dropping the sender on unwind also releases the runner before the serving guard joins it.
-    let release = release_tx;
+    // The sender drops before the serving guard, including on unwind.
+    let release_tx = release_tx.unwrap();
     let not_held = wire.request("catchUpLayer", json!({"root": cold_root, "timeoutMs": 50}));
     assert_eq!(not_held["ok"], false, "{not_held}");
     assert_eq!(not_held["errorName"], "NotHeldError", "{not_held}");
@@ -124,12 +127,174 @@ fn zit_catch_up_layer_times_out_behind_a_running_job_and_a_later_call_answers_ca
     let timed_out = wire.request("catchUpLayer", json!({"root": root, "timeoutMs": 50}));
     assert_eq!(timed_out["ok"], true, "{timed_out}");
     assert_eq!(timed_out["result"], json!({"kind": "timedOut"}), "{timed_out}");
-    drop(release);
+    drop(release_tx);
     assert!(jobs.wait_for(|lines| lines.iter().filter(|line| line.ends_with(&end)).count() > previous_ends), "{:?}", jobs.all());
     let caught_up = wire.request("catchUpLayer", json!({"root": root, "timeoutMs": 600_000}));
     assert_eq!(caught_up["ok"], true, "{caught_up}");
     assert_eq!(caught_up["result"], json!({"kind": "caughtUp"}), "{caught_up}");
     assert_eq!(read_layer_currency(&f.state, &f.layer).unwrap(), Some(OverlayCurrency::Current));
+    wire.close();
+    serving.join().unwrap();
+}
+
+struct EnqueueClock {
+    armed: AtomicBool,
+    entered: mpsc::Sender<()>,
+}
+impl ::builder::QueueClock for EnqueueClock {
+    fn now_ms(&self) -> u64 {
+        if self.armed.swap(false, Ordering::SeqCst) {
+            let _ = self.entered.send(());
+        }
+        ::builder::QueueClock::now_ms(&::builder::SystemClock)
+    }
+}
+
+#[test]
+fn zit_catch_up_layer_fails_when_the_hold_is_released_while_it_waits() {
+    let f = Fixture::new("catch-up-layer-release");
+    let cold = f.tree.root.join("cold");
+    write(&cold, "b.rs", "pub fn b() {}\n");
+    git(&cold, &["init", "-q"]);
+    git(&cold, &["add", "."]);
+    git(&cold, &["commit", "-q", "-m", "cold"]);
+    let root = f.layer.to_str().unwrap();
+    let (entered_tx, entered_rx) = mpsc::channel();
+    let (release_sender, release_rx) = mpsc::channel::<()>();
+    let release_rx = Mutex::new(release_rx);
+    let (enqueued_tx, enqueued_rx) = mpsc::channel();
+    let clock = Arc::new(EnqueueClock { armed: AtomicBool::new(false), entered: enqueued_tx });
+    let (mut wire, jobs, serving) = in_process_with(&f.state, |options| {
+        options.clock = clock.clone();
+        let watch_options = options.watch_options.clone();
+        options.watch_options = Arc::new(move || {
+            let mut options = watch_options();
+            options.watch.probe.env.get_or_insert_with(Default::default).insert("CODEGRAPH_NO_WATCH".into(), "1".into());
+            options
+        });
+        options.env = Arc::new(move |name| {
+            if name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS" {
+                let _ = entered_tx.send(());
+                let _ = release_rx.lock().unwrap().recv();
+                None
+            } else {
+                std::env::var(name).ok()
+            }
+        });
+    });
+    let release_gate = release_sender;
+    let ensured = wire.request("ensure", json!({"projectPath": root}));
+    assert_eq!(ensured["result"]["kind"], "ready", "{ensured}");
+    assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
+    f.mark();
+    let building = wire.request("ensure", json!({"projectPath": cold}));
+    assert_eq!(building["result"]["kind"], "building", "{building}");
+    entered_rx.recv_timeout(EVENT_HANG_GUARD).expect("cold build entered the gate");
+    clock.armed.store(true, Ordering::SeqCst);
+    let request_root = root.to_string();
+    let waiter = std::thread::spawn(move || {
+        let reply = wire.request("catchUpLayer", json!({"root": request_root, "timeoutMs": 600_000}));
+        (reply, wire)
+    });
+    enqueued_rx.recv_timeout(EVENT_HANG_GUARD).expect("catch-up entered the queue");
+    serving.requests.lock().unwrap().as_ref().unwrap()
+        .send(format!("{}\n", json!({"id": 10000, "op": "release", "root": root}))).unwrap();
+    let (reply, mut wire) = waiter.join().unwrap();
+    drop(release_gate);
+    assert_eq!(reply["ok"], false, "{reply}");
+    assert_eq!(reply["errorName"], "Error", "{reply}");
+    assert_eq!(reply["error"], format!("{root} was released by the index builder"), "{reply}");
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn zit_catch_up_layer_fails_when_the_service_stops_while_it_waits() {
+    let f = Fixture::new("catch-up-layer-stop");
+    let cold = f.tree.root.join("cold");
+    write(&cold, "b.rs", "pub fn b() {}\n");
+    git(&cold, &["init", "-q"]);
+    git(&cold, &["add", "."]);
+    git(&cold, &["commit", "-q", "-m", "cold"]);
+    let root = f.layer.to_str().unwrap();
+    let (messages, replies) = mpsc::channel();
+    let jobs = Arc::new(crate::builder_service_support::JobLines::default());
+    let mut options = crate::builder_service_support::options(&f.state, messages, jobs.clone());
+    let watch_options = options.watch_options.clone();
+    options.watch_options = Arc::new(move || {
+        let mut options = watch_options();
+        options.watch.probe.env.get_or_insert_with(Default::default).insert("CODEGRAPH_NO_WATCH".into(), "1".into());
+        options
+    });
+    let (entered_tx, entered_rx) = mpsc::channel();
+    let (release_sender, release_rx) = mpsc::channel::<()>();
+    let release_rx = Mutex::new(release_rx);
+    options.env = Arc::new(move |name| {
+        if name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS" {
+            let _ = entered_tx.send(());
+            let _ = release_rx.lock().unwrap().recv();
+            None
+        } else {
+            std::env::var(name).ok()
+        }
+    });
+    let (enqueued_tx, enqueued_rx) = mpsc::channel();
+    let clock = Arc::new(EnqueueClock { armed: AtomicBool::new(false), entered: enqueued_tx });
+    options.clock = clock.clone();
+    let service = Arc::new(::builder::BuilderService::start(options).unwrap());
+    let release_gate = release_sender;
+    let request = |value: serde_json::Value| ::builder::BuilderRequest::from_line(&value.to_string()).unwrap();
+    service.handle(request(json!({"id": 1, "op": "ensure", "projectPath": root})));
+    let ensured = loop {
+        let line = replies.recv_timeout(EVENT_HANG_GUARD).unwrap();
+        let message: serde_json::Value = serde_json::from_str(&line).unwrap();
+        if message["id"] == 1 { break message; }
+    };
+    assert_eq!(ensured["result"]["kind"], "ready", "{ensured}");
+    assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
+    f.mark();
+    service.handle(request(json!({"id": 2, "op": "ensure", "projectPath": cold})));
+    entered_rx.recv_timeout(EVENT_HANG_GUARD).expect("cold build entered the gate");
+    clock.armed.store(true, Ordering::SeqCst);
+    let waiting_service = service.clone();
+    let catch_up = request(json!({"id": 3, "op": "catchUpLayer", "root": root, "timeoutMs": 600_000}));
+    let waiter = std::thread::spawn(move || waiting_service.handle(catch_up));
+    enqueued_rx.recv_timeout(EVENT_HANG_GUARD).expect("catch-up entered the queue");
+    let stopping_service = service.clone();
+    let stopping = std::thread::spawn(move || stopping_service.stop(EVENT_HANG_GUARD));
+    waiter.join().unwrap();
+    drop(release_gate);
+    stopping.join().unwrap();
+    let reply = loop {
+        let line = replies.recv_timeout(EVENT_HANG_GUARD).unwrap();
+        let message: serde_json::Value = serde_json::from_str(&line).unwrap();
+        if message["id"] == 3 { break message; }
+    };
+    assert_eq!(reply["ok"], false, "{reply}");
+    assert_eq!(reply["errorName"], "Error", "{reply}");
+    assert_eq!(reply["error"], "the index builder is stopping", "{reply}");
+}
+
+#[test]
+fn zit_catch_up_layer_fails_with_the_jobs_own_failure() {
+    let f = Fixture::new("catch-up-layer-job-failure");
+    let root = f.layer.to_str().unwrap();
+    let (mut wire, jobs, serving) = in_process_with(&f.state, |options| {
+        let watch_options = options.watch_options.clone();
+        options.watch_options = Arc::new(move || {
+            let mut options = watch_options();
+            options.watch.probe.env.get_or_insert_with(Default::default).insert("CODEGRAPH_NO_WATCH".into(), "1".into());
+            options
+        });
+    });
+    let ensured = wire.request("ensure", json!({"projectPath": root}));
+    assert_eq!(ensured["result"]["kind"], "ready", "{ensured}");
+    assert!(jobs.wait_ended_ok("catch-up", root), "{:?}", jobs.all());
+    assert!(::builder::registry::unregister_project(&f.state, &f.layer).unwrap());
+    let reply = wire.request("catchUpLayer", json!({"root": root, "timeoutMs": 600_000}));
+    assert_eq!(reply["ok"], false, "{reply}");
+    assert_eq!(reply["errorName"], "Error", "{reply}");
+    assert_eq!(reply["error"], format!("{root} is no longer registered over a base"), "{reply}");
     wire.close();
     serving.join().unwrap();
 }
