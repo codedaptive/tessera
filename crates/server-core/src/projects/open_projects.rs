@@ -19,8 +19,8 @@ pub struct OpenProjects {
     /// None: never close a project for being idle.
     pub(super) idle: Option<Duration>,
     pub(super) table: Mutex<ProjectTable>,
-    /// Signalled on every change to the table, so the idle closer re-reads its next deadline and an `open_in` held
-    /// by a fence (`release_fenced_in`) looks again.
+    /// Signalled when a waiter or the idle closer may act: a row change, a fence lifting, or close. So the idle closer
+    /// re-reads its next deadline and an `open_in` held by a fence (`release_fenced_in`) looks again.
     pub(super) changed: Condvar,
     /// Told the root and folder key of each row the table lets go of (`with_release_hook_in`); None: nobody is
     /// told.

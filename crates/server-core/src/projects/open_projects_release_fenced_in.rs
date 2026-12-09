@@ -11,7 +11,8 @@ impl OpenProjects {
     /// and folder from before the release until `work` has returned: an `open_in` of them meanwhile waits, then
     /// opens. The root's rows in other folders, and other roots, open as usual. Two overlapping fences on one root
     /// and folder both hold. The fence lifts when `work` returns or panics. The server rebuilds or removes an
-    /// index inside `work` (spec rule 40), so no call reads it half-written or holds it open.
+    /// index inside `work`, so no call reads it half-written or holds it open: for `uninit` spec rule 40 asks for
+    /// this, for `index` it is the server's own choice, keeping a rebuild off a held index.
     pub fn release_fenced_in<T>(&self, root: &Path, folder: Option<&str>, work: impl FnOnce() -> T) -> T {
         let canonical = canonical_with_missing_tail(root);
         let key = folder_key(&canonical, folder);

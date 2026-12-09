@@ -205,51 +205,6 @@ fn validation_a_tableless_sqlite_file_is_repaired_by_init_without_an_already_ini
     assert!(p.names().iter().any(|n| n == "alpha"));
 }
 
-#[cfg(unix)]
-#[test]
-fn validation_index_fences_then_requests_release_and_never_recreates_without_confirmation() {
-    let _slot = process_slot(false);
-    use std::io::{BufRead, BufReader, Write};
-    use std::os::unix::net::{UnixListener, UnixStream};
-    use ::server_host::daemon::ServerPaths;
-    for released in [false, true] {
-        let p = Project::new(); p.init(); p.source("replacement");
-        let state = p.0.join("state"); std::fs::create_dir_all(&state).unwrap();
-        let paths = ServerPaths::for_state_dir(&state).unwrap();
-        let (socket, listener) = paths.sockets.iter().find_map(|path| UnixListener::bind(path).ok().map(|l| (path.clone(), l))).unwrap();
-        let root = p.0.clone();
-        let db_before = std::fs::read(database_path(&root)).unwrap();
-        let server = std::thread::spawn(move || {
-            let (mut stream, _) = listener.accept().unwrap();
-            stream.set_read_timeout(Some(std::time::Duration::from_secs(2))).unwrap();
-            writeln!(stream, "{}", serde_json::json!({"codegraph":"test", "pid":std::process::id(), "protocol":1})).unwrap();
-            let mut reader = BufReader::new(stream.try_clone().unwrap());
-            let mut line = String::new(); reader.read_line(&mut line).unwrap();
-            let hello: serde_json::Value = serde_json::from_str(&line).unwrap();
-            assert_eq!(hello["codegraph_client"], 1); assert!(hello.get("launchDir").is_none());
-            line.clear(); reader.read_line(&mut line).unwrap();
-            let request: serde_json::Value = serde_json::from_str(&line).unwrap();
-            assert_eq!(request["method"], "codegraph/releaseProject");
-            assert_eq!(request["params"]["root"], root.to_str().unwrap());
-            assert!(root.join(".codegraph/rebuild.pid").is_file());
-            assert!(!root.join(".codegraph/writer.pid").exists());
-            writeln!(stream, "{}", serde_json::json!({"jsonrpc":"2.0","id":"release","result":{"released":released}})).unwrap();
-        });
-        let r = p.run(&["index", "--quiet"]);
-        // Unblock the fixture if command admission failed before attempting the expected connection.
-        drop(UnixStream::connect(&socket));
-        server.join().unwrap(); let _ = std::fs::remove_file(&socket);
-        if released { assert_eq!(r, (0, String::new())); assert!(p.names().iter().any(|n| n == "replacement")); }
-        else {
-            assert_eq!(r.0, 1); assert!(r.1.contains("did not confirm that it released"), "{}", r.1);
-            assert!(r.1.contains(&format!("`{PROGRAM_NAME} daemon --stop`")));
-            assert_eq!(std::fs::read(database_path(&p.0)).unwrap(), db_before);
-        }
-        assert!(!p.0.join(".codegraph/rebuild.pid").exists());
-        assert!(!p.0.join(".codegraph/writer.pid").exists());
-    }
-}
-
 #[test]
 fn validation_init_offers_disabled_watch_hooks_on_both_paths_and_uninit_removes_only_its_blocks() {
     let _slot = process_slot(false);

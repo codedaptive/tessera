@@ -74,7 +74,8 @@ const SECOND: &str = "pub fn gamma() { beta(); }\n";
 /// `prompt-hook`, its injected context; for `changed`, its `accepted` key, whose list is parsed and must be
 /// `["src/a.rs"]` (`accepts_a_rs`), since the spec fixes no print style for it; for `parse-check`, its check of
 /// empty stdin. `checkpoint`'s token is `head=` followed by the fixture's HEAD, added where the rows are checked.
-/// The sandboxed `init` and `uninit` checks run on a second fixture; `index` runs on the first, after `sync`.
+/// The sandboxed `init` and `uninit` checks run on a second fixture, schemaless `init` on a third; `index` runs on
+/// the first, after `sync`.
 const ROWS: &[(&[&str], &str)] = &[
     (&["query", "alpha"], "src/a.rs:1"),
     (&["callers", "beta"], "gamma"),
@@ -326,6 +327,20 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
             assert!(stdout.contains(empty.to_str().unwrap()), "{args:?}: {stdout}");
         }
     }
+
+    let db = root2.join(".codegraph/tessera.db");
+    let lock = root2.join(".codegraph/writer.pid");
+    let acquired = ::host_lock::writer::try_acquire_writer_lock_at_path_in(&root2, &lock, "builder", None, || {
+        ::host_lock::writer::read_index_identity_at_database(&db)
+    }).unwrap();
+    assert!(matches!(acquired, ::host_lock::writer::WriterAcquire::Acquired { .. }), "{acquired:?}");
+    let refused = sandboxed(&server, &root2, &profile2, &["uninit", "--force"], &env, None);
+    let stderr = String::from_utf8_lossy(&refused.stderr);
+    assert_eq!(refused.status.code(), Some(1), "uninit with writer: {stderr}");
+    assert!(stderr.contains("Failed to uninitialize:"), "{stderr}");
+    assert!(stderr.contains(&format!("writer lock held by PID {}", std::process::id())), "{stderr}");
+    assert!(db.is_file(), "uninit removed the database while the writer held its lock");
+    ::host_lock::writer::release_writer_lock_at_path(&lock);
 
     let uninit = sandboxed(&server, &root2, &profile2, &["uninit", "--force"], &env, None);
     let stdout = String::from_utf8_lossy(&uninit.stdout);

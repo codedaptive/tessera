@@ -17,8 +17,9 @@ use std::path::{Path, PathBuf};
 
 /// Applies the explicit-path refusal and the not-initialized check, then asks the machine server's builder to
 /// rebuild the root (`request_project_index`); the builder holds the writer, discards, rebuilds and, unless quiet,
-/// writes `errors.log`. Its warnings go to `err`. Quiet prints nothing after admission and exits 1 for an
-/// unsuccessful build, but never hides admission diagnostics; a failed request is the returned failure, which the
+/// writes `errors.log`. Its warnings go to `err`. Quiet prints nothing to `out` after admission and exits 1 for an
+/// unsuccessful build (the warnings still go to `err`), but never hides admission diagnostics; a failed request is the returned
+/// failure, which the
 /// dispatcher prints. The state dir's `CODEGRAPH_NO_DAEMON` notice goes to `err`, quiet or not (spec rule 42).
 /// Admission lines colour their glyph as the fork's `error`/`info` helpers do (codegraph.ts:1008-1018).
 pub(crate) fn run_index(

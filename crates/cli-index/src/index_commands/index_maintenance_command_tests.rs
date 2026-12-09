@@ -96,7 +96,7 @@ fn rit_a_failed_command_names_itself_and_a_quiet_sync_stays_silent() {
 }
 
 #[test]
-fn rit_an_init_io_failure_prints_the_clack_error_line_on_the_rail() {
+fn rit_an_init_state_dir_refusal_prints_the_clack_error_line_on_the_rail() {
     let tmp = TempDir::new("cli-maintenance-init-failure");
     let home = TempDir::new("cli-maintenance-init-failure-home");
     let env = ServeEnv { home: Some(home.path.clone()), state_dir: Some("relative".into()), ..ServeEnv::default() };
