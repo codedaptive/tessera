@@ -1,7 +1,4 @@
 //! `in_servers_folder`: whether a request's data folder at a root is the server's own there.
-//!
-//! Owed no unit test of its own beyond `same_data_folder_tests`: it reads this process's environment, which the
-//! ZITs in session_cli_command_tests.rs and session_cli_tool_call_tests.rs run it with.
 
 use super::same_data_folder::same_data_folder;
 use std::path::Path;
