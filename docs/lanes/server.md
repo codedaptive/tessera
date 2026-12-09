@@ -44,14 +44,22 @@ The useful seams are deliberately smaller than the list of implementation files:
   false; only prompt-hook) and `own_index_root` let a command pick its index root itself (see
   `codegraph/cliCommand` below).
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
-- `projects::{OpenProjects, ProjectOpener, ProjectHandle}`: open-on-demand table and handle contract.
-  `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle.
+- `projects::{OpenProjects, ProjectOpener, ProjectOpenerIn, ProjectHandle}`: open-on-demand table and handle contract.
+  `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle. Rows are keyed
+  by canonical root and data-folder key; key None is the server's own folder (the process's `CODEGRAPH_DIR`), and a
+  request's unset folder is the store's default folder, never the server's environment. `OpenProjects::open_in` and
+  `release_in` act on the row of the folder a request names; `with_opener_in` gives the table a `ProjectOpenerIn` for
+  folders other than its own (without one, such an open is refused); `with_release_hook_in` tells a hook each released
+  root with its folder key.
 - `builder::{ProjectBuilder, BuilderOnDemand, BuilderFreshSync}`: `ensure`, `freshness`, `run_maintenance`, `sync`,
-  `sync_paths`, `seed`, `register`, `release`, `stop`; `release` and `stop` return no outcome. `sync_paths` answers `None` by
+  `sync_paths`, `seed`, `register`, `release`, `stop`; `release` and `stop` return no outcome. `sync` answers
+  `Option<Result<Option<SyncAnswer>, WatchSyncError>>` (`Ok(None)`: another writer process owns the root);
+  `BuilderOnDemand` sends it to `BuilderClient::sync_result`. `sync_paths` answers `None` by
   default; `BuilderOnDemand` sends it to `BuilderClient::sync_paths` and waits with no timeout, as `sync` does.
   `BuilderFreshSync` lends a shared `ProjectBuilder` to a tool as its `FreshSync`; `sync_now` and `sync_paths`
   translate the builder's answer (no builder is `NoBuilder`, a held writer lock is `LockContended`, any other error
-  is `Failed`; a `sync_paths` answer passes through unchanged); its `sync_within` runs the sync on its own thread and
+  is `Failed`; `sync_now` counts the files the sync added, modified or removed, 0 for a root another writer owns; a
+  `sync_paths` answer passes through unchanged); its `sync_within` runs the sync on its own thread and
   answers `Failed` when the builder has not answered by the bound, leaving the sync running on the builder. The
   adapter starts sync's client lazily, not during MCP initialization.
 - `anchor::{resolve_repo_anchor, session_call_guard}`: launch-root discovery and required-path guard.
@@ -59,12 +67,15 @@ The useful seams are deliberately smaller than the list of implementation files:
   builder-aware selection, the only copy: CLI and server selection, tool-grep and tool-support use this public
   server helper. The unsafe index-root refusal is `::shared::unsafe_index_root_reason`
   (crates/shared/src/sensitive_path/), which cli-index's `run_init` and `run_index` call (#8476).
+  `anchor::nearest_index_root_in(path, folder)` is the same walk for the data folder a request names (unset or blank
+  is the store's default folder), never the server's own environment.
 - `focus::{normalise_focus_args, session_focus_entries}`: launch validation and stored session focus.
 - `allowlist::ToolAllowlist`: per-session listing and call policy, not tool implementation.
 - `daemon::{Daemon, ServerPaths, ClientHello}` and `control::{request_project_release, request_project_seed,
-  request_project_register}`: local shared server lifecycle, session handshake, and the external project-release,
-  seed (a CLI's `codegraph/indexWrite`) and register (`codegraph/projectRegister`: has the server's builder register
-  a root over a base) requests.
+  request_project_sync, request_project_register}`: local shared server lifecycle, session handshake, and the
+  external project-release, seed (a CLI's `codegraph/indexWrite`), sync (the CLI's `codegraph/indexWrite` op `sync`
+  through the server's builder, reaching or starting the server) and register (`codegraph/projectRegister`: has the
+  server's builder register a root over a base) requests.
 - `server_host::control::{reach_or_start_server, call_tool, ask_cli_command, ask_cli_command_quietly}` and
   `cli_support::{ask_server_tool, ask_server_command, command_state_dir}`: how a CLI command finds the state dir
   (`command_state_dir`), reaches or starts the server and sends its tool call (`codegraph/cliToolCall`) or CLI-only
@@ -115,10 +126,13 @@ The useful seams are deliberately smaller than the list of implementation files:
   what `install.json` in the state dir records. `cli::run` routes both words
   to `cli::run_install(command, args, out, err) -> i32`, which reads the process's environment, terminal and stdin.
 - `cli_index::index_maintenance_command`: injectable init/uninit/index/sync dispatch, using store's initialization
-  and directory APIs and sync's complete project build/discard/sync entry points. CLI does not compose
-  low-level indexers or search sidecars. `writer::with_rebuild_locks` fences full index recreation by project
-  root. The CLI uses the `writer::*_at_database` and `*_at_path` forms, which tie `rebuild.pid`,
-  `writer.pid` and the identity check to the one selected database file (S-30).
+  and directory APIs and sync's build and discard entry points only; `sync` goes to the server's builder
+  (`control::request_project_sync`). CLI does not compose low-level indexers or search sidecars.
+  `writer::with_rebuild_locks_at_database` fences full index recreation in the selected database's folder. The CLI
+  uses the `writer::*_at_database` and `*_at_path` forms, which tie `rebuild.pid`, `writer.pid` and the identity
+  check to the one selected database file (S-30); `try_acquire_writer_lock_at_path_in` and
+  `with_rebuild_locks_at_database` take the caller's folder with its identity (None is the default folder), and the
+  root-based forms pass the process's own folder (`writer::process_index_folder`).
 - `cli_host::tool_forms::{symbol_command, symbols_in_command, changed_command, references_command,
   reachable_command, orphaned_by_command, module_path_command, imports_command, inline_check_command}` are the CLI
   forms of the Xiu tools of the same names (`crates/cli-host/src/tool_forms/xiu/`; the first three are also
@@ -173,8 +187,13 @@ The useful seams are deliberately smaller than the list of implementation files:
    to `serve_command` and sets `ServeEnv::builder_program` to the current executable. The registry registers the
    tools served (the list is `docs/lanes/tools.md`, "Tools served"), the blast/orphans `ToolFormIndexGate` and the
    commands `codegraph/cliCommand` answers.
-2. `crates/cli-host/src/serve_engine.rs` builds the machine server's `OpenProjects` with
-   `tool_support::project::open_indexed_project` and sets the table's pin check
+2. `crates/cli-host/src/serve_engine.rs` builds the machine server's `OpenProjects` with an opener that, for the
+   server's own folder, calls `open_indexed_project_over(root, layer_bases(...))` (a root with no overlay record
+   opens as a plain index), and, through `with_opener_in`, `open_indexed_project_in` for a folder a request names.
+   With a builder it also adds `with_open_hook`: before each open of a root the table does not hold in the server's
+   own folder, outside the table's lock, it asks `ProjectBuilder::catch_up_layer` to catch up each stale layer within
+   the fresh bound (`CODEGRAPH_FRESH_TIMEOUT_MS`); a layer still behind is opened anyway, and the read answers rule
+   11's guidance. The builder release hook releases only rows in the server's own folder. It sets the table's pin check
    (`server_host::pinned_open::root_is_pinned` on its state dir's registry), so the idle close keeps a pinned root
    (fork tools.ts:3059 has no mode gate). The machine server also opens pinned projects ahead of a call.
    That opener supplies the tools lane's `IndexedProject`, not the server's test stand-in.
@@ -230,12 +249,12 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `ccting project list\|seed\|register\|pin\|unpin\|remove` | `list [-j]` prints the registered projects: `-j` one object `{"projects": [...]}` (`{"projects": []}` when there are none; it reads no index, so it has no `completeness` or `indexState`), text one line each (`<root>  <flags>  registered <time>`, then `  repo <common dir>` when it has one) or the info line `No registered projects.`; `register <folder> --base <base> [--kind overlay\|index]` asks the machine server on its control connection (`codegraph/projectRegister`), reaching or starting it (rule 39); the server's builder checks the base (spec rule 11), records the folder's git common dir and registers the folder over the base, as an overlay unless `--kind index`, and never pins it; a folder or base that does not exist, a refusal (the builder's message) or a server it cannot reach is exit 1; `seed <path>` seeds the worktree from its nearest indexed sibling through the server's builder when a server runs, else its own builder (exit 0 indexed, 3 no sibling, 1 failed); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1, and one that is not a folder by `seed`; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
 | `ccting init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
 | `ccting index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
-| `ccting sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
+| `ccting sync [path]` | Asks the machine server's builder to sync the project, reaching or starting the server; the CLI never writes the index itself. Prints the builder's summary. A failed request is `Failed to sync: <message>`, and a project with no index `CodeGraph not initialized in <path>`, each exit 1. `--quiet` suppresses output and errors. |
 | `ccting uninit [path]` | Confirms, then removes the selected data directory and its owned git sync-hook blocks; `--force` skips confirmation. |
 | `ccting node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav), with commander's flags, answered by the machine server from the nearest index at or above `--path`: `node` text sends `codegraph_node` (`codegraph/cliToolCall`), the rest `codegraph/cliCommand` (`NavCliCommand`). `callees` text ends with one blank line, the completeness line when there is one, the `Stale:` lines and the `Index:` lines (spec rule 53), and its `--json` adds `completeness` when there is one, `indexState` and, when any, `staleFiles`; that completeness is rule 56's `incomplete-index` alone, only from an unfinished or unrecorded index, since `callees` is not a rule 45 answer; a symbol not found is the not-found line with the same end lines, or under `--json` one object of `message` and those members; `callers` is below. `impact` answers through `codegraph_impact`'s JSON: `--json` prints the tool's object; text is the fork's form with `[reached only through uncertain edges]` marks, then the completeness, `Stale:` and `Index:` lines; an empty radius says where it looked (spec rule 47): after the heading, `No impact found in the index for "<symbol>"`, or among several definitions a dim `  (no impact found in the index)`; `callers` and `callees` say the same of an empty list (`No callers found in the index for "<symbol>"`, `  (no callees found in the index)`); a non-numeric `--depth` leaves the tool's default. `files` text ends with a blank line, the completeness line when there is one (rule 56's `incomplete-index` alone, from an unfinished or unrecorded index), the `Stale:` lines and the `Index:` lines; `files -j` prints one object, `{"files": [...]}` (entries in the fork's field order: `path`, `isTest`, `language`, `nodeCount`, `size`, `errors`) then `completeness` when there is one, `indexState`, and `staleFiles` when a listed file is stale. Nothing indexed, and a `--filter` that matches nothing outside the partial folder, are guidance: the info line then the same end lines, or under `-j` one object of `message` and those members; a filter that matches nothing else is the info line and the end lines in text, and under `-j` the object with an empty `files`. `node -f <file> --symbols-only -j`/`--json` prints one JSON object `{path, indexed, symbols: [{name, kind, qualifiedName, startLine, endLine}]}`: every symbol of the file except file, import and export nodes, in start-line order, no row cap (`--limit`/`--offset` ignored); the file is looked up as the text form does; no match gives `indexed: false` and `[]`, exit 0; several matches exit 1; `--json` without a file or `--symbols-only` exits 1; node's help and its text form are the fork's, unchanged, except that from a partial folder `node` (text, and `--json` on stderr) and `files` (text, and `--json` on stderr) end with `PARTIAL_INDEX_SIGN`, and a `files --filter` that matches nothing outside the folder prints `outside_folder_text`; numeric flags give the fork's result for every input; `-h`/`--help` print commander's help on stdout, exit 0. |
 | `ccting implementations <symbol>` | The fork's `implementations` (server-cli-implementations, fork `codegraph.ts` 4fdda779:2898-3006) through `cli_nav::nav_commands::implementations_command`, answered by the machine server (`codegraph/cliCommand`) over graph's `build_type_hierarchy(.., false)` and `is_test_code`: each definition's subtypes with relation, location and `[test]`/`[synthesized]` tags; `-p`, `-f`/`--file`, `-d`/`--depth` (1-6, default 1), `-j`/`--json`; an unknown symbol or a non-type is an info line followed by the end lines (the completeness line when there is one, `Stale:`, `Index:`), or under `--json` one object of `message` and the state members (`completeness` when there is one, `indexState`, `staleFiles` when any; rule 53), exit 0; a found answer ends with the same end lines, and its JSON carries the same members after the fork's object. The completeness is rule 56's alone: `incomplete-index`, only from an unfinished or unrecorded index (`implementations` is not a rule 45 answer); uninitialized or failure exit 1. With `--file`, a miss outside a partial folder gets the outside-folder note (`file_miss_note_text`): `outside_folder_text`, then `Showing all definitions of "<symbol>" instead.`; a miss inside it gets the no-match note. From a partial folder an exit-0 answer carries the sign through `signed_answer`. |
 | `ccting cycles [path] [-j, --json]` | The fork's `cycles` (server-cli-cycles, fork 4fdda779 `src/bin/codegraph.ts:3148-3199`) over graph's `find_circular_dependencies`: groups of files that import each other, at most 12 files shown per group (`--json` prints `{count, cycles}` with all of them, then `completeness` (rule 56's `incomplete-index` alone, only from an unfinished or unrecorded index), `indexState`, and `staleFiles` when a file in a cycle is stale; the text ends with a blank line, that completeness line when there is one, the `Stale:` lines and the `Index:` lines); "No circular imports found" exits 0, any cycle exits 1 after the whole report, a project without an index exits 1 with "CodeGraph not initialized in <path>", and a failed open, read or close exits 1 with "cycles failed: <msg>", both on stderr. Entry `cli_nav::nav_commands::cycles_command`; the machine server answers (`codegraph/cliCommand`). |
-| `ccting status [path]` | The fork's status (4fdda779), answered by the machine server (`codegraph/cliCommand`, `StatusCliCommand`) from the nearest index at or above the path; the not-initialized answer (exit 0) is printed by the CLI. It reads the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Tessera wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. The JSON shows every key of the fork's, including `parsedFilesByLanguage` and `unparsedLanguages`. Not shown in text: the build stamps, the fork's index-state, re-index and framework warnings, health and parsed counts; "Index is up to date" does not check health. When a layer is not complete, the text has the completeness line and the JSON a `completeness` member after `index`. The text ends with one `Index: <revision> write <count>` line per layer; `-j` ends with `indexState`. No `Stale:` lines: status reports counts, not files. |
+| `ccting status [path]` | The fork's status (4fdda779), answered in the machine server (`codegraph/cliCommand`, `StatusCliCommand`) on the nearest initialized index at or above the path, opened through the server's open-project table; the CLI never opens or probes the index, and prints the not-initialized answer (exit 0) when the server finds none. It reads the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Tessera wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. The JSON shows every key of the fork's, including `parsedFilesByLanguage` and `unparsedLanguages`. Not shown in text: the build stamps, the fork's index-state, re-index and framework warnings, health and parsed counts; "Index is up to date" does not check health. When a layer is not complete, the text has the completeness line and the JSON a `completeness` member after `index`. The text ends with one `Index: <revision> write <count>` line per layer; `-j` ends with `indexState`. No `Stale:` lines: status reports counts, not files. |
 | `ccting checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint, answered by the machine server (`codegraph/cliCommand`, `CheckpointCliCommand`); exit 0 fresh, 3 not fresh, 1 on error. `--fresh` syncs only through the server's builder: it has the builder hold the root, then syncs until nothing is pending or `CODEGRAPH_FRESH_TIMEOUT_MS` passes, retrying a held writer lock to that bound; a sync still running then is waited for after the checkpoint is printed, up to `CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS`. No builder or a failed sync exits 1; nothing syncs in process. The text ends with the `Index:` lines (no `Stale:` lines); `-j` ends with `indexState`. |
 | `ccting explore <query...> [-p] [--max-files <n>]` | The fork's `explore` (server-cli-explore, fork 4fdda779 `codegraph.ts:1586`): `cli_nav::explore_commands::explore_command` sends `codegraph_explore` (`codegraph/cliToolCall`) and prints the server's answer (no session, so `codegraph_node` is not offered as a follow-up, as the fork's default surface); exit 1 on an error answer; from a partial folder a non-error answer ends with `PARTIAL_INDEX_SIGN` after a blank line. A NaN `--max-files` is left out (the handler's default). `--fresh`/`--checkpoint` are not served (unknown option), as for `query`. |
 | `ccting symbol <symbol>` / `symbols-in <file>` / `changed <paths...>` [-p] [--json] | Xiu Part A (spec rules 32, 38, 57). The machine server answers `codegraph_symbol`, `codegraph_symbols_in` and `codegraph_changed` (`codegraph/cliToolCall`). `--json` is the tool's object plus a newline. Text: the symbol's place, hash and source as the file's lines; a file's symbols one per line; `Accepted:`, `Refused:` and `Changed:` lines. Then a `Stale:` line per stale file and the `Index:` lines, read from the answer's `indexState` and `staleFiles`, which the tools add to every JSON answer (spec rule 53); `changed`'s plain-words answers (no builder, or a builder failure) name no state. A miss or a refused path exits 0; bad arguments exit 1 before the server is asked. |
@@ -279,9 +298,9 @@ An MCP number beyond f64 (an `offset` of `1e400`) is a JSON-RPC parse error, kno
   `--json` ends with `completeness`, `indexState` and, when any, `staleFiles`. `callers -j` on a symbol not found
   answers `{message, completeness, indexState}`.
 
-Full index and sync hold the selected database's `rebuild.pid`, ask the existing machine server to release the
-canonical project root, then take `writer.pid` (`with_released_index_writer`): index through owner discard/build,
-sync through sync's `sync_project_index`, which leaves locks to its caller. No server is stopped. Failed release
+Full index holds the selected database's `rebuild.pid`, asks the existing machine server to release the
+canonical project root, then takes `writer.pid` (`with_released_index_writer`) and runs owner discard/build. Sync
+takes no lock: it is a request to the builder (`request_project_sync`). No server is stopped. Failed release
 confirmation refuses the work (fails closed); owned-lock cleanup is attempted on normal/error returns and is best
 effort. Init takes the writer slot for its work. Init/index supervise owner progress and database/WAL changes, abort on parent
 or host loss, and stop/join the watches when work ends; sync has no additional command supervisor.
@@ -352,8 +371,13 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
   `codegraph/indexWrite` is a control request, CLI hello only: it is answered only on the codegraph CLI's control
   connection (a hello with `control: 1` and no `launchDir`); any other session gets InvalidRequest
   "codegraph/indexWrite is only for the codegraph CLI". `codegraph/indexWrite {op, root}` routes `op:"sync"` and `op:"seed"` to the engine's builder. A sync answers
-  `{routed:true, result:{filesChanged}}`, a seed `{routed:true, result:<SeedOutcome>}` (a failed seed too);
-  `{routed:false, reason}` (no builder, builder not running, a sync of a root the builder does not hold, or another op); or an error whose `data.errorName` is `LockUnavailableError` for a held lock and `Error` for any other sync failure; invalid params and the control refusal carry no `data`.
+  `{routed:true, result:{filesChanged, sync}}`, `filesChanged` the files the sync added, modified or removed and
+  `sync` the builder's whole result (`SyncAnswer`). A root the builder does not hold is held (`ensure`) and synced
+  again. A root another writer owns is a `LockUnavailableError` worded by `writer_lock_held_message`. A seed answers
+  `{routed:true, result:<SeedOutcome>}` (a failed seed too). `{routed:false, reason}` means another op, no builder,
+  a builder not running, or a root still not held after that; any other sync failure is an error whose
+  `data.errorName` is `LockUnavailableError` for a held lock and `Error` otherwise; invalid params and the control
+  refusal carry no `data`.
 - Every tool call requires nonblank string `projectPath`. Missing/invalid paths and outside-anchor
   paths produce guidance as tool text rather than throwing an access-control exception.
   Unknown tool names are rejected before this guard, so the rule does not invent missing handlers.
@@ -370,12 +394,14 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 - Without an explicit allowlist, default tools are listed and every registered tool is callable.
   An explicit allowlist replaces the listing and restricts calls to named short tool names.
   A proxy sends its own launcher's value, not the environment of whichever client started the server.
-- `OpenProjects::open` keys canonical roots and serializes first opens. Calls share handles across
-  sessions. Idle close skips handles still used by calls and, once `set_pin_check` is set (`serve_engine`
+- `OpenProjects` keys rows by canonical root and data folder. `open` and `release` act on the server's own
+  folder's row, `open_in` and `release_in` on a named folder's row. Opens serialize first opens. Calls share
+  handles across sessions. Idle close skips handles still used by calls and, once `set_pin_check` is set (`serve_engine`
   sets it in every engine with a state dir), pinned roots; the check runs outside the table lock and its answer is recorded on the
   row for `next_due`. No fixed open-project count cap is applied.
 - `OpenProjects::release` removes the table entry, waits for existing users of that handle, then
-  invokes its release hook, even if the root was not in the table. Another call may open a new handle.
+  tells its release hook the released root with its folder key, even when the table did not hold it. Another call
+  may open a new handle.
   `codegraph/releaseProject` replies after release returns and is not checked against a session anchor.
   `codegraph/indexWrite`, on the CLI's control connection, replies when the sync or seed is done and its root is not checked against an anchor either.
 
@@ -495,7 +521,7 @@ Folders below are under `crates/{host-lock,server-core,server-host}/src/`; each 
 | `protocol/` | JSON-RPC envelopes, MCP methods, tool contracts and registry dispatch. |
 | `proxy/` | Find/start server, handshake, forwarding, offline errors and reconnection. |
 | `supervise/` | Startup-input alarm and liveness-watchdog backstops. |
-| `writer/` | Project writer/rebuild lock records and ownership checks used by sync. |
+| `writer/` | Project writer/rebuild lock records and ownership checks used by sync; `process_index_folder`, the process's own index folder. |
 
 `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/` holds the command parsers, launch modes, environment and terminal presentation;
 `crates/cli-botlink/src/botlink/` holds the single-operation transports (socket and HTTP) and argument handling.
@@ -561,14 +587,14 @@ These are responsibility mappings, not claims that every fork feature is registe
 - **Project config:** the CLI passes `IndexOptions::default()` (`scan: None`), so sync's shared entry points
   load the project root's `codegraph.json` once per build or sync (sync-scan-config), as the builder and
   watcher do. The CLI has no loader of its own (S-23).
-- **Selected database, legacy identity:** CLI maintenance selects one database target and keeps the scan
-  root separate. It threads that one file through discard, build, sync, supervision, locks, identity checks
-  and ownership-checked cleanup. The public `writer` functions use root-based identity:
-  `read_index_identity` reads `.codegraph/codegraph.db` under the project root, and the copied-index rule
-  exempts a recorded root whose `.codegraph` directory or database matches that identity, as in the fork. That is
-  not whole-server identity parity, which stays an open point. PID-owned cleanup keeps the existing
-  ownership rules, with no stronger replacement-file guarantee. The selected-target and cleanup-drift
-  proofs are deterministic tests, not a WSL run.
+- **Selected database, process folder identity:** CLI maintenance selects one database target and keeps the scan
+  root separate. It threads that one file through discard, build, supervision, locks, identity checks
+  and ownership-checked cleanup. `read_index_identity` reads `database_path_in(root, process_index_folder())`, the
+  project's `tessera.db` in the process's own folder (`CODEGRAPH_DIR`; `.codegraph`, or `.codegraph-wsl` on a fresh
+  WSL Windows-drive project, when unset). The copied-index rule probes that same folder; the `_at_path`/`_in` forms
+  judge the folder the caller names. That is not whole-server identity parity, which stays an open point.
+  PID-owned cleanup keeps the existing ownership rules, with no stronger replacement-file guarantee. The
+  selected-target and cleanup-drift proofs are deterministic tests, not a WSL run.
 
 - **Ensure outcomes and metadata boundary:** the server-owned `ProjectBuilder` outcome propagates
   `Ready`/`Building`/`None` to session dispatch. No ensure is asked when the anchor refuses the selected index, so a

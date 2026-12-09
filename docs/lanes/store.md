@@ -151,8 +151,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     moves once; the content revision moves only when the batch changes index content.
   - Copied-in mark (rule 55): `COPIED_IN_KEY` (`"copied_in"`) marks an index copied in from a sibling whose catch-up
     has not finished. `Store::mark_copied_in(updated_at)` sets it in its own commit, moving neither revision; on an
-    overlay handle it writes the overlay's own; a reader is `ReadOnly`. `Store::copied_in() -> bool` reads this
-    store's own mark; `LayeredStore::copied_in()` reads the overlay's own after the pin check (`StaleLayer`). Read it
+    overlay handle it writes the overlay's own; a reader is `ReadOnly`. `Store::copied_in() -> Result<bool,
+    StoreError>` reads this store's own mark; `LayeredStore::copied_in()` reads the overlay's own after the pin check
+    (`StaleLayer`). Read it
     inside `read_one_state`: the layer stamps carry each layer's mark, so setting or clearing it sends the read round
     (rule 54). It is cleared by the first finished job (`finish_index_job`, `finish_index_job_removing`, on `Store`
     and `LayeredStore`, in the write that raises the count and clears the incomplete mark) and by

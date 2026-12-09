@@ -120,7 +120,10 @@ Test-only items are not listed.
   changed files over its base through the overlay write handle. The pin and the build-under-way mark are written in
   one write before any row; resolution is off and there is no search sink. `finish_overlay` (`finish_overlay.rs`):
   finishes a build its mark shows stopped, by syncing again; `None` when no build is under way. `OVERLAY_BUILD_KEY`
-  (`overlay_build_key.rs`): the overlay's mark of a build under way. `fold_in` (`fold_in.rs`): folds the paths changed
+  (`overlay_build_key.rs`): the overlay's mark of a build under way. A sync of an overlay layer that is cancelled
+  partway leaves its marks. A catch-up leaves both the layer's incomplete mark and `OVERLAY_BUILD_KEY`; a direct
+  `sync_paths` leaves the incomplete mark only. The next catch-up or sync finishes the work and clears them
+  (`crates/tessera/tests/sync/overlay_wire.rs` cancel rows). `fold_in` (`fold_in.rs`): folds the paths changed
   between the base's recorded commit and HEAD, and the uncommitted paths it held and those dirty now, into the base;
   `None` when no fold is under way and HEAD is the base's recorded commit, the scope digest differs, or no path changed and none is dirty or held. Before its first row write, and only for a fold that writes one, it begins its job and marks the fold (`FOLD_IN_KEY`)
   under the incomplete mark, and keeps naming its last finished revision; a resumed fold, or one that heals a zero-node row, is begun at its start. A fold that writes no row
@@ -229,7 +232,8 @@ Test-only items are not listed.
   `BuilderClient`, `BuilderClientOptions`, `BuilderClientTimings` (the server's side); `BuilderClient::sync_paths`;
   `BuilderClient::register(root, base, kind)`: registers `root` over `base` as a `kind` layer in the builder and answers
   the `RegisteredProject`; refusals carry the registry's message.
-- **index (path scope):** `path_scope`, `ScopeVerdict` (`ScopeVerdict::of`): whether sync takes one named path.
+- **index (path scope):** `path_scope_in` (the index folder named or the default), `ScopeVerdict`
+  (`ScopeVerdict::of`): whether sync takes one named path.
 - **queue/:** `BuilderQueue`, `BuilderQueueError`, `BUILDER_QUEUE_FILENAME` (`builder_queue.rs` and siblings);
   `JobKind`, `QueuedJob`, `QueueState`; `QueueClock`, `SystemClock`; `BUILDER_LEASE_TTL` (3 s,
   `builder_lease_ttl.rs`, re-exported for `builder_process`).
@@ -243,14 +247,14 @@ Test-only items are not listed.
   build-id calls, its stored-object read and `remote_refs` are unbounded (ccvcslib's `Vcs` doc names them). Sync's production callers get their
   `Vcs` from `shared::git::default_vcs()`; builder-process's Kit release check builds its own `GitVcs::under`.
 - **crate `vcs`** (sync's): its `src/` holds only `lib.rs`, one `pub use` that re-exports the part of ccvcslib
-  v0.6.3's public surface (the workspace pins tag `v0.6.3`) this workspace uses: `Vcs` with its reads trait
-  `VcsReads`, `GitVcs`, `GitEnvPolicy`, `VcsError`, `VcsFailure`, the ignore-rule answer types `IgnoreRuleFile` and
-  `IgnoreRole`, and the other answer types. `CallControl` and `GitVcsUnder`: `GitVcs::under` gives a `GitVcsUnder`
-  that implements `Vcs` and answers `VcsError::Stopped`. It spawns nothing
+  v0.6.3's public surface (the workspace pins tag `v0.6.3`) this workspace uses: `Vcs`, `GitVcs`, `GitEnvPolicy`,
+  `VcsError`, `VcsFailure`, the ignore-rule answer types `IgnoreRuleFile` and `IgnoreRole`, the other answer types,
+  and `CallControl`, the deadline and cancel handle a `GitVcs::under` call runs under. It spawns nothing
   itself. Tools' version-control calls go through ccvcslib:
   tool-support calls it directly (as do the `shared::git` helpers it uses), tool-blast and tool-orphans through
-  `default_vcs`. Every sync read of version-control state goes through ccvcslib v0.6.3 (`locate_repository` and
-  `judged_worktree` through `Vcs::worktree_link`, the scope digest through `ignore_rule_files_by_role`).
+  `default_vcs`. Every sync read of version-control state goes through ccvcslib v0.6.3 (`locate_repository` through
+  `Vcs::worktree_link` and `Vcs::shared_store`, `judged_worktree` through `Vcs::worktree_link`, the scope digest
+  through `ignore_rule_files_by_role`).
   builder-process's `build.rs` runs `git describe` at build time; it is a build step, not shipped code, so it is
   outside rule 19. The
   watcher's `.git` name tests are path filters, not version-control reads. `VcsError::Failed`
@@ -351,6 +355,8 @@ where
 `BuilderProcessOptions` (`builder_process_options.rs:10-20`) has the fields `service: BuilderServiceOptions`,
 `exit_grace: Duration`, `queue_busy_wait: Duration` and `queue_retry: Duration`. With `queue_busy_wait`, a dead
 builder's lease is waited out for its 3 s TTL plus 1 s (4 s); the client's up wait is the fork's 8 s (S-52).
+`builder_process::stand_in_builder` (compiled for tests and under the `test-support` feature) is test support: it runs a
+`/bin/sh` stand-in builder through a client, for other crates' tests too.
 
 The builder's shutdown follows the fork (S-64, sync-builder-ends-with-server; fork 4fdda779
 `builder/main.ts:148-175`, `service.ts:190-206`):
@@ -407,6 +413,17 @@ A database file there that is neither an index nor left without its schema (`sto
 or SQLite with no schema) answers `Error` naming its path, and nothing is touched: no data folder, no `.gitignore`, no discard.
 The remedy text is the server's (`cli-index foreign_db_remedy`), given before routing. A schemaless file is discarded and the
 root builds as a new one.
+The `index` request takes an optional `quiet` (absent means false); the clients are `BuilderClient::index(root, quiet)` and
+`index_in(root, folder, quiet)`.
+`init` and `index` hold the folder's `writer.pid` from before the build until after `errors.log` is written. After a build
+with errors they write `errors.log`, and after a clean one they remove it, as the CLI does; `index` with `quiet: true` leaves
+`errors.log` untouched. `removeIndex` refuses with 'Another index rebuild is already in progress.' when another process holds
+`rebuild.pid`, and with the held-writer message when another live process holds `writer.pid`; in both cases nothing is
+deleted. Otherwise it holds `writer.pid` through the deletion.
+A builder job that panics is caught: it ends as Failed with the panic's message, its End line is logged, it is finished in
+the queue, and the runner goes on to the next job. A cold build that panics also frees `rebuild.pid` and counts as a failed
+build. The builder's `init` takes the folder's `writer.pid` right after it claims the root and before it readies it, so it
+discards a schemaless database only under that lock; another live writer refuses `init` with nothing touched.
 
 The maintenance window (R-15, R-19, sync-maintenance-job). The server's entry is
 `BuilderClient::run_maintenance(&self) -> Result<MaintenanceReport, WatchSyncError>` (op `runMaintenance`). It has
@@ -477,7 +494,7 @@ again when a scope file changes (`watch_options.rs:15-16`).
 | `index/` | Cold build: `index_repo`, extraction pool, bundle writes, resolution step, synthesis step, progress and results. |
 | `policy/` | Watch policy: whether the watcher runs, WSL and Windows-drive checks, debounce override. |
 | `project_index/` | Shared build, sync and discard; scan policy; search settlement; project errors. |
-| `queue/` | The job queue on a QueueKit file: job kinds, coalescing, retry, cancel, status. |
+| `queue/` | The job queue on a QueueKit file: job kinds, coalescing, retry, status. |
 | `search/` | The `SearchSink` seam, its no-op and recording sinks, the sidecar call points. |
 | `watch_sync/` | The watcher joined to the engine: sync scheduling, retry and degrade, re-arm, pending files. |
 | `watcher/` | The live watcher: `notify` setup, debounce, scope filter, git-operation holds, degrade. |
