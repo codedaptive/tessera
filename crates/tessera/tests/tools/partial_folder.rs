@@ -173,6 +173,38 @@ fn zit_orphans_unheld_sparse() {
 }
 
 #[test]
+fn zit_reachable_sparse_shape_follows_index_state() {
+    let fixture = project(false);
+    let p = fixture.open();
+    assert!(!is_partial_index(&p));
+    git(fixture.root(), &["sparse-checkout", "set", "inside"]);
+
+    let args = json!({"symbol":"alpha", "format":"json"});
+    let result = ::tool_orphans::handlers::reachable::answer_reachable(
+        &p, args.as_object().unwrap(), None,
+    );
+    assert!(!result.is_error, "{:?}", result.content);
+    let value: serde_json::Value = serde_json::from_str(&result.content[0].text).unwrap();
+    assert_eq!(value["from_outside"], false, "{value}");
+}
+
+#[test]
+fn zit_reachable_keeps_a_pending_store_error() {
+    let fixture = project(false);
+    let p = fixture.open();
+    p.graph().record_error(::store::StoreError::ReadOnly);
+    let args = json!({"symbol":"alpha", "format":"json"});
+    let result = ::tool_orphans::handlers::reachable::answer_reachable(
+        &p, args.as_object().unwrap(), None,
+    );
+    assert!(result.is_error, "{}", result.content[0].text);
+    assert!(
+        result.content[0].text.contains("Error: Tool execution failed: the index was opened for reading; writes need the builder"),
+        "{}", result.content[0].text
+    );
+}
+
+#[test]
 fn zit_reachable_unheld_sparse() {
     let fixture = project(true);
     let args = json!({"symbol":"alpha", "format":"json"});

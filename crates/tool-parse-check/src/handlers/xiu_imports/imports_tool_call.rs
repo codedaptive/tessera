@@ -1,7 +1,7 @@
 //! `Tool` methods: shared admission, then `answer_imports` on the project it opened.
 //!
-//! No sibling test: it only hands the opened project to `handle_imports` or `answer_imports`. No test calls it
-//! through the tool registry; the integration tests call `answer_imports` directly.
+//! No sibling test: it only hands the opened project to `handle_imports` or `answer_imports`.
+//! `zit_imports_rust_use_statements` (crates/tessera/tests/server/xiu_part_c.rs) calls `call` through the tool registry.
 
 use super::{answer_imports, handle_imports, imports_tool::ImportsTool};
 use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};

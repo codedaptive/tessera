@@ -69,6 +69,64 @@ fn zit_orphans_unresolved_reason_counts_each_reference_once_and_lists_names_once
 }
 
 #[test]
+fn zit_orphans_unresolved_reason_counts_overlapping_reference_sets() {
+    let repo = BlastRepo::new("orphans-completeness-overlap");
+    repo.write("src/strategy.rs", r#"
+        pub enum Strategy { Literal(LiteralStrategy), Prefix(PrefixStrategy), Suffix(SuffixStrategy) }
+        use self::Strategy::*;
+        pub struct LiteralStrategy;
+        pub struct OtherStrategy;
+        pub struct PrefixStrategy;
+        impl PrefixStrategy { pub fn is_match(&self, x: &str) -> bool { x.len() > 1 } }
+        pub struct SuffixStrategy;
+        impl SuffixStrategy { pub fn is_match(&self, x: &str) -> bool { x.len() > 2 } }
+        pub fn matches(strategy: &Strategy, x: &str) -> bool {
+            match *strategy {
+                Prefix(ref s) => s.is_match(x),
+                _ => false,
+            }
+        }
+    "#);
+    repo.commit("base");
+    repo.git(&["tag", "base"]);
+    repo.write("src/extra.rs", r#"
+        use crate::strategy::{LiteralStrategy, Strategy};
+        use crate::strategy::Strategy::*;
+        impl LiteralStrategy {
+            pub fn is_match(&self, strategy: &Strategy, x: &str) -> bool {
+                match *strategy {
+                    Prefix(ref s) => s.is_match(x),
+                    _ => false,
+                }
+            }
+        }
+    "#);
+    repo.write("src/extra_match.rs", r#"
+        use crate::strategy::{OtherStrategy, Strategy};
+        use crate::strategy::Strategy::*;
+        impl OtherStrategy {
+            pub fn is_match(&self, strategy: &Strategy, x: &str) -> bool {
+                match *strategy {
+                    Prefix(ref s) => s.is_match(x),
+                    _ => false,
+                }
+            }
+        }
+    "#);
+    repo.commit("add symbols");
+    repo.index();
+    let args = json!({"base": "base", "format": "json"});
+    let result = handle_orphans(&repo.project(), args.as_object().unwrap(), None);
+    assert!(!result.is_error, "{:?}", result.content);
+    let answer: Value = serde_json::from_str(&result.content[0].text).unwrap();
+    let guessed: Vec<_> = answer["guessed"].as_array().unwrap().iter()
+        .map(|entry| (&entry["name"], &entry["unresolvedCount"]))
+        .collect();
+    assert_eq!(guessed, vec![(&json!("is_match"), &json!(2)), (&json!("is_match"), &json!(2))], "{answer}");
+    assert_eq!(answer["completeness"], json!({"complete": false, "reasons": [{"kind": "unresolved", "detail": "3 unresolved references named is_match"}]}), "{answer}");
+}
+
+#[test]
 fn zit_orphans_dynamic_reason_uses_indexed_method_metadata_and_owners() {
     let repo = BlastRepo::new("orphans-completeness-dispatch");
     repo.write("src/Api.java", "interface Api {\n}\n");

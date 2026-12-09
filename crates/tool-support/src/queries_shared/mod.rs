@@ -98,3 +98,7 @@ mod edge_marks_json_tests;
 mod edge_marks_text_tests;
 #[cfg(test)]
 mod mark_edge_tests;
+#[cfg(test)]
+mod edge_marks_tests;
+#[cfg(test)]
+mod suspect_confidence_cutoff_tests;

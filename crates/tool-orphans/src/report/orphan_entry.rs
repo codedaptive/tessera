@@ -1,4 +1,4 @@
-//! `OrphanEntry`: one added symbol nothing uses.
+//! `OrphanEntry`: one added symbol with no callers found.
 
 /// The fork's `OrphanEntry`: an added symbol with its node id, kind, file and `L<start>-L<end>` span.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
