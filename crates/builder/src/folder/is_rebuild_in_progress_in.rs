@@ -2,17 +2,25 @@
 
 use std::path::Path;
 
-use host_lock::lockfile::is_process_alive;
-use host_lock::writer::{is_rebuild_in_progress, REBUILD_LOCK_FILE};
+use host_lock::writer::{
+    is_rebuild_in_progress, is_rebuild_in_progress_at_path, read_index_identity_at_database,
+    REBUILD_LOCK_FILE,
+};
+use store::location::database_path_in;
 
-use super::{named_folder, read_writer_lock_in};
+use super::{lock_path_in, named_folder};
 
-/// For the default folder, host_lock's `is_rebuild_in_progress`. For a named folder, whether that folder's
-/// `rebuild.pid` (`read_writer_lock_in`) names another live process, as host_lock judges its own.
+/// For the default folder, host_lock's `is_rebuild_in_progress`. For a named folder, host_lock's
+/// `is_rebuild_in_progress_at_path` on that folder's `rebuild.pid`, its record judged (copied index, reused PID)
+/// against that folder's database identity.
 pub(crate) fn is_rebuild_in_progress_in(root: &Path, folder: Option<&str>) -> bool {
-    if named_folder(folder).is_none() {
+    let Some(name) = named_folder(folder) else {
         return is_rebuild_in_progress(root);
-    }
-    read_writer_lock_in(root, folder, REBUILD_LOCK_FILE)
-        .is_some_and(|lock| lock.pid != std::process::id() && is_process_alive(lock.pid))
+    };
+    is_rebuild_in_progress_at_path(
+        root,
+        &lock_path_in(root, folder, REBUILD_LOCK_FILE),
+        Some(name),
+        || read_index_identity_at_database(&database_path_in(root, Some(name))),
+    )
 }
