@@ -9,7 +9,7 @@ use crate::report::OrphansReport;
 use crate::store::orphans_store_over;
 use ::server_core::projects::ProjectHandle;
 use ::shared::git::default_vcs;
-use ::store::{EdgeReads, FileReads, NodeReads, ReferenceReads, StateRead, StoreError};
+use ::store::{EdgeReads, FileReads, NodeReads, ReferenceReads, StateRead, StoreError, SyncReads};
 use ::tool_support::completeness::{stale_files, unheld_paths, used_records};
 use ::tool_support::handlers::{one_state_json, one_state_text, stale_layer_read};
 use ::tool_support::project::IndexedProject;
@@ -52,9 +52,9 @@ pub fn orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<Stri
 }
 
 /// `orphans_text`'s answer over any version control, store reads and text search: the seam the unit tests drive over
-/// fakes. `reads` serves both the orphan queries and the index-currency file reads; `unheld` is the count of paths
-/// the project's sparse folder does not hold, passed to `run_orphans`.
-pub(super) fn orphans_text_over<R: NodeReads + EdgeReads + ReferenceReads + FileReads>(
+/// fakes. `reads` serves the orphan queries, the index-currency file reads and the walk counts' metadata; `unheld` is
+/// the count of paths the project's sparse folder does not hold, passed to `run_orphans`.
+pub(super) fn orphans_text_over<R: NodeReads + EdgeReads + ReferenceReads + FileReads + SyncReads>(
     vcs: &dyn Vcs,
     reads: &R,
     search: &dyn Fn(&str, usize) -> Result<SearchHits, String>,
@@ -65,7 +65,7 @@ pub(super) fn orphans_text_over<R: NodeReads + EdgeReads + ReferenceReads + File
     let io = |merge_base: &Revision| -> Box<dyn OrphansIo + '_> {
         Box::new(OrphansIoOver { vcs, root, merge_base: merge_base.clone(), search })
     };
-    run_orphans(vcs, &orphans_store_over(reads), reads, &io, root, args, unheld)
+    run_orphans(vcs, &orphans_store_over(reads), reads, reads, &io, root, args, unheld)
 }
 
 /// The paths of the files `report` lists, with repeats: the orphaned entries' files, then per guessed entry its own

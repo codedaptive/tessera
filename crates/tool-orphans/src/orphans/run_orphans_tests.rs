@@ -25,7 +25,7 @@ fn run(vcs: &FakeVcs, store: &FakeStore, io: &FakeIo, base: Option<&str>, format
 }
 
 fn run_unheld(vcs: &FakeVcs, store: &FakeStore, io: &FakeIo, base: Option<&str>, format: Option<&str>, unheld: usize) -> OrphansAnswer {
-    run_orphans(vcs, store, &FakeFileReads, &|_| Box::new(BorrowedIo(io)), Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: format.map(str::to_string) }, unheld).unwrap()
+    run_orphans(vcs, store, &FakeFileReads, &FakeFileReads, &|_| Box::new(BorrowedIo(io)), Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: format.map(str::to_string) }, unheld).unwrap()
 }
 
 #[test]
@@ -33,7 +33,7 @@ fn run_orphans_calls_factory_once_with_trimmed_merge_base() {
     let revisions = RefCell::new(Vec::new());
     let vcs = FakeVcs { ancestor: Some(" 0123456789abcdef\n".into()), ..Default::default() };
     let io = FakeIo::default();
-    let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &|revision: &Revision| {
+    let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &FakeFileReads, &|revision: &Revision| {
         revisions.borrow_mut().push(revision.0.clone());
         Box::new(BorrowedIo(&io))
     }, Path::new("/fixture"), &OrphansArgs { base: Some("base".into()), format: None }, 0).unwrap();
@@ -54,7 +54,7 @@ fn run_orphans_does_not_call_factory_on_guidance_failures() {
     for (vcs, base) in cases {
         let calls = RefCell::new(Vec::new());
         let io = FakeIo::default();
-        let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &|revision: &Revision| {
+        let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &FakeFileReads, &|revision: &Revision| {
             calls.borrow_mut().push(revision.0.clone());
             Box::new(BorrowedIo(&io))
         }, Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: None }, 0).unwrap();

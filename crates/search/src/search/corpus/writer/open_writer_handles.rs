@@ -13,7 +13,8 @@ use crate::search::corpus::sidecar_storage::sidecar_storage;
 
 /// Open the sidecar at `sidecar` for writing, creating it when missing. A sidecar a newer Tessera wrote is refused
 /// (`check_sidecar_version`) before the Kit's `open` writes this version's tables into it, migrating an older one. The delta tier is not opened here:
-/// the handles start with no delta, and the first `commit` opens (and so creates) it (`WriterHandles::open_delta`).
+/// the handles start with no delta, and the first `commit` opens (and so creates) it (`WriterHandles::open_delta`),
+/// or a rebuild that finds one opens it to empty.
 pub(super) fn open_writer_handles(sidecar: &Path) -> Result<WriterHandles, String> {
     let storage = sidecar_storage(sidecar, WRITER_BUSY_TIMEOUT_SECS)?;
     check_sidecar_version(&storage, sidecar)?;

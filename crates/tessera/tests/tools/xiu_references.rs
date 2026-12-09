@@ -51,6 +51,23 @@ fn zit_xiu_references_stale_file_omits_places() {
     assert!(result["completeness"]["reasons"].as_array().unwrap().iter().any(|r| r["kind"] == "stale"));
 }
 
+#[cfg(unix)]
+#[test]
+fn zit_xiu_references_stale_symlink_names_link() {
+    let repo = repo();
+    let outside = ::shared::test_support::TempDir::new("xiu-references-outside");
+    let target = outside.join("b.rs");
+    let link = repo.root().join("src/b.rs");
+    std::fs::rename(&link, &target).unwrap();
+    std::os::unix::fs::symlink(&target, &link).unwrap();
+    std::fs::write(&target, "use crate::a::helper as h;\n// edited outside\npub fn caller() { h(); }\n").unwrap();
+
+    let result = answer(&repo, answer_references, json!({"symbol":"src/a.rs::helper", "format":"json"}));
+    let files = result["files"].as_array().unwrap();
+    assert!(files.contains(&json!({"file":"src/b.rs", "hash":null, "stale":true})), "{result}");
+    assert!(!files.iter().any(|file| file["file"] == target.to_str().unwrap()), "{result}");
+}
+
 macro_rules! rows {
     ($(($test:ident, $id:expr, $files:expr, $expected:expr, $no_place:expr)),+ $(,)?) => {
         $(#[test] fn $test() { check_references($id, $files, &$expected, $no_place); })+

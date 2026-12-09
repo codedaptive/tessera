@@ -1,4 +1,5 @@
-//! `admit_writer_sidecar`: the writer's read-only look at its sidecar, creating and writing nothing.
+//! `admit_writer_sidecar`: the writer's read-only look at its sidecar, which creates no sidecar; its only write to it is SQLite's crash recovery of a hot
+//! `-journal`, and an empty `-wal` and `-shm` may appear beside it.
 
 use std::path::Path;
 use std::sync::Arc;

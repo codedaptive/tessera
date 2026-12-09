@@ -1,5 +1,3 @@
-use std::path::Path;
-
 use ::server_core::protocol::ToolResult;
 use ::store::{IndexCompletion, LayerId, LayerState, StateRead};
 
@@ -14,6 +12,20 @@ fn state(path: &str, revision: Option<&str>, writes: u64) -> LayerState {
         completion: IndexCompletion::Complete,
     }
 }
+
+fn two_layers(base_revision: Option<&str>) -> Vec<LayerState> {
+    vec![state("/wt/.tessera/tessera.db", Some("top"), 3), state("/main/.tessera/tessera.db", base_revision, 7)]
+}
+
+fn three_layers() -> Vec<LayerState> {
+    vec![
+        state("/wt/.tessera/tessera.db", Some("top"), 3),
+        state("/mid/.tessera/tessera.db", Some("middle"), 5),
+        state("/main/.tessera/tessera.db", Some("base"), 7),
+    ]
+}
+
+const TOP: &str = "/wt/.tessera/tessera.db";
 
 const GUIDANCE: &str = "The index layer for /wt is being brought up to date over its base's new revision base, so it \
                         has no answer yet: call again shortly.";
@@ -37,10 +49,11 @@ const INDEX_STATE: &str = r#"  "indexState": [
 #[test]
 fn stale_layer_answer_is_the_catch_up_guidance_with_the_stacks_state() {
     type Render = fn(StateRead<OneStateAnswer>, &[String]) -> ToolResult;
-    let rows: [(&str, Option<&str>, bool, Render, String); 6] = [
+    let rows: [(&str, &str, Vec<LayerState>, bool, Render, String); 8] = [
         (
             "judged text",
-            Some("base"),
+            TOP,
+            two_layers(Some("base")),
             true,
             one_state_text,
             format!(
@@ -50,14 +63,16 @@ fn stale_layer_answer_is_the_catch_up_guidance_with_the_stacks_state() {
         ),
         (
             "unjudged text",
-            Some("base"),
+            TOP,
+            two_layers(Some("base")),
             false,
             one_state_text,
             format!("{GUIDANCE}\n\nIndex: top write 3\nIndex: base write 7"),
         ),
         (
             "judged json",
-            Some("base"),
+            TOP,
+            two_layers(Some("base")),
             true,
             one_state_json,
             format!(
@@ -69,14 +84,16 @@ fn stale_layer_answer_is_the_catch_up_guidance_with_the_stacks_state() {
         ),
         (
             "unjudged json",
-            Some("base"),
+            TOP,
+            two_layers(Some("base")),
             false,
             one_state_json,
             format!("{{\n  \"message\": \"{GUIDANCE}\",\n{INDEX_STATE}\n}}"),
         ),
         (
             "judged text, base with no revision",
-            None,
+            TOP,
+            two_layers(None),
             true,
             one_state_text,
             format!(
@@ -86,18 +103,37 @@ fn stale_layer_answer_is_the_catch_up_guidance_with_the_stacks_state() {
         ),
         (
             "unjudged text, base with an empty revision",
-            Some(""),
+            TOP,
+            two_layers(Some("")),
             false,
             one_state_text,
             format!("{NO_REVISION_GUIDANCE}\n\nIndex: top write 3\nIndex: no revision write 7"),
         ),
+        (
+            "judged text, three layers, middle behind",
+            "/mid/.tessera/tessera.db",
+            three_layers(),
+            true,
+            one_state_text,
+            "The index layer for /mid is being brought up to date over its base's new revision base, so it has no \
+             answer yet: call again shortly.\n\nMay be missing edges: query not run: the index layer for /mid is \
+             being brought up to date over its base's new revision base\nIndex: top write 3\nIndex: middle write \
+             5\nIndex: base write 7"
+                .to_string(),
+        ),
+        (
+            "unjudged text, three layers, top behind",
+            TOP,
+            three_layers(),
+            false,
+            one_state_text,
+            "The index layer for /wt is being brought up to date over its base's new revision middle, so it has no \
+             answer yet: call again shortly.\n\nIndex: top write 3\nIndex: middle write 5\nIndex: base write 7"
+                .to_string(),
+        ),
     ];
-    for (name, base_revision, judged, render, expected) in rows {
-        let states = vec![
-            state("/wt/.tessera/tessera.db", Some("top"), 3),
-            state("/main/.tessera/tessera.db", base_revision, 7),
-        ];
-        let answer = stale_layer_answer(Path::new("/wt"), states, judged);
+    for (name, behind, states, judged, render, expected) in rows {
+        let answer = stale_layer_answer(&LayerId::new(behind), states, judged);
         assert_eq!(render(answer, &[]).content[0].text, expected, "{name}");
     }
 }

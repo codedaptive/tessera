@@ -9,8 +9,7 @@ use ::store::LayerState;
 use std::path::Path;
 
 /// `revision_moved` over the program's `Vcs` (`default_vcs`), so a caller with no dependency on it can ask. A `root`
-/// that does not exist (the folder itself is gone) is not moved, and the `Vcs` is not asked: only a folder that is
-/// there can have no revision (server spec rule 55).
+/// that does not exist (the folder itself is gone) is not moved, and the `Vcs` is not asked.
 pub fn folder_revision_moved(root: &Path, states: &[LayerState]) -> Option<RevisionMove> {
     if !root.exists() {
         return None;

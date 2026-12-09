@@ -16,8 +16,8 @@
 //! `deprioritize` patterns per call to damp ranking without excluding matching paths.
 //! `IndexedProject::has_base` says whether it is an overlay over a base.
 //! `IndexedProject::read_state` runs a read of the project wholly within one state of its index (a `StateRead`).
-//! `IndexedProject::stale_layer_states` gives an overlay stack's layer states when a layer's pin no longer matches
-//! the layer below, so a tool answers the catch-up guidance in place of entries.
+//! `IndexedProject::stale_layer_states` gives the layer that is behind and an overlay stack's layer states when a
+//! layer's pin no longer matches the layer below, so a tool answers the catch-up guidance in place of entries.
 //! `IndexedProject::segment_matches` returns the segment vocabulary's names for prompt words, each verified against
 //! the store as a `SegmentMatch` with its representative definition; explore's segment seeds are their names.
 

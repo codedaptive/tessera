@@ -4,12 +4,13 @@ use std::path::Path;
 
 use ::graph::graph::reader::GraphReader;
 use ::shared::NodeKind;
+use ::shared::test_support::TempDir;
 use ::store::location::database_path_in;
 use ::store::{LayeredStore, Store, StoreBatch};
 use ::tool_support::project::{open_indexed_project_over_in, with_indexed_project, IndexedProject};
 
 use crate::project::{file, node};
-use super::tool_support_open_indexed_project_in::{Scratch, NAME};
+use super::tool_support_open_indexed_project_in::NAME;
 
 fn base(root: &Path, folder: Option<&str>, name: &str) {
     let store = Store::open_writer(&database_path_in(root, folder)).unwrap();
@@ -29,9 +30,9 @@ fn layer(top: &Path, bottom: &Path, folder: Option<&str>, name: &str) {
 
 #[test]
 fn zit_open_overlay_in_selects_every_layer_and_plain_index() {
-    let root = Scratch::new();
-    let top = root.0.join("top");
-    let bottom = root.0.join("base");
+    let root = TempDir::new("open-overlay-in");
+    let top = root.join("top");
+    let bottom = root.join("base");
     std::fs::create_dir(&top).unwrap();
     std::fs::create_dir(&bottom).unwrap();
     base(&bottom, None, "DefaultBase");
@@ -58,9 +59,9 @@ fn zit_open_overlay_in_selects_every_layer_and_plain_index() {
 
 #[test]
 fn zit_open_indexed_project_over_in_returns_handle_and_refuses_missing_named_base() {
-    let root = Scratch::new();
-    let top = root.0.join("top");
-    let bottom = root.0.join("base");
+    let root = TempDir::new("open-over-in-handle");
+    let top = root.join("top");
+    let bottom = root.join("base");
     std::fs::create_dir(&top).unwrap();
     std::fs::create_dir(&bottom).unwrap();
     base(&bottom, None, "DefaultBase");
