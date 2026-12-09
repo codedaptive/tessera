@@ -10,7 +10,7 @@
       "env": {},
       "file": "crates/server-host/jin.toml",
       "fresh": null,
-      "id": "server-host-zone-http",
+      "id": "server-host-zone-lib",
       "ignore": [],
       "kind": "test",
       "level": "zone",
@@ -25,31 +25,29 @@
         "test",
         "--manifest-path",
         "Cargo.toml",
-        "--test",
-        "http",
+        "--lib",
         "--",
-        "--skip",
-        "unit::"
+        "integration::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "7503cdb675c634f0233f0fdc16837aad10f4654091d28aeaf984ac15c1e7e707",
-    "id": "server-host-zone-http",
+    "definition_hash": "3e582e34be94105ba561ed45129fcccde7edc58f7c5a680ca585d5d46c8b54ce",
+    "id": "server-host-zone-lib",
     "kind": "test",
     "level": "zone"
   },
   "code": {
-    "after": "c5fac44ea98049f01f40c04090f030ca42a15e261b0d0082e02acea57a67836e",
-    "before": "c5fac44ea98049f01f40c04090f030ca42a15e261b0d0082e02acea57a67836e",
+    "after": "22cedc81b7d0823ba2bd6ebeb1d7698ad7e78bc946ee1d9b456fb562f2bce687",
+    "before": "22cedc81b7d0823ba2bd6ebeb1d7698ad7e78bc946ee1d9b456fb562f2bce687",
     "clean": false,
-    "commit": "6f3dcf731271371f3492c600c4929f569f99a087",
+    "commit": "f22737ed19c1aa456774ce1ebd11cbe0df0a4e96",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
       ".gitignore": "a13a30bbc8045080235b4003056a035b81032ba6a075bf70f63aa461d62890e1",
-      "Cargo.lock": "a9bd92849b7ffc067fc927d244543eb570a20683095b7c2a177a0bdafcfd70fe",
+      "Cargo.lock": "60b14f53eb546c56dcafec3863fa2727027aa932d5979522aa05f22a3d660473",
       "Cargo.toml": "accba5b7b08aacb9a61e162d730502b24564c602c36f264c5e72c857baa9f026",
       "LICENSE": "3ca62d355c9c84319d0e0f210d1f3df46bed2269a1fd54a7a8078086377d7c3f",
       "Makefile": "c6c7ea43813ce2c92b8a54a4200a344d203ba351741f14271d310378fa79747d",
@@ -12082,35 +12080,37 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "53b9b255a623e967",
+  "id": "34614e9a05f80a65",
   "log": {
-    "chars": 4689,
-    "hash": "031169c9ed41f91f3e47b42f26b9be72e0b9a384c6b7214eb3f418987a5723a7"
+    "chars": 12304,
+    "hash": "991708be0ba9f3197c4edb9773cddd7225d6d28c9daf0a2c1453791603ad8b19"
   },
   "machine": "33874ca7ef37",
   "outcome": {
     "exit_code": 0,
-    "reason": "",
+    "reason": "results that could not be read: server_host-162eafe310b7e3e8 unittests src/lib.rs: the summary counts 71 passed and 0 failed, the test lines 70 passed and 0 failed",
     "verdict": "proven"
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "a213e85b8e4876796769ef1e3f15d5b042fc6dbbd4d5d4752d0615a68270123e",
+  "signature": "d505699dca7c45739eeb7c621d0ccf8240abe76584eea213f19c68b1471fe434",
   "tests": {
-    "earlier_list": "1ccbca487499b149",
+    "earlier_list": "bd04a2e8b4243536",
     "failed": 0,
     "failures": [],
-    "list": "1ccbca487499b149",
-    "missing": [],
-    "passed": 7,
+    "list": "2a4a96c62df9cb24",
+    "missing": [
+      "control::call_tool_tests::integration::zit_call_tool_sends_the_control_hello_and_one_call_and_returns_its_answer"
+    ],
+    "passed": 70,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 2.15,
-    "cpu_seconds": 0.81,
+    "build_seconds": 1.26,
+    "cpu_seconds": 1.32,
     "load": null,
-    "started_ms": 1796817436359,
-    "wall_seconds": 5.349236416
+    "started_ms": 1796819117715,
+    "wall_seconds": 5.491764333
   },
   "tools": {
     "cargo": "1.95.0",
