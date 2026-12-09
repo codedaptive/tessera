@@ -129,7 +129,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_sync_of_a_root_not_held_asks_the_builder_to_hold_it_then_syncs_again() {
+    fn zut_sync_of_a_root_not_held_asks_the_builder_to_hold_it_then_syncs_again() {
         let sync = json!({
             "success": true, "cancelled": false, "filesChecked": 2, "added": ["a.rs"], "modified": [], "removed": [],
             "unchanged": 1, "failed": [], "nodesRemoved": 0, "edgesReattached": 0, "referencesResurrected": 0,
