@@ -25,7 +25,7 @@ fn run(changed: &[&str], pairs: &[(&str, &str)]) -> (Result<(), String>, String,
     let changed: Vec<String> = changed.iter().map(|file| (*file).to_string()).collect();
     let mut out = Vec::new();
     let mut err = Vec::new();
-    let result = affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, &|| panic!("the project was opened"));
+    let result = affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, None, &|| panic!("the project was opened"));
     (result, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 
@@ -121,12 +121,12 @@ fn zut_affected_report_reads_one_state() {
     for (row, pairs, expected_out, expected_err) in rows {
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let result =
-            affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, &open);
+            affected_report(&changed, &options(pairs), &ASCII_GLYPHS, &mut out, &mut err, None, &open);
         let printed = (String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
         assert_eq!((result, printed), (Ok(()), (expected_out, expected_err)), "{row}");
     }
     let mut out = Vec::new();
-    let result = affected_report(&["src/core.ts".to_string()], &options(&[("--json", "")]), &ASCII_GLYPHS, &mut out, &mut Vec::new(), &open);
+    let result = affected_report(&["src/core.ts".to_string()], &options(&[("--json", "")]), &ASCII_GLYPHS, &mut out, &mut Vec::new(), None, &open);
     let answer: Value = serde_json::from_slice(&out).unwrap();
     assert_eq!(result, Ok(()));
     assert_eq!(

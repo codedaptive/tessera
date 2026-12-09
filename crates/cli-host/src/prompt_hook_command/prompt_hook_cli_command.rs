@@ -16,8 +16,9 @@ pub struct PromptHookCliCommand;
 
 impl CliCommand for PromptHookCliCommand {
     /// What the hook writes for the payload in the request's `stdin` (none: an empty payload), launched in the
-    /// request's `launch_dir` (`run_prompt_hook`): its front-load plan probes the indexes from there, refusing to scan
-    /// the request's `HOME` when it is non-empty, and opens the one it explores through the server's table. The
+    /// request's `launch_dir` (`run_prompt_hook`): its front-load plan probes the indexes in the request's data folder
+    /// (`folder`) from there, refusing to scan the request's `HOME` when it is non-empty, and opens the one it explores
+    /// in that folder through the server's table; its rebuild warning reads that folder's lock. The
     /// hook's output on stdout, which is all the CLI prints; its rebuild warning on stderr, which the CLI drops (the
     /// CLI writes nothing on stderr); always exit 0. A `glyphs` value that is not a glyph choice is an empty answer,
     /// exit 0: the hook never breaks the user's prompt.
@@ -30,8 +31,8 @@ impl CliCommand for PromptHookCliCommand {
         run_prompt_hook(
             &request.launch_dir,
             &mut request.stdin.as_deref().unwrap_or_default().as_bytes(),
-            &StoreProbes { home: request_home(request) },
-            &ServedHookEngine { projects: &call.projects },
+            &StoreProbes { home: request_home(request), folder: request.folder.clone() },
+            &ServedHookEngine { projects: &call.projects, folder: request.folder.as_deref() },
             &choice.glyphs(),
             &mut out,
             &mut err,
@@ -50,12 +51,12 @@ impl CliCommand for PromptHookCliCommand {
     }
 
     /// The root the hook's front-load plan explores for the payload in the request's `stdin`, launched in its
-    /// `launch_dir` and probing as `answer` does (`hook_plan`). None for a payload that does not parse, a prompt the
+    /// `launch_dir` and probing the request's data folder as `answer` does (`hook_plan`). None for a payload that does not parse, a prompt the
     /// gate leaves alone, or no single indexed project in reach. A panic in the plan is caught here and is None too
     /// (no root, nothing held).
     fn own_index_root(&self, request: &CliCommandRequest) -> Option<PathBuf> {
         let raw = request.stdin.as_deref().unwrap_or_default().as_bytes();
-        let probes = StoreProbes { home: request_home(request) };
+        let probes = StoreProbes { home: request_home(request), folder: request.folder.clone() };
         catch_unwind(AssertUnwindSafe(|| hook_plan(&request.launch_dir, raw, &probes)))
             .ok()
             .flatten()

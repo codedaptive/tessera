@@ -6,7 +6,7 @@ mod integration {
     use super::super::store_probes::StoreProbes;
     use shared::test_support::TempDir;
     use std::path::{Path, PathBuf};
-    use store::location::database_path;
+    use store::location::{database_path, database_path_in};
     use store::Store;
 
     fn index(dir: &Path) {
@@ -19,7 +19,7 @@ mod integration {
     }
 
     fn probes(home: &TempDir) -> StoreProbes {
-        StoreProbes { home: Some(home.path.clone()) }
+        StoreProbes { home: Some(home.path.clone()), folder: None }
     }
 
     fn plan(explore_root: Option<PathBuf>, nudge_projects: Vec<PathBuf>, via_sub_scan: bool) -> FrontloadPlan {
@@ -89,5 +89,27 @@ mod integration {
         let probes = probes(&root);
         assert_eq!(probes.find_indexed_subproject_roots(&root.path), Vec::<PathBuf>::new());
         assert_eq!(plan_frontload(&root.path, "how does the api work", &probes), plan(None, vec![], false));
+    }
+
+    #[test]
+    fn rit_probes_read_only_the_requests_folder() {
+        // (case, folder the index is in, folder the probes are given, initialized, subproject found)
+        let rows = [
+            ("custom index, custom asked", ".custom", Some(".custom"), true, true),
+            ("custom index, unset asked", ".custom", None, false, false),
+            ("default index, unset asked", ".codegraph", None, true, true),
+            ("default index, custom asked", ".codegraph", Some(".custom"), false, false),
+        ];
+        for (case, held_in, asked, initialized, found) in rows {
+            let (root, home) = (TempDir::new("frontload-folder"), TempDir::new("frontload-folder-home"));
+            let api = root.join("packages/api");
+            let db = database_path_in(&api, Some(held_in));
+            std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+            drop(Store::open_writer(&db).unwrap());
+            let probes = StoreProbes { home: Some(home.path.clone()), folder: asked.map(String::from) };
+            assert_eq!(probes.is_initialized(&api), initialized, "{case}");
+            let expected = if found { vec![api.clone()] } else { vec![] };
+            assert_eq!(probes.find_indexed_subproject_roots(&root.path), expected, "{case}");
+        }
     }
 }

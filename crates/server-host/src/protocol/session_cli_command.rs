@@ -31,13 +31,13 @@ impl Session {
     /// first open queues its sync (spec rule 56). The builder holds and syncs only the server's own folder, so a
     /// root the server picked in another folder is asked for no hold and the command is given no fresh-sync
     /// handle. A command that picks its own index (`picks_its_own_index`) skips the server's pick and is never
-    /// answered `NOT_INITIALIZED`: it reads the index it picks in the server's own folder, whatever the request's
-    /// folder, so the root it picks (`own_index_root`) is held and given to it as any root in the server's own
-    /// folder is, anchored by that root's own repository anchor; when it picks none, the builder is asked for no
-    /// hold and the command is given `start` as its root.
+    /// answered `NOT_INITIALIZED`: it reads the index it picks in the request's folder, so the root it picks
+    /// (`own_index_root`) is given to it and held, or not, by the same folder rule as a root the server picked;
+    /// when it picks none, the builder is asked for no hold, the command is given `start` as its root, and the
+    /// folder rule is judged at `start`.
     /// The result is the command's `CliCommandAnswer`, given the root, the engine's open-project table and, when
-    /// the engine has a builder and the root is not one the server picked in another folder, a fresh-sync handle
-    /// that syncs through it.
+    /// the engine has a builder and the request's folder at the root (or at `start`, for a command that picked
+    /// none) is the server's own, a fresh-sync handle that syncs through it.
     pub(super) fn cli_command(
         &self,
         params: Option<&Value>,
@@ -56,7 +56,9 @@ impl Session {
             return Err((ErrorCode::InvalidParams, message, None));
         };
         let (picked, own_folder) = if command.picks_its_own_index() {
-            (command.own_index_root(&request), true)
+            let picked = command.own_index_root(&request);
+            let own_folder = in_servers_folder(picked.as_deref().unwrap_or(&request.start), request.folder.as_deref());
+            (picked, own_folder)
         } else {
             let root = server_picked_root(&request).ok_or_else(|| not_initialized_error(&request.start))?;
             let own_folder = in_servers_folder(&root, request.folder.as_deref());

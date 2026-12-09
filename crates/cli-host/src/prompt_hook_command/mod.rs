@@ -7,9 +7,9 @@
 //! (MEDIUM, `getSegmentMatches`), once a read finds the segment vocab non-empty. The CLI side
 //! (`prompt_hook_command`, `forward_prompt_hook`) keeps the kill switch, forwards the payload and prints only the
 //! answer's stdout; the machine server computes the answer (`PromptHookCliCommand`): the root the hook's plan picks
-//! (`hook_plan`, asked through `own_index_root`) is held as any command's, and the index is read through the server's
+//! (`hook_plan`, asked through `own_index_root`) is held as any command's root is (only in the server's own data folder), and the index is read through the server's
 //! open-project table, so no command opens an index itself (spec rule 39). The hook writes nothing to the index itself; the builder holds
-//! the root it picks as any command's (rule 39), so, on its first open of an index no job has finished, the
+//! the root it picks as any command's (rule 39; only in the server's own data folder), so, on its first open of an index no job has finished, the
 //! sync rule 56 owes queues (spec :241). On
 //! an index whose vocab is empty it stays silent, where the fork heals the vocab (`healSegmentVocabIfEmpty`): no
 //! command writes the index itself (spec rule 40); the builder's sync fills it.

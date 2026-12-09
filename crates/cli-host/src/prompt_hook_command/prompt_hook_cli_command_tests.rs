@@ -225,6 +225,31 @@ mod integration {
     }
 
     #[test]
+    fn rit_own_index_root_probes_the_requests_folder() {
+        let (custom, default) = (TempDir::new("hook-own-custom"), TempDir::new("hook-own-default"));
+        for (dir, folder) in [(&custom, Some(".custom")), (&default, None)] {
+            let db = store::location::database_path_in(&dir.path, folder);
+            std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+            drop(store::Store::open_writer(&db).unwrap());
+        }
+        // (case, launch dir, the request's folder, the root expected)
+        let rows = [
+            ("custom index, custom folder", &custom.path, Some(".custom"), Some(custom.path.clone())),
+            ("custom index, unset folder", &custom.path, None, None),
+            ("default index, unset folder", &default.path, None, Some(default.path.clone())),
+            ("default index, custom folder", &default.path, Some(".custom"), None),
+        ];
+        for (case, dir, folder, expected) in rows {
+            let stdin = payload(dir, "how does OrderStateMachine work?");
+            let request = CliCommandRequest {
+                folder: folder.map(String::from),
+                ..request(dir, stdin, json!(GlyphChoice::of(&ASCII_GLYPHS)))
+            };
+            assert_eq!(PromptHookCliCommand.own_index_root(&request), expected, "{case}");
+        }
+    }
+
+    #[test]
     fn rit_glyphs_that_are_not_a_glyph_choice_answer_nothing_with_exit_0() {
         let tmp = indexed("hook-bad-glyphs", ORDERS_AMBIGUOUS);
         assert!(hook(&tmp.path, "how does OrderStateMachine work?").contains(HIGH));

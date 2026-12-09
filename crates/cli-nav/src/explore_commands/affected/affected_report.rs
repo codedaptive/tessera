@@ -25,7 +25,7 @@ const FAILURE: &str = "Affected analysis failed";
 /// With no `changed` file, writes the info line (nothing under `--quiet`) and stops before `--filter` is read, as
 /// the fork exits there. Otherwise compiles `--filter` before the project is opened (`open`, the server's open
 /// project, never closed here), so a bad pattern fails fast, then writes the rebuild warning on `err` while another
-/// process rebuilds the index, and prints the report (`report`; a read every try of which saw a write is an answer,
+/// process rebuilds the index in the data folder `folder` names (the one `open` opens), and prints the report (`report`; a read every try of which saw a write is an answer,
 /// not an error; under `--quiet` only the entries go to `out`, its other lines to `err`).
 /// Errs with the whole diagnostic: `Invalid --filter pattern "…": …` for a malformed glob,
 /// `Affected analysis failed: …` for a failure to write, open or query.
@@ -35,6 +35,7 @@ pub(super) fn affected_report(
     glyphs: &Glyphs,
     out: &mut dyn Write,
     err: &mut dyn Write,
+    folder: Option<&str>,
     open: &dyn Fn() -> Result<Arc<dyn ProjectHandle>, String>,
 ) -> Result<(), String> {
     let failure = |error: String| format!("{FAILURE}: {error}");
@@ -58,7 +59,7 @@ pub(super) fn affected_report(
     let is_test = |path: &str| filter.as_ref().map_or_else(|| is_test_path(path), |matches| matches(path));
     let handle = open().map_err(failure)?;
     with_indexed_project(handle.as_ref(), |project| {
-        warn_rebuild_in_progress(handle.root(), glyphs, err)?;
+        warn_rebuild_in_progress(handle.root(), folder, glyphs, err)?;
         report(project, changed, options, &is_test, glyphs, out, err)
     })
     .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", handle.root().display())))

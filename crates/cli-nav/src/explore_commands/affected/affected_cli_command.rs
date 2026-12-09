@@ -43,7 +43,9 @@ fn answer_affected(call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Wri
     };
     let stdin = request.stdin.as_deref().filter(|_| options.options.contains_key("--stdin")).unwrap_or("");
     let changed = changed_files(&options.positionals, stdin, &call.index_root);
-    match affected_report(&changed, &options, glyphs, out, err, &|| call.projects.open_in(&call.index_root, request.folder.as_deref())) {
+    match affected_report(&changed, &options, glyphs, out, err, request.folder.as_deref(), &|| {
+        call.projects.open_in(&call.index_root, request.folder.as_deref())
+    }) {
         Ok(()) => 0,
         Err(message) => nav_error(glyphs, err, &message),
     }
