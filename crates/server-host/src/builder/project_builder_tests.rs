@@ -22,6 +22,12 @@ fn register_defaults_to_none() {
 }
 
 #[test]
+fn catch_up_layer_defaults_to_none() {
+    let builder = RecordingBuilder::default();
+    assert!(builder.catch_up_layer(Path::new("/r"), std::time::Duration::from_secs(1)).is_none());
+}
+
+#[test]
 fn maintenance_defaults_to_none() {
     let builder = RecordingBuilder::default();
     assert!(builder.run_maintenance().is_none());

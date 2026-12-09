@@ -1,14 +1,16 @@
 //! Xiu's file and inline commands agree with the registered MCP tools.
 use crate::process_slot::process_slot;
-use crate::xiu_part_b::{answers, fixture, server};
+use crate::xiu_fixture::fixture;
+use crate::xiu_part_b::{answers, assert_completeness, complete, name_only, server};
 use serde_json::json;
 
 fn module_path(file: &str, expected: &str, missing: bool) {
     let _slot = process_slot(false);
-    let fixture = fixture();
+    let fixture = fixture(true);
     let root = fixture.path.as_path();
     let server = server(root);
     let (value, text) = answers(&server, root, "codegraph_module_path", json!({"file": file, "language": "rust"}), &["module-path", file, "rust"]);
+    assert_completeness(&value, &text, None);
     assert_eq!(value["module_path"], expected);
     assert_eq!(value["crate"], "xiu_example");
     assert_eq!(value["parent"], "src/lib.rs");
@@ -20,10 +22,11 @@ fn module_path(file: &str, expected: &str, missing: bool) {
 #[test]
 fn zit_imports_rust_use_statements() {
     let _slot = process_slot(false);
-    let fixture = fixture();
+    let fixture = fixture(false);
     let root = fixture.path.as_path();
     let server = server(root);
     let (value, text) = answers(&server, root, "codegraph_imports", json!({"file": "src/lib.rs"}), &["imports", "src/lib.rs"]);
+    assert_completeness(&value, &text, None);
     let imports = value["imports"].as_array().unwrap();
     assert!(imports.contains(&json!({"line": 2, "text": "use crate::a::double;", "names": ["double"], "from": "crate::a"})), "{value}");
     assert!(imports.contains(&json!({"line": 3, "text": "use std::collections::{HashMap, HashSet};", "names": ["HashMap", "HashSet"], "from": "std::collections"})), "{value}");
@@ -33,10 +36,11 @@ fn zit_imports_rust_use_statements() {
 
 fn inline_check(symbol: &str, inlinable: bool) {
     let _slot = process_slot(false);
-    let fixture = fixture();
+    let fixture = fixture(false);
     let root = fixture.path.as_path();
     let server = server(root);
     let (value, text) = answers(&server, root, "codegraph_inline_check", json!({"symbol": symbol}), &["inline-check", symbol]);
+    assert_completeness(&value, &text, Some(if inlinable { name_only() } else { complete() }));
     assert_eq!(value["inlinable"], inlinable);
     if inlinable {
         assert_eq!(value["id"], "src/a.rs::double");

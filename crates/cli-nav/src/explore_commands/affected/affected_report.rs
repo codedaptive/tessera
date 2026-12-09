@@ -8,7 +8,7 @@ use super::affected_walk::AffectedWalk;
 use super::collect_affected_tests::collect_affected_tests;
 use super::inbound_file_edges::inbound_file_edges;
 use super::print_affected::print_affected;
-use crate::nav_commands::support::{js_parse_int, warn_rebuild_in_progress, NavArgs};
+use crate::nav_commands::support::{answer_stale_layer, js_parse_int, warn_rebuild_in_progress, NavArgs};
 use ::cli_support::Glyphs;
 use ::graph::graph::queries::GraphQueryManager;
 use ::server_core::projects::ProjectHandle;
@@ -69,8 +69,10 @@ pub(super) fn affected_report(
 /// completeness and the records of the files it used, all in one state of the index (`IndexedProject::read_state`;
 /// SPEC-codegraph-server rule 54); after the read adds the state's reasons and the used files that differ on disk
 /// (`stale_files`, `Completeness::add_state`) and prints the report (`print_affected`: under
-/// `--quiet` its entries on `out` and its other lines on `err`). Fails on a store error the read
-/// met.
+/// `--quiet` its entries on `out` and its other lines on `err`). A read that failed over an overlay layer not caught
+/// up over its base's new revision answers the guidance naming that layer, with the `not-run` completeness affected
+/// carries as a rule 45 answer (`answer_stale_layer`; rule 11): on `out`, or on `err` under `--quiet` without
+/// `--json`, since it has no entries. Fails on any other store error the read met.
 fn report(
     project: &IndexedProject,
     changed: &[String],
@@ -82,9 +84,13 @@ fn report(
 ) -> Result<(), String> {
     let depth = options.options.get("--depth").filter(|d| !d.is_empty()).map_or("5", String::as_str);
     let max_depth = js_parse_int(depth);
-    let read = project
-        .read_state(|p| Ok(read_affected(p, changed, max_depth, is_test)))
-        .map_err(|error| error.to_string())?;
+    let json = options.options.contains_key("--json");
+    let quiet = options.options.contains_key("--quiet");
+    let read = match project.read_state(|p| Ok(read_affected(p, changed, max_depth, is_test))) {
+        Ok(read) => read,
+        Err(error) if quiet && !json => return answer_stale_layer(project, true, json, &error, err),
+        Err(error) => return answer_stale_layer(project, true, json, &error, out),
+    };
     let read = match read {
         StateRead::Read { value: (walk, mut completeness, used), states } => {
             let stale = stale_files(project.root(), &used);
@@ -93,8 +99,6 @@ fn report(
         }
         StateRead::Unsettled { states } => StateRead::Unsettled { states },
     };
-    let json = options.options.contains_key("--json");
-    let quiet = options.options.contains_key("--quiet");
     print_affected(changed, &read, json, quiet, glyphs, out, err)
         .map_err(|error| error.to_string())
 }

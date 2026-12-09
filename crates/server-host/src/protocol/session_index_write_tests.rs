@@ -1,6 +1,6 @@
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
-use ::builder::SeedOutcome;
+use ::builder::{SeedOutcome, SyncAnswer};
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::ToolRegistry;
@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 struct FakeBuilder {
-    answer: Option<Result<usize, WatchSyncError>>,
+    answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
     seed_answer: Option<SeedOutcome>,
     roots: Mutex<Vec<PathBuf>>,
 }
@@ -19,7 +19,7 @@ impl ProjectBuilder for FakeBuilder {
     fn ensure(&self, _: &Path, _: &Path) -> ProjectEnsureOutcome { ProjectEnsureOutcome::None { worktree: None, unbuilt: None } }
     fn release(&self, _: &Path) {}
     fn stop(&self) {}
-    fn sync(&self, root: &Path) -> Option<Result<usize, WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
         self.roots.lock().unwrap().push(root.to_owned());
         self.answer.clone()
     }
@@ -29,13 +29,34 @@ impl ProjectBuilder for FakeBuilder {
     }
 }
 
+/// A builder that answers `NotHeld` for a root until `ensure` has been asked for it; then, when `holds`, `sync`.
+struct HoldingBuilder {
+    holds: bool,
+    sync: SyncAnswer,
+    ensured: Mutex<Vec<(PathBuf, PathBuf)>>,
+}
+
+impl ProjectBuilder for HoldingBuilder {
+    fn ensure(&self, root: &Path, anchor: &Path) -> ProjectEnsureOutcome {
+        self.ensured.lock().unwrap().push((root.to_owned(), anchor.to_owned()));
+        ProjectEnsureOutcome::None { worktree: None, unbuilt: None }
+    }
+    fn release(&self, _: &Path) {}
+    fn stop(&self) {}
+    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+        let ensured = self.ensured.lock().unwrap().iter().any(|(held, _)| held == root);
+        Some(if self.holds && ensured { Ok(Some(self.sync.clone())) } else { Err(WatchSyncError::NotHeld("not held".into())) })
+    }
+    fn seed(&self, _: &Path) -> Option<SeedOutcome> { None }
+}
+
 fn session(builder: Option<Arc<FakeBuilder>>) -> Session {
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
     let engine = match builder { Some(builder) => engine.with_builder(builder), None => engine };
     Session::shared(None, &[], Arc::new(engine)).with_control_client(true)
 }
 
-fn builder(answer: Option<Result<usize, WatchSyncError>>) -> Arc<FakeBuilder> {
+fn builder(answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>) -> Arc<FakeBuilder> {
     Arc::new(FakeBuilder { answer, seed_answer: None, roots: Mutex::new(Vec::new()) })
 }
 
@@ -53,7 +74,7 @@ mod integration {
 
     #[test]
     fn zit_a_connection_without_the_control_hello_is_refused_and_the_builder_is_not_asked() {
-        let builder = builder(Some(Ok(2)));
+        let builder = builder(Some(Ok(None)));
         let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
             .with_builder(builder.clone());
         let session = Session::shared(None, &[], Arc::new(engine));
@@ -87,7 +108,7 @@ mod integration {
 
     #[test]
     fn zit_index_op_does_not_ask_builder() {
-        let builder = builder(Some(Ok(2)));
+        let builder = builder(Some(Ok(None)));
         assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"index"}))["result"], json!({"routed":false,"reason":"this server routes only sync and seed"}));
         assert!(builder.roots.lock().unwrap().is_empty());
     }
@@ -99,9 +120,37 @@ mod integration {
 
     #[test]
     fn zit_sync_uses_requested_root_without_session_anchor() {
-        let builder = builder(Some(Ok(2)));
-        assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"sync"}))["result"], json!({"routed":true,"result":{"filesChanged":2}}));
+        let builder = builder(Some(Ok(None)));
+        let error = &reply(&session(Some(builder.clone())), json!({"root":"/r","op":"sync"}))["error"];
+        assert_eq!((&error["code"], &error["data"]), (&json!(-32603), &json!({"errorName":"LockUnavailableError"})));
+        let message = error["message"].as_str().unwrap();
+        assert!(message.starts_with("CodeGraph writer lock held by another process."), "{message}");
         assert_eq!(*builder.roots.lock().unwrap(), vec![PathBuf::from("/r")]);
+    }
+
+    #[test]
+    fn zit_sync_of_a_root_not_held_asks_the_builder_to_hold_it_then_syncs_again() {
+        let sync = json!({
+            "success": true, "cancelled": false, "filesChecked": 2, "added": ["a.rs"], "modified": [], "removed": [],
+            "unchanged": 1, "failed": [], "nodesRemoved": 0, "edgesReattached": 0, "referencesResurrected": 0,
+            "extraction": {
+                "success": true, "cancelled": false, "filesDiscovered": 1, "filesIndexed": 1, "filesUnsupported": 0,
+                "filesSkipped": 0, "filesErrored": 0, "nodesCreated": 2, "edgesCreated": 1, "referencesStored": 0,
+                "errors": [], "resolutionError": null, "totalMs": 1.5, "warnings": []
+            },
+            "warnings": []
+        });
+        let rows = [
+            ("held once asked", true, json!({"routed":true,"result":{"filesChanged":1,"sync":sync.clone()}})),
+            ("never held", false, json!({"routed":false,"reason":"the index builder does not hold the root"})),
+        ];
+        for (case, holds, expected) in rows {
+            let builder = Arc::new(HoldingBuilder { holds, sync: serde_json::from_value(sync.clone()).unwrap(), ensured: Mutex::new(Vec::new()) });
+            let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            assert_eq!(reply(&session, json!({"root":"/r","op":"sync"}))["result"], expected, "{case}");
+            assert_eq!(*builder.ensured.lock().unwrap(), vec![(PathBuf::from("/r"), PathBuf::from("/r"))], "{case}");
+        }
     }
 
     #[test]

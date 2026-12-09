@@ -1,13 +1,29 @@
-use ::server_core::anchor::nearest_index_root;
+use ::server_core::anchor::{nearest_index_root, nearest_index_root_in};
 use ::shared::test_support::TempDir;
-use ::store::location::database_path;
+use ::store::location::{database_path, database_path_in};
 use ::store::Store;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 fn index(root: &Path) {
     let db = database_path(root);
     std::fs::create_dir_all(db.parent().unwrap()).unwrap();
     Store::open_writer(&db).unwrap().close().unwrap();
+}
+fn index_in(root: &Path, folder: Option<&str>) {
+    let db = database_path_in(root, folder);
+    std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+    Store::open_writer(&db).unwrap().close().unwrap();
+}
+#[test]
+fn rit_the_named_folder_admits_only_its_own_index_and_none_is_codegraph() {
+    let tmp = TempDir::new("anchor-nearest-folder");
+    let parent = tmp.join("repo"); let child = parent.join("child");
+    std::fs::create_dir_all(&child).unwrap();
+    index_in(&parent, Some(".codegraph-alt")); index_in(&child, Some(".codegraph"));
+    let rows: [(Option<&str>, PathBuf); 2] = [(Some(".codegraph-alt"), parent.clone()), (None, child.clone())];
+    for (folder, expected) in rows {
+        assert_eq!(nearest_index_root_in(&child.join("src"), folder), Some(expected), "folder {folder:?}");
+    }
 }
 #[test]
 fn rit_walks_up_to_the_nearest_schema_bearing_index_including_the_start() {

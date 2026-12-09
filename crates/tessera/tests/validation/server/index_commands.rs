@@ -19,8 +19,9 @@ impl Project {
     }
     fn source(&self, name: &str) { std::fs::write(self.0.join("a.py"), format!("def {name}():\n    return 1\n")).unwrap(); }
     fn run(&self, args: &[&str]) -> (i32, String) { run(&self.0, &self.0.join("state"), args) }
-    fn init(&self) {
-        self.source("alpha"); let r = self.run(&["init", "--yes"]);
+    fn init(&self) { self.init_env(&[]); }
+    fn init_env(&self, env: &[(&str, &str)]) {
+        self.source("alpha"); let r = run_env(&self.0, &self.0.join("state"), env, &["init", "--yes"]);
         assert_eq!(r.0, 0, "{}", r.1);
         assert!(r.1.contains("Initialized in"), "{}", r.1);
     }
@@ -37,12 +38,15 @@ fn run(cwd: &Path, state: &Path, args: &[&str]) -> (i32, String) {
     run_env(cwd, state, &[], args)
 }
 fn run_env(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> (i32, String) {
-    let r = Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(cwd)
+    let r = run_output(cwd, state, env, args);
+    (r.status.code().unwrap_or(-1), format!("{}{}", String::from_utf8_lossy(&r.stdout), String::from_utf8_lossy(&r.stderr)))
+}
+fn run_output(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(cwd)
         .stdin(Stdio::null()).env("CODEGRAPH_STATE_DIR", state).env("CODEGRAPH_NO_DAEMON", "1")
         .env("CODEGRAPH_NO_WATCHDOG", "1").env("CODEGRAPH_PPID_POLL_MS", "0")
         .env("CODEGRAPH_NO_WATCH", "0").env("NO_COLOR", "1").env_remove("CODEGRAPH_DIR")
-        .envs(env.iter().copied()).output().unwrap();
-    (r.status.code().unwrap_or(-1), format!("{}{}", String::from_utf8_lossy(&r.stdout), String::from_utf8_lossy(&r.stderr)))
+        .envs(env.iter().copied()).output().unwrap()
 }
 
 fn color_output(p: &Project, args: &[&str]) -> std::process::Output {
@@ -166,19 +170,26 @@ fn validation_init_refuses_foreign_file_without_modifying_it_and_refuses_filesys
 #[test]
 fn validation_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
     let _slot = process_slot(false);
-    let p = Project::new(); p.init(); p.source("updated");
+    let p = Project::new();
+    #[cfg(unix)]
+    let _server = ServerGuard::new(&p);
+    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let state = p.0.join("state");
+    p.init_env(&env);
+    let warm = run_env(&p.0, &state, &env, &["sync"]); assert_eq!(warm.0, 0, "{}", warm.1);
+    p.source("updated");
     let child = p.0.join("child"); std::fs::create_dir_all(&child).unwrap();
-    let r = run(&child, &p.0.join("state"), &["sync"]); assert_eq!(r.0, 0, "{}", r.1);
+    let r = run_env(&child, &state, &env, &["sync"]); assert_eq!(r.0, 0, "{}", r.1);
     assert!(r.1.contains("Synced 1 changed files"), "{}", r.1);
     assert!(p.names().iter().any(|n| n == "updated"));
-    let quiet = p.run(&["sync", "--quiet"]); assert_eq!(quiet, (0, String::new()));
-    let cancelled = p.run(&["uninit"]); assert_eq!(cancelled.0, 0); assert!(cancelled.1.contains("Cancelled"));
+    let quiet = run_env(&p.0, &state, &env, &["sync", "--quiet"]); assert_eq!(quiet, (0, String::new()));
+    let cancelled = run_env(&p.0, &state, &env, &["uninit"]); assert_eq!(cancelled.0, 0); assert!(cancelled.1.contains("Cancelled"));
     assert!(database_path(&p.0).is_file());
-    let removed = run(&child, &p.0.join("state"), &["uninit", "--force"]);
+    let removed = run_env(&child, &state, &env, &["uninit", "--force"]);
     assert_eq!(removed.0, 0, "{}", removed.1); assert!(removed.1.contains("Removed CodeGraph from"));
     assert!(!p.0.join(".codegraph").exists());
-    assert_eq!(p.run(&["sync", "-q"]), (1, String::new()));
-    assert_eq!(p.run(&["uninit", "-f"]).0, 0);
+    assert_eq!(run_env(&p.0, &state, &env, &["sync", "-q"]), (1, String::new()));
+    assert_eq!(run_env(&p.0, &state, &env, &["uninit", "-f"]).0, 0);
 }
 
 #[test]
@@ -273,128 +284,72 @@ fn validation_init_help_documents_yes_and_legacy_index() {
 }
 
 #[cfg(unix)]
-/// What a fake machine server saw of one `codegraph/releaseProject` request, and the project's lock files then.
-struct ReleaseSeen { request: serde_json::Value, fence_held: bool, writer_held: bool }
-
-#[cfg(unix)]
-struct FakeServer { socket: PathBuf, handle: std::thread::JoinHandle<Option<ReleaseSeen>> }
-
-#[cfg(unix)]
-/// A machine server on `state` that answers one release request with `released`.
-fn fake_release_server(state: &Path, root: &Path, released: bool) -> FakeServer {
-    use std::io::{BufRead, BufReader, Write};
-    use std::os::unix::net::UnixListener;
-    use ::server_host::daemon::ServerPaths;
-    let paths = ServerPaths::for_state_dir(state).unwrap();
-    let (socket, listener) = paths.sockets.iter()
-        .find_map(|path| UnixListener::bind(path).ok().map(|l| (path.clone(), l))).unwrap();
-    let root = root.to_path_buf();
-    let handle = std::thread::spawn(move || -> Option<ReleaseSeen> {
-        let (mut stream, _) = listener.accept().ok()?;
-        stream.set_read_timeout(Some(std::time::Duration::from_secs(2))).ok()?;
-        writeln!(stream, "{}", serde_json::json!({"codegraph": "test", "pid": std::process::id(), "protocol": 1})).ok()?;
-        let mut reader = BufReader::new(stream.try_clone().ok()?);
-        let mut line = String::new();
-        reader.read_line(&mut line).ok()?;
-        if line.is_empty() { return None; }
-        line.clear();
-        reader.read_line(&mut line).ok()?;
-        let seen = ReleaseSeen {
-            request: serde_json::from_str(&line).ok()?,
-            fence_held: root.join(".codegraph/rebuild.pid").is_file(),
-            writer_held: root.join(".codegraph/writer.pid").is_file(),
-        };
-        writeln!(stream, "{}", serde_json::json!({"jsonrpc": "2.0", "id": "release", "result": {"released": released}})).ok()?;
-        Some(seen)
-    });
-    FakeServer { socket, handle }
+struct ServerGuard {
+    state: PathBuf,
+    created: std::time::SystemTime,
 }
 
 #[cfg(unix)]
-impl FakeServer {
-    /// The request the server saw, or None when the command never asked. Unblocks an accept nothing made.
-    fn finish(self) -> Option<ReleaseSeen> {
-        drop(std::os::unix::net::UnixStream::connect(&self.socket));
-        let seen = self.handle.join().unwrap();
-        let _ = std::fs::remove_file(&self.socket);
-        seen
+impl ServerGuard {
+    fn new(p: &Project) -> Self {
+        Self { state: p.0.join("state"), created: std::time::SystemTime::now() }
     }
 }
 
 #[cfg(unix)]
-fn assert_no_locks(root: &Path) {
-    assert!(!root.join(".codegraph/rebuild.pid").exists());
-    assert!(!root.join(".codegraph/writer.pid").exists());
+impl Drop for ServerGuard {
+    fn drop(&mut self) {
+        crate::server::stop_servers::stop_servers_of(&self.state, self.created);
+    }
 }
 
 #[cfg(unix)]
 #[test]
-fn validation_recovery_cli_sync_requests_the_release_then_syncs_when_it_is_confirmed() {
+fn validation_recovery_cli_sync_prints_the_summary_of_an_edit() {
     let _slot = process_slot(false);
-    use std::os::unix::fs::MetadataExt;
-    let p = Project::new(); p.init(); p.source("updated");
-    let state = p.0.join("state"); std::fs::create_dir_all(&state).unwrap();
-    let inode = std::fs::metadata(database_path(&p.0)).unwrap().ino();
-    let server = fake_release_server(&state, &p.0, true);
-    let r = p.run(&["sync"]);
-    let seen = server.finish();
-    assert_eq!(r.0, 0, "{}", r.1);
-    assert!(r.1.contains("Synced 1 changed files"), "{}", r.1);
-    let seen = seen.expect("sync never asked the server to release the project");
-    assert_eq!(seen.request["method"], "codegraph/releaseProject");
-    assert_eq!(seen.request["params"]["root"], p.0.to_str().unwrap());
-    assert!(seen.fence_held && !seen.writer_held, "the fence is held and the writer not yet taken");
-    assert_eq!(std::fs::metadata(database_path(&p.0)).unwrap().ino(), inode, "sync must not replace the index");
+    let p = Project::new();
+    let server = ServerGuard::new(&p);
+    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    p.init_env(&env);
+    let warm = run_output(&p.0, &server.state, &env, &["sync"]);
+    assert_eq!(warm.status.code(), Some(0), "{}", String::from_utf8_lossy(&warm.stderr));
+    p.source("updated");
+    let r = run_output(&p.0, &server.state, &env, &["sync"]);
+    assert_eq!(r.status.code(), Some(0), "{}", String::from_utf8_lossy(&r.stderr));
+    assert!(String::from_utf8_lossy(&r.stdout).contains("Synced 1 changed files"), "{}", String::from_utf8_lossy(&r.stdout));
+    assert!(server.state.join("server.pid").is_file());
     assert!(p.names().iter().any(|n| n == "updated"));
-    assert_no_locks(&p.0);
 }
 
 #[cfg(unix)]
 #[test]
-fn validation_recovery_cli_sync_fails_closed_when_the_release_is_not_confirmed() {
+fn validation_recovery_cli_sync_refuses_a_live_foreign_writer_through_a_started_server() {
     let _slot = process_slot(false);
-    let p = Project::new(); p.init(); p.source("updated");
-    let state = p.0.join("state"); std::fs::create_dir_all(&state).unwrap();
-    let db_before = std::fs::read(database_path(&p.0)).unwrap();
-    let server = fake_release_server(&state, &p.0, false);
-    let r = p.run(&["sync"]);
-    let seen = server.finish();
-    assert_eq!(r.0, 1, "{}", r.1);
-    assert!(r.1.contains("did not confirm that it released"), "{}", r.1);
-    assert!(r.1.contains(&format!("`{PROGRAM_NAME} daemon --stop`")), "{}", r.1);
-    assert!(seen.is_some(), "sync never asked the server to release the project");
-    assert_eq!(std::fs::read(database_path(&p.0)).unwrap(), db_before);
-    assert!(!p.names().iter().any(|n| n == "updated"));
-    assert_no_locks(&p.0);
-}
-
-#[cfg(unix)]
-#[test]
-fn validation_recovery_cli_sync_asks_for_the_release_before_refusing_a_live_foreign_writer() {
-    let _slot = process_slot(false);
-    let p = Project::new(); p.init();
-    let state = p.0.join("state"); std::fs::create_dir_all(&state).unwrap();
+    let p = Project::new();
+    let server = ServerGuard::new(&p);
+    p.init();
     let writer = p.0.join(".codegraph/writer.pid");
     let record = "{\"pid\":1,\"mode\":\"builder\",\"startedAt\":1}\n";
     std::fs::write(&writer, record).unwrap();
-    let server = fake_release_server(&state, &p.0, true);
-    let r = p.run(&["sync"]);
-    let seen = server.finish();
-    assert_eq!(r.0, 1, "{}", r.1);
-    assert!(r.1.contains("writer lock held by PID 1"), "{}", r.1);
-    let seen = seen.expect("sync refused the live writer without asking the server to release the project");
-    assert!(seen.fence_held, "the rebuild fence is taken before the release is requested");
-    assert_eq!(std::fs::read_to_string(&writer).unwrap(), record, "a live holder's record is never removed");
-    assert!(!p.0.join(".codegraph/rebuild.pid").exists());
+    let r = run_output(&p.0, &server.state, &[], &["sync"]);
+    let stderr = String::from_utf8_lossy(&r.stderr);
+    assert_eq!(r.status.code(), Some(1), "{stderr}");
+    assert!(stderr.contains("Failed to sync:"), "{stderr}");
+    assert!(stderr.contains("writer lock held by PID 1"), "{stderr}");
+    assert!(server.state.join("server.pid").is_file());
+    assert_eq!(std::fs::read_to_string(&writer).unwrap(), record);
 }
 
-/// A project whose next owner sync fails in resolution: `init` runs first, then call-edge inserts are refused and
-/// a.py changes, so the sync has a call to resolve.
 fn resolution_failing_project() -> Project {
     let p = Project::new();
     std::fs::write(p.0.join("a.py"), "def helper():\n    return 1\n\ndef run():\n    return helper()\n").unwrap();
-    let r = p.run(&["init", "--yes"]);
+    let r = run_env(&p.0, &p.0.join("state"), &[("CODEGRAPH_NO_WATCH", "1")], &["init", "--yes"]);
     assert_eq!(r.0, 0, "{}", r.1);
+    p
+}
+
+/// After init and a warm-up sync, refuse call-edge inserts and change a.py so the next sync has a call to resolve.
+fn fail_next_resolution(p: &Project) {
     let db = database_path(&p.0);
     let kinds = Store::open_reader(&db).unwrap().edge_kind_counts().unwrap();
     assert!(kinds.iter().any(|(kind, n)| kind.as_str() == "calls" && *n > 0), "{kinds:?}");
@@ -403,41 +358,64 @@ fn resolution_failing_project() -> Project {
         "CREATE TRIGGER refuse_call_edges BEFORE INSERT ON edges WHEN NEW.kind = 'calls' \
          BEGIN SELECT RAISE(ABORT, 'refused by the fixture'); END;").unwrap();
     std::fs::write(p.0.join("a.py"), "def helper():\n    return 2\n\ndef run():\n    return helper()\n").unwrap();
-    p
 }
 
+#[cfg(unix)]
 #[test]
 fn validation_recovery_cli_sync_exits_one_when_the_owner_resolution_fails() {
     let _slot = process_slot(false);
     let p = resolution_failing_project();
-    let r = p.run(&["sync"]);
-    assert_eq!(r.0, 1, "{}", r.1);
-    assert!(!r.1.is_empty(), "{}", r.1);
+    let server = ServerGuard::new(&p);
+    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let warm = run_output(&p.0, &server.state, &env, &["sync"]);
+    assert_eq!(warm.status.code(), Some(0), "{}", String::from_utf8_lossy(&warm.stderr));
+    fail_next_resolution(&p);
+    let r = run_output(&p.0, &server.state, &env, &["sync"]);
+    let stderr = String::from_utf8_lossy(&r.stderr);
+    assert_eq!(r.status.code(), Some(1), "{stderr}");
+    assert!(stderr.contains("Failed to sync:"), "{stderr}");
+    assert!(stderr.contains("refused by the fixture"), "{stderr}");
+    assert!(!stderr.contains("does not hold"), "{stderr}");
+    assert!(server.state.join("server.pid").is_file());
 }
 
+#[cfg(unix)]
 #[test]
 fn validation_recovery_cli_sync_exits_one_when_the_owner_resolution_fails_quiet() {
     let _slot = process_slot(false);
     let p = resolution_failing_project();
-    let r = p.run(&["sync", "--quiet"]);
-    assert_eq!(r.0, 1, "{}", r.1);
-    assert!(r.1.is_empty(), "{}", r.1);
+    let server = ServerGuard::new(&p);
+    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let warm = run_output(&p.0, &server.state, &env, &["sync"]);
+    assert_eq!(warm.status.code(), Some(0), "{}", String::from_utf8_lossy(&warm.stderr));
+    fail_next_resolution(&p);
+    let r = run_output(&p.0, &server.state, &env, &["sync", "--quiet"]);
+    assert_eq!(r.status.code(), Some(1));
+    assert!(r.stdout.is_empty(), "{}", String::from_utf8_lossy(&r.stdout));
+    assert!(r.stderr.is_empty(), "{}", String::from_utf8_lossy(&r.stderr));
+    assert!(server.state.join("server.pid").is_file());
 }
 
+#[cfg(unix)]
 #[test]
 fn validation_recovery_cli_sync_refuses_a_live_writer_in_the_owner_data_directory() {
     let _slot = process_slot(false);
     let p = Project::new(); p.source("alpha");
-    let state = p.0.join("state");
+    let server = ServerGuard::new(&p);
     let custom = [("CODEGRAPH_DIR", ".custom")];
-    let r = run_env(&p.0, &state, &custom, &["init", "--yes"]);
+    let r = run_env(&p.0, &server.state, &custom, &["init", "--yes"]);
     assert_eq!(r.0, 0, "{}", r.1);
     let writer = p.0.join(".custom").join("writer.pid");
-    std::fs::write(&writer, "{\"pid\":1,\"mode\":\"builder\",\"startedAt\":1}\n").unwrap();
-    let r = run_env(&p.0, &state, &custom, &["sync"]);
-    assert_eq!(r.0, 1, "{}", r.1);
-    assert!(r.1.contains("writer lock held by PID 1"), "{}", r.1);
-    assert!(r.1.contains(&writer.display().to_string()), "{}", r.1);
+    let record = "{\"pid\":1,\"mode\":\"builder\",\"startedAt\":1}\n";
+    std::fs::write(&writer, record).unwrap();
+    let r = run_output(&p.0, &server.state, &custom, &["sync"]);
+    let stderr = String::from_utf8_lossy(&r.stderr);
+    assert_eq!(r.status.code(), Some(1), "{stderr}");
+    assert!(stderr.contains("Failed to sync:"), "{stderr}");
+    assert!(stderr.contains("writer lock held by PID 1"), "{stderr}");
+    assert!(stderr.contains(&writer.display().to_string()), "{stderr}");
+    assert!(server.state.join("server.pid").is_file());
+    assert_eq!(std::fs::read_to_string(&writer).unwrap(), record);
 }
 
 #[test]
@@ -465,14 +443,18 @@ fn validation_selected_target_rebuild_from_a_child_writes_the_custom_target() {
 fn validation_selected_target_rebuild_then_sync_reuses_the_database_file() {
     let _slot = process_slot(false);
     use std::os::unix::fs::MetadataExt;
-    let p = Project::new(); p.init(); p.source("replacement");
-    let r = p.run(&["index", "--quiet"]);
+    let p = Project::new();
+    let _server = ServerGuard::new(&p);
+    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let state = p.0.join("state");
+    p.init_env(&env); p.source("replacement");
+    let r = run_env(&p.0, &state, &env, &["index", "--quiet"]);
     assert_eq!(r, (0, String::new()));
     let rebuilt = std::fs::metadata(database_path(&p.0)).unwrap().ino();
     p.source("updated");
-    let r = p.run(&["sync"]);
+    let r = run_env(&p.0, &state, &env, &["sync"]);
     assert_eq!(r.0, 0, "{}", r.1);
     assert_eq!(std::fs::metadata(database_path(&p.0)).unwrap().ino(), rebuilt, "sync must reuse the file the rebuild wrote");
     assert!(p.names().iter().any(|n| n == "updated"));
-    assert_no_locks(&p.0);
+    assert!(!p.0.join(".codegraph/rebuild.pid").exists());
 }

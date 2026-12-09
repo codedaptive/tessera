@@ -1,14 +1,20 @@
 //! Whether an index rebuild owns a project.
 
-use super::{read_writer_lock, REBUILD_LOCK_FILE};
-use crate::lockfile::is_process_alive;
+use super::{
+    is_rebuild_in_progress_at_path, process_index_folder, read_index_identity, writer_pid_path,
+    REBUILD_LOCK_FILE,
+};
 use std::path::Path;
 
-/// Whether another live process holds `rebuild.pid` of `project_root`, as the fork's `isRebuildInProgress`: the
-/// rebuild takes it before asking the server to let go of the project, so a tool call in the gap must not
-/// reopen the index. A foreign record (another project's, or a killed rebuild's pid since reused) is no
-/// rebuild.
+/// Whether another live process holds `rebuild.pid` in `project_root`'s index folder named by the process's
+/// own `CODEGRAPH_DIR`: `is_rebuild_in_progress_at_path` on that file and folder, judged against the project's
+/// index identity there.
 pub fn is_rebuild_in_progress(project_root: &Path) -> bool {
-    read_writer_lock(project_root, REBUILD_LOCK_FILE)
-        .is_some_and(|lock| lock.pid != std::process::id() && is_process_alive(lock.pid))
+    let folder = process_index_folder();
+    is_rebuild_in_progress_at_path(
+        project_root,
+        &writer_pid_path(project_root, REBUILD_LOCK_FILE),
+        folder.as_deref(),
+        || read_index_identity(project_root),
+    )
 }

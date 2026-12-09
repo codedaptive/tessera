@@ -1,38 +1,73 @@
 //! The engine `serve` serves from.
 
+use super::{catch_up_layers, layer_bases};
+use ::builder::{read_layer_currency, CatchUpOutcome};
+use ::builder::registry::project_layer_of;
+use ::index::overlay::OverlayCurrency;
 use ::server_host::builder::ProjectBuilder;
 use ::server_host::engine::Engine;
 use ::server_host::pinned_open::root_is_pinned;
 use ::server_core::projects::OpenProjects;
 use ::server_core::projects::ProjectOpener;
 use ::server_core::protocol::ToolRegistry;
-use ::tool_support::project::open_indexed_project;
+use ::tool_support::checkpoint::resolve_fresh_timeout_ms;
+use ::tool_support::project::{open_indexed_project_in, open_indexed_project_over};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-/// An engine serving `registry` whose table opens each project from its index (the tools lane's
-/// `open_indexed_project`) and closes one unused for `idle`. The table's pin check is `root_is_pinned` on the
-/// registry of `state_dir`, so the idle close keeps a pinned root: the fork's `trimProjects` skips a pinned root
-/// with no mode gate (4fdda779 `src/mcp/tools.ts:3059`, `if (!this.closing && pinned(root)) continue;`). With
-/// `builder`, the call gate asks it to `ensure` when disk, open-handle, hold, seed or rebuild checks require it,
-/// and every root the table lets go of is released from it; stopping it stays with the caller, once the engine
-/// has shut down. None (no `builder_program` in the environment, as in `ServeEnv::from_process` and tests): no
-/// builder, and the engine answers from whatever indexes exist.
+/// An engine serving `registry` whose table opens each project from its index and closes one unused for `idle`.
+/// In the server's own data folder a root opens over its registered base stack (`layer_bases` on the layer records
+/// of `state_dir`, opened by the tools lane's `open_indexed_project_over`; a root with no overlay record opens as a
+/// plain index); in another folder a request names it opens with `open_indexed_project_in`. The table's pin check
+/// is `root_is_pinned` on the registry of `state_dir`, so the idle close keeps a pinned root: the fork's
+/// `trimProjects` skips a pinned root with no mode gate (4fdda779 `src/mcp/tools.ts:3059`,
+/// `if (!this.closing && pinned(root)) continue;`). With `builder`, the call gate asks it to `ensure` when disk,
+/// open-handle, hold, seed or rebuild checks require it; before each open of a root the table does not hold in the
+/// server's own folder, outside the table's lock, it is asked to catch up each stale layer of the root's stack
+/// within the `fresh` wait's bound (`CODEGRAPH_FRESH_TIMEOUT_MS`; server spec rules 11 and 36), and a layer still
+/// behind is opened anyway; and every root whose row in the server's own folder the table lets go of is released
+/// from it (a row in another folder releases nothing: the builder's release has no folder form, and the root's own
+/// hold is not that row's). Stopping it stays with the caller, once the engine has shut down. None (no
+/// `builder_program` in the environment, as in `ServeEnv::from_process` and tests): no builder, and the engine
+/// answers from whatever indexes exist.
 pub(super) fn serve_engine(
     registry: impl Into<Arc<ToolRegistry>>,
     idle: Option<Duration>,
     builder: Option<Arc<dyn ProjectBuilder>>,
     state_dir: &Path,
 ) -> Engine {
-    let opener: ProjectOpener = Arc::new(open_indexed_project);
-    let projects = OpenProjects::new(opener, idle);
+    let state = state_dir.to_path_buf();
+    let opener: ProjectOpener = Arc::new(move |root: &Path| {
+        open_indexed_project_over(root, &layer_bases(root, |at| project_layer_of(&state, at)))
+    });
+    let projects = OpenProjects::new(opener, idle).with_opener_in(Arc::new(|root: &Path, name: &str| {
+        open_indexed_project_in(root, Some(name))
+    }));
     let state = state_dir.to_path_buf();
     projects.set_pin_check(Arc::new(move |root: &Path| root_is_pinned(&state, root)));
     let Some(builder) = builder else {
         return Engine::new(registry, projects);
     };
     let releaser = builder.clone();
-    let projects = projects.with_release_hook(Arc::new(move |root: &Path| releaser.release(root)));
+    let catcher = builder.clone();
+    let state = state_dir.to_path_buf();
+    let projects = projects
+        .with_release_hook_in(Arc::new(move |root: &Path, folder: Option<&str>| {
+            if folder.is_none() {
+                releaser.release(root);
+            }
+        }))
+        .with_open_hook(Arc::new(move |root: &Path| {
+            let bases = layer_bases(root, |at| project_layer_of(&state, at));
+            let is_stale = |layer: &Path| {
+                matches!(read_layer_currency(&state, layer), Ok(Some(c)) if c != OverlayCurrency::Current)
+            };
+            let bound = resolve_fresh_timeout_ms(std::env::var("CODEGRAPH_FRESH_TIMEOUT_MS").ok().as_deref());
+            let catch_up = |layer: &Path, left: Duration| {
+                matches!(catcher.catch_up_layer(layer, left), Some(Ok(CatchUpOutcome::CaughtUp)))
+            };
+            catch_up_layers(root, &bases, is_stale, catch_up, Duration::from_millis(bound));
+        }));
     Engine::new(registry, projects).with_builder(builder)
 }

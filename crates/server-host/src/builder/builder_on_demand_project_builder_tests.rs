@@ -48,6 +48,13 @@ fn register_after_stop_answers_none() {
 }
 
 #[test]
+fn catch_up_layer_after_stop_answers_none() {
+    let builder = on_demand();
+    builder.stop();
+    assert!(builder.catch_up_layer(Path::new("/r"), std::time::Duration::from_secs(1)).is_none());
+}
+
+#[test]
 fn maintenance_after_stop_answers_none() {
     let builder = on_demand();
     builder.stop();

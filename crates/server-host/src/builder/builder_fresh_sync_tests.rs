@@ -1,4 +1,5 @@
 use super::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
+use ::builder::SyncAnswer;
 use ::server_core::protocol::FreshSync;
 use ::watch_sync::WatchSyncError;
 use std::path::{Path, PathBuf};
@@ -13,9 +14,9 @@ impl ProjectBuilder for RecordingBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, root: &Path) -> Option<Result<usize, WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
         self.roots.lock().unwrap().push(root.to_path_buf());
-        Some(Ok(11))
+        Some(Ok(None))
     }
 
     fn release(&self, _: &Path) {}
@@ -32,6 +33,6 @@ fn borrowed_handle_is_a_shareable_fresh_sync_trait_object() {
         scope.spawn(|| sync.sync_now(Path::new("/project/root"))).join().unwrap()
     });
 
-    assert_eq!(answer, Ok(11));
+    assert_eq!(answer, Ok(0));
     assert_eq!(*builder.roots.lock().unwrap(), [PathBuf::from("/project/root")]);
 }

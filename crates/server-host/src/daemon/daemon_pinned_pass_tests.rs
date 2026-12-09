@@ -68,7 +68,7 @@ mod integration {
     fn start(paths: &ServerPaths, builder: Arc<FakeBuilder>, idle: Option<Duration>) -> Daemon {
         let hook = builder.clone();
         let projects = OpenProjects::new(open_fake_project(), idle)
-            .with_release_hook(Arc::new(move |root| hook.release(root)));
+            .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| hook.release(root)));
         let engine = Engine::new(ToolRegistry::new(), projects).with_builder(builder);
         Daemon::start(paths, engine, "1", None).unwrap()
     }

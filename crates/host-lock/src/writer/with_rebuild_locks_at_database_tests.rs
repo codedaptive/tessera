@@ -39,6 +39,7 @@ fn selected_db_fences_then_holds_the_writer_in_its_folder_and_cleans_both() {
     let result = with_rebuild_locks_at_database(
         &root,
         &db,
+        None,
         fixed,
         |path| {
             assert_eq!(path, real);
@@ -69,6 +70,7 @@ fn selected_db_failed_release_refuses_before_writer_or_work_and_releases_the_fen
     let result = with_rebuild_locks_at_database(
         &root,
         &db,
+        None,
         || None,
         |_| ReleaseOutcome::Failed,
         || -> Result<(), String> { panic!("must not rebuild"); },
@@ -96,6 +98,7 @@ fn selected_db_refuses_a_live_fence_or_writer_in_its_folder_without_deleting_it(
     let err = with_rebuild_locks_at_database(
         &root,
         &db,
+        None,
         || None,
         release,
         || -> Result<(), String> { panic!("must not rebuild"); },
@@ -109,6 +112,7 @@ fn selected_db_refuses_a_live_fence_or_writer_in_its_folder_without_deleting_it(
     let err = with_rebuild_locks_at_database(
         &root,
         &db,
+        None,
         || None,
         release,
         || -> Result<(), String> { panic!("must not rebuild"); },
@@ -127,6 +131,7 @@ fn selected_db_cleans_both_locks_after_a_failed_rebuild() {
     let result = with_rebuild_locks_at_database(
         &root,
         &db,
+        None,
         || None,
         |_| ReleaseOutcome::NoServer,
         || -> Result<(), String> { Err("build failed".into()) },
@@ -144,6 +149,7 @@ fn selected_db_cleans_both_locks_when_the_rebuild_unwinds() {
         with_rebuild_locks_at_database(
             &root,
             &db,
+            None,
             || None,
             |_| ReleaseOutcome::NoServer,
             || -> Result<(), String> { panic!("rebuild unwinds") },
@@ -174,6 +180,7 @@ fn selected_db_keeps_its_exact_paths_when_the_root_is_retargeted() {
     let result = with_rebuild_locks_at_database(
         &link,
         &db,
+        None,
         || None,
         |_| ReleaseOutcome::Released,
         || {
@@ -187,4 +194,27 @@ fn selected_db_keeps_its_exact_paths_when_the_root_is_retargeted() {
     assert!(!a_root.join("data").join(WRITER_LOCK_FILE).exists());
     assert_eq!(std::fs::read_to_string(b_dir.join(REBUILD_LOCK_FILE)).unwrap(), b_raw);
     assert_eq!(std::fs::read_to_string(b_dir.join(WRITER_LOCK_FILE)).unwrap(), b_raw);
+}
+
+#[cfg(unix)]
+#[test]
+fn named_folder_keeps_a_live_alias_fence_holder() {
+    let (tmp, root) = project("selected-rebuild-named", "repo");
+    let alias = tmp.join("alias");
+    let db = super::test_lock_records::named_folder_alias(&root, &alias);
+    let fence = root.join("sel").join(REBUILD_LOCK_FILE);
+    super::test_lock_records::put(&fence, &super::test_lock_records::alias_holder(&alias, 1));
+    let before = std::fs::read(&fence).unwrap();
+    let err = with_rebuild_locks_at_database(
+        &root,
+        &db,
+        Some("sel"),
+        || super::read_index_identity_at_database(&db),
+        |_| -> ReleaseOutcome { panic!("must not release") },
+        || -> Result<(), String> { panic!("must not rebuild") },
+    )
+    .unwrap_err();
+    assert_eq!(err, "Another index rebuild is already in progress.");
+    assert_eq!(std::fs::read(&fence).unwrap(), before);
+    assert!(!root.join("sel").join(WRITER_LOCK_FILE).exists());
 }
