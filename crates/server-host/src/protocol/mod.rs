@@ -7,6 +7,7 @@ pub mod frame_awaits_reply;
 mod needs_builder_ensure;
 mod not_initialized_error;
 mod seed_worktree_index;
+mod seed_worktree_index_in;
 pub mod serve_lines;
 mod session;
 mod session_cli_command;
@@ -38,6 +39,8 @@ mod index_write_event_line_tests;
 mod needs_builder_ensure_tests;
 #[cfg(test)]
 mod seed_worktree_index_tests;
+#[cfg(test)]
+mod seed_worktree_index_in_tests;
 #[cfg(test)]
 mod serve_lines_tests;
 #[cfg(test)]

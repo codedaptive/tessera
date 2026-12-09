@@ -3,26 +3,28 @@
 use ::shared::git::git_root_by_stat;
 use crate::builder::ProjectBuilder;
 use crate::engine::Engine;
-use ::host_lock::writer::writer_pid_path;
+use ::host_lock::writer::writer_pid_path_in;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use std::path::Path;
 
-/// Freshness presence proves a builder hold, not watcher health: degraded or recovering holds still count.
-/// A database must also have been selected from disk and opened by this engine. A rebuild fence or a git
-/// entry below the selected index requires the builder even if that index is already open and held.
+/// Whether `project_path` must be ensured, in the folder `folder` keys (None: the server's own). The selected root
+/// must be open in this engine's table (per root) and held by the builder in that folder (`freshness_in`; presence
+/// proves a hold, not watcher health: degraded or recovering holds still count). A rebuild fence in that folder, or a
+/// git entry below the selected index, requires the builder even if that index is already open and held.
 pub(super) fn needs_builder_ensure(
     engine: &Engine,
     builder: &dyn ProjectBuilder,
     project_path: &Path,
     selected: Option<&Path>,
+    folder: Option<&str>,
 ) -> bool {
     let Some(root) = selected else {
         return true;
     };
-    if !engine.projects.roots().iter().any(|open| open == root) || builder.freshness(root).is_none() {
+    if !engine.projects.roots().iter().any(|open| open == root) || builder.freshness_in(root, folder).is_none() {
         return true;
     }
-    if writer_pid_path(root, REBUILD_LOCK_FILE).exists() {
+    if writer_pid_path_in(root, folder, REBUILD_LOCK_FILE).exists() {
         return true;
     }
     git_root_by_stat(project_path)

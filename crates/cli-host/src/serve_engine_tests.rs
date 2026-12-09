@@ -34,8 +34,6 @@ fn with_a_builder_the_engine_asks_it_and_the_table_releases_through_it() {
     let engine = serve_engine(ToolRegistry::new(), None, Some(recording.clone()), &tmp.path.join("state"));
     let builder = engine.builder.as_ref().expect("the engine's builder");
     builder.ensure(&tmp.path, &tmp.path);
-    // A row in another data folder is not the root's builder hold: its release asks the builder nothing.
-    engine.projects.release_in(&tmp.path, Some(".codegraph-x"));
     engine.projects.release(&tmp.path);
     let path = tmp.path.display();
     assert_eq!(

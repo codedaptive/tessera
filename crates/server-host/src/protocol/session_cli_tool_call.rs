@@ -27,7 +27,7 @@ impl Session {
     /// in place of the server's own selection, with the folder (`cli_folder`) alongside. The rest is `tools_call`'s,
     /// whose tools that open an index (`answer_call`, grep) open the root in the call's folder (`cli_folder`;
     /// `call_data_folder` in tool-support); its tool result comes back with one more key, `indexRoot`, the root
-    /// picked. The builder holds and syncs only the server's own folder, so when `in_servers_folder` is false (the
+    /// picked. A CLI tool call asks the builder only in the server's own folder, so when `in_servers_folder` is false (the
     /// call's folder at the root is not the server's own) the builder is asked for no hold and the tool gets no
     /// fresh-sync handle.
     pub(super) fn cli_tool_call(

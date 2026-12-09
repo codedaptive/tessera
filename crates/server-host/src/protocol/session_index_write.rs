@@ -6,8 +6,8 @@ use super::sync_answer::sync_answer;
 use super::Session;
 use crate::builder::ProjectBuilder;
 use ::builder::{BuildProgress, SeedOutcome, SyncAnswer};
-use ::host_lock::writer::{read_writer_lock, writer_lock_held_message, writer_pid_path, WRITER_LOCK_FILE};
-use ::server_core::projects::OpenProjects;
+use ::host_lock::writer::{writer_lock_held_message, writer_pid_path_in, WRITER_LOCK_FILE};
+use ::server_core::projects::{folder_key, OpenProjects};
 use ::server_core::protocol::ErrorCode;
 use ::watch_sync::WatchSyncError;
 use serde_json::{json, Value};
@@ -29,17 +29,16 @@ impl Session {
     /// that is not absolute ("The root must be an absolute path: <root>"); then a `folder` (the CLI's raw
     /// `CODEGRAPH_DIR`; absent or null: the default folder) that is not a string ("Invalid folder"), both read by
     /// `folder_and_quiet`. `quiet` (a bool, false when absent) is passed on only by `index`. `reindex` and
-    /// `release` are not routed, and an engine
-    /// with no builder routes nothing. A `sync` goes to the engine's builder as `held_sync` says, which queues it
-    /// and answers when done (the request waits with it, with no timer), and `sync_answer` gives the reply. A root
-    /// another writer process owns is the error naming that writer, worded by `writer_lock_held_message` from the
-    /// root's writer lock in its default index folder (the builder's answer carries no message for it). The other
-    /// routed ops go to the builder as `builder_write` says and the request waits for the builder's answer; for
-    /// `index` and `uninit` the server opens none of that root and folder until the builder answers. An `init` or
-    /// `index` hands `events` each of the build's progress reports as an `index_write_event_line`, in order, before
-    /// the reply. It is
-    /// answered only on the codegraph CLI's control connection, and its `root` is still not checked against an
-    /// anchor.
+    /// `release` are not routed, and an engine with no builder routes nothing. A `sync` and a `seed` work in the
+    /// request's folder, keyed by `folder_key` at the root (None: the server's own folder). A `sync` goes to the
+    /// engine's builder as `held_sync` says, which queues it and answers when done (the request waits with it, with
+    /// no timer), and `sync_answer` gives the reply. A root another writer process owns is the error naming that
+    /// writer, worded by `writer_lock_held_message` from the root's writer lock in that folder (the builder's answer
+    /// carries no message for it). The other routed ops go to the builder as `builder_write` says and the request
+    /// waits for the builder's answer; for `index` and `uninit` the server opens none of that root and folder until
+    /// the builder answers. An `init` or `index` hands `events` each of the build's progress reports as an
+    /// `index_write_event_line`, in order, before the reply. It is answered only on the codegraph CLI's control
+    /// connection, and its `root` is still not checked against an anchor.
     pub(super) fn index_write(&self, params: Option<&Value>, events: &mut dyn FnMut(&str)) -> WriteReply {
         if !self.control_client {
             let message = "codegraph/indexWrite is only for the codegraph CLI".to_string();
@@ -73,11 +72,12 @@ impl Session {
         if op != "sync" {
             return builder_write(&self.engine.projects, builder.as_ref(), op, root, folder, quiet, events);
         }
+        let key = folder_key(root, folder);
         let held_by = || {
-            let existing = read_writer_lock(root, WRITER_LOCK_FILE);
-            writer_lock_held_message(existing.as_ref(), &writer_pid_path(root, WRITER_LOCK_FILE))
+            let existing = ::builder::read_writer_lock_in(root, key.as_deref(), WRITER_LOCK_FILE);
+            writer_lock_held_message(existing.as_ref(), &writer_pid_path_in(root, key.as_deref(), WRITER_LOCK_FILE))
         };
-        sync_answer(held_sync(builder.as_ref(), root), &held_by)
+        sync_answer(held_sync(builder.as_ref(), root, key.as_deref()), &held_by)
     }
 }
 
@@ -94,7 +94,8 @@ fn folder_and_quiet(params: Option<&Value>) -> Option<(Option<&str>, bool)> {
 }
 
 /// A routed `seed`, `init`, `index` or `uninit` of `root` in the index folder `folder`, asked of the builder and
-/// answered when it is done. `seed` answers as `seed_answer` says, the others as `builder_write_answer` says. An
+/// answered when it is done. `seed` is asked in `folder`'s key at the root (`folder_key`) and answers as
+/// `seed_answer` says, the others as `builder_write_answer` says. An
 /// `index` or `uninit` runs inside `projects.release_fenced_in` on the root and folder (spec rule 40's `uninit`
 /// bullet; for `index` the fence is the server's own choice): the server lets go of its handle there once the calls
 /// using it have finished, and opens none of that root and folder until the builder has answered, since the builder
@@ -112,7 +113,7 @@ fn builder_write(
 ) -> WriteReply {
     let mut progress = |report: &BuildProgress| events(&index_write_event_line(report));
     match op {
-        "seed" => Ok(seed_answer(builder.seed(root))),
+        "seed" => Ok(seed_answer(builder.seed_in(root, folder_key(root, folder).as_deref()))),
         "init" => builder_write_answer(builder.init_with_progress(root, folder, &mut progress)),
         "index" => builder_write_answer(projects.release_fenced_in(root, folder, || {
             builder.index_with_progress(root, folder, quiet, &mut progress)
@@ -124,20 +125,24 @@ fn builder_write(
     }
 }
 
-/// `ProjectBuilder::sync` on `root`; when the builder does not hold the root, it is asked to hold it
-/// (`ensure` anchored at the root itself) and the sync is asked once more, and that second answer stands, a
-/// `NotHeld` included. Any other first answer stands as it is.
-fn held_sync(builder: &dyn ProjectBuilder, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
-    match builder.sync(root) {
+/// `ProjectBuilder::sync_in` on `root` in the folder `folder` keys; when the builder does not hold the root there,
+/// it is asked to hold it (`ensure_in` anchored at the root itself, in that folder) and the sync is asked once more,
+/// and that second answer stands, a `NotHeld` included. Any other first answer stands as it is.
+fn held_sync(
+    builder: &dyn ProjectBuilder,
+    root: &Path,
+    folder: Option<&str>,
+) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
+    match builder.sync_in(root, folder) {
         Some(Err(WatchSyncError::NotHeld(_))) => {
-            builder.ensure(root, root);
-            builder.sync(root)
+            builder.ensure_in(root, root, folder);
+            builder.sync_in(root, folder)
         }
         first => first,
     }
 }
 
-/// The `result` of a routed seed for `ProjectBuilder::seed`'s answer: the builder's outcome, `Failed` included,
+/// The `result` of a routed seed for `ProjectBuilder::seed_in`'s answer: the builder's outcome, `Failed` included,
 /// since the builder answers a failed seed as a result; `None` (the builder cannot help, e.g. stopped) is not
 /// routed.
 fn seed_answer(outcome: Option<SeedOutcome>) -> Value {

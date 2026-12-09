@@ -6,7 +6,7 @@
 //! Rows are keyed by canonical root and data folder (spec rule 39): `open_in` opens a request's folder, `open` the
 //! server's own, and a table opens another folder only with `with_opener_in`. A table may tell a hook the root and
 //! folder of each row it lets go of (`with_release_hook_in`): the server's releases the root from the index
-//! builder. `release_fenced_in` lets go of a root and folder and opens none of them until its work is done
+//! builder, in that folder. `release_fenced_in` lets go of a root and folder and opens none of them until its work is done
 //! (the server's `uninit`, as spec rule 40 asks; its `index`, by its own choice, keeping a rebuild off a held
 //! index).
 
@@ -45,6 +45,7 @@ pub mod spawn_idle_closer;
 pub use fake_project::FakeProject;
 pub use open_fake_project::open_fake_project;
 pub use open_projects::OpenProjects;
+pub use open_projects_folder_key::folder_key;
 pub use project_as_any::project_as_any;
 pub use project_handle::ProjectHandle;
 pub use project_idle_env::PROJECT_IDLE_ENV;

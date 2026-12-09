@@ -4,7 +4,7 @@
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use ::host_lock::writer::{read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path_in};
 use ::host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
@@ -277,3 +277,67 @@ cli_folder_cases!(nav_rebuild_case;
     zit_cli_folder_b2_nav_custom_rebuild => (".custom", true),
     zit_cli_folder_b2_nav_default_rebuild => (".codegraph", false),
 );
+
+fn cli_builder_folder_case(operation: &str) {
+    let _slot = process_slot(false);
+    assert!(std::env::var_os("CODEGRAPH_DIR").is_none());
+    let temp = TempDir::new("cli-folder-builder");
+    let root = init_repo(&temp.path.join("repo"));
+    std::fs::write(root.join(".gitignore"), ".custom/\n").unwrap();
+    build(&root);
+    std::fs::rename(root.join(".codegraph"), root.join(".custom")).unwrap();
+    let fixture = Fixture { temp, root, locks: Vec::new() };
+    let server = fixture.start();
+
+    if operation != "ensure" {
+        std::fs::write(fixture.root.join("src/app/main.ts"), "export function changedB1b() { return 42; }\n").unwrap();
+    }
+    if operation == "sync" {
+        let output = server.command(&fixture.root).env("CODEGRAPH_DIR", ".custom").arg("sync").output().unwrap();
+        assert_eq!(output.status.code(), Some(0), "sync must succeed in the CLI folder: {}", String::from_utf8_lossy(&output.stderr));
+    } else {
+        cli(&server, &fixture.root, &["status", "-j"]);
+    }
+
+    if operation == "ensure" {
+        let lock = fixture.root.join(".custom").join(WRITER_LOCK_FILE);
+        let deadline = Instant::now() + Duration::from_secs(8);
+        while !lock.exists() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        assert!(lock.exists(), "builder must hold the CLI folder: {}", lock.display());
+    } else {
+        let deadline = Instant::now() + Duration::from_secs(8);
+        let mut answer = cli(&server, &fixture.root, &["explore", "changedB1b"]);
+        while !answer.contains("src/app/main.ts") && operation == "first_open_sync" && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(50));
+            answer = cli(&server, &fixture.root, &["explore", "changedB1b"]);
+        }
+        assert!(answer.contains("src/app/main.ts"), "{operation} must index the changed symbol in the CLI folder: {answer}");
+    }
+    assert!(!fixture.root.join(".codegraph").exists(), "the default folder must remain untouched");
+}
+
+cli_folder_cases!(cli_builder_folder_case;
+    zit_cli_folder_b1b_ensure => ("ensure"),
+    zit_cli_folder_b1b_first_open_sync => ("first_open_sync"),
+    zit_cli_folder_b1b_sync => ("sync"),
+);
+
+#[test]
+fn zit_cli_folder_b1b_quiet_sync_no_daemon_notice() {
+    let _slot = process_slot(false);
+    assert!(std::env::var_os("CODEGRAPH_DIR").is_none());
+    let temp = TempDir::new("cli-folder-quiet-sync");
+    let root = init_repo(&temp.path.join("repo"));
+    build(&root);
+    let fixture = Fixture { temp, root, locks: Vec::new() };
+    let server = fixture.start();
+    let output = server.command(&fixture.root).env_remove("CODEGRAPH_DIR").env("CODEGRAPH_NO_DAEMON", "1")
+        .args(["sync", "--quiet"]).output().unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(0), "quiet sync must succeed: {stderr}");
+    let lines: Vec<_> = stderr.lines().collect();
+    assert_eq!(lines.len(), 1, "quiet sync must print exactly one notice line: {stderr:?}");
+    assert!(lines[0].contains("CODEGRAPH_NO_DAEMON"), "{stderr}");
+}

@@ -2,11 +2,12 @@
 
 use super::absolute_param::absolute_param;
 use super::not_initialized_error::not_initialized_error;
-use super::seed_worktree_index::seed_worktree_index;
+use super::seed_worktree_index_in::seed_worktree_index_in;
 use super::Session;
 use crate::builder::BuilderFreshSync;
 use crate::engine::Engine;
-use ::server_core::anchor::{in_servers_folder, nearest_index_root_in, resolve_repo_anchor};
+use ::server_core::anchor::{nearest_index_root_in, resolve_repo_anchor};
+use ::server_core::projects::folder_key;
 use ::server_core::protocol::{CliCommandCall, CliCommandRequest, ErrorCode, FreshSync};
 use ::store::location::is_initialized_in;
 use serde_json::Value;
@@ -24,20 +25,15 @@ impl Session {
     /// folder the request names (`folder`, the CLI's raw `CODEGRAPH_DIR`; unset resolves per root as the CLI's
     /// would, never from the server's own environment): `start` itself when `startIsRoot` (initialized there),
     /// else the nearest initialized index at or above it (`nearest_index_root_in`). No root is the error named
-    /// `NOT_INITIALIZED`, naming `start`. When the engine has a builder and the request's folder at the picked
-    /// root is the server's own (`in_servers_folder`), the builder is asked to hold the picked root before the
-    /// command answers, anchored by the root's own repository anchor (`resolve_repo_anchor`), as a CLI tool call's
-    /// is (`seed_worktree_index`; not asked when the root is already open and held with no rebuild fence), so a
-    /// first open queues its sync (spec rule 56). The builder holds and syncs only the server's own folder, so a
-    /// root the server picked in another folder is asked for no hold and the command is given no fresh-sync
-    /// handle. A command that picks its own index (`picks_its_own_index`) skips the server's pick and is never
-    /// answered `NOT_INITIALIZED`: it reads the index it picks in the request's folder, so the root it picks
-    /// (`own_index_root`) is given to it and held, or not, by the same folder rule as a root the server picked;
-    /// when it picks none, the builder is asked for no hold, the command is given `start` as its root, and the
-    /// folder rule is judged at `start`.
-    /// The result is the command's `CliCommandAnswer`, given the root, the engine's open-project table and, when
-    /// the engine has a builder and the request's folder at the root (or at `start`, for a command that picked
-    /// none) is the server's own, a fresh-sync handle that syncs through it.
+    /// `NOT_INITIALIZED`, naming `start`. A command that picks its own index (`picks_its_own_index`) skips that
+    /// pick and is never answered `NOT_INITIALIZED`: it is given the root it picks (`own_index_root`), or `start`
+    /// when it picks none.
+    /// Every builder call works in the request's folder, keyed by `folder_key` at the root (at `start` for a command
+    /// that picked none). With a builder, a picked root is held there before the command answers, anchored by the
+    /// root's own repository anchor (`seed_worktree_index_in`; not asked when the root is already open and held in
+    /// that folder with no rebuild fence), so a first open queues its sync (spec rule 56); a command that picked
+    /// none asks no hold. The command's `CliCommandAnswer` is given the root, the engine's open-project table and,
+    /// when the engine has a builder, a fresh-sync handle that holds and syncs in that folder.
     pub(super) fn cli_command(
         &self,
         params: Option<&Value>,
@@ -55,36 +51,32 @@ impl Session {
             let message = format!("Unknown CLI command: {}", request.command);
             return Err((ErrorCode::InvalidParams, message, None));
         };
-        let (picked, own_folder) = if command.picks_its_own_index() {
-            let picked = command.own_index_root(&request);
-            let own_folder = in_servers_folder(picked.as_deref().unwrap_or(&request.start), request.folder.as_deref());
-            (picked, own_folder)
+        let picked = if command.picks_its_own_index() {
+            command.own_index_root(&request)
         } else {
-            let root = server_picked_root(&request).ok_or_else(|| not_initialized_error(&request.start))?;
-            let own_folder = in_servers_folder(&root, request.folder.as_deref());
-            (Some(root), own_folder)
+            Some(server_picked_root(&request).ok_or_else(|| not_initialized_error(&request.start))?)
         };
+        let key = folder_key(picked.as_deref().unwrap_or(&request.start), request.folder.as_deref());
         let index_root = match picked {
-            Some(root) if own_folder => held_root(&self.engine, root),
-            Some(root) => root,
+            Some(root) => held_root(&self.engine, root, key.as_deref()),
             None => request.start.clone(),
         };
-        let builder = self.engine.builder.clone().filter(|_| own_folder);
+        let fresh_sync = self.engine.builder.clone().map(|builder| BuilderFreshSync::new_in(builder, key));
         let call = CliCommandCall {
             request: &request,
             index_root,
             projects: self.engine.projects.clone(),
-            fresh_sync: builder.map(|builder| Arc::new(BuilderFreshSync::new(builder)) as Arc<dyn FreshSync>),
+            fresh_sync: fresh_sync.map(|handle| Arc::new(handle) as Arc<dyn FreshSync>),
         };
         serde_json::to_value(command.answer(&call))
             .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))
     }
 }
 
-/// `index_root`, after `engine`'s builder is asked to hold it under its own repository anchor
-/// (`seed_worktree_index`).
-fn held_root(engine: &Engine, index_root: PathBuf) -> PathBuf {
-    seed_worktree_index(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root));
+/// `index_root`, after `engine`'s builder is asked to hold it in the folder `folder` keys, under its own repository
+/// anchor (`seed_worktree_index_in`).
+fn held_root(engine: &Engine, index_root: PathBuf, folder: Option<&str>) -> PathBuf {
+    seed_worktree_index_in(engine, &index_root, &resolve_repo_anchor(&index_root), Some(&index_root), folder);
     index_root
 }
 

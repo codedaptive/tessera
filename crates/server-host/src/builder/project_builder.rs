@@ -7,17 +7,21 @@ use std::time::Duration;
 /// The server's side of the index builder: the builder does every index write and the server is its only
 /// client (docs/SPEC-codegraph-server-2026-10-30.md item 9). An engine asks it to `ensure` when a call's index
 /// is not already open and held, or may need a seed or rebuild. A tool asks it to `sync` a root or `sync_paths`
-/// named paths of one through the session's fresh-sync handle, a CLI's `sync` routed through the server asks it to
-/// `sync` a root, a CLI's `project seed` routed through the
-/// server asks it to `seed` a worktree, and a CLI's `project register` routed through the server asks it to
-/// `register` a root over a base. A CLI's `init`, `index` and `uninit` routed through the server ask it to
-/// `init_with_progress` a root, `index_with_progress` (rebuild) it and `remove_index` it, each in the index folder the
-/// CLI names.
+/// named paths of one through the session's fresh-sync handle. A CLI's request routed through the server asks the
+/// folder forms (`ensure_in`, `freshness_in`, `sync_in`, `sync_paths_in`, `seed_in`) in the request's folder key, a
+/// CLI's `project register` routed through the server asks it to `register` a root over a base, and a CLI's `init`,
+/// `index` and `uninit` routed through the server ask it to `init_with_progress` a root, `index_with_progress`
+/// (rebuild) it and `remove_index` it, each in the index folder the CLI names.
 /// The engine's table asks it to `catch_up_layer` a stale layer of a root before each open of a root the table
-/// does not hold in the server's own data folder, and to `release` each root whose row in that folder it lets go
-/// of; the maintenance timer asks it to `run_maintenance`.
+/// does not hold in the server's own data folder, and to `release_in` each root whose row it lets go of, in that
+/// row's folder key; the maintenance timer asks it to `run_maintenance`.
 /// Whoever made the engine `stop`s it once the engine has shut down.
 /// A builder that cannot help answers `None`.
+///
+/// A folder key (the `_in` forms' `folder`) is None for the server's own data folder, the one the plain forms use,
+/// or the resolved name of another folder, as server-core's `folder_key` gives it. Each `_in` form's default asks
+/// its plain form for None and cannot help for a named folder, so a builder that knows no other folder never
+/// answers for one from the server's own.
 pub trait ProjectBuilder: Send + Sync {
     /// Have the index that answers `project_path` held, or its build queued, for a session anchored at
     /// `anchor_root`. Returns once the builder has answered (or given up), with its lifecycle outcome.
@@ -134,6 +138,53 @@ pub trait ProjectBuilder: Send + Sync {
 
     /// Let go of `root`: the builder stops its watcher and frees its writer slot. Returns once it has.
     fn release(&self, root: &Path);
+
+    /// `ensure` in the folder `folder` keys (None: the server's own). The default answers `ensure` for None and the
+    /// default outcome (nothing to serve) for a named folder.
+    fn ensure_in(&self, project_path: &Path, anchor_root: &Path, folder: Option<&str>) -> ProjectEnsureOutcome {
+        match folder {
+            None => self.ensure(project_path, anchor_root),
+            Some(_) => ProjectEnsureOutcome::default(),
+        }
+    }
+
+    /// `freshness` in the folder `folder` keys. The default answers `freshness` for None and `None` for a named folder.
+    fn freshness_in(&self, root: &Path, folder: Option<&str>) -> Option<::builder::BuilderFreshness> {
+        folder.is_none().then(|| self.freshness(root)).flatten()
+    }
+
+    /// `sync` in the folder `folder` keys. The default answers `sync` for None and `None` for a named folder.
+    fn sync_in(
+        &self,
+        root: &Path,
+        folder: Option<&str>,
+    ) -> Option<Result<Option<::builder::SyncAnswer>, ::watch_sync::WatchSyncError>> {
+        folder.is_none().then(|| self.sync(root)).flatten()
+    }
+
+    /// `sync_paths` in the folder `folder` keys. The default answers `sync_paths` for None and `None` for a named
+    /// folder.
+    fn sync_paths_in(
+        &self,
+        root: &Path,
+        paths: &[String],
+        folder: Option<&str>,
+    ) -> Option<Result<::builder::PathsSync, ::watch_sync::WatchSyncError>> {
+        folder.is_none().then(|| self.sync_paths(root, paths)).flatten()
+    }
+
+    /// `seed` in the folder `folder` keys. The default answers `seed` for None and `None` for a named folder.
+    fn seed_in(&self, project_path: &Path, folder: Option<&str>) -> Option<::builder::SeedOutcome> {
+        folder.is_none().then(|| self.seed(project_path)).flatten()
+    }
+
+    /// `release` in the folder `folder` keys. The default asks `release` for None and does nothing for a named
+    /// folder, whose hold a builder that knows no other folder never took.
+    fn release_in(&self, root: &Path, folder: Option<&str>) {
+        if folder.is_none() {
+            self.release(root);
+        }
+    }
 
     /// Stop the builder for good; a later `ensure` or `release` does nothing.
     fn stop(&self);

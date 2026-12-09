@@ -25,3 +25,40 @@ fn a_program_and_a_state_dir_give_a_builder_that_has_not_started() {
     builder.release(std::path::Path::new("/r"));
     builder.stop();
 }
+
+/// Records each `release_in` the engine's table hook asks, as "root folder-key".
+#[derive(Default)]
+struct ReleaseRecorder(std::sync::Mutex<Vec<String>>);
+
+impl ::server_host::builder::ProjectBuilder for ReleaseRecorder {
+    fn ensure(&self, _: &std::path::Path, _: &std::path::Path) -> ::server_host::builder::ProjectEnsureOutcome {
+        ::server_host::builder::ProjectEnsureOutcome::default()
+    }
+    fn release(&self, root: &std::path::Path) {
+        self.0.lock().unwrap().push(format!("release {}", root.display()));
+    }
+    fn release_in(&self, root: &std::path::Path, folder: Option<&str>) {
+        self.0.lock().unwrap().push(format!("release_in {} {folder:?}", root.display()));
+    }
+    fn stop(&self) {}
+}
+
+#[test]
+fn the_engine_releases_each_row_in_its_own_folder() {
+    let tmp = ::shared::test_repo::TempDir::new("serve-engine-release-in");
+    let root = std::fs::canonicalize(&tmp.path).unwrap();
+    for (folder, asked) in [
+        (None, format!("release_in {} None", root.display())),
+        (Some(".codegraph-x"), format!("release_in {} Some(\".codegraph-x\")", root.display())),
+    ] {
+        let recorder = std::sync::Arc::new(ReleaseRecorder::default());
+        let engine = super::serve_engine::serve_engine(
+            ::server_core::protocol::ToolRegistry::new(),
+            None,
+            Some(recorder.clone()),
+            &tmp.path.join("state"),
+        );
+        engine.projects.release_in(&tmp.path, folder);
+        assert_eq!(*recorder.0.lock().unwrap(), [asked], "{folder:?}");
+    }
+}

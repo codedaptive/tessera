@@ -19,8 +19,8 @@ use std::time::Instant;
 
 /// Applies the explicit-path refusal and the not-initialized check, then asks the machine server's builder to
 /// rebuild the root (`request_project_index`); the builder holds the writer, discards, rebuilds and, unless quiet,
-/// writes `errors.log`. Under `--verbose` (and not quiet) each progress report prints as a timestamped line, its
-/// seconds counted from "Indexing project"; otherwise reports print nothing. A failed progress write stops those
+/// writes `errors.log`. Under `--verbose` (and not quiet) only phase changes, five-point percentage steps, final items
+/// and bounded scan counts print, timestamped in seconds from "Indexing project". A failed progress write stops those
 /// lines and fails the command once the build returns. The builder's warnings go to `err`. Quiet prints nothing to `out` after admission and exits 1 for an
 /// unsuccessful build (the warnings still go to `err`), but never hides admission diagnostics; a failed request is
 /// the returned failure, which the dispatcher prints. The state dir's `CODEGRAPH_NO_DAEMON` notice goes to `err`, quiet or not (spec rule 42).

@@ -26,7 +26,7 @@ impl ProjectBuilder for RecordingBuilder {
 #[test]
 fn borrowed_handle_is_a_shareable_fresh_sync_trait_object() {
     let builder = Arc::new(RecordingBuilder { roots: Mutex::new(Vec::new()) });
-    let handle = BuilderFreshSync { builder: builder.clone() };
+    let handle = BuilderFreshSync { builder: builder.clone(), folder: None };
     let sync: &dyn FreshSync = &handle;
 
     let answer = std::thread::scope(|scope| {

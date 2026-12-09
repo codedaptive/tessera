@@ -10,15 +10,16 @@ use std::sync::Arc;
 use std::time::Duration;
 
 impl FreshSync for BuilderFreshSync {
-    /// `ProjectBuilder::ensure` of `root` anchored at `root`. Its outcome is not read: the sync that follows
-    /// answers for the root, a writer lock another process holds included.
+    /// `ProjectBuilder::ensure_in` of `root` anchored at `root`, in the handle's folder. Its outcome is not read: the
+    /// sync that follows answers for the root, a writer lock another process holds included.
     fn hold(&self, root: &Path) {
-        self.builder.ensure(root, root);
+        self.builder.ensure_in(root, root, self.folder.as_deref());
     }
 
-    /// `ProjectBuilder::sync` on the same root, its answer translated as `translated_sync` says.
+    /// `ProjectBuilder::sync_in` on the same root in the handle's folder, its answer translated as `translated_sync`
+    /// says.
     fn sync_now(&self, root: &Path) -> Result<usize, FreshSyncError> {
-        translated_sync(self.builder.as_ref(), root)
+        translated_sync(self.builder.as_ref(), root, self.folder.as_deref())
     }
 
     /// `sync_racing`'s answer; a sync still running at `within` is `Failed` and left running: the builder runs
@@ -41,9 +42,10 @@ impl FreshSync for BuilderFreshSync {
         let (answer, answered) = mpsc::channel();
         let builder = Arc::clone(&self.builder);
         let root = root.to_path_buf();
+        let folder = self.folder.clone();
         std::thread::spawn(move || {
             // A receiver dropped after the race makes the send fail; the sync itself has still run.
-            let _ = answer.send(translated_sync(builder.as_ref(), &root));
+            let _ = answer.send(translated_sync(builder.as_ref(), &root, folder.as_deref()));
         });
         match answered.recv_timeout(within) {
             Ok(result) => FreshSyncRace::Done(result),
@@ -52,19 +54,20 @@ impl FreshSync for BuilderFreshSync {
         }
     }
 
-    /// `ProjectBuilder::sync_paths` on the same root and paths: a builder that cannot help is `NoBuilder`, its
-    /// answer passes through unchanged, and its errors are translated as `fresh_sync_error` says.
+    /// `ProjectBuilder::sync_paths_in` on the same root and paths in the handle's folder: a builder that cannot help
+    /// is `NoBuilder`, its answer passes through unchanged, and its errors are translated as `fresh_sync_error` says.
     fn sync_paths(&self, root: &Path, paths: &[String]) -> Result<PathsSync, FreshSyncError> {
-        self.builder.sync_paths(root, paths).ok_or(FreshSyncError::NoBuilder)?.map_err(fresh_sync_error)
+        let synced = self.builder.sync_paths_in(root, paths, self.folder.as_deref());
+        synced.ok_or(FreshSyncError::NoBuilder)?.map_err(fresh_sync_error)
     }
 }
 
-/// `ProjectBuilder::sync` on `root`, its answer translated: a builder that cannot help is `NoBuilder`, a sync error
-/// is translated as `fresh_sync_error` says, and a sync result is the count of files it added, modified or removed,
-/// as the builder counts its `filesChanged`. A root another writer process owns (`Ok(None)`) is `Ok(0)`: that
-/// process syncs it, so `0` does not mean fresh.
-fn translated_sync(builder: &dyn ProjectBuilder, root: &Path) -> Result<usize, FreshSyncError> {
-    let synced = builder.sync(root).ok_or(FreshSyncError::NoBuilder)?.map_err(fresh_sync_error)?;
+/// `ProjectBuilder::sync_in` on `root` in the folder `folder` keys, its answer translated: a builder that cannot help
+/// (in that folder) is `NoBuilder`, a sync error is translated as `fresh_sync_error` says, and a sync result is the
+/// count of files it added, modified or removed, as the builder counts its `filesChanged`. A root another writer
+/// process owns (`Ok(None)`) is `Ok(0)`: that process syncs it, so `0` does not mean fresh.
+fn translated_sync(builder: &dyn ProjectBuilder, root: &Path, folder: Option<&str>) -> Result<usize, FreshSyncError> {
+    let synced = builder.sync_in(root, folder).ok_or(FreshSyncError::NoBuilder)?.map_err(fresh_sync_error)?;
     Ok(synced.as_ref().map_or(0, sync_files_changed))
 }
 
