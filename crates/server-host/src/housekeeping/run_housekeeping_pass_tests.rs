@@ -7,9 +7,9 @@ use std::sync::{Arc, Mutex};
 fn table() -> (OpenProjects, Arc<Mutex<Vec<PathBuf>>>) {
     let released = Arc::new(Mutex::new(Vec::new()));
     let hook = released.clone();
-    let projects = OpenProjects::new(open_fake_project(), None).with_release_hook(Arc::new(move |root: &Path| {
-        hook.lock().unwrap().push(root.to_path_buf());
-    }));
+    let projects = OpenProjects::new(open_fake_project(), None).with_release_hook_in(Arc::new(
+        move |root: &Path, _folder: Option<&str>| hook.lock().unwrap().push(root.to_path_buf()),
+    ));
     (projects, released)
 }
 

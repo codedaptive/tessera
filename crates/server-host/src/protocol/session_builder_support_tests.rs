@@ -99,7 +99,7 @@ impl Harness {
         }));
         let releasing = builder.clone();
         let projects = OpenProjects::new(open_fake_project(), None)
-            .with_release_hook(Arc::new(move |root| releasing.release(root)));
+            .with_release_hook_in(Arc::new(move |root: &Path, _folder: Option<&str>| releasing.release(root)));
         let engine = Arc::new(Engine::new(registry, projects).with_builder(builder.clone()));
         let session = Session::shared(Some(resolve_repo_anchor(anchor)), &[], engine.clone());
         Self {
