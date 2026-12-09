@@ -27,9 +27,9 @@ use std::time::Duration;
 /// open-handle, hold, seed or rebuild checks require it; before each open of a root the table does not hold in the
 /// server's own folder, outside the table's lock, it is asked to catch up each stale layer of the root's stack
 /// within the `fresh` wait's bound (`CODEGRAPH_FRESH_TIMEOUT_MS`; server spec rules 11 and 36), and a layer still
-/// behind is opened anyway; and every root whose row in the server's own folder the table lets go of is released
-/// from it (a row in another folder releases nothing: the builder's release has no folder form, and the root's own
-/// hold is not that row's). Stopping it stays with the caller, once the engine has shut down. None (no
+/// behind is opened anyway; and every root whose row the table lets go of is released from it in that row's folder
+/// (`release_in` with the row's folder key, None for the server's own), so the root's holds in other folders stay.
+/// Stopping it stays with the caller, once the engine has shut down. None (no
 /// `builder_program` in the environment, as in `ServeEnv::from_process` and tests): no builder, and the engine
 /// answers from whatever indexes exist.
 pub(super) fn serve_engine(
@@ -55,11 +55,7 @@ pub(super) fn serve_engine(
     let catcher = builder.clone();
     let state = state_dir.to_path_buf();
     let projects = projects
-        .with_release_hook_in(Arc::new(move |root: &Path, folder: Option<&str>| {
-            if folder.is_none() {
-                releaser.release(root);
-            }
-        }))
+        .with_release_hook_in(Arc::new(move |root: &Path, folder: Option<&str>| releaser.release_in(root, folder)))
         .with_open_hook(Arc::new(move |root: &Path| {
             let bases = layer_bases(root, |at| project_layer_of(&state, at));
             let is_stale = |layer: &Path| {
