@@ -45,7 +45,8 @@ The useful seams are deliberately smaller than the list of implementation files:
   false; only prompt-hook) and `own_index_root` let a command pick its index root itself (see
   `codegraph/cliCommand` below).
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
-- `projects::{OpenProjects, ProjectOpener, ProjectOpenerIn, ProjectHandle}`: open-on-demand table and handle contract.
+- `projects::{OpenProjects, ProjectOpener, ProjectOpenerIn, ProjectHandle, folder_key}`: open-on-demand table and
+  handle contract; `folder_key(root, folder)` is a request folder's key at a root, None when it is the server's own.
   `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle. Rows are keyed
   by canonical root and data-folder key; key None is the server's own folder (the process's `CODEGRAPH_DIR`), and a
   request's unset folder is the store's default folder, never the server's environment. `OpenProjects::open_in` and
@@ -60,7 +61,10 @@ The useful seams are deliberately smaller than the list of implementation files:
   `init_with_progress` and `index_with_progress` are `init` and `index` that hand each build progress report
   (`builder::BuildProgress`) to a callback in order, before they return; by default they call `init` / `index` and
   report nothing, and `BuilderOnDemand` sends them to `BuilderClient::init_in_with_progress` and
-  `index_in_with_progress`. `sync` answers
+  `index_in_with_progress`. `ensure_in`, `freshness_in`, `sync_in`, `sync_paths_in`, `seed_in` and `release_in`
+  are the same operations in a folder key (`server_core::projects::folder_key`: None the server's own folder, a name
+  another); their defaults ask the plain form for None and cannot help for a name. `BuilderFreshSync::new_in(builder,
+  folder)` is a fresh-sync handle in that folder key. `sync` answers
   `Option<Result<Option<SyncAnswer>, WatchSyncError>>` (`Ok(None)`: another writer process owns the root);
   `BuilderOnDemand` sends it to `BuilderClient::sync_result`. `sync_paths` answers `None` by
   default; `BuilderOnDemand` sends it to `BuilderClient::sync_paths` and waits with no timeout, as `sync` does.
@@ -86,7 +90,8 @@ The useful seams are deliberately smaller than the list of implementation files:
   request_project_sync, request_project_init, request_project_index, request_project_uninit,
   request_project_register}`: local shared server lifecycle, session handshake, and the external project-release,
   seed (a CLI's `codegraph/indexWrite`), sync, init, index and uninit (the CLI's `codegraph/indexWrite` ops `sync`,
-  `init`, `index` and `uninit`, with the CLI's `CODEGRAPH_DIR` as `folder` for the last three, through the server's
+  `init`, `index` and `uninit`, with the CLI's `CODEGRAPH_DIR` as `folder` for all four (`request_project_sync` adds
+  `folder` when set; `request_project_seed` sends none), the server keying each write by `folder_key`, through the server's
   builder, reaching or starting the server) and register (`codegraph/projectRegister`: has the server's builder
   register a root over a base) requests.
 - `server_host::control::{reach_or_start_server, call_tool, ask_cli_command, ask_cli_command_quietly}` and
@@ -266,7 +271,7 @@ machine server answers picks its index from the nearest index at or above the pa
 | `ccting project list\|seed\|register\|pin\|unpin\|remove` | `list [-j]` prints the registered projects: `-j` one object `{"projects": [...]}` (`{"projects": []}` when there are none; it reads no index, so it has no `completeness` or `indexState`), text one line each (`<root>  <flags>  registered <time>`, then `  repo <common dir>` when it has one) or the info line `No registered projects.`; `register <folder> --base <base> [--kind overlay\|index]` asks the machine server on its control connection (`codegraph/projectRegister`), reaching or starting it (rule 39); the server's builder checks the base (spec rule 11), records the folder's git common dir and registers the folder over the base, as an overlay unless `--kind index`, and never pins it; a folder or base that does not exist, a refusal (the builder's message) or a server it cannot reach is exit 1; `seed <path>` seeds the worktree from its nearest indexed sibling through the server's builder when a server runs, else its own builder (exit 0 indexed, 3 no sibling, 1 failed); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1, and one that is not a folder by `seed`; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
 | `ccting init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
 | `ccting index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
-| `ccting sync [path]` | Asks the machine server's builder to sync the project, reaching or starting the server; the CLI never writes the index itself. Prints the builder's summary. A failed request is `Failed to sync: <message>`, and a project with no index `CodeGraph not initialized in <path>`, each exit 1. `--quiet` suppresses output and errors. |
+| `ccting sync [path]` | Asks the machine server's builder to sync the project, reaching or starting the server; the CLI never writes the index itself. Prints the builder's summary. A failed request is `Failed to sync: <message>`, and a project with no index `CodeGraph not initialized in <path>`, each exit 1. `--quiet` suppresses output and errors; the `CODEGRAPH_NO_DAEMON` line is still written (spec rule 42). |
 | `ccting uninit [path]` | Confirms, then removes the selected data directory and its owned git sync-hook blocks; `--force` skips confirmation. |
 | `ccting node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav), with commander's flags, answered by the machine server from the nearest index at or above `--path`: `node` text sends `codegraph_node` (`codegraph/cliToolCall`), the rest `codegraph/cliCommand` (`NavCliCommand`). `callees` text ends with one blank line, the completeness line when there is one, the `Stale:` lines and the `Index:` lines (spec rule 53), and its `--json` adds `completeness` when there is one, `indexState` and, when any, `staleFiles`; that completeness is rule 56's `incomplete-index` alone, only from an unfinished or unrecorded index, since `callees` is not a rule 45 answer; a symbol not found is the not-found line with the same end lines, or under `--json` one object of `message` and those members; `callers` is below. `impact` answers through `codegraph_impact`'s JSON: `--json` prints the tool's object; text is the fork's form with `[reached only through uncertain edges]` marks, then the completeness, `Stale:` and `Index:` lines; an empty radius says where it looked (spec rule 47): after the heading, `No impact found in the index for "<symbol>"`, or among several definitions a dim `  (no impact found in the index)`; `callers` and `callees` say the same of an empty list (`No callers found in the index for "<symbol>"`, `  (no callees found in the index)`); a non-numeric `--depth` leaves the tool's default. `files` text ends with a blank line, the completeness line when there is one (rule 56's `incomplete-index` alone, from an unfinished or unrecorded index), the `Stale:` lines and the `Index:` lines; `files -j` prints one object, `{"files": [...]}` (entries in the fork's field order: `path`, `isTest`, `language`, `nodeCount`, `size`, `errors`) then `completeness` when there is one, `indexState`, and `staleFiles` when a listed file is stale. Nothing indexed, and a `--filter` that matches nothing outside the partial folder, are guidance: the info line then the same end lines, or under `-j` one object of `message` and those members; a filter that matches nothing else is the info line and the end lines in text, and under `-j` the object with an empty `files`. `node -f <file> --symbols-only -j`/`--json` prints one JSON object `{path, indexed, symbols: [{name, kind, qualifiedName, startLine, endLine}]}`: every symbol of the file except file, import and export nodes, in start-line order, no row cap (`--limit`/`--offset` ignored); the file is looked up as the text form does; no match gives `indexed: false` and `[]`, exit 0; several matches exit 1; `--json` without a file or `--symbols-only` exits 1; node's help and its text form are the fork's, unchanged, except that from a partial folder `node` (text, and `--json` on stderr) and `files` (text, and `--json` on stderr) end with `PARTIAL_INDEX_SIGN`, and a `files --filter` that matches nothing outside the folder prints `outside_folder_text`; numeric flags give the fork's result for every input; `-h`/`--help` print commander's help on stdout, exit 0. |
 | `ccting implementations <symbol>` | The fork's `implementations` (server-cli-implementations, fork `codegraph.ts` 4fdda779:2898-3006) through `cli_nav::nav_commands::implementations_command`, answered by the machine server (`codegraph/cliCommand`) over graph's `build_type_hierarchy(.., false)` and `is_test_code`: each definition's subtypes with relation, location and `[test]`/`[synthesized]` tags; `-p`, `-f`/`--file`, `-d`/`--depth` (1-6, default 1), `-j`/`--json`; an unknown symbol or a non-type is an info line followed by the end lines (the completeness line when there is one, `Stale:`, `Index:`), or under `--json` one object of `message` and the state members (`completeness` when there is one, `indexState`, `staleFiles` when any; rule 53), exit 0; a found answer ends with the same end lines, and its JSON carries the same members after the fork's object. The completeness is rule 56's alone: `incomplete-index`, only from an unfinished or unrecorded index (`implementations` is not a rule 45 answer); uninitialized or failure exit 1. With `--file`, a miss outside a partial folder gets the outside-folder note (`file_miss_note_text`): `outside_folder_text`, then `Showing all definitions of "<symbol>" instead.`; a miss inside it gets the no-match note. From a partial folder an exit-0 answer carries the sign through `signed_answer`. |
@@ -320,7 +325,8 @@ op `index`, with the CLI's `CODEGRAPH_DIR` as `folder`, and `quiet`). The server
 (`release_fenced_in`) until the builder answers; the builder takes `writer.pid`, discards and rebuilds, and, unless
 quiet, writes `errors.log`. Init (`request_project_init`) and uninit (`request_project_uninit`, also fenced) are the
 same kind of request. The CLI takes no lock; a refusal (rebuild in progress, held writer) is the returned failure and
-nothing is deleted. Sync takes no lock either: it is a request to the builder (`request_project_sync`). No server is
+nothing is deleted. Sync takes no lock either: it is a request to the builder in the CLI's folder
+(`request_project_sync`). No server is
 stopped.
 
 Init and index print the build's progress as the server streams it (`control_request_with_progress`). `init` prints
@@ -384,17 +390,15 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
   `codegraph/cliCommand {command, args, launchDir, start, startIsRoot, folder?, glyphs, env, stdin}` answers
   `{stdout, stderr, exitCode}`: the server picks the index from `start` (`start` itself when `startIsRoot`, as for
   `grep --path`), initialized in `folder`, and renders with the command's own renderers; the CLI prints the reply.
-  When the engine has a builder and the request's folder at the picked root is the server's own
-  (`in_servers_folder`), the server asks it to hold the picked root before the command answers, anchored by the root's own
-  repository anchor, as a `cliToolCall`'s root is (`seed_worktree_index`). A root already open and held with no
-  rebuild fence is not asked again. So the first open of an index through a CLI-only command queues its one sync
-  (spec rule 56). A command that picks its own index (`picks_its_own_index`; only prompt-hook) skips the server's
-  pick and is never answered `notInitialized`: it gets the root `own_index_root` returns, held under that root's
-  anchor with a fresh-sync handle only when the request's data folder there is the server's own (as for a root the
-  server picked); in another folder it is neither held nor given a handle. With none, nothing is held, `index_root` is
-  `start`, and the folder rule is judged at `start`. The builder holds and syncs only the server's own folder: a root
-  picked in another folder gets no hold and no fresh-sync handle, so `checkpoint --fresh` answers its no-builder
-  failure there. No initialized index (for
+  Every builder call works in the request's folder, keyed by `folder_key` at the picked root. When the engine has a
+  builder, the server asks it to hold the picked root in that folder before the command answers, anchored by the
+  root's own repository anchor (`seed_worktree_index_in`), and gives the command a fresh-sync handle in that folder
+  (`BuilderFreshSync::new_in`). A root already open and held in that folder with no rebuild fence is not asked again.
+  So the first open of an index through a CLI-only command queues its one sync (spec rule 56). A command that picks
+  its own index (`picks_its_own_index`; only prompt-hook) skips the server's pick and is never answered
+  `notInitialized`: it gets the root `own_index_root` returns, held and given a handle the same way. With none,
+  nothing is held, `index_root` is `start`, the key is judged at `start`, and the command still gets the handle. A
+  CLI tool call (`codegraph/cliToolCall`) is still held and synced only in the server's own folder. No initialized index (for
   `cliToolCall`, also a blast/orphans start in an uncovered nested repository) is an error with `data.errorName`
   `notInitialized`, and the CLI prints its own not-initialized text.
   `codegraph/projectRegister {root, base, kind}`: the result is the builder's `RegisteredProject` record; an error
@@ -565,7 +569,7 @@ Folders below are under `crates/{host-lock,server-core,server-host}/src/`; each 
 | `protocol/` | JSON-RPC envelopes, MCP methods, tool contracts and registry dispatch. |
 | `proxy/` | Find/start server, handshake, forwarding, offline errors and reconnection. |
 | `supervise/` | Startup-input alarm and liveness-watchdog backstops. |
-| `writer/` | Project writer/rebuild lock records and ownership checks used by sync; `process_index_folder`, the process's own index folder. |
+| `writer/` | Project writer/rebuild lock records and ownership checks used by sync; `process_index_folder`, the process's own index folder; `writer_pid_path_in(root, folder, lock_file)`, where a lock file lives in a request's folder (the process's own for None or a blank name), as the builder places it. |
 
 `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/` holds the command parsers, launch modes, environment and terminal presentation;
 `crates/cli-botlink/src/botlink/` holds the single-operation transports (socket and HTTP) and argument handling.
