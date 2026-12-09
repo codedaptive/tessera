@@ -17,7 +17,7 @@ search::corpus::writer::integration::search_writer_lazy_delta_tests::zit_first_c
 search::corpus::writer::integration::search_writer_lazy_delta_tests::zit_open_and_drop_without_a_write_creates_no_delta
 search::corpus::writer::integration::search_writer_lazy_delta_tests::zit_rebuild_clears_existing_delta_after_reopening_writer
 search::corpus::writer::integration::search_writer_lazy_delta_tests::zit_rebuild_without_delta_does_not_create_one
-search::corpus::writer::integration::search_writer_read_only_open_tests::zit_needs_compact_reads_existing_sidecar_without_opening_writer_handles
+search::corpus::writer::integration::search_writer_read_only_open_tests::zit_needs_compact_reads_existing_sidecar_without_writing_wal_frames
 search::corpus::writer::integration::search_writer_read_only_open_tests::zit_open_and_reads_with_no_sidecar_create_nothing
 search::corpus::writer::integration::search_writer_read_only_open_tests::zit_open_and_stamped_leave_a_current_sidecar_untouched
 search::corpus::writer::integration::search_writer_read_only_open_tests::zit_stamped_refuses_a_newer_sidecar_created_after_open

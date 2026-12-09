@@ -22,6 +22,8 @@ pub use unheld_path_count::unheld_path_count;
 #[cfg(test)]
 mod append_partial_index_sign_tests;
 #[cfg(test)]
+mod is_outside_folder_tests;
+#[cfg(test)]
 mod jj_sparse_prefixes_tests;
 #[cfg(test)]
 mod outside_folder_text_tests;

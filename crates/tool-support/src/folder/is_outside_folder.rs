@@ -33,7 +33,7 @@ pub fn is_outside_folder(root: &Path, path: &str) -> bool {
 
 /// `relative` as an index path: its `/`-separated parts with empty and `.` parts dropped, joined with `/`. None when
 /// a part is `..` (no index entry holds one, so such a path is tracked nowhere) or no part is left.
-fn index_path(relative: &str) -> Option<String> {
+pub(super) fn index_path(relative: &str) -> Option<String> {
     let parts: Vec<&str> = relative
         .split('/')
         .filter(|part| !part.is_empty() && *part != ".")

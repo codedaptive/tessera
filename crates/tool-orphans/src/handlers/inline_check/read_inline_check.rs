@@ -16,14 +16,16 @@ use ::tool_support::handlers::{tool_failure, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Value};
 
-/// Rule 64's answer for `target`. A symbol that is not a function or method, or one in a language other than Rust
-/// or Python, answers `{"id", "unsupported"}` in plain words (rule 57). A target whose own file is still stale on
-/// disk (`file_stale`) answers `{"id", "file", "hash", "stale": true}` with the disk bytes' `bytes_hash` and nothing
-/// more (rule 36). Otherwise its file's disk content gives `inline_facts` at the target's start: a function or method
-/// with facts, a body-less one included, answers `facts_answer` (with its call sites and completeness), and
-/// `NoFunction` (no function or method starts at the target's line) answers `{"id", "unsupported"}`. The
-/// `unsupported` and stale answers carry no completeness of their own, since they list no call sites; `used` holds
-/// the target file's record. A file that cannot be read is the `tool_failure` answer.
+/// Rule 64's answer for `target`. A symbol that is not a function or method answers `{"id", "unsupported"}` in
+/// plain words (rule 64). A function or method in a language other than Rust or Python answers only
+/// `{"unsupported": "not supported for <language> yet"}`, with no id (rule 57). A target whose own file is still
+/// stale on disk (`file_stale`) answers `{"id", "file", "hash", "stale": true}` with the disk bytes' `bytes_hash` and
+/// nothing more (rule 36). Otherwise its file's disk content gives `inline_facts` at the target's start: a function
+/// or method with facts, a body-less one included, answers `facts_answer` (with its call sites and completeness),
+/// `NoFunction` (no function or method starts at the target's line) answers `{"id", "unsupported"}`, and
+/// `Unsupported` answers the language answer. The `unsupported` and stale answers carry no completeness of their
+/// own, since they list no call sites; `used` holds the target file's record. A file that cannot be read is the
+/// `tool_failure` answer.
 pub(super) fn read_inline_check(project: &IndexedProject, target: &Node) -> OneStateAnswer {
     let id = SymbolId { file: target.file_path.clone(), qualified_name: target.qualified_name.clone() }.to_string();
     if !matches!(target.kind, NodeKind::Function | NodeKind::Method) {
@@ -31,7 +33,7 @@ pub(super) fn read_inline_check(project: &IndexedProject, target: &Node) -> OneS
         return plain(project, target, json!({"id": id, "unsupported": words}));
     }
     if !matches!(target.language, Language::Rust | Language::Python) {
-        return plain(project, target, unsupported_language(&id, target.language));
+        return plain(project, target, unsupported_language(target.language));
     }
     let file = target.file_path.as_str();
     let Some(path) = path_within_root(project.root(), file) else {
@@ -52,13 +54,14 @@ pub(super) fn read_inline_check(project: &IndexedProject, target: &Node) -> OneS
             let words = format!("no function or method of {} starts at line {}.", target.name, target.start_line);
             plain(project, target, json!({"id": id, "unsupported": words}))
         }
-        InlineFactsAnswer::Unsupported => plain(project, target, unsupported_language(&id, target.language)),
+        InlineFactsAnswer::Unsupported => plain(project, target, unsupported_language(target.language)),
     }
 }
 
-/// Rule 57's answer for a language inline-check does not read, with Tessera's name for it.
-fn unsupported_language(id: &str, language: Language) -> Value {
-    json!({"id": id, "unsupported": format!("not supported for {} yet", language.as_str())})
+/// Rule 57's answer for a language inline-check does not read, with Tessera's name for it; the rule's answer has
+/// no id.
+fn unsupported_language(language: Language) -> Value {
+    json!({"unsupported": format!("not supported for {} yet", language.as_str())})
 }
 
 /// `body` as an answer with no completeness of its own, which used the target's own file.

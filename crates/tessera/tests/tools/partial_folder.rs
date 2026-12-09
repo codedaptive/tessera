@@ -269,6 +269,7 @@ fn outside_path(case: &str) {
         "trailing_slash" => "outside/".into(),
         "empty_part" => "outside//b.rs".into(),
         "dot_part" => "outside/./b.rs".into(),
+        "dot_dot" => "outside/../outside/b.rs".into(),
         "untracked" => "outside/c.rs".into(),
         "partial_component" => "outs".into(),
         "present" => "inside/notes.md".into(),
@@ -279,7 +280,7 @@ fn outside_path(case: &str) {
         is_outside_folder(project.root(), &path),
         !matches!(
             case,
-            "present" | "full" | "nowhere" | "untracked" | "partial_component"
+            "present" | "full" | "nowhere" | "untracked" | "partial_component" | "dot_dot"
         ),
         "{case}"
     );
@@ -293,6 +294,7 @@ cases!(outside_path;
     partial_folder_outside_trailing_slash: "trailing_slash",
     partial_folder_outside_empty_part: "empty_part",
     partial_folder_outside_dot_part: "dot_part",
+    partial_folder_outside_dot_dot: "dot_dot",
     partial_folder_outside_untracked: "untracked",
     partial_folder_outside_partial_component: "partial_component",
     partial_folder_outside_present: "present",

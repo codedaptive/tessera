@@ -76,7 +76,7 @@ fn zit_stamped_refuses_a_newer_sidecar_created_after_open() {
 }
 
 #[test]
-fn zit_needs_compact_reads_existing_sidecar_without_opening_writer_handles() {
+fn zit_needs_compact_reads_existing_sidecar_without_writing_wal_frames() {
     let dir = TempDir::new("writer-read-only-compact");
     let db = dir.join("tessera.db");
     let mut writer = SearchWriter::open(&db).unwrap();

@@ -1,13 +1,15 @@
 //! Whether an answer is complete (SPEC-codegraph-server rules 45-47): the reasons an answer may be missing edges
 //! (`ReasonKind`, `CompletenessReason`), their plain words (`reason_details`), the judgement an answer collects
 //! (`Completeness`), its text line (`completeness_line`) and JSON object (`completeness_json`), and the reads the
-//! reasons share (`dispatch_reachable`, `unheld_paths`, and `stored_not_indexed_count`, the indexed files the
-//! `not-indexed` reason counts: store's failed-parse, needs-reindex, no-extractor and fallback-read files), the
+//! reasons share (`dispatch_reachable`, `unheld_paths`, and `stored_not_indexed_count`, what the `not-indexed`
+//! reason counts from the index: store's failed-parse, needs-reindex, no-extractor and fallback-read files, and the
+//! last whole-tree walk's ignored paths and passed-over files), the
 //! judgement of an answer over a set of nodes that the callers and impact answers share (`nodes_completeness`), the
 //! callers answer's judgement, called today by the MCP callers answer only (`callers_completeness`), and the judgement the callers
 //! and impact answers share for a symbol not found (`not_found_completeness`). The state an answer was read from
 //! (SPEC-codegraph-server rules 53, 54 and 56): its `Index:` lines (`index_state_line`; the `Folder:` line beside
-//! them is `one_state_text_with_folder`, in `crate::handlers`) and `indexState` array (`index_state_json`), the
+//! them is `one_state_text_with_folder`, in `crate::handlers`) and `indexState` array (`index_state_json`), the folder
+//! a layer's index belongs to (`layer_folder`), the
 //! `incomplete-index` and `stale` reasons it gives (`Completeness::add_state`), the completeness an answer with none
 //! of its own gives from an incomplete index (`state_completeness`), the
 //! judgement of an answer whose every read saw the index change (`unsettled_completeness`) and that answer as text
@@ -26,6 +28,7 @@ pub mod completeness_reason;
 pub mod dispatch_reachable;
 pub mod index_state_json;
 pub mod index_state_line;
+mod layer_folder;
 pub mod nodes_completeness;
 pub mod not_found_completeness;
 pub mod reason_details;
@@ -48,6 +51,7 @@ pub use completeness_reason::CompletenessReason;
 pub use dispatch_reachable::dispatch_reachable;
 pub use index_state_json::index_state_json;
 pub use index_state_line::index_state_line;
+pub(crate) use layer_folder::layer_folder;
 pub use nodes_completeness::nodes_completeness;
 pub use not_found_completeness::not_found_completeness;
 pub use reason_details::reason_details;
@@ -78,6 +82,8 @@ mod dispatch_reachable_tests;
 mod index_state_json_tests;
 #[cfg(test)]
 mod index_state_line_tests;
+#[cfg(test)]
+mod layer_folder_tests;
 #[cfg(test)]
 mod reason_details_tests;
 #[cfg(test)]

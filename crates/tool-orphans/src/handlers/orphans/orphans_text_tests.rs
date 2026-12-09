@@ -5,7 +5,7 @@ use crate::report::{GuessEdge, GuessedEntry, MentionEvidence, OrphanEntry, Orpha
 use shared::{Edge, EdgeKind, FileRecord, Node, NodeKind, ReferenceKind, UnresolvedReference};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
-use store::{DominantFileResult, EdgeReads, FileReads, NameSubstringMatch, NameSubstringOptions, NodeReads, ReferenceReads, StoreError};
+use store::{DominantFileResult, EdgeReads, FileReads, NameSubstringMatch, NameSubstringOptions, NodeReads, ReferenceReads, StoreError, SyncReads};
 use vcs::{ChangeKind, ChangedPath, Changes, ChangesSince, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 
 struct FakeVcs {
@@ -104,6 +104,13 @@ impl FileReads for Reads {
     fn file_hashes(&self) -> Result<Vec<(String, String)>, StoreError> { unimplemented!() }
     fn cobol_files_by_stem(&self, _: &str) -> Result<Vec<Node>, StoreError> { unimplemented!() }
     fn dominant_file(&self) -> Result<Option<DominantFileResult>, StoreError> { unimplemented!() }
+}
+impl SyncReads for Reads {
+    fn metadata(&self, _: &str) -> Result<Option<String>, StoreError> { Ok(None) }
+    fn distinct_node_names(&self) -> Result<Vec<String>, StoreError> { Ok(vec![]) }
+    fn pending_references_in_files_after(&self, _: &[String], _: i64, _: usize, _: Option<bool>) -> Result<Vec<UnresolvedReference>, StoreError> { Ok(vec![]) }
+    fn has_synthesized_edges_touching_file(&self, _: &str) -> Result<bool, StoreError> { Ok(false) }
+    fn was_synthesis_input(&self, _: &str) -> Result<bool, StoreError> { Ok(false) }
 }
 
 fn args() -> OrphansArgs { OrphansArgs { base: Some("base".into()), format: None } }

@@ -11,8 +11,9 @@ use crate::project::IndexedProject;
 /// The reasons an answer over `nodes` may be missing edges (SPEC-codegraph-server rule 46): failed references
 /// carrying the nodes' distinct names, first seen first (`unresolved`), the `name_only` edges the caller counted
 /// (`name-only`), the nodes rule 46's dispatch set holds (`dispatch_reachable`), by distinct name (`dynamic`), store's
-/// failed-parse, needs-reindex, no-extractor and fallback-read files (`stored_not_indexed_count`) and the paths a
-/// sparse folder with no base does not hold (`unheld_paths`) (`not-indexed`), and, when `cut_short` is given, the
+/// failed-parse, needs-reindex, no-extractor and fallback-read files, with the last whole-tree walk's ignored paths
+/// and passed-over files (`stored_not_indexed_count`), and the paths a sparse folder with no base does not hold
+/// (`unheld_paths`) (`not-indexed`), and, when `cut_short` is given, the
 /// words after "cut short by" (`the limit of 20`, `depth 2`; `cut-short`).
 /// `callers_completeness` and `impact_completeness` call it. A failed store read goes to the graph's error slot
 /// (`record_error`), which the answer reports as its failure; the read counts as 0 here,
@@ -20,9 +21,6 @@ use crate::project::IndexedProject;
 ///
 /// Not judged here: `incomplete-index` and `stale`, which the state the answer was read from and the files it used
 /// give, are added when the answer finishes (`Completeness::add_state`, in `one_state_text` and `one_state_json`).
-/// Not counted in `not-indexed` yet, because sync does not supply them: rule 46's paths the index ignores and files
-/// discovery passed over (languages it does not parse). They wait on sync's not-indexed counts, which store will hold
-/// as metadata keys (`Store::metadata`).
 pub fn nodes_completeness<'a>(
     project: &IndexedProject,
     nodes: impl IntoIterator<Item = &'a Node>,
@@ -44,7 +42,8 @@ pub fn nodes_completeness<'a>(
         }
     }
     let unresolved = counted(project, unlinked_reference_sites(project, &names).map(|sites| sites.len()));
-    let failed = counted(project, stored_not_indexed_count(project.graph().store())) + unheld_paths(project);
+    let store = project.graph().store();
+    let failed = counted(project, stored_not_indexed_count(store, store)) + unheld_paths(project);
     let mut judged = Completeness::default();
     judged.add(reason_details(ReasonKind::Unresolved, unresolved, &names));
     judged.add(reason_details(ReasonKind::NameOnly, name_only, &[]));

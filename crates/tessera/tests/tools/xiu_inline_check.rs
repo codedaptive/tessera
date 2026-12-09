@@ -79,7 +79,7 @@ fn zit_xiu_inline_check_non_function() {
 fn zit_xiu_inline_check_unsupported_language() {
     let repo = repo();
     let result = answer(&repo, answer_inline_check, json!({"symbol":"other.js::foreign"}));
-    assert_eq!(result["id"], "other.js::foreign", "{result}");
+    assert!(result.get("id").is_none(), "{result}");
     assert_eq!(result["unsupported"], "not supported for javascript yet", "{result}");
     assert!(result["indexState"].is_array(), "{result}");
     assert!(result.get("inlinable").is_none(), "{result}");
