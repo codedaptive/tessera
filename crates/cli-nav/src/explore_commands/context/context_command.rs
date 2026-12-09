@@ -32,6 +32,8 @@ pub fn context_command(
         launch_dir: cwd.to_path_buf(),
         start: start.clone(),
         start_is_root: false,
+        // ask_server_command sends the folder the CLI's environment names.
+        folder: None,
         glyphs: serde_json::json!(GlyphChoice::of(glyphs)),
         // The server-side answer reads no environment variable of the command's.
         env: Default::default(),

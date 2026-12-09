@@ -7,6 +7,7 @@ mod ask_server_command;
 mod ask_server_tool;
 mod ascii_clack;
 mod ascii_glyphs;
+mod cli_data_folder;
 mod clack_intro;
 mod clack_level;
 mod clack_log;
@@ -45,6 +46,7 @@ pub use ask_server_tool::ask_server_tool;
 pub use ::server_host::control::ControlFailure;
 pub use ascii_clack::ASCII_CLACK;
 pub use ascii_glyphs::ASCII_GLYPHS;
+pub use cli_data_folder::cli_data_folder;
 pub use clack_intro::clack_intro;
 pub use clack_level::ClackLevel;
 pub use clack_log::clack_log;
@@ -74,6 +76,8 @@ mod ansi_colors_enabled_tests;
 mod ansi_colors_tests;
 #[cfg(test)]
 mod ascii_glyphs_tests;
+#[cfg(test)]
+mod cli_data_folder_tests;
 #[cfg(test)]
 mod colors_paint_tests;
 #[cfg(test)]

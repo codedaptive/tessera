@@ -70,10 +70,12 @@ mod integration {
         ];
         let mut arguments = Map::new();
         arguments.insert("symbol".into(), json!("main"));
-        for (name, reply, expected) in rows {
+        // The first row sends a folder; the rest send none.
+        let folders = std::iter::once(Some(".custom")).chain(std::iter::repeat(None));
+        for ((name, reply, expected), folder) in rows.into_iter().zip(folders) {
             let tmp = TempDir::new("call-tool");
             let server = scripted_server(&tmp.path, reply);
-            let answer = call_tool(&tmp.path, "codegraph_node", arguments.clone(), Path::new("/start"));
+            let answer = call_tool(&tmp.path, "codegraph_node", arguments.clone(), Path::new("/start"), folder);
             assert_eq!(answer, expected, "{name}");
             let (hello, request) = server.join().unwrap();
             assert_eq!(
@@ -81,12 +83,15 @@ mod integration {
                 json!({"codegraph_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""}),
                 "{name}"
             );
+            let params = match folder {
+                Some(_) => json!({"name": "codegraph_node", "arguments": {"symbol": "main"}, "start": "/start",
+                                  "folder": ".custom"}),
+                None => json!({"name": "codegraph_node", "arguments": {"symbol": "main"}, "start": "/start"}),
+            };
             assert_eq!(
                 request,
-                json!({"jsonrpc": "2.0", "id": "cliToolCall", "method": "codegraph/cliToolCall", "params": {
-                    "name": "codegraph_node", "arguments": {"symbol": "main"}, "start": "/start"
-                }}),
-                "{name}"
+                json!({"jsonrpc": "2.0", "id": "cliToolCall", "method": "codegraph/cliToolCall", "params": params}),
+                "{name} {folder:?}"
             );
         }
     }
