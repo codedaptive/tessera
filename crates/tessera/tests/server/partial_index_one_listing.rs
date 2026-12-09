@@ -65,6 +65,7 @@ fn zit_partial_index_two_answers_share_one_read() {
             launch_dir: root.to_path_buf(),
             start: root.to_path_buf(),
             start_is_root: false,
+            folder: None,
             glyphs: serde_json::json!(GlyphChoice::of(&ASCII_GLYPHS)),
             env: Default::default(),
             stdin: None,

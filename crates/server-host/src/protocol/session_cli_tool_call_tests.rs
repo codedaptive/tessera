@@ -1,4 +1,5 @@
-use super::session_builder_support_tests::marker;
+use super::session_builder_support_tests::{assert_no_codegraph_dir, ensures, marker, marker_in};
+use crate::builder::test_builder::RecordingBuilder;
 use super::Session;
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
@@ -39,12 +40,58 @@ impl Tool for RootProbe {
     }
 }
 
-/// Finds one start uncovered.
-struct UncoveredAt(PathBuf);
+/// Answers with whether its session has a builder and an on-demand sync handle, and counts its calls.
+struct BuilderProbe {
+    calls: Arc<AtomicUsize>,
+}
+
+impl Tool for BuilderProbe {
+    fn name(&self) -> &str {
+        "codegraph_explore"
+    }
+
+    fn definition(&self) -> Value {
+        json!({"name": self.name(), "inputSchema": {"type": "object"}})
+    }
+
+    fn call(&self, _: &ToolCall) -> Result<ToolResult, String> {
+        Err("the session context was not dispatched".into())
+    }
+
+    fn call_in_session(&self, _: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        let seen = json!({"hasBuilder": session.has_builder, "freshSync": session.fresh_sync.is_some()});
+        Ok(ToolResult::text(seen.to_string()))
+    }
+}
+
+/// Answers with the CLI data folder its session carries.
+pub(super) struct FolderProbe;
+
+impl Tool for FolderProbe {
+    fn name(&self) -> &str {
+        "codegraph_explore"
+    }
+
+    fn definition(&self) -> Value {
+        json!({"name": self.name(), "inputSchema": {"type": "object"}})
+    }
+
+    fn call(&self, _: &ToolCall) -> Result<ToolResult, String> {
+        Err("the session context was not dispatched".into())
+    }
+
+    fn call_in_session(&self, _: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
+        Ok(ToolResult::text(json!({"cliFolder": session.cli_folder}).to_string()))
+    }
+}
+
+/// Finds one start uncovered, for the one data folder the call names.
+struct UncoveredAt(PathBuf, Option<&'static str>);
 
 impl CliIndexGate for UncoveredAt {
-    fn uncovered(&self, tool: &str, start: &Path, _: &Path, _: &OpenProjects) -> bool {
-        tool == "codegraph_explore" && start == self.0
+    fn uncovered(&self, tool: &str, start: &Path, _: &Path, folder: Option<&str>, _: &OpenProjects) -> bool {
+        tool == "codegraph_explore" && start == self.0 && folder == self.1
     }
 }
 
@@ -85,6 +132,7 @@ mod integration {
 
     #[test]
     fn zit_cli_tool_call() {
+        assert_no_codegraph_dir();
         let outside = TempDir::new("cli-tool-call-outside");
         let index = TempDir::new("cli-tool-call-index");
         marker(&index.path);
@@ -136,12 +184,13 @@ mod integration {
 
     #[test]
     fn zit_cli_tool_call_answers_not_initialized_for_an_unindexed_start_or_an_uncovered_one() {
+        assert_no_codegraph_dir();
         let nested = TempDir::new("cli-tool-call-gate-nested");
         let index = TempDir::new("cli-tool-call-gate-index");
         marker(&index.path);
         let bare = TempDir::new("cli-tool-call-gate-bare");
         let call = |arguments: Value, start: &Path| json!({"name": "codegraph_explore", "arguments": arguments, "start": start});
-        let (control, calls) = session(true, Some(UncoveredAt(nested.path.clone())));
+        let (control, calls) = session(true, Some(UncoveredAt(nested.path.clone(), None)));
         let rows = [
             ("unindexed start", call(json!({}), &bare.path), Some(named(&bare.path))),
             ("uncovered projectPath", call(json!({"projectPath": nested.path}), &index.path), Some(named(&nested.path))),
@@ -153,7 +202,7 @@ mod integration {
         }
         assert_eq!(calls.load(Ordering::SeqCst), 2);
 
-        let (root_gated, _) = session(true, Some(UncoveredAt(index.path.clone())));
+        let (root_gated, _) = session(true, Some(UncoveredAt(index.path.clone(), None)));
         for arguments in [json!({"projectPath": "x"}), json!({})] {
             assert_eq!(reply(&root_gated, call(arguments.clone(), &index.path))["error"], named(&index.path), "{arguments}");
         }
@@ -161,6 +210,7 @@ mod integration {
 
     #[test]
     fn zit_cli_tool_call_admits_a_nested_repository_under_the_index_root_and_refuses_outside_it() {
+        assert_no_codegraph_dir();
         let outer = TempDir::new("cli-tool-call-outer");
         let beyond = TempDir::new("cli-tool-call-beyond");
         let nested = outer.join("packages/inner");
@@ -182,5 +232,81 @@ mod integration {
         let expected = format!("This codegraph session answers only for the repository it was launched in, {root}, and its git worktrees");
         assert!(refused.starts_with(&expected), "{refused}");
         assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
+
+    /// The root is picked in the data folder the call names, and the gate is given that folder: a start below a
+    /// root whose only index is in `.custom` resolves to it with that folder and is not initialized without one.
+    #[test]
+    fn zit_cli_tool_call_picks_the_root_in_the_calls_folder() {
+        let index = TempDir::new("cli-tool-call-folder");
+        marker_in(&index.path, ".custom");
+        let sub = index.join("sub");
+        std::fs::create_dir_all(&sub).unwrap();
+        let call = |folder: Option<&str>| match folder {
+            Some(folder) => json!({"name": "codegraph_explore", "arguments": {}, "start": sub, "folder": folder}),
+            None => json!({"name": "codegraph_explore", "arguments": {}, "start": sub}),
+        };
+        let (control, calls) = session(true, None);
+        let (gated, gated_calls) = session(true, Some(UncoveredAt(index.path.clone(), Some(".custom"))));
+        assert_eq!(reply(&control, call(Some(".custom")))["result"]["indexRoot"], json!(index.path));
+        assert_eq!(reply(&control, call(None))["error"], named(&sub));
+        assert_eq!(reply(&gated, call(Some(".custom")))["error"], named(&index.path));
+        assert_eq!((calls.load(Ordering::SeqCst), gated_calls.load(Ordering::SeqCst)), (1, 0));
+    }
+
+    /// The tool's session carries the call's folder: `.custom` at a root indexed in `.custom`, null with no
+    /// folder at a root indexed in the default folder.
+    #[test]
+    fn zit_cli_tool_call_gives_the_tool_the_calls_folder() {
+        assert_no_codegraph_dir();
+        let custom = TempDir::new("cli-tool-call-folder-custom");
+        marker_in(&custom.path, ".custom");
+        let own = TempDir::new("cli-tool-call-folder-own");
+        marker(&own.path);
+        let mut registry = ToolRegistry::new();
+        registry.register(Box::new(FolderProbe));
+        let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
+        let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+        let rows = [
+            ("folder .custom", json!({"name": "codegraph_explore", "arguments": {}, "start": custom.path, "folder": ".custom"}), json!(".custom")),
+            ("no folder", json!({"name": "codegraph_explore", "arguments": {}, "start": own.path}), Value::Null),
+        ];
+        for (case, params, expected) in rows {
+            let seen: Value = serde_json::from_str(&text_of(&reply(&session, params))).unwrap();
+            assert_eq!(seen, json!({"cliFolder": expected}), "{case}");
+        }
+    }
+
+    /// The builder holds and syncs only the server's own folder: a call whose root is indexed only in `.custom`,
+    /// named by its folder, asks the builder for no hold and gives its tool no builder or sync handle; the same
+    /// root indexed in `.codegraph`, with no folder, is ensured once as itself and its tool has both.
+    #[test]
+    fn zit_cli_tool_call_has_the_builder_hold_only_a_root_in_the_servers_folder() {
+        assert_no_codegraph_dir();
+        let custom = TempDir::new("cli-tool-call-builder-custom");
+        marker_in(&custom.path, ".custom");
+        let own = TempDir::new("cli-tool-call-builder-own");
+        marker(&own.path);
+        let own_root = own.path.to_str().unwrap();
+        // (case, start, folder, ensures asked, the tool's builder and sync handle)
+        let rows = [
+            ("folder .custom", &custom.path, Some(".custom"), Vec::new(), false),
+            ("no folder", &own.path, None, vec![format!("ensure {own_root} {own_root}")], true),
+        ];
+        for (case, start, folder, expected_ensures, with_builder) in rows {
+            let builder = Arc::new(RecordingBuilder::default());
+            let calls = Arc::new(AtomicUsize::new(0));
+            let mut registry = ToolRegistry::new();
+            registry.register(Box::new(BuilderProbe { calls: calls.clone() }));
+            let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
+            let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
+            let params = json!({"name": "codegraph_explore", "arguments": {}, "start": start, "folder": folder});
+            let answer = reply(&session, params);
+            assert_eq!(answer["result"]["indexRoot"], json!(start), "{case}");
+            let seen: Value = serde_json::from_str(&text_of(&answer)).unwrap();
+            assert_eq!(seen, json!({"hasBuilder": with_builder, "freshSync": with_builder}), "{case}");
+            assert_eq!(calls.load(Ordering::SeqCst), 1, "{case}");
+            assert_eq!(ensures(&builder), expected_ensures, "{case}");
+        }
     }
 }

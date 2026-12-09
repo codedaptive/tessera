@@ -45,6 +45,7 @@ mod integration {
             launch_dir: dir.to_path_buf(),
             start: dir.to_path_buf(),
             start_is_root: false,
+            folder: None,
             glyphs,
             env: Default::default(),
             stdin: Some(stdin),

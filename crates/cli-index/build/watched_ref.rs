@@ -2,7 +2,7 @@
 
 use std::path::{Component, Path, PathBuf};
 
-/// The path to watch for `branch_ref` (as `git symbolic-ref HEAD` prints it) under the shared git dir `common`:
+/// The path to watch for `branch_ref` (a full ref from ccvcslib's `checked_out`) under the shared git dir `common`:
 /// the loose ref when it exists, else its nearest existing directory no higher than `common/refs`, so creating the
 /// ref changes a watched directory. None when `branch_ref` is not under `refs/`, has a `..` component, or
 /// `common/refs` is missing. Nothing outside `common/refs` is returned: cargo scans a watched directory whole.
