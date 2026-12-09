@@ -40,10 +40,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "11b7f89ca045be81c00e713e799375bda95983815b9e6ade2f131ee4d7e0cd1a",
-    "before": "11b7f89ca045be81c00e713e799375bda95983815b9e6ade2f131ee4d7e0cd1a",
+    "after": "841c9d0f764fc194f79fb4ac2cd4dabd8d932e7a9cc6d92fd791f9b7879fda50",
+    "before": "841c9d0f764fc194f79fb4ac2cd4dabd8d932e7a9cc6d92fd791f9b7879fda50",
     "clean": false,
-    "commit": "8a4eb0b09d4f892391e6f03da716aa70ec914e74",
+    "commit": "2d06c2cb20efea457b5e476faaf0bfb33a86a9e0",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -117,7 +117,7 @@
       "crates/host-lock/src/writer/read_index_identity.rs": "abad173383d9860b263b7a4f9e2f096b0a99387615802146ea52472fd741ba55",
       "crates/host-lock/src/writer/read_index_identity_at_database.rs": "99ea5a88254a3827a457dcb7edace752bb12705d97b700f373a87b544f09bff2",
       "crates/host-lock/src/writer/read_index_identity_at_database_tests.rs": "56b08289fae19e843ef575ee505845cfdd02115c15349f2f30c88211034662ea",
-      "crates/host-lock/src/writer/read_index_identity_tests.rs": "47836c468d9bb6223dacce429ffa191a4a8af833ed7962186f3d4c4b9593e7fd",
+      "crates/host-lock/src/writer/read_index_identity_tests.rs": "1d4aec468564e247d7901659b8ab33b519d0aa9124b5cb5d2af42711eea60215",
       "crates/host-lock/src/writer/read_writer_lock.rs": "108c576088272265f021326ca1850a8e91ef7d6c68bf14d72b9092be50df148b",
       "crates/host-lock/src/writer/read_writer_lock_at_path.rs": "2d193c66f161e970ce590931569d5aa06bc5f7c3000ec949a19b4a8fbe5a86aa",
       "crates/host-lock/src/writer/read_writer_lock_at_path_tests.rs": "54e59548d0c1dc5109f76958199f5868bc5a400b4bb0a14ccf7ff2153e1247fc",
@@ -1375,10 +1375,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "2f81bcba80cdb886",
+  "id": "93195aea9c2f765a",
   "log": {
-    "chars": 9298,
-    "hash": "21b97daa9a9cbb6f4f47a64b8c0711a06bb30570d54fdc1006cdb08481363902"
+    "chars": 9181,
+    "hash": "f20b9a08f1ee83d8e9a461c77bb6eeaafbfa94314e70b4ade64eaf92922c40ff"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -1388,24 +1388,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "0a6d5eec140913cdf9b4fa650cd535bac46009237d7dc948c52b0d466287a400",
+  "signature": "46ce326925c3aad492979a280a59e81298cd488fc6f4eeebf3d924967617fd45",
   "tests": {
-    "earlier_list": "128e8b0b65032031",
+    "earlier_list": "9a26bcf8788d1f3d",
     "failed": 0,
     "failures": [],
     "list": "9a26bcf8788d1f3d",
-    "missing": [
-      "writer::read_index_identity_at_database_tests::selected_db_is_none_when_its_database_or_folder_is_missing_even_with_a_legacy_index"
-    ],
+    "missing": [],
     "passed": 81,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 1.49,
-    "cpu_seconds": 1.33,
+    "build_seconds": 0.22,
+    "cpu_seconds": 0.07,
     "load": null,
-    "started_ms": 1796779265236,
-    "wall_seconds": 5.4508355
+    "started_ms": 1796779810496,
+    "wall_seconds": 3.243800958
   },
   "tools": {
     "cargo": "1.95.0",

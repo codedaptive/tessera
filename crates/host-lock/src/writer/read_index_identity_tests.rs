@@ -1,5 +1,8 @@
 use super::test_project::project;
-use super::{read_index_identity, read_index_identity_at_database};
+use super::read_index_identity;
+#[cfg(unix)]
+use super::read_index_identity_at_database;
+#[cfg(unix)]
 use ::shared::test_repo::TempDir;
 use ::store::location::database_path_in;
 
