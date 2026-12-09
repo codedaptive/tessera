@@ -111,6 +111,7 @@ mod integration {
 
     #[test]
     fn zit_cli_tool_call() {
+        assert_no_codegraph_dir();
         let outside = TempDir::new("cli-tool-call-outside");
         let index = TempDir::new("cli-tool-call-index");
         marker(&index.path);
@@ -162,6 +163,7 @@ mod integration {
 
     #[test]
     fn zit_cli_tool_call_answers_not_initialized_for_an_unindexed_start_or_an_uncovered_one() {
+        assert_no_codegraph_dir();
         let nested = TempDir::new("cli-tool-call-gate-nested");
         let index = TempDir::new("cli-tool-call-gate-index");
         marker(&index.path);
@@ -187,6 +189,7 @@ mod integration {
 
     #[test]
     fn zit_cli_tool_call_admits_a_nested_repository_under_the_index_root_and_refuses_outside_it() {
+        assert_no_codegraph_dir();
         let outer = TempDir::new("cli-tool-call-outer");
         let beyond = TempDir::new("cli-tool-call-beyond");
         let nested = outer.join("packages/inner");
