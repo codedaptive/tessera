@@ -3,7 +3,7 @@ use super::{case_verdict, is_source_line, same_revision, split_raw, step_state, 
 use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Explore's read: caught up once, and read again, only when the read used a file that differs on disk.
-const OWNER_EXPLORE: &str = "tools crates/tool-explore/src/handlers/explore/explore_parts.rs:48";
+const OWNER_EXPLORE: &str = "tools crates/tool-explore/src/handlers/explore/explore_parts.rs:54";
 /// Node's section: a file that differs on disk gets the stale section, its source left out.
 const OWNER_NODE: &str = "tools crates/tool-node/src/handlers/node/render_node_section.rs:20";
 

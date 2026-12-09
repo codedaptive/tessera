@@ -3,7 +3,7 @@ use super::{explore_edge_lines, EdgeLine, SuspectEdges};
 use crate::done::{RuleOutcome, RuleVerdict};
 use crate::scorecard::strip_marks;
 
-/// Where an edge's marks are decided, with suspects' own two tests (develop d85cb7bfa).
+/// Where an edge's marks are decided, with suspects' own two tests (develop 7e76bcbf).
 const OWNER: &str = "tools crates/tool-support/src/queries_shared/mark_edge.rs:17";
 /// Rule 50's line for low confidence: the fork's cutoff for `suspects`.
 const LOW_CONFIDENCE: f64 = 0.8;

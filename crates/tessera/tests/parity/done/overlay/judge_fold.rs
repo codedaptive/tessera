@@ -44,5 +44,5 @@ pub fn judge_fold(
 }
 
 fn assertion(id: &str, pass: bool, evidence: String) -> Assertion {
-    Assertion { id: id.into(), pass, evidence, owner: "sync".into(), site: "crates/index/src/overlay/fold_in.rs:42".into() }
+    Assertion { id: id.into(), pass, evidence, owner: "sync".into(), site: "crates/index/src/overlay/fold_in.rs:56".into() }
 }

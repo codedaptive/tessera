@@ -2,7 +2,7 @@ use crate::done::overlay::judge_answers;
 
 const OK: &str = "[]\n--- exit 0 ---\n";
 const OPENER: &str = "crates/tool-support/src/project/open_indexed_project.rs:13";
-const MERGED_VIEW: &str = "crates/tool-support/src/project/indexed_project_open_overlay.rs:36";
+const MERGED_VIEW: &str = "crates/tool-support/src/project/indexed_project_open_overlay.rs:30";
 
 /// The nine queries done-6.sh asks, each answered `[]` with exit 0 on both sides, except the `changed` rows (name,
 /// worktree, fresh); a name of `dropped` has no row.
@@ -39,8 +39,8 @@ fn zut_judge_answers() {
             [(false, "8 of 9 worktree answers exit 0; failed: [query-h1 (--- exit 1 --- ✗ Search failed: the index at \
                       <root>/.codegraph/tessera.db is an overlay)]; missing: []; unexpected: []", OPENER),
                 (false, "6 of 9 worktree answers equal the fresh index's; differing: [callers-f2 (answers differ: \
-                         crates/tool-support/src/project/indexed_project_open_overlay.rs:36); impact-f1 (fresh exit is \
-                         not 0: crates/tool-support/src/project/indexed_project_open.rs:30); query-h1 (worktree exit is \
+                         crates/tool-support/src/project/indexed_project_open_overlay.rs:30); impact-f1 (fresh exit is \
+                         not 0: crates/tool-support/src/project/indexed_project_open.rs:18); query-h1 (worktree exit is \
                          not 0: crates/tool-support/src/project/open_indexed_project.rs:13)]; missing: []; unexpected: []",
                     MERGED_VIEW)]),
         ("a query missing and one not asked",

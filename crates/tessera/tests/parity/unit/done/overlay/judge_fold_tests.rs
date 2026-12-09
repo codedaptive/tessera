@@ -36,7 +36,7 @@ fn zut_judge_fold() {
     ] {
         let got = judge_fold(&before, &after, &landed, "8f8a", &meta_after);
         let got: Vec<_> = got.iter().map(|a| (a.id.as_str(), a.pass, a.evidence.as_str(), a.owner.as_str(), a.site.as_str())).collect();
-        let site = "crates/index/src/overlay/fold_in.rs:42";
+        let site = "crates/index/src/overlay/fold_in.rs:56";
         let want: Vec<_> =
             ["6c1", "6c2", "6c3"].into_iter().zip(want).map(|(id, (pass, evidence))| (id, pass, evidence, "sync", site)).collect();
         assert_eq!(got, want, "{case}");

@@ -4,7 +4,7 @@ use crate::done::{RuleOutcome, RuleVerdict};
 use crate::transcript_body::transcript_body;
 
 /// Each helped command, whether its answers show the confidence number, and where its help text is written
-/// (develop d85cb7bfa). explore shows `[low confidence <n>]` and impact's JSON `confidence` (rule 49); suspects' JSON
+/// (develop 7e76bcbf). explore shows `[low confidence <n>]` and impact's JSON `confidence` (rule 49); suspects' JSON
 /// edges carry `confidence`; affected's answers mark entries only, never with the number. suspects has a help of
 /// its own, `SUSPECTS_HELP`.
 const HELPS: [(&str, bool, &str); 4] = [

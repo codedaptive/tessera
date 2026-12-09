@@ -4,8 +4,8 @@ use crate::done::{RuleOutcome, RuleVerdict};
 use crate::transcript_body::transcript_body;
 use crate::uncertain_mark::UNCERTAIN_MARK;
 
-/// Where explore prints a Flow arrow with its marks (develop d85cb7bfa).
-const FLOW_OWNER: &str = "tools crates/tool-explore/src/handlers/explore/flow/build_flow_narrative.rs:90";
+/// Where explore prints a Flow arrow with its marks (develop 7e76bcbf).
+const FLOW_OWNER: &str = "tools crates/tool-explore/src/handlers/explore/flow/build_flow_narrative.rs:86";
 
 /// Rule 49's text form on answer `id` of `kind` (SPEC-codegraph-server rule 49). Explore: one verdict for its
 /// Relationships lines and one for its Flow arrows, each only when the answer has such lines; every edge line's

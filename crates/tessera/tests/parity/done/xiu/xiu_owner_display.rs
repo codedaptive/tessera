@@ -9,13 +9,13 @@ impl fmt::Display for XiuOwner {
             XiuOwner::Symbol => "tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbol.rs:29",
             XiuOwner::Span => {
                 "tools, crates/tool-support/src/handlers/xiu/byte_range.rs:9 (byte_range), called from \
-                 crates/tool-symbol/src/handlers/xiu_symbol/symbol_answer_of.rs:18"
+                 crates/tool-support/src/handlers/xiu/symbol_answer_of.rs:18"
             }
-            XiuOwner::SymbolsIn => "tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbols_in.rs:23",
-            XiuOwner::Changed => "tools, crates/tool-changed/src/handlers/xiu_changed/answer_changed.rs:23",
+            XiuOwner::SymbolsIn => "tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbols_in.rs:24",
+            XiuOwner::Changed => "tools, crates/tool-changed/src/handlers/xiu_changed/answer_changed.rs:27",
             XiuOwner::Reread => {
-                "tools, crates/tool-changed/src/handlers/xiu_changed/answer_changed.rs:23; sync, the builder's \
-                 re-read: crates/builder-process/src/builder_process/builder_client_sync_paths.rs:14 \
+                "tools, crates/tool-changed/src/handlers/xiu_changed/answer_changed.rs:27; sync, the builder's \
+                 re-read: crates/builder-process/src/builder_process/builder_client_sync_paths.rs:9 \
                  (BuilderClient::sync_paths)"
             }
             XiuOwner::Registry => "registry crates/cli/src/registry/tool_registry.rs:138-210 (orchestrator)",

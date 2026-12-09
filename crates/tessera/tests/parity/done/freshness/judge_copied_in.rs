@@ -3,7 +3,7 @@ use super::{case_verdict, same_revision, step_state, CaseFiles};
 use crate::done::{RuleOutcome, RuleVerdict};
 
 /// The copy-in of a sibling's index (rules 11 and 12), whose recorded revision and count come with it.
-const OWNER: &str = "sync crates/builder/src/seed/seed_from_sibling.rs:41";
+const OWNER: &str = "sync crates/builder/src/seed/seed_from_sibling.rs:45";
 
 /// Three rule 55 verdicts on the case (cases/copied-in.sh): the sibling's own answer (`main`) names `a` (facts) and its
 /// write count is the sibling state's; the first call in the worktree (`first`) names `a` with that count (the copied

@@ -7,14 +7,14 @@ fn zut_xiu_owner_display() {
         (
             Span,
             "tools, crates/tool-support/src/handlers/xiu/byte_range.rs:9 (byte_range), called from \
-             crates/tool-symbol/src/handlers/xiu_symbol/symbol_answer_of.rs:18",
+             crates/tool-support/src/handlers/xiu/symbol_answer_of.rs:18",
         ),
-        (SymbolsIn, "tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbols_in.rs:23"),
-        (Changed, "tools, crates/tool-changed/src/handlers/xiu_changed/answer_changed.rs:23"),
+        (SymbolsIn, "tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbols_in.rs:24"),
+        (Changed, "tools, crates/tool-changed/src/handlers/xiu_changed/answer_changed.rs:27"),
         (
             Reread,
-            "tools, crates/tool-changed/src/handlers/xiu_changed/answer_changed.rs:23; sync, the builder's re-read: \
-             crates/builder-process/src/builder_process/builder_client_sync_paths.rs:14 (BuilderClient::sync_paths)",
+            "tools, crates/tool-changed/src/handlers/xiu_changed/answer_changed.rs:27; sync, the builder's re-read: \
+             crates/builder-process/src/builder_process/builder_client_sync_paths.rs:9 (BuilderClient::sync_paths)",
         ),
         (Registry, "registry crates/cli/src/registry/tool_registry.rs:138-210 (orchestrator)"),
         (

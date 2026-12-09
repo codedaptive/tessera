@@ -6,7 +6,7 @@ use crate::answer_json::answer_json;
 use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Where impact's JSON adds an edge's marks, and where it works out which entries get `uncertainPath` (develop
-/// d85cb7bfa).
+/// 7e76bcbf).
 const EDGE_OWNER: &str = "tools crates/tool-nav/src/handlers/impact/impact_json.rs:112";
 const ENTRY_OWNER: &str = "tools crates/tool-nav/src/handlers/impact/uncertain_entries.rs:14";
 

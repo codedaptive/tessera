@@ -2,7 +2,7 @@ use crate::done::RuleOutcome;
 use crate::done::uncertainty::{judge_text_marks, AnswerKind};
 
 const RELATIONSHIPS: &str = "tools crates/tool-explore/src/handlers/explore/build_explore_relationships.rs:19";
-const FLOW: &str = "tools crates/tool-explore/src/handlers/explore/flow/build_flow_narrative.rs:90";
+const FLOW: &str = "tools crates/tool-explore/src/handlers/explore/flow/build_flow_narrative.rs:86";
 const MCP_IMPACT: &str = "tools crates/tool-nav/src/handlers/impact/format_focused_impact.rs:48";
 const AFFECTED: &str = "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:128";
 
@@ -35,7 +35,7 @@ fn zut_judge_text_marks() {
             "impact CLI: an edge mark on an entry line",
             AnswerKind::ImpactCliText,
             cli_impact,
-            vec![(Some(2), true, "server crates/cli-nav/src/nav_commands/graph/print_impact_text.rs:53", None)],
+            vec![(Some(2), true, "server crates/cli-nav/src/nav_commands/graph/print_impact_text.rs:66", None)],
         ),
         ("JSON is not judged here", AnswerKind::ImpactJson, "{}", vec![]),
     ] {

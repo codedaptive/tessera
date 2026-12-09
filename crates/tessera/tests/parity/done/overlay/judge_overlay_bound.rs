@@ -34,6 +34,6 @@ pub fn judge_overlay_bound(
              overlay {overlay_bytes} bytes, bound {bound} (half the base's {base_bytes})"
         ),
         owner: "sync".into(),
-        site: "crates/index/src/overlay/build_overlay.rs:31".into(),
+        site: "crates/index/src/overlay/build_overlay.rs:35".into(),
     }
 }

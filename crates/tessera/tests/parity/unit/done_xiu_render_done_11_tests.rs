@@ -21,11 +21,11 @@ fn zut_render_done_11() {
         "# Done 11: the Xiu contract (SPEC-ting-xiu.md)\n\nRun: tessera 0.9.1\n\n\
          | Requirement | Spec | Result | Answer | Owner |\n|---|---|---|---|---|\n\
          | A1-id | :7 | PASS | src/shapes.rs::Circle |  |\n\
-         | A4-accepted | :18; server rule 38 | FAIL | a\\|b c | tools, crates/tool-changed/src/handlers/xiu_changed/answer_changed.rs:23 |\n\
+         | A4-accepted | :18; server rule 38 | FAIL | a\\|b c | tools, crates/tool-changed/src/handlers/xiu_changed/answer_changed.rs:27 |\n\
          | N-names | :5 | by review | note |  |\n\
          | W1-tree | :43 | FAIL | {}\\| | tools, the read call the answer names (handlers registered at \
          crates/cli/src/registry/tool_registry.rs:138-210); sync if a builder write |\n\
-         | A2-hash | :5 | FAIL | {} | tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbols_in.rs:23 |\n\
+         | A2-hash | :5 | FAIL | {} | tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbols_in.rs:24 |\n\
          | D-index-writes | diagnostic | diagnostic | index unchanged by the read calls | sync \
          (crates/index/src/engine/sync_repo_tests.rs:180 rit_an_unchanged_tree_does_no_work; the first served call on \
          an unedited, current project) |\n\

@@ -9,7 +9,7 @@ const CLI_JSON: &str = "cli\tcallers/q.cli-json\tcallers\tq\t-j";
 const WORDS: &str = "tools crates/tool-support/src/completeness/reason_details.rs:15";
 const KIND: &str = "tools crates/tool-support/src/completeness/reason_kind.rs:27";
 const CALLERS_MCP_CUT: &str = "tools crates/tool-support/src/handlers/symbols/neighbour_parts.rs:80";
-const CALLERS_CLI_CUT: &str = "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:97";
+const CALLERS_CLI_CUT: &str = "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:98";
 
 fn json(complete: bool, reasons: &str, truncated: bool) -> String {
     format!("{{\"truncated\": {truncated}, \"completeness\": {{\"complete\": {complete}, \"reasons\": [{reasons}]}}}}\n--- exit 0 ---\n")
@@ -36,7 +36,7 @@ fn zut_judge_reasons() {
         ("JSON: kinds match their words", CLI_JSON, json(false, &format!("{unresolved}, {cut}"), true), Some((None, None, WORDS))),
         ("JSON: a kind outside the list", CLI_JSON, json(false, r#"{"kind": "missing", "detail": "3 unresolved references named parse"}"#, false), Some((Some("reason missing: `3 unresolved references named parse` is not its kind's words"), None, KIND))),
         ("JSON: a kind with another kind's words", CLI_JSON, json(false, r#"{"kind": "stale", "detail": "3 unresolved references named parse"}"#, false), Some((Some("reason stale: `3 unresolved references named parse` is not its kind's words"), None, KIND))),
-        ("JSON: truncated with no cut-short", CLI_JSON, json(true, "", true), Some((Some("cut short, but no cut-short reason"), None, "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:97"))),
+        ("JSON: truncated with no cut-short", CLI_JSON, json(true, "", true), Some((Some("cut short, but no cut-short reason"), None, "server crates/cli-nav/src/nav_commands/graph/callers_answer.rs:98"))),
         ("JSON: not truncated, complete", CLI_JSON, json(true, "", false), Some((None, None, WORDS))),
     ] {
         let answer = read_done_answer(row, &text).unwrap();
