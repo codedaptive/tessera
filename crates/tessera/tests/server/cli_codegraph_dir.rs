@@ -24,6 +24,10 @@ struct Fixture {
 
 impl Fixture {
     fn new(custom: bool) -> Self {
+        assert!(
+            std::env::var_os("CODEGRAPH_DIR").is_none(),
+            "run with CODEGRAPH_DIR unset: the index builds and the server's own data folder are read from it"
+        );
         let temp = TempDir::new("cli-codegraph-dir");
         let root = init_repo(&temp.path.join("repo"));
         std::fs::write(root.join(".gitignore"), ".custom/\n").unwrap();
