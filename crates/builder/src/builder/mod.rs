@@ -122,6 +122,7 @@ mod release_hold;
 mod release_root;
 mod remove_index_root;
 mod root_key;
+mod run_cold_build;
 mod run_job;
 mod run_jobs;
 mod seed_job;
@@ -328,6 +329,8 @@ mod release_hold_tests;
 mod release_root_tests;
 #[cfg(test)]
 mod root_key_tests;
+#[cfg(test)]
+mod run_cold_build_tests;
 #[cfg(test)]
 mod run_job_tests;
 #[cfg(test)]

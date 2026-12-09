@@ -31,6 +31,7 @@ mod builder_client_catch_up_layer;
 mod builder_cold_build_delay;
 mod builder_hold_folder;
 mod builder_index_requests;
+mod builder_init_git_root;
 mod builder_is_abandoned_index;
 mod builder_process;
 mod builder_process_support;
