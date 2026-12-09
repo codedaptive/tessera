@@ -12,8 +12,8 @@ use ::index::IndexResult;
 /// The queue, the holds by root and folder (`HoldKey`: one root's indexes under two folder names are two holds), the
 /// root and folder pairs whose seed or cold build is queued or running (the fork's `BuilderSeedHost.cold`) or whose
 /// abandoned index is being discarded, those whose build failed in this builder (not built again until it restarts),
-/// the explicit builds whose job skips admission, the finished jobs and build results someone waits on, and the retry
-/// each failed job's waiters follow.
+/// the explicit builds whose job skips admission, the finished jobs and build results someone waits on, the requests
+/// each explicit build's progress is pushed to, and the retry each failed job's waiters follow.
 pub(super) struct ServiceState {
     pub(super) queue: BuilderQueue,
     pub(super) holds: HashMap<HoldKey, Hold>,
@@ -31,6 +31,11 @@ pub(super) struct ServiceState {
     /// explicit waiter takes it (`await_explicit_build`), the last other waiter drops it (`init_root`), or the job
     /// ends with no waiter (`finish_job`).
     pub(super) builds: HashMap<String, IndexResult>,
+    /// For each explicit cold-build job id, the ids of the `init` and `index` requests its progress is pushed to
+    /// (`push_build_progress`), in the order they attached: the request that queued it (`await_explicit_build`) and
+    /// any `init` joined to it while under way (`init_root`). Each detaches when its wait ends
+    /// (`detach_progress_request`), and the job's entry goes with its last request.
+    pub(super) progress_requests: HashMap<String, Vec<u64>>,
     /// How many callers wait on each job id (`await_job`); only those jobs' outcomes are kept.
     pub(super) waiters: HashMap<String, usize>,
     /// Outcomes of finished jobs with waiters, until the last of them has taken it.
@@ -72,6 +77,7 @@ impl ServiceState {
             plain_cold_builds: HashSet::new(),
             explicit_builds: HashSet::new(),
             builds: HashMap::new(),
+            progress_requests: HashMap::new(),
             waiters: HashMap::new(),
             outcomes: HashMap::new(),
             retries: HashMap::new(),

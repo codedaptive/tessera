@@ -3,7 +3,7 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use super::admit_cold_build::admit_cold_build;
 use super::build_outcome::build_outcome;
@@ -11,6 +11,8 @@ use super::cold_build_delay_wait::wait_cold_build_delay;
 use super::cold_build_knob_wait::cold_build_knob_wait;
 use super::hold_key::HoldKey;
 use super::panic_message::panic_message;
+use super::progress_thinning::ProgressThinning;
+use super::push_build_progress::push_build_progress;
 use super::service_shared::ServiceShared;
 use crate::folder::{index_folder, release_writer_lock_in, try_acquire_writer_lock_in};
 use ::host_lock::writer::WriterAcquire;
@@ -67,9 +69,9 @@ pub(super) fn cold_build_job(
 /// sensitive or not a directory is not built). A refusal of a root that still resolves to itself also frees a
 /// `rebuild.pid` of this process's there (one its caller handed over, as `rehold_root` does), so nothing reports a
 /// rebuild of a root nobody is building. A build an explicit `init` or `index` queued (its key in `explicit_builds`,
-/// taken out here) runs no admission: the builder takes any root it is asked for (spec rule 40), the server having
-/// refused an unsafe one before asking unless `--force` overrode it (cli-index run_init.rs:37 and run_index.rs:35, as
-/// the fork does).
+/// taken out here) pushes its kept progress reports to the requests attached to it (`build`) and runs no admission:
+/// the builder takes any root it is asked for (spec rule 40), the server having refused an unsafe one before asking
+/// unless `--force` overrode it (cli-index run_init.rs:37 and run_index.rs:35, as the fork does).
 fn job<L, S, F>(
     shared: &ServiceShared,
     id: &str,
@@ -148,8 +150,11 @@ where
 /// The job logs result warnings and failed-discard diagnostics, then classifies the engine's result. For an explicit
 /// build (`explicit`, its job id) a result the engine returned, a success or not, is kept in `builds` under that id
 /// while the job has a waiter, for the `init` or `index` that answers with it (`await_explicit_build`). Other builds
-/// keep none, so a waiter that never takes a result leaves nothing behind. A `compose` that panics frees
-/// `rebuild.pid`, keeps no result and fails the build with the panic's message.
+/// keep none, so a waiter that never takes a result leaves nothing behind. While an explicit build runs, each progress
+/// report `ProgressThinning` keeps (one per build) is pushed to the requests attached to job `explicit`
+/// (`push_build_progress`), from this job's thread, so each reaches the wire before the reply its waiter sends after
+/// the job ends; other builds report to nothing. A `compose` that panics frees `rebuild.pid`, keeps no result and
+/// fails the build with the panic's message.
 fn build<W, F>(
     shared: &ServiceShared,
     explicit: Option<&str>,
@@ -185,7 +190,15 @@ where
     };
     // Unwinding past `compose` is safe to assert: after a panic only `root` and `folder` are read, which it borrows
     // shared and cannot change.
-    let composed = AssertUnwindSafe(|| compose(root, &db_path, &options, COLD_BUILD_BUSY_TIMEOUT, &mut |_| {}, None));
+    let mut thinning = ProgressThinning::default();
+    let mut report = |progress: &IndexProgress| {
+        if let Some(id) = explicit {
+            if thinning.keep(progress, Instant::now()) {
+                push_build_progress(shared, id, progress);
+            }
+        }
+    };
+    let composed = AssertUnwindSafe(|| compose(root, &db_path, &options, COLD_BUILD_BUSY_TIMEOUT, &mut report, None));
     let built = match catch_unwind(composed) {
         Ok(built) => built,
         Err(payload) => {
