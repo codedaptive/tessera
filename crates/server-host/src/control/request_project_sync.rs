@@ -1,4 +1,8 @@
 //! Asking the machine server's builder to sync one worktree.
+//!
+//! Owed no unit test of its own beyond `sync_reply_answer_tests`: everything else it does needs a real server,
+//! which crates/tessera/tests/cli/no_cli_index_open.rs and crates/tessera/tests/validation/server/index_commands.rs
+//! run.
 
 use super::control_request::control_request;
 use super::sync_reply_answer::sync_reply_answer;

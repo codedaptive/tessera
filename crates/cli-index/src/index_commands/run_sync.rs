@@ -25,11 +25,9 @@ pub(crate) fn run_sync(
     }
     let state = if options.quiet { env.state_dir_for_serve(&mut io::sink()) } else { env.state_dir_for_serve(err) }
         .map_err(io::Error::other)?;
+    if !options.quiet { writeln!(out, "Syncing CodeGraph")?; }
     match request_project_sync(&state, root, !options.quiet) {
-        Ok(answer) => {
-            if !options.quiet { writeln!(out, "Syncing CodeGraph")?; }
-            report_sync_answer(&answer, options, g, out, err)
-        }
+        Ok(answer) => report_sync_answer(&answer, options, g, out, err),
         Err(ControlFailure::Failed(message)) => Err(io::Error::other(message)),
         Err(ControlFailure::NotInitialized) => not_initialized(root, options, g, err),
     }
