@@ -17,9 +17,9 @@ const OUTPUT_CAP: &str = "the 15,000-unit output cap";
 
 /// The text answer of a one-state read (SPEC-codegraph-server rules 45, 53, 54, 55 and 56). A `Failed` answer is
 /// returned as it is. An `Answer` ends with its `tail`, then, after a blank line, one line each: its completeness
-/// line, when it has one; a `Stale:` line for each of the used files that differ on disk and, when the folder's revision
-/// moved, each file that differs since the recorded revision (`stale_block`), with or
-/// without a completeness line; when `moved` is given, one `Folder: <revision>` line naming the folder's own revision
+/// line, when it has one; a `Stale:` line for each of the used files that differ on disk and, when the folder's
+/// revision moved, each file that differs since the recorded revision (`stale_block`), with or without a completeness
+/// line; when `moved` is given, one `Folder: <revision>` line naming the folder's own revision
 /// (`RevisionMove::head`, or `no revision` when it has none, as the `Index:` lines write a missing one), once however
 /// many states; and last the `Index:` lines of the states it was read from. An answer with a completeness gets
 /// `add_state`'s `incomplete-index` and `stale` reasons, `stale` naming those files. An answer with none gets
@@ -70,4 +70,3 @@ pub fn one_state_text_with_folder(
 fn folder_line(moved: Option<&RevisionMove>) -> String {
     moved.map(|moved| format!("Folder: {}\n", moved.head.as_deref().unwrap_or("no revision"))).unwrap_or_default()
 }
-

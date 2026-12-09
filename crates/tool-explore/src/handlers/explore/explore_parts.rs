@@ -1,32 +1,32 @@
 //! `explore_parts`: explore's answer read in one state of the index, caught up once first when the read showed a
 //! stale file or a moved revision (never a moved revision of a copied-in index), its guidance and unsettled reads
 //! included, with the emission of the read it answers from.
-use super::build_explore_with_capabilities::build_explore_with_capabilities;
+use super::explore_parts_answer::answer;
+use super::explore_parts_read::read_explore;
+use super::explore_parts_settled::settled;
 use super::rendering::ExploreAnswer;
 use crate::explore::session::ExploreEmission;
 use crate::explore::session::ExploreProjectState;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::{FreshSync, ToolResult};
 use ::shared::FileRecord;
-use ::store::{StateRead, StoreError};
-use ::tool_support::completeness::{stale_files, used_records};
-use ::tool_support::handlers::xiu::{catch_up, RevisionMove};
-use ::tool_support::handlers::{
-    folder_move, one_state_text_with_folder, stale_layer_read, stale_with_moved, tool_failure, OneStateAnswer,
-};
+use ::store::StateRead;
+use ::tool_support::handlers::xiu::catch_up;
+use ::tool_support::handlers::xiu::RevisionMove;
+use ::tool_support::handlers::OneStateAnswer;
 use ::tool_support::project::IndexedProject;
-use serde_json::{Map, Value};
-use std::path::Path;
+use serde_json::Map;
+use serde_json::Value;
 
 /// One read of explore's answer in one state of the index, with the records of its used files and whether the index's
 /// copied-in mark is set and, when it settled with an answer, the used files that differ on disk or are gone from it;
 /// and the move of the folder's revision from the one recorded.
-type ExploreRead =
+pub(super) type ExploreRead =
     (StateRead<Result<(ExploreAnswer, Vec<FileRecord>, bool), String>>, Vec<String>, Option<RevisionMove>);
 
 /// What one read of `explore_parts` answers from: explore's own read, or the catch-up guidance of an index layer not
 /// caught up over its base's new revision with the folder's revision move.
-enum Settled {
+pub(super) enum Settled {
     Explore(ExploreRead),
     Guidance(StateRead<OneStateAnswer>, Option<RevisionMove>),
 }
@@ -83,84 +83,5 @@ pub(crate) fn explore_parts(
     match read() {
         Ok(second) => answer(project.root(), second),
         Err(done) => done,
-    }
-}
-
-/// A read of `explore_parts` to answer from: the catch-up guidance with the folder's revision move (`folder_move`)
-/// when an index layer is not caught up over its base's new revision (`stale_layer_read`, asked whatever the read
-/// gave), else explore's own read; or the call's whole answer, the `tool_failure` of a store error.
-fn settled(
-    project: &IndexedProject,
-    read: Result<ExploreRead, StoreError>,
-) -> Result<Settled, (ToolResult, Option<ExploreEmission>)> {
-    if let Some(guidance) = stale_layer_read(project, false) {
-        let moved = match &guidance {
-            StateRead::Read { states, .. } | StateRead::Unsettled { states } => folder_move(project, states, None),
-        };
-        return Ok(Settled::Guidance(guidance, moved));
-    }
-    read.map(Settled::Explore).map_err(|error| (tool_failure(&error.to_string()), None))
-}
-
-/// One read of explore's answer in one state of `project`'s index, with whether the index's copied-in mark is set
-/// (`Store::copied_in`), its stale used files and the folder's revision move (`folder_move`), none while the mark is
-/// set or when the build failed.
-fn read_explore(
-    project: &IndexedProject,
-    query: &str,
-    args: &Map<String, Value>,
-    prior: Option<&ExploreProjectState>,
-    node_listed: bool,
-) -> Result<ExploreRead, StoreError> {
-    let outcome = project.read_state(|p| {
-        let copied_in = p.graph().store().copied_in()?;
-        Ok(build_explore_with_capabilities(p, query, args, prior, node_listed).map(|answer| {
-            let used = used_records(p, answer.section_paths.iter().map(String::as_str));
-            (answer, used, copied_in)
-        }))
-    })?;
-    let (stale, moved) = match &outcome {
-        StateRead::Read { value: Ok((_, used, copied_in)), states } => {
-            (stale_files(project.root(), used), folder_move(project, states, Some(*copied_in)))
-        }
-        StateRead::Read { value: Err(_), .. } => (Vec::new(), None),
-        StateRead::Unsettled { states } => (Vec::new(), folder_move(project, states, None)),
-    };
-    Ok((outcome, stale, moved))
-}
-
-/// The tool answer of the read `explore_parts` answers from, writing its pending diagnostics.
-fn answer(root: &Path, read: Settled) -> (ToolResult, Option<ExploreEmission>) {
-    let (outcome, stale, moved) = match read {
-        Settled::Explore(read) => read,
-        Settled::Guidance(guidance, moved) => return (one_state_text_with_folder(guidance, &[], moved.as_ref()), None),
-    };
-    match outcome {
-        StateRead::Read { value: Ok((answer, used, _)), states } => {
-            let stale = stale_with_moved(root, stale, moved.as_ref(), &used);
-            if let Some((diagnostics, report)) = &answer.diagnostics {
-                diagnostics.emit(report);
-            }
-            let mut emission = answer.emission;
-            let result = one_state_text_with_folder(
-                StateRead::Read {
-                    value: OneStateAnswer::Answer {
-                        body: String::new(),
-                        tail: answer.text,
-                        completeness: None,
-                        used,
-                    },
-                    states,
-                },
-                &stale,
-                moved.as_ref(),
-            );
-            emission.response_bytes = result.content[0].text.encode_utf16().count() as u64;
-            (result, Some(emission))
-        }
-        StateRead::Read { value: Err(message), .. } => (tool_failure(&message), None),
-        StateRead::Unsettled { states } => {
-            (one_state_text_with_folder(StateRead::Unsettled { states }, &[], moved.as_ref()), None)
-        }
     }
 }

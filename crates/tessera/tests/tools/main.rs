@@ -140,6 +140,7 @@ mod tool_support_open_indexed_project;
 mod tool_support_open_indexed_project_in;
 mod tool_support_open_indexed_project_over;
 mod tool_support_open_indexed_project_over_in;
+mod tool_unsettled_folder_move;
 mod xiu_inline_check;
 mod xiu_reachable_workspace;
 mod xiu_is_stale;
