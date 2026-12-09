@@ -1,14 +1,48 @@
 use super::test_builder::RecordingBuilder;
 use super::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
-use ::builder::{PathsSync, RefusalReason, RefusedPath};
+use ::builder::{BuildAnswer, PathsSync, RefusalReason, RefusedPath, SyncAnswer};
 use ::server_core::protocol::{FreshSync, FreshSyncError, FreshSyncRace};
 use ::watch_sync::WatchSyncError;
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 
+/// A sync that added `added` files, modified one and removed one; its other counts are set so a wrong sum shows.
+fn synced(added: usize) -> SyncAnswer {
+    SyncAnswer {
+        success: true,
+        cancelled: false,
+        files_checked: 9,
+        added: (0..added).map(|i| format!("src/a{i}.rs")).collect(),
+        modified: vec!["src/m.rs".into()],
+        removed: vec!["src/r.rs".into()],
+        unchanged: 5,
+        failed: vec!["src/f.rs".into()],
+        nodes_removed: 3,
+        edges_reattached: 2,
+        references_resurrected: 1,
+        extraction: BuildAnswer {
+            success: true,
+            cancelled: false,
+            files_discovered: 3,
+            files_indexed: 3,
+            files_unsupported: 0,
+            files_skipped: 0,
+            files_errored: 0,
+            nodes_created: 7,
+            edges_created: 6,
+            references_stored: 4,
+            errors: vec![],
+            resolution_error: None,
+            total_ms: 1.0,
+            warnings: vec![],
+        },
+        warnings: vec![],
+    }
+}
+
 struct FakeBuilder {
-    answer: Option<Result<usize, WatchSyncError>>,
+    answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>,
     roots: Mutex<Vec<PathBuf>>,
 }
 
@@ -17,7 +51,7 @@ impl ProjectBuilder for FakeBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, root: &Path) -> Option<Result<usize, WatchSyncError>> {
+    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
         self.roots.lock().unwrap().push(root.to_path_buf());
         self.answer.clone()
     }
@@ -26,7 +60,7 @@ impl ProjectBuilder for FakeBuilder {
     fn stop(&self) {}
 }
 
-fn builder(answer: Option<Result<usize, WatchSyncError>>) -> Arc<FakeBuilder> {
+fn builder(answer: Option<Result<Option<SyncAnswer>, WatchSyncError>>) -> Arc<FakeBuilder> {
     Arc::new(FakeBuilder { answer, roots: Mutex::new(Vec::new()) })
 }
 
@@ -38,9 +72,15 @@ fn zut_hold_asks_the_builder_to_ensure_the_root_anchored_at_itself() {
 }
 
 #[test]
-fn sync_returns_the_changed_file_count() {
-    let builder = builder(Some(Ok(5)));
-    assert_eq!(BuilderFreshSync::new(builder.clone()).sync_now(Path::new("/fresh/root")), Ok(5));
+fn zut_sync_now_counts_the_files_the_sync_added_modified_or_removed() {
+    let rows: [(&str, Option<SyncAnswer>, usize); 2] = [
+        ("2 added, 1 modified, 1 removed", Some(synced(2)), 4),
+        ("a root another process owns", None, 0),
+    ];
+    for (case, answer, expected) in rows {
+        let handle = BuilderFreshSync::new(builder(Some(Ok(answer))));
+        assert_eq!(handle.sync_now(Path::new("/fresh/root")), Ok(expected), "{case}");
+    }
 }
 
 #[test]
@@ -63,7 +103,7 @@ fn failure_maps_to_failed_with_the_message() {
 
 #[test]
 fn sync_passes_the_root_unchanged_to_the_builder() {
-    let builder = builder(Some(Ok(5)));
+    let builder = builder(Some(Ok(None)));
     let _ = BuilderFreshSync::new(builder.clone()).sync_now(Path::new("/fresh/root/../other"));
     assert_eq!(*builder.roots.lock().unwrap(), [PathBuf::from("/fresh/root/../other")]);
 }
@@ -75,9 +115,9 @@ impl ProjectBuilder for BlockingBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, _: &Path) -> Option<Result<usize, WatchSyncError>> {
+    fn sync(&self, _: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
         let _ = self.0.lock().unwrap().recv();
-        Some(Ok(1))
+        Some(Ok(Some(synced(0))))
     }
 
     fn release(&self, _: &Path) {}
@@ -91,7 +131,7 @@ impl ProjectBuilder for PanickingBuilder {
         ProjectEnsureOutcome::default()
     }
 
-    fn sync(&self, _: &Path) -> Option<Result<usize, WatchSyncError>> {
+    fn sync(&self, _: &Path) -> Option<Result<Option<SyncAnswer>, WatchSyncError>> {
         panic!("builder panic");
     }
 
@@ -113,9 +153,9 @@ fn zut_sync_within_reports_timeout_when_builder_does_not_answer() {
 
 #[test]
 fn zut_sync_within_returns_changed_file_count() {
-    let handle = BuilderFreshSync::new(builder(Some(Ok(5))));
+    let handle = BuilderFreshSync::new(builder(Some(Ok(Some(synced(2))))));
 
-    assert_eq!(handle.sync_within(Path::new("/fresh/root"), Duration::from_secs(30)), Ok(5));
+    assert_eq!(handle.sync_within(Path::new("/fresh/root"), Duration::from_secs(30)), Ok(4));
 }
 
 #[test]
@@ -157,8 +197,8 @@ fn zut_sync_within_maps_builder_panic_to_failed() {
 
 #[test]
 fn zut_sync_racing_answers_done_with_the_translated_answer() {
-    let rows: [(&str, Option<Result<usize, WatchSyncError>>, Result<usize, FreshSyncError>); 3] = [
-        ("an answer", Some(Ok(5)), Ok(5)),
+    let rows: [(&str, Option<Result<Option<SyncAnswer>, WatchSyncError>>, Result<usize, FreshSyncError>); 3] = [
+        ("an answer", Some(Ok(Some(synced(2)))), Ok(4)),
         ("no builder", None, Err(FreshSyncError::NoBuilder)),
         ("a held lock", Some(Err(WatchSyncError::LockUnavailable("m".into()))), Err(FreshSyncError::LockContended("m".into()))),
     ];
@@ -190,7 +230,7 @@ mod integration {
             panic!("the builder has not answered by the bound");
         };
         release.send(()).unwrap();
-        assert_eq!(settled.recv(), Ok(Ok(1)));
+        assert_eq!(settled.recv(), Ok(Ok(2)));
     }
 }
 

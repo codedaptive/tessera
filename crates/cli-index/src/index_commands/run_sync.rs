@@ -1,44 +1,40 @@
-//! Incremental CLI sync through the sync lane's complete project entry point.
+//! Incremental CLI sync: the machine server's builder syncs the project, the CLI reaching or starting the server
+//! as every routed command does; the CLI never writes the index itself (server spec rule 40).
 
-use super::{print_sync_result, with_released_index_writer, INDEX_COMMAND_BUSY_TIMEOUT};
+use super::report_sync_answer;
 use crate::index_support::IndexOptions;
 use ::cli_support::Glyphs;
 use ::cli_support::ServeEnv;
-use ::shared::git::{canonical_with_missing_tail, default_vcs};
-use ::store::location::database_path;
+use ::server_host::control::{request_project_sync, ControlFailure};
 use ::store::location::is_initialized;
-use ::index::sync_project_index;
-use ::index::IndexOptions as SyncOptions;
 use std::io::{self, Write};
 use std::path::Path;
 
-/// Syncs under the rebuild fence after server release. Quiet suppresses ordinary output and failure diagnostics.
-/// The owner entry contract has no pending-only recovery; this command emits no pending-reference summary.
-/// The not-initialized glyph is red, as the fork's `error` helper prints it (codegraph.ts:1102).
+/// Asks the machine server's builder to sync `root` (`request_project_sync`) and prints its answer. The state dir
+/// comes from `state_dir_for_serve`: its `CODEGRAPH_NO_DAEMON` notice goes to `err`, and a state dir that cannot be
+/// named is the returned failure. A failed request is the returned failure, which the dispatcher prints; the
+/// not-initialized failure any control request can return prints the not-initialized line and exits 1, as the local
+/// check does. Quiet suppresses ordinary output, the notices and failure diagnostics. The not-initialized glyph is
+/// red, as the fork's `error` helper prints it (codegraph.ts:1102).
 pub(crate) fn run_sync(
     root: &Path, options: &IndexOptions, env: &ServeEnv, g: &Glyphs,
     out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
     if !is_initialized(root) {
-        if !options.quiet { writeln!(err, "{} CodeGraph not initialized in {}", g.colors.paint(g.colors.red, g.err), root.display())?; }
-        return Ok(1);
+        return not_initialized(root, options, g, err);
     }
-    let db_path = canonical_with_missing_tail(&database_path(root));
-    with_released_index_writer(root, &db_path, env, || {
-        if !options.quiet { writeln!(out, "Syncing CodeGraph")?; }
-        let git = default_vcs();
-        let settings = SyncOptions { git: Some(&git), ..SyncOptions::default() };
-        let result = match sync_project_index(root, &db_path, &settings, INDEX_COMMAND_BUSY_TIMEOUT, &mut |_| {}, None) {
-            Ok(result) => result,
-            Err(error) => {
-                if !options.quiet {
-                    for warning in &error.warnings { writeln!(err, "{} {warning}", g.warn)?; }
-                }
-                return Err(io::Error::other(error));
-            }
-        };
-        if options.quiet { return Ok(i32::from(!result.success)); }
-        print_sync_result(&result, g, out, err)?;
-        Ok(0)
-    })
+    let state = if options.quiet { env.state_dir_for_serve(&mut io::sink()) } else { env.state_dir_for_serve(err) }
+        .map_err(io::Error::other)?;
+    if !options.quiet { writeln!(out, "Syncing CodeGraph")?; }
+    match request_project_sync(&state, root, !options.quiet) {
+        Ok(answer) => report_sync_answer(&answer, options, g, out, err),
+        Err(ControlFailure::Failed(message)) => Err(io::Error::other(message)),
+        Err(ControlFailure::NotInitialized) => not_initialized(root, options, g, err),
+    }
+}
+
+/// The not-initialized line (unless quiet) and exit 1.
+fn not_initialized(root: &Path, options: &IndexOptions, g: &Glyphs, err: &mut dyn Write) -> io::Result<i32> {
+    if !options.quiet { writeln!(err, "{} CodeGraph not initialized in {}", g.colors.paint(g.colors.red, g.err), root.display())?; }
+    Ok(1)
 }

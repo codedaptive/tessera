@@ -5,9 +5,10 @@ use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
 use ::builder::registry::{ProjectKind, RegisteredProject};
-use ::builder::{BuilderFreshness, PathsSync, SeedOutcome};
+use ::builder::{BuilderFreshness, CatchUpOutcome, PathsSync, SeedOutcome, SyncAnswer};
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
+use std::time::Duration;
 
 impl ProjectBuilder for BuilderOnDemand {
     /// Starts the client on the first call (`BuilderClient::start` never fails and returns once the child is
@@ -26,10 +27,11 @@ impl ProjectBuilder for BuilderOnDemand {
         Some(client(self)?.run_maintenance())
     }
 
-    /// Starts the client if needed, then asks the builder to sync `root` now. A root another writer process holds
-    /// answers `Ok(0)` with nothing synced here (that process syncs it), so `0` does not mean fresh.
-    fn sync(&self, root: &Path) -> Option<Result<usize, ::watch_sync::WatchSyncError>> {
-        Some(client(self)?.sync(&root.to_string_lossy()))
+    /// Starts the client if needed, then asks the builder to sync `root` now and waits for its whole result
+    /// (`BuilderClient::sync_result`). A root another writer process owns answers `Ok(None)`: that process syncs
+    /// it. After `stop`, answers `None`.
+    fn sync(&self, root: &Path) -> Option<Result<Option<SyncAnswer>, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.sync_result(&root.to_string_lossy()))
     }
 
     /// Starts the client if needed, then asks the builder to sync the named `paths` of `root` now and waits for its
@@ -54,6 +56,16 @@ impl ProjectBuilder for BuilderOnDemand {
         kind: ProjectKind,
     ) -> Option<Result<RegisteredProject, ::watch_sync::WatchSyncError>> {
         Some(client(self)?.register(&root.to_string_lossy(), base, kind))
+    }
+
+    /// Starts the client if needed, then asks the builder to catch the held layer `root` up and waits for its
+    /// outcome up to `timeout` (`BuilderClient::catch_up_layer`). After `stop`, answers `None`.
+    fn catch_up_layer(
+        &self,
+        root: &Path,
+        timeout: Duration,
+    ) -> Option<Result<CatchUpOutcome, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.catch_up_layer(&root.to_string_lossy(), timeout))
     }
 
     /// Reads a running client's pushed state only: no client start and no builder round trip.

@@ -163,8 +163,9 @@ fn fork_delta_selected_acquisition_keeps_a_live_alias_holder_but_replaces_an_ind
     assert_eq!(std::fs::read(&pid_path).unwrap(), before);
 
     let independent = tmp.join("independent");
-    std::fs::create_dir_all(independent.join(".codegraph")).unwrap();
-    std::fs::copy(&db_path, independent.join(".codegraph/codegraph.db")).unwrap();
+    let copy = ::store::location::database_path_in(&independent, None);
+    std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+    std::fs::copy(&db_path, copy).unwrap();
     holder.root = Some(
         std::fs::canonicalize(&independent)
             .unwrap()

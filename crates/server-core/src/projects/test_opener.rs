@@ -1,9 +1,9 @@
 //! Test-only: an opener whose projects count their opens and closes, so a test sees when the table lets go.
 
-use super::{ProjectHandle, ProjectOpener};
+use super::{ProjectHandle, ProjectOpener, ProjectOpenerIn};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 /// How many projects the opener opened and how many of them have closed (been dropped).
 #[derive(Default)]
@@ -36,6 +36,19 @@ impl Drop for Counted {
     fn drop(&mut self) {
         self.counts.closed.fetch_add(1, Ordering::SeqCst);
     }
+}
+
+/// An opener for other data folders that counts into `counts` and records each folder name it is asked for in
+/// `names`; its handle's root is the root joined with that name, so a test sees which opener made it.
+pub fn counting_opener_in(counts: Arc<Counts>, names: Arc<Mutex<Vec<String>>>) -> ProjectOpenerIn {
+    Arc::new(move |root: &Path, name: &str| {
+        names.lock().unwrap().push(name.to_string());
+        counts.opened.fetch_add(1, Ordering::SeqCst);
+        Ok(Arc::new(Counted {
+            root: root.join(name),
+            counts: counts.clone(),
+        }) as Arc<dyn ProjectHandle>)
+    })
 }
 
 /// An opener that refuses a path ending in `refused` and counts everything else into `counts`.

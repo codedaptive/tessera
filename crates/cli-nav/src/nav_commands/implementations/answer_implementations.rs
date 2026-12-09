@@ -4,7 +4,7 @@ use super::super::graph::{
     describe_symbol_node, guidance_answer, not_found_line,
     state_member_lines, state_members, suggested_names, unsettled_answer, write_answer_end,
 };
-use super::super::support::NavArgs;
+use super::super::support::{answer_stale_layer, NavArgs};
 use super::{
     collect_implementations, implementations_depth, implementations_json,
     print_implementations_text, CollectedImplementations, ImplementationsAnswer,
@@ -51,8 +51,10 @@ enum Found {
 /// (`state_members`). An unknown symbol or one that is not a type is guidance (`guidance_answer`): the info
 /// line (for an unknown symbol `not_found_line`, over the search's names read in the same state),
 /// then those end lines, or under `--json` one object of `message` and those members. A read
-/// that never settled is `unsettled_answer`. Every answer has status 0; a store error or a failed
-/// search is `Err`. A `--file` that matches none of the types' files adds a note: the
+/// that never settled is `unsettled_answer`. A read that failed over an overlay layer not caught up
+/// over its base's new revision answers the guidance naming that layer, with no completeness of its
+/// own (`answer_stale_layer`; rule 11). Every answer has status 0; any other store error, or a failed
+/// search, is `Err`. A `--file` that matches none of the types' files adds a note: the
 /// outside-folder one when the file lies outside a partial folder, else the no-match one.
 pub(in crate::nav_commands) fn answer_implementations(
     project: &IndexedProject,
@@ -66,7 +68,11 @@ pub(in crate::nav_commands) fn answer_implementations(
     let file = options.options.get("--file").map(String::as_str);
     let depth = implementations_depth(options.options.get("--depth").map(String::as_str));
     let read = project.read_state(|p| read_implementations(p, root, symbol, file, depth));
-    let (found, states) = match read.map_err(|error| error.to_string())? {
+    let read = match read {
+        Ok(read) => read,
+        Err(error) => return answer_stale_layer(project, false, json, &error, out).map(|()| 0),
+    };
+    let (found, states) = match read {
         StateRead::Read { value, states } => (value, states),
         StateRead::Unsettled { states } => return unsettled_answer(&states, json, out),
     };

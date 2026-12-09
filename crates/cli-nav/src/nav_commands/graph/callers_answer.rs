@@ -1,6 +1,6 @@
 //! The `callers` command, read in one state of the index (SPEC-codegraph-server rule 54).
 
-use super::super::support::NavArgs;
+use super::super::support::{answer_stale_layer, NavArgs};
 use super::{
     callers_cut, graph_json, guidance_answer, not_found_line, print_graph_json, print_graph_text,
     read_graph_answer, state_member_lines, state_members, suggested_names, unlinked_callers_text,
@@ -28,7 +28,9 @@ use std::path::Path;
 /// when any, `staleFiles` appended (`state_members`); for a symbol not found, one object of
 /// `message` (the not-found line without its newline, in plain colours) and those members
 /// (`guidance_answer`). A read that never settled answers only the `cut-short` completeness and the
-/// last states (`unsettled_answer`). A store error or a failed search is the command's failure.
+/// last states (`unsettled_answer`). A read that failed over an overlay layer not caught up over its base's new
+/// revision answers the guidance naming that layer, with the `not-run` completeness callers carry as a rule 45 answer
+/// (`answer_stale_layer`; rule 11). Any other store error, or a failed search, is the command's failure.
 pub(super) fn callers_answer(
     project: &IndexedProject,
     root: &Path,
@@ -46,7 +48,11 @@ pub(super) fn callers_answer(
         let (completeness, used) = judge(p, &answer, json);
         Ok((Ok((answer, targets)), completeness, used))
     });
-    let (found, mut completeness, used, states) = match read.map_err(|error| error.to_string())? {
+    let read = match read {
+        Ok(read) => read,
+        Err(error) => return answer_stale_layer(project, true, json, &error, out).map(|()| 0),
+    };
+    let (found, mut completeness, used, states) = match read {
         StateRead::Read { value: (found, completeness, used), states } => {
             (found, completeness, used, states)
         }

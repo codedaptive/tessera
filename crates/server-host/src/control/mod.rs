@@ -1,10 +1,11 @@
 //! Control of the machine server from outside it, as the fork's `server-control`: who holds the server lock
 //! and whether that holder is proven to be the server (its socket hello names the lock's pid and version).
 //! A pid that fails the proof is never signalled. A CLI also asks the running server to release a project
-//! (`request_project_release`) or to seed one through its builder (`request_project_seed`), and has it register a
-//! root over a base through its builder (`request_project_register`), run one tool for a command (`call_tool`) or
-//! answer a CLI-only command (`ask_cli_command`, or `ask_cli_command_quietly` without the launcher's notices),
-//! reaching or starting it first (`control_request`, through `reach_or_start_server`, which every launcher uses).
+//! (`request_project_release`) or to seed one through its builder (`request_project_seed`), and has it sync a
+//! root (`request_project_sync`) or register a root over a base (`request_project_register`) through its builder,
+//! run one tool for a command (`call_tool`) or answer a CLI-only command
+//! (`ask_cli_command`, or `ask_cli_command_quietly` without the launcher's notices), reaching or starting it
+//! first (`control_request`, through `reach_or_start_server`, which every launcher uses).
 
 pub mod ask_cli_command;
 pub mod ask_cli_command_quietly;
@@ -27,9 +28,11 @@ mod reply_outcome;
 pub mod request_project_register;
 pub mod request_project_release;
 pub mod request_project_seed;
+pub mod request_project_sync;
 mod stop_outcome;
 mod stop_report;
 pub mod stop_server;
+mod sync_reply_answer;
 pub use ask_cli_command::ask_cli_command;
 pub use ask_cli_command_quietly::ask_cli_command_quietly;
 pub use call_tool::call_tool;
@@ -46,6 +49,7 @@ pub use replace_older_server::replace_older_server;
 pub use request_project_register::request_project_register;
 pub use request_project_release::request_project_release;
 pub use request_project_seed::request_project_seed;
+pub use request_project_sync::request_project_sync;
 pub use stop_outcome::StopOutcome;
 pub use stop_report::StopReport;
 pub use stop_server::stop_server;
@@ -89,5 +93,7 @@ mod stop_outcome_tests;
 mod stop_report_tests;
 #[cfg(test)]
 mod stop_server_tests;
+#[cfg(test)]
+mod sync_reply_answer_tests;
 #[cfg(test)]
 mod test_server;

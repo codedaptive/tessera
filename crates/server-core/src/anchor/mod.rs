@@ -3,6 +3,8 @@
 
 pub mod nearest_index_root;
 pub use nearest_index_root::nearest_index_root;
+pub mod nearest_index_root_in;
+pub use nearest_index_root_in::nearest_index_root_in;
 pub mod index_root_admission;
 pub mod select_index_root_for_call;
 mod select_index_root_with_git;
@@ -10,6 +12,8 @@ mod is_inside_anchor;
 mod missing_project_path_text;
 mod repo_anchor;
 pub mod resolve_repo_anchor;
+mod server_data_folder;
+pub(crate) use server_data_folder::server_data_folder;
 pub mod session_call_guard;
 pub use index_root_admission::index_root_admission;
 pub use select_index_root_for_call::select_index_root_for_call;

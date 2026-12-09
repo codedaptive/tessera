@@ -262,9 +262,9 @@ impl crate::builder::ProjectBuilder for FreshSyncBuilder {
         ProjectEnsureOutcome::Ready { root: path.to_path_buf() }
     }
 
-    fn sync(&self, root: &std::path::Path) -> Option<Result<usize, ::watch_sync::WatchSyncError>> {
+    fn sync(&self, root: &std::path::Path) -> Option<Result<Option<::builder::SyncAnswer>, ::watch_sync::WatchSyncError>> {
         self.roots.lock().unwrap().push(root.to_path_buf());
-        Some(Ok(5))
+        Some(Ok(None))
     }
 
     fn release(&self, _: &std::path::Path) {}
@@ -309,7 +309,7 @@ fn zit_fresh_sync_dispatched_tool_can_sync_through_the_engines_builder() {
     let builder = Arc::new(FreshSyncBuilder { roots: std::sync::Mutex::new(Vec::new()) });
     let session = fresh_sync_session(&root, Some(builder.clone()));
     let reply = call(&session, json!({"name": "codegraph_explore", "arguments": {"projectPath": root}}));
-    assert_eq!(text_of(&reply), "Ok(5)");
+    assert_eq!(text_of(&reply), "Ok(0)");
     assert_eq!(*builder.roots.lock().unwrap(), [PathBuf::from("/fresh/root/../other")]);
 }
 

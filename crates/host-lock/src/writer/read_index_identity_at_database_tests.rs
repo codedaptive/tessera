@@ -42,7 +42,7 @@ fn selected_db_counts_the_hard_links_of_its_database() {
 }
 
 #[test]
-fn selected_db_is_none_when_its_database_or_folder_is_missing_even_with_a_legacy_index() {
+fn selected_db_is_none_when_its_database_or_folder_is_missing_even_with_a_default_index() {
     let (_tmp, root) = project("selected-identity-missing", "p");
     assert!(read_index_identity(&root).is_some());
     assert_eq!(read_index_identity_at_database(&root.join("data/index.db")), None);
