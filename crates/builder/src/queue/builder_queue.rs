@@ -16,8 +16,8 @@ use super::{QueueClock, QueuedJob};
 ///
 /// Every job is a row of the queue file (`BUILDER_QUEUE_FILENAME` in the state dir), so waiting jobs, and the one
 /// running, survive the builder: the next builder to open the file runs them. The queue holds QueueKit's drain
-/// lease on the file for as long as it lives, so one builder at a time uses it, and it claims every row as it
-/// is written (intake passes `usize::MAX` as the claim's limit, so one claim takes every waiting row, in stamp
+/// lease on the file for as long as it lives, so one builder at a time uses it, and it claims every row after
+/// it is written (a claim that fails leaves it to the next lease; intake passes `usize::MAX` as the claim's limit, so one claim takes every waiting row, in stamp
 /// order; the Kit's claim has no priority order), keeping the order and the waiting list itself. A row is
 /// finished when its job completes or fails, is coalesced into a waiting `Sync`, or cannot be read.
 pub struct BuilderQueue {
@@ -30,7 +30,7 @@ pub struct BuilderQueue {
     /// Set by `close`: refuse submissions, retries and leases, keeping waiting jobs for the next builder.
     pub(super) closed: bool,
     /// A job row is written to the file and not yet claimed into `waiting` (`write`); the next `intake` (from a
-    /// lease, a submit or an open) claims it.
+    /// lease, a submit, a `fail` or an open) claims it.
     pub(super) unclaimed: bool,
     /// The stamp of the last job written or read back (`next_stamp`).
     pub(super) last_stamp: (i64, i32),

@@ -22,7 +22,7 @@ const RECHECK: Duration = Duration::from_secs(1);
 /// `timeout` (a timeout too large for the clock is no bound). A `CatchUp` of the root already waiting in the queue is
 /// joined instead of queueing another; a running one is not, since it may have read the tree before the caller's
 /// change. Answers `CaughtUp` when the job finished ok within the bound, and `TimedOut` when the bound passed with the
-/// job still queued or running (it keeps going, so a later call answers) or with the hold still opening (the hold's
+/// job (or its retry) still queued, running or written unclaimed (it keeps going, so a later call answers) or with the hold still opening (the hold's
 /// own first catch-up follows its open). Another writer's lock met within the bound is the same case as any catch-up
 /// not finished within it: the queue retries the contended job under a new id, and the wait follows that retry,
 /// waiting, running or written and not yet claimed, to the same deadline. Fails with `NotHeld` when the builder does
