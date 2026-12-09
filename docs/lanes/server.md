@@ -82,18 +82,18 @@ The useful seams are deliberately smaller than the list of implementation files:
   `anchor::nearest_index_root_in(path, folder)` is the same walk for the data folder a request names (unset or blank
   is the store's default folder), never the server's own environment; `select_index_root_for_call_in` is the
   selection in such a folder. `server_data_folder` is the folder the server process's own `CODEGRAPH_DIR` names,
-  `same_data_folder` whether two folder names resolve to one folder at a root, and `in_servers_folder` whether a
-  request's folder at a root is the server's own (the one the builder holds and syncs).
+  and `same_data_folder` whether two folder names resolve to one folder at a root. A request's folder key at a root
+  is `server_core::projects::folder_key` (None: the server's own folder).
 - `focus::{normalise_focus_args, session_focus_entries}`: launch validation and stored session focus.
 - `allowlist::ToolAllowlist`: per-session listing and call policy, not tool implementation.
 - `daemon::{Daemon, ServerPaths, ClientHello}` and `control::{request_project_release, request_project_seed,
   request_project_sync, request_project_init, request_project_index, request_project_uninit,
   request_project_register}`: local shared server lifecycle, session handshake, and the external project-release,
-  seed (a CLI's `codegraph/indexWrite`), sync, init, index and uninit (the CLI's `codegraph/indexWrite` ops `sync`,
-  `init`, `index` and `uninit`, with the CLI's `CODEGRAPH_DIR` as `folder` for all four (`request_project_sync` adds
-  `folder` when set; `request_project_seed` sends none), the server keying each write by `folder_key`, through the server's
-  builder, reaching or starting the server) and register (`codegraph/projectRegister`: has the server's builder
-  register a root over a base) requests.
+  register (`codegraph/projectRegister`: has the server's builder register a root over a base), and seed, sync,
+  init, index and uninit requests. The last five are the CLI's `codegraph/indexWrite` ops, with the CLI's
+  `CODEGRAPH_DIR` as `folder` for each (the key left out when unset), through the server's builder, reaching or
+  starting the server. The server asks a seed or sync in the folder's key at the root (`folder_key`) and passes
+  init, index and uninit the raw folder.
 - `server_host::control::{reach_or_start_server, call_tool, ask_cli_command, ask_cli_command_quietly}` and
   `cli_support::{ask_server_tool, ask_server_command, command_state_dir, cli_data_folder}`: how a CLI command finds
   the state dir (`command_state_dir`), reaches or starts the server and sends its tool call (`codegraph/cliToolCall`,
@@ -122,9 +122,10 @@ The useful seams are deliberately smaller than the list of implementation files:
   answer (the fork's `noop-vocab-empty`). The builder's sync fills the vocab.
 - `cli_host::project_command(args, cwd, env: &ServeEnv, glyphs, out, err) -> i32`: `project
   list|seed|register|pin|unpin|remove` on the project registry of the state dir (fork `extension.ts` :35-72 and
-  `worktree-lifecycle/cli.ts` at 4fdda779; `seed` as the fork's later `cli.ts` :97-155). `seed <path>` seeds from the
-  nearest indexed sibling through the running server's builder (`control::request_project_seed`), else through a
-  builder it starts as `env.builder_program`; exit 0 indexed, 3 no sibling, 1 failed. `register` goes only through
+  `worktree-lifecycle/cli.ts` at 4fdda779; `seed` as the fork's later `cli.ts` :97-155). `seed <path>` seeds the
+  worktree, in the data folder `CODEGRAPH_DIR` names (rule 39), from its nearest indexed sibling through the running
+  server's builder (`control::request_project_seed`), else through a builder it starts as `env.builder_program` (same
+  folder); exit 0 indexed, 3 no sibling, 1 failed. `register` goes only through
   the machine server's builder (`control::request_project_register`), reaching or starting the server.
   `cli::run` dispatches `ccting project` to it (`run_project.rs`, with an empty directory when the working directory
   cannot be read). Help goes to `out` with 0, a parse failure to `err` with 1, both before the state dir is read.
@@ -268,7 +269,7 @@ machine server answers picks its index from the nearest index at or above the pa
 | `ccting botlink ping\|list\|call\|rpc` | One local MCP operation per process, over the socket or with `--http [<url>]` over the server's MCP HTTP port. With no `--socket` and no `--http` URL it finds or starts the machine server, as every command does (spec rule 39); a given socket or URL is never started. `--http` with no URL waits up to 6 seconds for the server's port record. A server whose version (socket hello, or the HTTP `initialize` reply's `serverInfo.version`) is not this release is refused: `the Tessera server on <endpoint> runs version <theirs>, not <ours>`, exit 1, and over HTTP the session it opened ends with one DELETE. JSON on stdout only, no banner; nothing on stderr, ever: every failure is `{"ok":false,"error":...}`, exit 1 (64 for bad arguments or a non-local address), except that an `rpc` reply carrying a JSON-RPC `error` is printed whole, exit 1; `call` exits 2 when the tool answered `isError: true`. |
 | `ccting worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
 | `ccting prompt-hook` (hidden) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<codegraph_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), or, for a prose prompt whose words match indexed symbol-name segments, a `<codegraph_context>` list of those symbols (MEDIUM), else nothing; from a partial folder the explore answer starts with `PARTIAL_INDEX_SIGN` and a blank line, so the cap never cuts it; exit 0 on every failure. Writes only that context on stdout: no launcher notice, warning or other stderr line, whatever fails. `-h`/`--help` print commander's help; an unknown option or an argument is refused with commander's error line on stderr, exit 1. |
-| `ccting project list\|seed\|register\|pin\|unpin\|remove` | `list [-j]` prints the registered projects: `-j` one object `{"projects": [...]}` (`{"projects": []}` when there are none; it reads no index, so it has no `completeness` or `indexState`), text one line each (`<root>  <flags>  registered <time>`, then `  repo <common dir>` when it has one) or the info line `No registered projects.`; `register <folder> --base <base> [--kind overlay\|index]` asks the machine server on its control connection (`codegraph/projectRegister`), reaching or starting it (rule 39); the server's builder checks the base (spec rule 11), records the folder's git common dir and registers the folder over the base, as an overlay unless `--kind index`, and never pins it; a folder or base that does not exist, a refusal (the builder's message) or a server it cannot reach is exit 1; `seed <path>` seeds the worktree from its nearest indexed sibling through the server's builder when a server runs, else its own builder (exit 0 indexed, 3 no sibling, 1 failed); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1, and one that is not a folder by `seed`; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
+| `ccting project list\|seed\|register\|pin\|unpin\|remove` | `list [-j]` prints the registered projects: `-j` one object `{"projects": [...]}` (`{"projects": []}` when there are none; it reads no index, so it has no `completeness` or `indexState`), text one line each (`<root>  <flags>  registered <time>`, then `  repo <common dir>` when it has one) or the info line `No registered projects.`; `register <folder> --base <base> [--kind overlay\|index]` asks the machine server on its control connection (`codegraph/projectRegister`), reaching or starting it (rule 39); the server's builder checks the base (spec rule 11), records the folder's git common dir and registers the folder over the base, as an overlay unless `--kind index`, and never pins it; a folder or base that does not exist, a refusal (the builder's message) or a server it cannot reach is exit 1; `seed <path>` seeds the worktree, in the data folder `CODEGRAPH_DIR` names (rule 39), from its nearest indexed sibling through the server's builder when a server runs, else its own builder (same folder; exit 0 indexed, 3 no sibling, 1 failed); `pin <path>` registers the index root and sets its pinned bit; `unpin <path>` clears it; `remove <path>` unregisters and deletes nothing. A path that does not exist is refused by `pin` with exit 1, and one that is not a folder by `seed`; an unregistered path to `unpin` or `remove` is an info line, exit 0. |
 | `ccting init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
 | `ccting index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
 | `ccting sync [path]` | Asks the machine server's builder to sync the project, reaching or starting the server; the CLI never writes the index itself. Prints the builder's summary. A failed request is `Failed to sync: <message>`, and a project with no index `CodeGraph not initialized in <path>`, each exit 1. `--quiet` suppresses output and errors; the `CODEGRAPH_NO_DAEMON` line is still written (spec rule 42). |
@@ -386,7 +387,10 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
   root as the CLI does and never from the server's environment), and hands it to the tool as
   `SessionCall.cli_index_root`, with `folder` as `SessionCall.cli_folder` (rule 39); that root stands as the launch
   directory and the default `projectPath`, goes to the seed gate in place of the server's own selection, and comes
-  back as the result's `indexRoot`. The call takes the tools/call path.
+  back as the result's `indexRoot`. The call takes the tools/call path. Every builder call works in the call's
+  folder, keyed by `folder_key` at the root: the seed gate (`seed_worktree_index_in`) holds the root there, under
+  the root's own repository anchor, and the tool's fresh-sync handle holds and syncs there
+  (`BuilderFreshSync::new_in`).
   `codegraph/cliCommand {command, args, launchDir, start, startIsRoot, folder?, glyphs, env, stdin}` answers
   `{stdout, stderr, exitCode}`: the server picks the index from `start` (`start` itself when `startIsRoot`, as for
   `grep --path`), initialized in `folder`, and renders with the command's own renderers; the CLI prints the reply.
@@ -397,8 +401,7 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
   So the first open of an index through a CLI-only command queues its one sync (spec rule 56). A command that picks
   its own index (`picks_its_own_index`; only prompt-hook) skips the server's pick and is never answered
   `notInitialized`: it gets the root `own_index_root` returns, held and given a handle the same way. With none,
-  nothing is held, `index_root` is `start`, the key is judged at `start`, and the command still gets the handle. A
-  CLI tool call (`codegraph/cliToolCall`) is still held and synced only in the server's own folder. No initialized index (for
+  nothing is held, `index_root` is `start`, the key is judged at `start`, and the command still gets the handle. No initialized index (for
   `cliToolCall`, also a blast/orphans start in an uncovered nested repository) is an error with `data.errorName`
   `notInitialized`, and the CLI prints its own not-initialized text.
   `codegraph/projectRegister {root, base, kind}`: the result is the builder's `RegisteredProject` record; an error
@@ -481,13 +484,12 @@ fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<
 Its default implementation returns `self.call(call)`, preserving existing tools and every `ToolCall`
 struct literal without migration. Tools needing session state, builder presence, the session's allowlist, the
 fresh-sync handle or the CLI's index root and folder override this method.
-`has_builder` is set only from `self.engine.builder.is_some()`, and is false on a CLI call whose folder is not the
-server's own; it reports configuration, not readiness,
+`has_builder` is set only from `self.engine.builder.is_some()`; it reports configuration, not readiness,
 and a wire argument named `has_builder` has no influence on it. `allowlist` borrows the session's own
 `ToolAllowlist`, the one `tools/list` and the call guard use, never a client key or the shared registry; a tool
 asks `allowlist.is_listed(name)`, the fork's `isToolServed` (S-25). `fresh_sync` is `None` from `SessionCall::new`;
-`Session::tools_call` sets it with `with_fresh_sync`, as a `BuilderFreshSync` over that builder, only when the engine
-has a builder and the call's folder is the server's own (`use_builder`, from `in_servers_folder`). `FreshSync::sync_now(root)` returns the changed-file count or a
+`Session::tools_call` sets it with `with_fresh_sync` when the engine has a builder: a `BuilderFreshSync` over the
+server's own folder for an MCP call (`new`), or over the call's `folder_key` for a CLI call (`new_in`). `FreshSync::sync_now(root)` returns the changed-file count or a
 `FreshSyncError` (`LockContended`, `Failed`, `NoBuilder`). A count of 0 is not proof the root is fresh: it also
 comes back, with nothing synced here, when another writer process holds the root (that process syncs it).
 `sync_paths(root, paths)` returns the builder's `PathsSync` or the same errors.
