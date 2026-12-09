@@ -40,15 +40,15 @@
     "level": "unit"
   },
   "code": {
-    "after": "70d308e93ac0bd5f0c7007fd7b8926f76d40030e4d5c76c6fbb89c2bc900412d",
-    "before": "70d308e93ac0bd5f0c7007fd7b8926f76d40030e4d5c76c6fbb89c2bc900412d",
+    "after": "b0172e31673fc3981242a053e368c20f31dcd3bb59d80eab09ad04b878da3a1a",
+    "before": "b0172e31673fc3981242a053e368c20f31dcd3bb59d80eab09ad04b878da3a1a",
     "clean": false,
-    "commit": "e71cac680b82e8ac9ca9b36932d7cdd0b84d2d47",
+    "commit": "1309d1150378a7284f76c104ce7a129dc96f3b06",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
       ".gitignore": "a13a30bbc8045080235b4003056a035b81032ba6a075bf70f63aa461d62890e1",
-      "Cargo.lock": "a9bd92849b7ffc067fc927d244543eb570a20683095b7c2a177a0bdafcfd70fe",
+      "Cargo.lock": "60b14f53eb546c56dcafec3863fa2727027aa932d5979522aa05f22a3d660473",
       "Cargo.toml": "accba5b7b08aacb9a61e162d730502b24564c602c36f264c5e72c857baa9f026",
       "LICENSE": "3ca62d355c9c84319d0e0f210d1f3df46bed2269a1fd54a7a8078086377d7c3f",
       "Makefile": "c6c7ea43813ce2c92b8a54a4200a344d203ba351741f14271d310378fa79747d",
@@ -1377,10 +1377,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "96e746eac3da1d7e",
+  "id": "5b5e231e12263497",
   "log": {
-    "chars": 9331,
-    "hash": "f78483c475ec322f1dfeb9a056fa1073e8ea19711223877e9197b7f39c7ff3a9"
+    "chars": 9538,
+    "hash": "b1b387dd9ca0d2cfc6de58d5cab3752b7fd545b243549c70ff8503dc2f798ac6"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -1390,24 +1390,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "cca4dca25a2c858f8ea166943fde763bb8fc3ed438ffccbba4599454237104d3",
+  "signature": "28bf8dbbd1aa23ed7ff689cb0ea4b6b85eedfad2b4727d3fcaeb3e8508807180",
   "tests": {
-    "earlier_list": "6ae513d20879097e",
+    "earlier_list": "9a26bcf8788d1f3d",
     "failed": 0,
     "failures": [],
     "list": "9a26bcf8788d1f3d",
-    "missing": [
-      "writer::is_rebuild_in_progress_in_tests::only_another_live_holder_in_the_named_folder_is_a_rebuild"
-    ],
+    "missing": [],
     "passed": 81,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 0.22,
-    "cpu_seconds": 0.12,
+    "build_seconds": 4.84,
+    "cpu_seconds": 0.66,
     "load": null,
-    "started_ms": 1796816190497,
-    "wall_seconds": 3.268728833
+    "started_ms": 1796818723208,
+    "wall_seconds": 8.562201041
   },
   "tools": {
     "cargo": "1.95.0",
