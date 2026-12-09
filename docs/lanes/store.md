@@ -386,8 +386,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   index whose `db.key` is lost answer the same,
   `create_directory(project_root) -> io::Result<()>` (with the fork's ensureGitignore),
   `remove_directory(project_root) -> io::Result<()>`. Each of `database_path`, `code_graph_dir`, `is_initialized`,
-  `has_schemaless_db`, `has_foreign_db_file`, `has_key_refused_db_file`, `create_directory`, `remove_directory` and
-  `find_indexed_subproject_roots` has
+  `has_schemaless_db`, `has_foreign_db_file`, `has_key_refused_db_file`, `create_directory` and `remove_directory` has
   an `_in(project_root, folder: Option<&str>)` form (spec rule 39: a CLI request's own index folder) that takes the
   data-folder name as `CODEGRAPH_DIR` would carry it. None or blank gives the default folder (`.codegraph`, or
   `.codegraph-wsl` for a fresh project on a Windows drive under WSL); an invalid name falls back to `.codegraph` with the

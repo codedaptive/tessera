@@ -288,7 +288,7 @@ they are built to be used together.
 | Code Chi Xiu | `ccxiu` | Changes source code by name |
 | [`ccvcslib`](https://github.com/codedaptive/ccvcslib) | a library | The one Rust library through which Code Chi tools read and write version control |
 
-Ting calls none of the other tools. It reads version control only through `ccvcslib`. Tao can ask Ting the
+The `ccting` program calls none of the other tools. It reads version control only through `ccvcslib`. Tao can ask Ting the
 questions its rules need the code graph for.
 
 ## Where to go next
