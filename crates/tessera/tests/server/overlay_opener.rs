@@ -142,7 +142,7 @@ fn zit_moved_base_whose_catch_up_cannot_finish_answers_guidance() {
     let _slot = process_slot(false);
     let f = MovedBase::new("overlay-moved-bound");
     // Hold the overlay's writer lock so the builder's own catch-up on opening its hold cannot finish: the layer stays
-    // behind its base whatever the bound (the zero bound only means the server asks for no catch-up of its own).
+    // behind its base whatever the bound (the zero bound only means the server's open hook asks for no catch-up of its own).
     let WriterAcquire::Acquired { pid_path, .. } =
         try_acquire_writer_lock(&f.overlay, "test", WRITER_LOCK_FILE).unwrap() else {
             panic!("overlay writer lock was not acquired");
@@ -157,9 +157,12 @@ fn zit_moved_base_whose_catch_up_cannot_finish_answers_guidance() {
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
     let answer: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert!(answer["message"].as_str().unwrap().contains("is being brought up to date over its base's new revision"), "{answer}");
+    assert!(answer["message"].as_str().unwrap().contains(f.overlay.file_name().unwrap().to_str().unwrap()), "{answer}");
     assert_eq!(answer["completeness"]["complete"], false, "{answer}");
     assert_eq!(answer["completeness"]["reasons"][0]["kind"], "not-run", "{answer}");
-    assert!(answer["indexState"].is_array(), "{answer}");
+    let index_state = answer["indexState"].as_array().unwrap();
+    assert_eq!(index_state.len(), 2, "{answer}");
+    assert!(index_state[0]["folder"].as_str().unwrap().contains(f.overlay.file_name().unwrap().to_str().unwrap()), "{answer}");
     assert!(!output.stdout.windows(b"movedBaseCaller".len()).any(|w| w == b"movedBaseCaller"), "{answer}");
     assert!(!output.stdout.windows(b"baseCaller".len()).any(|w| w == b"baseCaller"), "{answer}");
 }
@@ -179,4 +182,7 @@ fn zit_moved_base_is_caught_up_before_the_answer() {
     let callers = answer["callers"].as_array().unwrap();
     assert!(callers.iter().any(|caller| caller["name"] == "movedBaseCaller"), "{answer}");
     assert!(!String::from_utf8_lossy(&output.stdout).contains("is being brought up to date"), "{answer}");
+    let layer = LayeredStore::open_reader(&database_path(&f.overlay),
+        Box::new(Store::open_reader(&database_path(&f._tree.path.join("base"))).unwrap())).unwrap();
+    assert_eq!(overlay_currency_of(&layer).unwrap(), OverlayCurrency::Current);
 }
