@@ -20,3 +20,21 @@ fn writes_a_fresh_private_file_beside_the_target_each_call() {
     );
     assert!(!target.exists());
 }
+
+#[cfg(windows)]
+mod integration {
+    use super::*;
+    use crate::owner_only::{current_user_sid, path_owner_and_dacl};
+
+    #[test]
+    fn zit_the_temp_file_is_owned_by_and_admits_only_the_current_user() {
+        let tmp = TempDir::new("excl-temp-acl");
+        let path = write_exclusive_temp(&tmp.join("server.pid"), "1").unwrap();
+        let sid = current_user_sid().unwrap();
+        let (owned_by_user, dacl) = path_owner_and_dacl(&path);
+        assert!(owned_by_user, "the owner is not the current user, {sid}");
+        // GA may be stored mapped to FILE_ALL_ACCESS (FA); either is the one ACE allowing the user everything.
+        let expected = [format!("D:P(A;;GA;;;{sid})"), format!("D:P(A;;FA;;;{sid})")];
+        assert!(expected.contains(&dacl), "{dacl}");
+    }
+}

@@ -36,4 +36,24 @@ mod integration {
             {"kind": "mcp", "path": "/h/.codex/config.toml", "harness": "codex", "command": "/b/tessera", "created_file": true},
         ]}));
     }
+
+    #[cfg(windows)]
+    #[test]
+    fn zit_a_missing_state_folder_is_created_owner_only_for_its_contents() {
+        use host_lock::owner_only::{current_user_sid, path_owner_and_dacl};
+        let t = TempDir::new("save-manifest-acl");
+        let manifest = InstallManifest { path: t.join("state/install.json"), items: vec![] };
+        save_manifest(&manifest).unwrap();
+        let sid = current_user_sid().unwrap();
+        let (owned_by_user, dacl) = path_owner_and_dacl(&t.join("state"));
+        assert!(owned_by_user, "the owner is not the current user, {sid}");
+        // GA may be stored mapped to FILE_ALL_ACCESS (FA), or split into the mapped ACE for the folder and an
+        // inherit-only (IO) one for its contents; each allows only the user, on the folder and what is under it.
+        let expected = [
+            format!("D:P(A;OICI;GA;;;{sid})"),
+            format!("D:P(A;OICI;FA;;;{sid})"),
+            format!("D:P(A;;FA;;;{sid})(A;OICIIO;GA;;;{sid})"),
+        ];
+        assert!(expected.contains(&dacl), "{dacl}");
+    }
 }

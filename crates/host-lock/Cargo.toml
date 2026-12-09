@@ -14,7 +14,15 @@ store = { path = "../store" }
 libc.workspace = true
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Threading"] }
+# Win32_Security and Win32_Security_Authorization build the owner-only security descriptor (owner_only);
+# windows-sys compiles CreateFileW (Win32_Storage_FileSystem) only with Win32_Security, since it takes a
+# SECURITY_ATTRIBUTES pointer.
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Threading"] }
+
+[target.'cfg(windows)'.dev-dependencies]
+# GetUserNameExW (this feature) reads the current user's name; LookupAccountNameW (Win32_Security) turns it into
+# a SID.
+windows-sys = { version = "0.61", features = ["Win32_Security_Authentication_Identity"] }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }

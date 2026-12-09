@@ -13,7 +13,8 @@
 //! tests/validation/server, and
 //! tests/validation/main.rs includes `process_slot`, `hold_slot`, `repo` and `echo` by path.
 //! `cli_server` shares the machine-server fixture with server tests.
-//! `xiu_commands` checks the Xiu tool-form commands against their server answers; `masked_status_text` and
+//! `symbol_folder_line` checks symbol folder revisions in text; `xiu_commands` checks the Xiu tool-form commands
+//! against their server answers; `masked_status_text` and
 //! `masked_status_json` mask the status fields that vary (paths, sizes, times, versions) and, in text, collapse the
 //! kind rows for the CLI integration tests. `index_commands_through_server` checks unlock, index and symlinked init.
 
@@ -48,6 +49,7 @@ mod routed_tool_commands;
 mod server_answered_commands;
 mod server_index_walk;
 mod settle_index;
+mod symbol_folder_line;
 mod tool_form_commands;
 mod wait_for_catch_up;
 mod xiu_commands;

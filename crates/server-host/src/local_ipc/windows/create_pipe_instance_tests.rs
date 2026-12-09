@@ -25,8 +25,8 @@ fn pipe_owner_and_dacl(pipe: &OwnedHandle) -> (bool, String) {
     };
     assert_eq!(status, 0, "GetSecurityInfo failed");
     assert!(!owner.is_null(), "the pipe has an owner");
-    let owned_by_user = is_current_user(owner);
-    let dacl = dacl_sddl(descriptor);
+    // SAFETY: owner points into descriptor, which the call filled and which lives until it is freed below.
+    let (owned_by_user, dacl) = unsafe { (is_current_user(owner), dacl_sddl(descriptor)) };
     // SAFETY: GetSecurityInfo allocated descriptor with LocalAlloc; it is freed once, here, after owner's last use.
     unsafe { LocalFree(descriptor) };
     (owned_by_user, dacl)

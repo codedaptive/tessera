@@ -2,21 +2,25 @@
 
 use std::path::Path;
 
-/// Creates `dir` and any missing parents with mode 0700: the lock names the server's pid and the socket accepts
-/// every request a client sends, so the directory is private to the user. An existing directory keeps the mode
-/// its owner gave it (the mode applies only to directories created here, and the umask can only narrow it).
-/// Off unix there is no mode to set: the directory gets the default permissions, as the fork's `mkdirSync` mode
-/// is ignored on Windows.
+/// Creates `dir` and any missing parents private to the user: the lock names the server's pid and the socket
+/// accepts every request a client sends. On unix each folder created here gets mode 0700 (the umask can only
+/// narrow it). On Windows each folder created here is owned by the user, with a protected DACL allowing only the
+/// user, inherited by every file and folder later created under it (`create_owner_only_dir_all`). An existing
+/// folder keeps the mode or ACL its owner gave it. Elsewhere the folders get the default permissions.
 pub fn ensure_state_dir(dir: &Path) -> std::io::Result<()> {
-    let mut builder = std::fs::DirBuilder::new();
-    builder.recursive(true);
-    #[cfg(unix)]
+    #[cfg(windows)]
     {
-        use std::os::unix::fs::DirBuilderExt;
-        builder.mode(0o700);
+        host_lock::owner_only::create_owner_only_dir_all(dir)
     }
-    // Off unix there is no mode to set (the doc above says why).
-    #[cfg(not(unix))]
-    {}
-    builder.create(dir)
+    #[cfg(not(windows))]
+    {
+        let mut builder = std::fs::DirBuilder::new();
+        builder.recursive(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        builder.create(dir)
+    }
 }

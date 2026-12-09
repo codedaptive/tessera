@@ -6,13 +6,6 @@ mod connect_state;
 mod create_pipe_instance;
 #[cfg(test)]
 mod create_pipe_instance_tests;
-mod current_user_sid;
-#[cfg(test)]
-mod current_user_sid_tests;
-#[cfg(test)]
-mod dacl_sddl;
-#[cfg(test)]
-mod is_current_user;
 mod local_listener;
 mod local_listener_accept;
 mod local_listener_bind;
@@ -32,34 +25,19 @@ mod local_stream_write;
 mod new_event;
 mod os_error_is;
 mod overlapped_io;
-mod owner_only_descriptor;
-mod owner_only_descriptor_attributes;
-mod owner_only_descriptor_drop;
-mod owner_only_descriptor_new;
-#[cfg(test)]
-mod owner_only_descriptor_tests;
-mod owner_only_sddl;
-#[cfg(test)]
-mod owner_only_sddl_tests;
 mod pending_connect;
 mod pending_connect_cancel;
 mod pending_connect_connected_within;
 mod pipe_shared;
-mod wide_name;
 use connect_state::ConnectState;
 use create_pipe_instance::create_pipe_instance;
-use current_user_sid::current_user_sid;
 #[cfg(test)]
-use dacl_sddl::dacl_sddl;
-#[cfg(test)]
-use is_current_user::is_current_user;
+use host_lock::owner_only::{current_user_sid, dacl_sddl, is_current_user};
+use host_lock::owner_only::{wide_name, OwnerOnlyDescriptor};
 pub use local_listener::LocalListener;
 pub use local_stream::LocalStream;
 use new_event::new_event;
 use os_error_is::os_error_is;
 use overlapped_io::overlapped_io;
-use owner_only_descriptor::OwnerOnlyDescriptor;
-use owner_only_sddl::owner_only_sddl;
 use pending_connect::PendingConnect;
 pub(super) use pipe_shared::PipeShared;
-use wide_name::wide_name;

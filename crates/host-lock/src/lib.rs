@@ -2,4 +2,6 @@
 
 pub mod control;
 pub mod lockfile;
+#[cfg(windows)]
+pub mod owner_only;
 pub mod writer;

@@ -10,9 +10,9 @@ use std::path::{Path, PathBuf};
 /// but "address in use" moves on to the next candidate (a filesystem that cannot hold a socket reports a
 /// different error on each system); "in use" means another server owns the path, and is returned at once, as
 /// is the last candidate's error. The bound socket is made private to the user (0600). On Windows both the
-/// removal and the mode are skipped: a named pipe has no file to remove (fork src/mcp/daemon.ts:273-282), and
-/// `create_pipe_instance` creates every instance with the current user as its owner and the only SID with an ACE
-/// (full control), so there is no mode to set afterwards.
+/// removal and the mode are skipped: a named pipe has no file to remove (fork src/mcp/daemon.ts:273-282,
+/// `bindServerSocket`), and `create_pipe_instance` creates every instance with the current user as its owner and
+/// the only SID with an ACE (full control), so there is no mode to set afterwards.
 pub fn bind_first_usable_socket(
     candidates: &[PathBuf],
 ) -> std::io::Result<(LocalListener, PathBuf)> {

@@ -21,6 +21,16 @@ fn zut_xiu_state_lines() {
             json!({"staleFiles": ["b.ts"], "indexState": [{"folder": "/r", "revision": "r1", "writes": 3}]}),
             "Stale: a.ts\nStale: b.ts\nIndex: r1 write 3\n",
         ),
+        (
+            vec!["a.ts"],
+            json!({"staleFiles": ["b.ts"], "folderRevision": "old", "indexState": [{"folder": "/r", "revision": "pin", "writes": 3}]}),
+            "Stale: a.ts\nStale: b.ts\nFolder: old\nIndex: pin write 3\n",
+        ),
+        (
+            vec![],
+            json!({"folderRevision": null, "indexState": [{"folder": "/r", "revision": "pin", "writes": 3}]}),
+            "Folder: no revision\nIndex: pin write 3\n",
+        ),
         (vec![], json!({"completeness": {"complete": true, "reasons": []}}), "Complete.\n"),
         (
             vec![],
