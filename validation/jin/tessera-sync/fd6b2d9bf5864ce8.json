@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/tools/jin.toml",
+      "file": "crates/tessera/tests/sync/jin.toml",
       "fresh": null,
-      "id": "tessera-tools",
+      "id": "tessera-sync",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,7 +26,7 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "tools",
+        "sync",
         "--",
         "--skip",
         "unit::"
@@ -35,16 +35,16 @@
       "starts": null,
       "tools": []
     },
-    "definition_hash": "c7182ba252a6e8ccef4d9f1f76f9b122f732e63b564ae2a9309abb63f71ea95e",
-    "id": "tessera-tools",
+    "definition_hash": "f71781f1fa49ecb0bb61a88a35e79876c1d64a3d442b7d066eb79223633fa22e",
+    "id": "tessera-sync",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "054c2a16efb686245ec2f562d4cce5a6c3c44acd68fc2b807cad0c5a50dd68d7",
-    "before": "054c2a16efb686245ec2f562d4cce5a6c3c44acd68fc2b807cad0c5a50dd68d7",
+    "after": "7efdf41cec4a492be8a17d52c38b35ecef6da184a0e152ef49b2534628720b2d",
+    "before": "7efdf41cec4a492be8a17d52c38b35ecef6da184a0e152ef49b2534628720b2d",
     "clean": true,
-    "commit": "d4eb2deee6483abe0e56dbb4576abd02f04d1872",
+    "commit": "81e1cff9f3416190724f6cd80b6d3ef22dde911e",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -13506,7 +13506,7 @@
       "crates/tessera/tests/parity/run_scenarios.rs": "1020bdaab39032548c6563f67171d24d5f281b69085978d0022e95110470566a",
       "crates/tessera/tests/parity/said_none.rs": "a500a356b95aaa65e8003cb53e0c10702b5671a8895343a9598f825af3b7ab72",
       "crates/tessera/tests/parity/samples.tsv": "f33712bb932d44b35997f06e15cac31c701a73a450613a50cda9be28f8bae9ad",
-      "crates/tessera/tests/parity/scenario_steps_tests.rs": "f15cbd7e974bfa2a3dddfe299d5247ec7cf589eb0eafdcab4e2671abbe7ebe56",
+      "crates/tessera/tests/parity/scenario_steps_tests.rs": "876d45e81738af645243c1b6f70b9f3a99178e5cd7e3557c347cbe85965ead25",
       "crates/tessera/tests/parity/scenarios/builder-queue.sh": "1da7d458b94d2570eda36c1774542f0108ea4b331f799053e6852905b1ef5d24",
       "crates/tessera/tests/parity/scenarios/idle-close.sh": "a6a9b511e0ddb32e3f4aa72de00b1a8b7a5f1140333ea6bc93cdb14088d6ac1a",
       "crates/tessera/tests/parity/scenarios/sync-after-edits.sh": "f468495ef4a4a6da99037efbfaff70efc3658df05db5fcba532344af1f69eaa7",
@@ -16536,10 +16536,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "7bf08e44732326a8",
+  "id": "fd6b2d9bf5864ce8",
   "log": {
-    "chars": 62704,
-    "hash": "43178589f9b424c0b86a4e7d9b807af639a3c413e6aa1e66e700b68486841e32"
+    "chars": 61058,
+    "hash": "67e81869c5b21919a28a06c378783be5cc688ceb5205908c46b9def2804378f2"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16549,26 +16549,27 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "d54886d649fd204a9889b2124318c0e70c252a1c6e806c2ee45964af3d8bfd46",
+  "signature": "ff77e1345580a4cad280bef5a791cc4ee2a8542d21ecf42077fc49f49996229f",
   "tests": {
-    "earlier_list": "7d0f19b736db8f4a",
+    "earlier_list": "136b24e6d58b2122",
     "failed": 0,
     "failures": [],
-    "list": "7d0f19b736db8f4a",
+    "list": "136b24e6d58b2122",
     "missing": [],
-    "passed": 643,
-    "skipped": 2,
+    "passed": 453,
+    "skipped": 3,
     "skipped_names": [
-      "search_rank_timing::rit_search_nodes_at_twenty_thousand_nodes",
-      "search_sidecar::measure_rebuild_and_replace_at_twenty_thousand_nodes"
+      "builder_process::rit_builder_child",
+      "builder_service::rit_second_process",
+      "freshness_killed_jobs::child_index_job"
     ]
   },
   "time": {
-    "build_seconds": 3.6,
-    "cpu_seconds": 59.78,
+    "build_seconds": 3.3,
+    "cpu_seconds": 53.84,
     "load": null,
-    "started_ms": 1796855791118,
-    "wall_seconds": 23.215603417
+    "started_ms": 1796857081192,
+    "wall_seconds": 27.095635792
   },
   "tools": {
     "cargo": "1.100.1",
