@@ -4,15 +4,17 @@ use std::io;
 use std::path::Path;
 
 use host_lock::writer::{
-    read_index_identity_at_database, try_acquire_writer_lock, try_acquire_writer_lock_at_path, WriterAcquire,
+    read_index_identity_at_database, try_acquire_writer_lock, try_acquire_writer_lock_at_path_in,
+    WriterAcquire,
 };
 use store::location::database_path_in;
 
 use super::{lock_path_in, named_folder};
 
-/// For a named folder, host_lock's `try_acquire_writer_lock_at_path` on `lock_path_in`, its record stamped with (and
-/// a holder's copied-index check made against) the identity of that folder's database; for the default folder,
-/// host_lock's `try_acquire_writer_lock`. An error when the folder cannot be created or the lock cannot be written.
+/// For the default folder, host_lock's `try_acquire_writer_lock`. For a named folder, host_lock's
+/// `try_acquire_writer_lock_at_path_in` on that folder's lock file, its record stamped with, and a holder judged
+/// (copied index, reused PID) against, that folder's database identity. An error when the folder cannot be created
+/// or the lock cannot be written.
 pub(crate) fn try_acquire_writer_lock_in(
     root: &Path,
     folder: Option<&str>,
@@ -23,7 +25,11 @@ pub(crate) fn try_acquire_writer_lock_in(
         return try_acquire_writer_lock(root, mode, lock_file);
     };
     let db = database_path_in(root, Some(name));
-    try_acquire_writer_lock_at_path(root, &lock_path_in(root, folder, lock_file), mode, || {
-        read_index_identity_at_database(&db)
-    })
+    try_acquire_writer_lock_at_path_in(
+        root,
+        &lock_path_in(root, folder, lock_file),
+        mode,
+        Some(name),
+        || read_index_identity_at_database(&db),
+    )
 }

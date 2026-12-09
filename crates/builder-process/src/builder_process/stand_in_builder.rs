@@ -1,4 +1,4 @@
-//! A stand-in builder for tests (the crate's unit tests and, under the `test-support` feature, integration tests):
+//! A stand-in builder for tests (the crate's own tests and, under the `test-support` feature, other crates' tests):
 //! a `/bin/sh` script speaking the JSON lines, run on fast timings, with its client's log lines recorded so a test
 //! waits on them (never a sleep).
 
