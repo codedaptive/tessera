@@ -18,7 +18,7 @@ mod integration {
                 .unwrap();
         assert!(built.success, "{built:?}");
         let unindexed = TempDir::new("hook-plan-unindexed");
-        let probes = StoreProbes { home: None };
+        let probes = StoreProbes { home: None, folder: None };
         // (case, payload cwd, the explore root expected)
         let rows = [("indexed payload cwd", &indexed.path, Some(&indexed.path)), ("unindexed payload cwd", &unindexed.path, None)];
         for (case, cwd, expected) in rows {

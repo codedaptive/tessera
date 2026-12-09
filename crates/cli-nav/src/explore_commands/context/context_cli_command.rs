@@ -22,7 +22,7 @@ impl CliCommand for ContextCliCommand {
     /// What `context_command` prints for the request's words (`parse_context_command`), computed on the index at
     /// the call's `index_root`, opened through the server's table in the request's data folder (`folder`, its raw
     /// `CODEGRAPH_DIR`; never closed here: the table holds it): the warning of
-    /// a rebuild in progress (read in the server's own folder) on stderr, then on stdout the task's context (`build_context_text`) naming the index
+    /// a rebuild in progress (read in the request's data folder) on stderr, then on stdout the task's context (`build_context_text`) naming the index
     /// state it was read from (`context_answer`), followed for a partial folder by `PARTIAL_INDEX_SIGN`
     /// (`write_partial_index_sign`: on stderr for `--format json`, after a blank line on stdout for markdown). A read
     /// every try of which saw a write is the unsettled answer, exit 0. A failure to open, build or write is
@@ -50,7 +50,7 @@ fn answer_context(call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Writ
     };
     let root = &call.index_root;
     let printed = call.projects.open_in(root, call.request.folder.as_deref()).and_then(|handle| {
-        with_indexed_project(handle.as_ref(), |project| print_context(project, root, &parsed, glyphs, out, err))
+        with_indexed_project(handle.as_ref(), |project| print_context(project, root, call.request.folder.as_deref(), &parsed, glyphs, out, err))
             .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", root.display())))
     });
     match printed {
@@ -59,18 +59,19 @@ fn answer_context(call: &CliCommandCall<'_>, glyphs: &Glyphs, out: &mut dyn Writ
     }
 }
 
-/// The rebuild warning, then the context text built in one state of the index (`read_state` over
+/// The rebuild warning (read in the data folder `folder` names), then the context text built in one state of the index (`read_state` over
 /// `build_context_text`) with that state and the named files that differ on disk (`stale_files`), as
 /// `context_answer` writes it, and a partial folder's sign.
 fn print_context(
     project: &IndexedProject,
     root: &Path,
+    folder: Option<&str>,
     parsed: &ContextArgs,
     glyphs: &Glyphs,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> Result<(), String> {
-    warn_rebuild_in_progress(root, glyphs, err)?;
+    warn_rebuild_in_progress(root, folder, glyphs, err)?;
     let read = project
         .read_state(|p| Ok(build_context_text(p, &parsed.task, parsed.max_nodes, parsed.include_code, parsed.json)))
         .map_err(|error| error.to_string())?;

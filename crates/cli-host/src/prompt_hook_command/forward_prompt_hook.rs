@@ -14,8 +14,8 @@ use super::prompt_hook_disabled::prompt_hook_disabled;
 /// (`prompt_hook_disabled`): 0 without reading `input`. Otherwise reads `input` to its end and has the machine
 /// server of `env`'s state dir answer `prompt-hook` for it (`ask_cli_command_quietly`, which reaches or starts the
 /// server without printing the launcher's notices), sending the payload as the request's `stdin`, `cwd` as where it
-/// was launched and where its walk starts, the data folder `env` names (`cli_data_folder`; the hook's own reads of
-/// the indexes use the server's own folder), the glyphs, and the home directory the hook refuses to scan (`HOME` when
+/// was launched and where its walk starts, the data folder `env` names (`cli_data_folder`; the hook probes, opens and
+/// reads the rebuild lock of the indexes in that folder), the glyphs, and the home directory the hook refuses to scan (`HOME` when
 /// non-empty, else the user's home). Only the answer's stdout, the injected context, is written, on `out`; the
 /// answer's stderr (the rebuild warning) is dropped, as is everything else: the hook writes nothing on stderr. A bad
 /// state dir, a server that cannot be reached or asked, or a failed write leaves nothing more written: the hook

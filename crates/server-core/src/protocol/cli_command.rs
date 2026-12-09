@@ -20,9 +20,10 @@ pub trait CliCommand: Send + Sync {
     }
 
     /// For a command that picks its own index, the root it picks for `request`, or `None` when it picks none. The
-    /// server treats a picked root as any command's (rule 39): anchored by that root's repository, held by the builder
-    /// under that anchor, and the call's `index_root`; with none, nothing is held and `index_root` is the request's
-    /// `start`. Not asked of a command that does not pick its own index.
+    /// server treats a picked root as a root it picked itself (rule 39): the call's `index_root`, and, when the
+    /// request's data folder there is the server's own, held by the builder under that root's repository anchor;
+    /// with none, nothing is held and `index_root` is the request's `start`. Not asked of a command that does not
+    /// pick its own index.
     fn own_index_root(&self, _request: &CliCommandRequest) -> Option<PathBuf> {
         None
     }
