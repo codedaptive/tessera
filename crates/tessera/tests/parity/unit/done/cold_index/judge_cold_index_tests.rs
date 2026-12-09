@@ -1,10 +1,10 @@
-use crate::done::cold_index::{judge_cold_index, RunRecord, Side};
+use crate::done::cold_index::{judge_cold_index, CpuPeak, RunRecord, Side};
 use crate::done::RuleOutcome;
 
 /// A run with only the judged fields set: exit, wall and files.
 fn run(order: u8, side: Side, exit: i32, wall_ms: u64, files: Option<u64>) -> RunRecord {
     RunRecord {
-        order, side, exit, wall_ms, user_s: "1.00".into(), sys_s: "0.10".into(), peak_rss_bytes: 1,
+        order, side, exit, wall_ms, cpu_peak: CpuPeak::Measured { user_s: "1.00".into(), sys_s: "0.10".into(), peak_bytes: 1 },
         load_start: "1.00 1.00 1.00".into(), load_end: "1.00 1.00 1.00".into(), files, nodes: Some(5), edges: Some(7),
     }
 }

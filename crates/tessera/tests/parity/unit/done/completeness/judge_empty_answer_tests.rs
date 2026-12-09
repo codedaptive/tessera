@@ -13,6 +13,7 @@ const ORPHANS_OWNER: &str = "tools crates/tool-orphans/src/render/text_report.rs
 #[test]
 fn zut_judge_empty_answer() {
     let orphans_end = "excluded: test 0, implementation 0, constructor 0, entry 0\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n";
+    let mut failed = Vec::new();
     for (case, row, text, expected) in [
         ("rule 47's example", CALLERS_MCP, "No callers found in the index for \"parse\"\n\nMay be missing edges: 3 unresolved references named parse\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_MCP_OWNER))),
         ("no symbol found in the index", CALLERS_MCP, "No symbol \"zz\" found in the index\n\nComplete.\nIndex: abc write 1\n--- exit 0 ---\n".to_string(), Some((None, Some(1), CALLERS_MCP_OWNER))),
@@ -25,6 +26,8 @@ fn zut_judge_empty_answer() {
         ("has no callers", CALLERS_MCP, "parse has no callers\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`parse has no callers` says what exists"), Some(1), CALLERS_MCP_OWNER))),
         ("unused", CALLERS_MCP, "No callers found: parse is unused\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`No callers found: parse is unused` says what exists"), Some(1), CALLERS_MCP_OWNER))),
         ("dead", CALLERS_CLI, "Dead code: parse\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`Dead code: parse` says what exists"), Some(1), CALLERS_CLI_OWNER))),
+        ("affected search says what was searched", AFFECTED, "No test files reached through the code graph from the changed files.\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((None, Some(1), AFFECTED_OWNER))),
+        ("affected existence claim", AFFECTED, "No test files exist in the index.\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("`No test files exist in the index.` says what exists"), Some(1), AFFECTED_OWNER))),
         ("says no tests are affected, not what was searched", AFFECTED, "Tests reached through the code graph, not tests shown to cover the change.\nℹ No test files affected by the changed files.\n\nComplete.\n--- exit 0 ---\n".to_string(), Some((Some("no line says what was searched"), None, AFFECTED_OWNER))),
         ("the completeness line first", CALLERS_MCP, "Complete.\nNo callers found in the index for \"parse\"\n--- exit 0 ---\n".to_string(), Some((Some("the completeness line comes before what was searched"), Some(2), CALLERS_MCP_OWNER))),
         ("orphans: its heading, an indented entry named deadCode", ORPHANS, format!("orphans — x...HEAD (merge base abc)\n\nsymbols with no callers found (1)\n  a.rs:1-2  function  deadCode\n{orphans_end}"), Some((None, Some(3), ORPHANS_OWNER))),
@@ -33,13 +36,18 @@ fn zut_judge_empty_answer() {
         ("an answer with entries is not judged", "call\tcallers/q.mcp-text\tcodegraph_callers\t{}", "- main (function) - a.rs:4\n\nComplete.\n--- exit 0 ---\n".to_string(), None),
         ("a JSON answer is not judged", "call\tcallers/absent.mcp-json\tcodegraph_callers\t{}", "{\"message\": \"parse has no callers\"}\n--- exit 0 ---\n".to_string(), None),
     ] {
-        let answer = read_done_answer(row, &text).unwrap();
-        let id = row.split('\t').nth(1).unwrap();
-        let got = judge_empty_answer(&answer).map(|v| {
-            assert_eq!((v.rule, v.answer.as_str()), (47, id), "{case}");
-            (v.outcome, v.line, v.owner)
-        });
-        let expected = expected.map(|(failure, line, owner)| (failure.map_or(RuleOutcome::Pass, |why| RuleOutcome::Fail(why.into())), line, owner.to_string()));
-        assert_eq!(got, expected, "{case}");
+        if std::panic::catch_unwind(|| {
+            let answer = read_done_answer(row, &text).unwrap();
+            let id = row.split('\t').nth(1).unwrap();
+            let got = judge_empty_answer(&answer).map(|v| {
+                assert_eq!((v.rule, v.answer.as_str()), (47, id), "{case}");
+                (v.outcome, v.line, v.owner)
+            });
+            let expected = expected.map(|(failure, line, owner)| (failure.map_or(RuleOutcome::Pass, |why| RuleOutcome::Fail(why.into())), line, owner.to_string()));
+            assert_eq!(got, expected, "{case}");
+        }).is_err() {
+            failed.push(case);
+        }
     }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
 }

@@ -8,10 +8,10 @@
 pub fn state_owner(answer: &str, json: bool) -> &'static str {
     let (tool, id) = answer.split_once('/').unwrap_or((answer, ""));
     match (tool, json) {
-        ("checkpoint", false) => "server crates/cli-nav/src/checkpoint_command/print_checkpoint.rs:20",
-        ("checkpoint", true) => "server crates/cli-nav/src/checkpoint_command/format_checkpoint_json.rs:34",
+        ("checkpoint", false) => "server crates/cli-nav/src/checkpoint_command/print_checkpoint.rs:21",
+        ("checkpoint", true) => "server crates/cli-nav/src/checkpoint_command/format_checkpoint_json.rs:33",
         ("status", false) => "tools crates/tool-status/src/handlers/status/render_status.rs:28",
-        ("status", true) => "server crates/cli-index/src/status_command/render_status_json.rs:16",
+        ("status", true) => "server crates/cli-index/src/status_command/render_status_json.rs:15",
         ("search", true) => "server crates/cli-nav/src/nav_commands/query/print_query_json.rs:13",
         ("files", true) => "server crates/cli-nav/src/nav_commands/listing/print_files_json.rs:34",
         ("callers" | "callees" | "impact", true) => "server crates/cli-nav/src/nav_commands/graph/state_members.rs:10",
@@ -24,7 +24,7 @@ pub fn state_owner(answer: &str, json: bool) -> &'static str {
         ("implementations", false) => "server crates/cli-nav/src/nav_commands/implementations/answer_implementations.rs:121",
         ("implementations", true) => "server crates/cli-nav/src/nav_commands/implementations/answer_implementations.rs:114",
         ("cli-explore", _) => "server crates/cli-nav/src/explore_commands/explore/explore_command.rs:39",
-        ("grep", false) if id.starts_with("cli-") => "server crates/cli-host/src/tool_forms/grep/write_grep_answer.rs:77",
+        ("grep", false) if id.starts_with("cli-") => "server crates/cli-host/src/tool_forms/grep/write_grep_answer.rs:118",
         (_, false) => "tools crates/tool-support/src/handlers/one_state_text_with_folder.rs:54",
         (_, true) => "tools crates/tool-support/src/handlers/one_state_json.rs:32",
     }

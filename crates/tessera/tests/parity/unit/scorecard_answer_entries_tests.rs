@@ -2,11 +2,21 @@ use crate::scorecard::{answer_entries, ReturnedEntry};
 
 #[test]
 fn zut_answer_entries() {
+    let mut failed = Vec::new();
     for (case, answer, id, text, want) in [
         (
             "def keeps exact names and excludes files",
             "def", "run",
             r#"[{"node":{"id":"1","name":"run","kind":"function","filePath":"a.rs","startLine":3},"score":1},{"node":{"id":"2","name":"runner","kind":"function","filePath":"b.rs","startLine":4},"score":0.9},{"node":{"id":"3","name":"run","kind":"file","filePath":"c.rs","startLine":1},"score":0.8},{"node":{"id":"4","name":"run","kind":"function","filePath":"d.rs","startLine":5},"score":0.7}]"#,
+            vec![
+                ReturnedEntry { symbol: "run".into(), file: "a.rs".into(), line: 3, confidence: None, name_only: false },
+                ReturnedEntry { symbol: "run".into(), file: "d.rs".into(), line: 5, confidence: None, name_only: false },
+            ],
+        ),
+        (
+            "def object keeps exact names and excludes files",
+            "def", "run",
+            r#"{"results":[{"node":{"id":"1","name":"run","kind":"function","filePath":"a.rs","startLine":3},"score":1},{"node":{"id":"2","name":"runner","kind":"function","filePath":"b.rs","startLine":4},"score":0.9},{"node":{"id":"3","name":"run","kind":"file","filePath":"c.rs","startLine":1},"score":0.8},{"node":{"id":"4","name":"run","kind":"function","filePath":"d.rs","startLine":5},"score":0.7}],"indexState":[{"folder":"fixture","revision":"abc","writes":1}]}"#,
             vec![
                 ReturnedEntry { symbol: "run".into(), file: "a.rs".into(), line: 3, confidence: None, name_only: false },
                 ReturnedEntry { symbol: "run".into(), file: "d.rs".into(), line: 5, confidence: None, name_only: false },
@@ -87,6 +97,9 @@ fn zut_answer_entries() {
             vec![ReturnedEntry { symbol: "beta".into(), file: "b.rs".into(), line: 2, confidence: None, name_only: true }],
         ),
     ] {
-        assert_eq!(answer_entries(answer, id, text), want, "{case}");
+        if std::panic::catch_unwind(|| assert_eq!(answer_entries(answer, id, text), want, "{case}")).is_err() {
+            failed.push(case);
+        }
     }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
 }

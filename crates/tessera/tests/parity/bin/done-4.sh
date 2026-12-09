@@ -11,8 +11,8 @@
 # FORK_SOURCE and CORPUS_SOURCE (bin/prepare-fork.sh builds the fork at FORK_COMMIT and bin/prepare-corpus.sh makes the
 # corpus cache, each only when missing). A relative TESSERA_BIN or PARITY_WORK is taken from the working directory.
 #
-# Steps, on macOS only (MISSION item 10: no run on Windows or Linux is part of Done; wall, CPU and peak RSS are
-# read with macOS's own tools):
+# Steps, on macOS only (MISSION item 10: no run on Windows or Linux is part of Done; wall, CPU and peak memory are
+# read with macOS's own tools and its proc_pid_rusage call):
 #   1. The fork and the corpus cache are prepared, both tools must answer `version`, and the run root
 #      PARITY_WORK/runs/done-4 is taken (own_run: its exit trap stops the current run's tools and removes the clone and
 #      the run folders). One corpus clone at CORPUS_COMMIT, run-root/clone, with no index in it.
@@ -22,12 +22,15 @@
 #      the same settings and no others: HOME, CODEGRAPH_STATE_DIR, NO_COLOR=1, CODEGRAPH_TELEMETRY=0, DO_NOT_TRACK=1
 #      and CODEGRAPH_NO_UPDATE_CHECK=1 (tool/fork.sh's and tool/tessera.sh's sandbox, without their
 #      CODEGRAPH_ALLOW_UNSAFE_NODE and CODEGRAPH_BUILDER_EXIT_GRACE_MS: the fork at 4fdda779 refuses only a Node below
-#      20, and the exit grace tunes the server's builder, which init never starts); every other CODEGRAPH_* and
+#      20, and the exit grace tunes the server's builder, left at its default here); every other CODEGRAPH_* and
 #      TESSERA_* variable is removed. The last three are the fork's one non-default; Tessera reads none of them.
 #      Measured: wall (node's millisecond clock around the command; macOS `date` has whole seconds), user and sys
-#      CPU and peak RSS (/usr/bin/time -l), load before and after (sysctl -n vm.loadavg), and files, nodes and edges
-#      from the summary lines both tools print (`Indexed <n> files`, `<n> nodes, <n> edges`; `-` when absent). Then
-#      the run's tools are stopped.
+#      CPU and peak memory, load before and after (sysctl -n vm.loadavg), and files, nodes and edges from the
+#      summary lines both tools print (`Indexed <n> files`, `<n> nodes, <n> edges`; `-` when absent). The fork's CPU
+#      and peak RSS are its init tree's (/usr/bin/time -l). Tessera's init asks a detached server whose builder does
+#      the build, so once the command exits, bin/tessera_rusage.py reads the client's CPU and peak footprint from
+#      /usr/bin/time -l and adds the live server's and builder's (proc_pid_rusage), or records why it could not
+#      (`not measured: <why>`). Then the run's tools are stopped.
 #   3. harness_done_4, once, through bin/rust-step.sh (`ccjin run --live tessera-parity-done-4`, a receipt under
 #      validation/jin/), which prints `done-4: judged ...` and maps it to this script's exit; then the verdict is
 #      printed.
@@ -36,12 +39,14 @@
 #
 # Writes, under PARITY_WORK/done-4 (refused, exit 2, when it exists, as the run root is): runs.tsv, the run records
 # in the schema of done/cold_index/read_run_records.rs, after `#` lines naming the corpus commit, the fork commit,
-# TESSERA_BIN, the settings and which of them are the fork's non-default; run-<n>-<side>/ per run: stdout.txt,
-# stderr.txt, time.txt, exit, the state dir's logs and the index's errors.log when there is one; done-4.log (the Rust
+# TESSERA_BIN, the settings, which of them are the fork's non-default and how each side's CPU and peak are measured;
+# run-<n>-<side>/ per run: stdout.txt, stderr.txt, time.txt, exit, the state dir's logs and the index's errors.log
+# when there is one, and for Tessera builder-pids.txt (the builder pids seen during the run); done-4.log (the Rust
 # step's output); VERDICT-done-4.txt.
 #
-# Exit codes (rust-step.sh's rule): 0 PASS; 1 a step failed (preparing, cloning, a run's measures unreadable, a stop
-# unproven, or a Rust step that broke or printed no summary line); 2 a usage error (any argument, or FORK_SOURCE or
+# Exit codes (rust-step.sh's rule): 0 PASS; 1 a step failed (preparing, cloning, a fork run's user, sys or peak RSS
+# unreadable, tessera_rusage.py failing to run, a stop unproven, or a Rust step that broke or printed no summary
+# line); 2 a usage error (any argument, or FORK_SOURCE or
 # CORPUS_SOURCE not set when the fork or the corpus cache must be made) or an existing folder; 3 a TESSERA_BIN that is
 # not a release build, or a tool that is not built (require_tool, the adapter's code); 4 judged FAIL; 6 NOT RUN.
 set -u
@@ -90,6 +95,11 @@ cold_run() {
   fi
   order=$1 side=$2
   shift 2
+  # The watch names builder.pid's pids while the run lasts, so measure can tell a restarted builder.
+  if [ "$side" = tessera ]; then
+    python3 -I "$PARITY_DIR/bin/tessera_rusage.py" watch "$r/state" "$e/builder-pids.txt" $$ &
+    watch_pid=$!
+  fi
   load_start=$(load)
   t0=$(now_ms)
   # The inner sh writes the command's own status: macOS /usr/bin/time exits 1 on a signal death without naming the
@@ -107,12 +117,24 @@ cold_run() {
   rc=$(cat "$e/exit" 2>/dev/null) || rc=$timer_rc
   wall=$((t1 - t0))
   wall_s=$(printf '%d.%03d' $((wall / 1000)) $((wall % 1000)))
-  cpu=$(awk '$2 == "real" && $4 == "user" && $6 == "sys" { print $3 "\t" $5 }' "$e/time.txt" 2>/dev/null)
-  rss=$(awk '/maximum resident set size/ { print $1 }' "$e/time.txt" 2>/dev/null)
-  [ -n "$cpu" ] && [ -n "$rss" ] ||
-    { echo "done-4: run $order: user, sys or peak RSS not in $e/time.txt" >&2; exit 1; }
-  printf 'run\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$order" "$side" "$rc" "$wall_s" "$cpu" "$rss" \
-    "$load_start" "$load_end" "$(counts "$e/stdout.txt")" >>"$records"
+  if [ "$side" = fork ]; then
+    cpu=$(awk '$2 == "real" && $4 == "user" && $6 == "sys" { print $3 "\t" $5 }' "$e/time.txt" 2>/dev/null)
+    rss=$(awk '/maximum resident set size/ { print $1 }' "$e/time.txt" 2>/dev/null)
+    # The fork's init runs in-process and waits for its children, so time.txt holds its whole build.
+    [ -n "$cpu" ] && [ -n "$rss" ] ||
+      { echo "done-4: run $order: user, sys or peak RSS not in $e/time.txt" >&2; exit 1; }
+    measures=$(printf '%s\t%s\t-' "$cpu" "$rss")
+  else
+    kill "$watch_pid"
+    wait "$watch_pid"
+    # Read while the server and builder still run: `tool stop` below ends them. A missing client measure is one of
+    # measure's not-measured reasons, never an exit.
+    measures=$(python3 -I "$PARITY_DIR/bin/tessera_rusage.py" measure "$r/state" "$e/time.txt" \
+      "$e/builder-pids.txt") || { echo "done-4: run $order: cannot measure the tessera CPU and peak" >&2; exit 1; }
+  fi
+  printf 'run\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$order" "$side" "$rc" "$wall_s" \
+    "$(printf '%s\n' "$measures" | cut -f 1-3)" "$load_start" "$load_end" "$(counts "$e/stdout.txt")" \
+    "$(printf '%s\n' "$measures" | cut -f 4)" >>"$records"
   tool stop
   stop_rc=$?
   for f in "$r"/state/*.log "$r/repo/.codegraph/errors.log"; do
@@ -151,6 +173,9 @@ else
       "DO_NOT_TRACK=1 CODEGRAPH_NO_UPDATE_CHECK=1; no other CODEGRAPH_* or TESSERA_* variable"
     echo "# the last three are the fork's one non-default (telemetry, Do Not Track and the update check off);" \
       "Tessera reads none of them"
+    echo "# CPU and peak: fork: user and sys CPU and ru_maxrss of the init tree (/usr/bin/time -l); tessera: user" \
+      "and sys CPU of client, server and builder with their reaped children, peak the max lifetime footprint of" \
+      "client, server, builder"
   } >"$records" || exit 1
   cold_run 1 fork
   cold_run 2 tessera

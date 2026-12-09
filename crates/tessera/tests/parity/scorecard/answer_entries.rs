@@ -14,7 +14,8 @@ use crate::scorecard::ReturnedEntry;
 
 /// The entries of `text`, the answer `answer` (`def`, `callers`, `callees` or `reach`) about `id`,
 /// in array order. A non-JSON answer is read by text_returned_entries. `def` keeps the `node` of
-/// each search hit named exactly `id`; the others keep the objects of every
+/// each search hit named exactly `id` (the hits are a top-level array, or an object's `results`);
+/// the others keep the objects of every
 /// `definitions[].callers`, `.callees` or `.affected` array, in definitions order then array order
 /// with every occurrence kept (the top-level union arrays carry no `id`, so no edge could be joined
 /// to them), and `reach` leaves out the queried definitions (`targets[].id`). Objects of kind
@@ -47,8 +48,12 @@ pub fn answer_entries(answer: &str, id: &str, text: &str) -> Vec<ReturnedEntry> 
 /// One returned object, with the `definitions[]` element it was read from (none for a search hit).
 type Occurrence<'a> = (&'a Map<String, Value>, Option<&'a Value>);
 
+/// The search hits are the answer itself when it is an array (the fork), or its `results` when it
+/// is an object (Tessera's `{"results": [...], "indexState": ...}`).
 fn def_nodes<'a>(json: &'a Value, id: &str) -> Vec<Occurrence<'a>> {
-    json.as_array()
+    json.get("results")
+        .unwrap_or(json)
+        .as_array()
         .into_iter()
         .flatten()
         .filter_map(|hit| hit.get("node").and_then(Value::as_object))

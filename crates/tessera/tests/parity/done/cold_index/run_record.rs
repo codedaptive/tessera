@@ -1,6 +1,6 @@
 //! One cold index as the run-records file states it. A type with no behaviour has no sibling test;
 //! read_run_records' tests prove how it is filled.
-use super::Side;
+use super::{CpuPeak, Side};
 
 /// One `run` line of the run-records file (read_run_records has the schema).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -13,12 +13,8 @@ pub struct RunRecord {
     pub exit: i32,
     /// The run's wall clock in milliseconds.
     pub wall_ms: u64,
-    /// User CPU seconds as /usr/bin/time -l printed them.
-    pub user_s: String,
-    /// System CPU seconds as /usr/bin/time -l printed them.
-    pub sys_s: String,
-    /// The maximum resident set size /usr/bin/time -l printed, in bytes.
-    pub peak_rss_bytes: u64,
+    /// User and system CPU seconds and peak bytes, or why they were not measured.
+    pub cpu_peak: CpuPeak,
     /// `sysctl -n vm.loadavg` before the run, braces removed.
     pub load_start: String,
     /// `sysctl -n vm.loadavg` after the run, braces removed.

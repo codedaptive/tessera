@@ -3,7 +3,8 @@
 //! CODEGRAPH_* and TESSERA_* variables kept out of the indexing command, then
 //! the Rust step as its own ccjin check; an argument or an existing run root is refused (exit 2) before anything runs.
 //! The fork is a fake codegraph.js that prints both summary lines and records its environment;
-//! Tessera is a copy of the stripped /usr/bin/true, which prints nothing.
+//! Tessera is a copy of the stripped /usr/bin/true, which prints nothing and starts no server, so
+//! its CPU and peak are recorded as `not measured`.
 //! The drive runs only on macOS, so the whole file is macOS only; a `uname` shim stands in for another system.
 #![cfg(target_os = "macos")]
 use std::fs;
@@ -11,7 +12,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, FORK_COMMIT};
-use crate::done::cold_index::{read_run_records, ColdIndexRuns, Side};
+use crate::done::cold_index::{read_run_records, ColdIndexRuns, CpuPeak, Side};
 use crate::test_dir::TestDir;
 
 /// The fake fork: writes HOME and its CODEGRAPH_* and TESSERA_* variables to `$FAKE_DIR/fork-env-<pid>`, then
@@ -201,9 +202,10 @@ fn kill_children(root: &Path) -> usize {
 }
 
 /// Four runs, in order, with the fork's counts and `fork_exit`, Tessera's absent counts and exit 0, and user, sys and
-/// peak RSS as each run's own time.txt holds them. Returns the fork runs' walls in milliseconds.
+/// fork CPU and peak from time.txt, and unmeasured Tessera CPU and peak. Returns the fork walls.
 fn assert_records(row: &str, work: &Path, fork_exit: i32) -> Vec<u64> {
     let text = fs::read_to_string(work.join("done-4/runs.tsv")).unwrap();
+    assert!(text.lines().any(|line| line == "# CPU and peak: fork: user and sys CPU and ru_maxrss of the init tree (/usr/bin/time -l); tessera: user and sys CPU of client, server and builder with their reaped children, peak the max lifetime footprint of client, server, builder"), "{row}: {text}");
     let Ok(ColdIndexRuns::Ran(runs)) = read_run_records(&text) else { panic!("{row}: {text}") };
     assert_eq!(runs.len(), 4, "{row}: {text}");
     // A fork killed before it printed has no counts to read.
@@ -220,10 +222,12 @@ fn assert_records(row: &str, work: &Path, fork_exit: i32) -> Vec<u64> {
         assert_eq!([run.files, run.nodes, run.edges], counts, "{row}: {run:?}");
         let name = if side == Side::Fork { "fork" } else { "tessera" };
         let time = fs::read_to_string(work.join(format!("done-4/run-{order}-{name}/time.txt"))).unwrap();
-        let measures = (run.user_s.clone(), run.sys_s.clone(), run.peak_rss_bytes);
-        assert_eq!(measures, time_measures(&time), "{row}: run {order}: {time}");
         if side == Side::Fork {
+            let (user_s, sys_s, peak_bytes) = time_measures(&time);
+            assert_eq!(run.cpu_peak, CpuPeak::Measured { user_s, sys_s, peak_bytes }, "{row}: run {order}: {time}");
             walls.push(run.wall_ms);
+        } else {
+            assert_eq!(run.cpu_peak, CpuPeak::NotMeasured("no server.pid in the state dir".into()), "{row}: run {order}");
         }
     }
     walls
@@ -267,4 +271,186 @@ fn assert_fork_env(row: &str, root: &Path, work: &Path) {
     let at = |rel: &str| work.join(rel).display().to_string();
     assert_eq!(homes, [at("runs/done-4/run-1/home"), at("runs/done-4/run-4/home")], "{row}");
     assert_eq!(states, [at("runs/done-4/run-1/state"), at("runs/done-4/run-4/state")], "{row}");
+}
+
+// Reap test processes even if an assertion fails.
+struct TestChild(std::process::Child);
+
+impl Drop for TestChild {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+#[derive(Clone, Copy)]
+enum MeasureSetup {
+    ClientPeak,
+    ProcessPeak,
+    NoServer,
+    NoBuilder,
+    InvalidServer,
+    InvalidBuilder,
+    WatchMissing,
+    WatchEmpty,
+    BuilderRestarted,
+    DeadServer,
+    DeadBuilder,
+    ClientTimeMissing,
+}
+
+enum MeasureExpected {
+    ClientPeak,
+    ProcessPeak,
+    NotMeasured(String),
+}
+
+struct MeasureRow {
+    name: &'static str,
+    setup: MeasureSetup,
+    expected: MeasureExpected,
+}
+
+fn measure_rows(server: u32, builder: u32, dead: u32) -> Vec<MeasureRow> {
+    use MeasureExpected::{ClientPeak, NotMeasured, ProcessPeak};
+    use MeasureSetup as S;
+    let not_measured = |reason: &str| NotMeasured(reason.to_string());
+    vec![
+        MeasureRow { name: "measured client peak", setup: S::ClientPeak, expected: ClientPeak },
+        MeasureRow { name: "measured process peak", setup: S::ProcessPeak, expected: ProcessPeak },
+        MeasureRow { name: "no server", setup: S::NoServer, expected: not_measured("no server.pid in the state dir") },
+        MeasureRow { name: "no builder", setup: S::NoBuilder, expected: not_measured("no builder.pid in the state dir") },
+        MeasureRow { name: "invalid server", setup: S::InvalidServer, expected: not_measured("server.pid has no valid numeric pid") },
+        MeasureRow { name: "invalid builder", setup: S::InvalidBuilder, expected: not_measured("builder.pid has no valid numeric pid") },
+        MeasureRow { name: "watch missing", setup: S::WatchMissing, expected: not_measured("builder.pid was not seen during the run") },
+        MeasureRow { name: "watch empty", setup: S::WatchEmpty, expected: not_measured("builder.pid was not seen during the run") },
+        MeasureRow { name: "builder restarted", setup: S::BuilderRestarted, expected: NotMeasured(format!("the builder restarted during the run (builder.pid named {server} first, {builder} now)")) },
+        MeasureRow { name: "dead server", setup: S::DeadServer, expected: NotMeasured(format!("proc_pid_rusage failed for the server (pid {dead}): No such process")) },
+        MeasureRow { name: "dead builder", setup: S::DeadBuilder, expected: NotMeasured(format!("proc_pid_rusage failed for the builder (pid {dead}): No such process")) },
+        MeasureRow { name: "client time missing", setup: S::ClientTimeMissing, expected: not_measured("the client's user, sys or peak memory footprint is not in time.txt") },
+    ]
+}
+
+fn setup_measure_row(setup: MeasureSetup, state: &Path, server: u32, builder: u32, dead: u32) {
+    use MeasureSetup as S;
+    let json = |pid| format!("{{\"pid\":{pid},\"serverPid\":{server},\"startTime\":1}}");
+    let mut server_file = Some(json(server));
+    let mut builder_file = Some(json(builder));
+    let mut watch = Some(format!("{builder}\n"));
+    let mut time = format!("  1.00 real  1000.00 user  2000.00 sys\n  {}  peak memory footprint\n", 999_999_999_999_u64);
+    match setup {
+        S::ClientPeak => {}
+        S::ProcessPeak => time = "  1.00 real  1000.00 user  2000.00 sys\n  1  peak memory footprint\n".into(),
+        S::NoServer => server_file = None,
+        S::NoBuilder => builder_file = None,
+        S::InvalidServer => server_file = Some("{".into()),
+        S::InvalidBuilder => builder_file = Some("{\"pid\":0}".into()),
+        S::WatchMissing => watch = None,
+        S::WatchEmpty => watch = Some(String::new()),
+        S::BuilderRestarted => watch = Some(format!("{server}\n")),
+        S::DeadServer => server_file = Some(json(dead)),
+        S::DeadBuilder => { builder_file = Some(json(dead)); watch = Some(format!("{dead}\n")); }
+        S::ClientTimeMissing => time.clear(),
+    }
+    fs::create_dir_all(state).unwrap();
+    for (name, contents) in [("server.pid", server_file), ("builder.pid", builder_file), ("watch.txt", watch)] {
+        if let Some(contents) = contents { fs::write(state.join(name), contents).unwrap(); }
+    }
+    fs::write(state.join("time.txt"), time).unwrap();
+}
+
+fn check_measure_row(row: &MeasureRow, root: &Path, script: &Path, server: u32, builder: u32, dead: u32) {
+    let state = root.join(row.name);
+    setup_measure_row(row.setup, &state, server, builder, dead);
+    let out = std::process::Command::new("python3").arg("-I").arg(script).arg("measure")
+        .arg(&state).arg(state.join("time.txt")).arg(state.join("watch.txt")).output().unwrap();
+    assert_eq!(out.status.code(), Some(0), "{}: {}", row.name, String::from_utf8_lossy(&out.stderr));
+    let text = String::from_utf8(out.stdout).unwrap();
+    match &row.expected {
+        MeasureExpected::NotMeasured(why) => assert_eq!(text, format!("-\t-\t-\tnot measured: {why}\n"), "{}", row.name),
+        expected => check_measured(row.name, &text, expected),
+    }
+}
+
+fn check_measured(name: &str, text: &str, expected: &MeasureExpected) {
+    let fields: Vec<_> = text.trim_end_matches('\n').split('\t').collect();
+    assert_eq!(fields.len(), 4, "{name}: {text}");
+    for field in &fields[..2] {
+        assert_eq!(field.split_once('.').unwrap().1.len(), 2, "{name}: {text}");
+    }
+    assert!(fields[0].parse::<f64>().unwrap() >= 1000.50, "{name}: {text}");
+    // Neither process is guaranteed to accrue 0.005 seconds of system CPU.
+    assert!(fields[1].parse::<f64>().unwrap() >= 2000.0, "{name}: {text}");
+    let peak = fields[2].parse::<u64>().unwrap();
+    match expected {
+        MeasureExpected::ClientPeak => assert_eq!(peak, 999_999_999_999, "{name}: {text}"),
+        MeasureExpected::ProcessPeak => assert!(peak >= 200 * 1024 * 1024, "{name}: {text}"),
+        MeasureExpected::NotMeasured(_) => unreachable!(),
+    }
+    assert_eq!(fields[3], "-");
+    assert_eq!(text.lines().count(), 1);
+}
+
+#[test]
+fn done_4_sh_tessera_rusage_measure_and_watch() {
+    use std::process::Command;
+    use std::time::{Duration, Instant};
+
+    let root = TestDir::new("done-4-rusage");
+    build_sandbox(&root.path, &[]);
+    let script = root.path.join("crates/tessera/tests/parity/bin/tessera_rusage.py");
+    let server = std::process::id();
+    let ready = root.path.join("builder-ready");
+    let mut builder = TestChild(Command::new("python3").arg("-I").arg("-c").arg(
+        "import resource, sys, time\na = bytearray(200 * 1024 * 1024)\nfor i in range(0, len(a), 4096): a[i] = 1\nwhile resource.getrusage(resource.RUSAGE_SELF).ru_utime < 0.60: pass\nopen(sys.argv[1], 'w').close()\ntime.sleep(30)",
+    ).arg(&ready).spawn().unwrap());
+    let deadline = Instant::now() + Duration::from_secs(30);
+    while !ready.exists() && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(ready.exists(), "builder did not become ready");
+    let builder_pid = builder.0.id();
+    let mut dead = Command::new("sleep").arg("30").spawn().unwrap();
+    let dead_pid = dead.id();
+    dead.kill().unwrap();
+    dead.wait().unwrap();
+
+    let rows = measure_rows(server, builder_pid, dead_pid);
+    let failed: Vec<_> = rows.iter()
+        .filter(|row| std::panic::catch_unwind(|| check_measure_row(row, &root.path, &script, server, builder_pid, dead_pid)).is_err())
+        .map(|row| row.name)
+        .collect();
+    assert!(failed.is_empty(), "failed measure rows: {failed:?}");
+
+    let state = root.path.join("watch-state");
+    fs::create_dir_all(&state).unwrap();
+    let pid_file = state.join("builder.pid");
+    let watch_file = state.join("pids.txt");
+    fs::write(&pid_file, format!("{{\"pid\":{server}}}")).unwrap();
+    let mut until = TestChild(Command::new("sleep").arg("30").spawn().unwrap());
+    let mut watcher = TestChild(Command::new("python3").arg("-I").arg(&script).arg("watch").arg(&state).arg(&watch_file).arg(until.0.id().to_string()).spawn().unwrap());
+    let first = format!("{server}\n");
+    let both = format!("{server}\n{builder_pid}\n");
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while fs::read_to_string(&watch_file).unwrap_or_default() != first && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(fs::read_to_string(&watch_file).unwrap_or_default(), first);
+    fs::write(&pid_file, format!("{{\"pid\":{builder_pid}}}")).unwrap();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while fs::read_to_string(&watch_file).unwrap_or_default() != both && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(fs::read_to_string(&watch_file).unwrap_or_default(), both);
+    until.0.kill().unwrap();
+    until.0.wait().unwrap();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    let status = loop {
+        if let Some(status) = watcher.0.try_wait().unwrap() { break status; }
+        assert!(Instant::now() < deadline, "watch did not exit");
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    assert!(status.success());
+    builder.0.kill().unwrap();
+    builder.0.wait().unwrap();
 }

@@ -6,11 +6,15 @@ use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Words that say what exists rather than what the search found (SPEC-codegraph-server rule 47: never that a symbol
 /// has no callers, is unused or is dead; orphans' entries are symbols with no callers found, never orphaned). Saying
-/// that no thing exists, that a thing does not exist, or that a name is not in the codebase or the code claims more
-/// than the search could: only the index was searched.
-const CLAIMS: &str = r"(?i)\b(has no callers|have no callers|no \w+ exists?|(does not|doesn['’]t) exist|unused|dead|orphaned|in the (codebase|code))\b";
-/// Words that say the index was searched and what it found (rule 47's example: `No callers found in the index`).
-const SEARCHED: &str = r"(?i)\bfound in the index\b";
+/// that no thing exists (one word or several before `exist`, as `No test files exist in the index`), that a thing
+/// does not exist, or that a name is not in the codebase or the code claims more than the search could: only the
+/// index was searched.
+const CLAIMS: &str = r"(?i)\b(has no callers|have no callers|no (\w+ )+exists?|(does not|doesn['’]t) exist|unused|dead|orphaned|in the (codebase|code))\b";
+/// Words that say the index was searched and what it found: rule 47's example `No callers found in the index`, and
+/// affected's `No test files reached through the code graph from the changed files.` Only that whole phrase counts:
+/// affected's basis line (`Tests reached through the code graph, not tests shown to cover the change.`) says how
+/// tests are chosen, not what this search found.
+const SEARCHED: &str = r"(?i)\b(found in the index|reached through the code graph from the changed files)\b";
 /// Quoted names and suggestions, which are entries' names and not the answer's own words.
 const QUOTED: &str = r#""[^"]*"|`[^`]*`| — did you mean: .*$"#;
 /// The heading orphans gives its entries (rule 47).
@@ -20,9 +24,9 @@ const ORPHANS_HEADING: &str = "symbols with no callers found";
 /// about a name the corpus does not hold) and on every orphans text answer; None for the rest. Only the answer's own
 /// prose is read: lines not indented (entries and evidence are), not the completeness, `Stale:` or `Index:` lines,
 /// with quoted names and suggestions cut out, so an entry named `unusedFoo` is no claim. The prose must make no claim
-/// of what exists (`CLAIMS`), must say what was searched (an answer with no entries: a line naming the index, as
-/// `found in the index`; orphans: its `symbols with no callers found` heading), and that line must come before the
-/// completeness line.
+/// of what exists (`CLAIMS`), must say what was searched (an answer with no entries: a line naming what was searched,
+/// `found in the index` or `reached through the code graph from the changed files`; orphans: its `symbols with no
+/// callers found` heading), and that line must come before the completeness line.
 pub fn judge_empty_answer(answer: &DoneAnswer) -> Option<RuleVerdict> {
     let orphans = answer.tool == "orphans";
     let looks = (answer.id.contains("/absent.") || orphans) && !answer.quiet;

@@ -3,7 +3,7 @@ use serde_json::Value;
 
 use super::{answer_values, case_json, XiuAnswers};
 
-/// `b3` (ids `[src/other.rs::wrap]`) has an array value holding the string `src/other.rs::helper` (wrap is its only
+/// `b3` (symbols `[src/other.rs::wrap]`) has an array value holding the string `src/other.rs::helper` (wrap is its only
 /// caller), and no array value holds `src/other.rs::wrap`: the input is not an answer. The spec names no key, so any
 /// top-level array counts.
 pub fn orphaned_by_answer(answers: &XiuAnswers) -> Result<String, String> {

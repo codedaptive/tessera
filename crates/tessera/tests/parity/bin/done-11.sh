@@ -154,7 +154,7 @@ ask() (
   helper='"id":"src/other.rs::helper","symbol":"src/other.rs::helper"'
   call_listed b1 codegraph_references "$helper" src/other.rs
   call_listed b2 codegraph_reachable "$helper" src/other.rs
-  call_listed b3 codegraph_orphaned_by '"ids":["src/other.rs::wrap"]'
+  call_listed b3 codegraph_orphaned_by '"symbols":["src/other.rs::wrap"]'
   call_listed c1 codegraph_module_path '"file":"src/shapes.rs","language":"rust"'
   call_listed c2 codegraph_imports '"file":"src/other.rs"'
   call_listed c3 codegraph_inline_check '"id":"src/shapes.rs::make_circle","symbol":"src/shapes.rs::make_circle"'

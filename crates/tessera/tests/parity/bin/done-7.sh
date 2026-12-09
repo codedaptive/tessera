@@ -7,13 +7,15 @@
 #
 #   crates/tessera/tests/parity/bin/done-7.sh [--drive-only] [--work DIR]
 #
-# DIR defaults to PARITY_WORK/runs/done-7 (harness.conf) and is refused (exit 2) when it exists.
+# DIR defaults to PARITY_WORK/runs/done-7 (harness.conf) and is refused (exit 2), before anything is made, when it
+# exists or is over 82 bytes: the server's state socket, DIR/state/server.sock (18 bytes past DIR), must fit its
+# 100-byte limit (crates/server-host/src/daemon/server_paths_for_state_dir.rs).
 #
 # Environment: TESSERA_BIN, a built release binary (require_release_bin, bin/lib.sh: anything else is refused, exit 3,
 # before anything is made; this script never builds Tessera). Every ccting call runs under `env -i` with only PATH,
-# HOME=DIR/home, CODEGRAPH_STATE_DIR=DIR/state, TMPDIR=DIR/tmp, NO_COLOR=1, CODEGRAPH_TELEMETRY=0, DO_NOT_TRACK=1,
-# CODEGRAPH_NO_UPDATE_CHECK=1 and CODEGRAPH_BUILDER_EXIT_GRACE_MS=0, so the run's server, registry and indexes are its
-# own and the real home is never touched; its cwd is the row's fixture root.
+# HOME=DIR/home, CODEGRAPH_STATE_DIR=DIR/state (the state socket's folder), TMPDIR=DIR/tmp, NO_COLOR=1,
+# CODEGRAPH_TELEMETRY=0, DO_NOT_TRACK=1, CODEGRAPH_NO_UPDATE_CHECK=1 and CODEGRAPH_BUILDER_EXIT_GRACE_MS=0, so the
+# run's server, registry and indexes are its own and the real home is never touched; its cwd is the row's fixture root.
 #
 # Off macOS (no Darwin or no /usr/bin/sandbox-exec) nothing is driven: with --drive-only the reason is printed (exit
 # 6); else the Rust step runs with PARITY_DONE_7_NOT_RUN set to the reason, so it judges every answer NOT RUN and
@@ -39,9 +41,9 @@
 # DIR/tmp are removed; DIR/evidence, the log and the verdict stay.
 #
 # Exit codes (rust-step.sh's rule): 0 every verdict PASS (or --drive-only, after step 3); 1 a step failed (the
-# fixture, an index set-up, a Rust step that broke or printed no summary line); 2 a usage error or an existing DIR; 3
-# a TESSERA_BIN that is not a release build; 4 a verdict FAILs; 6 no verdict FAILs but one is NOT RUN (off macOS, or
-# a not-run row).
+# fixture, an index set-up, a Rust step that broke or printed no summary line); 2 a usage error, an existing DIR or a
+# DIR over 82 bytes; 3 a TESSERA_BIN that is not a release build; 4 a verdict FAILs; 6 no verdict FAILs but one is
+# NOT RUN (off macOS, or a not-run row).
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 usage='usage: bin/done-7.sh [--drive-only] [--work DIR]'
@@ -60,6 +62,12 @@ require_release_bin done-7 || exit $?
 [ -n "$dir" ] || dir="$PARITY_WORK/runs/done-7"
 case "$dir" in /*) ;; *) dir="$PWD/$dir" ;; esac
 [ ! -e "$dir" ] || { echo "done-7: $dir exists; move it away for a fresh run" >&2; exit 2; }
+dir_bytes=$(printf %s "$dir" | wc -c)
+[ "$dir_bytes" -le 82 ] || {
+  echo "done-7: $dir is $((dir_bytes)) bytes; its state socket $dir/state/server.sock would pass the 100-byte" \
+    "limit: use a run dir of at most 82 bytes" >&2
+  exit 2
+}
 ev="$dir/evidence"
 served="$PARITY_DIR/done/served"
 fixture="$dir/repos/fixture"

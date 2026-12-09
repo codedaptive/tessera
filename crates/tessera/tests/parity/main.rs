@@ -200,6 +200,8 @@ mod compare_sh_tests;
 #[cfg(test)] mod harness_conf_usage_tests;
 #[cfg(test)] mod judged_tree_sh_tests;
 #[cfg(test)] mod done_4_sh_tests;
+#[cfg(test)] mod done_7_sh_tests;
+#[cfg(test)] mod done_11_sh_tests;
 #[cfg(test)] mod done_15_sh_tests;
 #[cfg(test)] mod golden_fork_rows_tests;
 mod verdict_judgement;

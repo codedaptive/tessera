@@ -12,7 +12,8 @@
 #           not-run: never run; NOT RUN with the reason.
 #   args    the arguments after the word, separated by single spaces; `<repo>` in one is the fixture root.
 #   stdin   a file under done/served/ fed as stdin; `-` is /dev/null.
-#   expect  a text the plain stdout must hold, proving the command reached the index; `-` for none.
+#   expect  a text the plain stdout must hold, whitespace ignored on both sides, proving the command reached the
+#           index; `-` for none.
 #   site    <repo-relative path>:<line> of the dispatch arm whose line holds "<word>".
 #   reason  why the row is not same; required for exit, fresh and not-run, `-` for same.
 # Reading rows first; the rows that move the index, the host or the server (changed onward) after them.

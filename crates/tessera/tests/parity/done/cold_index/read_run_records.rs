@@ -1,14 +1,18 @@
 //! Parses the run-records file bin/done-4.sh writes. Its schema:
 //!
 //! - UTF-8 text, one record per line, fields separated by one tab; blank lines and lines starting `#` are ignored.
-//! - A run line, 13 fields:
-//!   `run <order> <side> <exit> <wall_s> <user_s> <sys_s> <peak_rss_bytes> <load_start> <load_end> <files> <nodes> <edges>`
+//! - A run line, 14 fields:
+//!   `run <order> <side> <exit> <wall_s> <user_s> <sys_s> <peak_bytes> <load_start> <load_end> <files> <nodes> <edges> <cpu_peak>`
 //!   - order: 1 to 4; side: `fork` or `tessera`. Exactly four run lines, in order 1, 2, 3, 4 with sides fork,
 //!     tessera, tessera, fork.
 //!   - exit: the indexing command's exit status, an integer; a signal death is written as 128+signal.
 //!   - wall_s: the wall clock in seconds, a decimal with at most 3 places (`41.67`).
-//!   - user_s, sys_s: user and system CPU seconds as /usr/bin/time -l printed them; non-empty, kept as written.
-//!   - peak_rss_bytes: `maximum resident set size` from /usr/bin/time -l (bytes on macOS), an integer.
+//!   - user_s, sys_s: user and system CPU seconds, non-empty and not `-`, kept as written. The fork's are
+//!     /usr/bin/time -l's; Tessera's are the sum over client, server and builder with their reaped children.
+//!   - peak_bytes: an integer. The fork's is /usr/bin/time -l's ru_maxrss of the init tree (bytes on macOS);
+//!     Tessera's is the max lifetime footprint of client, server and builder.
+//!   - cpu_peak: `-` when user_s, sys_s and peak_bytes were measured; `not measured: <why>`, why non-empty, when
+//!     they were not, and user_s, sys_s and peak_bytes are then each `-`.
 //!   - load_start, load_end: `sysctl -n vm.loadavg` before and after the run, braces removed (`30.12 28.40 25.01`);
 //!     non-empty, kept as written.
 //!   - files, nodes, edges: the index's counts after the run, integers, or `-` when the drive could not read them.
@@ -18,7 +22,7 @@
 //! Anything else is an error naming the 1-based line; an error about the file's end names the line after the last.
 use std::str::FromStr;
 
-use super::{side_name, ColdIndexRuns, RunRecord, Side};
+use super::{side_name, ColdIndexRuns, CpuPeak, RunRecord, Side};
 
 /// The sides of runs 1 to 4: the interleave.
 const INTERLEAVE: [Side; 4] = [Side::Fork, Side::Tessera, Side::Tessera, Side::Fork];
@@ -62,8 +66,8 @@ fn read_run(fields: &[&str], before: usize) -> Result<RunRecord, String> {
     if before == 4 {
         return Err("a fifth run line; Done 4 has four".into());
     }
-    if fields.len() != 13 {
-        return Err(format!("{} fields, a run line has 13", fields.len()));
+    if fields.len() != 14 {
+        return Err(format!("{} fields, a run line has 14", fields.len()));
     }
     let order: u8 = number(fields[1], "order")?;
     let side = match fields[2] {
@@ -81,15 +85,41 @@ fn read_run(fields: &[&str], before: usize) -> Result<RunRecord, String> {
         side,
         exit: number(fields[3], "exit")?,
         wall_ms: wall_ms(fields[4])?,
-        user_s: text(fields[5], "user_s")?,
-        sys_s: text(fields[6], "sys_s")?,
-        peak_rss_bytes: number(fields[7], "peak_rss_bytes")?,
+        cpu_peak: cpu_peak(fields)?,
         load_start: text(fields[8], "load_start")?,
         load_end: text(fields[9], "load_end")?,
         files: count(fields[10], "files")?,
         nodes: count(fields[11], "nodes")?,
         edges: count(fields[12], "edges")?,
     })
+}
+
+/// The `user_s`, `sys_s`, `peak_bytes` fields of the 14-field run line `fields` as its `cpu_peak` field says they
+/// were taken, or what is wrong.
+fn cpu_peak(fields: &[&str]) -> Result<CpuPeak, String> {
+    let (measures, flag) = (&fields[5..8], fields[13]);
+    let (user_s, sys_s, peak_bytes) = (measures[0], measures[1], measures[2]);
+    match flag.strip_prefix("not measured: ") {
+        None if flag != "-" => Err(format!("cpu_peak `{flag}` is not `-` or `not measured: <why>`")),
+        None => Ok(CpuPeak::Measured {
+            user_s: measured(user_s, "user_s")?,
+            sys_s: measured(sys_s, "sys_s")?,
+            peak_bytes: number(peak_bytes, "peak_bytes")?,
+        }),
+        Some("") => Err("the not-measured why is empty".into()),
+        Some(_) if measures.iter().any(|field| *field != "-") => {
+            Err("user_s, sys_s and peak_bytes must each be `-` when not measured".into())
+        }
+        Some(why) => Ok(CpuPeak::NotMeasured(why.to_string())),
+    }
+}
+
+/// A measured CPU field: non-empty and not `-`, kept as written.
+fn measured(field: &str, name: &str) -> Result<String, String> {
+    match field {
+        "-" => Err(format!("{name} is `-` on a measured run")),
+        _ => text(field, name),
+    }
 }
 
 /// The reason on the not-run line `fields`, or what is wrong with it.

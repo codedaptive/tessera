@@ -23,8 +23,14 @@ fn zut_judge_command() {
     use CommandClass::{Exit, Fresh, Same};
     let fail = |why: &str| RuleOutcome::Fail(why.into());
     let answer = "src/a.rs:1 alpha\nsrc/a.rs:2 beta\n";
+    let mut failed = Vec::new();
     for (case, class, expect, plain, sandboxed, want) in [
         ("same answer", Same, Some("src/a.rs:1"), run(0, answer, ""), run(0, answer, ""), RuleOutcome::Pass),
+        ("pretty JSON accepted", Same, Some("\"accepted\":[\"src/a.rs\"]"),
+            run(0, "{\n  \"accepted\": [\n    \"src/a.rs\"\n  ]\n}\n", ""),
+            run(0, "{\n  \"accepted\": [\n    \"src/a.rs\"\n  ]\n}\n", ""), RuleOutcome::Pass),
+        ("compact JSON parses", Same, Some("\"parses\":true"),
+            run(0, "{\"parses\":true}\n", ""), run(0, "{\"parses\":true}\n", ""), RuleOutcome::Pass),
         ("expected text missing from the plain answer", Same, Some("gamma"), run(0, answer, ""), run(1, "", "denied"),
             RuleOutcome::NotRun("the unsandboxed answer does not hold `gamma`, so the command did not reach the index and \
                 the sandbox proves nothing".into())),
@@ -49,6 +55,9 @@ fn zut_judge_command() {
             outcome: want,
             owner: "server crates/cli/src/run.rs:103".into(),
         };
-        assert_eq!(judge_command(&row(class, expect), &plain, &sandboxed), want, "{case}");
+        if std::panic::catch_unwind(|| assert_eq!(judge_command(&row(class, expect), &plain, &sandboxed), want, "{case}")).is_err() {
+            failed.push(case);
+        }
     }
+    assert!(failed.is_empty(), "failed rows: {failed:?}");
 }
