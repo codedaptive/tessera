@@ -62,15 +62,19 @@ fn a_line_that_is_not_utf8_gets_a_parse_error_and_the_session_goes_on() {
     assert_eq!(replies[1]["id"], Value::from(2));
 }
 
-#[test]
-fn each_event_line_is_written_before_the_reply_in_order() {
-    let session = builder_session(Arc::new(ProgressBuilder));
-    let input = r#"{"jsonrpc":"2.0","id":7,"method":"codegraph/indexWrite","params":{"root":"/r","op":"init"}}"#;
-    let mut out = Vec::new();
-    serve_lines(&session, Cursor::new(input), &mut out).unwrap();
-    let lines: Vec<Value> = String::from_utf8(out).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
-    let reply = serde_json::json!({"jsonrpc":"2.0","id":7,"result":{"routed":true,"result":{"outcome":"alreadyInitialized","root":"/r"}}});
-    let mut expected: Vec<Value> = PROGRESS_LINES.iter().map(|l| serde_json::from_str(l).unwrap()).collect();
-    expected.push(reply);
-    assert_eq!(lines, expected);
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_each_event_line_is_written_before_the_reply_in_order() {
+        let session = builder_session(Arc::new(ProgressBuilder));
+        let input = r#"{"jsonrpc":"2.0","id":7,"method":"codegraph/indexWrite","params":{"root":"/r","op":"init"}}"#;
+        let mut out = Vec::new();
+        serve_lines(&session, Cursor::new(input), &mut out).unwrap();
+        let lines: Vec<Value> = String::from_utf8(out).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+        let reply = serde_json::json!({"jsonrpc":"2.0","id":7,"result":{"routed":true,"result":{"outcome":"alreadyInitialized","root":"/r"}}});
+        let mut expected: Vec<Value> = PROGRESS_LINES.iter().map(|l| serde_json::from_str(l).unwrap()).collect();
+        expected.push(reply);
+        assert_eq!(lines, expected);
+    }
 }

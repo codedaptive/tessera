@@ -151,28 +151,6 @@ pub(super) fn builder_session(builder: Arc<dyn ProjectBuilder>) -> Session {
     Session::shared(None, &[], Arc::new(engine)).with_control_client(true)
 }
 
-#[test]
-fn init_and_index_send_each_progress_report_as_an_index_write_event_line_before_the_reply() {
-    let init = json!({"routed":true,"result":{"outcome":"alreadyInitialized","root":"/r"}});
-    let index = json!({"routed":true,"result":build_json()});
-    let progress: Arc<dyn ProjectBuilder> = Arc::new(ProgressBuilder);
-    let plain: Arc<dyn ProjectBuilder> = Arc::new(FakeBuilder::default());
-    let rows = [
-        ("init reporting", progress.clone(), "init", init.clone(), &PROGRESS_LINES[..]),
-        ("index reporting", progress, "index", index.clone(), &PROGRESS_LINES[..]),
-        ("init without reports", plain.clone(), "init", init, &[][..]),
-        ("index without reports", plain, "index", index, &[][..]),
-    ];
-    for (case, builder, op, expected, lines) in rows {
-        let request = json!({"jsonrpc":"2.0","id":3,"method":"codegraph/indexWrite","params":{"root":"/r","op":op}});
-        let mut events = Vec::new();
-        let answer = builder_session(builder).handle_line_with_events(&request.to_string(), &mut |line| events.push(line.to_string()));
-        let parse = |line: &str| serde_json::from_str::<Value>(line).unwrap();
-        assert_eq!(events.iter().map(|line| parse(line)).collect::<Vec<_>>(), lines.iter().map(|line| parse(line)).collect::<Vec<_>>(), "{case}");
-        assert_eq!(parse(&answer.unwrap())["result"], expected, "{case}");
-    }
-}
-
 fn session(builder: Option<Arc<FakeBuilder>>) -> Session {
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
     let engine = match builder { Some(builder) => engine.with_builder(builder), None => engine };
@@ -368,6 +346,28 @@ mod integration {
             let builder = Arc::new(FakeBuilder { answer: Some(Ok(None)), ..Default::default() });
             reply(&session(Some(builder.clone())), params);
             assert_eq!(*builder.asked_in.lock().unwrap(), [(method, PathBuf::from("/r"), folder)], "{case}");
+        }
+    }
+
+    #[test]
+    fn zit_init_and_index_send_each_progress_report_as_an_index_write_event_line_before_the_reply() {
+        let init = json!({"routed":true,"result":{"outcome":"alreadyInitialized","root":"/r"}});
+        let index = json!({"routed":true,"result":build_json()});
+        let progress: Arc<dyn ProjectBuilder> = Arc::new(ProgressBuilder);
+        let plain: Arc<dyn ProjectBuilder> = Arc::new(FakeBuilder::default());
+        let rows = [
+            ("init reporting", progress.clone(), "init", init.clone(), &PROGRESS_LINES[..]),
+            ("index reporting", progress, "index", index.clone(), &PROGRESS_LINES[..]),
+            ("init without reports", plain.clone(), "init", init, &[][..]),
+            ("index without reports", plain, "index", index, &[][..]),
+        ];
+        for (case, builder, op, expected, lines) in rows {
+            let request = json!({"jsonrpc":"2.0","id":3,"method":"codegraph/indexWrite","params":{"root":"/r","op":op}});
+            let mut events = Vec::new();
+            let answer = builder_session(builder).handle_line_with_events(&request.to_string(), &mut |line| events.push(line.to_string()));
+            let parse = |line: &str| serde_json::from_str::<Value>(line).unwrap();
+            assert_eq!(events.iter().map(|line| parse(line)).collect::<Vec<_>>(), lines.iter().map(|line| parse(line)).collect::<Vec<_>>(), "{case}");
+            assert_eq!(parse(&answer.unwrap())["result"], expected, "{case}");
         }
     }
 }
