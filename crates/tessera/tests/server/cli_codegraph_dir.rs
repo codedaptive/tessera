@@ -214,7 +214,8 @@ fn prompt_hook(server: &Server, root: &Path) -> String {
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
         .spawn().unwrap();
-    // Names a symbol of each index, so a hook that reads `.codegraph` instead of `.custom` is never silent.
+    // Names a symbol of each index, so a hook that reads `.codegraph` instead of `.custom` answers, unless a rebuild
+    // holds `.codegraph`.
     let prompt = "where are customOnly and defaultOnly defined";
     write!(child.stdin.take().unwrap(), "{}", json!({"prompt": prompt, "cwd": root})).unwrap();
     let output = child.wait_with_output().unwrap();
