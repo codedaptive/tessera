@@ -6,7 +6,7 @@ use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use ::host_lock::writer::{read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path};
+use ::host_lock::writer::{read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path_in};
 use ::host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index::{build_project_index, IndexOptions};
 use ::store::location::database_path;
@@ -71,7 +71,8 @@ impl Drop for Fixture {
 fn hold(root: &Path, folder: &str, file: &str) -> PathBuf {
     let db = root.join(folder).join(database_path(root).file_name().unwrap());
     let lock = db.with_file_name(file);
-    let held = try_acquire_writer_lock_at_path(root, &lock, "test-hold", || read_index_identity_at_database(&db));
+    let named = (folder != ".codegraph").then_some(folder);
+    let held = try_acquire_writer_lock_at_path_in(root, &lock, "test-hold", named, || read_index_identity_at_database(&db));
     assert!(matches!(held, Ok(WriterAcquire::Acquired { .. })), "{held:?}");
     lock
 }
