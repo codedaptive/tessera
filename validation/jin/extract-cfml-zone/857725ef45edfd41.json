@@ -10,7 +10,7 @@
       "env": {},
       "file": "crates/extract-cfml/jin.toml",
       "fresh": null,
-      "id": "extract-cfml-zone-lib",
+      "id": "extract-cfml-zone",
       "ignore": [],
       "kind": "test",
       "level": "zone",
@@ -25,24 +25,38 @@
         "test",
         "--manifest-path",
         "Cargo.toml",
-        "--lib",
+        "--test",
+        "cfml_call_scope",
+        "--test",
+        "cfml_create_object",
+        "--test",
+        "cfml_embedded_parse_warning",
+        "--test",
+        "cfml_include",
+        "--test",
+        "cfml_receiver_inference",
+        "--test",
+        "cfml_standalone",
+        "--test",
+        "cfml_tag_calls",
         "--",
-        "integration::"
+        "--skip",
+        "unit::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "3e582e34be94105ba561ed45129fcccde7edc58f7c5a680ca585d5d46c8b54ce",
-    "id": "extract-cfml-zone-lib",
+    "definition_hash": "fc4b930a2c095a85222298d2f1457be8d5a6ad8f2c96b4358507954a139902fc",
+    "id": "extract-cfml-zone",
     "kind": "test",
     "level": "zone"
   },
   "code": {
-    "after": "74dfa4a5c441492ace6702e55f9d9dfa70ae418b06c21d8b60b6060f9a134d1d",
-    "before": "74dfa4a5c441492ace6702e55f9d9dfa70ae418b06c21d8b60b6060f9a134d1d",
+    "after": "40b4f66e1ca702fa8f605bb59530208c524099ace570f4560d0fba184c9965eb",
+    "before": "40b4f66e1ca702fa8f605bb59530208c524099ace570f4560d0fba184c9965eb",
     "clean": false,
-    "commit": "b9c7913f486b5d35de8f7be1782937f2826a35a5",
+    "commit": "ae3ebc4a128bf754bd93442196de53001f608882",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -1703,7 +1717,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "e79fb7318d1e184bffe03c9e2626be2e62af4086ae12ccc511d0d10cfd26bb94",
-      "llms.txt": "ad47202f56f042dfc0cd3bc673ff219e7c280e279b5007c3132a959e54cf6ed0",
+      "llms.txt": "714f2fad586349d3cc02ce7bd1d7fec791b4165e672f8b4a093a4204798cddc7",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -1714,10 +1728,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "b415d16dcc3d8c32",
+  "id": "857725ef45edfd41",
   "log": {
-    "chars": 7423,
-    "hash": "37f0527629698e04cd537faa4d345fd3457c9b93bfe459483574f6a991775289"
+    "chars": 7358,
+    "hash": "dc7cb692b1f717cc7e18f8ce4cd28d103aeaf5013d47230ba93c9fa805f059fd"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -1727,22 +1741,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "dc294895a1ef05bd4479a209d6f177cee0d02a8ed9610032ae50e7d1f5c28ac0",
+  "signature": "adf0a52dc55427cc94b00f8514f6776843791f6bb9baad23c8dec77c57f2efe2",
   "tests": {
-    "earlier_list": "67f41f468b4171c8",
+    "earlier_list": "f3c78f17393477d6",
     "failed": 0,
     "failures": [],
-    "list": "67f41f468b4171c8",
+    "list": "f3c78f17393477d6",
     "missing": [],
-    "passed": 34,
+    "passed": 25,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 1.45,
-    "cpu_seconds": 0.61,
+    "build_seconds": 0.7,
+    "cpu_seconds": 0.45,
     "load": null,
-    "started_ms": 1796777087300,
-    "wall_seconds": 3.307127334
+    "started_ms": 1796778636121,
+    "wall_seconds": 4.368958541
   },
   "tools": {
     "cargo": "1.95.0",

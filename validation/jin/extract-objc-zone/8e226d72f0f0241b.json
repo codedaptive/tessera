@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/extract-preparse/jin.toml",
+      "file": "crates/extract-objc/jin.toml",
       "fresh": null,
-      "id": "extract-preparse-zone-lib",
+      "id": "extract-objc-zone",
       "ignore": [],
       "kind": "test",
       "level": "zone",
@@ -25,24 +25,44 @@
         "test",
         "--manifest-path",
         "Cargo.toml",
-        "--lib",
+        "--test",
+        "objc_contract",
+        "--test",
+        "objc_declaration_types",
+        "--test",
+        "objc_file_scope_variables",
+        "--test",
+        "objc_implementation_docs",
+        "--test",
+        "objc_lone_macro_lines",
+        "--test",
+        "objc_member_type_refs",
+        "--test",
+        "objc_message_scope",
+        "--test",
+        "objc_same_name_protocol",
+        "--test",
+        "objc_super_send",
+        "--test",
+        "objc_typed_receivers",
         "--",
-        "integration::"
+        "--skip",
+        "unit::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "3e582e34be94105ba561ed45129fcccde7edc58f7c5a680ca585d5d46c8b54ce",
-    "id": "extract-preparse-zone-lib",
+    "definition_hash": "6149d64f1f86667729a17dcf1cac9d2f84acd19595453b812c103eb0bdd457c3",
+    "id": "extract-objc-zone",
     "kind": "test",
     "level": "zone"
   },
   "code": {
-    "after": "7c41c393189e98c32e6f9a28595f93a93d86d97a019fc8e40f06b8b8f17e4ab7",
-    "before": "7c41c393189e98c32e6f9a28595f93a93d86d97a019fc8e40f06b8b8f17e4ab7",
+    "after": "cf7cdc2f860d67db28b8eaf7f96c340fe1b2f15caa17157a10b02afc5f87fd0e",
+    "before": "cf7cdc2f860d67db28b8eaf7f96c340fe1b2f15caa17157a10b02afc5f87fd0e",
     "clean": false,
-    "commit": "b9c7913f486b5d35de8f7be1782937f2826a35a5",
+    "commit": "ae3ebc4a128bf754bd93442196de53001f608882",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -3648,7 +3668,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "e79fb7318d1e184bffe03c9e2626be2e62af4086ae12ccc511d0d10cfd26bb94",
-      "llms.txt": "ad47202f56f042dfc0cd3bc673ff219e7c280e279b5007c3132a959e54cf6ed0",
+      "llms.txt": "714f2fad586349d3cc02ce7bd1d7fec791b4165e672f8b4a093a4204798cddc7",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -3659,10 +3679,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "363bf3232eacdf1f",
+  "id": "8e226d72f0f0241b",
   "log": {
-    "chars": 7047,
-    "hash": "54a13bf20633eb49b0ae9c2ea2cae7d2cf23d5d35bf22ec34821c8adcc14a685"
+    "chars": 7524,
+    "hash": "a85df974e849ef9752be3829094a8fd9779935488e7d8bcc7940305eb148fe44"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -3672,22 +3692,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "6fefb1dc6aa8ba46381d898ab2a83e6ed0f5d7d89b9a09d949a104d3f9a3caca",
+  "signature": "bcb8a79a9d37eb0470a6a2a5ee820c1c95ffba13830c6926894ac505777af3be",
   "tests": {
-    "earlier_list": "321a2629b2322a14",
+    "earlier_list": "58f18623f131ff7d",
     "failed": 0,
     "failures": [],
-    "list": "321a2629b2322a14",
+    "list": "58f18623f131ff7d",
     "missing": [],
-    "passed": 30,
+    "passed": 31,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 50.19,
-    "cpu_seconds": 3.01,
+    "build_seconds": 0.84,
+    "cpu_seconds": 0.66,
     "load": null,
-    "started_ms": 1796777147704,
-    "wall_seconds": 52.162195084
+    "started_ms": 1796778654730,
+    "wall_seconds": 3.439093
   },
   "tools": {
     "cargo": "1.95.0",
