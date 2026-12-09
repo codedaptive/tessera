@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/extract/jin.toml",
+      "file": "crates/extract-preparse/jin.toml",
       "fresh": null,
-      "id": "extract-zone",
+      "id": "extract-preparse-zone-lib",
       "ignore": [],
       "kind": "test",
       "level": "zone",
@@ -25,26 +25,24 @@
         "test",
         "--manifest-path",
         "Cargo.toml",
-        "--test",
-        "extract",
+        "--lib",
         "--",
-        "--skip",
-        "unit::"
+        "integration::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "c30464339498fb97c25f72c0439f5d66a33d1ce77241f4ccf8efac1e13ff8501",
-    "id": "extract-zone",
+    "definition_hash": "3e582e34be94105ba561ed45129fcccde7edc58f7c5a680ca585d5d46c8b54ce",
+    "id": "extract-preparse-zone-lib",
     "kind": "test",
     "level": "zone"
   },
   "code": {
-    "after": "cf7cdc2f860d67db28b8eaf7f96c340fe1b2f15caa17157a10b02afc5f87fd0e",
-    "before": "cf7cdc2f860d67db28b8eaf7f96c340fe1b2f15caa17157a10b02afc5f87fd0e",
+    "after": "4cabaa7fbae4f426df6af99df43aac206c6760fcd55d018857c71b2d20b95a45",
+    "before": "4cabaa7fbae4f426df6af99df43aac206c6760fcd55d018857c71b2d20b95a45",
     "clean": false,
-    "commit": "ae3ebc4a128bf754bd93442196de53001f608882",
+    "commit": "f531eed8cdbcd4cf3cd10df9a05686b2a5f3bdbc",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -3597,6 +3595,8 @@
       "crates/source-files/tests/ignored_tally.rs": "9773236609eb46d604df65d6f0e924df84636d125b3c786aeeba509493cb6100",
       "crates/source-files/tests/index_folder_skip.rs": "3051d0f454ffe7fdc002ba399394141f58e9b65dd5b2d505351017b0d976584f",
       "crates/source-files/tests/would_index.rs": "3ddadc87fb0870c942eed469d3050a696e02eac422c024e37a856764d4398b07",
+      "install.ps1": "4070c09ec04576bc16fc72d985ee1497ad4bbfd877a6935e3fca340ac5cebc3a",
+      "install.sh": "3b441f29f836a9af8d14ff2468793ab4144fd3d9cbb57d4de3b99996a89ca5dc",
       "kernel-grammars/Cargo.toml": "6043a0c0b867703758eb517720c736781e1d5d8af273771668b083d35011eae4",
       "kernel-grammars/build.rs": "358895f74fee9d8251a6dec96b29491ad522635631557396aeed8c5e46d46438",
       "kernel-grammars/grammars/SOURCES": "5447507bd272a7663abca2b9ba9f734ccd4e9fba94cecd3e9abea58f3c62dd84",
@@ -3650,7 +3650,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "e79fb7318d1e184bffe03c9e2626be2e62af4086ae12ccc511d0d10cfd26bb94",
-      "llms.txt": "714f2fad586349d3cc02ce7bd1d7fec791b4165e672f8b4a093a4204798cddc7",
+      "llms.txt": "1c925a87ee8b5697065bbd81f781af014b460f7f5d833927f3febcb31b1ad8d2",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -3661,10 +3661,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "0cd54b39c00b0dd7",
+  "id": "449707f0248fb425",
   "log": {
-    "chars": 33479,
-    "hash": "d28f577720564a6a390ec636e5ad9c5b97c1ea557bab31eb4e9027173e1e31c1"
+    "chars": 6334,
+    "hash": "977caecf55408b65debc9d7afdf7e16c9b6ec0c3db1b5753ce044c3c14fa4d8c"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -3674,29 +3674,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "a2441bce40159e65b8f5b73f302ab144bc7a915cc3eeabb0d356c5d7881445aa",
+  "signature": "3f5565f14e18be8829bda2605dde96235466c2b3717916faa11a6d6ca048e0ec",
   "tests": {
-    "earlier_list": "d2bcf8c4bb13574b",
+    "earlier_list": "321a2629b2322a14",
     "failed": 0,
     "failures": [],
-    "list": "d2bcf8c4bb13574b",
+    "list": "321a2629b2322a14",
     "missing": [],
-    "passed": 367,
-    "skipped": 5,
-    "skipped_names": [
-      "defer_corpus::defer_fallback_corpus_compares_fork_answers",
-      "kernel_fixtures::write_goldens",
-      "liquid_fixtures::write_liquid_goldens",
-      "markup_fixtures::write_markup_goldens",
-      "sfc_fixtures::write_sfc_goldens"
-    ]
+    "passed": 30,
+    "skipped": 0
   },
   "time": {
-    "build_seconds": 0.81,
-    "cpu_seconds": 6.98,
+    "build_seconds": 0.17,
+    "cpu_seconds": 0.15,
     "load": null,
-    "started_ms": 1796778677796,
-    "wall_seconds": 7.82382825
+    "started_ms": 1796781690000,
+    "wall_seconds": 2.264006625
   },
   "tools": {
     "cargo": "1.95.0",
