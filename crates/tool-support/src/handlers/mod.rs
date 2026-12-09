@@ -7,8 +7,13 @@
 //! `one_state_text_with_folder` ends it the same way with a `Folder:` line, the folder's own revision when it has
 //! moved from the one the index records, between the `Stale:` and `Index:` lines. A
 //! JSON answer read the same way (`answer_json_in_one_state`, or `answer_json_in_one_state_caught_up`) gets those as
-//! the `completeness`, `indexState` and `staleFiles` keys of its object (`one_state_json`). Both caught-up answers
-//! read through `read_caught_up`. An answer SPEC-codegraph-server rule 45 names reads through
+//! the `completeness`, `indexState` and `staleFiles` keys of its object (`one_state_json`);
+//! `one_state_json_with_folder` adds `folderRevision` after `indexState` when the revision moved. Both caught-up
+//! answers read through `read_caught_up`. A symbol or node answer that shows source (SPEC-codegraph-server rule 55) reads through
+//! `read_one_state_moved`, which also gives the folder's revision move (none while the index is copied in) and adds
+//! the used files that differ since the recorded revision to the stale ones (`stale_with_moved`):
+//! `answer_json_in_one_state_with_folder` reads it once (symbol), `read_moved_caught_up` catches up once first when
+//! the read is stale or moved (node with source). An answer SPEC-codegraph-server rule 45 names reads through
 //! `answer_judged_in_one_state` or `answer_json_judged_in_one_state` (or `answer_json_in_one_state_caught_up`). Over
 //! an overlay layer not caught up over its base's new revision, every one of these answers the catch-up guidance
 //! (`stale_layer_answer`, through `stale_layer_read`, which explore and orphans share), with its `not-run`
@@ -23,6 +28,7 @@ pub mod answer_in_one_state;
 pub mod answer_in_one_state_caught_up;
 pub mod answer_json_in_one_state;
 pub mod answer_json_in_one_state_caught_up;
+pub mod answer_json_in_one_state_with_folder;
 pub mod answer_judged_in_one_state;
 pub mod answer_json_judged_in_one_state;
 pub mod clamped_number;
@@ -31,21 +37,26 @@ pub mod format_refusal;
 pub mod js_number;
 pub mod one_state_answer;
 pub mod one_state_json;
+pub mod one_state_json_with_folder;
 pub mod one_state_text;
 pub mod one_state_text_with_folder;
 pub mod open_failure_guidance;
 pub mod project_path_property;
 mod read_caught_up;
+pub mod read_moved_caught_up;
 mod read_one_state;
+mod read_one_state_moved;
 pub mod read_only_annotations;
 pub mod required_string;
 pub mod stale_layer_answer;
 pub mod stale_layer_read;
+pub mod stale_with_moved;
 pub mod tool_failure;
 pub use answer_in_one_state::answer_in_one_state;
 pub use answer_in_one_state_caught_up::answer_in_one_state_caught_up;
 pub use answer_json_in_one_state::answer_json_in_one_state;
 pub use answer_json_in_one_state_caught_up::answer_json_in_one_state_caught_up;
+pub use answer_json_in_one_state_with_folder::answer_json_in_one_state_with_folder;
 pub use answer_judged_in_one_state::answer_judged_in_one_state;
 pub use answer_json_judged_in_one_state::answer_json_judged_in_one_state;
 pub use clamped_number::clamped_number;
@@ -54,14 +65,17 @@ pub use format_refusal::format_refusal;
 pub use js_number::js_number;
 pub use one_state_answer::OneStateAnswer;
 pub use one_state_json::one_state_json;
+pub use one_state_json_with_folder::one_state_json_with_folder;
 pub use one_state_text::one_state_text;
 pub use one_state_text_with_folder::one_state_text_with_folder;
 pub use open_failure_guidance::OPEN_FAILURE_GUIDANCE;
 pub use project_path_property::project_path_property;
+pub use read_moved_caught_up::read_moved_caught_up;
 pub use read_only_annotations::read_only_annotations;
 pub use required_string::required_string;
 pub use stale_layer_answer::stale_layer_answer;
 pub use stale_layer_read::stale_layer_read;
+pub use stale_with_moved::stale_with_moved;
 pub use tool_failure::tool_failure;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_graph;
@@ -77,6 +91,8 @@ mod format_refusal_tests;
 mod js_number_tests;
 #[cfg(test)]
 mod one_state_json_tests;
+#[cfg(test)]
+mod one_state_json_with_folder_tests;
 #[cfg(test)]
 mod one_state_text_tests;
 #[cfg(test)]

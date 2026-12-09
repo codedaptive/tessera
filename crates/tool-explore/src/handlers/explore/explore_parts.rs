@@ -10,9 +10,9 @@ use ::server_core::protocol::{FreshSync, ToolResult};
 use ::shared::FileRecord;
 use ::store::{StateRead, StoreError};
 use ::tool_support::completeness::{stale_files, used_records};
-use ::tool_support::handlers::xiu::{catch_up, folder_moved_files, folder_revision_moved, RevisionMove};
+use ::tool_support::handlers::xiu::{catch_up, folder_revision_moved, RevisionMove};
 use ::tool_support::handlers::{
-    one_state_text, one_state_text_with_folder, stale_layer_read, tool_failure, OneStateAnswer,
+    one_state_text, one_state_text_with_folder, stale_layer_read, stale_with_moved, tool_failure, OneStateAnswer,
 };
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
@@ -37,7 +37,7 @@ type ExploreRead =
 /// drop included) is still left out and listed stale.
 /// Otherwise the first read is answered, with no sync. When the read answered still shows the revision moved, its
 /// stale files are the used files that differ on disk or are gone from it, then the used files that differ from the
-/// recorded revision (`folder_moved_files`) not already listed. The build may run up to `STATE_READ_TRIES` times in
+/// recorded revision not already listed (`stale_with_moved`). The build may run up to `STATE_READ_TRIES` times in
 /// each read, so it changes nothing outside the call; its `CODEGRAPH_EXPLORE_DEBUG` diagnostics are written once,
 /// for the read answered. A settled answer ends, after a blank line, with a `Stale: <path>` line for each stale used
 /// file, then, when the read answered still shows the revision moved, one `Folder: <revision>` line naming the
@@ -117,7 +117,7 @@ fn read_explore(
 fn answer(root: &Path, (outcome, stale, moved): ExploreRead) -> (ToolResult, Option<ExploreEmission>) {
     match outcome {
         StateRead::Read { value: Ok((answer, used, _)), states } => {
-            let stale = with_moved_files(root, stale, moved.as_ref(), &used);
+            let stale = stale_with_moved(root, stale, moved.as_ref(), &used);
             if let Some((diagnostics, report)) = &answer.diagnostics {
                 diagnostics.emit(report);
             }
@@ -141,21 +141,4 @@ fn answer(root: &Path, (outcome, stale, moved): ExploreRead) -> (ToolResult, Opt
         StateRead::Read { value: Err(message), .. } => (tool_failure(&message), None),
         StateRead::Unsettled { states } => (one_state_text(StateRead::Unsettled { states }, &[]), None),
     }
-}
-
-/// `stale` followed by the used files that differ from the revision `moved` records and are not in `stale` already.
-fn with_moved_files(
-    root: &Path,
-    mut stale: Vec<String>,
-    moved: Option<&RevisionMove>,
-    used: &[FileRecord],
-) -> Vec<String> {
-    if let Some(moved) = moved {
-        for path in folder_moved_files(root, &moved.recorded, used) {
-            if !stale.contains(&path) {
-                stale.push(path);
-            }
-        }
-    }
-    stale
 }

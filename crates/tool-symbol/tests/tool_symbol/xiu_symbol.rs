@@ -291,9 +291,14 @@ fn check_deleted_id(label: &str, caught: bool) {
     } else {
         assert_eq!(*missed.roots.lock().unwrap(), [repo.root().to_path_buf()], "{label}");
     }
-    // A caught-up sync removes the file and finishes a job; a missed one leaves the build's count (rule 52).
-    assert_eq!(answer, json!({"candidates":[], "not_found":"No symbol named \"src/a.rs::alpha\" in the index.",
-        "indexState":index_state(&repo, if caught { 2 } else { 1 })}), "{label}");
+    // A caught-up sync removes the file and finishes a job; a missed one leaves the build's count (rule 52) and the
+    // file's record, so the id's file, gone from disk, is listed stale (rules 33 and 53).
+    let mut expected = json!({"candidates":[], "not_found":"No symbol named \"src/a.rs::alpha\" in the index.",
+        "indexState":index_state(&repo, if caught { 2 } else { 1 })});
+    if !caught {
+        expected["staleFiles"] = json!(["src/a.rs"]);
+    }
+    assert_eq!(answer, expected, "{label}");
 }
 
 #[test]

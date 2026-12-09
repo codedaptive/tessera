@@ -1,6 +1,6 @@
 //! `answer_json_judged_in_one_state`: the JSON answer, read wholly within one state of the index, of a tool whose
 //! answer says whether it is complete.
-//! No sibling test: it reads a real store. The ZIT `zit_stale_pin_answers_guidance`
+//! No sibling test: it reads a real store. The test `zit_stale_pin_answers_guidance`
 //! (crates/tessera/tests/tools/tool_support_open_indexed_project_over.rs) proves it.
 
 use ::server_core::protocol::ToolResult;

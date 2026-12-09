@@ -13,8 +13,9 @@
 //! `handlers::xiu_symbol`, and the B1-B3 tools are tool-orphans' `handlers::{references, reachable, orphaned_by}`;
 //! tool-node's `is_file_stale_on_disk` and tool-explore's `explore_parts` and `read_explore_file` use `is_stale`
 //! through `completeness::stale_files`. `catch_up` is used by tool-symbol, tool-explore's
-//! `explore_parts`, tool-node, `lookup_target` and `read_caught_up`; `folder_revision_moved` and `folder_moved_files`
-//! by `explore_parts`.
+//! `explore_parts`, tool-node, `lookup_target`, `read_caught_up` and `read_moved_caught_up`; `folder_revision_moved` is used by
+//! `explore_parts` and `read_one_state_moved`, and `folder_moved_files` by `stale_with_moved` (which `explore_parts` and
+//! `read_one_state_moved` call).
 
 pub mod answer_of;
 pub mod behind;

@@ -3,7 +3,6 @@
 //! from an unmoved folder gets none) and `Index:` (SPEC-codegraph-server rule 55).
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::{Arc, Mutex};
 
 use serde_json::json;
@@ -43,24 +42,18 @@ impl FreshSync for RevisionSync {
     }
 }
 
-fn head(root: &Path) -> String {
-    let output = Command::new("git").current_dir(root).args(["rev-parse", "HEAD"]).output().unwrap();
-    assert!(output.status.success());
-    String::from_utf8(output.stdout).unwrap().trim().to_owned()
-}
-
 fn run_case(case: &str) {
     let repo = BlastRepo::new(case);
     repo.write("src/x.rs", "pub fn x() {}\n");
     repo.write("src/y.rs", "pub fn y() {}\n");
     repo.commit("first");
-    let first = head(&repo.root);
+    let first = repo.head();
     repo.write("src/x.rs", "pub fn x() {}\npub fn only_second() {}\n");
     if matches!(case, "checkout-deleted" | "worktree-deleted") {
         repo.write("src/deleted.rs", "pub fn deleted() {}\n");
     }
     repo.commit("second");
-    let second = head(&repo.root);
+    let second = repo.head();
     let db = database_path(&repo.root);
     let store = Store::open_writer(&db).unwrap();
     let vcs = GitVcs::default();
@@ -83,10 +76,10 @@ fn run_case(case: &str) {
         overlay.write("src/x.rs", "pub fn x() {}\n");
         overlay.write("src/y.rs", "pub fn y() {}\n");
         overlay.commit("overlay first");
-        let overlay_first = head(&overlay.root);
+        let overlay_first = overlay.head();
         overlay.write("src/x.rs", "pub fn x() {}\npub fn only_second() {}\n");
         overlay.commit("overlay second");
-        let overlay_second = head(&overlay.root);
+        let overlay_second = overlay.head();
         let overlay_db = database_path(&overlay.root);
         std::fs::create_dir_all(overlay_db.parent().unwrap()).unwrap();
         let layer = LayeredStore::create(&overlay_db, Box::new(Store::open_reader(&db).unwrap())).unwrap();

@@ -1,5 +1,5 @@
 //! `unheld_path_count`: how many of the repository's paths a sparse working copy does not hold.
-//! No sibling test: it needs a real repository (team rule 11, kinds of test). The ZITs `zit_unheld_*`
+//! No sibling test: it needs a real repository. The tests `zit_unheld_*`
 //! (crates/tessera/tests/tools/partial_folder.rs) prove it on git and jj working copies.
 
 use std::path::Path;

@@ -1,6 +1,6 @@
 //! `IndexedProject::stale_layer_states`: the behind layer and the stack's layer states when a layer is not caught up
 //! over its base.
-//! No sibling test: it needs a real overlay whose base has moved. The ZIT `zit_stale_pin_answers_guidance`
+//! No sibling test: it needs a real overlay whose base has moved. The test `zit_stale_pin_answers_guidance`
 //! (crates/tessera/tests/tools/tool_support_open_indexed_project_over.rs) proves it.
 
 use ::store::{LayerId, LayerState, StateRead, StoreError};

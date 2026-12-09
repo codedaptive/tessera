@@ -29,7 +29,7 @@ impl ProjectTool {
     /// answer (fork src/mcp/tools.ts:3737-3746), syncing through `fresh_sync` when there is one and only
     /// measuring when there is not. The footer ends the first text item, as the fork's is the last thing
     /// applied to a successful answer (src/mcp/tools.ts:3827); the notice is prepended, so their order in
-    /// the code does not change the text. Last, Tessera's own step (S-640 item 2), not the fork's: a successful
+    /// the code does not change the text. Last, Tessera's own step, not the fork's: a successful
     /// answer from a partial folder (`is_partial_index` on the open project, asked only for a successful answer,
     /// whatever `worktree_notice` says) gets `PARTIAL_INDEX_SIGN` as its own content item after the answer's, so
     /// JSON answers stay valid. Builder presence, the sync handle and captured capabilities come

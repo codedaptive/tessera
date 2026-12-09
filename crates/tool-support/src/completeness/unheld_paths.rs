@@ -1,5 +1,5 @@
 //! `unheld_paths`: how many of the repository's paths an open project's sparse folder does not hold.
-//! No sibling test: it needs a real project over a real working copy (team rule 11, kinds of test). The ZITs
+//! No sibling test: it needs a real project over a real working copy. The tests
 //! `zit_callers_unheld_sparse` and `zit_callers_unheld_full` (crates/tessera/tests/tools/partial_folder.rs) prove it
 //! through the callers answer;
 //! `rit_unlinked_read_failure_is_a_tool_failure` (handlers/symbols/neighbour_answer_tests.rs) proves it keeps the

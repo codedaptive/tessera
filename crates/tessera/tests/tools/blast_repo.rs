@@ -65,6 +65,20 @@ impl BlastRepo {
         assert!(status.success(), "git {args:?} failed in {}", self.root.display());
     }
 
+    /// The current commit revision.
+    pub fn head(&self) -> String {
+        let output = Command::new("git")
+            .current_dir(&self.root)
+            .args(["rev-parse", "HEAD"])
+            .env_remove("GIT_DIR")
+            .env_remove("GIT_WORK_TREE")
+            .env_remove("GIT_INDEX_FILE")
+            .env_remove("GIT_COMMON_DIR")
+            .output().unwrap();
+        assert!(output.status.success());
+        String::from_utf8(output.stdout).unwrap().trim().to_owned()
+    }
+
     /// Stages everything and commits it.
     pub fn commit(&self, message: &str) {
         self.git(&["add", "-A"]);
