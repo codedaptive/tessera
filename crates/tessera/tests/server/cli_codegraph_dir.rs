@@ -120,7 +120,6 @@ fn zit_unset_cli_folder_ignores_the_servers_folder() {
 }
 
 #[test]
-#[ignore = "the tools lane opens a CLI tool call's root with SessionCall.cli_folder; un-ignore when it lands"]
 fn zit_tool_call_answers_from_cli_folder() {
     let _slot = process_slot(false);
     let fixture = Fixture::new(true);

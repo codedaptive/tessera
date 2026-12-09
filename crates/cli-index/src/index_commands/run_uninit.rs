@@ -1,9 +1,10 @@
-//! Remove one initialized project and its owned git sync-hook blocks.
+//! Remove one initialized project, through the machine server's builder, and its owned git sync-hook blocks.
 
 use crate::index_support::IndexOptions;
-use ::cli_support::Glyphs;
+use ::cli_support::{cli_data_folder, Glyphs};
+use ::cli_support::ServeEnv;
+use ::server_host::control::request_project_uninit;
 use ::store::location::is_initialized;
-use ::store::location::remove_directory;
 use ::index::remove_git_sync_hook_vcs;
 use ::repo_state::GitVcs;
 use ::index::DEFAULT_SYNC_HOOKS;
@@ -11,13 +12,15 @@ use std::io::{self, BufRead, Write};
 use std::path::Path;
 
 /// The fork's uninit confirmation: only an exact case-insensitive `y` consents; EOF cancels.
-/// An uninitialized path and cancelled confirmation are successful no-ops. Owner removal never follows
-/// a data-directory symlink to delete its target. Hook cleanup preserves unrelated user content.
+/// An uninitialized path and cancelled confirmation are successful no-ops. The machine server's builder removes the
+/// data folder (`request_project_uninit`); its refusal (a rebuild in progress, a held writer) is the returned
+/// failure, which the dispatcher prints, and nothing is deleted. The state dir's `CODEGRAPH_NO_DAEMON` notice goes
+/// to `err`. The git hooks are the CLI's to clean, after the removal; hook cleanup preserves unrelated user content.
 /// Glyphs take the fork's helper colours (codegraph.ts:873-910); the prompt is yellow whole, as the fork's
 /// `chalk.yellow` wraps the entire question (codegraph.ts:883).
 pub(crate) fn run_uninit(
-    root: &Path, options: &IndexOptions, g: &Glyphs,
-    input: &mut dyn BufRead, out: &mut dyn Write,
+    root: &Path, options: &IndexOptions, env: &ServeEnv, g: &Glyphs,
+    input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
     let c = &g.colors;
     if !is_initialized(root) {
@@ -33,7 +36,9 @@ pub(crate) fn run_uninit(
             return Ok(0);
         }
     }
-    remove_directory(root)?;
+    let state = env.state_dir_for_serve(err).map_err(io::Error::other)?;
+    let folder = cli_data_folder(&|key| std::env::var(key).ok());
+    request_project_uninit(&state, root, folder.as_deref(), true).map_err(io::Error::other)?;
     let removed = remove_git_sync_hook_vcs(&GitVcs::default(), root, &DEFAULT_SYNC_HOOKS);
     if !removed.installed.is_empty() {
         let names = removed.installed.iter().map(|h| h.as_str()).collect::<Vec<_>>().join(", ");

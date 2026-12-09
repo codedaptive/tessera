@@ -5,7 +5,7 @@ use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
 use ::builder::registry::{ProjectKind, RegisteredProject};
-use ::builder::{BuilderFreshness, CatchUpOutcome, PathsSync, SeedOutcome, SyncAnswer};
+use ::builder::{BuildAnswer, BuilderFreshness, CatchUpOutcome, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
 use std::time::Duration;
@@ -56,6 +56,29 @@ impl ProjectBuilder for BuilderOnDemand {
         kind: ProjectKind,
     ) -> Option<Result<RegisteredProject, ::watch_sync::WatchSyncError>> {
         Some(client(self)?.register(&root.to_string_lossy(), base, kind))
+    }
+
+    /// Starts the client if needed, then asks the builder to build `root`'s new index in `folder` and waits for its
+    /// answer, with no timeout (`BuilderClient::init_in`). After `stop`, answers `None`.
+    fn init(&self, root: &Path, folder: Option<&str>) -> Option<Result<InitAnswer, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.init_in(&root.to_string_lossy(), folder))
+    }
+
+    /// Starts the client if needed, then asks the builder to rebuild `root`'s index in `folder` and waits for its
+    /// answer, with no timeout (`BuilderClient::index_in`). After `stop`, answers `None`.
+    fn index(
+        &self,
+        root: &Path,
+        folder: Option<&str>,
+        quiet: bool,
+    ) -> Option<Result<BuildAnswer, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.index_in(&root.to_string_lossy(), folder, quiet))
+    }
+
+    /// Starts the client if needed, then asks the builder to let go of `root` in `folder` and delete that index, and
+    /// waits for its answer, with no timeout (`BuilderClient::remove_index_in`). After `stop`, answers `None`.
+    fn remove_index(&self, root: &Path, folder: Option<&str>) -> Option<Result<bool, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.remove_index_in(&root.to_string_lossy(), folder))
     }
 
     /// Starts the client if needed, then asks the builder to catch the held layer `root` up and waits for its

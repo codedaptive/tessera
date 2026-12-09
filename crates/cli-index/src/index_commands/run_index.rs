@@ -1,27 +1,25 @@
-//! Full rebuild of exactly the selected project, never an explicit path's ancestor.
+//! Full rebuild of exactly the selected project, never an explicit path's ancestor: the machine server's builder
+//! discards and rebuilds the index; the CLI asks and prints (server spec rule 40).
 
-use super::build_index;
 use ::cli_support::effective_home;
 use ::cli_support::index_commands::resolve_project_path;
-use super::update_index_error_log;
-use super::with_released_index_writer;
-use crate::index_support::print_index_result;
+use crate::index_support::{index_result_from_build_answer, print_index_result};
 use crate::index_support::{IndexOptions, LogStyle};
-use ::cli_support::Glyphs;
+use ::cli_support::{cli_data_folder, Glyphs};
 use ::cli_support::ServeEnv;
+use ::server_host::control::request_project_index;
 use ::shared::unsafe_index_root_reason;
-use ::shared::git::canonical_with_missing_tail;
 use ::shared::git::resolve_path;
 use ::shared::PROGRAM_NAME;
-use ::store::location::database_path;
 use ::store::location::is_initialized;
-use ::index::discard_project_index;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
 
-/// Applies the explicit-path refusal, then holds the rebuild fence and writer through discard/build.
-/// Quiet wins over verbose but never hides admission or release-failure diagnostics.
+/// Applies the explicit-path refusal and the not-initialized check, then asks the machine server's builder to
+/// rebuild the root (`request_project_index`); the builder holds the writer, discards, rebuilds and, unless quiet,
+/// writes `errors.log`. Its warnings go to `err`. Quiet prints nothing to `out` after admission and exits 1 for an
+/// unsuccessful build (the warnings still go to `err`), but never hides admission diagnostics; a failed request is
+/// the returned failure, which the dispatcher prints. The state dir's `CODEGRAPH_NO_DAEMON` notice goes to `err`, quiet or not (spec rule 42).
 /// Admission lines colour their glyph as the fork's `error`/`info` helpers do (codegraph.ts:1008-1018).
 pub(crate) fn run_index(
     cwd: &Path, options: &IndexOptions, env: &ServeEnv, g: &Glyphs,
@@ -37,40 +35,35 @@ pub(crate) fn run_index(
         return Ok(1);
     }
     if !is_initialized(&root) {
-        writeln!(err, "{} CodeGraph not initialized in {}", c.paint(c.red, g.err), root.display())?;
-        let ancestor = resolve_project_path(options.path.as_deref(), cwd);
-        if ancestor != root {
-            writeln!(out, "{} The nearest initialized project is {} — pass that path to rebuild it, or run \"{PROGRAM_NAME} init\" in {} to index it on its own.",
-                c.paint(c.blue, g.info), ancestor.display(), root.display())?;
-        } else {
-            writeln!(out, "{} Run \"{PROGRAM_NAME} init\" first", c.paint(c.blue, g.info))?;
-        }
-        return Ok(1);
+        return not_initialized(&root, cwd, options, g, out, err);
     }
-    // Deleting a database can change the owner's location choice; keep its selected folder through cleanup.
-    let db_path = canonical_with_missing_tail(&database_path(&root));
-    with_released_index_writer(&root, &db_path, env, || {
-        rebuild_selected_index(&root, &db_path, options, env, g, out, err)
-    })
-}
-
-/// Performs the destructive work and reporting only after admission and exclusive writer ownership.
-fn rebuild_selected_index(
-    root: &Path, db_path: &Path, options: &IndexOptions, env: &ServeEnv, g: &Glyphs,
-    out: &mut dyn Write, err: &mut dyn Write,
-) -> io::Result<i32> {
-    let mut data_dir = db_path.to_path_buf();
-    data_dir.pop();
-    let discarded = discard_project_index(db_path).map_err(|error| io::Error::other(format!(
-        "Could not rebuild the index — the database file is in use ({error}). Stop any running CodeGraph MCP server/daemon for this project and retry, or remove the {} directory and run \"{PROGRAM_NAME} init\".", data_dir.display())))?;
-    if let Some(warning) = discarded { writeln!(err, "{} {warning}", g.warn)?; }
+    let state = env.state_dir_for_serve(err).map_err(io::Error::other)?;
     if !options.quiet { writeln!(out, "Indexing project")?; }
-    let result = build_index("index", root, db_path, options.verbose && !options.quiet, false, env, g, out, err)?;
-    if options.quiet { return Ok(i32::from(!result.success)); }
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64);
-    update_index_error_log(&data_dir, &result, now)?;
-    print_index_result(&result, true, LogStyle::Plain, g, out)?;
-    if !result.success { return Ok(1); }
+    let folder = cli_data_folder(&|key| std::env::var(key).ok());
+    let build = request_project_index(&state, &root, folder.as_deref(), options.quiet, !options.quiet)
+        .map_err(io::Error::other)?;
+    for warning in &build.warnings {
+        writeln!(err, "{} {warning}", g.warn)?;
+    }
+    if options.quiet { return Ok(i32::from(!build.success)); }
+    print_index_result(&index_result_from_build_answer(&build), true, LogStyle::Plain, g, out)?;
+    if !build.success { return Ok(1); }
     writeln!(out, "Done")?;
     Ok(0)
+}
+
+/// The not-initialized line, the nearest initialized ancestor or how to initialize `root`, and exit 1.
+fn not_initialized(
+    root: &Path, cwd: &Path, options: &IndexOptions, g: &Glyphs, out: &mut dyn Write, err: &mut dyn Write,
+) -> io::Result<i32> {
+    let c = &g.colors;
+    writeln!(err, "{} CodeGraph not initialized in {}", c.paint(c.red, g.err), root.display())?;
+    let ancestor = resolve_project_path(options.path.as_deref(), cwd);
+    if ancestor != root {
+        writeln!(out, "{} The nearest initialized project is {} — pass that path to rebuild it, or run \"{PROGRAM_NAME} init\" in {} to index it on its own.",
+            c.paint(c.blue, g.info), ancestor.display(), root.display())?;
+    } else {
+        writeln!(out, "{} Run \"{PROGRAM_NAME} init\" first", c.paint(c.blue, g.info))?;
+    }
+    Ok(1)
 }

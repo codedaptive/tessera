@@ -4,6 +4,8 @@ mod index_support;
 mod index_commands;
 mod small_commands;
 mod status_command;
+#[cfg(test)] mod initialized;
+#[cfg(test)] pub(crate) use initialized::initialized;
 #[cfg(test)] #[path = "../build/build_commit.rs"] mod build_commit;
 #[cfg(test)] #[path = "../build/build_commit_tests.rs"] mod build_commit_tests;
 #[cfg(test)] #[path = "../build/head_watch_lines.rs"] mod head_watch_lines;

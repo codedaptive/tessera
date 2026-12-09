@@ -1,5 +1,4 @@
-//! No CLI command opens the index in its own process: the machine server answers (server spec rule 39, MISSION
-//! Done item 7).
+//! No CLI command opens the index in its own process: the machine server answers (server spec rules 39 and 40).
 //!
 //! Each command runs under macOS `sandbox-exec` with a profile that denies reading the data of, and writing, any
 //! file under the fixture's `.codegraph` folder; its metadata stays readable. The machine server is started
@@ -12,8 +11,8 @@
 //! checked first, before `changed` moves the index: to be byte-equal, to carry the fixture's project path (and, in
 //! JSON, its `indexPath`), and against fixed text and JSON pins with only paths, sizes, times, versions and write
 //! counts masked, the text's WAL size line dropped and the index revision set to the fixture's HEAD; the text kind
-//! rows, which the pin collapses, are compared with `KIND_ROWS`. A sandboxed `sync` also checks that the server's
-//! builder can sync without the CLI writing under `.codegraph`.
+//! rows, which the pin collapses, are compared with `KIND_ROWS`. Sandboxed `sync`, `init`, `index` and `uninit`
+//! check that the server's builder can write and remove indexes without the CLI accessing `.codegraph`.
 
 use crate::masked_status_json::masked_status_json;
 use crate::masked_status_text::masked_status_text;
@@ -75,6 +74,8 @@ const SECOND: &str = "pub fn gamma() { beta(); }\n";
 /// `prompt-hook`, its injected context; for `changed`, its `accepted` key, whose list is parsed and must be
 /// `["src/a.rs"]` (`accepts_a_rs`), since the spec fixes no print style for it; for `parse-check`, its check of
 /// empty stdin. `checkpoint`'s token is `head=` followed by the fixture's HEAD, added where the rows are checked.
+/// The sandboxed `init` and `uninit` checks run on a second fixture, schemaless `init` on a third; `index` runs on
+/// the first, after `sync`.
 const ROWS: &[(&[&str], &str)] = &[
     (&["query", "alpha"], "src/a.rs:1"),
     (&["callers", "beta"], "gamma"),
@@ -208,6 +209,9 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
 
     let _slot = process_slot(false);
     let fixture = Repo::new("no-cli-index-open");
+    let fresh_fixture = Repo::new("no-cli-index-open-fresh");
+    let root2 = fresh_fixture.repo();
+    let profile2 = profile(&root2);
     let root = fixture.repo();
     std::fs::create_dir_all(root.join("src")).unwrap();
     commit(&root, FIRST, "first");
@@ -288,6 +292,30 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     assert_eq!(sync.status.code(), Some(0), "sync: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&sync.stderr));
     assert!(stdout.contains("[i] Already up to date\nDone\n"), "sync: {stdout}");
 
+    let init = sandboxed(&server, &root2, &profile2, &["init", "-y", root2.to_str().unwrap()], &env, None);
+    let stdout = String::from_utf8_lossy(&init.stdout);
+    assert_eq!(init.status.code(), Some(0), "init: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&init.stderr));
+    assert!(stdout.contains("Initialized in"), "init: {stdout}");
+    assert!(stdout.lines().any(|line| line.contains("Indexed ")), "init: {stdout}");
+    assert!(root2.join(".codegraph/tessera.db").is_file());
+
+    let init_again = sandboxed(&server, &root2, &profile2, &["init", "-y", root2.to_str().unwrap()], &env, None);
+    let stdout = String::from_utf8_lossy(&init_again.stdout);
+    assert_eq!(init_again.status.code(), Some(0), "init again: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&init_again.stderr));
+    assert!(stdout.contains("Already initialized in"), "init again: {stdout}");
+    assert!(stdout.contains("index\" to re-index"), "init again: {stdout}");
+    assert!(!stdout.contains(&format!("Initialized in {}", root2.display())), "init again: {stdout}");
+
+    let index = sandboxed(&server, &root, &profile, &["index"], &env, None);
+    let stdout = String::from_utf8_lossy(&index.stdout);
+    assert_eq!(index.status.code(), Some(0), "index: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&index.stderr));
+    assert!(stdout.contains("Indexing project"), "index: {stdout}");
+    assert_eq!(stdout.lines().last(), Some("Done"), "index: {stdout}");
+
+    let quiet = sandboxed(&server, &root, &profile, &["index", "--quiet"], &env, None);
+    assert_eq!(quiet.status.code(), Some(0), "quiet index: stdout: {}; stderr: {}", String::from_utf8_lossy(&quiet.stdout), String::from_utf8_lossy(&quiet.stderr));
+    assert!(quiet.stdout.is_empty(), "quiet index: {}", String::from_utf8_lossy(&quiet.stdout));
+
     let empty = fixture.dir.join("empty");
     std::fs::create_dir(&empty).unwrap();
     for (args, token) in [(&["status"][..], "Not initialized"), (&["status", "-j"][..], "\"initialized\":false")] {
@@ -299,4 +327,35 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
             assert!(stdout.contains(empty.to_str().unwrap()), "{args:?}: {stdout}");
         }
     }
+
+    let db = root2.join(".codegraph/tessera.db");
+    let lock = root2.join(".codegraph/writer.pid");
+    let acquired = ::host_lock::writer::try_acquire_writer_lock_at_path_in(&root2, &lock, "builder", None, || {
+        ::host_lock::writer::read_index_identity_at_database(&db)
+    }).unwrap();
+    assert!(matches!(acquired, ::host_lock::writer::WriterAcquire::Acquired { .. }), "{acquired:?}");
+    let refused = sandboxed(&server, &root2, &profile2, &["uninit", "--force"], &env, None);
+    let stderr = String::from_utf8_lossy(&refused.stderr);
+    assert_eq!(refused.status.code(), Some(1), "uninit with writer: {stderr}");
+    assert!(stderr.contains("Failed to uninitialize:"), "{stderr}");
+    assert!(stderr.contains(&format!("writer lock held by PID {}", std::process::id())), "{stderr}");
+    assert!(db.is_file(), "uninit removed the database while the writer held its lock");
+    ::host_lock::writer::release_writer_lock_at_path(&lock);
+
+    let uninit = sandboxed(&server, &root2, &profile2, &["uninit", "--force"], &env, None);
+    let stdout = String::from_utf8_lossy(&uninit.stdout);
+    assert_eq!(uninit.status.code(), Some(0), "uninit: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&uninit.stderr));
+    assert!(stdout.contains("Removed CodeGraph from"), "uninit: {stdout}");
+    assert!(!root2.join(".codegraph/tessera.db").exists());
+
+    let schemaless_fixture = Repo::new("no-cli-index-open-schemaless");
+    let root3 = schemaless_fixture.repo();
+    std::fs::create_dir(root3.join(".codegraph")).unwrap();
+    std::fs::write(root3.join(".codegraph/.gitignore"), "*\n").unwrap();
+    std::fs::write(root3.join(".codegraph/tessera.db"), "").unwrap();
+    let rebuilt = sandboxed(&server, &root3, &self::profile(&root3), &["init", "-y", root3.to_str().unwrap()], &env, None);
+    let stdout = String::from_utf8_lossy(&rebuilt.stdout);
+    assert_eq!(rebuilt.status.code(), Some(0), "schemaless init: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&rebuilt.stderr));
+    assert!(stdout.contains("without the codegraph schema"), "schemaless init: {stdout}");
+    assert!(stdout.contains("Initialized in"), "schemaless init: {stdout}");
 }

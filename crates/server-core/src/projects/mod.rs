@@ -6,7 +6,9 @@
 //! Rows are keyed by canonical root and data folder (spec rule 39): `open_in` opens a request's folder, `open` the
 //! server's own, and a table opens another folder only with `with_opener_in`. A table may tell a hook the root and
 //! folder of each row it lets go of (`with_release_hook_in`): the server's releases the root from the index
-//! builder.
+//! builder. `release_fenced_in` lets go of a root and folder and opens none of them until its work is done
+//! (the server's `uninit`, as spec rule 40 asks; its `index`, by its own choice, keeping a rebuild off a held
+//! index).
 
 mod fake_project;
 mod fake_project_handle;
@@ -24,6 +26,7 @@ mod open_projects_next_due;
 mod open_projects_open;
 mod open_projects_open_in;
 mod open_projects_release;
+mod open_projects_release_fenced_in;
 mod open_projects_release_in;
 mod open_projects_roots;
 mod open_projects_set_pin_check;
@@ -83,6 +86,8 @@ mod open_projects_open_tests;
 mod open_projects_open_in_tests;
 #[cfg(test)]
 mod open_projects_release_tests;
+#[cfg(test)]
+mod open_projects_release_fenced_in_tests;
 #[cfg(test)]
 mod open_projects_release_in_tests;
 #[cfg(test)]

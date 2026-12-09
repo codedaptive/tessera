@@ -1,10 +1,10 @@
 //! `OpenProjects::open_in`.
 
 use super::open_projects_folder_key::folder_key;
-use super::{OpenProject, OpenProjects, ProjectHandle};
+use super::{OpenProject, OpenProjects, ProjectHandle, ProjectTable};
 use ::shared::git::canonical_with_missing_tail;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, MutexGuard};
 use std::time::Instant;
 
 /// The answer to an open once `close_all` has run.
@@ -18,8 +18,9 @@ impl OpenProjects {
     /// table's lock, so two sessions racing on a first call never open one project twice. With an open hook
     /// (`with_open_hook`), a root the table does not hold in the server's own folder is first told to the hook
     /// with the lock let go, then the lock is taken again and the table read again: a session that opened the
-    /// root meanwhile is used. `Err` is the opener's message, the refusal, or the shutdown text once `close_all`
-    /// has run.
+    /// root meanwhile is used. While `release_fenced_in` fences the root and folder, this waits for the fence to
+    /// lift before it opens or uses anything, each time it takes the lock. `Err` is the opener's message, the
+    /// refusal, or the shutdown text once `close_all` has run (also while waiting on a fence).
     pub fn open_in(
         &self,
         root: &Path,
@@ -27,18 +28,12 @@ impl OpenProjects {
     ) -> Result<Arc<dyn ProjectHandle>, String> {
         let root = canonical_with_missing_tail(root);
         let key = folder_key(&root, folder);
-        let mut table = self.table.lock().unwrap_or_else(|e| e.into_inner());
-        if table.closed {
-            return Err(SHUTTING_DOWN.to_string());
-        }
+        let mut table = self.unfenced_table(&root, key.as_deref())?;
         if let (Some(hook), None) = (&self.open_hook, &key) {
             if !table.rows.iter().any(|r| r.root == root && r.folder.is_none()) {
                 drop(table);
                 hook(&root);
-                table = self.table.lock().unwrap_or_else(|e| e.into_inner());
-                if table.closed {
-                    return Err(SHUTTING_DOWN.to_string());
-                }
+                table = self.unfenced_table(&root, key.as_deref())?;
             }
         }
         let row = match table.rows.iter().position(|r| r.root == root && r.folder == key) {
@@ -61,6 +56,25 @@ impl OpenProjects {
         });
         self.changed.notify_all();
         Ok(handle)
+    }
+
+    /// The table, locked, once no fence holds the canonical `root` in the folder `key`: it waits on `changed`,
+    /// which lifting a fence signals. `Err` is the shutdown text once `close_all` has run.
+    fn unfenced_table(
+        &self,
+        root: &Path,
+        key: Option<&str>,
+    ) -> Result<MutexGuard<'_, ProjectTable>, String> {
+        let mut table = self.table.lock().unwrap_or_else(|e| e.into_inner());
+        loop {
+            if table.closed {
+                return Err(SHUTTING_DOWN.to_string());
+            }
+            if !table.fences.iter().any(|(r, k)| r == root && k.as_deref() == key) {
+                return Ok(table);
+            }
+            table = self.changed.wait(table).unwrap_or_else(|e| e.into_inner());
+        }
     }
 
     /// A new handle on the project at the canonical `root` from the folder `key` names (None: the server's own).

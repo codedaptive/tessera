@@ -15,7 +15,7 @@
 //! `cli_server` shares the machine-server fixture with server tests.
 //! `xiu_commands` checks the Xiu tool-form commands against their server answers; `masked_status_text` and
 //! `masked_status_json` mask the status fields that vary (paths, sizes, times, versions) and, in text, collapse the
-//! kind rows for the CLI ZITs.
+//! kind rows for the CLI ZITs. `index_commands_through_server` checks unlock, index and symlinked init.
 
 mod affected_route;
 mod catch_up_ends;
@@ -25,6 +25,7 @@ mod cli_support_resolve_project_path;
 mod dispatch;
 mod echo;
 mod hold_slot;
+mod index_commands_through_server;
 mod index_state_masked;
 #[cfg(target_os = "macos")]
 mod masked_status_json;

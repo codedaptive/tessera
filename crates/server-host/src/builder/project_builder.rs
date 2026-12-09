@@ -10,7 +10,8 @@ use std::time::Duration;
 /// named paths of one through the session's fresh-sync handle, a CLI's `sync` routed through the server asks it to
 /// `sync` a root, a CLI's `project seed` routed through the
 /// server asks it to `seed` a worktree, and a CLI's `project register` routed through the server asks it to
-/// `register` a root over a base.
+/// `register` a root over a base. A CLI's `init`, `index` and `uninit` routed through the server ask it to `init`
+/// a root, `index` (rebuild) it and `remove_index` it, each in the index folder the CLI names.
 /// The engine's table asks it to `catch_up_layer` a stale layer of a root before each open of a root the table
 /// does not hold in the server's own data folder, and to `release` each root whose row in that folder it lets go
 /// of; the maintenance timer asks it to `run_maintenance`.
@@ -63,6 +64,36 @@ pub trait ProjectBuilder: Send + Sync {
         _base: &str,
         _kind: ::builder::registry::ProjectKind,
     ) -> Option<Result<::builder::registry::RegisteredProject, ::watch_sync::WatchSyncError>> {
+        None
+    }
+
+    /// Build a new index for `root` in the index folder `folder` (the CLI's raw `CODEGRAPH_DIR`, passed through
+    /// untouched; None: the default folder) now and return when done, with the builder's init answer or its failure.
+    /// `None` means this builder cannot help.
+    fn init(
+        &self,
+        _root: &Path,
+        _folder: Option<&str>,
+    ) -> Option<Result<::builder::InitAnswer, ::watch_sync::WatchSyncError>> {
+        None
+    }
+
+    /// Rebuild `root`'s index in the index folder `folder` (as `init`) from nothing now and return when done, with
+    /// the rebuild's answer or the builder's failure; with `quiet`, the rebuild neither writes nor removes the
+    /// folder's `errors.log`. `None` means this builder cannot help.
+    fn index(
+        &self,
+        _root: &Path,
+        _folder: Option<&str>,
+        _quiet: bool,
+    ) -> Option<Result<::builder::BuildAnswer, ::watch_sync::WatchSyncError>> {
+        None
+    }
+
+    /// Let go of `root`'s hold in the index folder `folder` (as `init`) and delete that index now, returning when
+    /// done: `Ok(true)` when an index folder was deleted, or the builder's failure. `None` means this builder cannot
+    /// help.
+    fn remove_index(&self, _root: &Path, _folder: Option<&str>) -> Option<Result<bool, ::watch_sync::WatchSyncError>> {
         None
     }
 
