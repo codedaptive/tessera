@@ -11,8 +11,8 @@ impl LayeredStore {
     /// Open the overlay file at `overlay_path` read-only over `base`, as `Store::open_reader` opens an index: no Kit
     /// `open`, so no DDL and no migration; no WAL heal; the reader busy timeout. It refuses:
     /// - a path that is not a file: `StoreError::NoIndex`, and nothing is created;
-    /// - a file not marked `LAYER_KIND_OVERLAY`: `StoreError::NotAnOverlay`;
-    /// - a recorded version other than `STORE_SCHEMA_VERSION`: `StoreError::SchemaVersion` (a reader does not
+    /// - a file recording a version but not marked `LAYER_KIND_OVERLAY`: `StoreError::NotAnOverlay`, at any version;
+    /// - then a recorded version other than `STORE_SCHEMA_VERSION`: `StoreError::SchemaVersion` (a reader does not
     ///   migrate an older overlay; its writer, `LayeredStore::open`, does);
     /// - contention past the reader busy timeout: a retryable `StoreError::Kit`.
     ///

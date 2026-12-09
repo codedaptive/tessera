@@ -39,16 +39,16 @@
     "level": "zone"
   },
   "code": {
-    "after": "63169d915575250cfa26f78bc7db832cc8df22abe4bc16cdb20f423e29929789",
-    "before": "63169d915575250cfa26f78bc7db832cc8df22abe4bc16cdb20f423e29929789",
+    "after": "28c2c46cebd8e5e1f0c9c7e008f141e8b471a9f29cb61af2b7672c5c78e528a3",
+    "before": "28c2c46cebd8e5e1f0c9c7e008f141e8b471a9f29cb61af2b7672c5c78e528a3",
     "clean": true,
-    "commit": "0513d34d43b010fac62990681bfd5d559ea778e7",
+    "commit": "dfebb37dc62c7b006613ee3934c4abfd57fc9479",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
       ".gitignore": "a13a30bbc8045080235b4003056a035b81032ba6a075bf70f63aa461d62890e1",
-      "Cargo.lock": "3997f731891a84138ce58084cf3b6b0fe438f1b3ae9a4830fcc85c5dfea9ff91",
-      "Cargo.toml": "10ee813b30ec2a69b5e1b73f76fcc6378ccc4daeed5a49f99d693a34582bab46",
+      "Cargo.lock": "d6a71abfe343c1a0cf9c5b8c3f6aaa6ffad80b7550feb4dc625e56a580c751d5",
+      "Cargo.toml": "accba5b7b08aacb9a61e162d730502b24564c602c36f264c5e72c857baa9f026",
       "LICENSE": "3ca62d355c9c84319d0e0f210d1f3df46bed2269a1fd54a7a8078086377d7c3f",
       "Makefile": "c6c7ea43813ce2c92b8a54a4200a344d203ba351741f14271d310378fa79747d",
       "crates/kernel/Cargo.toml": "e012c93071810cc66a0cdb826d1803f9e73f76bfd9b1bcb6165cef40ccfc2e05",
@@ -252,10 +252,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "38d198d6e778bb5a",
+  "id": "9582abaec27c2007",
   "log": {
     "chars": 5486,
-    "hash": "644c88274f7c26c3293fc32982c02a7ef38308311819af4e6c3c18ac0b89cd49"
+    "hash": "887c584e05cd7470ba5c9a67a061f011d7b80550a2277480b51f670df339f1ae"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -265,7 +265,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "77702675f3bad66e72f3229e42d1a99ea56561a6e36bcb597b0b3d60af85b64d",
+  "signature": "558aa2ed0197b5d9b1dc7738d8a6fbdb1bdc23f48bf7958bd478ffd563ba715d",
   "tests": {
     "earlier_list": "2ae2c51644e79529",
     "failed": 0,
@@ -276,11 +276,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 62.0,
-    "cpu_seconds": 5.28,
+    "build_seconds": 67.0,
+    "cpu_seconds": 4.21,
     "load": null,
-    "started_ms": 1796788246255,
-    "wall_seconds": 66.048655209
+    "started_ms": 1796798148488,
+    "wall_seconds": 70.238636208
   },
   "tools": {
     "cargo": "1.95.0",

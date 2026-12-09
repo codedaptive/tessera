@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use persistence_kit::Storage;
+use persistence_kit::{SqliteStorage, Storage};
 
 use crate::database::base::connection::Connection;
 use crate::database::base::kit_storage::kit_storage;
@@ -30,12 +30,14 @@ impl Store {
     /// - the Kit's `open` is not called, because it writes on every call and waits for the writer's lock
     ///   (design note, section 6). Without it the Kit decodes INTEGER as `Int` and TEXT as `Text`, which is every
     ///   store column;
-    /// - the Kit reads the recorded version without DDL. A version other than `STORE_SCHEMA_VERSION` is
-    ///   `StoreError::SchemaVersion`: 0 when no store version could be read (not a Tessera index, or unreadable),
-    ///   lower for one the builder has not migrated yet, higher for one a newer Tessera wrote;
-    /// - then a file whose layer kind is not the one asked for is refused by `require_layer_kind`: `overlay: false`
-    ///   refuses an overlay with `StoreError::OverlayNeedsBase`, `overlay: true` refuses anything else with
-    ///   `StoreError::NotAnOverlay`.
+    /// - the Kit reads the recorded version without DDL. When one is recorded (above 0), a file whose layer kind is
+    ///   not the one asked for is refused first, by `require_layer_kind`: `overlay: false` refuses an overlay with
+    ///   `StoreError::OverlayNeedsBase`, `overlay: true` refuses anything else with `StoreError::NotAnOverlay`. A busy
+    ///   kind read is the retryable `StoreError::Kit`; any other failed kind read is returned at
+    ///   `STORE_SCHEMA_VERSION` and ignored at another version, which the next check refuses;
+    /// - then a version other than `STORE_SCHEMA_VERSION` is `StoreError::SchemaVersion`: 0 when no store version
+    ///   could be read (not a Tessera index, or unreadable), lower for one the builder has not migrated yet, higher
+    ///   for one a newer Tessera wrote.
     pub(in crate::database) fn open_layer_reader(path: &Path, overlay: bool) -> Result<Store, StoreError> {
         if !path.is_file() {
             return Err(StoreError::NoIndex {
@@ -58,10 +60,12 @@ impl Store {
         let found = storage
             .current_schema_version_for(STORE_KIT_ID)
             .map_err(StoreError::Kit)?;
+        if found > 0 {
+            require_recorded_kind(&storage, path, overlay, found)?;
+        }
         if found != STORE_SCHEMA_VERSION {
             return Err(refused(found));
         }
-        require_layer_kind(Some(storage.row_store().as_ref()), path, overlay)?;
         Ok(Store {
             connection: Mutex::new(Connection {
                 rows: storage.row_store(),
@@ -75,5 +79,21 @@ impl Store {
             wal_heal: WalHealThread::idle(),
             layer: None,
         })
+    }
+}
+
+/// `require_layer_kind` on a file recording version `found`. A failed, non-busy kind read at another version is
+/// ignored: such a file may have no `project_metadata` table, and the version check refuses it.
+fn require_recorded_kind(
+    storage: &SqliteStorage,
+    path: &Path,
+    overlay: bool,
+    found: i32,
+) -> Result<(), StoreError> {
+    match require_layer_kind(Some(storage.row_store().as_ref()), path, overlay) {
+        Err(error @ StoreError::Kit(_)) if found != STORE_SCHEMA_VERSION && !error.is_busy() => {
+            Ok(())
+        }
+        kind => kind,
     }
 }
