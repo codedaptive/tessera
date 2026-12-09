@@ -19,13 +19,14 @@ fn zut_xiu_owner_display() {
         (Registry, "registry crates/cli/src/registry/tool_registry.rs:138-210 (orchestrator)"),
         (
             ParseCheck,
-            "extract crates/extract/src/parse_check/parse_check.rs:22; tools (no tool); registry \
-             crates/cli/src/registry/tool_registry.rs:138-210 (orchestrator)",
+            "extract crates/extract/src/parse_check/parse_check.rs:22; tools \
+             crates/tool-parse-check/src/handlers/xiu_parse_check/parse_check_tool_call.rs:19 (ParseCheckTool's \
+             call); registry crates/cli/src/registry/tool_registry.rs:138-210 (orchestrator)",
         ),
         (
             Cli,
             "crates/cli: crates/cli/src/registry/tool_registry.rs:212-220 (CLI commands registered) and \
-             crates/cli/src/run.rs:106 (dispatch_command answers `unknown command`)",
+             crates/cli/src/run.rs:111 (dispatch_command answers `unknown command`)",
         ),
         (
             Writes,

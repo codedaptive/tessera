@@ -13,6 +13,6 @@ pub fn answer_owner(kind: AnswerKind) -> &'static str {
         AnswerKind::AffectedText => "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:128",
         AnswerKind::AffectedJson => "server crates/cli-nav/src/explore_commands/affected/print_affected.rs:31",
         AnswerKind::Suspects => "tools crates/tool-suspects/src/suspects/suspects_to_json.rs:34",
-        AnswerKind::Help => "server crates/cli-support/src/program_help.rs:19",
+        AnswerKind::Help => "server crates/cli-support/src/program_help.rs:142",
     }
 }
