@@ -357,13 +357,13 @@ fn zit_seed_skips_nearer_overlay_for_full_sibling() {
     let store = Store::open_writer(&database_path(&far)).unwrap();
     store.set_metadata("fixture", "far-full-index", 1).unwrap();
     store.close().unwrap();
-    write(&far, "file.rs", "fn second_commit() {}\n");
-    git(&far, &["add", "file.rs"]);
-    git(&far, &["commit", "-q", "-m", "second"]);
     git(&far, &["worktree", "add", "-q", "--detach", "../near"]);
-    let second = git(&far, &["rev-parse", "HEAD"]);
-    git(&target, &["checkout", "-q", "--detach", &second]);
     let near = tree.root.join("near");
+    write(&near, "file.rs", "fn second_commit() {}\n");
+    git(&near, &["add", "file.rs"]);
+    git(&near, &["commit", "-q", "-m", "second"]);
+    let second = git(&near, &["rev-parse", "HEAD"]);
+    git(&target, &["checkout", "-q", "--detach", &second]);
     drop(LayeredStore::create(&database_path(&near), Box::new(Store::open_reader(&database_path(&far)).unwrap())).unwrap());
     assert!(is_initialized(&near));
 
