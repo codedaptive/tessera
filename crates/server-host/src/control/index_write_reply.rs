@@ -6,13 +6,23 @@ use std::path::Path;
 
 /// Sends the fork's control-client hello (`control: 1` and no launch directory: the CLI's control connection,
 /// not a session; both the fork's server and this one accept index writes only on it) and one `codegraph/indexWrite`
-/// `{op, root}` request with id `op` on `writer`, then reads `reader` until the reply with that id, skipping
+/// `{op, root, folder}` request with id `op` on `writer` (`folder`, the CLI's raw `CODEGRAPH_DIR`, left out when
+/// None), then reads `reader` until the reply with that id, skipping
 /// notifications (`codegraph/indexWriteEvent`) and other ids, and returns it. No timeout: the builder queues the
 /// write behind its other work and answers when done. None when the write fails, or the connection ends or sends
 /// what is not JSON before the reply.
-pub(super) fn index_write_reply(reader: impl BufRead, mut writer: impl Write, op: &str, root: &Path) -> Option<Value> {
+pub(super) fn index_write_reply(
+    reader: impl BufRead,
+    mut writer: impl Write,
+    op: &str,
+    root: &Path,
+    folder: Option<&str>,
+) -> Option<Value> {
     let hello = json!({"codegraph_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null});
-    let params = json!({"op": op, "root": root});
+    let mut params = json!({"op": op, "root": root});
+    if let Some(folder) = folder {
+        params["folder"] = json!(folder);
+    }
     let request = json!({"jsonrpc": "2.0", "id": op, "method": "codegraph/indexWrite", "params": params});
     writeln!(writer, "{hello}\n{request}").and_then(|()| writer.flush()).ok()?;
     for line in reader.lines() {

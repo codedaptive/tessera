@@ -13,7 +13,7 @@ use ::store::location::database_path;
 use serde_json::{json, Value};
 
 use crate::cli_server::Server;
-use crate::fixture::{init_repo, TempDir};
+use crate::fixture::{git, init_repo, TempDir};
 use crate::process_slot::process_slot;
 
 struct Fixture {
@@ -289,40 +289,71 @@ fn cli_builder_folder_case(operation: &str) {
     let fixture = Fixture { temp, root, locks: Vec::new() };
     let server = fixture.start();
 
-    if operation != "ensure" {
+    if operation != "ensure" && operation != "tool_ensure" {
         std::fs::write(fixture.root.join("src/app/main.ts"), "export function changedB1b() { return 42; }\n").unwrap();
     }
     if operation == "sync" {
         let output = server.command(&fixture.root).env("CODEGRAPH_DIR", ".custom").arg("sync").output().unwrap();
         assert_eq!(output.status.code(), Some(0), "sync must succeed in the CLI folder: {}", String::from_utf8_lossy(&output.stderr));
-    } else {
+    } else if !operation.starts_with("tool_") {
         cli(&server, &fixture.root, &["status", "-j"]);
     }
 
-    if operation == "ensure" {
+    if operation == "ensure" || operation == "tool_ensure" {
+        if operation == "tool_ensure" {
+            cli(&server, &fixture.root, &["explore", "x"]);
+        }
         let lock = fixture.root.join(".custom").join(WRITER_LOCK_FILE);
         let deadline = Instant::now() + Duration::from_secs(8);
         while !lock.exists() && Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(25));
         }
+        assert!(!fixture.root.join(".codegraph").exists(), "the default folder must remain untouched");
         assert!(lock.exists(), "builder must hold the CLI folder: {}", lock.display());
     } else {
         let deadline = Instant::now() + Duration::from_secs(8);
         let mut answer = cli(&server, &fixture.root, &["explore", "changedB1b"]);
-        while !answer.contains("src/app/main.ts") && operation == "first_open_sync" && Instant::now() < deadline {
+        while !answer.contains("src/app/main.ts") && (operation == "first_open_sync" || operation == "tool_fresh_sync") && Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(50));
             answer = cli(&server, &fixture.root, &["explore", "changedB1b"]);
         }
+        assert!(!fixture.root.join(".codegraph").exists(), "the default folder must remain untouched");
         assert!(answer.contains("src/app/main.ts"), "{operation} must index the changed symbol in the CLI folder: {answer}");
     }
-    assert!(!fixture.root.join(".codegraph").exists(), "the default folder must remain untouched");
 }
 
 cli_folder_cases!(cli_builder_folder_case;
     zit_cli_folder_b1b_ensure => ("ensure"),
     zit_cli_folder_b1b_first_open_sync => ("first_open_sync"),
     zit_cli_folder_b1b_sync => ("sync"),
+    zit_cli_folder_b1b_tool_ensure => ("tool_ensure"),
+    zit_cli_folder_b1b_tool_fresh_sync => ("tool_fresh_sync"),
 );
+
+#[test]
+fn zit_cli_folder_b1b_seed() {
+    let _slot = process_slot(false);
+    assert!(std::env::var_os("CODEGRAPH_DIR").is_none());
+    let temp = TempDir::new("cli-folder-seed");
+    let root = init_repo(&temp.path.join("repo"));
+    std::fs::write(root.join(".gitignore"), ".custom/\n").unwrap();
+    build(&root);
+    std::fs::rename(root.join(".codegraph"), root.join(".custom")).unwrap();
+    git(&root, &["worktree", "add", "-q", "--detach", "../target"]);
+    let target = temp.path.join("target");
+    assert!(!target.join(".custom").exists());
+    assert!(!target.join(".codegraph").exists());
+    let fixture = Fixture { temp, root, locks: Vec::new() };
+    let server = fixture.start();
+    let output = server.command(&fixture.root).env("CODEGRAPH_DIR", ".custom")
+        .args(["project", "seed", target.to_str().unwrap()]).output().unwrap();
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(0), "stdout: {stdout}; stderr: {stderr}");
+    assert!(stdout.contains(&format!("Seeded {}", target.display())), "{stdout}");
+    assert!(target.join(".custom").join(database_path(&target).file_name().unwrap()).is_file());
+    assert!(!target.join(".codegraph").exists());
+}
 
 #[test]
 fn zit_cli_folder_b1b_quiet_sync_no_daemon_notice() {

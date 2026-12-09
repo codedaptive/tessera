@@ -1,4 +1,4 @@
-//! Tests of `same_data_folder`, the comparison `in_servers_folder` makes against this process's `CODEGRAPH_DIR`.
+//! Tests of `same_data_folder`, the comparison callers make against this process's `CODEGRAPH_DIR` (`server_data_folder`).
 
 use super::same_data_folder::same_data_folder;
 use std::path::Path;

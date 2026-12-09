@@ -26,8 +26,8 @@ use std::path::Path;
 /// index the session's anchor refuses is never held: ensure is skipped and the handler runs, so the tool's own
 /// admission answers (the fork checks this first too, in `awaitProjectGate`).
 ///
-/// `cli_index_root` Some (a CLI command's picked root): the server's own selection does not apply (spec rule 39). A
-/// root the anchor refuses is left to the tool's own admission; otherwise a root not yet open and held in `folder` is
+/// `cli_index_root` Some (a CLI command's or CLI tool call's picked root): the server's own selection does not apply
+/// (spec rule 39). A root the anchor refuses is left to the tool's own admission; otherwise a root not yet open and held in `folder` is
 /// ensured as itself there, so the server holds it. Whatever the outcome, no guidance is recorded and no note
 /// answers: the handler runs on that root, and the CLI's own warning tells of a rebuild in progress.
 pub(super) fn seed_worktree_index_in(

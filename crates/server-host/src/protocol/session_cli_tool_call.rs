@@ -3,9 +3,8 @@
 use super::absolute_param::absolute_param;
 use super::not_initialized_error::not_initialized_error;
 use super::Session;
-use ::server_core::anchor::{
-    in_servers_folder, is_inside_anchor, nearest_index_root_in, resolve_repo_anchor, RepoAnchor,
-};
+use ::server_core::anchor::{is_inside_anchor, nearest_index_root_in, resolve_repo_anchor, RepoAnchor};
+use ::server_core::projects::folder_key;
 use ::server_core::protocol::ErrorCode;
 use ::shared::git::{canonical_path, resolve_path};
 use serde_json::{json, Value};
@@ -27,9 +26,8 @@ impl Session {
     /// in place of the server's own selection, with the folder (`cli_folder`) alongside. The rest is `tools_call`'s,
     /// whose tools that open an index (`answer_call`, grep) open the root in the call's folder (`cli_folder`;
     /// `call_data_folder` in tool-support); its tool result comes back with one more key, `indexRoot`, the root
-    /// picked. A CLI tool call asks the builder only in the server's own folder, so when `in_servers_folder` is false (the
-    /// call's folder at the root is not the server's own) the builder is asked for no hold and the tool gets no
-    /// fresh-sync handle.
+    /// picked. Every builder call works in the call's folder, keyed by `folder_key` at the root: the seed gate holds
+    /// the root there and the tool's fresh-sync handle holds and syncs there (spec rule 39), as `cli_command` does.
     pub(super) fn cli_tool_call(
         &self,
         params: Option<&Value>,
@@ -57,9 +55,9 @@ impl Session {
             }
         }
         let anchor = cli_call_anchor(&index_root, &index_root, project_path);
-        let use_builder = in_servers_folder(&index_root, folder);
+        let key = folder_key(&index_root, folder);
         let mut result =
-            self.tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, use_builder).map_err(unnamed)?;
+            self.tools_call(Some(&params), Some(&anchor), Some(&index_root), folder, key.as_deref()).map_err(unnamed)?;
         if let Some(object) = result.as_object_mut() {
             object.insert("indexRoot".into(), json!(index_root));
         }

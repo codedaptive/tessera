@@ -9,7 +9,6 @@ pub mod index_root_admission;
 pub mod select_index_root_for_call;
 pub mod select_index_root_for_call_in;
 mod select_index_root_with_git;
-mod in_servers_folder;
 mod is_inside_anchor;
 mod missing_project_path_text;
 mod repo_anchor;
@@ -21,7 +20,6 @@ pub mod session_call_guard;
 pub use index_root_admission::index_root_admission;
 pub use select_index_root_for_call::select_index_root_for_call;
 pub use select_index_root_for_call_in::select_index_root_for_call_in;
-pub use in_servers_folder::in_servers_folder;
 pub use is_inside_anchor::is_inside_anchor;
 pub use missing_project_path_text::MISSING_PROJECT_PATH_TEXT;
 pub use repo_anchor::RepoAnchor;
@@ -30,8 +28,6 @@ pub use same_data_folder::same_data_folder;
 pub use session_call_guard::session_call_guard;
 #[cfg(test)]
 mod index_root_admission_tests;
-#[cfg(test)]
-mod in_servers_folder_tests;
 #[cfg(test)]
 mod is_inside_anchor_tests;
 #[cfg(test)]

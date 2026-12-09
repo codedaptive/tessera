@@ -277,23 +277,24 @@ mod integration {
         }
     }
 
-    /// The builder holds and syncs only the server's own folder: a call whose root is indexed only in `.custom`,
-    /// named by its folder, asks the builder for no hold and gives its tool no builder or sync handle; the same
-    /// root indexed in `.codegraph`, with no folder, is ensured once as itself and its tool has both.
+    /// The builder holds the root in the call's folder (spec rule 39): a root indexed only in `.custom`, named by its
+    /// folder, is ensured once as itself in `.custom`; a root indexed in `.codegraph`, with no folder, is ensured
+    /// once as itself in the server's own folder. Either way the tool has the builder and a fresh-sync handle.
     #[test]
-    fn zit_cli_tool_call_has_the_builder_hold_only_a_root_in_the_servers_folder() {
+    fn zit_cli_tool_call_has_the_builder_hold_the_root_in_the_calls_folder() {
         assert_no_codegraph_dir();
         let custom = TempDir::new("cli-tool-call-builder-custom");
         marker_in(&custom.path, ".custom");
         let own = TempDir::new("cli-tool-call-builder-own");
         marker(&own.path);
+        let custom_root = custom.path.to_str().unwrap();
         let own_root = own.path.to_str().unwrap();
-        // (case, start, folder, ensures asked, the tool's builder and sync handle)
+        // (case, start, folder, ensures asked)
         let rows = [
-            ("folder .custom", &custom.path, Some(".custom"), Vec::new(), false),
-            ("no folder", &own.path, None, vec![format!("ensure {own_root} {own_root}")], true),
+            ("folder .custom", &custom.path, Some(".custom"), vec![format!("ensure {custom_root} {custom_root} in .custom")]),
+            ("no folder", &own.path, None, vec![format!("ensure {own_root} {own_root}")]),
         ];
-        for (case, start, folder, expected_ensures, with_builder) in rows {
+        for (case, start, folder, expected_ensures) in rows {
             let builder = Arc::new(RecordingBuilder::default());
             let calls = Arc::new(AtomicUsize::new(0));
             let mut registry = ToolRegistry::new();
@@ -304,7 +305,7 @@ mod integration {
             let answer = reply(&session, params);
             assert_eq!(answer["result"]["indexRoot"], json!(start), "{case}");
             let seen: Value = serde_json::from_str(&text_of(&answer)).unwrap();
-            assert_eq!(seen, json!({"hasBuilder": with_builder, "freshSync": with_builder}), "{case}");
+            assert_eq!(seen, json!({"hasBuilder": true, "freshSync": true}), "{case}");
             assert_eq!(calls.load(Ordering::SeqCst), 1, "{case}");
             assert_eq!(ensures(&builder), expected_ensures, "{case}");
         }

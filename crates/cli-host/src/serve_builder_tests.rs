@@ -43,22 +43,26 @@ impl ::server_host::builder::ProjectBuilder for ReleaseRecorder {
     fn stop(&self) {}
 }
 
-#[test]
-fn the_engine_releases_each_row_in_its_own_folder() {
-    let tmp = ::shared::test_repo::TempDir::new("serve-engine-release-in");
-    let root = std::fs::canonicalize(&tmp.path).unwrap();
-    for (folder, asked) in [
-        (None, format!("release_in {} None", root.display())),
-        (Some(".codegraph-x"), format!("release_in {} Some(\".codegraph-x\")", root.display())),
-    ] {
-        let recorder = std::sync::Arc::new(ReleaseRecorder::default());
-        let engine = super::serve_engine::serve_engine(
-            ::server_core::protocol::ToolRegistry::new(),
-            None,
-            Some(recorder.clone()),
-            &tmp.path.join("state"),
-        );
-        engine.projects.release_in(&tmp.path, folder);
-        assert_eq!(*recorder.0.lock().unwrap(), [asked], "{folder:?}");
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_the_engine_releases_each_row_in_its_own_folder() {
+        let tmp = ::shared::test_repo::TempDir::new("serve-engine-release-in");
+        let root = std::fs::canonicalize(&tmp.path).unwrap();
+        for (folder, asked) in [
+            (None, format!("release_in {} None", root.display())),
+            (Some(".codegraph-x"), format!("release_in {} Some(\".codegraph-x\")", root.display())),
+        ] {
+            let recorder = std::sync::Arc::new(ReleaseRecorder::default());
+            let engine = super::super::serve_engine::serve_engine(
+                ::server_core::protocol::ToolRegistry::new(),
+                None,
+                Some(recorder.clone()),
+                &tmp.path.join("state"),
+            );
+            engine.projects.release_in(&tmp.path, folder);
+            assert_eq!(*recorder.0.lock().unwrap(), [asked], "{folder:?}");
+        }
     }
 }

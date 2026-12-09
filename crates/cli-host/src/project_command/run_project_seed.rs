@@ -3,7 +3,7 @@
 use super::print_seed_outcome::print_seed_outcome;
 use ::builder::SeedOutcome;
 use ::builder_process::{BuilderClient, BuilderClientOptions};
-use ::cli_support::Glyphs;
+use ::cli_support::{cli_data_folder, Glyphs};
 use ::server_host::control::request_project_seed;
 use ::server_host::daemon::ServerPaths;
 use ::shared::git::resolve_path;
@@ -16,9 +16,10 @@ const HELLO_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Seeds the worktree `path` (resolved against `cwd`) from its nearest indexed sibling worktree and prints the
 /// outcome, returning its exit code (`print_seed_outcome`). A path that is not a folder is `No such directory:
-/// <path>` on `err` and 1, and nothing is seeded. The seed goes through the builder of the server of `state_dir`
-/// when one runs and routes it, else through a builder this process starts as `<program> builder`, so the
-/// builder's job runner always does the writing.
+/// <path>` on `err` and 1, and nothing is seeded. The seed is in the CLI's data folder (`cli_data_folder`, the raw
+/// `CODEGRAPH_DIR`; server spec rule 39) and goes through the builder of the server of `state_dir` when one runs and
+/// routes it, else through a builder this process starts as `<program> builder`, so the builder's job runner always
+/// does the writing.
 pub(crate) fn run_project_seed(
     state_dir: &Path,
     cwd: &Path,
@@ -37,11 +38,14 @@ pub(crate) fn run_project_seed(
     print_seed_outcome(&seed(state_dir, &absolute, program), &absolute, glyphs, out, err)
 }
 
-/// The running server's answer when it routes the seed; otherwise the answer of a builder started here, given
-/// `CODEGRAPH_STATE_DIR=<state_dir>` so it claims this state dir, and stopped again when the client drops.
+/// The running server's answer when it routes the seed in `folder`; otherwise the answer of a builder started here,
+/// given `CODEGRAPH_STATE_DIR=<state_dir>` so it claims this state dir, seeding in the same `folder`, and stopped
+/// again when the client drops.
 fn seed(state_dir: &Path, absolute: &Path, program: Option<&Path>) -> SeedOutcome {
+    let folder = cli_data_folder(&|key| std::env::var(key).ok());
+    let folder = folder.as_deref();
     let paths = ServerPaths::for_state_dir(state_dir);
-    if let Some(outcome) = paths.and_then(|paths| request_project_seed(&paths, absolute, HELLO_TIMEOUT)) {
+    if let Some(outcome) = paths.and_then(|paths| request_project_seed(&paths, absolute, folder, HELLO_TIMEOUT)) {
         return outcome;
     }
     let Some(program) = program else {
@@ -49,5 +53,5 @@ fn seed(state_dir: &Path, absolute: &Path, program: Option<&Path>) -> SeedOutcom
     };
     let mut options = BuilderClientOptions::new(program);
     options.envs.push(("CODEGRAPH_STATE_DIR".into(), state_dir.into()));
-    BuilderClient::start(options).seed_worktree(&absolute.to_string_lossy())
+    BuilderClient::start(options).seed_worktree_in(&absolute.to_string_lossy(), folder)
 }

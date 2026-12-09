@@ -18,6 +18,6 @@ mod integration {
             http_port_file: temp.path.join("http-port"),
             sockets: vec![temp.path.join("missing-a.sock"), temp.path.join("missing-b.sock")],
         };
-        assert_eq!(request_project_seed(&paths, Path::new("/r"), Duration::from_secs(1)), None);
+        assert_eq!(request_project_seed(&paths, Path::new("/r"), None, Duration::from_secs(1)), None);
     }
 }

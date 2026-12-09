@@ -39,18 +39,22 @@ impl ProjectBuilder for FolderBuilder {
     fn stop(&self) {}
 }
 
-#[test]
-fn zut_new_in_asks_every_builder_call_in_its_folder() {
-    let rows: [(&str, Option<String>, [&str; 3]); 2] = [
-        ("a named folder", Some(".custom".into()), ["ensure_in /r .custom", "sync_in /r .custom", "sync_paths_in /r .custom"]),
-        ("the server's own folder", None, ["ensure_in /r -", "sync_in /r -", "sync_paths_in /r -"]),
-    ];
-    for (case, folder, expected) in rows {
-        let builder = Arc::new(FolderBuilder::default());
-        let handle = BuilderFreshSync::new_in(builder.clone(), folder);
-        handle.hold(Path::new("/r"));
-        assert_eq!(handle.sync_now(Path::new("/r")), Ok(0), "{case}");
-        assert!(handle.sync_paths(Path::new("/r"), &["a.rs".to_string()]).is_ok(), "{case}");
-        assert_eq!(*builder.0.lock().unwrap(), expected, "{case}");
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_new_in_asks_every_builder_call_in_its_folder() {
+        let rows: [(&str, Option<String>, [&str; 3]); 2] = [
+            ("a named folder", Some(".custom".into()), ["ensure_in /r .custom", "sync_in /r .custom", "sync_paths_in /r .custom"]),
+            ("the server's own folder", None, ["ensure_in /r -", "sync_in /r -", "sync_paths_in /r -"]),
+        ];
+        for (case, folder, expected) in rows {
+            let builder = Arc::new(FolderBuilder::default());
+            let handle = BuilderFreshSync::new_in(builder.clone(), folder);
+            handle.hold(Path::new("/r"));
+            assert_eq!(handle.sync_now(Path::new("/r")), Ok(0), "{case}");
+            assert!(handle.sync_paths(Path::new("/r"), &["a.rs".to_string()]).is_ok(), "{case}");
+            assert_eq!(*builder.0.lock().unwrap(), expected, "{case}");
+        }
     }
 }
