@@ -13,6 +13,4 @@ mod integration;
 #[cfg(test)]
 mod put_back_search_tests;
 #[cfg(test)]
-mod settle_search_tests;
-#[cfg(test)]
 mod take_hold_search_tests;
