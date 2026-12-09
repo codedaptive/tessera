@@ -30,12 +30,15 @@ impl Session {
     /// index the anchor refuses is not ensured, and the tool answers. The tool runs only if the gate has no
     /// note, with the guard's path, session scope and a borrowed `SessionCall` with opaque state, builder
     /// presence, this session's allowlist, `cli_index_root` when Some and, when the engine has a builder, a
-    /// fresh-sync handle that syncs through it.
+    /// fresh-sync handle that syncs through it. With `use_builder` false the call is answered as by an engine with
+    /// no builder: the builder gate does not run (no note), the tool gets no fresh-sync handle and its builder
+    /// presence is false.
     pub(super) fn tools_call(
         &self,
         params: Option<&Value>,
         anchor: Option<&RepoAnchor>,
         cli_index_root: Option<&Path>,
+        use_builder: bool,
     ) -> Result<Value, (ErrorCode, String)> {
         let params = params.and_then(Value::as_object);
         let name = match params.and_then(|p| p.get("name")).and_then(Value::as_str) {
@@ -68,7 +71,10 @@ impl Session {
             (Ok(project_path), Some(anchor)) => {
                 let spelled = project_path.to_string_lossy().into_owned();
                 args.insert("projectPath".to_string(), Value::String(spelled));
-                if let Some(note) = seed_worktree_index(&self.engine, &project_path, anchor, cli_index_root) {
+                let note = use_builder
+                    .then(|| seed_worktree_index(&self.engine, &project_path, anchor, cli_index_root))
+                    .flatten();
+                if let Some(note) = note {
                     ToolResult::text(note)
                 } else {
                     let call = ToolCall {
@@ -78,9 +84,9 @@ impl Session {
                         anchor: anchor.clone(),
                         projects: self.engine.projects.clone(),
                     };
-                    let fresh_sync = self.engine.builder.clone().map(BuilderFreshSync::new);
-                    let session =
-                        SessionCall::new(&self.session_state, self.engine.builder.is_some(), &self.allowlist);
+                    let builder = self.engine.builder.clone().filter(|_| use_builder);
+                    let session = SessionCall::new(&self.session_state, builder.is_some(), &self.allowlist);
+                    let fresh_sync = builder.map(BuilderFreshSync::new);
                     let session = match &fresh_sync {
                         Some(handle) => session.with_fresh_sync(handle),
                         None => session,

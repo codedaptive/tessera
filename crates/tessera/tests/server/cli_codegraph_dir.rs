@@ -27,10 +27,14 @@ impl Fixture {
         let root = init_repo(&temp.path.join("repo"));
         std::fs::write(root.join(".gitignore"), ".custom/\n").unwrap();
         if custom {
+            // Two files only the `.custom` index holds, so its file count (3, with the repository's main.ts)
+            // differs from the `.codegraph` index's (2: main.ts and default_only.ts).
             std::fs::write(root.join("custom_only.ts"), "export const customOnly = 1;\n").unwrap();
+            std::fs::write(root.join("custom_two.ts"), "export const customTwo = 2;\n").unwrap();
             build(&root);
             std::fs::rename(root.join(".codegraph"), root.join(".custom")).unwrap();
             std::fs::remove_file(root.join("custom_only.ts")).unwrap();
+            std::fs::remove_file(root.join("custom_two.ts")).unwrap();
         }
         std::fs::write(root.join("default_only.ts"), "export const defaultOnly = 1;\n").unwrap();
         build(&root);
@@ -82,6 +86,7 @@ fn zit_status_uses_cli_folder() {
     let output = cli(&server, &fixture.root, &["status", "-j"]);
     let status: Value = serde_json::from_str(&output).unwrap();
     assert_eq!(status["indexPath"], json!(fixture.root.join(".custom")), "{status}");
+    assert_eq!(status["fileCount"], 3, "{status}");
 }
 
 #[test]

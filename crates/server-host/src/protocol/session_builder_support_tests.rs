@@ -36,6 +36,13 @@ pub(super) fn marker(root: &Path) {
     ::store::Store::open_writer(&path).unwrap().close().unwrap();
 }
 
+/// An empty index in the data folder `folder` names at `root`.
+pub(super) fn marker_in(root: &Path, folder: &str) {
+    let path = ::store::location::database_path_in(root, Some(folder));
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    ::store::Store::open_writer(&path).unwrap().close().unwrap();
+}
+
 pub(super) fn fresh(root: &Path) -> BuilderFreshness {
     BuilderFreshness {
         root: root.to_string_lossy().into_owned(),

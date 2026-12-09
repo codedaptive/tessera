@@ -1,6 +1,7 @@
 //! `Session::cli_command`: the `codegraph/cliCommand` request.
 
 use super::absolute_param::absolute_param;
+use super::in_servers_folder::in_servers_folder;
 use super::not_initialized_error::not_initialized_error;
 use super::seed_worktree_index::seed_worktree_index;
 use super::Session;
@@ -8,9 +9,9 @@ use crate::builder::BuilderFreshSync;
 use crate::engine::Engine;
 use ::server_core::anchor::{nearest_index_root_in, resolve_repo_anchor};
 use ::server_core::protocol::{CliCommandCall, CliCommandRequest, ErrorCode, FreshSync};
-use ::store::location::{code_graph_dir, code_graph_dir_in, is_initialized_in};
+use ::store::location::is_initialized_in;
 use serde_json::Value;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 
 impl Session {
@@ -22,20 +23,22 @@ impl Session {
     /// not a request are invalid params ("Invalid params: <why>"), and a command the registry does not hold is
     /// invalid params ("Unknown CLI command: <name>"). The server picks the index root from `start`, in the data
     /// folder the request names (`folder`, the CLI's raw `CODEGRAPH_DIR`; unset resolves per root as the CLI's
-    /// would, never from the server's own environment): `start` itself when `startIsRoot` (initialized there or
-    /// none), else the nearest initialized index at or above it (`nearest_index_root_in`). No root is the error
-    /// named `NOT_INITIALIZED`, naming `start`. When the engine has a builder and the request's folder at the
-    /// picked root is the server's own (`in_servers_folder`), the builder is asked to hold the picked root before
-    /// the command answers, anchored by the root's own repository anchor (`resolve_repo_anchor`), as a CLI tool
-    /// call's is (`seed_worktree_index`; not asked when the root is already open and held with no rebuild fence),
-    /// so a first open queues its sync (spec rule 56). The builder holds and syncs only the server's own folder,
-    /// so a root in another folder is asked for no hold and the command is given no fresh-sync handle.
-    /// A command that picks its own index (`picks_its_own_index`) skips the server's pick and is never answered
-    /// `NOT_INITIALIZED`: the root it picks (`own_index_root`) is held and given to it as any picked root is,
-    /// anchored by that root's own repository anchor, under the same folder rule; when it picks none, the builder
-    /// is asked for no hold and the command is given `start` as its root.
+    /// would, never from the server's own environment): `start` itself when `startIsRoot` (initialized there),
+    /// else the nearest initialized index at or above it (`nearest_index_root_in`). No root is the error named
+    /// `NOT_INITIALIZED`, naming `start`. When the engine has a builder and the request's folder at the picked
+    /// root is the server's own (`in_servers_folder`), the builder is asked to hold the picked root before the
+    /// command answers, anchored by the root's own repository anchor (`resolve_repo_anchor`), as a CLI tool call's
+    /// is (`seed_worktree_index`; not asked when the root is already open and held with no rebuild fence), so a
+    /// first open queues its sync (spec rule 56). The builder holds and syncs only the server's own folder, so a
+    /// root the server picked in another folder is asked for no hold and the command is given no fresh-sync
+    /// handle. A command that picks its own index (`picks_its_own_index`) skips the server's pick and is never
+    /// answered `NOT_INITIALIZED`: it reads the index it picks in the server's own folder, whatever the request's
+    /// folder, so the root it picks (`own_index_root`) is held and given to it as any root in the server's own
+    /// folder is, anchored by that root's own repository anchor; when it picks none, the builder is asked for no
+    /// hold and the command is given `start` as its root.
     /// The result is the command's `CliCommandAnswer`, given the root, the engine's open-project table and, when
-    /// the engine has a builder and the root is not in another folder, a fresh-sync handle that syncs through it.
+    /// the engine has a builder and the root is not one the server picked in another folder, a fresh-sync handle
+    /// that syncs through it.
     pub(super) fn cli_command(
         &self,
         params: Option<&Value>,
@@ -53,13 +56,13 @@ impl Session {
             let message = format!("Unknown CLI command: {}", request.command);
             return Err((ErrorCode::InvalidParams, message, None));
         };
-        let picked = if command.picks_its_own_index() {
-            command.own_index_root(&request)
+        let (picked, own_folder) = if command.picks_its_own_index() {
+            (command.own_index_root(&request), true)
         } else {
-            Some(server_picked_root(&request).ok_or_else(|| not_initialized_error(&request.start))?)
+            let root = server_picked_root(&request).ok_or_else(|| not_initialized_error(&request.start))?;
+            let own_folder = in_servers_folder(&root, request.folder.as_deref());
+            (Some(root), own_folder)
         };
-        let folder = request.folder.as_deref();
-        let own_folder = picked.as_deref().is_none_or(|root| in_servers_folder(root, folder));
         let index_root = match picked {
             Some(root) if own_folder => held_root(&self.engine, root),
             Some(root) => root,
@@ -85,8 +88,8 @@ fn held_root(engine: &Engine, index_root: PathBuf) -> PathBuf {
 }
 
 /// The root the server picks for `request`, in the data folder the request names: `start` itself when
-/// `startIsRoot` and initialized in that folder there, else the nearest index initialized in that folder at or
-/// above `start`; None when there is none.
+/// `startIsRoot` and initialized in that folder there (None otherwise: no walk up); without `startIsRoot`, the
+/// nearest index initialized in that folder at or above `start`, None when there is none.
 fn server_picked_root(request: &CliCommandRequest) -> Option<PathBuf> {
     let folder = request.folder.as_deref();
     if request.start_is_root {
@@ -94,10 +97,4 @@ fn server_picked_root(request: &CliCommandRequest) -> Option<PathBuf> {
     } else {
         nearest_index_root_in(&request.start, folder)
     }
-}
-
-/// Whether the data folder `folder` names at `root` is the server's own there (`code_graph_dir`): the one the
-/// builder holds and syncs.
-fn in_servers_folder(root: &Path, folder: Option<&str>) -> bool {
-    code_graph_dir_in(root, folder) == code_graph_dir(root)
 }
