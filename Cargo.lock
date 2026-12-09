@@ -371,7 +371,6 @@ dependencies = [
  "server-core",
  "server-host",
  "shared",
- "store",
  "tool-support",
 ]
 
