@@ -1,5 +1,5 @@
 //! Test support for the builder client: the stand-in builder (`stand_in_builder`) and the scripts and checks its
-//! unit tests share.
+//! tests share.
 
 use std::time::Duration;
 

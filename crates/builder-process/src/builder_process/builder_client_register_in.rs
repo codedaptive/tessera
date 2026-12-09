@@ -11,9 +11,9 @@ impl BuilderClient {
     /// (None: the default folder; the root's and the base's alike, SPEC rule 39). The builder drops the index the
     /// registration replaces (closing the root's hold first and opening it again afterwards only when the root has an
     /// index and no layer yet), opens or rebuilds the root, and answers the record written. Waits with no timeout, as
-    /// `sync_in` does: the reply comes after the overlay's build. Fails with the builder's failure, its message kept
-    /// (the registry's reason for a refused registration); `Failed` when the reply carries no readable record, or when
-    /// the builder is down past the up wait, exits or is stopped first.
+    /// `sync_result_in` does: the reply comes after the overlay's build. Fails with the builder's failure, its message
+    /// kept (the registry's reason for a refused registration); `Failed` when the reply carries no readable record, or
+    /// when the builder is down past the up wait, exits or is stopped first.
     pub fn register_in(
         &self,
         root: &str,

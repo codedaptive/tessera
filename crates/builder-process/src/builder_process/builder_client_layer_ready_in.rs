@@ -14,14 +14,14 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::index::overlay::OverlayCurrency;
 
 impl BuilderClient {
-    /// Whether `root`'s layer in the index folder `folder` (None: the default folder; its base read in the same
-    /// folder, SPEC rule 39) can answer, without writing anything here (the reader never writes; a layer that is not
-    /// current never answers). Not a layer (`read_layer_currency_in` answers `None`): `NotALayer`. A current overlay:
+    /// Whether `root`'s layer in the index folder `folder` (None: the default folder; its base read in the same folder,
+    /// SPEC rule 39) can answer, without writing anything here (the reader never writes; a layer that is not current
+    /// never answers). Not a layer (`read_layer_currency_in` answers `None`): `NotALayer`. A current overlay:
     /// `Current`. A marked or stale one with no live process holding `root`'s `writer.pid` in that folder:
-    /// `NotCurrent`, without asking. Else the builder is asked to sync `root` in that folder (`sync_in`, which runs a
-    /// layer root's catch-up) and the currency read again: `Current` if it now is, `NotCurrent` otherwise, and when
-    /// the sync fails (with its message). A currency that cannot be read (a base with no index in that folder among
-    /// them) is `NotCurrent` with the store's message.
+    /// `NotCurrent`, without asking. Else the builder is asked to sync `root` in that folder (`sync_result_in`, which
+    /// runs a layer root's catch-up) and the currency read again: `Current` if it now is, `NotCurrent` otherwise, and
+    /// when the sync fails (with its message; a reply that carries no result object is a failure). A currency that
+    /// cannot be read (a base with no index in that folder among them) is `NotCurrent` with the store's message.
     pub fn layer_ready_in(&self, state_dir: &Path, root: &Path, folder: Option<&str>) -> LayerReadiness {
         match read_layer_currency_in(state_dir, root, folder) {
             Ok(None) => return LayerReadiness::NotALayer,
@@ -33,7 +33,7 @@ impl BuilderClient {
         if writer.is_none() {
             return LayerReadiness::NotCurrent(format!("no index builder holds {}", root.display()));
         }
-        if let Err(error) = self.sync_in(&root.to_string_lossy(), folder) {
+        if let Err(error) = self.sync_result_in(&root.to_string_lossy(), folder) {
             return LayerReadiness::NotCurrent(error.message().to_string());
         }
         match read_layer_currency_in(state_dir, root, folder) {
