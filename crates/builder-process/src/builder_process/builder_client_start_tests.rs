@@ -15,7 +15,7 @@ mod integration {
         let pid = client.pid().expect("a child runs");
         assert_ne!(pid, std::process::id());
         assert_eq!(client.ensure("/x/r/src", None), EnsureOutcome::Ready { root: "/x/r".into() });
-        assert_eq!(client.sync("/x/r"), Err(WatchSyncError::LockUnavailable("held elsewhere".into())));
+        assert_eq!(client.sync_result("/x/r"), Err(WatchSyncError::LockUnavailable("held elsewhere".into())));
         client.stop();
     }
 
@@ -29,7 +29,7 @@ mod integration {
         assert!(logged.wait_for("could not start the index builder", 2), "tried again after the backoff");
         assert_eq!(client.ensure("/x/r", None), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
         assert!(logged.wait_for("ensure of /x/r failed: the index builder is not running", 1));
-        assert_eq!(client.sync("/x/r"), Err(WatchSyncError::Failed("the index builder is not running".into())));
+        assert_eq!(client.sync_result("/x/r"), Err(WatchSyncError::Failed("the index builder is not running".into())));
         client.caught_up("/x/r");
         client.release("/x/r");
     }

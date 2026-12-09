@@ -6,11 +6,11 @@ use ::builder::{BuilderRequest, SyncAnswer};
 use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
-    /// Sends a `sync` request for `root` in the index folder `folder` (None: the default folder) and blocks until the
-    /// builder answers or exits, with no timeout, as `sync_in` does. Answers the reply's `sync` object: `Some` for a
-    /// sync that ran, `None` when the reply has no `sync`, since another process owns the root and syncs it. Fails as
-    /// `sync_in` does with the builder's failure, its message kept (`NotHeld` when the builder does not hold the root
-    /// in that folder, `LockUnavailable` for contention); `Failed` when the reply carries no result object or a `sync`
+    /// Sends a `sync` request for `root` in the index folder `folder` (None: the default folder), a sync job at sync
+    /// priority, and blocks until the builder answers or exits, with no timeout. Answers the reply's `sync` object:
+    /// `Some` for a sync that ran, `None` when the reply has no `sync`, since another process owns the root and syncs
+    /// it. Fails with the builder's failure, its message kept (`NotHeld` when the builder does not hold the root in
+    /// that folder, `LockUnavailable` for contention); `Failed` when the reply carries no result object or a `sync`
     /// that is not a `SyncAnswer`, or when the builder is down past the up wait, exits or is stopped first.
     pub fn sync_result_in(&self, root: &str, folder: Option<&str>) -> Result<Option<SyncAnswer>, WatchSyncError> {
         let not_a_sync = || WatchSyncError::Failed("the index builder's sync reply is not a sync result".into());
