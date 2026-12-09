@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/cli-index/jin.toml",
+      "file": "crates/cli/jin.toml",
       "fresh": null,
-      "id": "cli-index-unit",
+      "id": "cli-unit",
       "ignore": [],
       "kind": "test",
       "level": "unit",
@@ -35,15 +35,15 @@
       "tools": []
     },
     "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
-    "id": "cli-index-unit",
+    "id": "cli-unit",
     "kind": "test",
     "level": "unit"
   },
   "code": {
-    "after": "882bf27bcf99819f2838fc88c0d9c8981c6b237a5f422c33d8d6e29a920362a3",
-    "before": "882bf27bcf99819f2838fc88c0d9c8981c6b237a5f422c33d8d6e29a920362a3",
+    "after": "a1e627a049abbdf6ff93d845f65f79148fc43415349791d2ddaa592aebb3e609",
+    "before": "a1e627a049abbdf6ff93d845f65f79148fc43415349791d2ddaa592aebb3e609",
     "clean": false,
-    "commit": "215289e436c9bc4e2d0d19dfe840ad869cde1c05",
+    "commit": "724f14292e831eccd5532c685ede2883c22dc671",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -1083,8 +1083,8 @@
       "crates/cli-host/src/tool_forms/xiu/render_changed_text_tests.rs": "a4f0bc18dec8aece592a40982445f43137ce93a9749649411a40359c19a06337",
       "crates/cli-host/src/tool_forms/xiu/render_imports_text.rs": "088978b710b5c9ec7ec52ca91f51bbe25a571353b71e19ad962c399d79a65c92",
       "crates/cli-host/src/tool_forms/xiu/render_imports_text_tests.rs": "ab90af13e24616371d054ad1e32ce2775f3de4ed2233e3f51901bd36fc513ead",
-      "crates/cli-host/src/tool_forms/xiu/render_inline_check_text.rs": "4001ff2fde407b4acfc70e69ca54bbb0ed039361c6519f9be078ff4cf35a6d56",
-      "crates/cli-host/src/tool_forms/xiu/render_inline_check_text_tests.rs": "e0f6266efbe472c5df5ca835612a6af143825123be927107d634a1edba314d2c",
+      "crates/cli-host/src/tool_forms/xiu/render_inline_check_text.rs": "ccc82c2ca960f89b5c9db8808f45c321fec17ff7510e4d7f374a742a0514059b",
+      "crates/cli-host/src/tool_forms/xiu/render_inline_check_text_tests.rs": "91cb204cef3642c5bd0f5b227c7797fe6d5567cd592ec945451188e1d87b5a66",
       "crates/cli-host/src/tool_forms/xiu/render_module_path_text.rs": "aa6b1b08ab83256071bf08fa3a5e2234d670282ffbe2bab20208600ff922eee6",
       "crates/cli-host/src/tool_forms/xiu/render_module_path_text_tests.rs": "c5491dfadc3e2da607bb2fa17c5fcbb8169364016e06310cf52955cff0185219",
       "crates/cli-host/src/tool_forms/xiu/render_orphaned_by_text.rs": "586de16d7e1c7b64aeadc0dee904d9ecbd00a5163541db40a1aee57f75e8dec8",
@@ -14935,7 +14935,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "e79fb7318d1e184bffe03c9e2626be2e62af4086ae12ccc511d0d10cfd26bb94",
-      "llms.txt": "ad47202f56f042dfc0cd3bc673ff219e7c280e279b5007c3132a959e54cf6ed0",
+      "llms.txt": "1c925a87ee8b5697065bbd81f781af014b460f7f5d833927f3febcb31b1ad8d2",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -14946,10 +14946,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "61534e1ee96f6e17",
+  "id": "a4d1903e8ccefcec",
   "log": {
-    "chars": 22965,
-    "hash": "ba625f592c09b7cf64e1bcc4222cc379ceeb630c217108bff5af27ca579b4591"
+    "chars": 9581,
+    "hash": "5813b87c0723dd8df660e03359141e7773020d2086c36d994cfb72ca63a3c1a1"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -14959,22 +14959,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "1eeb96ce7350f0aa1aa3cb8841c1e755f21354bc3a992a68c6715ebc9c03d495",
+  "signature": "988f7b6373a56869bbe7598dc384552a43dce3ad07611fba691fedc08be44127",
   "tests": {
-    "earlier_list": "c8b4af40ecf46fac",
+    "earlier_list": "36b92d444504acd8",
     "failed": 0,
     "failures": [],
-    "list": "c8b4af40ecf46fac",
+    "list": "36b92d444504acd8",
     "missing": [],
-    "passed": 149,
+    "passed": 27,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 78.0,
-    "cpu_seconds": 3.16,
+    "build_seconds": 44.76,
+    "cpu_seconds": 2.19,
     "load": null,
-    "started_ms": 1796780472649,
-    "wall_seconds": 81.865947833
+    "started_ms": 1796781528660,
+    "wall_seconds": 48.3660105
   },
   "tools": {
     "cargo": "1.95.0",
