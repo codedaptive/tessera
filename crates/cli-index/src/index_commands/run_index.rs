@@ -3,7 +3,7 @@
 
 use ::cli_support::effective_home;
 use ::cli_support::index_commands::resolve_project_path;
-use crate::index_support::{index_result_from_build_answer, print_index_result};
+use crate::index_support::{index_result_from_build_answer, print_index_result, verbose_progress};
 use crate::index_support::{IndexOptions, LogStyle};
 use ::cli_support::{cli_data_folder, Glyphs};
 use ::cli_support::ServeEnv;
@@ -12,12 +12,16 @@ use ::shared::unsafe_index_root_reason;
 use ::shared::git::resolve_path;
 use ::shared::PROGRAM_NAME;
 use ::store::location::is_initialized;
+use ::index::IndexProgress;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 
 /// Applies the explicit-path refusal and the not-initialized check, then asks the machine server's builder to
 /// rebuild the root (`request_project_index`); the builder holds the writer, discards, rebuilds and, unless quiet,
-/// writes `errors.log`. Its warnings go to `err`. Quiet prints nothing to `out` after admission and exits 1 for an
+/// writes `errors.log`. Under `--verbose` (and not quiet) each progress report prints as a timestamped line, its
+/// seconds counted from "Indexing project"; otherwise reports print nothing. A failed progress write stops those
+/// lines and fails the command once the build returns. The builder's warnings go to `err`. Quiet prints nothing to `out` after admission and exits 1 for an
 /// unsuccessful build (the warnings still go to `err`), but never hides admission diagnostics; a failed request is
 /// the returned failure, which the dispatcher prints. The state dir's `CODEGRAPH_NO_DAEMON` notice goes to `err`, quiet or not (spec rule 42).
 /// Admission lines colour their glyph as the fork's `error`/`info` helpers do (codegraph.ts:1008-1018).
@@ -40,8 +44,19 @@ pub(crate) fn run_index(
     let state = env.state_dir_for_serve(err).map_err(io::Error::other)?;
     if !options.quiet { writeln!(out, "Indexing project")?; }
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
-    let build = request_project_index(&state, &root, folder.as_deref(), options.quiet, !options.quiet)
-        .map_err(io::Error::other)?;
+    let verbose = options.verbose && !options.quiet;
+    let start = Instant::now();
+    let mut progress_state = (None, -1);
+    let mut output_error = None;
+    let build = request_project_index(&state, &root, folder.as_deref(), options.quiet, !options.quiet, &mut |report| {
+        if verbose && output_error.is_none() {
+            let elapsed = start.elapsed().as_secs_f64();
+            output_error = verbose_progress(&mut progress_state, elapsed, &IndexProgress::from(report), g, out).err();
+        }
+    }).map_err(io::Error::other)?;
+    if let Some(error) = output_error {
+        return Err(error);
+    }
     for warning in &build.warnings {
         writeln!(err, "{} {warning}", g.warn)?;
     }

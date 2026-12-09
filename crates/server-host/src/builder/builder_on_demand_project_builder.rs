@@ -5,7 +5,7 @@ use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use ::builder_process::BuilderClient;
 use ::builder::registry::{ProjectKind, RegisteredProject};
-use ::builder::{BuildAnswer, BuilderFreshness, CatchUpOutcome, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
+use ::builder::{BuildAnswer, BuildProgress, BuilderFreshness, CatchUpOutcome, InitAnswer, PathsSync, SeedOutcome, SyncAnswer};
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
 use std::time::Duration;
@@ -73,6 +73,31 @@ impl ProjectBuilder for BuilderOnDemand {
         quiet: bool,
     ) -> Option<Result<BuildAnswer, ::watch_sync::WatchSyncError>> {
         Some(client(self)?.index_in(&root.to_string_lossy(), folder, quiet))
+    }
+
+    /// `init`, through `BuilderClient::init_in_with_progress`: each of the build's progress reports reaches `progress`
+    /// as a `BuildProgress`, in order, before the answer. After `stop`, answers `None` and reports nothing.
+    fn init_with_progress(
+        &self,
+        root: &Path,
+        folder: Option<&str>,
+        progress: &mut dyn FnMut(&BuildProgress),
+    ) -> Option<Result<InitAnswer, ::watch_sync::WatchSyncError>> {
+        let root = root.to_string_lossy();
+        Some(client(self)?.init_in_with_progress(&root, folder, &mut |p| progress(&BuildProgress::from(p))))
+    }
+
+    /// `index`, through `BuilderClient::index_in_with_progress`: each of the rebuild's progress reports reaches
+    /// `progress` as a `BuildProgress`, in order, before the answer. After `stop`, answers `None` and reports nothing.
+    fn index_with_progress(
+        &self,
+        root: &Path,
+        folder: Option<&str>,
+        quiet: bool,
+        progress: &mut dyn FnMut(&BuildProgress),
+    ) -> Option<Result<BuildAnswer, ::watch_sync::WatchSyncError>> {
+        let root = root.to_string_lossy();
+        Some(client(self)?.index_in_with_progress(&root, folder, quiet, &mut |p| progress(&BuildProgress::from(p))))
     }
 
     /// Starts the client if needed, then asks the builder to let go of `root` in `folder` and delete that index, and

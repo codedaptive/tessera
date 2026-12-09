@@ -23,12 +23,14 @@ impl Session {
     /// `codegraph/cliCommand` (`cli_command`, a CLI-only command the server answers with its output and exit code)
     /// are the server's own control requests, not MCP tool calls, and never in `tools/list`; the last four are
     /// answered only on the CLI's control connection. An error of the last four that has a name carries it in
-    /// `data.errorName`.
+    /// `data.errorName`. Only `index_write` is handed `events`, the sink for the notification lines it sends ahead
+    /// of its reply.
     pub(super) fn dispatch(
         &self,
         method: &str,
         id: Option<Value>,
         params: Option<&Value>,
+        events: &mut dyn FnMut(&str),
     ) -> Option<Value> {
         let id = id?;
         let result = match method {
@@ -62,7 +64,7 @@ impl Session {
                 Ok(result) => result,
                 Err((code, message)) => return Some(error_reply(id, code, &message)),
             },
-            "codegraph/indexWrite" => match self.index_write(params) {
+            "codegraph/indexWrite" => match self.index_write(params, events) {
                 Ok(result) => result,
                 Err(error) => return Some(named_error_reply(id, error)),
             },

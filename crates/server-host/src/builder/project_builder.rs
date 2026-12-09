@@ -10,8 +10,9 @@ use std::time::Duration;
 /// named paths of one through the session's fresh-sync handle, a CLI's `sync` routed through the server asks it to
 /// `sync` a root, a CLI's `project seed` routed through the
 /// server asks it to `seed` a worktree, and a CLI's `project register` routed through the server asks it to
-/// `register` a root over a base. A CLI's `init`, `index` and `uninit` routed through the server ask it to `init`
-/// a root, `index` (rebuild) it and `remove_index` it, each in the index folder the CLI names.
+/// `register` a root over a base. A CLI's `init`, `index` and `uninit` routed through the server ask it to
+/// `init_with_progress` a root, `index_with_progress` (rebuild) it and `remove_index` it, each in the index folder the
+/// CLI names.
 /// The engine's table asks it to `catch_up_layer` a stale layer of a root before each open of a root the table
 /// does not hold in the server's own data folder, and to `release` each root whose row in that folder it lets go
 /// of; the maintenance timer asks it to `run_maintenance`.
@@ -88,6 +89,29 @@ pub trait ProjectBuilder: Send + Sync {
         _quiet: bool,
     ) -> Option<Result<::builder::BuildAnswer, ::watch_sync::WatchSyncError>> {
         None
+    }
+
+    /// `init`, handing `progress` each of the build's progress reports in order, all of them before it returns. The
+    /// default asks `init` and reports nothing, for a builder that has no reports to give.
+    fn init_with_progress(
+        &self,
+        root: &Path,
+        folder: Option<&str>,
+        _progress: &mut dyn FnMut(&::builder::BuildProgress),
+    ) -> Option<Result<::builder::InitAnswer, ::watch_sync::WatchSyncError>> {
+        self.init(root, folder)
+    }
+
+    /// `index`, handing `progress` each of the rebuild's progress reports in order, all of them before it returns.
+    /// The default asks `index` and reports nothing, as `init_with_progress`.
+    fn index_with_progress(
+        &self,
+        root: &Path,
+        folder: Option<&str>,
+        quiet: bool,
+        _progress: &mut dyn FnMut(&::builder::BuildProgress),
+    ) -> Option<Result<::builder::BuildAnswer, ::watch_sync::WatchSyncError>> {
+        self.index(root, folder, quiet)
     }
 
     /// Let go of `root`'s hold in the index folder `folder` (as `init`) and delete that index now, returning when
