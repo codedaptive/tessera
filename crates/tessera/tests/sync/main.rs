@@ -34,6 +34,7 @@ mod builder_index_requests;
 mod builder_is_abandoned_index;
 mod builder_process;
 mod builder_process_support;
+mod builder_progress;
 mod builder_queue;
 mod builder_register_project;
 mod builder_register_request;

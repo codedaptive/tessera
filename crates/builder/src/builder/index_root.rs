@@ -27,7 +27,8 @@ use ::watch_sync::WatchSyncError;
 /// files (a warning is logged); a failed discard frees both, takes the key out of `building`, announces it and is
 /// `Failed`. Then the build is an explicit one (`await_explicit_build`, its key already in `building`): `writer.pid`
 /// stays this process's through the build and its `errors.log` step (skipped when `quiet`), and `rebuild.pid` is
-/// handed over to the job, which takes it again on this process's own record. No cold-build admission runs: the
+/// handed over to the job, which takes it again on this process's own record, and the build's kept progress reports
+/// are pushed to request `request` while it runs. No cold-build admission runs: the
 /// builder takes any root it is asked for (spec rule 40), the server having refused an unsafe root before asking
 /// unless `--force` overrode it (cli-index run_index.rs:35, as the fork does). The root is not held afterwards; the
 /// next `ensure` holds it.
@@ -36,6 +37,7 @@ pub(super) fn index_root(
     root: &str,
     folder: Option<&str>,
     quiet: bool,
+    request: u64,
 ) -> Result<IndexResult, WatchSyncError> {
     let root = canonical_path(Path::new(root));
     let key = HoldKey::of(&root, folder);
@@ -56,5 +58,5 @@ pub(super) fn index_root(
             return Err(WatchSyncError::Failed(format!("could not discard the index of {}: {e}", key.root)));
         }
     }
-    await_explicit_build(shared, &root, key, true, quiet)
+    await_explicit_build(shared, &root, key, true, quiet, request)
 }

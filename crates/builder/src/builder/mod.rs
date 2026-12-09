@@ -3,7 +3,8 @@
 //! own folder.
 //! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.
 //! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
-//! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; the `seedWorktree`
+//! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`), `BuilderFreshness` and, while an `init` or
+//! `index` build runs, its `BuildProgress`; the `seedWorktree`
 //! request (or `BuilderService::seed_worktree` in process) answers a `SeedOutcome`, the `syncPaths` request a
 //! `PathsSync` (its `RefusedPath`s carry a `RefusalReason`), the `catchUpLayer` request a `CatchUpOutcome`, the
 //! `register` request the registry's `RegisteredProject`, the `init` request an `InitAnswer`, the `index` request a
@@ -50,6 +51,8 @@ mod builder_to_server;
 mod builder_to_server_to_line;
 mod build_answer;
 mod build_answer_from;
+mod build_progress;
+mod build_progress_from;
 mod build_outcome;
 mod catch_up_layer;
 mod catch_up_outcome;
@@ -61,6 +64,7 @@ mod cold_build_delay;
 mod cold_build_delay_wait;
 mod cold_build_job;
 mod cold_build_refusal;
+mod detach_progress_request;
 mod cold_build_root;
 mod cold_build_knob_delay;
 mod cold_build_knob_wait;
@@ -98,6 +102,9 @@ mod open_layer_base;
 mod paths_sync;
 mod poll_holds;
 mod poll_tick;
+mod progress_thinning;
+mod progress_thinning_keep;
+mod push_build_progress;
 mod queue_owed_catch_up;
 mod queue_seed;
 mod queue_watch_sync;
@@ -138,6 +145,7 @@ mod take_writer_in;
 mod unbuilt_directory;
 pub use builder_freshness::BuilderFreshness;
 pub use build_answer::BuildAnswer;
+pub use build_progress::BuildProgress;
 pub use builder_push::BuilderPush;
 pub use builder_reply::BuilderReply;
 pub use builder_request::BuilderRequest;
@@ -237,6 +245,10 @@ mod build_outcome_tests;
 #[cfg(test)]
 mod build_answer_from_tests;
 #[cfg(test)]
+mod build_progress_tests;
+#[cfg(test)]
+mod build_progress_from_tests;
+#[cfg(test)]
 mod cold_build_delay_tests;
 #[cfg(test)]
 mod cold_build_delay_wait_tests;
@@ -248,6 +260,8 @@ mod cold_build_root_tests;
 mod cold_build_knob_delay_tests;
 #[cfg(test)]
 mod cold_build_knob_wait_tests;
+#[cfg(test)]
+mod detach_progress_request_tests;
 #[cfg(test)]
 mod discard_abandoned_root_tests;
 #[cfg(test)]
@@ -288,6 +302,10 @@ mod pending_push_tests;
 mod poll_holds_tests;
 #[cfg(test)]
 mod poll_tick_tests;
+#[cfg(test)]
+mod progress_thinning_keep_tests;
+#[cfg(test)]
+mod push_build_progress_tests;
 #[cfg(test)]
 mod queue_owed_catch_up_tests;
 #[cfg(test)]

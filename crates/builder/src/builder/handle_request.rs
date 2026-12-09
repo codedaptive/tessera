@@ -32,8 +32,9 @@ use ::watch_sync::WatchSyncError;
 /// `errors.log` alone when the request is `quiet`), `removeIndex`
 /// `{ "removed": bool }` (`remove_index_root`), and `caughtUp` and `release` nothing. A failure is an `ok: false` reply
 /// with the message and its error name (`LockUnavailableError` for contention, `NotHeldError` for a root the builder
-/// does not hold, else `Error`). Blocks for as long as the request takes; `BuilderService::serve` runs each request
-/// on its own thread.
+/// does not hold, else `Error`). `init` and `index` also push their build's progress (`progress` pushes whose `request`
+/// is the request's id) before the reply. Blocks for as long as the request takes; `BuilderService::serve` runs each
+/// request on its own thread.
 pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     let id = request.id();
     let result = match request {
@@ -71,9 +72,9 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
             register_root(shared, &root, &base, kind, folder.as_deref()).map(|rec| serde_json::to_value(rec).ok())
         }
         BuilderRequest::Init { root, folder, .. } => {
-            init_root(shared, &root, folder.as_deref()).map(|answer| serde_json::to_value(answer).ok())
+            init_root(shared, &root, folder.as_deref(), id).map(|answer| serde_json::to_value(answer).ok())
         }
-        BuilderRequest::Index { root, folder, quiet, .. } => index_root(shared, &root, folder.as_deref(), quiet)
+        BuilderRequest::Index { root, folder, quiet, .. } => index_root(shared, &root, folder.as_deref(), quiet, id)
             .map(|result| serde_json::to_value(BuildAnswer::from(&result)).ok()),
         BuilderRequest::RemoveIndex { root, folder, .. } => remove_index_root(shared, &root, folder.as_deref())
             .map(|removed| Some(serde_json::json!({ "removed": removed }))),

@@ -8,15 +8,17 @@
 //!
 //! `BuilderClient` is the server's side: it runs the builder as a child (`BuilderClientOptions`, its waits in
 //! `BuilderClientTimings`), restarts it, and asks it again for what it held. It has the builder build a root's index
-//! (`BuilderClient::init`, `BuilderClient::index`), delete it (`BuilderClient::remove_index`) and sync a root with its
-//! whole result (`BuilderClient::sync_result`), each answered when the builder is done. A reader asks it whether a
-//! layer root can answer (`BuilderClient::layer_ready`, a `LayerReadiness`), which has the builder catch the layer up
-//! when it is not current, and has it catch a held root up within a bound (`BuilderClient::catch_up_layer`). Every call
-//! that names a root has an `_in` form (`BuilderClient::ensure_in`, `BuilderClient::sync_result_in` and the rest) that
-//! takes the index folder (SPEC rule 39); the plain form is the `_in` form for the default folder, and the client keeps
-//! each root's holds per folder. Private to it: the state behind one lock (`ClientShared`, `ClientState`, the
-//! `RunningBuilder` and each `BuildAsk`), the child's start and reader thread (`spawn_builder`, `read_builder`,
-//! `supervise`), and the steps they share (`client_rpc`, `when_up`, `ensure_with`, `apply_message`, `record_outcome`,
+//! (`BuilderClient::init`, `BuilderClient::index`; `BuilderClient::init_in_with_progress` and
+//! `BuilderClient::index_in_with_progress` also hand the caller the build's progress), delete it
+//! (`BuilderClient::remove_index`) and sync a root with its whole result (`BuilderClient::sync_result`), each answered
+//! when the builder is done. A reader asks it whether a layer root can answer (`BuilderClient::layer_ready`, a
+//! `LayerReadiness`), which has the builder catch the layer up when it is not current, and has it catch a held root up
+//! within a bound (`BuilderClient::catch_up_layer`). Every call that names a root has an `_in` form
+//! (`BuilderClient::ensure_in`, `BuilderClient::sync_result_in` and the rest) that takes the index folder (SPEC rule
+//! 39); the plain form is the `_in` form for the default folder, and the client keeps each root's holds per folder.
+//! Private to it: the state behind one lock (`ClientShared`, `ClientState`, the `RunningBuilder` and each `BuildAsk`),
+//! the child's start and reader thread (`spawn_builder`, `read_builder`, `supervise`), and the steps they share
+//! (`client_rpc`, `client_rpc_with_progress`, `when_up`, `ensure_with`, `apply_message`, `record_outcome`,
 //! `resend_asks`, `builder_exited`, `schedule_restart`, `client_key`).
 //!
 //! For tests (and, under the `test-support` feature, other crates' tests), `stand_in_builder` runs a `/bin/sh`
@@ -39,8 +41,10 @@ mod builder_client_freshness;
 mod builder_client_freshness_in;
 mod builder_client_index;
 mod builder_client_index_in;
+mod builder_client_index_in_with_progress;
 mod builder_client_init;
 mod builder_client_init_in;
+mod builder_client_init_in_with_progress;
 mod builder_client_options;
 mod builder_client_options_new;
 mod builder_client_pid;
@@ -66,6 +70,7 @@ mod builder_process_options;
 mod builder_process_options_new;
 mod client_key;
 mod client_rpc;
+mod client_rpc_with_progress;
 mod client_shared;
 mod client_state;
 mod ensure_with;
@@ -126,9 +131,13 @@ mod builder_client_freshness_in_tests;
 #[cfg(test)]
 mod builder_client_index_tests;
 #[cfg(test)]
+mod builder_client_index_in_with_progress_tests;
+#[cfg(test)]
 mod builder_client_init_tests;
 #[cfg(test)]
 mod builder_client_init_in_tests;
+#[cfg(test)]
+mod builder_client_init_in_with_progress_tests;
 #[cfg(test)]
 mod builder_client_options_new_tests;
 #[cfg(test)]
@@ -171,6 +180,8 @@ mod builder_exited_tests;
 mod client_key_tests;
 #[cfg(test)]
 mod client_rpc_tests;
+#[cfg(test)]
+mod client_rpc_with_progress_tests;
 #[cfg(test)]
 mod ensure_with_tests;
 #[cfg(test)]

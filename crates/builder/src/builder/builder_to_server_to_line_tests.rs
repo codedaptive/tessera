@@ -1,4 +1,18 @@
-use super::{BuilderFreshness, BuilderPush, BuilderReply, BuilderToServer, EnsureOutcome};
+use super::{BuildProgress, BuilderFreshness, BuilderPush, BuilderReply, BuilderToServer, EnsureOutcome};
+use ::index::IndexPhase;
+
+/// A `progress` push for request 7 of parsing at 12 of 40, on `file`.
+fn progress(file: Option<&str>) -> BuilderPush {
+    BuilderPush::Progress {
+        request: 7,
+        progress: BuildProgress {
+            phase: IndexPhase::Parsing,
+            current: 12,
+            total: 40,
+            current_file: file.map(str::to_string),
+        },
+    }
+}
 
 #[test]
 fn replies_have_the_forks_two_shapes() {
@@ -37,6 +51,8 @@ fn pushes_have_the_forks_ops_and_fields() {
         BuilderPush::Released { root: "/p".into(), folder: None },
         BuilderPush::Freshness { state, folder: Some("cg-alt".into()) },
         BuilderPush::Released { root: "/p".into(), folder: Some("cg-alt".into()) },
+        progress(Some("src/a.rs")),
+        progress(None),
     ]
     .into_iter()
     .map(|push| BuilderToServer::Push(push).to_line())
@@ -51,6 +67,9 @@ fn pushes_have_the_forks_ops_and_fields() {
             "{\"op\":\"freshness\",\"state\":{\"root\":\"/p\",\"watching\":true,\"degradedReason\":null,\
              \"recovering\":false,\"pendingFiles\":[\"src/a.rs\"]},\"folder\":\"cg-alt\"}\n",
             "{\"op\":\"released\",\"root\":\"/p\",\"folder\":\"cg-alt\"}\n",
+            "{\"op\":\"progress\",\"request\":7,\"progress\":{\"phase\":\"parsing\",\"current\":12,\"total\":40,\
+             \"currentFile\":\"src/a.rs\"}}\n",
+            "{\"op\":\"progress\",\"request\":7,\"progress\":{\"phase\":\"parsing\",\"current\":12,\"total\":40}}\n",
         ]
     );
 }
@@ -66,6 +85,14 @@ fn a_line_reads_back_as_a_reply_when_it_has_an_id_and_as_a_push_otherwise() {
         (r#"{"op":"released","root":"/p"}"#, released(None)),
         (r#"{"op":"released","root":"/p","folder":null}"#, released(None)),
         (r#"{"op":"released","root":"/p","folder":"cg-alt"}"#, released(Some("cg-alt"))),
+        (
+            r#"{"op":"progress","request":7,"progress":{"phase":"parsing","current":12,"total":40,"currentFile":"src/a.rs"}}"#,
+            BuilderToServer::Push(progress(Some("src/a.rs"))),
+        ),
+        (
+            r#"{"op":"progress","request":7,"progress":{"phase":"parsing","current":12,"total":40}}"#,
+            BuilderToServer::Push(progress(None)),
+        ),
     ] {
         assert_eq!(serde_json::from_str::<BuilderToServer>(line).unwrap(), expected, "{line}");
     }

@@ -4,10 +4,12 @@ use serde_json::json;
 
 use super::apply_message::apply_message;
 use super::client_state::ClientState;
+use ::builder::BuildProgress;
 use ::builder::BuilderFreshness;
 use ::builder::BuilderPush;
 use ::builder::BuilderReply;
 use ::builder::BuilderToServer;
+use ::index::{IndexPhase, IndexProgress};
 use ::watch_sync::WatchSyncError;
 
 fn state() -> ClientState {
@@ -144,4 +146,25 @@ fn freshness_and_released_are_kept_per_folder() {
         assert_eq!(state.fresh.keys().collect::<Vec<_>>(), vec![&key("/x/r", remaining)], "{released:?}");
         assert_eq!(state.held.keys().collect::<Vec<_>>(), vec![&key("/x/r", remaining)], "{released:?}");
     }
+}
+
+fn progress_push(request: u64, phase: IndexPhase, current: usize, file: Option<&str>) -> BuilderToServer {
+    let progress = BuildProgress { phase, current, total: 40, current_file: file.map(str::to_string) };
+    BuilderToServer::Push(BuilderPush::Progress { request, progress })
+}
+
+// A registered request's progress is buffered in arrival order; another request's is dropped.
+#[test]
+fn progress_is_buffered_for_a_registered_request_only() {
+    let mut state = state();
+    state.progress.insert(7, Vec::new());
+    assert!(!apply_message(&mut state, progress_push(7, IndexPhase::Parsing, 12, Some("src/a.rs"))));
+    assert!(!apply_message(&mut state, progress_push(8, IndexPhase::Parsing, 13, Some("src/b.rs"))));
+    assert!(!apply_message(&mut state, progress_push(7, IndexPhase::Storing, 0, None)));
+    let expected = vec![
+        IndexProgress { phase: IndexPhase::Parsing, current: 12, total: 40, current_file: Some("src/a.rs".into()) },
+        IndexProgress { phase: IndexPhase::Storing, current: 0, total: 40, current_file: None },
+    ];
+    assert_eq!(state.progress.get(&7), Some(&expected));
+    assert!(!state.progress.contains_key(&8), "an unregistered request's progress is dropped");
 }
