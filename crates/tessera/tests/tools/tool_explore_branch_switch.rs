@@ -1,11 +1,16 @@
 //! Explore answers immediately after a checkout, including unfinished syncs (spec rules 53, 55 and 56).
 //!
-//! Each row indexes a commit, checks out an older one and calls `codegraph_explore` on `src/x.rs`:
+//! Each row indexes a commit, checks out an older one and calls `codegraph_explore` on `src/x.rs` (unless it names
+//! another query):
 //! - `caught_up`: the fresh sync finishes in time, so the answer has no `Stale:` or `Folder:` line.
 //! - `cannot_wait`: the sync does nothing, so the answer lists `src/x.rs` as stale and names both revisions.
 //! - `cold_no_revision`: the cold build recorded no revision; the changed file is stale without a folder line.
 //! - `mid_sync_recorded` and `mid_sync_no_revision`: a finished sync is marked incomplete by hand; the former
 //!   also restores the PIN revision. The answer reports "May be missing edges: the index's last build or sync did not finish".
+//! - `explore_miss` and `explore_not_in_index`: a query that matches nothing, and an untracked file queried by path;
+//!   each answer still names the folder's revision before the `Index:` line.
+//! - `explore_stale_layer_guidance`: an index layer not caught up over its base's new revision answers its guidance,
+//!   ending with the `Folder:` line.
 //! - `unindexed_on_disk`: an untracked file absent from the index is never shown as indexed source.
 
 use std::path::{Path, PathBuf};
@@ -79,11 +84,19 @@ fn run_case(case: &str) {
         store.close().unwrap();
     }
 
+    if case == "explore_not_in_index" {
+        repo.write("src/untracked.rs", "pub fn untracked() {}\n");
+    }
+    let query = match case {
+        "explore_miss" => "no_such_thing_anywhere",
+        "explore_not_in_index" => "src/untracked.rs",
+        _ => "src/x.rs",
+    };
     let opener: ProjectOpener = Arc::new(open_indexed_project);
     let call = ToolCall {
         project_path: repo.root.clone(),
         focus: vec![],
-        args: json!({"query": "src/x.rs"}).as_object().unwrap().clone(),
+        args: json!({"query": query}).as_object().unwrap().clone(),
         anchor: RepoAnchor { launch_dir: repo.root.clone(), root: repo.root.clone(), common_dir: None },
         projects: Arc::new(OpenProjects::new(opener, None)),
     };
@@ -98,7 +111,7 @@ fn run_case(case: &str) {
     let calls = sync.calls.lock().unwrap();
     if case == "mid_sync_no_revision" {
         assert!(calls.is_empty(), "{case}: {calls:?}\n{text}");
-    } else {
+    } else if !matches!(case, "explore_miss" | "explore_not_in_index") {
         assert_eq!(*calls, [repo.root.clone()], "{case}: {text}");
     }
     assert!(!text.lines().any(|line| line.contains("only_pin")), "{case}: {text}");
@@ -114,6 +127,7 @@ fn run_case(case: &str) {
         "cold_no_revision" => "\n\nStale: src/x.rs\nIndex: no revision write 1".to_owned(),
         "mid_sync_recorded" => format!("{unfinished}Stale: src/x.rs\nFolder: {old}\nIndex: {pin} write 2"),
         "mid_sync_no_revision" => format!("{unfinished}Index: no revision write 2"),
+        "explore_miss" | "explore_not_in_index" => format!("\n\nFolder: {old}\nIndex: {pin} write 1"),
         _ => unreachable!(),
     };
     if matches!(case, "caught_up" | "mid_sync_no_revision" | "cold_no_revision") {
@@ -161,5 +175,12 @@ mod zit_explore_branch_switch {
         cold_no_revision: "cold_no_revision",
         mid_sync_recorded: "mid_sync_recorded",
         mid_sync_no_revision: "mid_sync_no_revision",
+        explore_miss: "explore_miss",
+        explore_not_in_index: "explore_not_in_index",
     );
+
+    #[test]
+    fn explore_stale_layer_guidance() {
+        crate::tool_source_branch_switch::run_guidance("explore");
+    }
 }

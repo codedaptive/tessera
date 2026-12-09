@@ -7,7 +7,8 @@ use ::store::StateRead;
 use super::one_state_answer::OneStateAnswer;
 use super::xiu::RevisionMove;
 use crate::completeness::{
-    completeness_line, index_state_line, reason_details, stale_block, state_completeness, unsettled_text, ReasonKind,
+    completeness_line, index_state_line, reason_details, stale_block, state_completeness, unsettled_completeness,
+    ReasonKind,
 };
 use crate::text::truncate_output;
 
@@ -25,8 +26,10 @@ const OUTPUT_CAP: &str = "the 15,000-unit output cap";
 /// and no line (never `Complete.`) when every state is. The body is cut at the fork's cap (`truncate_output`) and
 /// the end follows the cut, changing no entry of the fork's answer; when the cap cut the body, an answer's own
 /// completeness also gets the `cut-short` reason "cut short by the 15,000-unit output cap" (rule 46), added after
-/// `add_state`'s and printed where `completeness_line` sorts it (rule 46's order). An `Unsettled` read has no rows:
-/// `unsettled_text` of the last states seen, with no `Folder:` line.
+/// `add_state`'s and printed where `completeness_line` sorts it (rule 46's order). Guidance in place of entries (an
+/// `Answer` with an empty `body`, as `stale_layer_answer` gives) ends the same way, its `Folder:` line included. An
+/// `Unsettled` read has no rows: `unsettled_completeness`'s line, then, when `moved` is given, the `Folder:` line, then
+/// the `Index:` lines of the last states seen (with no `moved`, `unsettled_text`'s answer, byte for byte).
 pub fn one_state_text_with_folder(
     outcome: StateRead<OneStateAnswer>,
     stale: &[String],
@@ -48,13 +51,22 @@ pub fn one_state_text_with_folder(
                 None => state_completeness(&states),
             };
             let line = judged.map(|judged| format!("{}\n", completeness_line(&judged))).unwrap_or_default();
-            let folder = moved
-                .map(|moved| format!("Folder: {}\n", moved.head.as_deref().unwrap_or("no revision")))
-                .unwrap_or_default();
-            let end = format!("{tail}\n\n{line}{}{folder}{}", stale_block(stale), index_state_line(&states));
+            let end =
+                format!("{tail}\n\n{line}{}{}{}", stale_block(stale), folder_line(moved), index_state_line(&states));
             ToolResult::text(format!("{kept}{end}"))
         }
-        StateRead::Unsettled { states } => ToolResult::text(unsettled_text(&states)),
+        StateRead::Unsettled { states } => ToolResult::text(format!(
+            "{}\n{}{}",
+            completeness_line(&unsettled_completeness()),
+            folder_line(moved),
+            index_state_line(&states)
+        )),
     }
+}
+
+/// `Folder: <revision>` and a newline naming the folder's own revision (`RevisionMove::head`, or `no revision` when it
+/// has none, as the `Index:` lines write a missing one); "" with no `moved`.
+fn folder_line(moved: Option<&RevisionMove>) -> String {
+    moved.map(|moved| format!("Folder: {}\n", moved.head.as_deref().unwrap_or("no revision"))).unwrap_or_default()
 }
 

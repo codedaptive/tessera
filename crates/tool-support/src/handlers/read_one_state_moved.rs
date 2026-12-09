@@ -7,11 +7,12 @@ use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolResult;
 use ::store::StateRead;
 
+use super::folder_move::folder_move;
 use super::one_state_answer::OneStateAnswer;
 use super::stale_layer_read::stale_layer_read;
 use super::stale_with_moved::stale_with_moved;
 use super::tool_failure::tool_failure;
-use super::xiu::{folder_revision_moved, RevisionMove};
+use super::xiu::RevisionMove;
 use crate::completeness::stale_files;
 use crate::project::IndexedProject;
 
@@ -20,10 +21,11 @@ pub type MovedRead = (StateRead<OneStateAnswer>, Vec<String>, Option<RevisionMov
 
 /// `read_one_state`'s read (SPEC-codegraph-server rules 11, 53 and 54: `stale_layer_read`'s guidance, with
 /// completeness only when `judged`, then a store error as a `tool_failure`) that also reads the index's copied-in
-/// mark (`Store::copied_in`) in the same state. When it settled with an answer, the folder's revision move is
-/// `folder_revision_moved` of the states read, none while the mark is set (rule 55), and its stale files are the used
-/// files that differ on disk or are gone from it (`stale_files`), then, when the revision moved, the used files that
-/// differ since the recorded revision (`stale_with_moved`). Any other outcome has no stale files and no move.
+/// mark (`Store::copied_in`) in the same state. Every outcome but a failure gives the folder's revision move
+/// (`folder_move`, none while the mark is set, rule 55): a settled answer from the states read and the mark read with
+/// them; the guidance and an unsettled read from the states they carry, the mark read on its own. A settled answer's
+/// stale files are the used files that differ on disk or are gone from it (`stale_files`), then, when the revision
+/// moved, the used files that differ since the recorded revision (`stale_with_moved`); any other outcome has none.
 pub(crate) fn read_one_state_moved(
     project: &IndexedProject,
     judged: bool,
@@ -34,20 +36,26 @@ pub(crate) fn read_one_state_moved(
         Ok((read(p), copied_in))
     });
     if let Some(guidance) = stale_layer_read(project, judged) {
-        return Ok((guidance, Vec::new(), None));
+        let moved = match &guidance {
+            StateRead::Read { states, .. } | StateRead::Unsettled { states } => folder_move(project, states, None),
+        };
+        return Ok((guidance, Vec::new(), moved));
     }
     let root = project.root();
     Ok(match outcome.map_err(|error| tool_failure(&error.to_string()))? {
         StateRead::Read { value: (answer, copied_in), states } => {
             let (stale, moved) = match &answer {
                 OneStateAnswer::Answer { used, .. } => {
-                    let moved = if copied_in { None } else { folder_revision_moved(root, &states) };
+                    let moved = folder_move(project, &states, Some(copied_in));
                     (stale_with_moved(root, stale_files(root, used), moved.as_ref(), used), moved)
                 }
                 OneStateAnswer::Failed(_) => (Vec::new(), None),
             };
             (StateRead::Read { value: answer, states }, stale, moved)
         }
-        StateRead::Unsettled { states } => (StateRead::Unsettled { states }, Vec::new(), None),
+        StateRead::Unsettled { states } => {
+            let moved = folder_move(project, &states, None);
+            (StateRead::Unsettled { states }, Vec::new(), moved)
+        }
     })
 }

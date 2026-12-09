@@ -53,8 +53,9 @@ pub fn answer_symbol(
 }
 
 /// Whether the folder's checked-out revision has moved from the one the index records now: a read of nothing in one
-/// state of the index, with no sync (`read_moved_caught_up`), gives the states and the copied-in mark it is judged
-/// from, and never a move while the index is copied in (rule 55).
+/// state of the index, with no sync (`read_moved_caught_up`), gives the move, whatever the read gave (an answer, an
+/// unsettled read, or the guidance for a layer not caught up over its base), and never a move while the index is
+/// copied in (rule 55).
 fn revision_moved_now(project: &IndexedProject) -> bool {
     let nothing = |_: &IndexedProject| OneStateAnswer::Answer {
         body: String::new(),

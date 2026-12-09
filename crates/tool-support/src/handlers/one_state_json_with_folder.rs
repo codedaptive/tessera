@@ -18,7 +18,8 @@ use crate::completeness::{completeness_json, index_state_json, state_completenes
 /// kept after it. An answer with a completeness gets it with `add_state`'s `incomplete-index` and `stale` reasons. An
 /// answer with none gets `state_completeness`'s object, the `incomplete-index` reason alone, when a state it was read
 /// from is not complete, and no `completeness` when every state is. An `Unsettled` read has no rows: `unsettled_json`
-/// of the last states seen, with no `folderRevision`.
+/// of the last states seen, then, when `moved` is given, `folderRevision` after its `indexState` (with no `moved`,
+/// `unsettled_json`'s answer, byte for byte).
 pub fn one_state_json_with_folder(
     outcome: StateRead<OneStateAnswer>,
     stale: &[String],
@@ -45,16 +46,23 @@ pub fn one_state_json_with_folder(
                 keys.push(("completeness", completeness_json(&judged)));
             }
             keys.push(("indexState", index_state_json(&states)));
-            if let Some(moved) = moved {
-                keys.push(("folderRevision", json!(moved.head)));
-            }
+            keys.extend(folder_revision(moved));
             if !stale.is_empty() {
                 keys.push(("staleFiles", json!(stale)));
             }
             ToolResult::text(format!("{}{tail}", spliced(&body, &keys)))
         }
-        StateRead::Unsettled { states } => ToolResult::text(unsettled_json(&states)),
+        StateRead::Unsettled { states } => {
+            let keys: Vec<_> = folder_revision(moved).into_iter().collect();
+            ToolResult::text(spliced(&unsettled_json(&states), &keys))
+        }
     }
+}
+
+/// The `folderRevision` key naming the folder's own revision (`RevisionMove::head`, `null` when it has none); none
+/// with no `moved`.
+fn folder_revision(moved: Option<&RevisionMove>) -> Option<(&'static str, Value)> {
+    moved.map(|moved| ("folderRevision", json!(moved.head)))
 }
 
 /// `body` with `keys` added as members of its outermost object, before its last `}`, at two-space indent. The body

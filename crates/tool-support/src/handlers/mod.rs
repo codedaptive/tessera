@@ -10,8 +10,9 @@
 //! the `completeness`, `indexState` and `staleFiles` keys of its object (`one_state_json`);
 //! `one_state_json_with_folder` adds `folderRevision` after `indexState` when the revision moved. Both caught-up
 //! answers read through `read_caught_up`. A symbol or node answer that shows source (SPEC-codegraph-server rule 55) reads through
-//! `read_one_state_moved`, which also gives the folder's revision move (none while the index is copied in) and adds
-//! the used files that differ since the recorded revision to the stale ones (`stale_with_moved`):
+//! `read_one_state_moved`, which also gives the folder's revision move (`folder_move`, none while the index is copied
+//! in; explore asks it too), its guidance and unsettled reads included, and adds the used files that differ since the
+//! recorded revision to the stale ones (`stale_with_moved`):
 //! `answer_json_in_one_state_with_folder` reads it once (symbol), `read_moved_caught_up` catches up once first when
 //! the read is stale or moved (node with source). An answer SPEC-codegraph-server rule 45 names reads through
 //! `answer_judged_in_one_state` or `answer_json_judged_in_one_state` (or `answer_json_in_one_state_caught_up`). Over
@@ -33,6 +34,7 @@ pub mod answer_judged_in_one_state;
 pub mod answer_json_judged_in_one_state;
 pub mod clamped_number;
 pub mod error_result;
+pub mod folder_move;
 pub mod format_refusal;
 pub mod js_number;
 pub mod one_state_answer;
@@ -61,6 +63,7 @@ pub use answer_judged_in_one_state::answer_judged_in_one_state;
 pub use answer_json_judged_in_one_state::answer_json_judged_in_one_state;
 pub use clamped_number::clamped_number;
 pub use error_result::error_result;
+pub use folder_move::folder_move;
 pub use format_refusal::format_refusal;
 pub use js_number::js_number;
 pub use one_state_answer::OneStateAnswer;
