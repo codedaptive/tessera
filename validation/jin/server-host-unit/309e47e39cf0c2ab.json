@@ -40,10 +40,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "2f428b9db488a7db6c118f744c3b15605d62eb1f467441ffa35119d3ab7e837a",
-    "before": "2f428b9db488a7db6c118f744c3b15605d62eb1f467441ffa35119d3ab7e837a",
+    "after": "c7effaf49b5938e704511882f5728d896c0ec57cd06a00ea3f2c8905e1e0de79",
+    "before": "c7effaf49b5938e704511882f5728d896c0ec57cd06a00ea3f2c8905e1e0de79",
     "clean": false,
-    "commit": "1df7cbc5240d1e39eb83038bcd142261e5939baf",
+    "commit": "f4e00e72b126513f94a9e240670c33e94cabd2ce",
     "cover": "package",
     "files": {
       ".gitattributes": "80a5ca22cdb8f60cda37e75c7f4119843298c12bd60c84c9b8f3c1d6b7c94ba2",
@@ -12017,7 +12017,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "e79fb7318d1e184bffe03c9e2626be2e62af4086ae12ccc511d0d10cfd26bb94",
-      "llms.txt": "714f2fad586349d3cc02ce7bd1d7fec791b4165e672f8b4a093a4204798cddc7",
+      "llms.txt": "1c925a87ee8b5697065bbd81f781af014b460f7f5d833927f3febcb31b1ad8d2",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -12028,10 +12028,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "7dd626426a5ea04d",
+  "id": "309e47e39cf0c2ab",
   "log": {
     "chars": 44036,
-    "hash": "85a023a9f9a07676ea39aa69adf3d28028491a320f599b617205e0f904fb89c9"
+    "hash": "bbb396a7c5e1e503a3870ed3649c23f885e250510a4cdfca77453383e6136c29"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -12041,7 +12041,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "fc76d88c90a4fb2928e9ba7b0f7a807ce6ac4a7b6095ee5f9f77e6bd079e0c9f",
+  "signature": "fa445e2b2650c35af6abf540a4be6b908e4c732513781f4d3618525c43fbb434",
   "tests": {
     "earlier_list": "68ca922a36e2e02e",
     "failed": 0,
@@ -12052,11 +12052,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 2.9,
-    "cpu_seconds": 5.14,
+    "build_seconds": 2.71,
+    "cpu_seconds": 4.35,
     "load": null,
-    "started_ms": 1796780954779,
-    "wall_seconds": 8.547609375
+    "started_ms": 1796781279518,
+    "wall_seconds": 7.351498166
   },
   "tools": {
     "cargo": "1.95.0",
