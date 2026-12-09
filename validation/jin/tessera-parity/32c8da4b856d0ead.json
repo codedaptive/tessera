@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/server/jin.toml",
+      "file": "crates/tessera/tests/parity/jin.toml",
       "fresh": null,
-      "id": "tessera-server-partial-index-listing",
+      "id": "tessera-parity",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,22 +26,25 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "server_partial_index_listing"
+        "parity",
+        "--",
+        "--skip",
+        "unit::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "730ff4c0b374da86d2c7685362032b7a94e2b58fbc7c540322e78aaf67a8d669",
-    "id": "tessera-server-partial-index-listing",
+    "definition_hash": "43dff4bec497793f7127d7b30f21ca68a424f9328e0d5aac81d00050158ad23b",
+    "id": "tessera-parity",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "47c71e4b9f7285982cd8659004028be3af997430fed7865ef91cfcd52875d93d",
-    "before": "47c71e4b9f7285982cd8659004028be3af997430fed7865ef91cfcd52875d93d",
+    "after": "8970caa917d38c4c7463f7984a686b277cc89d37c79a44da368c926500fa6db7",
+    "before": "8970caa917d38c4c7463f7984a686b277cc89d37c79a44da368c926500fa6db7",
     "clean": true,
-    "commit": "0eb61fc11af278c6cabab93d37a643a2dfb17088",
+    "commit": "5d3bed2b657078b13c028740b129ccb52ee5e19b",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -12258,7 +12261,7 @@
       "crates/store/src/database/overlay/shadowed_reads_with_stat_paths.rs": "c6bc576330fbc25fbf0fc8ad7a4a8ff59c2e5cfcc03799895d07cc68ecd74d05",
       "crates/store/src/database/overlay/shadowed_reads_with_stat_paths_tests.rs": "bc146a76fe5e90febb17e512825c0c7fa1f62861b0c173dba368882ff75633e6",
       "crates/store/src/database/overlay/stack_completion.rs": "0495c83b28768d587869ecce2cd4139f8c6a42875ca0ca86955db2f8fe9e132b",
-      "crates/store/src/database/overlay/stack_completion_tests.rs": "27d98fd14af7c27d7e0da97c2fadbc89ad3a27ef2492ee078b6bccca4483d0dd",
+      "crates/store/src/database/overlay/stack_completion_tests.rs": "c4615f7dd059915dcc4111735969ca441451d55952919be9bd5aa1a8b36ca348",
       "crates/store/src/database/overlay/stat_paths.rs": "e48c147150fb02feea2bcdef48bfb8ba1b64b9f1e32cc82a7fc93a72afeba6ac",
       "crates/store/src/database/overlay/stat_paths_tests.rs": "4bd40e9af913915ea6ea00505bf06c917f9dcd6707bd9588d7dc0a02ab57473d",
       "crates/store/src/database/overlay/store_failed_parse_count_at.rs": "492e7300a5da4f72f316480d0f5ace7821cfb2bfb7e27b01015c56dda554e831",
@@ -16492,10 +16495,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "9744082cd0aa8c20",
+  "id": "32c8da4b856d0ead",
   "log": {
-    "chars": 4479,
-    "hash": "833440cfa1f049e0a733d50da95816ab06bd830c2f0a68bc3988f8be2f80ad2b"
+    "chars": 64993,
+    "hash": "ed3abcd2c896af5351b813cf7200bcc544fbe160eb5b51effd335d97187c20bb"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16505,22 +16508,38 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "e839b1e0c1a2e79f64bbbc24e004050259027f4f2c9fdf260861df40f7f1b011",
+  "signature": "db4f3a50886968226d93679c2e90934e896140f5d4b48694be9088f9e24535d6",
   "tests": {
-    "earlier_list": "755077d658897bb2",
+    "earlier_list": "69ec2d8d0958b790",
     "failed": 0,
     "failures": [],
-    "list": "755077d658897bb2",
+    "list": "69ec2d8d0958b790",
     "missing": [],
-    "passed": 1,
-    "skipped": 0
+    "passed": 585,
+    "skipped": 14,
+    "skipped_names": [
+      "cleanup::inspection_tests::cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget",
+      "done::cold_index::run_done_4::entry::harness_done_4",
+      "done::completeness::run_done_13::entry::harness_done_13",
+      "done::freshness::run_done_15::entry::harness_done_15",
+      "done::overlay::run_done_6::entry::harness_done_6",
+      "done::served::run_done_7::entry::harness_done_7",
+      "done::uncertainty::run_done_14::entry::harness_done_14",
+      "done::vcs::run_done_9::entry::harness_done_9",
+      "done::xiu::run_done_11::entry::harness_done_11",
+      "run_compare::entry::harness_compare",
+      "run_lang::entry::harness_lang",
+      "run_normalise::entry::harness_normalise",
+      "run_scenarios::entry::harness_scenarios",
+      "scorecard::run_score::entry::harness_score"
+    ]
   },
   "time": {
-    "build_seconds": 1.57,
-    "cpu_seconds": 0.8,
+    "build_seconds": 8.32,
+    "cpu_seconds": 69.85,
     "load": null,
-    "started_ms": 1796835574732,
-    "wall_seconds": 4.393129791
+    "started_ms": 1796838209061,
+    "wall_seconds": 76.738042041
   },
   "tools": {
     "cargo": "1.95.0",
