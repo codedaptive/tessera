@@ -2,11 +2,12 @@
 //! what an engine asks of it (ensure when an index needs holding, seeding or rebuilding; release when its
 //! open-project table lets a root go; sync a root when a tool asks; seed a worktree when a CLI asks; stop at shutdown), `BuilderOnDemand`: sync's
 //! `BuilderClient`, started by the first call that needs it, and `BuilderFreshSync`: a builder lent to a tool as
-//! its `FreshSync` handle. Private: where it stands (`BuilderSlot`).
+//! its `FreshSync` handle, in one index folder. Private: where it stands (`BuilderSlot`).
 
 mod builder_fresh_sync;
 mod builder_fresh_sync_fresh_sync;
 mod builder_fresh_sync_new;
+mod builder_fresh_sync_new_in;
 mod builder_on_demand;
 mod builder_on_demand_new;
 mod builder_on_demand_project_builder;
@@ -31,6 +32,8 @@ mod recording_builder_asked;
 mod recording_builder_project_builder;
 #[cfg(test)]
 mod builder_fresh_sync_fresh_sync_tests;
+#[cfg(test)]
+mod builder_fresh_sync_new_in_tests;
 #[cfg(test)]
 mod builder_fresh_sync_new_tests;
 #[cfg(test)]

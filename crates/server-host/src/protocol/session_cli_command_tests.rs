@@ -1,14 +1,45 @@
 use super::session_builder_support_tests::{assert_no_codegraph_dir, ensures, fresh, marker, marker_in};
 use super::Session;
 use crate::builder::test_builder::RecordingBuilder;
+use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, ToolRegistry};
 use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+
+/// One hold the builder was asked for: (project path, anchor root, folder key).
+type Hold = (PathBuf, PathBuf, Option<String>);
+
+/// Records every `ensure_in` with its folder key; `ensure` is `ensure_in` in the server's own folder (None).
+#[derive(Default)]
+struct FolderRecorder {
+    holds: Mutex<Vec<Hold>>,
+}
+
+impl ProjectBuilder for FolderRecorder {
+    fn ensure(&self, project_path: &Path, anchor_root: &Path) -> ProjectEnsureOutcome {
+        self.ensure_in(project_path, anchor_root, None)
+    }
+
+    fn ensure_in(&self, project_path: &Path, anchor_root: &Path, folder: Option<&str>) -> ProjectEnsureOutcome {
+        let hold = (project_path.to_path_buf(), anchor_root.to_path_buf(), folder.map(str::to_string));
+        self.holds.lock().unwrap().push(hold);
+        ProjectEnsureOutcome::default()
+    }
+
+    fn release(&self, _root: &Path) {}
+
+    fn stop(&self) {}
+}
+
+/// A hold of `root` anchored at itself, in the folder `folder` keys.
+fn held(root: &Path, folder: Option<&str>) -> Hold {
+    (root.to_path_buf(), root.to_path_buf(), folder.map(str::to_string))
+}
 
 /// Answers with the request it was given and whether it has a fresh-sync handle, and counts its calls; picks its
 /// own index when `own_index`, and then picks `own_root`.
@@ -164,9 +195,9 @@ mod integration {
     }
 
     /// A command that picks its own index is never answered `NOT_INITIALIZED`. The root it picks, indexed or a
-    /// plain folder, is the command's root; in the server's own folder it is ensured once under its own anchor and
-    /// the command gets a fresh-sync handle, in another folder neither. When it picks none, the builder is asked for
-    /// no hold, the command's root is its start, and the handle follows the folder at the start.
+    /// plain folder, is the command's root, held once under its own anchor in the request's folder (keyed None in
+    /// the server's own, `.custom` in that folder). When it picks none, the builder is asked for no hold and the
+    /// command's root is its start. Either way the command gets a fresh-sync handle, whatever the folder.
     #[test]
     fn zit_cli_command_that_picks_its_own_index_is_given_its_root() {
         assert_no_codegraph_dir();
@@ -176,17 +207,17 @@ mod integration {
         let plain = TempDir::new("cli-command-own-plain");
         let start_path = start.path.to_str().unwrap();
         let (indexed_path, plain_path) = (indexed.path.to_str().unwrap(), plain.path.to_str().unwrap());
-        // (case, the root the command picks, the request's folder, the root it is given, fresh-sync handle, ensures)
+        // (case, the root the command picks, the request's folder, the root it is given, fresh-sync handle, holds)
         let rows = [
-            ("indexed root", Some(&indexed.path), None, indexed_path, true,
-                vec![format!("ensure {indexed_path} {indexed_path}")]),
-            ("indexed root, folder .custom", Some(&indexed.path), Some(".custom"), indexed_path, false, Vec::new()),
-            ("plain folder root", Some(&plain.path), None, plain_path, true, vec![format!("ensure {plain_path} {plain_path}")]),
+            ("indexed root", Some(&indexed.path), None, indexed_path, true, vec![held(&indexed.path, None)]),
+            ("indexed root, folder .custom", Some(&indexed.path), Some(".custom"), indexed_path, true,
+                vec![held(&indexed.path, Some(".custom"))]),
+            ("plain folder root", Some(&plain.path), None, plain_path, true, vec![held(&plain.path, None)]),
             ("no root", None, None, start_path, true, Vec::new()),
-            ("no root, folder .custom", None, Some(".custom"), start_path, false, Vec::new()),
+            ("no root, folder .custom", None, Some(".custom"), start_path, true, Vec::new()),
         ];
-        for (case, own_root, folder, given, fresh_sync, expected_ensures) in rows {
-            let builder = Arc::new(RecordingBuilder::default());
+        for (case, own_root, folder, given, fresh_sync, expected_holds) in rows {
+            let builder = Arc::new(FolderRecorder::default());
             let calls = Arc::new(AtomicUsize::new(0));
             let probe = RequestProbe { calls: calls.clone(), own_index: true, own_root: own_root.cloned() };
             let mut registry = ToolRegistry::new();
@@ -202,13 +233,14 @@ mod integration {
                 "{case}"
             );
             assert_eq!(calls.load(Ordering::SeqCst), 1, "{case}");
-            assert_eq!(ensures(&builder), expected_ensures, "{case}");
+            assert_eq!(*builder.holds.lock().unwrap(), expected_holds, "{case}");
         }
     }
 
     /// A request naming a data folder picks the nearest root whose index is in that folder, past a `.codegraph`
-    /// index nearer its start; that root, in a folder other than the server's own, is asked for no hold and given
-    /// no fresh-sync handle. Without a folder, the `.codegraph` index is picked and held.
+    /// index nearer its start; that root is held under its own anchor in that folder (keyed `.custom`) and the
+    /// command gets a fresh-sync handle. Without a folder, the `.codegraph` index is picked and held in the server's
+    /// own folder (keyed None).
     #[test]
     fn zit_cli_command_picks_the_root_in_the_requests_folder() {
         assert_no_codegraph_dir();
@@ -217,13 +249,13 @@ mod integration {
         let sub = index.path.join("sub");
         marker(&sub);
         let (root, sub_path) = (index.path.to_str().unwrap(), sub.to_str().unwrap());
-        // (case, folder, root given, fresh-sync handle, ensures asked)
+        // (case, folder, root given, fresh-sync handle, holds asked)
         let rows = [
-            ("folder .custom", Some(".custom"), root, false, Vec::new()),
-            ("no folder", None, sub_path, true, vec![format!("ensure {sub_path} {sub_path}")]),
+            ("folder .custom", Some(".custom"), root, true, vec![held(&index.path, Some(".custom"))]),
+            ("no folder", None, sub_path, true, vec![held(&sub, None)]),
         ];
-        for (case, folder, given, fresh_sync, expected_ensures) in rows {
-            let builder = Arc::new(RecordingBuilder::default());
+        for (case, folder, given, fresh_sync, expected_holds) in rows {
+            let builder = Arc::new(FolderRecorder::default());
             let mut registry = ToolRegistry::new();
             registry.register_cli_command("callers", Box::new(RequestProbe { calls: Arc::new(AtomicUsize::new(0)), own_index: false, own_root: None }));
             let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
@@ -234,7 +266,7 @@ mod integration {
                 json!({"stdout": format!("callers [] {given}\n"), "stderr": format!("fresh sync: {fresh_sync}\n"), "exitCode": 3}),
                 "{case}"
             );
-            assert_eq!(ensures(&builder), expected_ensures, "{case}");
+            assert_eq!(*builder.holds.lock().unwrap(), expected_holds, "{case}");
         }
     }
 }
