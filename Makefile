@@ -33,7 +33,7 @@ check:
 	  crates/?*) c=$${d#crates/}; c=$${c%%/*}; \
 	    test -e "crates/$$c" || { echo "check: crates/$$c does not exist; nothing to check"; exit 0; }; \
 	    test -f "crates/$$c/Cargo.toml" || { echo "check: no crate at crates/$$c"; exit 2; }; \
-	    $(CARGO) check -p "$$c" --all-targets ;; \
+	    $(CARGO) check --manifest-path "crates/$$c/Cargo.toml" --all-targets ;; \
 	  *) echo "check: DIR must be . or a path under crates/"; exit 2 ;; \
 	esac
 
