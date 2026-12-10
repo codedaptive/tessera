@@ -39,6 +39,12 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
    - An HTTP entry cannot start the server. So an install that writes one also registers a per-user login service
      that runs the server and restarts it (a launchd LaunchAgent on macOS, a systemd user unit on Linux), and
      starts it at once.
+     - macOS: label `com.codedaptive.ccting`, at `~/Library/LaunchAgents/com.codedaptive.ccting.plist`, with
+       `RunAtLoad` and `KeepAlive`. Linux: user unit `ccting.service`, enabled, `Restart=always`.
+     - Before it starts the service, install stops a detached server already running (one that answers its hello),
+       so the service's server is the one server and is not relaunched in a loop beside it.
+     - Windows has no service in 0.2.0: install writes the `serve --mcp` entry there and says so.
+     - A harness whose config cannot fill the headers from the session's environment (`${PWD}`) gets `serve --mcp`.
 10. **Install never replaces what it did not place.** If a harness already has a `ccting` MCP entry, or a
     `tessera` skill file, that install did not write, install leaves it, skips that
     step and says so. The model does the same with a foreign entry (InstallCommand.swift:252-253).
