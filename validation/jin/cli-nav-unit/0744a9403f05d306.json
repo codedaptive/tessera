@@ -40,10 +40,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "8105e356f1cf9529a65381c9f99839a3ddb81874cca555b5a8d726005d021eee",
-    "before": "8105e356f1cf9529a65381c9f99839a3ddb81874cca555b5a8d726005d021eee",
+    "after": "1348c9c0f20733226be7fb7094881caa0b0003335058b6cb7948212ae5a901e2",
+    "before": "1348c9c0f20733226be7fb7094881caa0b0003335058b6cb7948212ae5a901e2",
     "clean": true,
-    "commit": "f5aa31062ac1755a0293f00b9a82ad51fe3240a1",
+    "commit": "5e56e89136f649365fe04f18c7b1f746c35e7565",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -4303,7 +4303,9 @@
       "crates/graph/src/graph/traversal/call_site_direction_tests.rs": "30aa71e178d5bf9d7f6821495b712144826eb1c316bab1e79371df72781cb10e",
       "crates/graph/src/graph/traversal/call_site_row.rs": "ce80b89d0680b6d6d4cebc459ddbf0cb487f4afce3365ffa814ea2cde3dc7d83",
       "crates/graph/src/graph/traversal/call_site_row_tests.rs": "e9b408fde1e9a74b7e32677ce9d0bc0989648983761767a86eefc9059ae2d07e",
-      "crates/graph/src/graph/traversal/caller_edge_kinds.rs": "05d657685bd033c33699ee21b2265a18b363eef03e81a2a46e12b4b41efbf4cc",
+      "crates/graph/src/graph/traversal/caller_edge_kinds.rs": "4841f594c005e705bf0af3573b37d3f26800ff95c4b9b8c752a1825201815e43",
+      "crates/graph/src/graph/traversal/counts_as_call.rs": "a02b4fc96e4ae0ecce8ebe2d8653bc5555b462f288a1f8c2ba509fb94fe25457",
+      "crates/graph/src/graph/traversal/counts_as_call_tests.rs": "5d910e19470cf994614d38313c81fa57f5d84c9aacee48524c1f36dc5e9fcbaf",
       "crates/graph/src/graph/traversal/depth_visits.rs": "401330aea8c409e91d00f13fbaf215915b6838ade94f23c1cbcf4cd8f33959ef",
       "crates/graph/src/graph/traversal/find_path.rs": "2a2d81a9608a9eafa8abe9767c449113ea4d95eb4da16e97c50ffc6dbf44e424",
       "crates/graph/src/graph/traversal/find_path_tests.rs": "73fc5fc3e425aa58fd08a68f59f2e6ea41c0e78df6ad54a97382d86ea30c3c1c",
@@ -4313,12 +4315,12 @@
       "crates/graph/src/graph/traversal/get_ancestors_tests.rs": "d072cd799bcc156c3aad9bc57ef572a846b29125c246ad85dade8a09d8e4d987",
       "crates/graph/src/graph/traversal/get_call_graph.rs": "ccd65631ebd3748ef46455d9ff4c8ee8667129349a917019d78cb33f92c80117",
       "crates/graph/src/graph/traversal/get_call_graph_tests.rs": "f7e20ccb917353bd687aad23f256cdf1fef8f9f03c8ab8f903907a0cee19b834",
-      "crates/graph/src/graph/traversal/get_call_sites.rs": "719bdb559f70b99c54a326ebaa4aa9f23b9cb2b265d8db207a902e342ec193c4",
-      "crates/graph/src/graph/traversal/get_call_sites_tests.rs": "e23f7f833736631d38d1256e7847fae2111d2ce51ff116fe079c6ad818eee9e7",
-      "crates/graph/src/graph/traversal/get_callees.rs": "e88351185a731f06e9b59fe830f3ee362936e2af8385a52cdac4037976a07b3c",
-      "crates/graph/src/graph/traversal/get_callees_tests.rs": "abd721cfe5f6b9be34a544dedc17127765d019f55935e2d39aa2fd56ed64d008",
-      "crates/graph/src/graph/traversal/get_callers.rs": "ebee275156d687b000787971a7ca13627a43b6433de3b927f3265a080d373f4b",
-      "crates/graph/src/graph/traversal/get_callers_tests.rs": "ccf9a7ed515c35752331ebd71cc233361ce99389b23e1847c6301aebf6cf7a15",
+      "crates/graph/src/graph/traversal/get_call_sites.rs": "b23052264858121831eebee52371401883a2bb39286a9e7d47dda94fef973a2d",
+      "crates/graph/src/graph/traversal/get_call_sites_tests.rs": "7c3d320d6c302ca56c7b10f1ba5d64d185f82840ab1747f7e73ad3816ddcb8d4",
+      "crates/graph/src/graph/traversal/get_callees.rs": "269e8113e1d971d4a16283438a246691181b935137cb50787591c042abc35b3a",
+      "crates/graph/src/graph/traversal/get_callees_tests.rs": "dadd80682ed35bf34f8b41bf4928f061bef8f46c308142a4ebc03ec9ed7d9617",
+      "crates/graph/src/graph/traversal/get_callers.rs": "fbbee073d272e7332d9fe2a3d1d939e0eacc608f1ee0eb6cac44f7ada82eb106",
+      "crates/graph/src/graph/traversal/get_callers_tests.rs": "b9e92ce5a2a583455a77281a48ad6cabb395e364b6df879ea9e9b40c58b60509",
       "crates/graph/src/graph/traversal/get_children.rs": "446ae008f4ba2b1df8d33eaa76625df52652ad4164c79bf5ccfb655f79dbdc93",
       "crates/graph/src/graph/traversal/get_children_tests.rs": "47a041323afbfc717f283ade6a0d12b3e2cf9eb75504345ccb51ee7fa6913a22",
       "crates/graph/src/graph/traversal/get_impact_radius.rs": "64cd6ab4f20cdb4b8cf1b8d5854614790911ac4c46bd6e52395deda64eec545c",
@@ -4328,7 +4330,7 @@
       "crates/graph/src/graph/traversal/graph_traverser.rs": "e9b64aa4004212fb1dd831f0d4f5c075392d5f0c9d3c2ae8fd5e5ded4480eb98",
       "crates/graph/src/graph/traversal/graph_traverser_new.rs": "339fd77541257cf6bdb537e0cbd2f65f1a73817b7335a54df3e1a388b8754b9e",
       "crates/graph/src/graph/traversal/graph_traverser_new_tests.rs": "171c5ed405a82b69f0900bc395f4ca9270f1d4afb0e6bf4ec1e16fd8c963c3fc",
-      "crates/graph/src/graph/traversal/mod.rs": "9ed2c57525532f6aba064b41e454ad361180f1172ec138edb1f299986e788fc2",
+      "crates/graph/src/graph/traversal/mod.rs": "cff55d7ad9922f6ffa1958ea127e251c10f02e5544bda89e804121ad126921a4",
       "crates/graph/src/graph/traversal/node_edge.rs": "f7a44b6fe27000cfa36b1c02067f0afa221d6ca5e2302acf70668d81c6393a48",
       "crates/graph/src/graph/traversal/path_step.rs": "32fc9ff3fa22992a5bf3cbd70ca94274fcf818c9087e154d978781162e97f362",
       "crates/graph/src/graph/traversal/subgraph.rs": "4c1e93080611dfbf7bc89d0bc29a8fd26b24301d944fe5ff93475359ee8b8504",
@@ -13856,10 +13858,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "146f039dc7ccd528",
+  "id": "0744a9403f05d306",
   "log": {
-    "chars": 31636,
-    "hash": "b59af365fa63493c5f42c5198f3859960e7877377761140cc2481ce451cfe61e"
+    "chars": 31097,
+    "hash": "1db37ae80520d0522887cc33c0ec47e077365785ddbd381eb542c8e42c5ce25e"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -13869,7 +13871,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "82bbbf5e19f8009295fa45f5494018af082c916dbd2e5cb8e2cc9556b7e9d3b5",
+  "signature": "3c74c28cc1377d994b640d3dbfc8731e8f116f86a8005055b413156cc9c5d7f2",
   "tests": {
     "earlier_list": "e1521a8ddce05303",
     "failed": 0,
@@ -13880,11 +13882,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 6.76,
-    "cpu_seconds": 2.11,
+    "build_seconds": 24.54,
+    "cpu_seconds": 8.28,
     "load": null,
-    "started_ms": 1796870144823,
-    "wall_seconds": 13.639356625
+    "started_ms": 1796874386766,
+    "wall_seconds": 29.4973175
   },
   "tools": {
     "cargo": "1.100.1",
