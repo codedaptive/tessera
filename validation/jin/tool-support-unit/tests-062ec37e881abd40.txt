@@ -182,7 +182,6 @@ handlers::xiu::byte_range_tests::zut_byte_range
 handlers::xiu::bytes_hash_tests::zut_bytes_hash
 handlers::xiu::candidates_json_tests::zut_candidates_json
 handlers::xiu::catch_up_tests::catch_up_syncs_the_root_once_and_swallows_a_sync_error
-handlers::xiu::indexes_path_tests::zut_indexes_path
 handlers::xiu::moved_files_tests::moved_files_lists_the_used_files_changed_since_the_recorded_revision
 handlers::xiu::not_found_tests::zut_not_found
 handlers::xiu::revision_moved_tests::revision_moved_reports_a_head_that_differs_from_the_top_layers_record
