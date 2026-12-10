@@ -59,9 +59,9 @@ fn zit_value_refs_environment_controls_file_constant_reads() {
         command.args(["--exact", "tree_sitter_timed::zit_value_refs_environment_controls_file_constant_reads", "--nocapture"])
             .env("TESSERA_TEST_VALUE_REFS_CASE", case);
         if case == "disabled" {
-            command.env("CODEGRAPH_VALUE_REFS", "0");
+            command.env("CCTING_VALUE_REFS", "0");
         } else {
-            command.env_remove("CODEGRAPH_VALUE_REFS");
+            command.env_remove("CCTING_VALUE_REFS");
         }
         let output = command.output().expect("run environment child");
         assert!(output.status.success(), "{case}:\n{}\n{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));

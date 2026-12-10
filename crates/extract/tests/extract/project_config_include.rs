@@ -1,4 +1,4 @@
-//! `codegraph.json` `include` (the fork's `include-config.test.ts`): first-party source forced into the index even when
+//! `ccting.json` `include` (the fork's `include-config.test.ts`): first-party source forced into the index even when
 //! `.gitignore` drops it. Three layers: the loader, the scan on the git and filesystem-walk paths, and the scope the
 //! watcher judges paths by. Discovery is called with the config `load_scan_config` returns.
 

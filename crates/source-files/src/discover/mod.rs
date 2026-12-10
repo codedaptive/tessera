@@ -7,7 +7,8 @@
 //! stays ignored.
 //!
 //! `env_index_folder` (crate-internal, as `crate::env_index_folder`) names the index folder this process's
-//! `CODEGRAPH_DIR` sets, by `index_folder_from`'s rule. `ignore/` composes discovery rules using
+//! `CCTING_DIR` sets (`.ccting` by default), by `index_folder_from`'s rule; the walk and the git listing skip it
+//! beside `.ccting`, every `.ccting-*`, `.codegraph` and every `.codegraph-*`. `ignore/` composes discovery rules using
 //! `::shared::GitignoreRules`, the generic pattern matcher; `git/` holds the git-backed listing, `walk/` the
 //! directory walk and path helpers. Discovery's crate-internal items are brought in here so each file names them by
 //! one path, `crate::discover::<item>`.

@@ -6,8 +6,8 @@ use crate::discover::has_git_or_index_part;
 
 /// `git ls-files -o -i --directory` names a folder no pattern matches beside the ignored entries inside it, which
 /// the walk enters and counts one by one; so a folder entry (trailing `/`) with another entry beneath it is dropped.
-/// Entries with a `.git` component or a component among the index folders (`.codegraph`, every `.codegraph-*`, and
-/// `folder`) are dropped (never entered, never counted); duplicates collapse.
+/// Entries with a `.git` component or a component among the index folders (`.ccting`, every `.ccting-*`,
+/// `.codegraph`, every `.codegraph-*`, and `folder`) are dropped (never entered, never counted); duplicates collapse.
 pub(in crate::discover) fn collapse_ignored_listing<'a>(
     entries: impl IntoIterator<Item = &'a str>,
     folder: &str,

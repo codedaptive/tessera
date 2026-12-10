@@ -145,7 +145,9 @@ fn ignored_tally_walk_excludes_index_directories_and_broken_symlinks() {
     use std::os::unix::fs::symlink;
 
     let tree = TempDir::new("ignored-tally-metadata");
-    write(&tree.path, ".gitignore", "*.log\n.codegraph*/\n");
+    write(&tree.path, ".gitignore", "*.log\n.ccting*/\n.codegraph*/\n");
+    write(&tree.path, ".ccting/x.ts", "x");
+    write(&tree.path, ".ccting-wsl/x.ts", "x");
     write(&tree.path, ".codegraph/x.ts", "x");
     write(&tree.path, ".codegraph-wsl/x.ts", "x");
     symlink(tree.path.join("missing"), tree.path.join("broken.log")).unwrap();

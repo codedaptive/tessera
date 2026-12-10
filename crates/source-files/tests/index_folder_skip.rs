@@ -13,14 +13,14 @@ fn write(root: &Path, rel: &str, body: &str) {
 }
 
 #[test]
-fn walk_skips_the_configured_index_folder_and_codegraph_folders() {
+fn walk_skips_the_configured_index_folder_and_the_ccting_and_codegraph_folders() {
     let tree = TempDir::new("index-folder-skip-walk");
-    for path in [".idx/a.ts", ".codegraph/b.ts", ".codegraph-wsl/c.ts", "keep.ts"] {
+    for path in [".idx/a.ts", ".ccting/d.ts", ".ccting-wsl/e.ts", ".codegraph/b.ts", ".codegraph-wsl/c.ts", "keep.ts"] {
         write(&tree.path, path, "x");
     }
     let cases: &[(&str, &[&str])] = &[
         (".idx", &["keep.ts"]),
-        (".codegraph", &[".idx/a.ts", "keep.ts"]),
+        (".ccting", &[".idx/a.ts", "keep.ts"]),
     ];
     for (folder, expected) in cases {
         let config = ScanConfig { index_folder: (*folder).into(), ..ScanConfig::default() };
@@ -35,7 +35,7 @@ fn git_skips_index_folders_without_counting_them_as_ignored() {
     let mut actual = Vec::new();
     for (name, ignore) in [
         ("untracked", "build/\n"),
-        ("gitignored", "build/\n.codegraph/\n"),
+        ("gitignored", "build/\n.ccting/\n.codegraph/\n"),
     ] {
         let tree = TempDir::new(&format!("index-folder-skip-git-{name}"));
         let root = &tree.path;
@@ -44,9 +44,13 @@ fn git_skips_index_folders_without_counting_them_as_ignored() {
         for path in [
             "build/out.ts",
             "keep.ts",
-            ".codegraph/tessera.db",
-            ".codegraph/tessera.db-wal",
-            ".codegraph/tessera.db-shm",
+            ".ccting/ccting.db",
+            ".ccting/ccting.db-wal",
+            ".ccting/ccting.db-shm",
+            ".ccting-wsl/c.ts",
+            ".codegraph/ccting.db",
+            ".codegraph/ccting.db-wal",
+            ".codegraph/ccting.db-shm",
             ".codegraph-wsl/c.ts",
             ".idx/c.ts",
         ] {
@@ -79,7 +83,7 @@ fn git_ignored_tally_skips_the_configured_index_folder() {
     write(root, "keep.ts", "x");
     // `build/` counts 1. Under another folder name, `.idx/` is an ordinary folder whose own `*` ignores its two
     // entries but not itself, so each entry counts: 1 + 2.
-    for (folder, expected) in [(".idx", 1), (".codegraph", 3)] {
+    for (folder, expected) in [(".idx", 1), (".ccting", 3)] {
         let config = ScanConfig { index_folder: folder.into(), ..ScanConfig::default() };
         let mut stats = ScanSkipStats::default();
         let files = scan_directory_with_options(root, &config, None, Some(&mut stats));
@@ -93,6 +97,10 @@ fn git_scan_skips_tracked_and_untracked_index_folder_files_and_clones() {
     let tree = TempDir::new("index-folder-skip-git-clone");
     let root = &tree.path;
     for path in [
+        ".ccting/tracked.ts",
+        ".ccting/new.ts",
+        ".ccting-wsl/tracked.ts",
+        ".ccting-wsl/new.ts",
         ".codegraph/tracked.ts",
         ".codegraph/new.ts",
         ".codegraph-wsl/tracked.ts",
@@ -107,7 +115,19 @@ fn git_scan_skips_tracked_and_untracked_index_folder_files_and_clones() {
     }
     git(root, &["init", "-q"]);
     git(&root.join(".idx/clone"), &["init", "-q"]);
-    git(root, &["add", "-f", ".codegraph/tracked.ts", ".codegraph-wsl/tracked.ts", ".idx/tracked.ts", "tracked.ts"]);
+    git(
+        root,
+        &[
+            "add",
+            "-f",
+            ".ccting/tracked.ts",
+            ".ccting-wsl/tracked.ts",
+            ".codegraph/tracked.ts",
+            ".codegraph-wsl/tracked.ts",
+            ".idx/tracked.ts",
+            "tracked.ts",
+        ],
+    );
     let config = ScanConfig { index_folder: ".idx".into(), ..ScanConfig::default() };
     let mut files = scan_directory_with_options(root, &config, None, None);
     files.sort();
@@ -124,7 +144,7 @@ fn git_scan_recurses_into_an_untracked_clone() {
     git(&root.join("sub"), &["init", "-q"]);
     git(root, &["init", "-q"]);
     git(root, &["add", "tracked.ts"]);
-    let config = ScanConfig { index_folder: ".codegraph".into(), ..ScanConfig::default() };
+    let config = ScanConfig { index_folder: ".ccting".into(), ..ScanConfig::default() };
     let mut files = scan_directory(root, &config);
     files.sort();
     assert_eq!(files, ["new.ts", "sub/src/two.ts", "tracked.ts"]);

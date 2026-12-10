@@ -6,7 +6,7 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::source_files::parse_timeout_ms;
 
-/// `extract_file_within` with the base parse timeout from `CODEGRAPH_PARSE_TIMEOUT_MS` (else 10 s); see it for the
+/// `extract_file_within` with the base parse timeout from `CCTING_PARSE_TIMEOUT_MS` (else 10 s); see it for the
 /// rest.
 pub fn extract_file(file_path: &str, content: &str, language: Language) -> Result<ExtractionResult, KernelError> {
     extract_file_within(file_path, content, language, parse_timeout_ms())

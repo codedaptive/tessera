@@ -17,8 +17,8 @@ fn warns_with_the_raw_key_and_javascript_value_and_skips_invalid_entries() {
         " .d.ts ": "typescript", " .FOO ": ["typescript", null, {"x": 1}], ".ok": "cfquery"
     }})), &mut warnings), language_map(&[(".ok", Language::Cfquery)]));
     assert_eq!(warnings, [
-        "Ignoring extension mapping in codegraph.json: \" .d.ts \" is not a valid file extension",
-        "Ignoring extension \" .FOO \" in codegraph.json: \"typescript,,[object Object]\" is not a supported language",
+        "Ignoring extension mapping in ccting.json: \" .d.ts \" is not a valid file extension",
+        "Ignoring extension \" .FOO \" in ccting.json: \"typescript,,[object Object]\" is not a supported language",
     ]);
 }
 
@@ -36,5 +36,5 @@ fn a_normalized_collision_keeps_the_last_valid_mapping_in_file_order() {
     let mut warnings = Vec::new();
     let parsed: Value = serde_json::from_str(r#"{"extensions":{".FOO":"go"," foo ":"lua","FOO":"unknown"}}"#).unwrap();
     assert_eq!(extract_extensions(&arena(&parsed), &mut warnings), language_map(&[(".foo", Language::Lua)]));
-    assert_eq!(warnings, ["Ignoring extension \"FOO\" in codegraph.json: \"unknown\" is not a supported language"]);
+    assert_eq!(warnings, ["Ignoring extension \"FOO\" in ccting.json: \"unknown\" is not a supported language"]);
 }
