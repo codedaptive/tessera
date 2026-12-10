@@ -3,7 +3,7 @@ use ::store::{IndexCompletion, LayerId, LayerState};
 use super::*;
 
 fn state(completion: IndexCompletion) -> LayerState {
-    LayerState { layer: LayerId::new("/repo/.tessera/tessera.db"), recorded_revision: None, writes: 1, completion }
+    LayerState { layer: LayerId::new("/repo/.ccting/ccting.db"), recorded_revision: None, writes: 1, completion }
 }
 
 fn reason(kind: ReasonKind, detail: &str) -> CompletenessReason {

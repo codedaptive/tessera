@@ -22,9 +22,7 @@ fn outside(anchor: &Path, root: &Path) -> ToolResult {
 
 #[test]
 fn admit_call_root_picks_and_refuses_in_fork_order() {
-    for name in ["CCTING_DIR", "CODEGRAPH_DIR"] {
-        assert!(std::env::var_os(name).is_none(), "run with {name} unset: the server's own data folder is read from it");
-    }
+    assert!(std::env::var_os("CCTING_DIR").is_none(), "run with CCTING_DIR unset: the server's own data folder is read from it");
     let home = TempDir::new("admit-root-home");
     let project = home.join("project");
     let other = home.join("other");

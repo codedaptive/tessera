@@ -5,7 +5,7 @@ use crate::handlers::xiu::RevisionMove;
 
 fn state(revision: &str, writes: u64) -> LayerState {
     LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: Some(revision.to_string()),
         writes,
         completion: IndexCompletion::Complete,

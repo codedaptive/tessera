@@ -38,10 +38,8 @@ mod integration {
     #[test]
     fn rit_pending_respects_project_excludes() {
         let project = TestProject::new("pending-excluded", &[], false);
-        // Both names until 0.2.0 publishes: the loader reads ccting.json once extract's slice is in, codegraph.json before.
-        for name in ["codegraph.json", "ccting.json"] {
-            std::fs::write(project.root().join(name), r#"{"exclude": ["private_gen/**"]}"#).unwrap();
-        }
+        std::fs::write(project.root().join(::source_files::PROJECT_CONFIG_FILENAME), r#"{"exclude": ["private_gen/**"]}"#)
+            .unwrap();
         std::fs::create_dir_all(project.root().join("private_gen")).unwrap();
         std::fs::write(project.root().join("private_gen/b.rs"), "fn b() {}\n").unwrap();
 

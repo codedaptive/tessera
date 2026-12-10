@@ -28,7 +28,7 @@ fn explore_parts_answer_unsettled_rows() {
     ];
     for (name, moved, expected) in rows {
         let states = vec![LayerState {
-            layer: LayerId::new("/repo/.tessera/tessera.db"),
+            layer: LayerId::new("/repo/.ccting/ccting.db"),
             recorded_revision: Some("pin".to_string()),
             writes: 7,
             completion: IndexCompletion::Complete,

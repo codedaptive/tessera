@@ -28,7 +28,7 @@ fn unsettled_json_is_the_cut_short_completeness_and_the_index_state() {
         ("no layers", vec![], "\n  \"indexState\": []\n}"),
         (
             "one layer",
-            vec![state("/repo/.tessera/tessera.db", "rev", 5)],
+            vec![state("/repo/.ccting/ccting.db", "rev", 5)],
             r#"
   "indexState": [
     {
@@ -41,7 +41,7 @@ fn unsettled_json_is_the_cut_short_completeness_and_the_index_state() {
         ),
         (
             "two layers",
-            vec![state("/wt/.tessera/tessera.db", "top", 3), state("/main/.tessera/tessera.db", "base", 7)],
+            vec![state("/wt/.ccting/ccting.db", "top", 3), state("/main/.ccting/ccting.db", "base", 7)],
             r#"
   "indexState": [
     {

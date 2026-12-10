@@ -9,7 +9,7 @@ use super::indexed_project::IndexedProject;
 
 impl IndexedProject {
     /// Open the index of the project at `root` for reading: the database at `database_path(root)` (the data folder
-    /// the server process's `CODEGRAPH_DIR` names, `CCTING_DIR` once its lane renames it),
+    /// the server process's `CCTING_DIR` names),
     /// opened by `open_at` with its sidecar and the root's name tokens.
     /// This is a plain index; `open_overlay` opens an overlay over its base stack, and `open_in` opens the index in a
     /// named data folder.

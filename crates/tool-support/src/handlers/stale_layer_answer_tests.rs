@@ -14,18 +14,18 @@ fn state(path: &str, revision: Option<&str>, writes: u64) -> LayerState {
 }
 
 fn two_layers(base_revision: Option<&str>) -> Vec<LayerState> {
-    vec![state("/wt/.tessera/tessera.db", Some("top"), 3), state("/main/.tessera/tessera.db", base_revision, 7)]
+    vec![state("/wt/.ccting/ccting.db", Some("top"), 3), state("/main/.ccting/ccting.db", base_revision, 7)]
 }
 
 fn three_layers() -> Vec<LayerState> {
     vec![
-        state("/wt/.tessera/tessera.db", Some("top"), 3),
-        state("/mid/.tessera/tessera.db", Some("middle"), 5),
-        state("/main/.tessera/tessera.db", Some("base"), 7),
+        state("/wt/.ccting/ccting.db", Some("top"), 3),
+        state("/mid/.ccting/ccting.db", Some("middle"), 5),
+        state("/main/.ccting/ccting.db", Some("base"), 7),
     ]
 }
 
-const TOP: &str = "/wt/.tessera/tessera.db";
+const TOP: &str = "/wt/.ccting/ccting.db";
 
 const GUIDANCE: &str = "The index layer for /wt is being brought up to date over its base's new revision base, so it \
                         has no answer yet: call again shortly.";
@@ -111,7 +111,7 @@ fn stale_layer_answer_is_the_catch_up_guidance_with_the_stacks_state() {
         ),
         (
             "judged text, three layers, middle behind",
-            "/mid/.tessera/tessera.db",
+            "/mid/.ccting/ccting.db",
             three_layers(),
             true,
             one_state_text,
