@@ -106,7 +106,7 @@ fn zit_symbols_in_without_index_record() {
     for (name, path, expected, roots) in [
         ("not-indexed", "src/asset.xiuasset", json!({"file":"src/asset.xiuasset",
             "hash":"5f30e1c6d1ef785ed8c4b312e0aaed02c29c84cf4e4a590138bcb88284c554f2",
-            "not_indexed":"Tessera does not index this file: it is ignored, excluded, or not in a language Tessera parses.", "symbols":[],
+            "not_indexed":"Ting does not index this file: it is ignored, excluded, or not in a language Ting parses.", "symbols":[],
             "indexState":index_state(&repo, 1)}), 0),
         ("pending-source", "src/pending.rs", json!({"file":"src/pending.rs",
             "hash":"033132052b10226f8e53c5261a9e794fd19cd524cf44ae0915506a6f7796fe46", "stale":true, "symbols":[],

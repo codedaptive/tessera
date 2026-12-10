@@ -10,7 +10,7 @@ fn zut_refusal_words() {
         ),
         (
             RefusalReason::NotIndexable,
-            "Tessera does not index this kind of file.",
+            "Ting does not index this kind of file.",
         ),
         (
             RefusalReason::Ignored,

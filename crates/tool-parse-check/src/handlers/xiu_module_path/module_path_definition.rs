@@ -28,7 +28,7 @@ pub fn module_path_definition() -> Value {
                 },
                 "language": {
                     "type": "string",
-                    "description": "Tessera's name for the file's language"
+                    "description": "Ting's name for the file's language"
                 }
             },
             "required": ["file", "language"]

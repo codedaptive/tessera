@@ -9,7 +9,7 @@ use std::path::Path;
 /// What the Xiu answers say of a file `indexes_path` rejects (server spec rule 35). The words cover each reason the
 /// predicate can reject a file for, so they live beside it and change with it.
 pub const NOT_INDEXED: &str =
-    "Tessera does not index this file: it is ignored, excluded, or not in a language Tessera parses.";
+    "Ting does not index this file: it is ignored, excluded, or not in a language Ting parses.";
 
 /// True when Tessera would index the repo-relative `rel` under `root`; a file it would not index answers "not
 /// indexed" in plain words rather than stale (server spec rule 35). This is the one not-indexed predicate the Xiu
