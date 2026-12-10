@@ -1,17 +1,20 @@
 use super::done_xiu_support::answers;
 use crate::done::xiu::judge_unserved;
 use crate::done::xiu::XiuOutcome::{Fail, Pass};
-use crate::done::xiu::XiuOwner::{ParseCheck, Registry};
+use crate::done::xiu::XiuOwner::{OrphanedBy, ParseCheck, Registry};
 
 #[test]
 fn zut_judge_unserved() {
-    let set = answers(&[], &[("c1", r#"{"module_path":"crate::shapes"}"#)], &[]);
+    let set = answers(&[], &[("c1", r#"{"module_path":"crate::shapes"}"#), ("b3", r#"{"orphaned":[{"id":"src/other.rs::helper"}]}"#)], &[]);
     let not_listed = ("not listed", Fail);
-    for (case, listed, want) in [
-        ("nothing listed", vec![], [not_listed; 7]),
+    for (case, listed, b3_owner, want) in [
+        ("nothing listed", vec![], Registry, [not_listed; 7]),
+        ("B3 listed", vec!["codegraph_orphaned_by"], OrphanedBy,
+            [not_listed, not_listed, not_listed, ("src/other.rs::helper orphaned", Pass), not_listed, not_listed, not_listed]),
         (
             "A3 and C1 listed, only c1 answered",
             vec!["codegraph_parse_check", "codegraph_module_path"],
+            Registry,
             [("no answer for a3", Fail), not_listed, not_listed, not_listed, ("crate::shapes", Pass), not_listed, not_listed],
         ),
     ] {
@@ -24,7 +27,7 @@ fn zut_judge_unserved() {
             ("A3-answer", ":17", ParseCheck),
             ("B1-answer", ":22-25", Registry),
             ("B2-answer", ":27-29", Registry),
-            ("B3-answer", ":31", Registry),
+            ("B3-answer", ":31", b3_owner),
             ("C1-answer", ":35", Registry),
             ("C2-answer", ":36", Registry),
             ("C3-answer", ":37-39", Registry),

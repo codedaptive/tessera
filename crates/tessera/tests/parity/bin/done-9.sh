@@ -5,7 +5,10 @@
 #
 #   crates/tessera/tests/parity/bin/done-9.sh [--work DIR]
 #
-# DIR defaults to PARITY_WORK/runs/done-9 (harness.conf) and is refused (exit 2) when it exists.
+# DIR defaults to PARITY_WORK/runs/done-9 (harness.conf) and is refused (exit 2), before anything is made, when it
+# exists or is over 76 bytes: done-9 runs done-6.sh at DIR/drive, whose server's state socket,
+# DIR/drive/state/server.sock (24 bytes past DIR), must fit its 100-byte limit
+# (crates/server-host/src/daemon/server_paths_for_state_dir.rs).
 #
 # Environment: TESSERA_BIN, a built release binary (require_release_bin, bin/lib.sh: anything else is refused, exit 3,
 # before anything is made; this script never builds Tessera); PARITY_DONE_9_SOURCE (optional): the tree whose crates/
@@ -32,8 +35,8 @@
 #
 # Exit codes (rust-step.sh's rule): 0 every assertion PASS; 1 a step failed (the judged tree's copy, the shim's set-up,
 # the drive, or a Rust step that broke or printed no summary line; a failed drive still runs the Rust step and prints
-# the verdict, and its 1 wins over a judged code); 2 a usage error, an existing DIR, or no judged commit; 3 a
-# TESSERA_BIN that is not a release build; 4 judged with a FAIL.
+# the verdict, and its 1 wins over a judged code); 2 a usage error, an existing DIR, a DIR over 76 bytes, or no judged
+# commit; 3 a TESSERA_BIN that is not a release build; 4 judged with a FAIL.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 usage='usage: bin/done-9.sh [--work DIR]'
@@ -50,6 +53,12 @@ require_release_bin done-9 || exit $?
 [ -n "$dir" ] || dir="$PARITY_WORK/runs/done-9"
 case "$dir" in /*) ;; *) dir="$PWD/$dir" ;; esac
 [ ! -e "$dir" ] || { echo "done-9: $dir exists; move it away for a fresh run" >&2; exit 2; }
+dir_bytes=$(printf %s "$dir" | wc -c)
+[ "$dir_bytes" -le 76 ] || {
+  echo "done-9: $dir is $((dir_bytes)) bytes; the drive's state socket $dir/drive/state/server.sock would pass the" \
+    "100-byte limit: use a run dir of at most 76 bytes" >&2
+  exit 2
+}
 # The shim bakes paths in single quotes.
 case "$dir" in *\'*) echo "done-9: $dir holds a single quote; choose another --work" >&2; exit 2 ;; esac
 trace="$dir/git-trace.log"

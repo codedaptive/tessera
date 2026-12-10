@@ -9,6 +9,7 @@ pub enum XiuOwner {
     Changed,
     Reread,
     Registry,
+    OrphanedBy,
     ParseCheck,
     Cli,
     Writes,

@@ -1,19 +1,24 @@
 //! Done 11's `B3-answer`: what deleting src/other.rs::wrap leaves reached by nothing (SPEC-ting-xiu.md:31).
 use serde_json::Value;
 
-use super::{answer_values, case_json, XiuAnswers};
+use super::{case_json, XiuAnswers};
 
-/// `b3` (symbols `[src/other.rs::wrap]`) has an array value holding the string `src/other.rs::helper` (wrap is its only
-/// caller), and no array value holds `src/other.rs::wrap`: the input is not an answer. The spec names no key, so any
-/// top-level array counts.
+/// `b3` (symbols `[src/other.rs::wrap]`) answers in rule 61's shape (docs/SPEC-codegraph-server-2026-10-30.md:306):
+/// its top-level `orphaned` array holds an object whose `id` is `src/other.rs::helper` (wrap is its only caller) and
+/// none whose `id` is `src/other.rs::wrap`. `ids` is the echo of the input set and is not graded, nor is any other
+/// key; an `orphaned` entry that is not an object does not count.
 pub fn orphaned_by_answer(answers: &XiuAnswers) -> Result<String, String> {
     let answer = case_json(answers, "b3")?;
-    let holds = |id: &str| {
-        answer_values(&answer).any(|value| value.as_array().is_some_and(|items| items.contains(&Value::from(id))))
-    };
-    if holds("src/other.rs::helper") && !holds("src/other.rs::wrap") {
+    let ids: Vec<&str> = answer
+        .get("orphaned")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry.as_object()?.get("id")?.as_str())
+        .collect();
+    if ids.contains(&"src/other.rs::helper") && !ids.contains(&"src/other.rs::wrap") {
         Ok("src/other.rs::helper orphaned".into())
     } else {
-        Err(format!("not helper alone without the input wrap: {answer}"))
+        Err(format!("orphaned does not name helper alone without the input wrap: {answer}"))
     }
 }

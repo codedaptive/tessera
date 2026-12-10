@@ -19,6 +19,7 @@ impl fmt::Display for XiuOwner {
                  (BuilderClient::sync_paths)"
             }
             XiuOwner::Registry => "registry crates/cli/src/registry/tool_registry.rs:138-210 (orchestrator)",
+            XiuOwner::OrphanedBy => "tools, crates/tool-orphans/src/handlers/orphaned_by/orphaned_by_read.rs:49",
             XiuOwner::ParseCheck => {
                 "extract crates/extract/src/parse_check/parse_check.rs:22; tools \
                  crates/tool-parse-check/src/handlers/xiu_parse_check/parse_check_tool_call.rs:19 (ParseCheckTool's \
