@@ -2,6 +2,6 @@
 
 /// The product's command name: `ccting`. Every hint of the form "run `<name> sync`" or
 /// "`<name> init -i`" in a lane's output uses this, never a literal, so the name is one line to change. It is not the
-/// MCP side: the tools stay `codegraph_explore`, `codegraph_node` and so on, and the server keeps answering to
-/// `mcp__codegraph__.*`, because clients are configured with those names.
+/// MCP side: the MCP tools have their own names without a prefix (`explore`, `node`, ...), which a client
+/// registering the server as `ccting` sees as `mcp__ccting__explore`.
 pub const PROGRAM_NAME: &str = "ccting";

@@ -290,7 +290,7 @@ mod integration {
             })
             .unwrap();
         let before = rows(&store);
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         let revision = reader.revision().unwrap();
         assert_eq!(
             store
@@ -341,7 +341,7 @@ mod integration {
                 .unwrap(),
             2
         );
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         for names in [&[][..], &["other"][..]] {
             assert!(matches!(
                 reader.requeue_retryable_parked_references(names, 10, 10),

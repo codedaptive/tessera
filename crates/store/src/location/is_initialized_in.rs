@@ -6,7 +6,7 @@ use std::path::Path;
 use super::database_path_in::database_path_in;
 use super::has_code_graph_schema::has_code_graph_schema;
 
-/// Whether the data folder `folder` names (as `CODEGRAPH_DIR` would carry it; see `database_path_in`) is a
+/// Whether the data folder `folder` names (as `CCTING_DIR` would carry it; see `database_path_in`) is a
 /// directory and its database is a file of at least 100 bytes with a nonzero store version or an unknown
 /// inspection result. NOTADB or version 0 (including a failed read) is false. The probe may switch a SQLite file
 /// to WAL; never deletes it. The answer is memoized by database path, mtime and size, without an owned file

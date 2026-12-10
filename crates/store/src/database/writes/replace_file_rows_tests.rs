@@ -122,7 +122,7 @@ mod integration {
     fn zit_a_failed_delete_keeps_the_old_rows_and_writes_none_of_the_new() {
         let (dir, store) = seeded("replace-rollback");
         let before = store.revision().expect("revision");
-        pin_node(&dir.join(".codegraph/tessera.db"), "b1");
+        pin_node(&dir.join(".ccting/ccting.db"), "b1");
         let nodes = [node("b9", "gamma", "b.ts", 3)];
         let files = [file("b.ts", "hb2")];
         let batch = StoreBatch {
@@ -150,7 +150,7 @@ mod integration {
     fn zit_a_reader_is_refused() {
         let (dir, store) = seeded("replace-reader");
         drop(store);
-        let reader = crate::database::Store::open_reader(&dir.join(".codegraph/tessera.db"))
+        let reader = crate::database::Store::open_reader(&dir.join(".ccting/ccting.db"))
             .expect("reader");
         let err = reader
             .replace_file_rows(&["b.ts"], &StoreBatch::default())

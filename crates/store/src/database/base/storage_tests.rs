@@ -31,14 +31,14 @@ mod integration {
     #[test]
     fn storage_rows_share_the_stores_connection() {
         let (dir, store) = writer("storage-connection");
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).expect("reader");
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).expect("reader");
         check_storage_connection(&store, &reader, "first", "one");
     }
 
     #[test]
     fn storage_rows_share_the_reconnected_store_connection() {
         let (dir, store) = writer("storage-reconnect");
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).expect("reader");
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).expect("reader");
         check_storage_connection(&store, &reader, "before", "one");
         store.reconnect().expect("reconnect");
         check_storage_connection(&store, &reader, "after", "two");

@@ -6,7 +6,7 @@ use super::detect_wsl::detect_wsl;
 use super::is_windows_drive_mount::is_windows_drive_mount;
 
 /// True when this process runs under WSL and `path`, made absolute against the working directory, is under
-/// `/mnt/<drive>`. There Windows-native CodeGraph can reach the same tree, and the two must not share one index
+/// `/mnt/<drive>`. There Windows-native Ting can reach the same tree, and the two must not share one index
 /// (issue #995). Always false off WSL, without touching the disk.
 pub(crate) fn is_wsl_windows_drive(path: &Path) -> bool {
     if !detect_wsl() {

@@ -11,7 +11,6 @@ fn creates_the_directory_and_gitignore_but_not_a_database() {
     assert!(dir.is_dir());
     let text = std::fs::read_to_string(dir.join(".gitignore")).unwrap();
     assert!(text.lines().any(|line| line == "*"));
-    assert!(text.lines().any(|line| line == "!.gitignore"));
     assert!(!database_path(root.path()).exists());
     create_directory(root.path()).unwrap();
 }
@@ -49,7 +48,7 @@ mod integration {
         assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
         assert_eq!(
             error.to_string(),
-            format!("CodeGraph already initialized in {}", root.path().display())
+            format!("Ting already initialized in {}", root.path().display())
         );
         assert!(!ignore.exists());
         drop(store);

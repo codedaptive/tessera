@@ -37,7 +37,7 @@ mod integration {
             .unwrap();
         let last = store.max_edge_id().unwrap();
         assert!(last > first);
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         let revision = store.revision().unwrap();
         assert_eq!(reader.max_edge_id().unwrap(), last);
         assert_eq!(store.revision().unwrap(), revision);

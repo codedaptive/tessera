@@ -1,6 +1,6 @@
 //! The WAL heal at open: a writer open shrinks a killed session's oversized WAL; a reader open leaves the WAL
 //! and the main database file as they were. Each case runs its opens in a child of this test binary, so
-//! `CODEGRAPH_WAL_HEAL_MB` (read once per process) is set for that child alone.
+//! `CCTING_WAL_HEAL_MB` (read once per process) is set for that child alone.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -144,7 +144,7 @@ fn open_in_child(path: &Path, open_as: &str) {
         child
             .env("TESSERA_WAL_OPEN_PATH", path)
             .env("TESSERA_WAL_OPEN_AS", open_as)
-            .env("CODEGRAPH_WAL_HEAL_MB", "1");
+            .env("CCTING_WAL_HEAL_MB", "1");
     });
     assert!(
         stdout.contains("1 passed"),

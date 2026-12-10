@@ -48,7 +48,7 @@ mod integration {
     #[test]
     fn zit_a_reader_sees_each_commit() {
         let (dir, store) = seeded("revision-reader");
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).expect("a reader");
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).expect("a reader");
         let first = reader.revision().expect("read");
         assert_eq!(first, store.revision().expect("read"));
         store.write_batch(&StoreBatch::default()).expect("write");

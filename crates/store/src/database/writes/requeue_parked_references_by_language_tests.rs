@@ -138,7 +138,7 @@ mod integration {
         );
         assert_eq!(rows(&store), before);
         assert_eq!(store.revision().unwrap(), revision + 1);
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         for segments in [None, Some([].as_slice()), Some(["x"].as_slice())] {
             assert!(matches!(
                 reader.requeue_parked_references_by_language(Language::Typescript, segments),

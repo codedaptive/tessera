@@ -26,7 +26,7 @@ mod integration {
     fn zit_unknown_language_text_is_an_error() {
         let (dir, store) = seeded("edge-sources-unknown");
         let raw =
-            rusqlite::Connection::open(dir.join(".codegraph/tessera.db")).expect("a raw connection");
+            rusqlite::Connection::open(dir.join(".ccting/ccting.db")).expect("a raw connection");
         raw.execute("UPDATE nodes SET language = 'klingon' WHERE id = 'a1'", [])
             .expect("corrupt the language");
         let edges = [(1, edge("a1", "b1", EdgeKind::Calls, None))];

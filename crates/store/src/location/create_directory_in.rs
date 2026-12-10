@@ -8,7 +8,7 @@ use super::code_graph_dir_in::code_graph_dir_in;
 use super::ensure_gitignore::ensure_gitignore;
 use super::is_initialized_in::is_initialized_in;
 
-/// Create the data directory `folder` names (as `CODEGRAPH_DIR` would carry it; see `database_path_in`) and a
+/// Create the data directory `folder` names (as `CCTING_DIR` would carry it; see `database_path_in`) and a
 /// best-effort wildcard gitignore. Incomplete databases may be repaired by the caller; an initialized index in
 /// that folder is refused with `AlreadyExists` before changing anything.
 pub fn create_directory_in(project_root: &Path, folder: Option<&str>) -> io::Result<()> {
@@ -16,7 +16,7 @@ pub fn create_directory_in(project_root: &Path, folder: Option<&str>) -> io::Res
         return Err(io::Error::new(
             io::ErrorKind::AlreadyExists,
             format!(
-                "CodeGraph already initialized in {}",
+                "Ting already initialized in {}",
                 project_root.display()
             ),
         ));

@@ -6,7 +6,7 @@ use std::path::Path;
 
 use super::code_graph_dir_in::code_graph_dir_in;
 
-/// Remove the data directory `folder` names (as `CODEGRAPH_DIR` would carry it; see `database_path_in`)
+/// Remove the data directory `folder` names (as `CCTING_DIR` would carry it; see `database_path_in`)
 /// recursively, or unlink a file or symlink in its place. A missing entry is already removed. A symlink's target
 /// is never recursively deleted.
 pub fn remove_directory_in(project_root: &Path, folder: Option<&str>) -> io::Result<()> {

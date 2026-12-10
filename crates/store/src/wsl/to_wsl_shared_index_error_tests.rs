@@ -6,7 +6,7 @@ use persistence_kit::StorageError;
 
 use super::to_wsl_shared_index_error::to_wsl_shared_index_error;
 
-const SHARED_DB: &str = "/mnt/c/src/app/.codegraph/tessera.db";
+const SHARED_DB: &str = "/mnt/c/src/app/.ccting/ccting.db";
 
 /// A SQLite I/O error as the Kit reports it.
 fn io_error() -> StorageError {
@@ -23,12 +23,12 @@ fn rewrites_an_io_error_on_the_default_index_of_a_wsl_drive_project() {
     };
     let message = err.to_string();
     assert!(
-        message.contains("disk I/O error on the CodeGraph index at /mnt/c/src/app/.codegraph\n")
+        message.contains("disk I/O error on the Ting index at /mnt/c/src/app/.ccting\n")
     );
     assert!(message.contains("Windows and WSL can't share one index on a Windows drive"));
-    assert!(message.contains("CODEGRAPH_DIR=.codegraph-wsl"));
+    assert!(message.contains("CCTING_DIR=.ccting-wsl"));
     assert_eq!(err.reason, io_error().to_string());
-    assert_eq!(err.data_dir, PathBuf::from("/mnt/c/src/app/.codegraph"));
+    assert_eq!(err.data_dir, PathBuf::from("/mnt/c/src/app/.ccting"));
 }
 
 #[test]
@@ -38,19 +38,19 @@ fn leaves_the_error_alone_off_wsl() {
 
 #[test]
 fn leaves_the_error_alone_on_a_native_wsl_path() {
-    let native = Path::new("/home/me/app/.codegraph/tessera.db");
+    let native = Path::new("/home/me/app/.ccting/ccting.db");
     assert!(to_wsl_shared_index_error(&io_error(), native, Some(true)).is_none());
 }
 
 #[test]
 fn does_not_treat_mnt_wsl_as_a_windows_drive() {
-    let linux_mount = Path::new("/mnt/wsl/app/.codegraph/tessera.db");
+    let linux_mount = Path::new("/mnt/wsl/app/.ccting/ccting.db");
     assert!(to_wsl_shared_index_error(&io_error(), linux_mount, Some(true)).is_none());
 }
 
 #[test]
 fn leaves_the_error_alone_when_wsl_already_has_its_own_index_directory() {
-    let own = Path::new("/mnt/c/src/app/.codegraph-wsl/tessera.db");
+    let own = Path::new("/mnt/c/src/app/.ccting-wsl/ccting.db");
     assert!(to_wsl_shared_index_error(&io_error(), own, Some(true)).is_none());
 }
 

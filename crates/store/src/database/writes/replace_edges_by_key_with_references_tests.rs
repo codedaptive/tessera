@@ -55,7 +55,7 @@ mod integration {
     fn zit_reader_refuses_replacement() {
         let (dir, writer) = seeded("replace-key-reader");
         writer.close().unwrap();
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         assert!(matches!(reader.replace_edges_by_key_with_references(&[EdgeKey::from(&edge("b1", "a2", EdgeKind::Calls, None))], &[reference("b1", "Beta", "b.ts")]), Err(StoreError::ReadOnly)));
     }
 }

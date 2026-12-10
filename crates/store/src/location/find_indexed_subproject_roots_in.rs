@@ -16,9 +16,9 @@ const SUBPROJECT_SCAN_SKIP: [&str; 24] = [
 ];
 
 /// Indexed sub-project roots beneath `root`, for a monorepo whose index lives in a child
-/// (`packages/x/.codegraph/`) rather than at the workspace root. Descent stops at the first indexed directory
+/// (`packages/x/.ccting/`) rather than at the workspace root. Descent stops at the first indexed directory
 /// on a branch, skips hidden and `SUBPROJECT_SCAN_SKIP` names and the data-folder name (`folder` trimmed and
-/// validated, else `.codegraph`), does not follow symlinks, and is bounded by `options`. Results are in
+/// validated, else `.ccting`), does not follow symlinks, and is bounded by `options`. Results are in
 /// `read_dir` order; unreadable directories and entries are skipped.
 ///
 /// A root the index gate refuses (`shared::sensitive_path::unsafe_index_root_reason`) yields nothing, so a
@@ -26,7 +26,7 @@ const SUBPROJECT_SCAN_SKIP: [&str; 24] = [
 /// directory, as the gate takes it; `None` skips the home and parent-of-home refusals and leaves only the
 /// filesystem-root one, so a caller should pass `Some(home)`.
 ///
-/// `folder` is the data-folder name as `CODEGRAPH_DIR` would carry it (see `is_initialized_in`); `None` is
+/// `folder` is the data-folder name as `CCTING_DIR` would carry it (see `is_initialized_in`); `None` is
 /// the unset case (`database_path_in` gives the default name).
 pub fn find_indexed_subproject_roots_in(
     root: &Path,

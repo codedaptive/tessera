@@ -1,14 +1,11 @@
-//! `ensure_gitignore`: create or upgrade the fork's generated wildcard ignore file.
+//! `ensure_gitignore`: create or upgrade the generated ignore file that keeps the data folder out of git.
 
 use std::path::Path;
 
-// The wildcard policy is shared by the two tools' side-by-side data files.
-const GITIGNORE_CONTENT: &str =
-    "# CodeGraph data files — local to each machine, not for committing.\n\
-# Ignore everything in .codegraph/ except this file itself, so transient\n\
-# files (the database, daemon.pid, sockets, logs) never show up in git.\n\
-*\n!.gitignore\n";
-const GITIGNORE_MARKER: &str = "# CodeGraph data files";
+// A bare `*` ignores everything in the data folder, this file included, so the folder never shows in git.
+const GITIGNORE_CONTENT: &str = "# Ting data files — local to each machine, not for committing; `*` ignores this folder, this file included.\n*\n";
+// The second marker is the fork's generated header, so a file it wrote is upgraded too.
+const GITIGNORE_MARKERS: [&str; 2] = ["# Ting data files", "# CodeGraph data files"];
 
 fn js_whitespace(character: char) -> bool {
     // ECMAScript trim includes the BOM and excludes NEXT LINE, unlike Rust's Unicode trim.
@@ -21,9 +18,10 @@ pub(super) fn ensure_gitignore(path: &Path) -> bool {
     if let Ok(bytes) = std::fs::read(path) {
         // Node's UTF-8 read is lossy; invalid bytes do not make a user file absent or unreadable.
         let existing = String::from_utf8_lossy(&bytes);
-        let generated = existing
-            .trim_start_matches(js_whitespace)
-            .starts_with(GITIGNORE_MARKER);
+        let header = existing.trim_start_matches(js_whitespace);
+        let generated = GITIGNORE_MARKERS
+            .iter()
+            .any(|marker| header.starts_with(marker));
         let wildcard = existing
             .split('\n')
             .any(|line| line.trim_matches(js_whitespace) == "*");

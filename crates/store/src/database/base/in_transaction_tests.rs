@@ -43,7 +43,7 @@ mod integration {
         );
         assert!(matches!(result, Err(StoreError::ReadOnly)));
         assert_eq!(store.counts().expect("counts").nodes, 0);
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).expect("reader");
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).expect("reader");
         assert!(reader.node_by_id("x").expect("read").is_none());
         assert_eq!(hooks.get(), 0);
     }
@@ -63,7 +63,7 @@ mod integration {
         .expect("commit");
         assert_eq!(value, 7);
         assert_eq!(hooks.get(), 0);
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).expect("reader");
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).expect("reader");
         assert_eq!(reader.node_by_id("x").expect("read"), Some(node("x", "x", "x.ts", 1)));
     }
 
@@ -71,7 +71,7 @@ mod integration {
     fn failed_commit_calls_the_hook_once_and_returns_the_kit_error() {
         let (dir, store) = writer("tx-failed-commit");
         insert_node(&store, "pinned").expect("seed node");
-        pin_node_until_commit(&dir.join(".codegraph/tessera.db"), "pinned");
+        pin_node_until_commit(&dir.join(".ccting/ccting.db"), "pinned");
         let hooks = Cell::new(0);
         let result = in_transaction(
             store.storage().as_ref(),

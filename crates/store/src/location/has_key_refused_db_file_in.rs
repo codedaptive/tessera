@@ -10,7 +10,7 @@ use crate::database::READER_BUSY_TIMEOUT_SECS;
 
 use super::database_path_in::database_path_in;
 
-/// True only when the database file in the data folder `folder` names (as `CODEGRAPH_DIR` would carry it; see
+/// True only when the database file in the data folder `folder` names (as `CCTING_DIR` would carry it; see
 /// `database_path_in`) is a nonempty, readable regular file that the Kit refused to open over an estate key
 /// ("estate key ..." or "install key ..."). SQLite's own NOTADB carries no key text, so it answers false, as does
 /// any other open failure and a successful open.

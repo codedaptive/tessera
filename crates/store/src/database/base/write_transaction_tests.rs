@@ -37,7 +37,7 @@ mod integration {
     #[test]
     fn zit_the_write_after_a_failed_commit_succeeds_and_the_failed_one_is_undone() {
         let (dir, store) = writer("failed-commit");
-        let db = dir.join(".codegraph/tessera.db");
+        let db = dir.join(".ccting/ccting.db");
         write_one(&store, "n1", "a.ts").expect("first write");
         pin_node_until_commit(&db, "n1");
 
@@ -57,7 +57,7 @@ mod integration {
     #[test]
     fn zit_a_failed_commit_leaves_the_writer_able_to_delete_and_park() {
         let (dir, store) = writer("failed-commit-again");
-        let db = dir.join(".codegraph/tessera.db");
+        let db = dir.join(".ccting/ccting.db");
         write_one(&store, "n1", "a.ts").expect("first write");
         write_one(&store, "n3", "c.ts").expect("second write");
         pin_node_until_commit(&db, "n1");
@@ -86,7 +86,7 @@ mod integration {
     #[test]
     fn zit_a_rolled_back_or_failed_commit_leaves_the_revision_where_it_was() {
         let (dir, store) = writer("revision-rollback");
-        let db = dir.join(".codegraph/tessera.db");
+        let db = dir.join(".ccting/ccting.db");
         write_one(&store, "n1", "a.ts").expect("first write");
         let committed = store.revision().expect("read");
 

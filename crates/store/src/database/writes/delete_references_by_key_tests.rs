@@ -59,7 +59,7 @@ mod integration {
     fn zit_reader_refuses_deletion() {
         let (dir, writer) = writer("ref-key-reader");
         writer.close().unwrap();
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         assert!(matches!(reader.delete_references_by_key(&[ReferenceKey::from(&reference("a", "x", "a.ts"))]), Err(StoreError::ReadOnly)));
     }
 }

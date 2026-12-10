@@ -115,7 +115,7 @@ mod integration {
         std::fs::create_dir_all(&dir).unwrap();
         let path = database_path(root.path());
         std::fs::copy(&source_path, &path).unwrap();
-        assert!(!dir.join("tessera.db-shm").exists());
+        assert!(!dir.join("ccting.db-shm").exists());
         let restore = RestorePermissions(dir.clone(), std::fs::metadata(&dir).unwrap().permissions());
         std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
         let sentinel = dir.join("permission-check");
@@ -130,7 +130,7 @@ mod integration {
         assert!(is_initialized(root.path()));
         assert!(!super::super::has_schemaless_db(root.path()));
         assert!(!super::super::has_foreign_db_file(root.path()));
-        assert!(!dir.join("tessera.db-shm").exists());
+        assert!(!dir.join("ccting.db-shm").exists());
         drop(restore);
     }
 }

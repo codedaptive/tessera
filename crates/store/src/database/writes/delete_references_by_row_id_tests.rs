@@ -104,7 +104,7 @@ mod integration {
     fn zit_a_reader_is_refused() {
         let (dir, writer, ids) = three_siblings_and_a_stranger("delete-refs-reader");
         writer.close().expect("close");
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).expect("reader");
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).expect("reader");
         assert!(matches!(
             reader.delete_references_by_row_id(&ids),
             Err(StoreError::ReadOnly)

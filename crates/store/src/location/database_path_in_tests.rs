@@ -7,10 +7,10 @@ use std::path::Path;
 fn selects_the_requested_database_path() {
     let root = Path::new("/projects/app");
     for (folder, expected) in [
-        ("idx", "/projects/app/idx/tessera.db"),
-        ("../x", "/projects/app/.codegraph/tessera.db"),
-        ("a/b", "/projects/app/.codegraph/tessera.db"),
-        ("/abs", "/projects/app/.codegraph/tessera.db"),
+        ("idx", "/projects/app/idx/ccting.db"),
+        ("../x", "/projects/app/.ccting/ccting.db"),
+        ("a/b", "/projects/app/.ccting/ccting.db"),
+        ("/abs", "/projects/app/.ccting/ccting.db"),
     ] {
         assert_eq!(
             database_path_in(root, Some(folder)),
@@ -18,10 +18,10 @@ fn selects_the_requested_database_path() {
             "{folder}"
         );
     }
-    for folder in [Some(".codegraph"), None] {
+    for folder in [Some(".ccting"), None] {
         assert_eq!(
             database_path_in(root, folder),
-            Path::new("/projects/app/.codegraph/tessera.db"),
+            Path::new("/projects/app/.ccting/ccting.db"),
             "{folder:?}"
         );
     }

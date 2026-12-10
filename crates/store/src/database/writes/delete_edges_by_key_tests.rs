@@ -45,7 +45,7 @@ mod integration {
     fn zit_reader_refuses_deletion() {
         let (dir, writer) = seeded("edge-key-reader");
         writer.close().unwrap();
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         let key = EdgeKey::from(&edge("b1", "a2", EdgeKind::Calls, None));
         assert!(matches!(reader.delete_edges_by_key(&[key]), Err(StoreError::ReadOnly)));
     }

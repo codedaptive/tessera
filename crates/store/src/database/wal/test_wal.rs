@@ -143,12 +143,12 @@ pub(super) fn is_heal_child() -> bool {
     std::env::var_os(HEAL_CHILD).is_some()
 }
 
-/// Run the exact test `name` of this binary in a child with `CODEGRAPH_WAL_HEAL_MB=1` (the threshold is read once per
+/// Run the exact test `name` of this binary in a child with `CCTING_WAL_HEAL_MB=1` (the threshold is read once per
 /// process), requiring that it ran, so a name that matches nothing cannot pass.
 pub(super) fn run_heal_child(name: &str) {
     let output = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", name, "--nocapture", "--test-threads=1"])
-        .env("CODEGRAPH_WAL_HEAL_MB", "1")
+        .env("CCTING_WAL_HEAL_MB", "1")
         .env(HEAL_CHILD, "1")
         .output()
         .unwrap();

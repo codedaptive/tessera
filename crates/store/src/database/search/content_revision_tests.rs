@@ -165,7 +165,7 @@ mod integration {
     fn zit_content_revision_reader_sees_committed_writer_values() {
         let (dir, store) = writer("content-reader");
         store.set_metadata("content_revision", "7", 1).unwrap();
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         assert_eq!(reader.content_revision().unwrap(), 7);
         store.write_batch(&StoreBatch { files: &[file("a.ts", "hash")], ..Default::default() }).unwrap();
         assert_eq!(reader.content_revision().unwrap(), 8);

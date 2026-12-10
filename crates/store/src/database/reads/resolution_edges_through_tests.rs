@@ -54,7 +54,7 @@ mod integration {
                 ..StoreBatch::default()
             })
             .unwrap();
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         let revision = reader.revision().unwrap();
         let mut found = reader
             .resolution_edges_through("s.ts", &["x", "x", "absent"])
@@ -140,7 +140,7 @@ mod integration {
                 ..StoreBatch::default()
             })
             .unwrap();
-        let raw = rusqlite::Connection::open(dir.join(".codegraph/tessera.db")).unwrap();
+        let raw = rusqlite::Connection::open(dir.join(".ccting/ccting.db")).unwrap();
         for (i, metadata) in metadata.iter().enumerate() {
             raw.execute(
                 "UPDATE edges SET metadata=?1 WHERE line=?2",

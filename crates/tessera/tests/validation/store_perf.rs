@@ -159,7 +159,7 @@ fn measure(label: &str, bounds: MemoBounds) {
             }
         }
     }
-    let store = Store::open_writer(&dir.join("index").join("tessera.db")).expect("open the store");
+    let store = Store::open_writer(&dir.join("index").join("ccting.db")).expect("open the store");
     let options = IndexOptions { files_per_batch: 200, resolve: false, ..IndexOptions::default() };
     let began = Instant::now();
     let built = index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).expect("index");

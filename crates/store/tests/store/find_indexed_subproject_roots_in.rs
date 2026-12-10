@@ -13,8 +13,8 @@ fn zit_skips_a_child_named_as_the_data_folder() {
     let root = tmp.join("root");
     let home = tmp.join("home");
     fs::create_dir_all(&home).unwrap();
-    drop(Store::open_writer(&root.join("packages/api/idx/tessera.db")).unwrap());
-    drop(Store::open_writer(&root.join("idx/nested/idx/tessera.db")).unwrap());
+    drop(Store::open_writer(&root.join("packages/api/idx/ccting.db")).unwrap());
+    drop(Store::open_writer(&root.join("idx/nested/idx/ccting.db")).unwrap());
 
     assert_eq!(
         find_indexed_subproject_roots_in(&root, Some(&home), SubprojectScanOptions::default(), Some("idx")),
@@ -29,8 +29,8 @@ fn zit_finds_subprojects_in_the_requested_folder() {
     let default = tmp.join("default");
     let home = tmp.join("home");
     fs::create_dir_all(&home).unwrap();
-    drop(Store::open_writer(&named.join("packages/api").join("idx").join("tessera.db")).unwrap());
-    drop(Store::open_writer(&default.join("packages/api").join(".codegraph").join("tessera.db")).unwrap());
+    drop(Store::open_writer(&named.join("packages/api").join("idx").join("ccting.db")).unwrap());
+    drop(Store::open_writer(&default.join("packages/api").join(".ccting").join("ccting.db")).unwrap());
     for (row, root, folder, expected) in [
         ("named folder matches", &named, Some("idx"), vec![named.join("packages/api")]),
         ("named folder not default", &named, None, vec![]),

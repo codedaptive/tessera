@@ -9,7 +9,7 @@ mod integration {
     #[test]
     fn zit_writer_truncate_empties_the_wal() {
         let (dir, store) = seeded("store-truncate-writer");
-        let path = dir.join(".codegraph/tessera.db");
+        let path = dir.join(".ccting/ccting.db");
         assert!(wal_len(&path) > 0);
 
         assert_eq!(store.truncate_wal(), TruncateOutcome::Checkpointed);
@@ -19,7 +19,7 @@ mod integration {
     #[test]
     fn zit_open_write_transaction_is_refused() {
         let (dir, store) = seeded("store-truncate-transaction");
-        let path = dir.join(".codegraph/tessera.db");
+        let path = dir.join(".ccting/ccting.db");
         let (before, outcome, after) = store
             .write_transaction(|_rows| {
                 let before = wal_len(&path);
@@ -37,7 +37,7 @@ mod integration {
     #[test]
     fn zit_reader_is_refused_and_leaves_the_wal() {
         let (dir, _writer) = seeded("store-truncate-reader");
-        let path = dir.join(".codegraph/tessera.db");
+        let path = dir.join(".ccting/ccting.db");
         assert!(wal_len(&path) > 0);
         let reader = Store::open_reader(&path).unwrap();
         let before = wal_len(&path);

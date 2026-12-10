@@ -62,9 +62,9 @@ fn stale_layer_display_names_the_layer_and_both_revisions() {
 #[test]
 fn messages_say_what_failed() {
     let none = StoreError::NoIndex {
-        path: PathBuf::from("/p/tessera.db"),
+        path: PathBuf::from("/p/ccting.db"),
     };
-    assert_eq!(none.to_string(), "no index at /p/tessera.db");
+    assert_eq!(none.to_string(), "no index at /p/ccting.db");
     let version = StoreError::SchemaVersion {
         found: 0,
         expected: 1,
@@ -144,11 +144,11 @@ fn a_kit_error_is_the_source() {
 #[test]
 fn an_unreadable_file_names_its_path_and_reason() {
     let err = StoreError::Unreadable {
-        path: PathBuf::from("/p/tessera.db"),
+        path: PathBuf::from("/p/ccting.db"),
         reason: "Is a directory".into(),
     };
     assert_eq!(
         err.to_string(),
-        "cannot read the index at /p/tessera.db: Is a directory"
+        "cannot read the index at /p/ccting.db: Is a directory"
     );
 }

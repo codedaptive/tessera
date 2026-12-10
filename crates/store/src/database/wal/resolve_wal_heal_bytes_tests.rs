@@ -1,4 +1,4 @@
-//! `resolve_wal_heal_bytes`: `CODEGRAPH_WAL_HEAL_MB` read as JavaScript's `Number()` reads it (fork
+//! `resolve_wal_heal_bytes`: `CCTING_WAL_HEAL_MB` read as JavaScript's `Number()` reads it (fork
 //! `resolveWalHealBytes`), floored to bytes; anything not a finite positive number is the 64 MiB default.
 
 use super::resolve_wal_heal_bytes::resolve_wal_heal_bytes;

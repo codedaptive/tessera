@@ -18,7 +18,7 @@ mod integration {
     #[test]
     fn zit_idle_readers_do_not_pin_the_wal() {
         let (dir, writer) = writer("fold-idle-readers");
-        let path = dir.join(".codegraph/tessera.db");
+        let path = dir.join(".ccting/ccting.db");
         let first = Store::open_reader(&path).unwrap();
         let second = Store::open_reader(&path).unwrap();
         assert_eq!(first.metadata("fold-payload").unwrap(), None);
@@ -67,7 +67,7 @@ mod integration {
     #[test]
     fn zit_a_reader_cannot_fold() {
         let (dir, _writer) = writer("fold-reader-refused");
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         assert!(matches!(reader.fold_wal(), Err(StoreError::ReadOnly)));
     }
 }

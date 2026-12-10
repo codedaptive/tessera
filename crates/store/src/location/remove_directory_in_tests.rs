@@ -8,12 +8,12 @@ mod integration {
     fn zit_removes_only_the_requested_folder() {
         let root = TestDir::new("remove-directory-in");
         std::fs::create_dir(root.join("idx")).unwrap();
-        std::fs::create_dir(root.join(".codegraph")).unwrap();
-        std::fs::write(root.join(".codegraph/keep"), b"keep").unwrap();
+        std::fs::create_dir(root.join(".ccting")).unwrap();
+        std::fs::write(root.join(".ccting/keep"), b"keep").unwrap();
         remove_directory_in(root.path(), Some("idx")).unwrap();
         assert!(!root.join("idx").exists());
         assert_eq!(
-            std::fs::read(root.join(".codegraph/keep")).unwrap(),
+            std::fs::read(root.join(".ccting/keep")).unwrap(),
             b"keep"
         );
     }
