@@ -16,8 +16,9 @@ use shared::git::default_vcs;
 /// `stats` gets two counts, each added to what it holds: `unsupported_by_extension`, the visible files rejected by
 /// `is_source_file` with a nonempty `path.extname` (ignored or excluded files do not contribute), and
 /// `ignored_paths`, the paths left out because something ignores or excludes them, a folder matched whole counting
-/// once. On a root git lists, the walk's count is matched except inside embedded repos and submodules, where only the
-/// listed files their rules drop count, not the ignored untracked paths beside them.
+/// once. On a root git lists, the walk's count is matched, embedded repos and submodules included (each repo's ignored
+/// listing is read), except inside an embedded repo: the walk also counts a path a root rule matches, which git does
+/// not, and git also applies that repo's own `info/exclude` and `core.excludesFile`, which the walk does not.
 /// To match the fork's loop boundary, the fallback's final `include` union adds no progress events or counts;
 /// a file accepted during the walk is still reported there. Git-side includes are part of the acceptance loop.
 pub fn scan_directory_with_options(

@@ -85,6 +85,30 @@ fn ignored_tally_git_and_walk_count_the_same_tree_and_keep_included_files() {
 }
 
 #[test]
+fn ignored_tally_git_counts_ignored_paths_inside_an_embedded_repo_as_the_walk_does() {
+    let tree = TempDir::new("ignored-tally-embedded-both");
+    let parked = TempDir::new("ignored-tally-embedded-parked-git");
+    let root = &tree.path;
+    git(root, &["init", "-q"]);
+    write(root, ".gitignore", "*.log\n");
+    write(root, "root.log", "x");
+    write(root, "libs/inner/.gitignore", "*.tmp\nout/\n");
+    for path in ["libs/inner/a.ts", "libs/inner/x.tmp", "libs/inner/out/a.ts", "libs/inner/out/sub/b.ts"] {
+        write(root, path, "x");
+    }
+    git(&root.join("libs/inner"), &["init", "-q"]);
+
+    let mut git_stats = ScanSkipStats::default();
+    scan_directory_with_options(root, &ScanConfig::default(), None, Some(&mut git_stats));
+    fs::rename(root.join(".git"), parked.path.join(".git")).unwrap();
+    let mut walk_stats = ScanSkipStats::default();
+    scan_directory_with_options(root, &ScanConfig::default(), None, Some(&mut walk_stats));
+    fs::rename(parked.path.join(".git"), root.join(".git")).unwrap();
+    assert_eq!(walk_stats.ignored_paths, 3, "walk counts root and embedded ignored paths");
+    assert_eq!(git_stats.ignored_paths, 3, "git counts root and embedded ignored paths");
+}
+
+#[test]
 fn ignored_tally_git_include_ignored_counts_only_the_unheld_sibling() {
     let tree = TempDir::new("ignored-tally-embedded");
     let root = &tree.path;
