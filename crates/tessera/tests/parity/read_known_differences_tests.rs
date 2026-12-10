@@ -18,7 +18,7 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         ids,
         [
             "1", "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "15", "16", "18", "19",
-            "20", "21", "22", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34"
+            "20", "21", "22", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35"
         ]
     );
     assert_eq!(
@@ -101,6 +101,16 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         assert_eq!(rows[index].normalise, None, "row {index}");
         assert_eq!(rows[index].answers, [pattern], "row {index}");
     }
+    assert_eq!(rows[28].normalise, None);
+    assert_eq!(
+        rows[28].answers,
+        [
+            "blast/base@corpus",
+            "blast/base-depth1@corpus",
+            "blast/base-strict@corpus",
+            "blast/base-markdown@corpus"
+        ]
+    );
     let listed = [&rows[3], &rows[5], &rows[7], &rows[11], &rows[12]];
     assert!(listed
         .iter()

@@ -340,8 +340,9 @@ handled one of two ways (`known_difference.rs`):
   `"builtWithVersion":"1.6.2"`; both `<from>` values follow the workspace version, which
   `read_known_differences_tests` checks; they are normalise rows, not an `answers:` row, so the answer's node, edge
   and per-kind counts are still compared; the language samples compare no `status -j` answer today), and row 21, the
-  Rust sample's status edge total (`**Total edges:** 1060` to `**Total edges:** 951`, Tessera better: we improve and fix only Swift, Rust and the Apple languages (Objective-C). It keeps the calls inside macro bodies that extract's Tessera-side reader adds
-  (crates/extract/src/rust_macro_calls/), which the fork's kernel skips, and it links the two function-value references `.map(Prerelease::new)` and `.map(BuildMetadata::new)` in `three_versions` (fuzz/sort_version.rs), which the kernel pin reads and the fork's kernel does not, a known difference because it comes only from the kernel pin), and row 22, the unlinked-callers note Tessera appends after a blank line to a
+  Rust sample's status edge total (`**Total edges:** 1060` to `**Total edges:** 951`, Tessera better: we improve and fix only Swift, Rust and the Apple languages (Objective-C). It keeps the calls inside macro bodies, which the kernel reads in the arguments of expression macros
+  (kernel/src/rustlang.rs:1063-1080) and extract's Tessera-side reader adds for the other macros
+  (crates/extract/src/rust_macro_calls/), and which the fork's kernel skips, and it links the two function-value references `.map(Prerelease::new)` and `.map(BuildMetadata::new)` in `three_versions` (fuzz/sort_version.rs), which the kernel pin reads and the fork's kernel does not, a known difference because it comes only from the kernel pin), and row 22, the unlinked-callers note Tessera appends after a blank line to a
   `callers` answer with no callers. Row 22 is a `\R` regex mapped to nothing and run on every Tessera answer, any
   tool and any language sample; it drops only a block of the note's shape, which shows in `codegraph_callers`
   answers (MCP text, and the CLI `callers` text once server's cli-nav prints it) that print
@@ -374,10 +375,17 @@ handled one of two ways (`known_difference.rs`):
   fork's 1185); the fork 4fdda779 makes that rewrite only for Kotlin and TypeScript/JavaScript receiver chains. Status
   is not a core answer, so the row changes its label from REPORTED to KNOWN. Each of rows 29 to 33 excuses its whole
   answer, so a later difference in it also reads KNOWN until the row is narrowed.
-  No row covers the answers that row 21's macro-body edges change. In the Rust impact/type-depth1 answer and the
-  mootx01-ce blast/base, base-depth1, base-strict, base-markdown and near-base-json answers, the core entries are the
-  same on both sides: only blast's area label, the order of seedNames and impact's section order differ, and none of
-  those is an entry, so the judge gives Same. The grep and suspects answers are reported, never failed.
+  Row 35 excuses the blast changed-area hub label, `p` in Tessera against `remove_redundant_codex_direct_entry_from`
+  in the fork, in blast/base, blast/base-depth1, blast/base-strict and blast/base-markdown at corpus 4e076e80.
+  blast/near-base-json has no `p` header and keeps its judged verdict. Both tools rank the hub by the same rule: the
+  area's seeds ordered behavioural first, then by in-degree descending, then by name
+  (crates/tool-blast/src/blast/area_signal.rs:58-63, the label taken at :83). Tessera counts 8 more callers of `p`,
+  the calls inside the assert!/assert_eq! arguments of codex_memory.rs's own test functions, which its kernel reads
+  (kernel/src/rustlang.rs:1063-1080) and the fork's kernel does not. The row excuses each whole answer, so a second
+  difference in those four answers also reads KNOWN until the row is narrowed.
+  No row covers the Rust impact/type-depth1 answer, which row 21's macro-body edges change: its core entries are the
+  same on both sides, only impact's section order differs, and that is not an entry, so the judge gives Same.
+  The grep and suspects answers are reported, never failed.
   Rows 2, 4, 6, 15, 16, 19, 20 and 34 name known causes and match no answer yet (`answers:-`); a lane fills the
   patterns when Tessera's answers show where they land. Row 34 is the CLI `impact` form, text and `-j` alike, with a
   `--depth` that parses as NaN: Tessera sends no depth, so codegraph_impact walks its default 2
