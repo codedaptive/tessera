@@ -55,11 +55,23 @@ job_line() {
 yes_no() { if "$@" >/dev/null 2>&1; then echo yes; else echo no; fi; }
 
 # side_env <run-dir>: the adapter's environment for a run folder (its own state dir and HOME). Makes nothing;
-# make_side_dirs creates the two folders once the run folder is fresh.
+# make_side_dirs creates the two folders once the run folder is fresh and, when $SIDE is tessera, writes the home's
+# ccting off switch (ccting_config). Fails when a folder or the file cannot be made.
 side_env() {
   export PARITY_FORK="$PARITY_WORK/fork" PARITY_STATE="$1/state" PARITY_HOME="$1/home"
 }
-make_side_dirs() { mkdir "$PARITY_STATE" && mkdir "$PARITY_HOME"; }
+make_side_dirs() {
+  mkdir "$PARITY_STATE" && mkdir "$PARITY_HOME" || return 1
+  [ "$SIDE" != tessera ] || ccting_config "$PARITY_HOME"
+}
+
+# ccting_config <home>: writes <home>/.config/ccting/config.toml holding `savings_line = false`, Ting's off switch for
+# its tokens-saved line (server spec rule 27); parity runs set it (rule 30), so no answer carries the line. Ting reads
+# it under XDG_CONFIG_HOME when that is set, and every Ting launch sets XDG_CONFIG_HOME=<home>/.config beside HOME.
+# For Ting's side only. Fails when the folder or the file cannot be made.
+ccting_config() {
+  mkdir -p "$1/.config/ccting" && printf 'savings_line = false\n' >"$1/.config/ccting/config.toml"
+}
 
 # require_release_bin <who>: returns 0 when TESSERA_BIN is an executable file with no local symbol; else prints one
 # line on stderr and returns 3, the adapter's "not built" code. A counted run is judged on the binary users get, so a debug build is refused.

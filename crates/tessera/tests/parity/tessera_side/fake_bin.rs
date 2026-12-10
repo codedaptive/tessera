@@ -1,6 +1,6 @@
 //! The fake TESSERA_BIN: a shell script under `<root>/fake` that logs each call (argv, physical cwd, HOME,
-//! CCTING_STATE_DIR, CCTING_PROJECT_IDLE_TIMEOUT_MS, CCTING_BUILDER_COLD_BUILD_DELAY_MS and
-//! CCTING_BUILDER_EXIT_GRACE_MS) to `fake/log` and answers from files the test writes there: `reply.<n>`/`code.<n>` for the
+//! CCTING_STATE_DIR, CCTING_PROJECT_IDLE_TIMEOUT_MS, CCTING_BUILDER_COLD_BUILD_DELAY_MS,
+//! CCTING_BUILDER_EXIT_GRACE_MS, XDG_CONFIG_HOME and CODETEAM_SESSION) to `fake/log` and answers from files the test writes there: `reply.<n>`/`code.<n>` for the
 //! n-th call, else `reply`/`code`. The n-th call waits before logging while `hold.<n>` exists; after
 //! logging, `delay.<n>` delays the call that many seconds before it answers; `daemon ...` sources `stop.sh`
 //! when present, then exits 0.
@@ -21,6 +21,8 @@ state=${CCTING_STATE_DIR-<unset>}
 idle=${CCTING_PROJECT_IDLE_TIMEOUT_MS-<unset>}
 delay=${CCTING_BUILDER_COLD_BUILD_DELAY_MS-<unset>}
 grace=${CCTING_BUILDER_EXIT_GRACE_MS-<unset>}
+xdg=${XDG_CONFIG_HOME-<unset>}
+session=${CODETEAM_SESSION-<unset>}
 "
 for a in "$@"; do
   rec="${rec}arg=$a

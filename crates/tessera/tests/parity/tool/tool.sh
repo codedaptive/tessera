@@ -37,7 +37,8 @@
 # PARITY_COLD_BUILD_DELAY_MS (holds each cold build open that long, so a queue can be observed; handed to the builder
 # as the fork's CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS and Tessera's CCTING_BUILDER_COLD_BUILD_DELAY_MS, and the hold
 # takes effect only where that builder reads it). Every Tessera child also runs with CCTING_STATE_DIR (its state dir)
-# and CCTING_BUILDER_EXIT_GRACE_MS=0, so its builder exits at stop.
+# and CCTING_BUILDER_EXIT_GRACE_MS=0, so its builder exits at stop, with XDG_CONFIG_HOME=PARITY_HOME/.config, so its
+# config is the sandbox's, and without CODETEAM_SESSION, so it keeps no savings log and counts no session.
 # Tessera: TESSERA_BIN (executable regular file), optional TESSERA_COMMIT (version label; otherwise binary sha256).
 # PARITY_READY_TIMEOUT_S (default 1200) bounds Tessera's `init -y .` run (the index verb);
 # PARITY_CALL_TIMEOUT_S (default 120) bounds each other Tessera call; PARITY_STOP_TIMEOUT_S (default 20) bounds its whole

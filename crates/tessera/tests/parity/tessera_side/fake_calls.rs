@@ -16,6 +16,8 @@ pub fn fake_calls(root: &Path) -> Vec<FakeCall> {
                 idle: String::new(),
                 delay: String::new(),
                 grace: String::new(),
+                xdg: String::new(),
+                session: String::new(),
                 args: vec![],
             };
             for line in record.lines() {
@@ -27,6 +29,8 @@ pub fn fake_calls(root: &Path) -> Vec<FakeCall> {
                     "idle" => call.idle = value.to_string(),
                     "delay" => call.delay = value.to_string(),
                     "grace" => call.grace = value.to_string(),
+                    "xdg" => call.xdg = value.to_string(),
+                    "session" => call.session = value.to_string(),
                     _ => call.args.push(value.to_string()),
                 }
             }

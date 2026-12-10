@@ -25,8 +25,10 @@
 #      tree reads CODEGRAPH_STATE_DIR), the same three CODEGRAPH_ ones (tool/fork.sh's and tool/tessera.sh's
 #      sandbox, without their ALLOW_UNSAFE_NODE and BUILDER_EXIT_GRACE_MS: the fork at 4fdda779 refuses only a Node
 #      below 20, and the exit grace tunes the server's builder, left at its default here); every other CODEGRAPH_*,
-#      CCTING_* and TESSERA_* variable is removed. Telemetry, Do Not Track and the update check off are the fork's one
-#      non-default; Tessera reads none of them.
+#      CCTING_* and TESSERA_* variable, and CODETEAM_SESSION, is removed. Telemetry, Do Not Track and the update check
+#      off are the fork's one non-default; Tessera reads none of them. Tessera's runs also get XDG_CONFIG_HOME under
+#      their HOME, which holds .config/ccting/config.toml turning its tokens-saved line off (ccting_config,
+#      bin/lib.sh; server spec rules 27 and 30), as every parity run of Tessera does.
 #      Measured: wall (node's millisecond clock around the command; macOS `date` has whole seconds), user and sys
 #      CPU and peak memory, load before and after (sysctl -n vm.loadavg), and files, nodes and edges from the
 #      summary lines both tools print (`Indexed <n> files`, `<n> nodes, <n> edges`; `-` when absent). The fork's CPU
@@ -90,7 +92,8 @@ cold_run() {
   e="$dir/run-$1-$2"
   SIDE=$2
   side_env "$r"
-  mkdir "$r" "$r/home" "$r/state" "$e" && cp -R "$run/clone" "$r/repo" || { echo "done-4: cannot make run $1" >&2; exit 1; }
+  mkdir "$r" "$r/home" "$r/state" "$e" && cp -R "$run/clone" "$r/repo" &&
+    { [ "$2" = fork ] || ccting_config "$r/home"; } || { echo "done-4: cannot make run $1" >&2; exit 1; }
   if [ "$2" = fork ]; then
     set -- "$1" "$2" node "$PARITY_FORK/dist/bin/codegraph.js" init -y .
   else
@@ -110,12 +113,13 @@ cold_run() {
   (
     cd "$r/repo" || exit 1
     for v in $(env | awk -F= '/^(CODEGRAPH|CCTING|TESSERA)_[A-Za-z0-9_]*=/ { print $1 }'); do unset "$v"; done
+    unset CODETEAM_SESSION
     if [ "$side" = fork ]; then
       set -- CODEGRAPH_STATE_DIR="$r/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 "$@"
     else
       # The three CODEGRAPH_ names are the pre-0.2.0 bridge: Tessera on this tree still reads CODEGRAPH_STATE_DIR.
-      set -- CCTING_STATE_DIR="$r/state" CCTING_TELEMETRY=0 CCTING_NO_UPDATE_CHECK=1 \
-        CODEGRAPH_STATE_DIR="$r/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 "$@"
+      set -- XDG_CONFIG_HOME="$r/home/.config" CCTING_STATE_DIR="$r/state" CCTING_TELEMETRY=0 \
+        CCTING_NO_UPDATE_CHECK=1 CODEGRAPH_STATE_DIR="$r/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 "$@"
     fi
     exec /usr/bin/time -l -o "$e/time.txt" sh -c '"$@"; echo $? >"$0"' "$e/exit" \
       env HOME="$r/home" NO_COLOR=1 DO_NOT_TRACK=1 "$@"
@@ -184,8 +188,9 @@ else
     # The settings line's "and the same three CODEGRAPH_ ones" is the pre-0.2.0 bridge (cold_run's env).
     echo "# settings, both sides: a fresh HOME and state dir per run, NO_COLOR=1 DO_NOT_TRACK=1; fork:" \
       "CODEGRAPH_STATE_DIR CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1; tessera: CCTING_STATE_DIR" \
-      "CCTING_TELEMETRY=0 CCTING_NO_UPDATE_CHECK=1 and the same three CODEGRAPH_ ones;" \
-      "no other CODEGRAPH_*, CCTING_* or TESSERA_* variable"
+      "CCTING_TELEMETRY=0 CCTING_NO_UPDATE_CHECK=1 and the same three CODEGRAPH_ ones, XDG_CONFIG_HOME under its" \
+      "HOME, whose ccting config.toml sets savings_line = false;" \
+      "no other CODEGRAPH_*, CCTING_* or TESSERA_* variable, and no CODETEAM_SESSION"
     echo "# telemetry, Do Not Track and the update check off are the fork's one non-default;" \
       "Tessera reads none of them"
     echo "# CPU and peak: fork: user and sys CPU and ru_maxrss of the init tree (/usr/bin/time -l); tessera: user" \

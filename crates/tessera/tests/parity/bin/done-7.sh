@@ -13,10 +13,12 @@
 #
 # Environment: TESSERA_BIN, a built release binary (require_release_bin, bin/lib.sh: anything else is refused, exit 3,
 # before anything is made; this script never builds Tessera). Every ccting call runs under `env -i` with only PATH,
-# HOME=DIR/home, CCTING_STATE_DIR=DIR/state (the state socket's folder), TMPDIR=DIR/tmp, NO_COLOR=1,
-# CCTING_TELEMETRY=0, DO_NOT_TRACK=1, CCTING_NO_UPDATE_CHECK=1 and CCTING_BUILDER_EXIT_GRACE_MS=0 (until Ting 0.2.0,
-# each CCTING_ one also under its CODEGRAPH_ name: side below), so the run's server, registry and indexes are its own
-# and the real home is never touched; its cwd is the row's fixture root.
+# HOME=DIR/home, XDG_CONFIG_HOME=DIR/home/.config, CCTING_STATE_DIR=DIR/state (the state socket's folder),
+# TMPDIR=DIR/tmp, NO_COLOR=1, CCTING_TELEMETRY=0, DO_NOT_TRACK=1, CCTING_NO_UPDATE_CHECK=1 and
+# CCTING_BUILDER_EXIT_GRACE_MS=0 (until Ting 0.2.0, each CCTING_ one also under its CODEGRAPH_ name: side below), so
+# the run's server, registry, indexes and config are its own, no CODETEAM_SESSION reaches it, and the real home is
+# never touched; DIR/home/.config/ccting/config.toml turns the tokens-saved line off (ccting_config, bin/lib.sh). Its
+# cwd is the row's fixture root.
 #
 # Off macOS (no Darwin or no /usr/bin/sandbox-exec) nothing is driven: with --drive-only the reason is printed (exit
 # 6); else the Rust step runs with PARITY_DONE_7_NOT_RUN set to the reason, so it judges every answer NOT RUN and
@@ -108,12 +110,13 @@ confine() {
     -f "$served/deny-codegraph.sb" "$@"
 }
 # side <plain|sandboxed> <root> <args...>: ccting with <args> in this run's own environment, cwd <root>; sandboxed
-# runs it under the profile for <root>. The CODEGRAPH_ names on the third and fourth lines are the pre-0.2.0
+# runs it under the profile for <root>. The CODEGRAPH_ names on the last two lines are the pre-0.2.0
 # bridge: ccting on this tree still reads the ones for settings it has
 # (not telemetry or the update check).
 side() {
   _side=$1 _root=$2; shift 2
-  set -- env -i PATH="$PATH" HOME="$dir/home" CCTING_STATE_DIR="$dir/state" TMPDIR="$dir/tmp" NO_COLOR=1 \
+  set -- env -i PATH="$PATH" HOME="$dir/home" XDG_CONFIG_HOME="$dir/home/.config" CCTING_STATE_DIR="$dir/state" \
+    TMPDIR="$dir/tmp" NO_COLOR=1 \
     CCTING_TELEMETRY=0 DO_NOT_TRACK=1 CCTING_NO_UPDATE_CHECK=1 CCTING_BUILDER_EXIT_GRACE_MS=0 \
     CODEGRAPH_STATE_DIR="$dir/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 \
     CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 "$TESSERA_BIN" "$@"
@@ -164,7 +167,8 @@ trap 'finish $?' 0
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
-mkdir "$ev" "$ev/control" "$dir/home" "$dir/state" "$dir/tmp" "$dir/repos" "$fixture" || fail "cannot make $dir"
+mkdir "$ev" "$ev/control" "$dir/home" "$dir/state" "$dir/tmp" "$dir/repos" "$fixture" && ccting_config "$dir/home" ||
+  fail "cannot make $dir"
 
 # 1. The fixture, its un-indexed template, and its index.
 mkdir -p "$fixture/src/app" || fail "cannot make $fixture/src"

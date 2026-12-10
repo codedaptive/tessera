@@ -71,13 +71,14 @@ export CODEGRAPH_MCP_TOOLS="$CCTING_MCP_TOOLS"
 
 fact() { printf '%s\t%s\n' "$1" "$2" >>"$answers/facts.tsv"; }
 
-# ting <args...>: the release binary in the repo, under tool/tessera.sh's sandbox environment (the run's HOME and
-# state dir, so `tool stop` stops the server it starts). Not `tool cli`: the adapter unwraps botlink's MCP result to
-# its text and gives its child no stdin, and this check judges the raw result and feeds parse-check its stdin. Each
-# CCTING_ variable is also set as CODEGRAPH_ with the same value: the pre-0.2.0 bridge, for a Ting that reads the old
-# names.
+# ting <args...>: the release binary in the repo, under tool/tessera.sh's sandbox environment (the run's HOME, with
+# XDG_CONFIG_HOME under it, and state dir, so `tool stop` stops the server it starts; no CODETEAM_SESSION). Not
+# `tool cli`: the adapter unwraps botlink's MCP result to its text and gives its child no stdin, and this check judges
+# the raw result and feeds parse-check its stdin. Each CCTING_ variable is also set as CODEGRAPH_ with the same value:
+# the pre-0.2.0 bridge, for a Ting that reads the old names.
 ting() {
-  (cd "$repo" && env HOME="$PARITY_HOME" CCTING_STATE_DIR="$PARITY_STATE" CODEGRAPH_STATE_DIR="$PARITY_STATE" \
+  (cd "$repo" && env -u CODETEAM_SESSION HOME="$PARITY_HOME" XDG_CONFIG_HOME="$PARITY_HOME/.config" \
+    CCTING_STATE_DIR="$PARITY_STATE" CODEGRAPH_STATE_DIR="$PARITY_STATE" \
     NO_COLOR=1 CCTING_TELEMETRY=0 CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 CCTING_NO_UPDATE_CHECK=1 \
     CODEGRAPH_NO_UPDATE_CHECK=1 CCTING_BUILDER_EXIT_GRACE_MS=0 CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 "$TESSERA_BIN" "$@")
 }
