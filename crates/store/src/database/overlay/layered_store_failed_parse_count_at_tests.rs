@@ -1,6 +1,6 @@
 //! `FailedParseCountAt for LayeredStore`: a shadowed path answers from the overlay, any other from the base.
 
-mod integration {
+pub(super) mod integration {
     use std::collections::BTreeMap;
 
     use ::shared::{ExtractionError, FileRecord, Severity};
@@ -15,6 +15,61 @@ mod integration {
             message: "parse error".into(), file_path: None, line: None, column: None, severity: Severity::Warning, code: Some("parse_error".into()),
         };
         FileRecord { errors: Some(vec![error]), ..file(path, hash) }
+    }
+
+    pub(in crate::database::overlay) fn extension_stack() -> (crate::test_dir::TestDir, LayeredStore) {
+        let (dir, base) = writer("layered-extension-at");
+        let marked = |path: &str, code: &str| FileRecord {
+            node_count: if code == "no_extractor" { 0 } else { 1 },
+            errors: Some(vec![ExtractionError { message: "extraction".into(), file_path: None, line: None, column: None, severity: Severity::Warning, code: Some(code.into()) }]),
+            ..file(path, path)
+        };
+        base.write_batch(&StoreBatch { files: &[marked("a.py", "no_extractor"), marked("b.rb", "fallback_only"), marked("keep.RS", "no_extractor"), marked("keep.TS", "fallback_only"), marked("x.py", "no_extractor"), marked("x.rb", "fallback_only")], ..Default::default() }).unwrap();
+        let middle = LayeredStore::create(&dir.join("middle.db"), Box::new(base)).unwrap();
+        middle.overlay.write_batch(&StoreBatch { files: &[file("a.py", "clean"), marked("m.rs", "no_extractor"), marked("m.ts", "fallback_only"), marked("x.rs", "no_extractor"), marked("x.ts", "fallback_only")], ..Default::default() }).unwrap();
+        middle.overlay.write_transaction(|rows| {
+            for path in ["b.rb", "x.py", "x.rb"] {
+                rows.insert("path_tombstones", BTreeMap::from([("path".into(), TypedValue::Text(path.into()))])).map_err(StoreError::Kit)?;
+            }
+            Ok(())
+        }).unwrap();
+        let top = LayeredStore::create(&dir.join("top.db"), Box::new(middle)).unwrap();
+        top.overlay.write_batch(&StoreBatch { files: &[marked("top.GO", "no_extractor"), marked("top.JS", "fallback_only")], ..Default::default() }).unwrap();
+        (dir, top)
+    }
+
+    #[test]
+    fn zit_layered_no_extractor_counts_by_extension_at() {
+        let (_dir, top) = extension_stack();
+        let cases: &[(&[&str], &[(&str, usize)])] = &[
+            (&[], &[]), (&["a.py", "b.rb", "missing.rs"], &[]),
+            (&["keep.RS", "m.rs", "m.rs", "top.GO"], &[("go", 1), ("rs", 2)]),
+            (&["x.py", "x.rs"], &[("rs", 1)]),
+        ];
+        let mut failures = Vec::new();
+        for (paths, expected) in cases {
+            let expected: BTreeMap<String, usize> = expected.iter().map(|(k, v)| (k.to_string(), *v)).collect();
+            let actual = top.no_extractor_counts_by_extension_at(paths).unwrap();
+            if actual != expected { failures.push(format!("{paths:?}: expected {expected:?}, got {actual:?}")); }
+        }
+        assert!(failures.is_empty(), "failed rows: {failures:?}");
+    }
+
+    #[test]
+    fn zit_layered_fallback_only_counts_by_extension_at() {
+        let (_dir, top) = extension_stack();
+        let cases: &[(&[&str], &[(&str, usize)])] = &[
+            (&[], &[]), (&["a.py", "b.rb", "missing.ts"], &[]),
+            (&["keep.TS", "m.ts", "m.ts", "top.JS"], &[("js", 1), ("ts", 2)]),
+            (&["x.rb", "x.ts"], &[("ts", 1)]),
+        ];
+        let mut failures = Vec::new();
+        for (paths, expected) in cases {
+            let expected: BTreeMap<String, usize> = expected.iter().map(|(k, v)| (k.to_string(), *v)).collect();
+            let actual = top.fallback_only_counts_by_extension_at(paths).unwrap();
+            if actual != expected { failures.push(format!("{paths:?}: expected {expected:?}, got {actual:?}")); }
+        }
+        assert!(failures.is_empty(), "failed rows: {failures:?}");
     }
 
     #[test]

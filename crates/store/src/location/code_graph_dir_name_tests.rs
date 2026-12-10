@@ -10,7 +10,7 @@ fn environment_case(configured: Option<&OsStr>, expected: &str) -> Output {
     let mut command = Command::new(std::env::current_exe().expect("test executable"));
     command
         .args(["--exact", CHILD, "--nocapture", "--test-threads=1"])
-        .env("TESSERA_DIR_NAME_EXPECTED", expected)
+        .env("CCTING_DIR_NAME_EXPECTED", expected)
         .env_remove("CCTING_DIR");
     if let Some(value) = configured {
         command.env("CCTING_DIR", value);
@@ -31,7 +31,7 @@ fn environment_case(configured: Option<&OsStr>, expected: &str) -> Output {
 
 #[test]
 fn public_environment_child() {
-    let Ok(expected) = std::env::var("TESSERA_DIR_NAME_EXPECTED") else {
+    let Ok(expected) = std::env::var("CCTING_DIR_NAME_EXPECTED") else {
         return;
     };
     let dirname: fn() -> String = crate::location::code_graph_dir_name;

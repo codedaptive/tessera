@@ -6,7 +6,7 @@
 //! apart, and the names with the largest by-name answers are listed.
 //!
 //! Run it by hand, one test at a time (the validation target builds in release): `make zone-test-one
-//! DIR=crates/tessera/tests/validation CARGO_TEST_ARGS="-- --ignored --nocapture --test-threads=1 store_perf"`. `TESSERA_PERF_SRC` names another tree to copy instead of
+//! DIR=crates/tessera/tests/validation CARGO_TEST_ARGS="-- --ignored --nocapture --test-threads=1 store_perf"`. `CCTING_PERF_SRC` names another tree to copy instead of
 //! each workspace crate's `src/`.
 
 use std::collections::hash_map::DefaultHasher;
@@ -148,7 +148,7 @@ fn measure(label: &str, bounds: MemoBounds) {
     println!("== {label}");
     let dir = std::env::temp_dir().join(format!("tessera-store-perf-{label}-{}", std::process::id()));
     let root = dir.join("root");
-    if let Some(source) = std::env::var_os("TESSERA_PERF_SRC") {
+    if let Some(source) = std::env::var_os("CCTING_PERF_SRC") {
         copy_tree(Path::new(&source), &root.join("src"));
     } else {
         for entry in std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()).expect("read crates") {

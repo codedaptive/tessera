@@ -12,7 +12,7 @@ use crate::wal_heal::{run_child, wal_len};
 
 #[test]
 fn cold_build_crash_child() {
-    let Some(path) = std::env::var_os("TESSERA_COLD_BUILD_CRASH_PATH") else {
+    let Some(path) = std::env::var_os("CCTING_COLD_BUILD_CRASH_PATH") else {
         return;
     };
     let store = Store::open_writer(Path::new(&path)).unwrap();
@@ -39,7 +39,7 @@ fn zit_cold_build_crash_reopens_committed_rows() {
     let path = dir.index();
     Store::open_writer(&path).unwrap().close().unwrap();
     let stdout = run_child("cold_build_crash::cold_build_crash_child", |child| {
-        child.env("TESSERA_COLD_BUILD_CRASH_PATH", &path);
+        child.env("CCTING_COLD_BUILD_CRASH_PATH", &path);
     });
     assert!(
         stdout.contains("cold-build-child-committed"),

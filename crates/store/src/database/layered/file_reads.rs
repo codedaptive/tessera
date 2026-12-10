@@ -1,10 +1,13 @@
 //! `FileReads`: file records and file-level lookups.
 
+use std::collections::BTreeMap;
+
 use ::shared::{FileRecord, Node};
 
 use crate::database::base::store_error::StoreError;
 use crate::database::counts::is_fallback_only::is_fallback_only;
 use crate::database::counts::is_no_extractor::is_no_extractor;
+use crate::database::counts::tally_by_extension::tally_by_extension;
 use crate::database::explore::DominantFileResult;
 
 /// The file reads readers make today: resolve-base's `StoreContext` (crates/resolve-base/src/store_context),
@@ -43,5 +46,19 @@ pub trait FileReads {
     /// its layers' counts.
     fn fallback_only_count(&self) -> Result<usize, StoreError> {
         Ok(self.all_files()?.iter().filter(|file| is_fallback_only(file)).count())
+    }
+
+    /// The files `no_extractor_count` counts, keyed by lowercase extension (`extension_key`); a file with no
+    /// extension is left out. This default decodes every file of `all_files`, so implementors outside store compile
+    /// unchanged; `Store` decodes only the rows its prefilter keeps, and `LayeredStore` merges its layers' maps.
+    fn no_extractor_counts_by_extension(&self) -> Result<BTreeMap<String, usize>, StoreError> {
+        Ok(tally_by_extension(self.all_files()?.iter().filter(|file| is_no_extractor(file))))
+    }
+
+    /// The files `fallback_only_count` counts, keyed by lowercase extension (`extension_key`); a file with no
+    /// extension is left out. This default decodes every file of `all_files`, so implementors outside store compile
+    /// unchanged; `Store` decodes only the rows its prefilter keeps, and `LayeredStore` merges its layers' maps.
+    fn fallback_only_counts_by_extension(&self) -> Result<BTreeMap<String, usize>, StoreError> {
+        Ok(tally_by_extension(self.all_files()?.iter().filter(|file| is_fallback_only(file))))
     }
 }

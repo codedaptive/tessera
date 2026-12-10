@@ -16,9 +16,6 @@ fn writes_the_exact_supplied_default_and_upgrades_generated_variants() {
         " \n# Ting data files custom header\n*.db\n",
         "\u{feff}# Ting data files\nccting.db\n",
         "# Ting data files\n\u{0085}*\n",
-        "# CodeGraph data files\nccting.db\n",
-        " \n# CodeGraph data files\nccting.db\n",
-        "\u{feff}# CodeGraph data files\nccting.db\n",
     ] {
         std::fs::write(&path, stale).unwrap();
         assert!(ensure_gitignore(&path));
@@ -36,6 +33,9 @@ fn preserves_user_text_and_generated_text_with_a_bare_wildcard() {
         "# Ting data files\r\n  *  \r\n!keep\r\n",
         "# Ting data files\n\u{feff}*\u{feff}\n!keep\n",
         "# CodeGraph data files\n*\n!keep\n",
+        "# CodeGraph data files\nccting.db\n",
+        " \n# CodeGraph data files\nccting.db\n",
+        "\u{feff}# CodeGraph data files\nccting.db\n",
         DEFAULT,
     ] {
         std::fs::write(&path, keep).unwrap();

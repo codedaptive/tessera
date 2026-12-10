@@ -1,5 +1,7 @@
 //! `FileReads for Store`: the file reads on a single layer.
 
+use std::collections::BTreeMap;
+
 use ::shared::{FileRecord, Node};
 
 use super::file_reads::FileReads;
@@ -39,5 +41,13 @@ impl FileReads for Store {
 
     fn fallback_only_count(&self) -> Result<usize, StoreError> {
         Store::fallback_only_count(self)
+    }
+
+    fn no_extractor_counts_by_extension(&self) -> Result<BTreeMap<String, usize>, StoreError> {
+        Store::no_extractor_counts_by_extension(self)
+    }
+
+    fn fallback_only_counts_by_extension(&self) -> Result<BTreeMap<String, usize>, StoreError> {
+        Store::fallback_only_counts_by_extension(self)
     }
 }

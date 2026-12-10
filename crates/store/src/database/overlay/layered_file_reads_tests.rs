@@ -8,6 +8,22 @@ mod integration {
     use crate::{FileReads, LayeredStore, Store, StoreBatch, StoreError};
 
     #[test]
+    fn zit_merged_no_extractor_counts_by_extension() {
+        let (_dir, top) = super::super::layered_store_failed_parse_count_at_tests::integration::extension_stack();
+        let expected = BTreeMap::from([("go".into(), 1), ("rs".into(), 3)]);
+        assert_eq!(<LayeredStore as FileReads>::no_extractor_counts_by_extension(&top).unwrap(), expected);
+        assert_eq!(Store::no_extractor_counts_by_extension(&top.into_store()).unwrap(), expected);
+    }
+
+    #[test]
+    fn zit_merged_fallback_only_counts_by_extension() {
+        let (_dir, top) = super::super::layered_store_failed_parse_count_at_tests::integration::extension_stack();
+        let expected = BTreeMap::from([("js".into(), 1), ("ts".into(), 3)]);
+        assert_eq!(<LayeredStore as FileReads>::fallback_only_counts_by_extension(&top).unwrap(), expected);
+        assert_eq!(Store::fallback_only_counts_by_extension(&top.into_store()).unwrap(), expected);
+    }
+
+    #[test]
     fn zit_merged_fallback_only_count_shadows_both_ways() {
         let (dir, base) = writer("merged-fallback-only-count");
         let fallback = |path: &str| {

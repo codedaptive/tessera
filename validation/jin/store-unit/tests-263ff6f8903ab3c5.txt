@@ -43,8 +43,11 @@ database::base::update_changes_content_tests::a_files_update_of_only_stat_column
 database::base::update_changes_content_tests::a_files_update_touching_another_column_is_a_change
 database::base::update_changes_content_tests::index_tables_count_and_metadata_does_not
 database::base::window_busy_pause_tests::waits_double_for_five_failures_then_give_up
+database::counts::extension_key_tests::extension_key_counts_by_extension_cases
 database::counts::is_fallback_only_tests::is_fallback_only_marks_only_fallback_only_rows
 database::counts::is_no_extractor_tests::is_no_extractor_marks_only_no_extractor_rows
+database::counts::merge_extension_counts_tests::merge_counts_by_extension_cases
+database::counts::tally_by_extension_tests::tally_counts_by_extension_cases
 database::explore::default_tests::substring_default_limit_is_thirty
 database::explore::dominant_file_result_tests::dominant_result_keeps_the_two_counts
 database::explore::is_low_value_file_tests::dominant_low_value_uses_shared_wide_filter_and_exact_singular_folders

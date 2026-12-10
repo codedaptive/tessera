@@ -1,23 +1,38 @@
 //! Counts of rows, of node and edge kinds, of file languages, of parsed files per language, of files whose symbols
 //! are missing (failed to parse), of files stored with no symbols because no extractor reads them, and of files read
-//! only by the fallback walker.
+//! only by the fallback walker; the last two also by extension.
 
 pub(super) mod counts;
 pub(super) mod edge_kind_counts;
+pub(super) mod extension_key;
 pub(super) mod failed_parse_count;
 pub(super) mod fallback_only_count;
-pub(super) mod fallback_only_rows_count;
+pub(super) mod fallback_only_counts_by_extension;
+pub(super) mod fallback_only_rows;
 pub(super) mod file_language_counts;
 pub(super) mod graph_counts;
 pub(super) mod is_fallback_only;
 pub(super) mod is_no_extractor;
+pub(super) mod merge_extension_counts;
 pub(super) mod missing_symbols_count;
 pub(super) mod no_extractor_count;
-pub(super) mod no_extractor_rows_count;
+pub(super) mod no_extractor_counts_by_extension;
+pub(super) mod no_extractor_rows;
 pub(super) mod node_kind_counts;
 pub(super) mod parsed_file_counts;
+pub(super) mod tally_by_extension;
 pub(super) mod value_counts;
 pub use graph_counts::GraphCounts;
+#[cfg(test)]
+mod extension_key_tests;
+#[cfg(test)]
+mod tally_by_extension_tests;
+#[cfg(test)]
+mod merge_extension_counts_tests;
+#[cfg(test)]
+mod no_extractor_counts_by_extension_tests;
+#[cfg(test)]
+mod fallback_only_counts_by_extension_tests;
 #[cfg(test)]
 mod counts_tests;
 #[cfg(test)]

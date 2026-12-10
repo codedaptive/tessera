@@ -22,7 +22,7 @@ fn reads_ccting_wal_heal_mb() {
     let output = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", CHILD, "--nocapture", "--test-threads=1"])
         .env("CCTING_WAL_HEAL_MB", "2")
-        .env("TESSERA_WAL_THRESHOLD_CHILD", "1")
+        .env("CCTING_WAL_THRESHOLD_CHILD", "1")
         .output()
         .unwrap();
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -36,7 +36,7 @@ fn reads_ccting_wal_heal_mb() {
 
 #[test]
 fn configured_child() {
-    if std::env::var_os("TESSERA_WAL_THRESHOLD_CHILD").is_none() {
+    if std::env::var_os("CCTING_WAL_THRESHOLD_CHILD").is_none() {
         return;
     }
     assert_eq!(*WAL_HEAL_THRESHOLD_BYTES, 2 * 1024 * 1024);

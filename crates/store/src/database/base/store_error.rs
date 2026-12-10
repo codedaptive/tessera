@@ -36,8 +36,8 @@ pub enum StoreError {
         /// The underlying failure's message.
         reason: String,
     },
-    /// The file's recorded format version is not the one this Tessera reads (0: no store version could be read:
-    /// not a Tessera index, or unreadable).
+    /// The file's recorded format version is not the one this Ting reads (0: no store version could be read:
+    /// not a Ting index, or unreadable).
     SchemaVersion {
         /// The version recorded in the file.
         found: i32,
@@ -108,16 +108,16 @@ impl fmt::Display for StoreError {
             }
             StoreError::SchemaVersion { found: 0, expected } => write!(
                 f,
-                "index format version 0; this Tessera reads version {expected} \
-                 (0: no store version could be read: not a Tessera index, or unreadable)"
+                "index format version 0; this Ting reads version {expected} \
+                 (0: no store version could be read: not a Ting index, or unreadable)"
             ),
             StoreError::SchemaVersion { found, expected } if 0 < *found && found < expected => write!(
                 f,
-                "index format version {found}; this Tessera reads version {expected}; \
+                "index format version {found}; this Ting reads version {expected}; \
                  run `{PROGRAM_NAME} sync` to upgrade the index"
             ),
             StoreError::SchemaVersion { found, expected } => {
-                write!(f, "index format version {found}; this Tessera reads version {expected}")
+                write!(f, "index format version {found}; this Ting reads version {expected}")
             }
             StoreError::ReadOnly => write!(f, "the index was opened for reading; writes need the builder"),
             StoreError::OverlayNeedsBase { path } => {

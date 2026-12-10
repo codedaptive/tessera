@@ -7,6 +7,25 @@ mod integration {
     use crate::{DominantFileResult, FileReads, Store, StoreBatch, StoreError};
 
     #[test]
+    fn zit_store_no_extractor_counts_by_extension_forwarding() {
+        let (_dir, store) = writer("forward-no-extractor-extensions");
+        let mut row = file("A.RS", "a");
+        row.node_count = 0;
+        row.errors = Some(vec![ExtractionError { message: "extraction".into(), file_path: None, line: None, column: None, severity: Severity::Warning, code: Some("no_extractor".into()) }]);
+        store.write_batch(&StoreBatch { files: &[row, file("clean.rs", "c")], ..Default::default() }).unwrap();
+        assert_eq!(<Store as FileReads>::no_extractor_counts_by_extension(&store).unwrap(), BTreeMap::from([("rs".into(), 1)]));
+    }
+
+    #[test]
+    fn zit_store_fallback_only_counts_by_extension_forwarding() {
+        let (_dir, store) = writer("forward-fallback-extensions");
+        let mut row = file("A.RS", "a");
+        row.errors = Some(vec![ExtractionError { message: "extraction".into(), file_path: None, line: None, column: None, severity: Severity::Warning, code: Some("fallback_only".into()) }]);
+        store.write_batch(&StoreBatch { files: &[row, file("clean.rs", "c")], ..Default::default() }).unwrap();
+        assert_eq!(<Store as FileReads>::fallback_only_counts_by_extension(&store).unwrap(), BTreeMap::from([("rs".into(), 1)]));
+    }
+
+    #[test]
     fn zit_failed_parse_count_missing_symbols_cases() {
         let cases = [
             ("parse warning without nodes", 0, Language::Typescript, Some("parse_error"), 1),

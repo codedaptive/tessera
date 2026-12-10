@@ -36,8 +36,8 @@ impl Store {
     ///   kind read is the retryable `StoreError::Kit`; any other failed kind read is returned at
     ///   `STORE_SCHEMA_VERSION` and ignored at another version, which the next check refuses;
     /// - then a version other than `STORE_SCHEMA_VERSION` is `StoreError::SchemaVersion`: 0 when no store version
-    ///   could be read (not a Tessera index, or unreadable), lower for one the builder has not migrated yet, higher
-    ///   for one a newer Tessera wrote.
+    ///   could be read (not a Ting index, or unreadable), lower for one the builder has not migrated yet, higher
+    ///   for one a newer Ting wrote.
     pub(in crate::database) fn open_layer_reader(path: &Path, overlay: bool) -> Result<Store, StoreError> {
         if !path.is_file() {
             return Err(StoreError::NoIndex {
