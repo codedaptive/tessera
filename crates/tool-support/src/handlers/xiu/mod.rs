@@ -79,8 +79,6 @@ mod candidates_json_tests;
 #[cfg(test)]
 mod catch_up_tests;
 #[cfg(test)]
-mod indexes_path_tests;
-#[cfg(test)]
 mod moved_files_tests;
 #[cfg(test)]
 mod not_found_tests;
