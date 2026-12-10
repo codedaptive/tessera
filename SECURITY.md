@@ -1,6 +1,6 @@
 # Security Policy
 
-Ting runs on your machine, as you, and reads the code you point it at. It is at version 0.1.0. This document says
+Ting runs on your machine, as you, and reads the code you point it at. It is at version 0.2.0. This document says
 what it touches, what it does not defend against, and how to report a problem.
 
 ## What Ting does on your machine
@@ -25,10 +25,10 @@ what it touches, what it does not defend against, and how to report a problem.
 
 ### Writes
 
-- **`<project>/.codegraph/`:** the index (`tessera.db` and its search files) and a `.gitignore` that keeps the
+- **`<project>/.ccting/`:** the index (`ccting.db` and its search files) and a `.gitignore` that keeps the
   folder out of git.
-- **The server's state folder,** `~/.local/state/tessera` (`$XDG_STATE_HOME/tessera` when set) or the absolute
-  path in `CODEGRAPH_STATE_DIR`: among other files,
+- **The server's state folder,** `~/.local/state/ccting` (`$XDG_STATE_HOME/ccting` when set) or the absolute
+  path in `CCTING_STATE_DIR`: among other files,
   the server's lock, its Unix socket, its log, the builder's log and the build queue.
 - **Git hooks, only when you agree.** Where live file watching is unavailable, `ccting init` offers to add a
   block that runs `ccting sync` to the repository's `post-commit`, `post-merge` and `post-checkout` hooks. It is
@@ -63,7 +63,7 @@ running as you can read the index files and talk to the server. Ting has no acco
 control beyond the repository a session was launched in.
 
 **The index is as sensitive as the source.** It holds symbol names, signatures, doc comments, file paths and
-search text derived from the code. Protect `.codegraph/` as you protect the code it was built from, and do not
+search text derived from the code. Protect `.ccting/` as you protect the code it was built from, and do not
 commit it.
 
 **Source reaches the agent as written.** The tools return file content verbatim. Ting does not sanitise it. An
@@ -76,13 +76,23 @@ Ting answer as the only evidence that code is unreachable or that a change is sa
 **Hooks run with your privileges.** A git hook Ting installs runs `ccting sync` as you after a commit, merge
 or checkout. It runs whichever `ccting` comes first on `PATH`.
 
-**Two tools, two folders.** Ting's server keeps its state in `~/.local/state/tessera`, CodeGraph's in
-`~/.codegraph`. Both read `CODEGRAPH_STATE_DIR`, so when it is set for one, give the other a different absolute path.
+**Ting keeps to its own folders.** Ting's index is `<project>/.ccting/` and its server's state is in
+`~/.local/state/ccting` or `CCTING_STATE_DIR`. It never reads, writes or removes a project's `.codegraph/` folder,
+and it reads no `CODEGRAPH_*` variable, so CodeGraph can run beside it.
 
 ## Verifying your binary
 
-There are no released binaries yet, so there is nothing signed to verify. Build from source and you know what you
-run. When releases begin, this section will say how they are signed and how to check them.
+Every release on the [releases page](https://github.com/codedaptive/ting/releases) has a `checksums.txt` signed with
+minisign (`checksums.txt.minisig`). The curl installer checks both before it installs. To check by hand, verify the
+signature with minisign, using the key in `distribution/minisign.pub`, then compare the archive's SHA-256 with its
+line in `checksums.txt`:
+
+```sh
+minisign -Vm checksums.txt -P RWSIt7W8ah5NvMXMLQ3+T2flXrQ+J6xoDxDrL62I+8iEkR04YIAlXa12
+shasum -a 256 -c checksums.txt --ignore-missing
+```
+
+Building from source is the other way to know what you run.
 
 ## Reporting a vulnerability
 
@@ -97,7 +107,7 @@ and enough detail to reproduce what you saw.
 ## What counts
 
 - Ting reading or returning files outside the project or the session's repository.
-- A write outside `.codegraph/`, the state folder and the git hooks described above.
+- A write outside `.ccting/`, the state folder and the git hooks described above.
 - A way for another user or a remote party to reach the server.
 - A crafted source file, repository layout or ignore file that makes Ting run a command, crash the server or
   corrupt an index.
@@ -111,4 +121,4 @@ privately, and disclose once a fix has shipped. There is no bug bounty and no re
 
 | Version | Status |
 |---|---|
-| `main` (0.1.0) | The only line. Fixes land here |
+| `main` (0.2.0) | The only line. Fixes land here |

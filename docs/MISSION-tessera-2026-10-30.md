@@ -19,7 +19,7 @@ Not part of this mission: the later Swift port, which will share the same parsin
 
 - The product is Ting. Its command is `ccting`, as Code Chi Ting's charter and the Xiu contract name it.
 - `ccting` is the binary's one name. Install places no link, and the command has no second name (`SPEC-install-2026-11-18.md`, items 1 and 4).
-- The MCP tool names (`codegraph_*`) do not change.
+- Ting is its own MCP server, `ccting`, and never answers under CodeGraph's name (server spec, "Ting's own name"). CodeGraph is credited as its origin in the README and `NOTICE`.
 
 ## How the code is written
 

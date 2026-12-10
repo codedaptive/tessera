@@ -3,7 +3,7 @@
 Thank you for your interest in Ting. This document says how to report a problem, where a fix belongs, and how
 the code is built, tested and written.
 
-The short version: **issues are welcome now.** Ting is released, version 0.1.0, under the MIT License
+The short version: **issues are welcome now.** Ting is released, version 0.2.0, under the MIT License
 ([`LICENSE`](LICENSE)). Open an issue before you write code for a pull request.
 
 ---
@@ -45,13 +45,13 @@ grammars are C), `git` and network access for the public git dependencies:
 ```bash
 git clone https://github.com/codedaptive/ting
 cd ting
-cargo build --release --locked -p tessera --bin ccting   # target/release/ccting
+cargo build --release --locked -p ccting --bin ccting    # target/release/ccting
 cargo test --locked -p <crate>                          # one crate's tests, for example name-segments
 cargo check --workspace --all-targets
 cargo fmt
 ```
 
-A fresh clone of `main` at `8527ec1b` built this way in 6 min 53 s on a Mac.
+A fresh clone of `main` at `8527ec1b` built this way in 6 min 53 s on an Apple Silicon Mac.
 
 The maintainers use these `make` targets, which also need `make` and `python3`:
 
@@ -105,7 +105,8 @@ Two more things reviewers look for:
 
 - **Comments say what the code does now** and why a non-obvious choice was made. No history, and no promise the
   code does not keep.
-- **Output text is behaviour.** Ting prints the same messages as CodeGraph so that the two can be compared.
+- **Output text is behaviour.** Ting's messages follow CodeGraph's wording, under Ting's own names, so that the two
+  can be compared.
   Changing the wording of a message, a help text or a tool answer is a behaviour change; say so in the pull
   request.
 

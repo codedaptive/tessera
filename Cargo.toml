@@ -5,7 +5,7 @@ exclude = ["kernel", "kernel-grammars"]
 resolver = "2"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 publish = false
 
@@ -14,7 +14,7 @@ publish = false
 serde = { version = "1", features = ["derive"] }
 # preserve_order: JSON objects keep the order keys were inserted, as JavaScript objects do (CodeGraph's answers and
 # `Edge.metadata` depend on it); without it serde_json sorts keys.
-# Used by builder, builder-process, cli, cli-botlink, cli-host, cli-nav, extract, extract-base, extract-preparse, graph, host-lock, index, resolve, resolve-base, search, server-core, server-host, shared, source-files, store, tessera, tool-blast, tool-explore, tool-grep, tool-nav, tool-node, tool-orphans, tool-status, tool-support, tool-suspects.
+# Used by builder, builder-process, ccting, cli, cli-botlink, cli-host, cli-nav, extract, extract-base, extract-preparse, graph, host-lock, index, resolve, resolve-base, search, server-core, server-host, shared, source-files, store, tool-blast, tool-explore, tool-grep, tool-nav, tool-node, tool-orphans, tool-status, tool-support, tool-suspects.
 serde_json = { version = "1", features = ["preserve_order"] }
 # crates/source-files discovery: gitignore-syntax matching (the fork uses npm `ignore` for ignore, include and exclude).
 # Used by shared, source-files.
@@ -51,7 +51,7 @@ ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", tag = "v0.6.8" }
 # PersistenceKit's own SQLite binding, same version, no features of its own: it links the SQLite the Kit already
 # builds, so it adds no crate to the lock file. Store uses it only in tests, so it is declared in store's
 # [dev-dependencies]; production database access goes through PersistenceKit.
-# Used by builder, search, store, tessera, tool-explore, tool-nav, tool-status, tool-support.
+# Used by builder, ccting, search, store, tool-explore, tool-nav, tool-status, tool-support.
 rusqlite = "0.31"
 
 # The parsing kernel (kernel/, a git subtree of upstream's codegraph-kernel/: docs/KERNEL.md). These are upstream's
@@ -62,7 +62,7 @@ rusqlite = "0.31"
 tree-sitter = "0.25"
 # Used by builder, kernel, resolve-base, server-host, source-files.
 sha2 = "0.10"
-# Used by extract, extract-base, extract-preparse, graph, kernel, name-segments, resolve, resolve-base, search, shared, source-files, store, strip-comments, tessera, tool-explore, tool-grep, tool-orphans, tool-support.
+# Used by ccting, extract, extract-base, extract-preparse, graph, kernel, name-segments, resolve, resolve-base, search, shared, source-files, store, strip-comments, tool-explore, tool-grep, tool-orphans, tool-support.
 regex = "1"
 # Used by kernel.
 tree-sitter-javascript = "0.25"
@@ -101,7 +101,7 @@ tree-sitter-nix = "=0.3.0"
 # Used by extract-pascal, and by extract-base's tests.
 tree-sitter-pascal = "=0.10.2"
 
-# Used by builder-process, host-lock, kernel, server-host, source-files, store, tessera, tool-grep.
+# Used by builder-process, ccting, host-lock, kernel, server-host, source-files, store, tool-grep.
 libc = "0.2"
 
 # AriaMcpKit is never a dependency (docs/MISSION): it is the starting point the server lane read.
