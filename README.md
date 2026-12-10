@@ -27,9 +27,9 @@ gives that memory and CPU back to your machine, so everything else runs cleaner 
 - **For people and scripts:** the same answers as commands (`ccting callers`, `ccting impact`, `ccting affected`),
   in a terminal or as JSON.
 - **One native program.** No Node, no runtime to install. macOS, Linux and Windows.
-- **Honest answers.** When an answer may be incomplete, Ting says so and says why.
+- **It says when an answer is incomplete.** When an answer may be incomplete, Ting says so and says why.
 
-Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents. Ting works beside [MOOT](https://mootx01.ai), the memory layer for coding agents: Code Chi keeps each run honest, and MOOT keeps what your agents learn from one session to the next. A MOOT-aware mode, in which Ting files the questions agents ask and what they read instead in MOOT so a team can see its trends, is coming.
+Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents. Ting works beside [MOOT](https://mootx01.ai), the memory layer for coding agents: MOOT keeps what your agents learn from one session to the next. A MOOT-aware mode, in which Ting files the questions agents ask and what they read instead in MOOT so a team can see its trends, is coming.
 
 ## Why try it
 
