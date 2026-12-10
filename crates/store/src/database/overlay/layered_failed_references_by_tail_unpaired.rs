@@ -1,8 +1,5 @@
 //! `LayeredStore::layered_failed_references_by_tail_unpaired`: the failed references with some name tails over a
 //! stack, before pairing.
-//! No sibling test: proved through the layered read ZITs (`overlay/layered_failed_references_named_tests.rs`) and the
-//! depth-two ZIT `zit_failed_references_pair_base_reference_with_top_overlay_only_node`
-//! (`overlay/layered_store_overlay_base_tests.rs`); its behaviour needs the zone's real stores.
 
 use ::shared::UnresolvedReference;
 

@@ -167,6 +167,8 @@ mod encode_tests;
 #[cfg(test)]
 mod every_reference_kind_tests;
 #[cfg(test)]
+mod failed_references_base_tests;
+#[cfg(test)]
 mod hide_base_edge_tests;
 #[cfg(test)]
 mod hide_base_reference_tests;
@@ -206,6 +208,10 @@ mod layered_failed_references_named_tests;
 mod layered_failed_references_with_full_name_tests;
 #[cfg(test)]
 mod layered_failed_references_from_nodes_tests;
+#[cfg(test)]
+mod layered_failed_references_by_tail_unpaired_tests;
+#[cfg(test)]
+mod layered_failed_references_by_full_name_unpaired_tests;
 #[cfg(test)]
 mod layered_parsed_file_counts_tests;
 #[cfg(test)]

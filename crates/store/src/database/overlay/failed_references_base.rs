@@ -1,12 +1,6 @@
 //! `FailedReferencesBase`: a sealed supertrait of `OverlayBase` (public, in a module visible only inside `database`),
 //! so a `LayeredStore` can read its base's failed references by tail or by full name, unpaired, whatever the base is.
 //! Code outside the crate cannot name it, as `LayerStamps`.
-//! No sibling test: a trait with no behaviour of its own. Its impls' values are proved by
-//! `zit_failed_named_pairs_base_reference_with_overlay_only_node` (`overlay/layered_failed_references_named_tests.rs`),
-//! `zit_full_name_pairs_base_reference_with_overlay_only_node`
-//! (`overlay/layered_failed_references_with_full_name_tests.rs`),
-//! `zit_failed_references_pair_base_reference_with_top_overlay_only_node` (`overlay/layered_store_overlay_base_tests.rs`)
-//! and the other layered failed-reference read ZITs in those files.
 
 use ::shared::UnresolvedReference;
 
