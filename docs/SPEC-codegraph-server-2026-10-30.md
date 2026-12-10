@@ -2,6 +2,17 @@
 
 What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` records when each later change was made and why. Sessions reach the server over HTTP or through the `serve --mcp` fallback (rules 20-22), and the launch settings below travel either way.
 
+## Ting's own name
+
+0. **Ting answers as `ccting`, never as CodeGraph** (Bob, 2026-12-10: "ting should not impersonate codegraph; it should register as mcp__ccting__*; the codegraph name doesn't belong to us"). From 0.2.0 this rule overrides every name in the rules below that follows the fork's:
+   - **The MCP server** answers `initialize` with `serverInfo.name` `ccting`. Its instructions, help and every user-facing line say Ting, never CodeGraph (`CodeGraph not initialized` becomes `Ting not initialized`).
+   - **Tool names** have no `codegraph_` prefix: the fork's `codegraph_explore` is `explore`, and so for every tool; a client that registers the server as `ccting` sees `mcp__ccting__explore`. Xiu's tools are the command's word with `_` for `-` (`symbols_in`, `orphaned_by`, `inline_check`).
+   - **Environment variables:** every `CODEGRAPH_*` the rules name is `CCTING_*` with the same meaning (`CCTING_DIR`, `CCTING_STATE_DIR`, `CCTING_NO_DAEMON`, `CCTING_MCP_TOOLS`, and the rest). The old names are not read.
+   - **The index folder** is `.ccting/` (and `.ccting-*` where the rules name `.codegraph-*`). **Project files** are `ccting.json` and `.cctingignore`. Ting never reads, writes or removes `.codegraph/`, `codegraph.json` or `.codegraphignore`; `uninit` removes only `.ccting/`. There is no migration: an index left by 0.1 is not read, and 0.2 builds a new one.
+   - **Install** writes the client entry as server `ccting`; the worktree hook matches `mcp__ccting__.*`; the prompt hook and the bundled skill say Ting.
+   - **Parity** compares the fork's `codegraph_X` with Ting's `X`, and its folders and variables likewise; the answers compared are unchanged.
+   - The engine's own file names (`tessera.db`, the state folder `~/.local/state/tessera`) are not CodeGraph's and are unchanged.
+
 ## Server
 
 1. **One server per computer.** It serves any repo or directory on the machine.
@@ -156,8 +167,8 @@ The contract is `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md` (MISSION
 MISSION, Done, item 7: `ccting` sends each question to the one server, and no command opens an index itself.
 
 39. **Every `ccting` command asks the one server.** A command that finds no server starts the detached machine server, as `serve --mcp` does (rule 22), so the bare binary works alone (`SPEC-install-2026-11-18.md`, item 6).
-   - A command whose output is an MCP tool's answer, exactly as the tool gives it, sends that tool's call. `explore` asks `codegraph_explore`.
-   - Every other command is answered by a server request on the CLI's own control connection. That includes a command that prints a tool's answer in its own form, such as `grep`, whose zero-hit note goes to stderr. These requests are not MCP tools and never appear in `tools/list`, so the tool list stays the fork's.
+   - A command whose output is an MCP tool's answer, exactly as the tool gives it, sends that tool's call. `explore` asks `explore`.
+   - Every other command is answered by a server request on the CLI's own control connection. That includes a command that prints a tool's answer in its own form, such as `grep`, whose zero-hit note goes to stderr. These requests are not MCP tools and never appear in `tools/list`, so the tool list stays the fork's, under rule 0's names.
    - The server computes each answer and the command prints it. Each command keeps its output text and its exit codes as they are.
    - Each command answers from the index it picks today: the nearest index at or above its path; `blast` and `orphans` also keep their check for a nested repo. Every request a command sends, tool calls included, carries that choice to the server. The server's own choice for MCP sessions does not apply to it.
      - The choice includes the index folder's name, which `CODEGRAPH_DIR` sets in the command's own shell, as the fork reads it: a plain folder name, `.codegraph` when it is invalid, and when it is unset the name the fork picks for each root. That is `.codegraph`, except for a root on a Windows drive under WSL, which gets `.codegraph-wsl` when that folder exists or `.codegraph` holds no index (fork 4fdda779 `src/directory.ts:95-127`). It travels as a field of the request, not as the server's environment, and an unset name travels as unset.
@@ -257,7 +268,7 @@ MISSION, Done, item 15.
 MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`) leaves open for Parts B and C. Where the contract says what to answer, these rules say how Ting decides it, from rules the code already keeps: the fork's `orphans` (`crates/tool-orphans/src/orphans/`), rule 50's name-only test, and the resolver's own reading of modules and imports.
 
 57. **What every Part B and C answer shares.**
-   - **Names.** Each answer is a `ccting` command named as the contract names it (`references`, `reachable`, `orphaned-by`, `module-path`, `imports`, `inline-check`) and an MCP tool named `codegraph_` and the same word with `_` for `-` (`codegraph_references`, `codegraph_orphaned_by`, ...). Part A's tools are named the same way: `codegraph_symbol`, `codegraph_symbols_in`, `codegraph_parse_check`, `codegraph_changed`. These ten tools are the one addition to the fork's tool list that rule 39 otherwise keeps unchanged.
+   - **Names.** Each answer is a `ccting` command named as the contract names it (`references`, `reachable`, `orphaned-by`, `module-path`, `imports`, `inline-check`) and an MCP tool named with the same word and `_` for `-` (`references`, `orphaned_by`, ...; rule 0). Part A's tools are named the same way: `symbol`, `symbols_in`, `parse_check`, `changed`. These ten tools are the one addition to the fork's tool list that rule 39 otherwise keeps unchanged.
    - **The JSON is the contract.** Without `--json` the command prints the same facts as lines, followed by the lines rules 45 and 53 give. Part A's four commands (`symbol`, `symbols-in`, `parse-check`, `changed`) print the same way, so that every Xiu command reads alike. `symbol` prints its source as the file's lines, not as an escaped string.
    - **A symbol argument** is an id (rule 34) or a name, and is looked up as `symbol` looks it up. A name that matches several symbols answers only `candidates[]`, as `symbol` does. One that matches none answers `{"candidates": [], "not_found": "<plain words>"}`. Neither is an error.
    - **Files and hashes.** Each answer that names files carries `"files": [{"file": "<path>", "hash": "<disk hash>", "stale": <bool>}]`, one entry for each file it names, in path order (rule 33's hash and `stale`).
