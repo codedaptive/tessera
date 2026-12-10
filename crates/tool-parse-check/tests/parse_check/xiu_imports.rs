@@ -12,6 +12,8 @@ fn check(file: &str, imports: Value) {
     assert_eq!(result["stale"], false);
     assert_eq!(result["imports"], imports);
     assert!(result["indexState"].is_array());
+    assert_eq!(result["files"], json!([{"file":file,"hash":result["hash"],"stale":false}]), "{result}");
+    assert_eq!(result.as_object().unwrap().keys().map(String::as_str).take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles")).last(), Some("files"));
 }
 
 macro_rules! rows {
@@ -41,6 +43,22 @@ fn zit_xiu_imports_stale() {
     assert_eq!(result["stale"], true);
     assert_eq!(result["imports"], json!([]));
     assert!(result["indexState"].is_array());
+    assert_eq!(result["files"], json!([{"file":"pkg/mod.py","hash":"6cd2496379a7718b033ab28a6587b1f6bacd9528746180da8c4bc8ae3d5aa8e8","stale":true}]), "{result}");
+    assert_eq!(result.as_object().unwrap().keys().map(String::as_str).take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles")).last(), Some("files"));
+}
+
+#[test]
+fn zit_xiu_imports_unindexed_on_disk() {
+    let repo = Repo::new();
+    std::fs::write(repo.dir.path.join("notes.txt"), "notes\n").unwrap();
+    let args = json!({"file":"notes.txt"});
+    let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
+    assert_eq!(result["file"], "notes.txt");
+    assert_hash(&result["hash"]);
+    assert_eq!(result["stale"], false);
+    assert_eq!(result["not_indexed"], ::tool_support::handlers::xiu::NOT_INDEXED);
+    assert_eq!(result["files"], json!([{"file":"notes.txt","hash":result["hash"],"stale":false}]), "{result}");
+    assert_eq!(result.as_object().unwrap().keys().map(String::as_str).take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles")).last(), Some("files"));
 }
 
 fn assert_unsupported(result: &Value) {
@@ -74,6 +92,7 @@ fn assert_missing(result: &Value, file: &str, stale: bool) {
     assert_eq!(result["stale"], stale, "{result}");
     assert_eq!(result["imports"], json!([]), "{result}");
     assert!(result["indexState"].is_array(), "{result}");
+    assert!(result.get("files").is_none(), "{result}");
 }
 
 #[test]
@@ -136,4 +155,5 @@ fn zit_xiu_imports_outside_root() {
     assert!(result["not_found"].as_str().is_some_and(|s| !s.is_empty()), "{result}");
     assert_eq!(result["imports"], json!([]));
     assert!(result.get("hash").is_none(), "{result}");
+    assert!(result.get("files").is_none(), "{result}");
 }

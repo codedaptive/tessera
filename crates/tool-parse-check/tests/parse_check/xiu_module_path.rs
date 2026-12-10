@@ -13,7 +13,14 @@ fn check(file: &str, language: &str, path: Value, crate_name: Value, parent: Val
     assert_eq!(result["crate"], crate_name);
     assert_eq!(result["parent"], parent);
     assert!(result["indexState"].is_array());
-    if on_disk { assert_hash(&result["hash"]); } else { assert_eq!(result["hash"], Value::Null); }
+    if on_disk {
+        assert_hash(&result["hash"]);
+        assert_eq!(result["files"], json!([{"file":file,"hash":result["hash"],"stale":false}]), "{result}");
+        assert_eq!(result.as_object().unwrap().keys().map(String::as_str).take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles")).last(), Some("files"));
+    } else {
+        assert_eq!(result["hash"], Value::Null);
+        assert!(result.get("files").is_none(), "{result}");
+    }
 }
 
 macro_rules! rows {
@@ -39,12 +46,35 @@ fn check_not_found(file: &str, language: &str) {
     assert_eq!(result["module_path"], Value::Null);
     assert!(result["not_found"].as_str().is_some_and(|s| !s.is_empty()), "{result}");
     assert!(result["indexState"].is_array());
+    assert_hash(&result["hash"]);
+    assert_eq!(result["files"], json!([{"file":file,"hash":result["hash"],"stale":false}]), "{result}");
+    assert_eq!(result.as_object().unwrap().keys().map(String::as_str).take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles")).last(), Some("files"));
 }
 
 #[test]
 fn zit_xiu_module_path_orphan() { check_not_found("src/orphan.rs", "rust"); }
 #[test]
 fn zit_xiu_module_path_wrong_language() { check_not_found("pkg/mod.py", "rust"); }
+#[test]
+fn zit_xiu_module_path_stale() {
+    let repo = Repo::new();
+    std::fs::write(repo.dir.path.join("src/a/b.rs"), "pub fn changed() {}\n").unwrap();
+    let args = json!({"file":"src/a/b.rs", "language":"rust"});
+    let result = json_answer(answer_module_path(&repo.project, args.as_object().unwrap()));
+    assert_hash(&result["hash"]);
+    assert_eq!(result["files"], json!([{"file":"src/a/b.rs","hash":result["hash"],"stale":true}]), "{result}");
+    assert_eq!(result.as_object().unwrap().keys().map(String::as_str).take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles")).last(), Some("files"));
+}
+
+#[test]
+fn zit_xiu_module_path_outside_root() {
+    let repo = Repo::new();
+    let args = json!({"file":"../outside.rs", "language":"rust"});
+    let result = json_answer(answer_module_path(&repo.project, args.as_object().unwrap()));
+    assert!(result["not_found"].as_str().is_some_and(|s| !s.is_empty()), "{result}");
+    assert!(result.get("files").is_none(), "{result}");
+}
+
 #[test]
 fn zit_xiu_module_path_unsupported() {
     let repo = Repo::new();
