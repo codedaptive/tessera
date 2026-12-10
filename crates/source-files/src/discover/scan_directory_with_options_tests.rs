@@ -79,6 +79,8 @@ fn tallies_rejected_files_on_the_git_path_and_on_the_walk() {
         let mut stats = ScanSkipStats::default();
         scan_directory_with_options(root, &ScanConfig::default(), None, Some(&mut stats));
         assert_eq!(stats.unsupported_by_extension, tally(&[(".move", 2), (".pl", 1)]));
+        assert_eq!(stats.passed_over_code, 3);
+        assert_eq!(stats.passed_over_data, 0);
     }
     fs::remove_dir_all(&git).unwrap();
     fs::remove_dir_all(&plain).unwrap();

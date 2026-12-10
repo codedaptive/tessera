@@ -18,6 +18,16 @@ fn prepared() -> ScanSkipStats {
 }
 
 #[test]
+fn scan_stats_splits_passed_over_code_and_data_on_both_paths() {
+    let files = [("a.move", "x"), ("b.pl", "x"), ("c.gz", "x"), ("notes.txt", "x"), ("src/main.rs", "x")];
+    let (git, plain) = scan_both("ext-code-data", &files, &ScanConfig::default());
+    for (path, run) in [("git", git), ("walk", plain)] {
+        assert_eq!(run.stats.passed_over_code, 2, "{path}");
+        assert_eq!(run.stats.passed_over_data, 2, "{path}");
+    }
+}
+
+#[test]
 fn extensions_are_lowercased_and_keep_their_dot() {
     let files = [("A.MOVE", "x"), ("b.move", "x"), ("c.Move", "x")];
     let (git, plain) = scan_both("ext-case", &files, &ScanConfig::default());
