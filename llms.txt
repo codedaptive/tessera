@@ -7,8 +7,9 @@ it never edits code. This file routes humans and AI agents to the maintained sou
 
 ## Status
 
-Pre-release, version 0.1.0. No published release. Still being compared with CodeGraph, answer for answer.
-Built from source, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. Every
+Released, version 0.1.0: Homebrew (codedaptive/codechi/ccting), curl and Windows installers, and release zips
+and tarballs with minisign-signed checksums; building from source is the second way. Checked against CodeGraph
+answer for answer: on the core answers 0 of 68 differ (docs/SCORECARD.md). Once installed, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. Every
 dependency is public: Moot's Kits come from Moot's public SDK release (moot-system, moot-memory) by git tag.
 
 ## Start here
@@ -93,6 +94,7 @@ its rules need the code graph for.
 ## What not to infer
 
 - Do not run `ccting install` without the user's approval. It edits their AI clients' configuration.
-- Do not present Ting's answers as identical to CodeGraph's. The comparison is not finished.
+- Do not present Ting's answers as identical to CodeGraph's in every case. On the core answers 0 of 68 differ
+  and 3 are known differences (docs/SCORECARD.md).
 - Do not treat a name-matched call edge as proof. `ccting suspects` lists the edges bound by name only.
 - Do not quote speed or size figures. None is published.

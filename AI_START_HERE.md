@@ -9,13 +9,16 @@ user wants it, verify it, and leave the user knowing what changed. Use this docu
 
 ## Status you must carry into every answer
 
-Ting is **pre-release**, version `0.1.0`. It is still being compared with CodeGraph, answer for answer.
+Ting is **released**, version `0.1.0`. It is a Rust rewrite of CodeGraph, checked against it answer for answer
+([`docs/SCORECARD.md`](docs/SCORECARD.md): on the core answers, 0 of 68 differ).
 
-- There is no packaged release. The only way to get it is to build this repository.
-- Once built, `ccting install` sets the binary up for the user without root, and `ccting uninstall` removes
+- Packages: Homebrew (`brew install codedaptive/codechi/ccting`), the curl installer and the Windows installer or
+  zip, each checked against `checksums.txt` and its minisign signature (README, Install). Building this
+  repository is the second way.
+- Once installed, `ccting install` sets the binary up for the user without root, and `ccting uninstall` removes
   exactly what it placed ([`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md); options in the
   README). It edits the user's AI client configuration, so run it only with the user's approval.
-- Every dependency is public; the build fetches Moot's Kits and `ccvcslib` by git tag (see [Build](#2-build)).
+- Every dependency is public; the build fetches Moot's Kits and `ccvcslib` by git tag (see [Install or build](#2-install-or-build)).
 - The license is MIT ([`LICENSE`](LICENSE)); the third-party code it lists keeps its own licenses.
 
 ## What to read, in this order
@@ -78,7 +81,8 @@ question spans files.
 
 - That a harness is wired before `ccting install` has run for it, or that install replaced an existing `codegraph`
   MCP entry: it leaves one it did not write, and says so.
-- That Ting's answers equal CodeGraph's in every case. That comparison is not finished.
+- That Ting's answers equal CodeGraph's in every case. On the core answers 0 of 68 differ and 3 are known
+  differences; other answers and output text are not all compared ([`docs/SCORECARD.md`](docs/SCORECARD.md)).
 - That every call edge is correct. Name-matched edges can be wrong.
 - That it builds or runs on a platform you have not tried. Check before you say so.
 - That it searches by meaning.
@@ -107,9 +111,10 @@ question spans files.
 2. Which AI client should use it, if any?
 3. Is CodeGraph already installed on this machine?
 
-### 2. Build
+### 2. Install or build
 
-Needs a recent stable Rust toolchain, a C compiler, `make`, `python3` and `git`.
+A package is the first way: Homebrew, the curl installer or the Windows installer (README, Install). Then go to
+step 3. To build instead, you need a recent stable Rust toolchain, a C compiler, `make`, `python3` and `git`.
 
     make bin-release
 
@@ -218,4 +223,4 @@ Before you say Ting is set up:
 - One question (`query`, `callers` or an `explore` call) returned an answer from the project's own code.
 - Any client configuration was changed only where the user agreed.
 - The user knows about `.codegraph/`, any git hooks, and the background server.
-- The user has heard that this is a pre-release, licensed MIT.
+- The user has heard that this is version 0.1.0, licensed MIT.

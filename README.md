@@ -10,12 +10,11 @@ Ting reads a codebase and answers questions about it: where a symbol is defined,
 would reach, and which tests cover a file. It builds an index of the code once, keeps it in a `.codegraph/` folder
 inside the project, and answers from that index on the command line and as MCP tools.
 
-It is a Rust rewrite of [CodeGraph](https://github.com/colbymchenry/codegraph), built for coding agents: an agent
+It is a Rust rewrite of [CodeGraph](https://github.com/colbymchenry/codegraph), checked against it answer for
+answer: on the core answers, 0 of 68 differ ([the scorecards](docs/SCORECARD.md)). It is built for coding agents: an agent
 asks Ting where it would otherwise search text and read files.
 
-> **Pre-release.** Ting is still being compared with CodeGraph, answer for answer. Until that is finished, treat
-> it as a preview and keep using CodeGraph for daily work. There is no packaged release: build it from source, then
-> `ccting install` places it; see [Install](#install).
+Version 0.1.0 is released, with packages for macOS, Linux and Windows; see [Install](#install).
 
 ## Who it is for
 
@@ -37,14 +36,22 @@ asks Ting where it would otherwise search text and read files.
 - **Not semantic search.** `explore` and `query` match names and indexed code words, not meaning.
 - **Not exact about every call.** Calls across files are resolved by name where nothing better is known, and an
   ambiguous call can be bound to the wrong definition. `ccting suspects` lists the edges bound that way.
-- **Not a hosted service.** Everything runs on your machine. The server listens on a local Unix socket, not on a
-  network port, and has no access control beyond the repository a session was launched in
-  ([`SECURITY.md`](SECURITY.md)).
+- **Not a hosted service.** Everything runs on your machine. The server listens on a local Unix socket and, for MCP over HTTP, on
+  `127.0.0.1` only, never on another interface. Neither has access control beyond the repository a session was
+  launched in ([`SECURITY.md`](SECURITY.md)).
 - **Not all of CodeGraph.** Ting has no web UI, and no `telemetry` or `upgrade` command.
 
 ## Install
 
-The program is `ccting`. Each release publishes signed builds for macOS, Linux and Windows.
+The program is `ccting`. Release v0.1.0 is on the [releases page](https://github.com/codedaptive/ting/releases): builds for macOS and Linux
+(arm64 and x86_64, `.tar.gz`) and Windows (arm64 and x64, `.zip`), with `checksums.txt` and its minisign
+signature, `checksums.txt.minisig`. Install it one of the ways below, or build it from source.
+
+### Homebrew (macOS and Linux)
+
+```bash
+brew install codedaptive/codechi/ccting
+```
 
 ### curl (macOS and Linux)
 
@@ -66,12 +73,6 @@ The script picks the build for your OS and architecture, checks its SHA-256 sum 
 Upgrade by running the command again. Remove with `curl -fsSL .../install.sh | sh -s -- --uninstall` (run
 `ccting uninstall` first to remove what `ccting install` wired).
 
-### Homebrew (macOS and Linux)
-
-```bash
-brew install codedaptive/codechi/ccting
-```
-
 ### Windows
 
 Download the script, read it, then run it; do not pipe it into the shell. `-ExecutionPolicy Bypass` applies to this
@@ -85,6 +86,10 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 It verifies `checksums.txt` and its signature, installs into `%LOCALAPPDATA%\ccting\bin` and adds that folder to your
 user `PATH`. `-Uninstall` removes both.
+
+Or take the zip by hand: download `ccting-v0.1.0-windows-x64.zip` (or `-arm64`) from the
+[releases page](https://github.com/codedaptive/ting/releases), check it against `checksums.txt`, and put the `ccting.exe` it holds on your
+`PATH`.
 
 ### Build from source
 
@@ -113,11 +118,12 @@ The program is `ccting`, its one name. Ting writes `ccting` in every command lin
 
 ### `ccting install`
 
-Once you have a built binary, `ccting install` sets it up for your user, without root. The full contract is
+Once `ccting` is installed, from a package or a build, `ccting install` sets it up for your user, without root.
+After a package install it leaves the binary where the package put it and wires your agent harnesses. The full contract is
 [`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md).
 
 ```bash
-target/release/ccting install -y   # the binary make bin-release built; -y takes every default
+ccting install -y   # -y takes every default; from a build: target/release/ccting install -y
 ```
 
 | Command or option | What it does |

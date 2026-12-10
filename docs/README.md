@@ -1,7 +1,7 @@
 # Ting Documentation
 
-> **Pre-release.** These documents describe Ting at version `0.1.0`, before its first release. Where a document
-> and the code disagree, the code is right.
+> These documents describe Ting at version `0.1.0`, its first release. Where a document and the code disagree,
+> the code is right.
 
 This folder holds the documents behind the product. The top-level files answer the first questions a reader
 arrives with; the files here go one level deeper.

@@ -3,14 +3,14 @@
 Thank you for your interest in Ting. This document says how to report a problem, where a fix belongs, and how
 the code is built, tested and written.
 
-The short version: **issues are welcome now.** Ting is a pre-release under the MIT License
+The short version: **issues are welcome now.** Ting is released, version 0.1.0, under the MIT License
 ([`LICENSE`](LICENSE)). Open an issue before you write code for a pull request.
 
 ---
 
 ## Issues: tell us what you saw
 
-The most useful report today is a wrong answer. Ting is being compared with CodeGraph, answer for answer, and a
+The most useful report today is a wrong answer. Ting is checked against CodeGraph, answer for answer, and a
 case where the two differ, or where Ting is simply wrong about your code, is exactly what that work needs.
 
 A good issue includes:

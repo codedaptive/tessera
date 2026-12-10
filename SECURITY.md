@@ -1,6 +1,6 @@
 # Security Policy
 
-Ting runs on your machine, as you, and reads the code you point it at. It is a pre-release. This document says
+Ting runs on your machine, as you, and reads the code you point it at. It is at version 0.1.0. This document says
 what it touches, what it does not defend against, and how to report a problem.
 
 ## What Ting does on your machine
@@ -45,9 +45,11 @@ what it touches, what it does not defend against, and how to report a problem.
 
 ### The network
 
-- **The server does not listen on the network.** It listens on a Unix socket in its state folder, which it makes
-  readable and writable by its owner only. `ccting botlink` accepts only a local socket path and refuses an
-  `--http` address.
+- **The server listens on this machine only.** It listens on a Unix socket in its state folder, which it makes
+  readable and writable by its owner only, and serves MCP over HTTP on `127.0.0.1`, never on another interface, at
+  the port recorded in `<state>/http-port`. It refuses (403) a request whose `Host` or `Origin` names another host, so a
+  web page cannot call it; beyond that it has no authentication, and any process on this machine can call the tools. `ccting botlink --http` accepts only a URL on this machine's loopback
+  (`127.0.0.1` or `localhost`) and refuses any other address.
 - **One step can reach a remote.** The server's daily maintenance asks git for the release tags of the Moot kit
   repositories recorded when the binary was built (`git ls-remote --tags origin`, run in those checkouts). On a
   machine that does not have those checkouts the step reports a failure and the rest of maintenance carries on.
@@ -103,11 +105,11 @@ and enough detail to reproduce what you saw.
 
 ## What to expect
 
-Ting is a pre-release maintained on a best-effort basis. We read security reports, work confirmed problems
+Ting is maintained on a best-effort basis. We read security reports, work confirmed problems
 privately, and disclose once a fix has shipped. There is no bug bounty and no response-time guarantee.
 
 ## Supported versions
 
 | Version | Status |
 |---|---|
-| `main` (0.1.0, pre-release) | The only line. Fixes land here |
+| `main` (0.1.0) | The only line. Fixes land here |
