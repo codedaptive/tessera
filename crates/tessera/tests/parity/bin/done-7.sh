@@ -16,9 +16,9 @@
 # HOME=DIR/home, XDG_CONFIG_HOME=DIR/home/.config, CCTING_STATE_DIR=DIR/state (the state socket's folder),
 # TMPDIR=DIR/tmp, NO_COLOR=1, CCTING_TELEMETRY=0, DO_NOT_TRACK=1, CCTING_NO_UPDATE_CHECK=1 and
 # CCTING_BUILDER_EXIT_GRACE_MS=0 (until Ting 0.2.0, each CCTING_ one also under its CODEGRAPH_ name: side below), so
-# the run's server, registry, indexes and config are its own, no CODETEAM_SESSION reaches it, and the real home is
-# never touched; DIR/home/.config/ccting/config.toml turns the tokens-saved line off (ccting_config, bin/lib.sh). Its
-# cwd is the row's fixture root.
+# the run's server, registry, indexes and config are its own, no CODETEAM_SESSION or CCTING_TOKENS_SAVED reaches it,
+# and the real home is never touched; DIR/home/.config/ccting/config.toml turns the tokens-saved line off
+# (ccting_config, bin/ccting_config.sh). Its cwd is the row's fixture root.
 #
 # Off macOS (no Darwin or no /usr/bin/sandbox-exec) nothing is driven: with --drive-only the reason is printed (exit
 # 6); else the Rust step runs with PARITY_DONE_7_NOT_RUN set to the reason, so it judges every answer NOT RUN and

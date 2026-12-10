@@ -6,8 +6,9 @@ import { spawn } from 'node:child_process';
 export async function tesseraProcess(dir, args, timeoutMs = Number(process.env.PARITY_CALL_TIMEOUT_S ?? 120) * 1000) {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('call timeout must be positive');
   const result = await new Promise((resolve) => {
-    // No CODETEAM_SESSION: Ting keeps no savings log and counts no session (server spec rule 28).
-    const { CODETEAM_SESSION, ...env } = process.env;
+    // No CODETEAM_SESSION: Ting keeps no savings log and counts no session (server spec rule 28); no
+    // CCTING_TOKENS_SAVED, which turns the tokens-saved line on (rule 27).
+    const { CODETEAM_SESSION, CCTING_TOKENS_SAVED, ...env } = process.env;
     const child = spawn(process.env.TESSERA_BIN, args, { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';

@@ -3,7 +3,8 @@
 // index folders whose presence in the corpus means it is not cold. Each side gets the sandbox HOME, its own state dir
 // (so it never joins a live server on this machine), no telemetry, no update check and no colour, as tool/fork.sh
 // runs the fork. Ting also gets XDG_CONFIG_HOME under the sandbox HOME (where its config, the tokens-saved off switch
-// in it, is read) and no CODETEAM_SESSION (no savings log, no session counting; server spec rules 27, 28 and 30).
+// in it, is read), no CODETEAM_SESSION (no savings log, no session counting) and no CCTING_TOKENS_SAVED (it turns the
+// tokens-saved line on; server spec rules 27, 28 and 30).
 // Throws an Error naming a missing or unusable variable; the CLI turns it into exit 2.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +26,7 @@ function codegraphEnv(env) {
 
 function ting(env) {
   const bin = env.TESSERA_BIN;
-  const { CODETEAM_SESSION, ...rest } = env;
+  const { CODETEAM_SESSION, CCTING_TOKENS_SAVED, ...rest } = env;
   return {
     program: bin,
     prefix: [],

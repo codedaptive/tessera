@@ -4,6 +4,8 @@
 . "$PARITY_DIR/bin/own_run.sh"
 # The scenarios' step helpers (answer, answer_exit, verdict, index_or_stop).
 . "$PARITY_DIR/bin/scenario_steps.sh"
+# Ting's off switch for its tokens-saved line (ccting_config).
+. "$PARITY_DIR/bin/ccting_config.sh"
 
 # The adapter, for the side this run uses ($SIDE: fork or tessera).
 tool() { sh "$PARITY_DIR/tool/tool.sh" "$SIDE" "$@"; }
@@ -65,14 +67,6 @@ make_side_dirs() {
   [ "$SIDE" != tessera ] || ccting_config "$PARITY_HOME"
 }
 
-# ccting_config <home>: writes <home>/.config/ccting/config.toml holding `savings_line = false`, Ting's off switch for
-# its tokens-saved line (server spec rule 27); parity runs set it (rule 30), so no answer carries the line. It sits at
-# ~/.config/ccting/config.toml of the run's HOME, and every Ting launch also sets XDG_CONFIG_HOME=<home>/.config beside
-# HOME, the same folder.
-# For Ting's side only. Fails when the folder or the file cannot be made.
-ccting_config() {
-  mkdir -p "$1/.config/ccting" && printf 'savings_line = false\n' >"$1/.config/ccting/config.toml"
-}
 
 # require_release_bin <who>: returns 0 when TESSERA_BIN is an executable file with no local symbol; else prints one
 # line on stderr and returns 3, the adapter's "not built" code. A counted run is judged on the binary users get, so a debug build is refused.

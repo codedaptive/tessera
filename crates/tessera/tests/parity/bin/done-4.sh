@@ -28,7 +28,7 @@
 #      CCTING_* and TESSERA_* variable, and CODETEAM_SESSION, is removed. Telemetry, Do Not Track and the update check
 #      off are the fork's one non-default; Tessera reads none of them. Tessera's runs also get XDG_CONFIG_HOME under
 #      their HOME, which holds .config/ccting/config.toml turning its tokens-saved line off (ccting_config,
-#      bin/lib.sh; server spec rules 27 and 30), as every parity run of Tessera does.
+#      bin/ccting_config.sh; server spec rules 27 and 30), as every parity run of Tessera does.
 #      Measured: wall (node's millisecond clock around the command; macOS `date` has whole seconds), user and sys
 #      CPU and peak memory, load before and after (sysctl -n vm.loadavg), and files, nodes and edges from the
 #      summary lines both tools print (`Indexed <n> files`, `<n> nodes, <n> edges`; `-` when absent). The fork's CPU
