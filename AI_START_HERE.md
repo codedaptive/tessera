@@ -149,7 +149,7 @@ Ting against CodeGraph (the fork, 1.6.2-sm.12), from [`docs/SCORECARD.md`](docs/
 - Do not run `ccting uninit`: it deletes the project's `.ccting/` folder. Only on the user's request.
 - Do not run `ccting daemon --stop` on a machine where other sessions may be using the server, without asking.
 - If CodeGraph is installed on the same machine, leave its `codegraph` MCP entry, its `.codegraph/` folders and
-  its `CODEGRAPH_*` settings alone. Ting uses none of them: its state folder is `~/.local/state/tessera`, or the
+  its `CODEGRAPH_*` settings alone. Ting uses none of them: its state folder is `~/.local/state/ccting`, or the
   absolute path in `CCTING_STATE_DIR`.
 - Do not claim the build or the wiring succeeded until you have verified it.
 
@@ -167,7 +167,7 @@ A package is the first way: Homebrew, the curl installer or the Windows installe
 step 3. To build instead, from a fresh clone, you need a stable Rust toolchain, a C compiler and `git`:
 
     git clone https://github.com/codedaptive/ting && cd ting
-    cargo build --release --locked -p tessera --bin ccting
+    cargo build --release --locked -p ccting --bin ccting
 
 The result is `target/release/ccting`. A fresh clone of `main` built this way in under 7 minutes on a Mac.
 
@@ -207,7 +207,7 @@ running: on macOS the launchd LaunchAgent `com.codedaptive.ccting`
 `ccting uninstall` removes both.
 
 By hand, add this entry to the client's MCP configuration, with `<port>` read from
-`~/.local/state/tessera/http-port`:
+`~/.local/state/ccting/http-port`:
 
     {
       "mcpServers": {

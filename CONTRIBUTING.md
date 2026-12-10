@@ -45,7 +45,7 @@ grammars are C), `git` and network access for the public git dependencies:
 ```bash
 git clone https://github.com/codedaptive/ting
 cd ting
-cargo build --release --locked -p tessera --bin ccting   # target/release/ccting
+cargo build --release --locked -p ccting --bin ccting    # target/release/ccting
 cargo test --locked -p <crate>                          # one crate's tests, for example name-segments
 cargo check --workspace --all-targets
 cargo fmt

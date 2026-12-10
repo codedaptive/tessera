@@ -19,7 +19,7 @@ Ting's own results:
 
 Released, version 0.2.0, for macOS, Linux and Windows: Homebrew (`brew install codedaptive/codechi/ccting`),
 the curl and Windows installers, and release zips and tarballs with minisign-signed checksums. A fresh clone
-builds with `cargo build --release --locked -p tessera --bin ccting`.
+builds with `cargo build --release --locked -p ccting --bin ccting`.
 
 The path that works: `brew install codedaptive/codechi/ccting`, then in a project `ccting init -y .`,
 `ccting status`, `ccting callers <function>`. README.md "First success in five minutes" shows the output. Once installed, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. Every
@@ -61,15 +61,15 @@ README.md and CHANGELOG.md, or the code.
 ## The facts an agent needs
 
 - Binary: `ccting`, its one name. Use `ccting` in scripts, hooks and MCP configuration.
-- Build from a fresh clone: `cargo build --release --locked -p tessera --bin ccting` (stable Rust, a C compiler,
+- Build from a fresh clone: `cargo build --release --locked -p ccting --bin ccting` (stable Rust, a C compiler,
   git, network for the public git dependencies). Tests: `cargo test --locked -p <crate>`.
 - Index a project: `ccting init -y .` then `ccting status`. Exit codes a newcomer meets: README.md "When it fails".
-- Index location: `<project>/.ccting/tessera.db`, git-ignored by a `.gitignore` inside the folder. Ting never
+- Index location: `<project>/.ccting/ccting.db`, git-ignored by a `.gitignore` inside the folder. Ting never
   reads, writes or removes `.codegraph/`; a 0.1 index there is not read, and 0.2 builds `.ccting/` fresh.
 - MCP: registered under the name `ccting`; a client shows the tools as `mcp__ccting__<tool>`. The entry is HTTP to
   the one per-machine server: `"ccting": {"type": "http", "url": "http://127.0.0.1:<port>/mcp", "headers":
   {"Ccting-Launch-Dir": "${PWD}", "Ccting-Tools": "${CCTING_MCP_TOOLS:-}"}}`, the port read from
-  `~/.local/state/tessera/http-port`; `"Ccting-Focus": "<dir>,<dir>"` is optional. `ccting install` writes it and
+  `~/.local/state/ccting/http-port`; `"Ccting-Focus": "<dir>,<dir>"` is optional. `ccting install` writes it and
   registers a login service that keeps the server running: macOS launchd LaunchAgent `com.codedaptive.ccting`
   (`~/Library/LaunchAgents/com.codedaptive.ccting.plist`), Linux systemd user unit `ccting.service`.
   `ccting daemon` shows the running server and its HTTP port; `ccting uninstall` removes what install placed, the
@@ -84,7 +84,7 @@ README.md and CHANGELOG.md, or the code.
 - `fresh: true` on a tool call waits, bounded, until the index matches the working tree.
 - No MCP connection: `ccting botlink ping | list | call <tool> --<key> <value>... | rpc`. One JSON value on
   stdout. Exit 0 result, 2 tool error, 1 transport failure, 64 bad arguments.
-- Server state: `~/.local/state/tessera` ($XDG_STATE_HOME/tessera when set), or the absolute path in
+- Server state: `~/.local/state/ccting` ($XDG_STATE_HOME/ccting when set), or the absolute path in
   CCTING_STATE_DIR. Ting reads no CODEGRAPH_* variable; every server variable is CCTING_*.
 - `ccting init --yes` can write git hooks (post-commit, post-merge, post-checkout) where live watching is
   unavailable. `ccting uninit` deletes `.ccting/`.
