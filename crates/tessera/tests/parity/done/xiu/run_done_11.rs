@@ -1,4 +1,4 @@
-//! The Done 11 check's Rust step (the Xiu contract, ~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md, as
+//! The Done 11 check's Rust step (the Xiu contract, as
 //! docs/MISSION-tessera-2026-10-30.md:120 names it): bin/done-11.sh runs it once as
 //! `ccjin run --live tessera-parity-done-11` (jin.toml) on its answers.
 //!

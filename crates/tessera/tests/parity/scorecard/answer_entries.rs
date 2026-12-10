@@ -18,11 +18,13 @@ use crate::scorecard::ReturnedEntry;
 /// the others keep the objects of every
 /// `definitions[].callers`, `.callees` or `.affected` array, in definitions order then array order
 /// with every occurrence kept (the top-level union arrays carry no `id`, so no edge could be joined
-/// to them), and `reach` leaves out the queried definitions (`targets[].id`). Objects of kind
-/// `file` are left out: labels name symbols. Symbol, file and line are read by
-/// json_returned_entries. An entry's own `confidence` and `nameOnly` win (rule 49); otherwise they
-/// come from an edge of the same `definitions[]` element's `edges` (by `source` for callers and
-/// reach, `target` for callees) with the highest `metadata.confidence`: that confidence, and
+/// to them). `reach` leaves out each `definitions[]` element's own definition (`definition.id`),
+/// unless it calls itself, and leaves out another target (`targets[].id`) unless that element has
+/// an edge from it. Objects of kind `file` are left out: labels name symbols. Symbol, file and
+/// line are read by json_returned_entries. An entry's own `confidence` and `nameOnly` win (rule
+/// 49); otherwise they come from an edge of the same `definitions[]` element's `edges` (by `source`
+/// for callers and reach, `target` for callees) with the highest `metadata.confidence`: that
+/// confidence, and
 /// name-only when the edge is a `calls` edge that is_candidate_edge reads as bound by name alone
 /// (rule 50). Edges of other definitions are never joined to it.
 pub fn answer_entries(answer: &str, id: &str, text: &str) -> Vec<ReturnedEntry> {
@@ -93,8 +95,28 @@ fn reach_objects(json: &Value) -> Vec<Occurrence<'_>> {
         .collect();
     definition_objects(json, "affected")
         .into_iter()
-        .filter(|(object, _)| object.get("id").is_none_or(|id| !targets.contains(&id)))
+        .filter(|(object, definition)| reach_kept(object, *definition, &targets))
         .collect()
+}
+
+/// Whether `reach` keeps `object` of `definition`'s `affected`: its own definition only when an
+/// edge runs from it to itself, another target only when an edge runs from it.
+fn reach_kept(object: &Map<String, Value>, definition: Option<&Value>, targets: &[&Value]) -> bool {
+    let Some(id) = object.get("id") else {
+        return true;
+    };
+    let own = definition
+        .and_then(|d| d.get("definition"))
+        .and_then(|d| d.get("id"))
+        == Some(id);
+    if !own && !targets.contains(&id) {
+        return true;
+    }
+    definition
+        .map(|d| array_objects(d, "edges"))
+        .unwrap_or_default()
+        .iter()
+        .any(|edge| edge.get("source") == Some(id) && (!own || edge.get("target") == Some(id)))
 }
 
 /// The `filePath` of every object with an `id`, anywhere in the answer.

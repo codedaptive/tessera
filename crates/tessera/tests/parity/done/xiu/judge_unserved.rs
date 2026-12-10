@@ -1,6 +1,5 @@
 //! Done 11's answer rows for the tools beyond A1, A2 and A4: each answers the fixture's real answer
-//! (~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md:17, :22-39, as docs/MISSION-tessera-2026-10-30.md:120
-//! names it).
+//! (the Xiu contract's rows in parts A to C, which docs/MISSION-tessera-2026-10-30.md:120 names).
 use super::{
     imports_answer, inline_check_answer, judged, module_path_answer, orphaned_by_answer, parse_check_answer,
     reachable_answer, references_answer, XiuAnswers, XiuOwner, XiuVerdict, SPEC_TOOLS,

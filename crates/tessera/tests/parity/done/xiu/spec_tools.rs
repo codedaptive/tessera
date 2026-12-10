@@ -1,5 +1,5 @@
-//! The ten tools the Xiu contract asks for, in spec order (~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md,
-//! as docs/MISSION-tessera-2026-10-30.md:120 names it).
+//! The ten tools the Xiu contract asks for (A1 to C3), in the contract's order
+//! (docs/MISSION-tessera-2026-10-30.md:120 names the contract and its parts A, B and C).
 use super::SpecTool;
 use super::XiuOwner::{ParseCheck, Registry};
 

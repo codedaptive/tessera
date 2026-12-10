@@ -9,7 +9,7 @@ use crate::test_dir::TestDir;
 #[test]
 fn done_9_sh_refuses_only_overlong_state_socket_paths() {
     let root = TestDir::new("9");
-    let short_root = ShortRoot::new(&root.path);
+    let short_root = ShortRoot::new(&root.path, 74);
     let work_root = short_root.as_ref().map_or(&root.path, |root| &root.0);
     let corpus = build_sandbox(&root.path, &[]);
     fs::copy("/usr/bin/true", root.path.join("tessera-true")).unwrap();

@@ -92,6 +92,18 @@ fn zut_answer_entries() {
             vec![ReturnedEntry { symbol: "alpha".into(), file: "a.rs".into(), line: 3, confidence: Some(0.7), name_only: false }],
         ),
         (
+            "reach keeps another target with an outgoing edge",
+            "reach", "query",
+            r#"{"targets":[{"id":"q1","name":"query","kind":"function","filePath":"q1.rs","startLine":1},{"id":"q2","name":"query","kind":"function","filePath":"q2.rs","startLine":2}],"affected":[{"name":"query","kind":"function","filePath":"q1.rs","startLine":1},{"name":"query","kind":"function","filePath":"q2.rs","startLine":2}],"definitions":[{"definition":{"id":"q1","name":"query","kind":"function","filePath":"q1.rs","startLine":1},"roots":["q1"],"affected":[{"id":"q1","name":"query","kind":"function","filePath":"q1.rs","startLine":1},{"id":"q2","name":"query","kind":"function","filePath":"q2.rs","startLine":2}],"edges":[{"source":"q2","target":"q1","kind":"calls","metadata":{"confidence":0.8}}]}]}"#,
+            vec![ReturnedEntry { symbol: "query".into(), file: "q2.rs".into(), line: 2, confidence: Some(0.8), name_only: false }],
+        ),
+        (
+            "reach keeps a self-calling root",
+            "reach", "query",
+            r#"{"targets":[{"id":"q","name":"query","kind":"function","filePath":"q.rs","startLine":1}],"affected":[{"name":"query","kind":"function","filePath":"q.rs","startLine":1}],"definitions":[{"definition":{"id":"q","name":"query","kind":"function","filePath":"q.rs","startLine":1},"roots":["q"],"affected":[{"id":"q","name":"query","kind":"function","filePath":"q.rs","startLine":1}],"edges":[{"source":"q","target":"q","kind":"calls","metadata":{"confidence":0.9}}]}]}"#,
+            vec![ReturnedEntry { symbol: "query".into(), file: "q.rs".into(), line: 1, confidence: Some(0.9), name_only: false }],
+        ),
+        (
             "text fallback",
             "callers", "query", "- beta (function) - b.rs:2 [name only]",
             vec![ReturnedEntry { symbol: "beta".into(), file: "b.rs".into(), line: 2, confidence: None, name_only: true }],

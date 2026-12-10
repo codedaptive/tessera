@@ -1,5 +1,5 @@
 //! Done 11's `B3-answer`: what deleting src/other.rs::wrap leaves reached by nothing
-//! (~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md:31, as docs/MISSION-tessera-2026-10-30.md:120 names it).
+//! (row B3 of the Xiu contract, which docs/MISSION-tessera-2026-10-30.md:120 places in part B).
 use serde_json::{Map, Value};
 
 use super::{case_json, XiuAnswers};
