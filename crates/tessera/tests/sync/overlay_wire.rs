@@ -42,6 +42,10 @@ impl Fixture {
     }
 
     fn with_calls(name: &str, record_git: bool, indexed: bool, calls: bool) -> Self {
+        Self::with_base_files(name, record_git, indexed, calls, &[])
+    }
+
+    fn with_base_files(name: &str, record_git: bool, indexed: bool, calls: bool, extra: &[(&str, &str)]) -> Self {
         let tree = temp_tree(name);
         let base_root = tree.root.join("base");
         for (path, body) in [("edit.rs", "pub fn edit() {}\n"), ("delete.rs", "pub fn delete() {}\n"),
@@ -51,6 +55,9 @@ impl Fixture {
         if calls {
             write(&base_root, "src/lib.rs", "#[path = \"../dirty.rs\"] mod dirty;\n#[path = \"../edit.rs\"] mod edit;\n#[path = \"../keep.rs\"] mod keep;\n");
             write(&base_root, "keep.rs", "use crate::dirty::dirty;\npub fn keep() { dirty(); }\n");
+        }
+        for (path, body) in extra {
+            write(&base_root, path, body);
         }
         git(&base_root, &["init", "-q"]);
         write(&base_root, ".git/info/exclude", ".codegraph/\n");
@@ -510,6 +517,50 @@ fn graph_rows(store: &Store) -> (Vec<String>, Vec<String>, Vec<String>) {
     edges.sort();
     references.sort();
     (nodes, edges, references)
+}
+
+fn reference_sites(rows: &[(UnresolvedReference, ::shared::Node)]) -> Vec<(String, String, u32, u32)> {
+    rows.iter().map(|(reference, node)|
+        (node.file_path.clone(), reference.reference_name.clone(), reference.line, reference.column)).collect()
+}
+
+#[test]
+fn zit_overlay_unresolved_references_match_a_fresh_index_once_per_site() {
+    let f = Fixture::with_base_files("wire-unresolved", true, true, true, &[("m1.rs", "pub fn m1() {}\n")]);
+    write(&f.worktree, "m1.rs", "pub fn m1() { f2(); }\n");
+    write(&f.worktree, "added.rs", "pub fn added_caller() { g7(); }\n");
+    git(&f.worktree, &["add", "-A"]);
+    git(&f.worktree, &["commit", "-q", "-m", "unresolved calls"]);
+    let vcs = GitVcs::default();
+    let opts = IndexOptions { resolve: true, ..options(&vcs) };
+    let (layer, result) = catch_up_overlay(&database_path(&f.worktree), f.base_reader(), &vcs, &f.worktree,
+        false, &opts, &mut |_| {}, None).unwrap();
+    assert!(result.unwrap().success);
+    let full = Store::open_writer(&f._tree.root.join("full.db")).unwrap();
+    assert!(index_repo(&f.worktree, &full, &opts, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+
+    let mut layer_rows = Vec::new();
+    for (name, path) in [("f2", "m1.rs"), ("g7", "added.rs")] {
+        let named = layer.failed_references_named(&[name]).unwrap();
+        let full_name = layer.failed_references_with_full_name(&[name]).unwrap();
+        let fresh_named = full.failed_references_named(&[name]).unwrap();
+        let fresh_full_name = full.failed_references_with_full_name(&[name]).unwrap();
+        for (read, rows) in [("layer named", &named), ("layer full-name", &full_name),
+            ("fresh named", &fresh_named), ("fresh full-name", &fresh_full_name)] {
+            assert_eq!(rows.len(), 1, "{name}: {read} site count");
+            assert_eq!(rows[0].1.file_path, path, "{name}: {read} file");
+            assert_eq!(rows[0].0.reference_name, name, "{name}: {read} reference name");
+        }
+        assert_eq!(reference_sites(&named), reference_sites(&fresh_named), "{name}: named sites");
+        assert_eq!(reference_sites(&full_name), reference_sites(&fresh_full_name), "{name}: full-name sites");
+        assert_eq!(reference_sites(&named), reference_sites(&full_name), "{name}: layer read sites");
+        layer_rows.push((name, named, full_name));
+    }
+    // `unlinked_reference_sites` counts a site once only if both reads give it the same `row_id`.
+    for (name, named, full_name) in layer_rows {
+        assert!(named[0].0.row_id.is_some(), "{name}: layer named row id");
+        assert_eq!(named[0].0.row_id, full_name[0].0.row_id, "{name}: layer named versus full-name row id");
+    }
 }
 
 #[test]
