@@ -14,7 +14,7 @@ use std::path::Path;
 /// Runs `blast` on `args` (the words after the command) from `cwd` and returns the exit code. What the fork's
 /// commander refuses (`refuse_blast_args`: an unknown option, a positional, a missing value) is reported first, as
 /// commander's `error:` line; then a flag parse error (`parse_blast_argv`'s `✗` line, e.g. `-b --format=json`);
-/// then the machine server answers `codegraph_blast` for `--path` (default `cwd`) from the nearest index
+/// then the machine server answers `blast` for `--path` (default `cwd`) from the nearest index
 /// (`ask_tool_form`); the tool checks `--format` and `--depth` itself, so a missing index is reported before a bad
 /// value. The server's successful answer from a partial folder carries the partial-index sign, which
 /// `write_tool_form_result` writes on `err` under `--format json`. 0 with the report on `out`; 1 with the error
@@ -36,7 +36,7 @@ pub fn blast_command(
         return 1;
     }
     let start = resolve_path(cwd, Path::new(parsed.path.as_deref().unwrap_or(".")));
-    match ask_tool_form("codegraph_blast", blast_handler_args(&parsed), &start, err) {
+    match ask_tool_form("blast", blast_handler_args(&parsed), &start, err) {
         Ok(result) => write_tool_form_result(&result, parsed.format.as_deref() == Some("json"), out, err),
         Err(line) => {
             let _ = writeln!(err, "{line}");

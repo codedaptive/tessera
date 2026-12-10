@@ -1,4 +1,4 @@
-//! `explore`: the codegraph_explore answer on the command line.
+//! `explore`: the explore answer on the command line.
 
 mod explore_command;
 mod explore_handler_args;

@@ -1,5 +1,5 @@
 //! `<program> inline-check <symbol>`: whether one function's body can be inlined at its call sites
-//! (`codegraph_inline_check`).
+//! (`inline_check`).
 
 use super::render_inline_check_text::render_inline_check_text;
 use super::xiu_command::xiu_command;
@@ -11,7 +11,7 @@ use std::path::Path;
 
 const FORM: XiuForm = XiuForm {
     command: "inline-check",
-    tool: "codegraph_inline_check",
+    tool: "inline_check",
     operands: &["symbol"],
     variadic: false,
     tool_args,

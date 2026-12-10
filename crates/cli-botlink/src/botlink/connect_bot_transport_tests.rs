@@ -35,7 +35,7 @@ fn the_state_dirs_server_is_found_and_its_session_takes_this_processs_allowlist(
     let socket = daemon.socket_path.display().to_string();
     assert_eq!(transport.endpoint.as_deref(), Some(socket.as_str()));
     let reply = (transport.send)(&list_frame(), true).unwrap().unwrap();
-    assert_eq!(names(&reply), vec!["codegraph_node"]);
+    assert_eq!(names(&reply), vec!["node"]);
     daemon.stop();
 }
 
@@ -50,7 +50,7 @@ fn a_named_socket_is_used_without_the_state_dir() {
     };
     let mut transport = connect_bot_transport(Some(&daemon.socket_path), &env, &tmp.path).unwrap();
     let reply = (transport.send)(&list_frame(), true).unwrap().unwrap();
-    assert_eq!(names(&reply), vec!["codegraph_explore"]);
+    assert_eq!(names(&reply), vec!["explore"]);
     daemon.stop();
 }
 
@@ -63,7 +63,7 @@ fn a_silent_socket_another_version_or_a_bad_state_dir_is_a_failure() {
     let err = connect_bot_transport(Some(&nothing), &env, &tmp.path)
         .err()
         .unwrap();
-    assert!(err.starts_with("no Tessera server answered on"), "{err}");
+    assert!(err.starts_with("no Ting server answered on"), "{err}");
 
     let daemon = start(&tmp.path, "0.0.0-other");
     let err = connect_bot_transport(Some(&daemon.socket_path), &env, &tmp.path)
@@ -80,7 +80,7 @@ fn a_silent_socket_another_version_or_a_bad_state_dir_is_a_failure() {
         .err()
         .unwrap();
     assert!(
-        err.starts_with("CODEGRAPH_STATE_DIR must be an absolute path"),
+        err.starts_with("CCTING_STATE_DIR must be an absolute path"),
         "{err}"
     );
 }

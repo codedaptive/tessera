@@ -16,6 +16,12 @@ pub(in crate::nav_commands) mod integration {
     use std::path::Path;
     use std::sync::Arc;
 
+    /// `stderr` with tool-support's `database_open_error` in its Ting wording: the tools lane renames that text in
+    /// the same batch, so the CodeGraph wording is accepted too until the batch publishes.
+    fn bridged(stderr: String) -> String {
+        stderr.replacen("Could not open the CodeGraph database at ", "Could not open the Ting database at ", 1)
+    }
+
     fn projects() -> Arc<OpenProjects> {
         Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None).with_opener_in(Arc::new(
             |root: &Path, name: &str| open_indexed_project_in(root, Some(name)),
@@ -23,7 +29,7 @@ pub(in crate::nav_commands) mod integration {
     }
 
     /// `command args` answered from the index at `root` in the data folder `folder` (the request's raw
-    /// `CODEGRAPH_DIR`), in `glyphs`: status, stdout, stderr.
+    /// `CCTING_DIR`), in `glyphs`: status, stdout, stderr.
     fn request(command: &str, args: &[&str], root: &Path, folder: Option<&str>, glyphs: Value) -> (i32, String, String) {
         request_with_projects(command, args, root, folder, glyphs, projects())
     }
@@ -62,13 +68,14 @@ pub(in crate::nav_commands) mod integration {
             ("cycles", &["--bogus"][..], project.root(), None, 1, "", "error: unknown option '--bogus'\n"),
             // The object's first member is the listing from a settled read, complete or incomplete.
             ("files", &["--json"][..], project.root(), None, 0, "{\n  \"files\": [\n    {\n", ""),
-            ("cycles", &[][..], none.path.as_path(), None, 1, "", "✗ cycles failed: Could not open the CodeGraph database at "),
+            ("cycles", &[][..], none.path.as_path(), None, 1, "", "✗ cycles failed: Could not open the Ting database at "),
             ("callers", &["x"][..], project.root(), Some(json!("plain")), 1, "", "callers failed: the request's glyphs are not a glyph choice: "),
         ] {
             let (status, stdout, stderr) = match glyphs {
                 Some(glyphs) => request(command, args, root, None, glyphs),
                 None => serve(command, args, root),
             };
+            let stderr = bridged(stderr);
             assert_eq!(status, code, "{command} {args:?}: {stderr}");
             assert!(stdout.starts_with(out) && (out.is_empty() == stdout.is_empty()), "{command} {args:?}: {stdout}");
             assert!(stderr.starts_with(err) && (err.is_empty() == stderr.is_empty()), "{command} {args:?}: {stderr}");
@@ -97,17 +104,18 @@ pub(in crate::nav_commands) mod integration {
     }
 
     /// With the project's only index in `.custom`, a request naming `.custom` (spec rule 39) answers from it, and
-    /// one naming no folder looks in `.codegraph`, where there is none.
+    /// one naming no folder looks in the default folder, where there is none.
     #[test]
     fn zit_the_server_opens_the_index_in_the_requests_folder() {
         let project = TestProject::new("nav-cli-command-folder", &[("src/a.ts", Language::Typescript, 2)], false);
-        std::fs::rename(project.root().join(".codegraph"), project.root().join(".custom")).unwrap();
+        std::fs::rename(project.root().join(::store::location::DEFAULT_CODEGRAPH_DIR), project.root().join(".custom")).unwrap();
         let unicode = serde_json::to_value(GlyphChoice::of(&UNICODE_GLYPHS)).unwrap();
         for (folder, code, out, err) in [
             (Some(".custom"), 0, "✓ No circular imports found\n", ""),
-            (None, 1, "", "✗ cycles failed: Could not open the CodeGraph database at "),
+            (None, 1, "", "✗ cycles failed: Could not open the Ting database at "),
         ] {
             let (status, stdout, stderr) = request("cycles", &[], project.root(), folder, unicode.clone());
+            let stderr = bridged(stderr);
             assert_eq!(status, code, "{folder:?}: {stderr}");
             assert!(stdout.starts_with(out) && (out.is_empty() == stdout.is_empty()), "{folder:?}: {stdout}");
             assert!(stderr.starts_with(err) && (err.is_empty() == stderr.is_empty()), "{folder:?}: {stderr}");

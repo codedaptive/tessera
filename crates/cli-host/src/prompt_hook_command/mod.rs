@@ -1,5 +1,5 @@
 //! The hidden `prompt-hook` command (fork `codegraph.ts` :1694 at `4fdda779`): Claude Code's `UserPromptSubmit`
-//! hook, which front-loads CodeGraph context for a prompt about indexed code. Hidden from the command list, as in
+//! hook, which front-loads Ting context for a prompt about indexed code. Hidden from the command list, as in
 //! the fork.
 //!
 //! It has the fork's two tiers: a structural keyword, or a code-shaped token the index holds, gets the explore answer
@@ -34,6 +34,7 @@ mod indexed_hook_index;
 mod other_projects;
 mod payload_text;
 mod plan_memo;
+mod planned;
 mod prompt_hook_cli_command;
 mod prompt_hook_command;
 mod prompt_hook_disabled;

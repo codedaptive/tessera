@@ -18,12 +18,12 @@ use std::path::Path;
 ///
 /// The arguments (`parse_bot_args`), and for `rpc` its frame, from the command line or `stdin`
 /// (`read_rpc_frame`), are checked before anything connects; after connecting, the server's answer is checked
-/// on either road: a server of another version is refused, and so is an answer that is no Tessera server's.
-/// The one Tessera server on this machine is reached over MCP streamable HTTP with `--http`
+/// on either road: a server of another version is refused, and so is an answer that is no Ting server's.
+/// The one Ting server on this machine is reached over MCP streamable HTTP with `--http`
 /// (`connect_http_transport`), otherwise on its socket (`connect_bot_transport`); with no `--socket` and no
 /// `--http` URL given, either road starts it when none runs, and a given socket or URL is never started.
 /// Either way its session is anchored at `launch_dir` (the working directory; None when it cannot be read, a
-/// failure) and allowed the tools `env.tools` (`CODEGRAPH_MCP_TOOLS`) allows.
+/// failure) and allowed the tools `env.tools` (`CCTING_MCP_TOOLS`) allows.
 pub fn botlink_command(
     args: &[String],
     env: &ServeEnv,

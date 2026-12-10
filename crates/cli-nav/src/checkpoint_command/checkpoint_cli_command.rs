@@ -27,12 +27,12 @@ pub struct CheckpointCliCommand;
 
 impl CliCommand for CheckpointCliCommand {
     /// What `checkpoint_command` prints for the request's words, computed on the index at the call's `index_root`,
-    /// opened through the server's table in the request's data folder (`folder`, its raw `CODEGRAPH_DIR`): the warning of a rebuild in progress (read in the request's data folder), then the checkpoint with its index
+    /// opened through the server's table in the request's data folder (`folder`, its raw `CCTING_DIR`): the warning of a rebuild in progress (read in the request's data folder), then the checkpoint with its index
     /// state (`print_checkpoint`).
     /// `--fresh` first has `call.fresh_sync` hold the root, then syncs through it (`fresh_checkpoint`), bounded by the request's
-    /// CODEGRAPH_FRESH_TIMEOUT_MS; a server with no builder (no fresh-sync handle), or a sync that fails, is the command's failure line,
+    /// CCTING_FRESH_TIMEOUT_MS; a server with no builder (no fresh-sync handle), or a sync that fails, is the command's failure line,
     /// exit 1. A sync still running at that bound is waited for after the checkpoint is printed, up to the
-    /// request's CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS (10 minutes by default, at most 1 hour), so the answer waits
+    /// request's CCTING_FRESH_SETTLE_TIMEOUT_MS (10 minutes by default, at most 1 hour), so the answer waits
     /// too; past it, one stderr line says the sync keeps running in the index builder. Glyphs are the request's.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let (mut out, mut err) = (Vec::new(), Vec::new());
@@ -72,7 +72,7 @@ fn answer_checkpoint(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut d
 
 /// The rebuild warning, then the checkpoint, read now or after the `--fresh` wait, with the index state it was read
 /// from (`checkpoint_read`), printed; then, when a sync is still running at the `--fresh` bound, the wait for it up to
-/// the request's CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS (`settle_fresh_sync`). A store error reading the state is the
+/// the request's CCTING_FRESH_SETTLE_TIMEOUT_MS (`settle_fresh_sync`). A store error reading the state is the
 /// command's failure.
 fn print_answer(
     call: &CliCommandCall<'_>,
@@ -92,7 +92,7 @@ fn print_answer(
     };
     let code = print_checkpoint(&read, args, out, err).unwrap_or_else(|message| failed(glyphs, err, &message));
     if let Some(settled) = settled {
-        let cap = resolve_fresh_settle_timeout_ms(call.request.env.get("CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS").map(String::as_str));
+        let cap = resolve_fresh_settle_timeout_ms(call.request.env.get("CCTING_FRESH_SETTLE_TIMEOUT_MS").map(String::as_str));
         settle_fresh_sync(settled, cap, err);
     }
     code
@@ -128,7 +128,7 @@ fn checkpoint_read(
     Ok((read, None))
 }
 
-/// The `--fresh` hold and wait through `call.fresh_sync`, bounded by the request's CODEGRAPH_FRESH_TIMEOUT_MS
+/// The `--fresh` hold and wait through `call.fresh_sync`, bounded by the request's CCTING_FRESH_TIMEOUT_MS
 /// (`fresh_checkpoint`); a call with no fresh-sync handle is `READ_ONLY_SYNC_ERROR`.
 fn waited_checkpoint(
     call: &CliCommandCall<'_>,
@@ -136,7 +136,7 @@ fn waited_checkpoint(
     vcs: &dyn Vcs,
 ) -> Result<(AnswerCheckpoint, Settled), String> {
     let fresh_sync = call.fresh_sync.as_deref().ok_or(READ_ONLY_SYNC_ERROR)?;
-    let timeout = resolve_fresh_timeout_ms(call.request.env.get("CODEGRAPH_FRESH_TIMEOUT_MS").map(String::as_str));
+    let timeout = resolve_fresh_timeout_ms(call.request.env.get("CCTING_FRESH_TIMEOUT_MS").map(String::as_str));
     let started = Instant::now();
     fresh_checkpoint(
         &call.index_root,

@@ -10,6 +10,6 @@ pub(super) struct DaemonHousekeeping {
     pub(super) opener: Option<Arc<PinnedOpener>>,
     /// One housekeeping pass, as the timer runs it and `Daemon::housekeeping_tick` runs it on demand.
     pub(super) pass: Arc<dyn Fn() + Send + Sync>,
-    /// None when CODEGRAPH_HOUSEKEEPING_INTERVAL_MS is 0.
+    /// None when CCTING_HOUSEKEEPING_INTERVAL_MS is 0.
     pub(super) timer: Option<HousekeepingTimer>,
 }

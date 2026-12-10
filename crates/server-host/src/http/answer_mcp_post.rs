@@ -12,10 +12,10 @@ use std::time::Instant;
 /// before any session check: a page on a local origin could otherwise send a `text/plain` POST, which browsers
 /// send without a CORS preflight, and trigger tool calls; requiring `application/json` forces a preflight,
 /// which this server never answers. An `initialize` request (a JSON object whose `method` is `initialize`)
-/// opens a new session scoped by its `Codegraph-Launch-Dir`, `Codegraph-Focus` and `Codegraph-Tools` headers,
+/// opens a new session scoped by its `Ccting-Launch-Dir`, `Ccting-Focus` and `Ccting-Tools` headers,
 /// as a socket hello with the same values scopes one, and its response carries the new `Mcp-Session-Id` (500
 /// when no id can be made). Any other message needs that header: none is 400, an id no live session has is
-/// 404 (the client initializes again). Its `Codegraph-*` headers are ignored: the session keeps the scope it
+/// 404 (the client initializes again). Its `Ccting-*` headers are ignored: the session keeps the scope it
 /// opened with. A reply is 200 `application/json`; a message that gets none (a notification, or a client's
 /// response) is 202 with no body. A batch (a JSON array) is answered as `handle_line` answers it, Invalid
 /// Request.
@@ -32,9 +32,9 @@ pub fn answer_mcp_post(request: &HttpRequest, shared: &HttpShared) -> HttpRespon
     {
         let session = session_for_peers(
             Some(&peers_from_headers(
-                find_header(headers, "Codegraph-Launch-Dir"),
-                find_header(headers, "Codegraph-Focus"),
-                find_header(headers, "Codegraph-Tools"),
+                find_header(headers, "Ccting-Launch-Dir"),
+                find_header(headers, "Ccting-Focus"),
+                find_header(headers, "Ccting-Tools"),
             )),
             shared.engine.clone(),
             shared.process_tools.as_deref(),

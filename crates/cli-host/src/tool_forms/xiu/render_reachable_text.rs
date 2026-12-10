@@ -1,4 +1,4 @@
-//! `render_reachable_text`: `codegraph_reachable`'s JSON answer (server spec rule 60) as the lines
+//! `render_reachable_text`: `reachable`'s JSON answer (server spec rule 60) as the lines
 //! `<program> reachable` prints.
 
 use super::answer_word::answer_word;

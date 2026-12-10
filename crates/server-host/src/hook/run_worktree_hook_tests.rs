@@ -14,10 +14,10 @@ impl Read for Broken {
 }
 
 #[test]
-fn a_codegraph_call_prints_one_json_line_and_exits_zero() {
+fn a_ccting_call_prints_one_json_line_and_exits_zero() {
     let tmp = TempDir::new("runhook-pin");
     let repo = init_repo(&tmp.join("repo"));
-    let stdin = json!({"tool_name": "mcp__codegraph__codegraph_explore", "tool_input": {"query": "x"}, "cwd": repo.to_str().unwrap()});
+    let stdin = json!({"tool_name": "mcp__ccting__explore", "tool_input": {"query": "x"}, "cwd": repo.to_str().unwrap()});
     let mut out = Vec::new();
     assert_eq!(
         run_worktree_hook(&mut Cursor::new(stdin.to_string()), &mut out),

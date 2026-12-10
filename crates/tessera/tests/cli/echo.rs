@@ -1,4 +1,4 @@
-//! `Echo`, the fake `codegraph_explore` of tests/cli's serve tests: it answers with the call's project path and
+//! `Echo`, the fake `explore` of tests/cli's serve tests: it answers with the call's project path and
 //! focus. tests/validation includes this file by path for its botlink tests.
 
 use serde_json::{json, Value};
@@ -10,10 +10,10 @@ pub(crate) struct Echo;
 
 impl Tool for Echo {
     fn name(&self) -> &str {
-        "codegraph_explore"
+        "explore"
     }
     fn definition(&self) -> Value {
-        json!({"name": "codegraph_explore", "description": "Echo.", "inputSchema": {"type": "object", "properties": {"projectPath": {"type": "string", "description": "p"}}}})
+        json!({"name": "explore", "description": "Echo.", "inputSchema": {"type": "object", "properties": {"projectPath": {"type": "string", "description": "p"}}}})
     }
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
         Ok(ToolResult::text(

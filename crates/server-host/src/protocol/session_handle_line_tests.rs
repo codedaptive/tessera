@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 
 fn session() -> Session {
     let mut registry = ToolRegistry::new();
-    registry.register(echo("codegraph_explore"));
+    registry.register(echo("explore"));
     Session::new(None, &[], registry)
 }
 

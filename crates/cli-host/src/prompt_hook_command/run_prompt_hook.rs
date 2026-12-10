@@ -14,7 +14,7 @@ use super::hook_engine::HookEngine;
 use super::hook_plan::hook_plan;
 
 /// Reads Claude Code's `UserPromptSubmit` payload (`{prompt, cwd, ...}` JSON) from `input` and, for a prompt with
-/// an index in reach, writes a `<codegraph_context>` block on `out` for Claude to add to the agent's context: the
+/// an index in reach, writes a `<ccting_context>` block on `out` for Claude to add to the agent's context: the
 /// explore answer for a structural prompt, or the indexed symbols a prose prompt's words match. The hook must never
 /// break the user's prompt: every failure (a payload that does not parse, a prompt that is not the user's or has
 /// nothing the index verifies, no index, an index that cannot be opened, an explore error, a panic) ends with nothing
@@ -60,11 +60,11 @@ fn hook(
         None if plan.nudge_projects.is_empty() => None,
         // Several indexed sub-projects and none a clear match: say they exist rather than guess one.
         None => Some(format!(
-            "<codegraph_context note=\"CodeGraph is available for this workspace's indexed sub-projects — query one by \
-             passing projectPath to codegraph_explore.\">\n{}</codegraph_context>\n",
+            "<ccting_context note=\"Ting is available for this workspace's indexed sub-projects — query one by \
+             passing projectPath to explore.\">\n{}</ccting_context>\n",
             context_nudge(
                 &plan.nudge_projects,
-                "This workspace's CodeGraph indexes live in sub-projects. To use CodeGraph, call codegraph_explore \
+                "This workspace's Ting indexes live in sub-projects. To use Ting, call explore \
                  with the projectPath of the relevant one:"
             )
         )),

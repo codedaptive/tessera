@@ -7,7 +7,7 @@ use ::store::{IndexCompletion, LayerId, LayerState};
 #[test]
 fn zut_unsettled_answer() {
     let states = [LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: Some("abc".into()),
         writes: 3,
         completion: IndexCompletion::Complete,

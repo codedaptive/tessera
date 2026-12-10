@@ -1,4 +1,4 @@
-//! `node_wire_offset`: the `--offset` number as `codegraph_node` receives it, and the reply text that undoes the
+//! `node_wire_offset`: the `--offset` number as `node` receives it, and the reply text that undoes the
 //! stand-in for +Infinity.
 
 use ::shared::js_number_string;

@@ -12,9 +12,9 @@ pub(crate) fn checkpoint_help() -> String {
          files pending); exit 0 fresh, 3 not fresh\n\n\
          Options:\n\
          \x20 --fresh     Bring the index up to date with the working tree first (bounded by\n\
-         \x20             CODEGRAPH_FRESH_TIMEOUT_MS, default 30000); a sync still running\n\
+         \x20             CCTING_FRESH_TIMEOUT_MS, default 30000); a sync still running\n\
          \x20             at the bound is waited for after printing, before exit (bounded by\n\
-         \x20             CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS, default 600000)\n\
+         \x20             CCTING_FRESH_SETTLE_TIMEOUT_MS, default 600000)\n\
          \x20 -j, --json  Output as JSON\n\
          \x20 -h, --help  display help for command\n"
     )

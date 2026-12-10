@@ -6,7 +6,8 @@ use server_core::protocol::CliCommandRequest;
 
 use super::frontload::FrontloadPlan;
 use super::gate::Gate;
-use super::plan_memo::{PlanMemo, Planned};
+use super::plan_memo::PlanMemo;
+use super::planned::Planned;
 
 fn request(launch_dir: &str, stdin: &str, folder: Option<&str>) -> CliCommandRequest {
     CliCommandRequest {

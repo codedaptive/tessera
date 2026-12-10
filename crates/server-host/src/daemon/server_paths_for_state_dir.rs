@@ -27,7 +27,7 @@ impl ServerPaths {
     }
 }
 
-/// On unix, `<state>/server.sock` first unless its path is too long, then `<tmp>/codegraph-server-<hash>.sock`,
+/// On unix, `<state>/server.sock` first unless its path is too long, then `<tmp>/ccting-server-<hash>.sock`,
 /// the hash of the state dir's identity, for a state dir whose filesystem cannot hold a socket (FAT, some
 /// network mounts).
 #[cfg(unix)]
@@ -35,7 +35,7 @@ fn sockets_for(dir: &Path, state_id: &str) -> Vec<PathBuf> {
     use sha2::{Digest, Sha256};
     let digest = Sha256::digest(state_id.as_bytes());
     let hash: String = digest[..8].iter().map(|b| format!("{b:02x}")).collect();
-    let tmp = std::env::temp_dir().join(format!("codegraph-server-{hash}.sock"));
+    let tmp = std::env::temp_dir().join(format!("ccting-server-{hash}.sock"));
     let in_state = dir.join("server.sock");
     if in_state.as_os_str().len() > SOCKET_PATH_LIMIT {
         vec![tmp]

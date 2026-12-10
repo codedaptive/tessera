@@ -1,4 +1,4 @@
-//! `<program> symbol <symbol>`: one symbol by id or name, its source as the file's lines (`codegraph_symbol`).
+//! `<program> symbol <symbol>`: one symbol by id or name, its source as the file's lines (`symbol`).
 
 use super::render_symbol_text::render_symbol_text;
 use super::xiu_command::xiu_command;
@@ -10,7 +10,7 @@ use std::path::Path;
 
 const FORM: XiuForm = XiuForm {
     command: "symbol",
-    tool: "codegraph_symbol",
+    tool: "symbol",
     operands: &["symbol"],
     variadic: false,
     tool_args,

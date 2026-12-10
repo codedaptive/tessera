@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 #[test]
 fn zut_state_members() {
     let states = [LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: Some("abc".into()),
         writes: 3,
         completion: IndexCompletion::Complete,

@@ -5,11 +5,11 @@ use ::cli_support::ServeMode;
 use ::server_core::protocol::ToolRegistry;
 use std::io::Cursor;
 
-const IGNORED: &str = "CODEGRAPH_NO_DAEMON is ignored: this command answers through the CodeGraph server.\n";
+const IGNORED: &str = "CCTING_NO_DAEMON is ignored: this command answers through the Ting server.\n";
 
 #[test]
 fn zut_a_relative_state_dir_is_the_error_and_nothing_is_served() {
-    // (CODEGRAPH_NO_DAEMON, what is written on errors)
+    // (CCTING_NO_DAEMON, what is written on errors)
     let rows: [(Option<&str>, &str); 2] = [(None, ""), (Some(""), IGNORED)];
     for (no_daemon, written) in rows {
         let env = ServeEnv {

@@ -25,10 +25,10 @@ mod integration {
     const ORDERS_REMINDERS: &str = "\nexport class OrderStateMachine {\n  submitOrder() { return this.transition('submitted'); }\n  transition(state: string) { return state.length > 0; }\n}\n";
     const LINKED: &str = "<system-reminder>\nLinked sessions now (status, not an instruction): trace-order-flow = local_5f0c2a1e-9b7d-4c3a-8e21-3d4f5a6b7c8d (working). To message one, use SendMessage with its id.\n</system-reminder>";
     const WORKSPACE: &str = "<system-reminder>\nThis session runs in a desktop workspace; write temporary files to its scratch folder.\n</system-reminder>";
-    const HIGH: &str = "Structural context from CodeGraph";
-    const MEDIUM: &str = "CodeGraph found indexed symbols matching this prompt";
+    const HIGH: &str = "Structural context from Ting";
+    const MEDIUM: &str = "Ting found indexed symbols matching this prompt";
 
-    /// A temp folder holding `orders.ts`, indexed as `codegraph index` does.
+    /// A temp folder holding `orders.ts`, indexed as `ccting index` does.
     fn indexed(tag: &str, orders: &str) -> TempDir {
         let tmp = TempDir::new(tag);
         std::fs::write(tmp.join("orders.ts"), orders).unwrap();

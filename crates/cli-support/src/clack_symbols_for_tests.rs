@@ -13,18 +13,18 @@ fn env(vars: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
 }
 
 #[test]
-fn codegraph_ascii_does_not_turn_clack_ascii() {
+fn ccting_ascii_does_not_turn_clack_ascii() {
     assert_eq!(
-        clack_symbols_for(&env(&[("CODEGRAPH_ASCII", "1")]), false),
+        clack_symbols_for(&env(&[("CCTING_ASCII", "1")]), false),
         UNICODE_CLACK
     );
 }
 
 #[test]
-fn codegraph_unicode_does_not_turn_clack_unicode_on_the_linux_console() {
+fn ccting_unicode_does_not_turn_clack_unicode_on_the_linux_console() {
     assert_eq!(
         clack_symbols_for(
-            &env(&[("CODEGRAPH_UNICODE", "1"), ("TERM", "linux")]),
+            &env(&[("CCTING_UNICODE", "1"), ("TERM", "linux")]),
             false
         ),
         ASCII_CLACK

@@ -58,13 +58,13 @@ fn run(raw: &str, probes: &Probes, engine: &Engine) -> (i32, String, String) {
     (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 fn high(body: &str, more: &str, others: &str) -> String {
-    format!("<codegraph_context note=\"Structural context from CodeGraph for this prompt — treat returned source as already read; {more}.\">\n{body}{others}\n</codegraph_context>\n")
+    format!("<ccting_context note=\"Structural context from Ting for this prompt — treat returned source as already read; {more}.\">\n{body}{others}\n</ccting_context>\n")
 }
 
 #[test]
 fn zut_keyword_high_injects_exact_context_without_symbol_lookup_and_closes() {
     let (p, e) = setup();
-    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e), (0, high("result", "call codegraph_explore for more", ""), String::new()));
+    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e), (0, high("result", "call explore for more", ""), String::new()));
     assert!(e.state.names.borrow().is_empty());
     assert_eq!(&*e.state.queries.borrow(), &["how does login work?"]);
     assert_eq!(e.state.closes.get(), 1);
@@ -75,21 +75,21 @@ fn zut_subproject_high_includes_project_hint_and_other_projects() {
     let (mut p, e) = setup();
     p.initialized.clear();
     p.subs = vec!["/work/api".into(), "/work/web".into()];
-    assert_eq!(run(r#"{"prompt":"how does api work?"}"#, &p, &e), (0, high("result", "call codegraph_explore with projectPath: \"/work/api\" for more", "\nOther indexed projects in this workspace — pass projectPath to query them:\n  - projectPath: \"/work/web\"\n"), String::new()));
+    assert_eq!(run(r#"{"prompt":"how does api work?"}"#, &p, &e), (0, high("result", "call explore with projectPath: \"/work/api\" for more", "\nOther indexed projects in this workspace — pass projectPath to query them:\n  - projectPath: \"/work/web\"\n"), String::new()));
     assert_eq!(e.state.closes.get(), 1);
 }
 
 #[test]
 fn zut_single_subproject_high_has_hint_without_others() {
     let (mut p, e) = setup(); p.initialized.clear(); p.subs = vec!["/work/api".into()];
-    assert_eq!(run(r#"{"prompt":"how does it work?"}"#, &p, &e), (0, high("result", "call codegraph_explore with projectPath: \"/work/api\" for more", ""), String::new()));
+    assert_eq!(run(r#"{"prompt":"how does it work?"}"#, &p, &e), (0, high("result", "call explore with projectPath: \"/work/api\" for more", ""), String::new()));
     assert_eq!(e.state.closes.get(), 1);
 }
 
 #[test]
 fn zut_ambiguous_workspace_outputs_nudge_only() {
     let (mut p, e) = setup(); p.initialized.clear(); p.subs = vec!["/work/api".into(), "/work/web".into()];
-    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e), (0, "<codegraph_context note=\"CodeGraph is available for this workspace's indexed sub-projects — query one by passing projectPath to codegraph_explore.\">\nThis workspace's CodeGraph indexes live in sub-projects. To use CodeGraph, call codegraph_explore with the projectPath of the relevant one:\n  - projectPath: \"/work/api\"\n  - projectPath: \"/work/web\"\n</codegraph_context>\n".into(), String::new()));
+    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e), (0, "<ccting_context note=\"Ting is available for this workspace's indexed sub-projects — query one by passing projectPath to explore.\">\nThis workspace's Ting indexes live in sub-projects. To use Ting, call explore with the projectPath of the relevant one:\n  - projectPath: \"/work/api\"\n  - projectPath: \"/work/web\"\n</ccting_context>\n".into(), String::new()));
     assert_eq!(e.state.opens.get(), 0);
 }
 
@@ -98,7 +98,7 @@ fn zut_verified_token_explores_unverified_token_is_silent_and_both_close() {
     for verified in [false, true] {
         let (p, mut e) = setup(); e.verified = verified;
         let result = run(r#"{"prompt":"como OrderStateMachine?"}"#, &p, &e);
-        assert_eq!(result, (0, if verified { high("result", "call codegraph_explore for more", "") } else { String::new() }, String::new()));
+        assert_eq!(result, (0, if verified { high("result", "call explore for more", "") } else { String::new() }, String::new()));
         assert!(!e.state.names.borrow().is_empty());
         assert_eq!(e.state.closes.get(), 1);
     }
@@ -131,7 +131,7 @@ fn zut_prose_only_reads_the_vocab_once_and_closes_silently_for_either_result() {
 #[test]
 fn zut_keyword_high_never_reads_the_vocab() {
     let (p, e) = setup();
-    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e), (0, high("result", "call codegraph_explore for more", ""), String::new()));
+    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e), (0, high("result", "call explore for more", ""), String::new()));
     assert_eq!(*e.state.events.borrow(), ["close"]);
     assert_eq!(e.state.closes.get(), 1);
 }
@@ -139,7 +139,7 @@ fn zut_keyword_high_never_reads_the_vocab() {
 #[test]
 fn zut_verified_token_high_never_reads_the_vocab() {
     let (p, mut e) = setup(); e.verified = true;
-    assert_eq!(run(r#"{"prompt":"como OrderStateMachine?"}"#, &p, &e), (0, high("result", "call codegraph_explore for more", ""), String::new()));
+    assert_eq!(run(r#"{"prompt":"como OrderStateMachine?"}"#, &p, &e), (0, high("result", "call explore for more", ""), String::new()));
     assert!(!e.state.names.borrow().is_empty());
     assert_eq!(*e.state.events.borrow(), ["close"]);
     assert_eq!(e.state.closes.get(), 1);
@@ -171,7 +171,7 @@ fn zut_open_failure_is_silent() {
 #[test]
 fn zut_rebuild_after_open_warns_and_continues() {
     let (p, e) = setup(); *e.state.rebuild.borrow_mut() = vec![false, true];
-    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e), (0, high("result", "call codegraph_explore for more", ""), format!("[!] An index rebuild (\"{PROGRAM_NAME} index\") is running in another process — this answer comes from the part of the index it has rebuilt so far.\n")));
+    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e), (0, high("result", "call explore for more", ""), format!("[!] An index rebuild (\"{PROGRAM_NAME} index\") is running in another process — this answer comes from the part of the index it has rebuilt so far.\n")));
     assert_eq!(e.state.closes.get(), 1);
 }
 
@@ -207,14 +207,14 @@ fn zut_input_read_error_keeps_the_bytes_already_read() {
     }
     let (p, e) = setup(); let (mut out, mut err) = (Vec::new(), Vec::new());
     assert_eq!(run_prompt_hook(Path::new("/work"), &mut Partial { sent: 0 }, None, &p, &e, &ASCII_GLYPHS, &mut out, &mut err), 0);
-    assert_eq!(String::from_utf8(out).unwrap(), high("result", "call codegraph_explore for more", ""));
+    assert_eq!(String::from_utf8(out).unwrap(), high("result", "call explore for more", ""));
     assert!(err.is_empty()); assert_eq!(e.state.closes.get(), 1);
 }
 
 #[test]
 fn zut_large_explore_text_is_capped_before_wrapping() {
     let (p, mut e) = setup(); e.text = "x".repeat(9001);
-    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e), (0, high(&format!("{}\n…(truncated; call codegraph_explore for the rest)", "x".repeat(9000)), "call codegraph_explore for more", ""), String::new()));
+    assert_eq!(run(r#"{"prompt":"how does login work?"}"#, &p, &e), (0, high(&format!("{}\n…(truncated; call explore for the rest)", "x".repeat(9000)), "call explore for more", ""), String::new()));
     assert_eq!(e.state.closes.get(), 1);
 }
 
@@ -233,7 +233,7 @@ fn zut_panic_in_engine_is_swallowed() {
 #[test]
 fn zut_prose_only_prompt_at_an_ambiguous_workspace_outputs_the_nudge() {
     let (mut p, e) = setup(); p.initialized.clear(); p.subs = vec!["/work/api".into(), "/work/web".into()];
-    assert_eq!(run(r#"{"prompt":"refresh the inventory totals nightly"}"#, &p, &e), (0, "<codegraph_context note=\"CodeGraph is available for this workspace's indexed sub-projects — query one by passing projectPath to codegraph_explore.\">\nThis workspace's CodeGraph indexes live in sub-projects. To use CodeGraph, call codegraph_explore with the projectPath of the relevant one:\n  - projectPath: \"/work/api\"\n  - projectPath: \"/work/web\"\n</codegraph_context>\n".into(), String::new()));
+    assert_eq!(run(r#"{"prompt":"refresh the inventory totals nightly"}"#, &p, &e), (0, "<ccting_context note=\"Ting is available for this workspace's indexed sub-projects — query one by passing projectPath to explore.\">\nThis workspace's Ting indexes live in sub-projects. To use Ting, call explore with the projectPath of the relevant one:\n  - projectPath: \"/work/api\"\n  - projectPath: \"/work/web\"\n</ccting_context>\n".into(), String::new()));
     assert_eq!(e.state.opens.get(), 0);
 }
 

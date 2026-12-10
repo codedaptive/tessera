@@ -1,4 +1,4 @@
-//! `render_parse_check_text`: `codegraph_parse_check`'s JSON answer as the verdict lines `<program> parse-check`
+//! `render_parse_check_text`: `parse_check`'s JSON answer as the verdict lines `<program> parse-check`
 //! prints after the path.
 
 use serde_json::Value;

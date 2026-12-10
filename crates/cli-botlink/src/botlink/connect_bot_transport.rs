@@ -1,4 +1,4 @@
-//! Reaching the one Tessera server on this machine for a botLink operation.
+//! Reaching the one Ting server on this machine for a botLink operation.
 
 use super::{bot_client_hello, other_version_refusal, reach_bot_server, socket_exchange, BotTransport};
 use ::cli_support::ServeEnv;
@@ -16,7 +16,7 @@ use std::path::Path;
 /// Either way it must run this release; at a given `socket`, a server of another version is refused with
 /// `other_version_refusal`, the message `connect_http_transport` refuses one with. The client hello
 /// (`bot_client_hello`) makes the session any MCP client's: anchored at `launch_dir`, no focus, and this
-/// process's `CODEGRAPH_MCP_TOOLS` as its allowlist, applied by the server to the listing and the calls. Over
+/// process's `CCTING_MCP_TOOLS` as its allowlist, applied by the server to the listing and the calls. Over
 /// the socket botLink sends no `initialize`: the server's sessions need none, and each operation is one
 /// connection.
 pub fn connect_bot_transport(
@@ -34,7 +34,7 @@ pub fn connect_bot_transport(
             }
             ServerConnect::Unreachable => {
                 return Err(format!(
-                    "no Tessera server answered on {}",
+                    "no Ting server answered on {}",
                     socket.display()
                 ))
             }

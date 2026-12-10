@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 
 /// The answer of `tool` run with `arguments` by the machine server, for a command whose index walk starts at
 /// `start`, and the index root the server answered from: the state dir from `env` (`command_state_dir`, which
-/// also writes the ignored-`CODEGRAPH_NO_DAEMON` line on `err`), then `call_tool` with the data folder `env` names
+/// also writes the ignored-`CCTING_NO_DAEMON` line on `err`), then `call_tool` with the data folder `env` names
 /// (`cli_data_folder`, rule 39), which reaches or starts the server. Err is `NotInitialized` when the server finds
 /// no initialized index in that folder at or above `start` (or the command's start uncovered by it), else
 /// `Failed` with the sentence the command prints before it exits 1: the bad state dir value (server spec rule 43),

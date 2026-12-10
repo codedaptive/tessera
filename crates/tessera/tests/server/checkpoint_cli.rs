@@ -32,9 +32,10 @@ impl Server {
         command
             .current_dir(cwd)
             .env("CODEGRAPH_STATE_DIR", &self.state)
-            .env("CODEGRAPH_NO_WATCHDOG", "1")
-            .env("CODEGRAPH_PPID_POLL_MS", "0")
-            .env_remove("CODEGRAPH_NO_DAEMON")
+            .env("CCTING_STATE_DIR", &self.state)
+            .env("CCTING_NO_WATCHDOG", "1")
+            .env("CCTING_PPID_POLL_MS", "0")
+            .env_remove("CCTING_NO_DAEMON")
             .envs(env.iter().copied());
         command
     }
@@ -46,23 +47,22 @@ impl Drop for Server {
     }
 }
 
-/// A git repository (`src/app/main.ts` and `.codegraph/.gitignore`, committed) built into its own `.codegraph`,
-/// recording no git state.
+/// A git repository (`src/app/main.ts`, committed; the index folder excluded) built into its own index folder
+/// (`DEFAULT_CODEGRAPH_DIR`), recording no git state.
 fn indexed(tag: &str) -> TempDir {
     indexed_with(tag, None)
 }
 
-/// As `indexed`, with `git` the version control the build records its revision through (`codegraph index` passes
+/// As `indexed`, with `git` the version control the build records its revision through (`ccting index` passes
 /// `default_vcs()`); `None` records no revision.
 fn indexed_with(tag: &str, git: Option<&dyn ::repo_state::Vcs>) -> TempDir {
     let tmp = TempDir::new(tag);
     let root = init_repo(&tmp.path.join("repo"));
-    // As `init` does: the data directory with its wildcard `.gitignore`, so git ignores the index except that file
-    // (`!.gitignore`). `init` leaves that file untracked; this fixture commits it, so the index is built at the commit
-    // of a clean tree and leaves the builder nothing to fold.
+    // As `init` does: the data directory with its own `.gitignore`. The repository's `.git/info/exclude` also names
+    // the folder, so git shows nothing under it whatever that `.gitignore` says: the index is built at the commit of
+    // a clean tree and leaves the builder nothing to fold.
     ::store::location::create_directory(&root).unwrap();
-    crate::fixture::git(&root, &["add", ".codegraph/.gitignore"]);
-    crate::fixture::git(&root, &["commit", "-q", "-m", "codegraph"]);
+    std::fs::write(root.join(".git/info/exclude"), format!("/{}/\n", ::store::location::DEFAULT_CODEGRAPH_DIR)).unwrap();
     let options = IndexOptions { threads: 1, git, ..IndexOptions::default() };
     let built = build_project_index(&root, &database_path(&root), &options, std::time::Duration::from_secs(30), &mut |_| {}, None)
         .unwrap();
@@ -97,7 +97,7 @@ fn json_line(out: &str) -> Value {
 
 #[test]
 fn rit_a_synced_tree_counts_no_file_pending_and_is_fresh() {
-    // Built as `codegraph index` builds, recording HEAD, so the answer's state names that revision.
+    // Built as `ccting index` builds, recording HEAD, so the answer's state names that revision.
     let tmp = indexed_with("checkpoint-synced", Some(&::shared::git::default_vcs()));
     let root = tmp.path.join("repo");
     let (code, out, err) = checkpoint(&tmp, &["-j"], &root, &[]);
@@ -156,7 +156,7 @@ fn zit_fresh_with_no_foreign_lock_syncs_the_edit_through_the_builder_and_is_fres
     let tmp = indexed("checkpoint-fresh");
     let root = tmp.path.join("repo");
     std::fs::write(root.join("src/app/main.ts"), "export const x = 4;\n").unwrap();
-    let (code, out, err) = checkpoint(&tmp, &["--fresh", "-j"], &root, &[("CODEGRAPH_FRESH_TIMEOUT_MS", "20000")]);
+    let (code, out, err) = checkpoint(&tmp, &["--fresh", "-j"], &root, &[("CODEGRAPH_FRESH_TIMEOUT_MS", "20000"), ("CCTING_FRESH_TIMEOUT_MS", "20000")]);
     assert_eq!(code, 0, "{out}{err}");
     let cp = json_line(&out);
     assert_eq!((cp["pending"].clone(), cp["fresh"].clone()), (Value::from(0), Value::Bool(true)), "{cp}");
@@ -170,7 +170,7 @@ fn rit_a_writer_lock_held_by_another_process_is_contention_to_the_bound() {
     // The index's writer lock, taken by this process: the server's builder is the other writer.
     let lock = hold_writer_lock(&root);
 
-    let (code, out, err) = checkpoint(&tmp, &["--fresh", "-j"], &root, &[("CODEGRAPH_FRESH_TIMEOUT_MS", "300")]);
+    let (code, out, err) = checkpoint(&tmp, &["--fresh", "-j"], &root, &[("CODEGRAPH_FRESH_TIMEOUT_MS", "300"), ("CCTING_FRESH_TIMEOUT_MS", "300")]);
     release_writer_lock_at_path(&lock);
     assert_eq!(code, 3, "{out}{err}");
     let cp = json_line(&out);

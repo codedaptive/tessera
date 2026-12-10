@@ -64,7 +64,7 @@ fn fake_server(initialize_version: Option<&'static str>) -> (u16, JoinHandle<Vec
                     None => "not json".to_string(),
                     Some(version) => {
                         let frame: Value = serde_json::from_slice(&body).unwrap();
-                        json!({"jsonrpc": "2.0", "id": frame["id"], "result": {"tools": [], "content": [], "serverInfo": {"name": "codegraph", "version": version}}}).to_string()
+                        json!({"jsonrpc": "2.0", "id": frame["id"], "result": {"tools": [], "content": [], "serverInfo": {"name": "ccting", "version": version}}}).to_string()
                     }
                 },
                 _ => {
@@ -98,12 +98,12 @@ mod integration {
         let list = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).to_string();
         let notification = json!({"jsonrpc": "2.0", "method": "notifications/initialized"}).to_string();
         for (target, env, endpoint, tools) in [
-            (BotHttp::Recorded, recorded, format!("http://127.0.0.1:{port}/mcp"), vec!["codegraph_node"]),
+            (BotHttp::Recorded, recorded, format!("http://127.0.0.1:{port}/mcp"), vec!["node"]),
             (
                 at("localhost", port, "/mcp"),
                 ServeEnv::default(),
                 format!("http://localhost:{port}/mcp"),
-                vec!["codegraph_explore"],
+                vec!["explore"],
             ),
         ] {
             let mut transport = connect_http_transport(&target, &env, &tmp.path).unwrap();
@@ -114,7 +114,7 @@ mod integration {
             assert_eq!(names(&reply), tools, "{endpoint}");
             assert_eq!((transport.send)(&notification, true), Ok(None), "{endpoint}");
             let ended = (transport.send)(&list, true).unwrap_err();
-            assert_eq!(ended, format!("the Tessera server on {endpoint} answered HTTP status 404"));
+            assert_eq!(ended, format!("the Ting server on {endpoint} answered HTTP status 404"));
         }
         daemon.stop();
     }
@@ -134,12 +134,12 @@ mod integration {
             (
                 at("127.0.0.1", closed, "/mcp"),
                 ServeEnv::default(),
-                format!("no Tessera server answered on http://127.0.0.1:{closed}/mcp"),
+                format!("no Ting server answered on http://127.0.0.1:{closed}/mcp"),
             ),
             (
                 at("127.0.0.1", port, "/"),
                 ServeEnv::default(),
-                format!("the Tessera server on http://127.0.0.1:{port}/ answered HTTP status 404"),
+                format!("the Ting server on http://127.0.0.1:{port}/ answered HTTP status 404"),
             ),
         ] {
             let err = connect_http_transport(&target, &env, &tmp.path).err().unwrap();
@@ -206,7 +206,7 @@ mod integration {
         assert_eq!(code, 1);
         assert_eq!(
             serde_json::from_slice::<Value>(&stdout).unwrap(),
-            json!({"ok": false, "error": format!("the Tessera server on http://127.0.0.1:{port}/mcp runs version 0.0.0-other, not {VERSION}")})
+            json!({"ok": false, "error": format!("the Ting server on http://127.0.0.1:{port}/mcp runs version 0.0.0-other, not {VERSION}")})
         );
         assert_eq!(seen, vec![("POST".to_string(), None), ("DELETE".to_string(), Some("s-1".to_string()))]);
     }
@@ -218,7 +218,7 @@ mod integration {
         let err = connect_http_transport(&at("127.0.0.1", port, "/mcp"), &ServeEnv::default(), &tmp.path)
             .err()
             .unwrap();
-        assert_eq!(err, format!("the Tessera server's reply on http://127.0.0.1:{port}/mcp is not JSON"));
+        assert_eq!(err, format!("the Ting server's reply on http://127.0.0.1:{port}/mcp is not JSON"));
         TcpStream::connect(("127.0.0.1", port))
             .unwrap()
             .write_all(b"STOP / HTTP/1.1\r\n\r\n")

@@ -1,9 +1,9 @@
-//! `add_json_mcp_entry`: set the `codegraph` entry in a JSON config.
+//! `add_json_mcp_entry`: set the `ccting` entry in a JSON config.
 
 use super::{name::NAME, servers::SERVERS};
 use serde_json::{json, Value};
 
-/// Sets `mcpServers.codegraph` to run `command serve --mcp`, adding `mcpServers` at the end when missing. The
+/// Sets `mcpServers.ccting` to run `command serve --mcp`, adding `mcpServers` at the end when missing. The
 /// caller checks that `config` is an object whose `mcpServers`, when present, is an object.
 pub fn add_json_mcp_entry(config: &mut Value, command: &str) {
     let Some(object) = config.as_object_mut() else { return };

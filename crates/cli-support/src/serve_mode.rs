@@ -7,6 +7,6 @@ pub enum ServeMode {
     /// Find or start the machine server and proxy the session to it.
     #[default]
     Proxy,
-    /// Be the machine server (`CODEGRAPH_DAEMON_INTERNAL`, set on the process the proxy starts).
+    /// Be the machine server (`CCTING_DAEMON_INTERNAL`, set on the process the proxy starts).
     Server,
 }

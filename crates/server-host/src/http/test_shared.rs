@@ -25,8 +25,8 @@ impl Tool for Named {
 
 pub(super) fn test_shared() -> HttpShared {
     let mut registry = ToolRegistry::new();
-    registry.register(Box::new(Named("codegraph_explore")));
-    registry.register(Box::new(Named("codegraph_status")));
+    registry.register(Box::new(Named("explore")));
+    registry.register(Box::new(Named("status")));
     HttpShared {
         engine: Arc::new(Engine::new(registry, OpenProjects::new(open_fake_project(), None))),
         process_tools: None,

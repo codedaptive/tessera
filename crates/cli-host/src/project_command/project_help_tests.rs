@@ -3,7 +3,7 @@ use ::shared::PROGRAM_NAME;
 
 #[test]
 fn zut_project_help_text() {
-    assert_eq!(project_help(None), format!("Usage: {PROGRAM_NAME} project [options] [command]\n\nList, seed, pin, unpin or unregister the projects CodeGraph manages\n\nOptions:\n  -h, --help                   display help for command\n\nCommands:\n  list [options]               List registered projects\n  seed <path>                  Give a worktree an index now, copied from its\n                               nearest sibling worktree that has one (exit 0\n                               indexed, 3 no sibling has one, 1 failed)\n  register [options] <folder>  Register a folder over a base (overlay unless\n                               --kind index; does not pin)\n  pin <path>                   Keep a project open in the CodeGraph MCP server\n                               (never idle-released)\n  unpin <path>                 Let a pinned project be idle-released again\n  remove <path>                Unregister a project (deletes nothing)\n  help [command]               display help for command\n"));
+    assert_eq!(project_help(None), format!("Usage: {PROGRAM_NAME} project [options] [command]\n\nList, seed, pin, unpin or unregister the projects Ting manages\n\nOptions:\n  -h, --help                   display help for command\n\nCommands:\n  list [options]               List registered projects\n  seed <path>                  Give a worktree an index now, copied from its\n                               nearest sibling worktree that has one (exit 0\n                               indexed, 3 no sibling has one, 1 failed)\n  register [options] <folder>  Register a folder over a base (overlay unless\n                               --kind index; does not pin)\n  pin <path>                   Keep a project open in the Ting MCP server\n                               (never idle-released)\n  unpin <path>                 Let a pinned project be idle-released again\n  remove <path>                Unregister a project (deletes nothing)\n  help [command]               display help for command\n"));
 }
 
 #[test]
@@ -23,7 +23,7 @@ fn zut_register_help_text() {
 
 #[test]
 fn zut_pin_help_text() {
-    assert_eq!(project_help(Some("pin")), format!("Usage: {PROGRAM_NAME} project pin [options] <path>\n\nKeep a project open in the CodeGraph MCP server (never idle-released)\n\nOptions:\n  -h, --help  display help for command\n"));
+    assert_eq!(project_help(Some("pin")), format!("Usage: {PROGRAM_NAME} project pin [options] <path>\n\nKeep a project open in the Ting MCP server (never idle-released)\n\nOptions:\n  -h, --help  display help for command\n"));
 }
 
 #[test]

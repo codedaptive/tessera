@@ -9,8 +9,8 @@ use serde_json::Value;
 
 impl Session {
     /// The `result` of `codegraph/projectRegister {root, base, kind}`, or the error to reply with (code, message,
-    /// and no `errorName`). A session that is not the codegraph CLI's control connection is refused first, invalid
-    /// request ("codegraph/projectRegister is only for the codegraph CLI"). Params are then checked in order, each
+    /// and no `errorName`). A session that is not the ccting CLI's control connection is refused first, invalid
+    /// request ("codegraph/projectRegister is only for the ccting CLI"). Params are then checked in order, each
     /// failure invalid params: `root`, then `base`, each present, a non-blank string and absolute
     /// (`absolute_param`); then `kind`, a `ProjectKind` spelling ("Unknown kind: <kind>", `undefined` when
     /// missing). The registration goes to the engine's builder, which checks the base and writes the registry, and
@@ -22,7 +22,7 @@ impl Session {
         params: Option<&Value>,
     ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
         if !self.control_client {
-            let message = "codegraph/projectRegister is only for the codegraph CLI".to_string();
+            let message = "codegraph/projectRegister is only for the ccting CLI".to_string();
             return Err((ErrorCode::InvalidRequest, message, None));
         }
         let unnamed = |(code, message): (ErrorCode, String)| (code, message, None);

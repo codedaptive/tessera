@@ -35,10 +35,10 @@ fn serve_in(env: &ServeEnv, a: &[&str], interactive: bool, input: &str) -> (i32,
 
 #[test]
 fn zut_with_mcp_a_state_dir_it_cannot_name_fails_naming_the_bad_value() {
-    // (CODEGRAPH_STATE_DIR, text the one stderr line names). No HOME and no XDG_STATE_HOME in either row. The
+    // (CCTING_STATE_DIR, text the one stderr line names). No HOME and no XDG_STATE_HOME in either row. The
     // startup alarm is off: the session is refused before it reads stdin, and the alarm would end the test process.
     let rows: [(Option<&str>, &str); 2] =
-        [(None, "set CODEGRAPH_STATE_DIR"), (Some("relative/state"), "(it is \"relative/state\")")];
+        [(None, "set CCTING_STATE_DIR"), (Some("relative/state"), "(it is \"relative/state\")")];
     for (state_dir, named) in rows {
         let env = ServeEnv {
             state_dir: state_dir.map(String::from),

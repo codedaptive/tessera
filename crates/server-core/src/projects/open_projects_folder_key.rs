@@ -4,11 +4,11 @@ use crate::anchor::{same_data_folder, server_data_folder};
 use ::store::location::code_graph_dir_in;
 use std::path::Path;
 
-/// The data-folder name a request's `folder` (its raw `CODEGRAPH_DIR`; None when unset) gives at `root`, or None
+/// The data-folder name a request's `folder` (its raw `CCTING_DIR`; None when unset) gives at `root`, or None
 /// when that is the server's own folder there (`same_data_folder` against `server_data_folder`, the process's
-/// `CODEGRAPH_DIR`). The request's folder resolves through `code_graph_dir_in`, never the server's own setting:
-/// unset or blank is the store's default folder (`.codegraph`, or `.codegraph-wsl` for a fresh project on a Windows
-/// drive under WSL), and an invalid name is `.codegraph`. It keys None only when it names the same folder as the
+/// `CCTING_DIR`). The request's folder resolves through `code_graph_dir_in`, never the server's own setting:
+/// unset or blank is the store's default folder (`.ccting`, or `.ccting-wsl` for a fresh project on a Windows
+/// drive under WSL), and an invalid name is `.ccting`. It keys None only when it names the same folder as the
 /// server's, so a request and the server naming one folder share one row and one handle.
 pub fn folder_key(root: &Path, folder: Option<&str>) -> Option<String> {
     if same_data_folder(root, folder, server_data_folder().as_deref()) {

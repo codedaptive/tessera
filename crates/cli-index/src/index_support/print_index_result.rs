@@ -30,9 +30,9 @@ pub(crate) fn print_index_result(
     } else if has_errors {
         line(ClackLevel::Error, &format!("Indexing failed {} all {} files had errors", g.dash, number(r.files_errored)), out)?;
     } else if r.files_unsupported > 0 {
-        line(ClackLevel::Warn, &format!("No supported source files found {} {} file(s) present, none in a language CodeGraph indexes",
+        line(ClackLevel::Warn, &format!("No supported source files found {} {} file(s) present, none in a language Ting indexes",
             g.dash, number(r.files_unsupported)), out)?;
-        line(ClackLevel::Info, "CodeGraph is inactive for this workspace — searches will return nothing. Use your own file tools here.", out)?;
+        line(ClackLevel::Info, "Ting is inactive for this workspace — searches will return nothing. Use your own file tools here.", out)?;
     } else {
         line(ClackLevel::Warn, "No files found to index", out)?;
     }

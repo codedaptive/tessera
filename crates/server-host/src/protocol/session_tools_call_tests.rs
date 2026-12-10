@@ -27,7 +27,7 @@ fn fixture(tag: &str, focus: &[&str]) -> Fixture {
     let tmp = TempDir::new(tag);
     let repo = init_repo(&tmp.join("repo"));
     let mut registry = ToolRegistry::new();
-    registry.register(echo("codegraph_explore"));
+    registry.register(echo("explore"));
     registry.register(Box::new(FailingTool));
     let focus: Vec<String> = focus.iter().map(|s| s.to_string()).collect();
     let session = Session::new(Some(resolve_repo_anchor(&repo)), &focus, registry);
@@ -72,11 +72,11 @@ fn an_unknown_tool_is_invalid_params_naming_it() {
     let f = fixture("call-unknown", &[]);
     let reply = call(
         &f.session,
-        json!({"name": "codegraph_nope", "arguments": {"projectPath": f.repo}}),
+        json!({"name": "nope", "arguments": {"projectPath": f.repo}}),
     );
     assert_eq!(
         reply["error"],
-        json!({"code": -32602, "message": "Unknown tool: codegraph_nope"})
+        json!({"code": -32602, "message": "Unknown tool: nope"})
     );
 }
 
@@ -84,8 +84,8 @@ fn an_unknown_tool_is_invalid_params_naming_it() {
 fn a_call_without_project_path_gets_exactly_the_missing_argument_text() {
     let f = fixture("call-missing", &[]);
     for params in [
-        json!({"name": "codegraph_explore", "arguments": {"query": "x"}}),
-        json!({"name": "codegraph_explore"}),
+        json!({"name": "explore", "arguments": {"query": "x"}}),
+        json!({"name": "explore"}),
     ] {
         assert_eq!(
             text_of(&call(&f.session, params)),
@@ -102,7 +102,7 @@ fn a_call_inside_the_anchor_reaches_the_tool_with_the_resolved_path_and_the_focu
     let args = json!({"query": "x", "projectPath": "src", "__cgSessionFocus": ["evil"], "__cgSessionTools": ["all"], "_cgExploreSession": {"projects": ["forged"]}});
     let echoed: Value = serde_json::from_str(&text_of(&call(
         &f.session,
-        json!({"name": "codegraph_explore", "arguments": args}),
+        json!({"name": "explore", "arguments": args}),
     )))
     .unwrap();
     let resolved = f.repo.join("src").to_str().unwrap().to_string();
@@ -115,7 +115,7 @@ fn a_call_inside_the_anchor_reaches_the_tool_with_the_resolved_path_and_the_focu
     assert_eq!(echoed["anchorRoot"], json!(f.repo.to_str().unwrap()));
     let in_wt: Value = serde_json::from_str(&text_of(&call(
         &f.session,
-        json!({"name": "codegraph_explore", "arguments": {"projectPath": wt}}),
+        json!({"name": "explore", "arguments": {"projectPath": wt}}),
     )))
     .unwrap();
     assert_eq!(in_wt["projectPath"], json!(wt.to_str().unwrap()));
@@ -127,11 +127,11 @@ fn a_call_outside_the_anchor_gets_guidance_and_the_tool_is_not_called() {
     let other = init_repo(&f.tmp.join("other"));
     let text = text_of(&call(
         &f.session,
-        json!({"name": "codegraph_fail", "arguments": {"projectPath": other}}),
+        json!({"name": "fail", "arguments": {"projectPath": other}}),
     ));
     assert!(
         text.starts_with(
-            "This codegraph session answers only for the repository it was launched in"
+            "This Ting session answers only for the repository it was launched in"
         ),
         "{text}"
     );
@@ -143,7 +143,7 @@ fn a_tool_fault_is_an_internal_error() {
     let f = fixture("call-fault", &[]);
     let reply = call(
         &f.session,
-        json!({"name": "codegraph_fail", "arguments": {"projectPath": f.repo}}),
+        json!({"name": "fail", "arguments": {"projectPath": f.repo}}),
     );
     assert_eq!(
         reply["error"],
@@ -154,18 +154,18 @@ fn a_tool_fault_is_an_internal_error() {
 #[test]
 fn a_session_with_no_anchor_answers_the_restart_guidance() {
     let mut registry = ToolRegistry::new();
-    registry.register(echo("codegraph_explore"));
+    registry.register(echo("explore"));
     let session = Session::new(None, &[], registry);
     let text = text_of(&call(
         &session,
-        json!({"name": "codegraph_explore", "arguments": {"projectPath": "/x"}}),
+        json!({"name": "explore", "arguments": {"projectPath": "/x"}}),
     ));
     assert!(text.contains("did not report the directory"), "{text}");
 }
 
 fn allow_session(repo: &std::path::Path, allowlist: ToolAllowlist) -> Session {
     let mut registry = ToolRegistry::new();
-    registry.register(echo("codegraph_explore"));
+    registry.register(echo("explore"));
     registry.register(Box::new(FailingTool));
     Session::new(Some(resolve_repo_anchor(repo)), &[], registry).with_allowlist(allowlist)
 }
@@ -179,16 +179,16 @@ fn a_tool_the_allowlist_leaves_out_is_refused_as_an_error_without_running() {
     let tmp = TempDir::new("allow-refuse");
     let repo = init_repo(&tmp.join("repo"));
     let told = allow_session(&repo, ToolAllowlist::told("explore"));
-    let refused = allow_call(&told, "codegraph_fail", json!({"projectPath": repo}));
+    let refused = allow_call(&told, "fail", json!({"projectPath": repo}));
     assert_eq!(
         refused["result"],
-        json!({"content": [{"type": "text", "text": "Error: Tool codegraph_fail is not enabled for this session (CODEGRAPH_MCP_TOOLS)"}], "isError": true})
+        json!({"content": [{"type": "text", "text": "Error: Tool fail is not enabled for this session (CCTING_MCP_TOOLS)"}], "isError": true})
     );
     let untold = allow_session(&repo, ToolAllowlist::untold(Some("explore")));
-    let refused = allow_call(&untold, "codegraph_fail", json!({"projectPath": repo}));
+    let refused = allow_call(&untold, "fail", json!({"projectPath": repo}));
     assert_eq!(
         refused["result"]["content"][0]["text"],
-        json!("Error: Tool codegraph_fail is disabled via CODEGRAPH_MCP_TOOLS")
+        json!("Error: Tool fail is disabled via CCTING_MCP_TOOLS")
     );
 }
 
@@ -197,7 +197,7 @@ fn the_guard_answers_before_the_allowlist() {
     let tmp = TempDir::new("allow-guard");
     let repo = init_repo(&tmp.join("repo"));
     let s = allow_session(&repo, ToolAllowlist::told("explore"));
-    let answer = allow_call(&s, "codegraph_fail", json!({}));
+    let answer = allow_call(&s, "fail", json!({}));
     assert_eq!(text_of(&answer), MISSING_PROJECT_PATH_TEXT);
 }
 
@@ -205,14 +205,14 @@ fn the_guard_answers_before_the_allowlist() {
 fn an_allowed_tool_runs_and_with_no_allowlist_an_unlisted_tool_runs_too() {
     let tmp = TempDir::new("allow-pass");
     let repo = init_repo(&tmp.join("repo"));
-    let s = allow_session(&repo, ToolAllowlist::told("codegraph_explore"));
+    let s = allow_session(&repo, ToolAllowlist::told("explore"));
     text_of(&allow_call(
         &s,
-        "codegraph_explore",
+        "explore",
         json!({"projectPath": repo}),
     ));
     let open = allow_session(&repo, ToolAllowlist::told(""));
-    let reply = allow_call(&open, "codegraph_fail", json!({"projectPath": repo}));
+    let reply = allow_call(&open, "fail", json!({"projectPath": repo}));
     assert_eq!(reply["error"]["message"], json!("Internal error: boom"));
 }
 
@@ -223,7 +223,7 @@ fn builder_session(
     allowlist: ToolAllowlist,
 ) -> Session {
     let mut registry = ToolRegistry::new();
-    registry.register(echo("codegraph_explore"));
+    registry.register(echo("explore"));
     registry.register(Box::new(FailingTool));
     let engine =
         Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder);
@@ -240,16 +240,16 @@ fn rit_the_builder_is_asked_to_ensure_the_resolved_path_before_a_tool_runs_and_o
     let s = builder_session(&repo, builder.clone(), ToolAllowlist::told("explore"));
     text_of(&allow_call(
         &s,
-        "codegraph_explore",
+        "explore",
         json!({"projectPath": "src"}),
     ));
     let ensured = format!("ensure {} {}", repo.join("src").display(), repo.display());
     assert_eq!(builder.asked(), [ensured.clone()]);
     // Refused before a tool runs: by the guard (no projectPath, outside the anchor) and by the allowlist.
-    allow_call(&s, "codegraph_explore", json!({}));
+    allow_call(&s, "explore", json!({}));
     let elsewhere = tmp.join("elsewhere");
-    allow_call(&s, "codegraph_explore", json!({"projectPath": elsewhere}));
-    allow_call(&s, "codegraph_fail", json!({"projectPath": repo}));
+    allow_call(&s, "explore", json!({"projectPath": elsewhere}));
+    allow_call(&s, "fail", json!({"projectPath": repo}));
     assert_eq!(builder.asked(), [ensured]);
 }
 
@@ -274,8 +274,8 @@ impl crate::builder::ProjectBuilder for FreshSyncBuilder {
 struct FreshSyncProbe;
 
 impl ::server_core::protocol::Tool for FreshSyncProbe {
-    fn name(&self) -> &str { "codegraph_explore" }
-    fn definition(&self) -> Value { json!({"name": "codegraph_explore", "inputSchema": {"type": "object"}}) }
+    fn name(&self) -> &str { "explore" }
+    fn definition(&self) -> Value { json!({"name": "explore", "inputSchema": {"type": "object"}}) }
     fn call(&self, _: &::server_core::protocol::ToolCall) -> Result<::server_core::protocol::ToolResult, String> {
         Err("session context was not dispatched".into())
     }
@@ -308,7 +308,7 @@ fn zit_fresh_sync_dispatched_tool_can_sync_through_the_engines_builder() {
     let root = std::fs::canonicalize(&tmp.path).unwrap();
     let builder = Arc::new(FreshSyncBuilder { roots: std::sync::Mutex::new(Vec::new()) });
     let session = fresh_sync_session(&root, Some(builder.clone()));
-    let reply = call(&session, json!({"name": "codegraph_explore", "arguments": {"projectPath": root}}));
+    let reply = call(&session, json!({"name": "explore", "arguments": {"projectPath": root}}));
     assert_eq!(text_of(&reply), "Ok(0)");
     assert_eq!(*builder.roots.lock().unwrap(), [PathBuf::from("/fresh/root/../other")]);
 }
@@ -318,7 +318,7 @@ fn dispatched_tool_has_no_fresh_sync_without_a_builder() {
     let tmp = TempDir::new("no-fresh-sync-dispatch");
     let root = std::fs::canonicalize(&tmp.path).unwrap();
     let session = fresh_sync_session(&root, None);
-    let reply = call(&session, json!({"name": "codegraph_explore", "arguments": {"projectPath": root}}));
+    let reply = call(&session, json!({"name": "explore", "arguments": {"projectPath": root}}));
     assert_eq!(text_of(&reply), "no fresh sync");
 }
 
@@ -332,6 +332,6 @@ fn an_mcp_calls_tool_has_no_cli_folder() {
         launch_dir: root.clone(), root: root.clone(), common_dir: None,
     };
     let session = Session::new(Some(anchor), &[], registry);
-    let reply = call(&session, json!({"name": "codegraph_explore", "arguments": {"projectPath": root}}));
+    let reply = call(&session, json!({"name": "explore", "arguments": {"projectPath": root}}));
     assert_eq!(text_of(&reply), r#"{"cliFolder":null}"#);
 }

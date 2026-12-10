@@ -1,4 +1,4 @@
-//! `Harness`: an agent harness install can wire Tessera into.
+//! `Harness`: an agent harness install can wire Ting into.
 
 /// The harnesses install knows, in the order it detects, lists and wires them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

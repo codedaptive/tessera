@@ -16,7 +16,7 @@ fn hook(payload: &str, cwd: &Path, env: &[(&str, &str)]) -> (i32, String) {
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .expect("spawn tessera");
+        .expect("spawn ccting");
     child
         .stdin
         .take()
@@ -36,7 +36,7 @@ fn validation_sets_project_path_to_the_cwds_root_whatever_git_variables_it_inher
     let r = crate::repo::Repo::new("hook");
     let other = crate::repo::Repo::new("hook-other");
     let payload = json!({
-        "tool_name": "mcp__codegraph__codegraph_explore",
+        "tool_name": "mcp__ccting__explore",
         "tool_input": {"query": "x", "projectPath": "/elsewhere"},
         "cwd": r.repo().join("src/app"),
     });
@@ -68,7 +68,7 @@ fn validation_every_failure_is_empty_output_and_exit_zero() {
         "",
         "{oops",
         r#"{"tool_name":"Bash","tool_input":{},"cwd":"/"}"#,
-        r#"{"tool_name":"mcp__codegraph__x","tool_input":{},"cwd":"/no/such/dir"}"#,
+        r#"{"tool_name":"mcp__ccting__x","tool_input":{},"cwd":"/no/such/dir"}"#,
     ] {
         assert_eq!(hook(payload, &tmp, &[]), (0, String::new()), "{payload}");
     }

@@ -9,7 +9,7 @@ use std::path::Path;
 const COMMAND_ID: &str = "cliCommand";
 
 /// The failure when the reply's `result` is not a command answer.
-const NOT_A_COMMAND_ANSWER: &str = "the CodeGraph server's answer is not a command answer";
+const NOT_A_COMMAND_ANSWER: &str = "the Ting server's answer is not a command answer";
 
 /// The output and exit code the machine server of `state_dir` computes for `request` (`control_request`, which
 /// reaches or starts it), with the launcher's notices on stderr only when `print_notices`. Err is

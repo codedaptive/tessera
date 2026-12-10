@@ -1,4 +1,5 @@
 use super::test_lock_records::{identity, put, record};
+use ::store::location::DEFAULT_CODEGRAPH_DIR;
 // Only the unix symlink-alias test reads the module's alias helpers.
 #[cfg(unix)]
 use super::test_lock_records;
@@ -51,7 +52,7 @@ fn marks_only_this_process_s_unready_record_at_the_given_path() {
         mark_writer_ready_at_path(&root, &pid_path, None, || identity("11:12", "11:13")).unwrap();
         assert_eq!(std::fs::read(&pid_path).unwrap(), before, "{case}");
     }
-    assert!(!root.join(".codegraph/writer.pid").exists());
+    assert!(!root.join(DEFAULT_CODEGRAPH_DIR).join("writer.pid").exists());
 }
 
 #[cfg(unix)]

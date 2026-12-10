@@ -20,14 +20,14 @@ mod integration {
     fn zit_unset_home_uses_the_native_account_for_admission_and_state_without_contacting_a_server() {
         let output = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "effective_home_tests::integration::zit_native_home_child", "--nocapture"])
-            .env_remove("HOME").env("TESSERA_TEST_NATIVE_HOME", "1").output().unwrap();
+            .env_remove("HOME").env("CCTING_TEST_NATIVE_HOME", "1").output().unwrap();
         assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
         assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed; 0 failed;"));
     }
 
     #[test]
     fn zit_native_home_child() {
-        if std::env::var_os("TESSERA_TEST_NATIVE_HOME").is_none() { return; }
+        if std::env::var_os("CCTING_TEST_NATIVE_HOME").is_none() { return; }
         assert!(std::env::var_os("HOME").is_none());
         let env = ServeEnv::default();
         let home = effective_home(&env).expect("the native account has a home directory");

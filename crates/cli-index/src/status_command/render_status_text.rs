@@ -20,7 +20,7 @@ use std::io::{self, Write};
 /// missing-symbols lines are left out.
 pub(crate) fn render_status_text(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
-    writeln!(out, "\n{}\n", c.paint(c.bold, "CodeGraph Status"))?;
+    writeln!(out, "\n{}\n", c.paint(c.bold, "Ting Status"))?;
     writeln!(out, "{} {}", c.paint(c.cyan, "Project:"), facts.project_path.display())?;
     write_project_warnings(facts, g, out)?;
     writeln!(out)?;
@@ -89,7 +89,7 @@ fn write_wal(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result
     if oversized && !facts.rebuild_in_progress {
         let message = format!(
             "The write-ahead log is larger than the database — killed sessions left it behind. The next \
-             \"{PROGRAM_NAME} sync\" reclaims it; if it persists after that, another live CodeGraph process is \
+             \"{PROGRAM_NAME} sync\" reclaims it; if it persists after that, another live Ting process is \
              holding it."
         );
         log_message(out, g, c.yellow, g.warn, &message)?;

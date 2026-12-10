@@ -21,7 +21,7 @@ fn zut_an_opener_drives_its_deps_through_every_method() {
     PinnedOpener::new(deps.clone()).pass();
     assert_eq!(*deps.opens.lock().unwrap(), vec![failing.clone()]);
     assert_eq!(*deps.logs.lock().unwrap(), vec![
-        format!("[CodeGraph MCP] Pinned project {} not opened: refused", failing.display()),
-        format!("[CodeGraph MCP] Pinned project {} skipped: directory is gone", gone.display()),
+        format!("[Ting MCP] Pinned project {} not opened: refused", failing.display()),
+        format!("[Ting MCP] Pinned project {} skipped: directory is gone", gone.display()),
     ]);
 }

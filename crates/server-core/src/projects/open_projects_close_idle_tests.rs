@@ -29,14 +29,14 @@ fn closes_the_projects_idle_past_the_timeout_and_keeps_the_rest() {
     assert_eq!(counts.get(), (2, 1));
 }
 
-/// With `CODEGRAPH_DIR` unset in the test process, the server's own folder is `.codegraph` (key None).
+/// With `CCTING_DIR` unset in the test process, the server's own folder is the store's default, `DEFAULT_CODEGRAPH_DIR` (key None).
 #[test]
 fn an_idle_folders_row_closes_and_the_same_roots_row_in_another_folder_stays() {
     let tmp = TempDir::new("proj-idle-folder");
     let counts = Arc::new(Counts::default());
     let table = OpenProjects::new(counting_opener(counts.clone()), Some(Duration::from_secs(600)))
         .with_opener_in(counting_opener_in(counts.clone(), Arc::new(Mutex::new(Vec::new()))));
-    drop(table.open_in(&tmp.path, Some(".codegraph-x")).unwrap());
+    drop(table.open_in(&tmp.path, Some(".ccting-x")).unwrap());
     let x_used = Instant::now();
     std::thread::sleep(Duration::from_millis(20));
     drop(table.open(&tmp.path).unwrap());

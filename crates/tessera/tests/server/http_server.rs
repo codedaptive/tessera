@@ -28,9 +28,9 @@ const HTTP_TEST_PORTS: std::ops::Range<u32> = 20000..32768;
 struct StatusTool;
 
 impl Tool for StatusTool {
-    fn name(&self) -> &str { "codegraph_status" }
+    fn name(&self) -> &str { "status" }
     fn definition(&self) -> Value {
-        json!({"name":"codegraph_status", "description":"Status probe", "inputSchema":{"type":"object", "properties":{"projectPath":{"type":"string"}}}})
+        json!({"name":"status", "description":"Status probe", "inputSchema":{"type":"object", "properties":{"projectPath":{"type":"string"}}}})
     }
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
         Ok(ToolResult::text(json!({"projectPath":call.project_path, "focus":call.focus}).to_string()))
@@ -123,7 +123,7 @@ fn http(port: u16, method: &str, headers: &[(&str, &str)], body: &str) -> Respon
         let (name, value) = line.split_once(':').unwrap();
         response_headers.insert(name.to_ascii_lowercase(), value.trim().to_string());
     }
-    assert_eq!(response_headers.get("codegraph-server-pid"), Some(&std::process::id().to_string()));
+    assert_eq!(response_headers.get("ccting-server-pid"), Some(&std::process::id().to_string()));
     let length: usize = response_headers.get("content-length").expect("Content-Length").parse().unwrap();
     let mut body = vec![0; length];
     reader.read_exact(&mut body).unwrap();
@@ -136,11 +136,11 @@ fn rpc(id: u64, method: &str, params: Value) -> Value {
 
 fn initialize(port: u16, launch: &Path, focus: &str, tools: &str) -> Response {
     let body = rpc(1, "initialize", json!({"protocolVersion":"2025-11-25", "capabilities":{}, "clientInfo":{"name":"test", "version":"0"}}));
-    let response = http(port, "POST", &[("Content-Type", "application/json"), ("Codegraph-Launch-Dir", launch.to_str().unwrap()), ("Codegraph-Focus", focus), ("Codegraph-Tools", tools)], &body.to_string());
+    let response = http(port, "POST", &[("Content-Type", "application/json"), ("Ccting-Launch-Dir", launch.to_str().unwrap()), ("Ccting-Focus", focus), ("Ccting-Tools", tools)], &body.to_string());
     assert_eq!(response.status, 200);
     assert_eq!(response.headers.get("content-type").map(String::as_str), Some("application/json"));
     assert_eq!(response.json()["id"], 1);
-    assert_eq!(response.json()["result"]["serverInfo"]["name"], "codegraph");
+    assert_eq!(response.json()["result"]["serverInfo"]["name"], "ccting");
     assert!(!response.session().is_empty());
     response
 }
@@ -249,12 +249,12 @@ fn zit_http_and_socket_sessions_share_scope_allowlist_and_tool_results() {
     let launch = repo.join("src");
     let server = Server::start(&tmp.path);
     let port = server.port(&tmp.path);
-    for (tools, expected_names) in [("", vec!["codegraph_explore"]), ("explore,status", vec!["codegraph_explore", "codegraph_status"]), ("status", vec!["codegraph_status"])] {
+    for (tools, expected_names) in [("", vec!["explore"]), ("explore,status", vec!["explore", "status"]), ("status", vec!["status"])] {
         let init = initialize(port, &launch, "src/app,src/lib", tools);
         let mut socket = Socket::connect(&server, &launch, &["src/app", "src/lib"], tools);
         let list = rpc(2, "tools/list", json!({}));
         let socket_list = socket.request(&list);
-        let changed_headers = [("Mcp-Session-Id", init.session()), ("Codegraph-Launch-Dir", other.to_str().unwrap()), ("Codegraph-Focus", "other"), ("Codegraph-Tools", "status")];
+        let changed_headers = [("Mcp-Session-Id", init.session()), ("Ccting-Launch-Dir", other.to_str().unwrap()), ("Ccting-Focus", "other"), ("Ccting-Tools", "status")];
         let http_list = http(port, "POST", &changed_headers, &list.to_string());
         assert_eq!(http_list.status, 200);
         assert_eq!(http_list.json()["id"], list["id"]);
@@ -273,7 +273,7 @@ fn zit_http_and_socket_sessions_share_scope_allowlist_and_tool_results() {
             assert_eq!(echoed["projectPath"], json!(repo.join("src/app")));
             assert_eq!(echoed["focus"], json!(["src/app", "src/lib"]));
         }
-        let outside = rpc(30, "tools/call", json!({"name":"codegraph_explore", "arguments":{"projectPath":other, "query":"probe"}}));
+        let outside = rpc(30, "tools/call", json!({"name":"explore", "arguments":{"projectPath":other, "query":"probe"}}));
         let socket_reply = socket.request(&outside);
         let http_reply = http(port, "POST", &changed_headers, &outside.to_string());
         assert_eq!(http_reply.json()["result"], socket_reply["result"]);
@@ -311,5 +311,5 @@ fn zit_occupied_recorded_port_does_not_stop_the_socket() {
     assert_eq!(server.port(&tmp.path), port);
     let mut socket = Socket::connect(&server, &repo, &[], "");
     let reply = socket.request(&rpc(1, "tools/list", json!({})));
-    assert_eq!(reply["result"]["tools"][0]["name"], "codegraph_explore");
+    assert_eq!(reply["result"]["tools"][0]["name"], "explore");
 }

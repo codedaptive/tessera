@@ -9,7 +9,7 @@ use std::time::Duration;
 /// arrive in it; with the fence holding, the result is the same however long or short this is.
 const WINDOW: Duration = Duration::from_millis(50);
 
-const FOLDER: &str = ".codegraph-x";
+const FOLDER: &str = ".ccting-x";
 
 fn table(counts: &Arc<Counts>) -> OpenProjects {
     OpenProjects::new(counting_opener(counts.clone()), None)

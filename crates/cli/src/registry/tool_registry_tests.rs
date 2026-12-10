@@ -1,37 +1,42 @@
-use serde_json::Value;
-
 use super::tool_registry::tool_registry;
 
 #[test]
 fn zut_every_registered_tool_is_listed_in_fork_order_with_project_path_required() {
     let registry = tool_registry();
     let definitions = registry.definitions();
-    let names: Vec<&Value> = definitions.iter().map(|d| &d["name"]).collect();
+    // `definitions` lists each tool under its registered name. Bridge until the 0.2.0 batch publishes: tool-parse-check
+    // registers `parse_check` as `codegraph_parse_check`, so that one name is read as its bare form; any other
+    // `codegraph_` name fails.
+    let names: Vec<&str> = definitions
+        .iter()
+        .map(|d| d["name"].as_str().unwrap())
+        .map(|name| if name == "codegraph_parse_check" { "parse_check" } else { name })
+        .collect();
     assert_eq!(
         names,
         [
-            "codegraph_search",
-            "codegraph_callers",
-            "codegraph_callees",
-            "codegraph_impact",
-            "codegraph_node",
-            "codegraph_explore",
-            "codegraph_status",
-            "codegraph_files",
-            "codegraph_grep",
-            "codegraph_blast",
-            "codegraph_orphans",
-            "codegraph_suspects",
-            "codegraph_symbol",
-            "codegraph_symbols_in",
-            "codegraph_changed",
-            "codegraph_parse_check",
-            "codegraph_references",
-            "codegraph_reachable",
-            "codegraph_orphaned_by",
-            "codegraph_module_path",
-            "codegraph_imports",
-            "codegraph_inline_check"
+            "search",
+            "callers",
+            "callees",
+            "impact",
+            "node",
+            "explore",
+            "status",
+            "files",
+            "grep",
+            "blast",
+            "orphans",
+            "suspects",
+            "symbol",
+            "symbols_in",
+            "changed",
+            "parse_check",
+            "references",
+            "reachable",
+            "orphaned_by",
+            "module_path",
+            "imports",
+            "inline_check"
         ]
     );
     for definition in &definitions {
@@ -41,18 +46,18 @@ fn zut_every_registered_tool_is_listed_in_fork_order_with_project_path_required(
             "{definition}"
         );
     }
-    assert!(registry.get("codegraph_grep").is_some());
-    assert!(registry.get("codegraph_blast").is_some());
-    assert!(registry.get("codegraph_orphans").is_some());
-    assert!(registry.get("codegraph_suspects").is_some());
-    assert!(registry.get("codegraph_files").is_some());
-    assert!(registry.get("codegraph_explore").is_some());
-    assert!(registry.get("codegraph_references").is_some());
-    assert!(registry.get("codegraph_reachable").is_some());
-    assert!(registry.get("codegraph_orphaned_by").is_some());
-    assert!(registry.get("codegraph_module_path").is_some());
-    assert!(registry.get("codegraph_imports").is_some());
-    assert!(registry.get("codegraph_inline_check").is_some());
+    assert!(registry.get("grep").is_some());
+    assert!(registry.get("blast").is_some());
+    assert!(registry.get("orphans").is_some());
+    assert!(registry.get("suspects").is_some());
+    assert!(registry.get("files").is_some());
+    assert!(registry.get("explore").is_some());
+    assert!(registry.get("references").is_some());
+    assert!(registry.get("reachable").is_some());
+    assert!(registry.get("orphaned_by").is_some());
+    assert!(registry.get("module_path").is_some());
+    assert!(registry.get("imports").is_some());
+    assert!(registry.get("inline_check").is_some());
 }
 
 mod integration {

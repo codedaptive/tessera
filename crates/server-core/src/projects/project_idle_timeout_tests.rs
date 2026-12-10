@@ -3,7 +3,7 @@ use std::time::Duration;
 
 #[test]
 fn ten_minutes_unless_the_variable_says_otherwise_and_zero_is_never() {
-    assert_eq!(PROJECT_IDLE_ENV, "CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS");
+    assert_eq!(PROJECT_IDLE_ENV, "CCTING_PROJECT_IDLE_TIMEOUT_MS");
     let ten = Some(Duration::from_secs(600));
     assert_eq!(project_idle_timeout(None), ten);
     assert_eq!(project_idle_timeout(Some("")), ten);

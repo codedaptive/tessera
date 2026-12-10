@@ -1,7 +1,7 @@
 //! Builds the indexed Rust fixture for Xiu's CLI and MCP tests. Only Module-path rows pass a `Cargo.toml` (it reads the
-//! crate name there). Without it every file is Rust, which Tessera parses, so none is `not-indexed` (SPEC rule 46).
+//! crate name there). Without it every file is Rust, which Ting parses, so none is `not-indexed` (SPEC rule 46).
 
-/// Writes, commits and indexes a Rust repo; `manifest` adds a `Cargo.toml`, which is not in a language Tessera parses.
+/// Writes, commits and indexes a Rust repo; `manifest` adds a `Cargo.toml`, which is not in a language Ting parses.
 pub(super) fn fixture(manifest: bool) -> ::shared::test_support::TempDir {
     let dir = ::shared::test_support::TempDir::new("server-xiu-b-c");
     let root = dir.path.as_path();

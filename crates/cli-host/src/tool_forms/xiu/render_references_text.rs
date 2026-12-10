@@ -1,4 +1,4 @@
-//! `render_references_text`: `codegraph_references`' JSON answer (server spec rule 59) as the lines
+//! `render_references_text`: `references`' JSON answer (server spec rule 59) as the lines
 //! `<program> references` prints.
 
 use super::answer_word::answer_word;

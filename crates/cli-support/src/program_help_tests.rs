@@ -16,10 +16,10 @@ Options:
   -h, --help                               display help for command
 
 Commands:
-  init [options] [path]                    Initialize CodeGraph in a project
+  init [options] [path]                    Initialize Ting in a project
                                            directory and build the initial index
-  uninit [options] [path]                  Remove CodeGraph from a project
-                                           (deletes .codegraph/ directory)
+  uninit [options] [path]                  Remove Ting from a project (deletes
+                                           .ccting/ directory)
   index [options] [path]                   Rebuild the full index from scratch
                                            (same result as a fresh init)
   sync [options] [path]                    Sync changes since last index
@@ -27,20 +27,18 @@ Commands:
   query [options] <search>                 Search for symbols in the codebase
   explore [options] <query...>             Explore an area: relevant symbols'
                                            source + call paths in one shot (same
-                                           output as the codegraph_explore MCP
-                                           tool)
+                                           output as the explore MCP tool)
   context [options] <task...>              Build context for a task: relevant
                                            symbols, relationships, and code
                                            blocks
   node [options] [name]                    One symbol's source + caller/callee
                                            trail, or read a file with line
                                            numbers + dependents (same output as
-                                           the codegraph_node MCP tool)
+                                           the node MCP tool)
   files [options]                          Show project file structure from the
                                            index
-  daemon|daemons [options]                 Show the running CodeGraph MCP server
-                                           (one per machine) and optionally stop
-                                           it
+  daemon|daemons [options]                 Show the running Ting MCP server (one
+                                           per machine) and optionally stop it
   unlock [path]                            Remove a stale lock file that is
                                            blocking indexing
   callers [options] <symbol>               Find all functions/methods that call
@@ -55,14 +53,14 @@ Commands:
                                            source files
   cycles [options] [path]                  List circular imports between files
                                            (exits 1 when there are any)
-  version                                  Print the installed CodeGraph version
+  version                                  Print the installed Ting version
                                            (also: -v, --version)
   checkpoint [options] [path]              Show the workspace state the index
                                            reflects (git HEAD,
                                            uncommitted-change hash, files
                                            pending); exit 0 fresh, 3 not fresh
   project                                  List, seed, pin, unpin or unregister
-                                           the projects CodeGraph manages
+                                           the projects Ting manages
   grep [options] <pattern>                 Search every indexed file, with each
                                            hit grouped under its enclosing
                                            symbol and the groups ranked by
@@ -82,42 +80,40 @@ Commands:
                                            probability.
   symbol [options] <symbol>                One symbol's place, byte span, file
                                            hash and source, by id or name (same
-                                           answer as the codegraph_symbol MCP
-                                           tool)
+                                           answer as the symbol MCP tool)
   symbols-in [options] <file>              Every symbol of one file with its
                                            lines and byte spans, and the file's
-                                           hash (same answer as the
-                                           codegraph_symbols_in MCP tool)
+                                           hash (same answer as the symbols_in
+                                           MCP tool)
   changed [options] <paths...>             Re-read changed files into the index
                                            now and list the paths accepted and
-                                           refused (same answer as the
-                                           codegraph_changed MCP tool)
+                                           refused (same answer as the changed
+                                           MCP tool)
   parse-check [options] <path>             Check whether the text on stdin
                                            parses as the given file, and where
                                            each error is (same answer as the
-                                           codegraph_parse_check MCP tool)
+                                           parse_check MCP tool)
   references [options] <symbol>            Every place where one symbol's own
                                            name is written, so that replacing
                                            each span renames it (same answer as
-                                           the codegraph_references MCP tool)
+                                           the references MCP tool)
   reachable [options] <symbol>             Who reaches one symbol: each use the
                                            index counts, and whether a caller
                                            may sit outside this folder (same
-                                           answer as the codegraph_reachable MCP
-                                           tool)
+                                           answer as the reachable MCP tool)
   orphaned-by [options] <symbols...>       Which further symbols deleting a set
                                            of symbols would leave unreached
-                                           (same answer as the
-                                           codegraph_orphaned_by MCP tool)
+                                           (same answer as the orphaned_by MCP
+                                           tool)
   module-path [options] <file> <language>  How other files name one file's items
-                                           (same answer as the
-                                           codegraph_module_path MCP tool)
+                                           (same answer as the module_path MCP
+                                           tool)
   imports [options] <file>                 Each import statement in one file, at
                                            any depth, in order (same answer as
-                                           the codegraph_imports MCP tool)
+                                           the imports MCP tool)
   inline-check [options] <symbol>          Whether one function or method can be
                                            inlined (same answer as the
-                                           codegraph_inline_check MCP tool)
+                                           inline_check MCP tool)
 "#
         + &format!("  install [options]                        Place the {PROGRAM_NAME} binary in\n")
         + r#"                                           ~/.local/bin and wire it into the

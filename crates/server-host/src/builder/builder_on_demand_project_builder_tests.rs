@@ -6,7 +6,7 @@ use std::path::Path;
 // test proves that nothing was started by returning at once with the slot unchanged. The started path runs
 // against the real binary in tests/server (`serve_real_tools`).
 fn on_demand() -> BuilderOnDemand {
-    BuilderOnDemand::new(Path::new("/nonexistent/tessera"), Path::new("/state"))
+    BuilderOnDemand::new(Path::new("/nonexistent/ccting"), Path::new("/state"))
 }
 
 #[test]

@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use ::host_lock::writer::{read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path_in};
 use ::host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index::{build_project_index, IndexOptions};
-use ::store::location::database_path;
+use ::store::location::{database_path, DEFAULT_CODEGRAPH_DIR};
 use serde_json::{json, Value};
 
 use crate::cli_server::Server;
@@ -29,26 +29,26 @@ struct Fixture {
 impl Fixture {
     fn new(custom: bool) -> Self {
         assert!(
-            std::env::var_os("CODEGRAPH_DIR").is_none(),
-            "run with CODEGRAPH_DIR unset: the index builds and the server's own data folder are read from it"
+            std::env::var_os("CODEGRAPH_DIR").is_none() && std::env::var_os("CCTING_DIR").is_none(),
+            "run with CODEGRAPH_DIR and CCTING_DIR unset: the index builds and the server's own data folder are read from them"
         );
-        let temp = TempDir::new("cli-codegraph-dir");
+        let temp = TempDir::new("cli-index-folder");
         let root = init_repo(&temp.path.join("repo"));
         std::fs::write(root.join(".gitignore"), ".custom/\n").unwrap();
         if custom {
             // Two files only the `.custom` index holds, so its file count (3, with the repository's main.ts)
-            // differs from the `.codegraph` index's (2: main.ts and default_only.ts).
+            // differs from the default folder's index's (2: main.ts and default_only.ts).
             std::fs::write(root.join("custom_only.ts"), "export const customOnly = 1;\n").unwrap();
             std::fs::write(root.join("custom_two.ts"), "export const customTwo = 2;\n").unwrap();
             build(&root);
-            std::fs::rename(root.join(".codegraph"), root.join(".custom")).unwrap();
+            std::fs::rename(root.join(DEFAULT_CODEGRAPH_DIR), root.join(".custom")).unwrap();
             std::fs::remove_file(root.join("custom_only.ts")).unwrap();
             std::fs::remove_file(root.join("custom_two.ts")).unwrap();
         }
         std::fs::write(root.join("default_only.ts"), "export const defaultOnly = 1;\n").unwrap();
         build(&root);
         let mut locks = Vec::new();
-        for folder in if custom { vec![".custom", ".codegraph"] } else { vec![".codegraph"] } {
+        for folder in if custom { vec![".custom", DEFAULT_CODEGRAPH_DIR] } else { vec![DEFAULT_CODEGRAPH_DIR] } {
             locks.push(hold(&root, folder, WRITER_LOCK_FILE));
         }
         Self { temp, root, locks }
@@ -63,8 +63,8 @@ impl Fixture {
         // Start the detached server without opening either fixture index.
         let mut command = server.command(&self.temp.path);
         match folder {
-            Some(folder) => command.env("CODEGRAPH_DIR", folder),
-            None => command.env_remove("CODEGRAPH_DIR"),
+            Some(folder) => command.env("CODEGRAPH_DIR", folder).env("CCTING_DIR", folder),
+            None => command.env_remove("CODEGRAPH_DIR").env_remove("CCTING_DIR"),
         };
         let output = command.args(["status", "-j"]).output().unwrap();
         assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
@@ -84,7 +84,7 @@ impl Drop for Fixture {
 fn hold(root: &Path, folder: &str, file: &str) -> PathBuf {
     let db = root.join(folder).join(database_path(root).file_name().unwrap());
     let lock = db.with_file_name(file);
-    let named = (folder != ".codegraph").then_some(folder);
+    let named = (folder != DEFAULT_CODEGRAPH_DIR).then_some(folder);
     let held = try_acquire_writer_lock_at_path_in(root, &lock, "test-hold", named, || read_index_identity_at_database(&db));
     assert!(matches!(held, Ok(WriterAcquire::Acquired { .. })), "{held:?}");
     lock
@@ -103,8 +103,8 @@ fn cli(server: &Server, root: &Path, args: &[&str]) -> String {
 fn cli_with_folder(server: &Server, root: &Path, args: &[&str], folder: Option<&str>) -> String {
     let mut command = server.command(root);
     match folder {
-        Some(folder) => command.env("CODEGRAPH_DIR", folder),
-        None => command.env_remove("CODEGRAPH_DIR"),
+        Some(folder) => command.env("CODEGRAPH_DIR", folder).env("CCTING_DIR", folder),
+        None => command.env_remove("CODEGRAPH_DIR").env_remove("CCTING_DIR"),
     };
     let output = command.args(args).output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
@@ -118,7 +118,7 @@ fn zit_unset_cli_folder_ignores_the_servers_folder() {
     let server = fixture.start_with_folder(Some(".srv"));
     let output = cli_with_folder(&server, &fixture.root, &["status", "-j"], None);
     let status: Value = serde_json::from_str(&output).unwrap();
-    assert_eq!(status["indexPath"], json!(fixture.root.join(".codegraph")), "{status}");
+    assert_eq!(status["indexPath"], json!(fixture.root.join(DEFAULT_CODEGRAPH_DIR)), "{status}");
     assert_eq!(status["initialized"], true, "{status}");
     assert_eq!(status["fileCount"], 2, "{status}");
 }
@@ -178,7 +178,7 @@ fn zit_mcp_keeps_server_folder_after_cli_override() {
     let mut line = String::new();
     reader.read_line(&mut line).unwrap();
     writeln!(writer, "{}", json!({"codegraph_client": 1, "pid": std::process::id(), "launchDir": fixture.root, "focus": [], "tools": ""})).unwrap();
-    writeln!(writer, "{}", json!({"jsonrpc":"2.0", "id":1, "method":"tools/call", "params":{"name":"codegraph_files", "arguments":{"projectPath":fixture.root, "format":"flat"}}})).unwrap();
+    writeln!(writer, "{}", json!({"jsonrpc":"2.0", "id":1, "method":"tools/call", "params":{"name":"files", "arguments":{"projectPath":fixture.root, "format":"flat"}}})).unwrap();
     line.clear();
     reader.read_line(&mut line).unwrap();
     let answer: Value = serde_json::from_str(&line).unwrap();
@@ -190,7 +190,7 @@ fn zit_mcp_keeps_server_folder_after_cli_override() {
 }
 
 /// `status` reads the rebuild lock of the CLI's folder: this process (live, not the server) holding `rebuild.pid` in
-/// `.custom` is a rebuild there, and holding it in `.codegraph` only is none.
+/// `.custom` is a rebuild there, and holding it in the default folder only is none.
 #[test]
 fn zit_status_reports_a_rebuild_in_the_cli_folder() {
     let _slot = process_slot(false);
@@ -204,7 +204,7 @@ fn zit_status_reports_a_rebuild_in_the_cli_folder() {
     fixture.locks.push(custom.clone());
     assert_eq!(rebuild(&fixture), true);
     release_writer_lock_at_path(&custom);
-    let default = hold(&fixture.root, ".codegraph", REBUILD_LOCK_FILE);
+    let default = hold(&fixture.root, DEFAULT_CODEGRAPH_DIR, REBUILD_LOCK_FILE);
     fixture.locks.push(default);
     assert_eq!(rebuild(&fixture), false);
 }
@@ -212,13 +212,14 @@ fn zit_status_reports_a_rebuild_in_the_cli_folder() {
 fn prompt_hook(server: &Server, root: &Path) -> String {
     let mut child = server.command(root)
         .env("CODEGRAPH_DIR", ".custom")
+        .env("CCTING_DIR", ".custom")
         .arg("prompt-hook")
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
         .spawn().unwrap();
-    // Names a symbol of each index, so a hook that reads `.codegraph` instead of `.custom` answers, unless a rebuild
-    // holds `.codegraph`.
+    // Names a symbol of each index, so a hook that reads the default folder instead of `.custom` answers, unless a
+    // rebuild holds the default folder.
     let prompt = "where are customOnly and defaultOnly defined";
     if let Err(e) = write!(child.stdin.take().unwrap(), "{}", json!({"prompt": prompt, "cwd": root})) {
         // If the hook has already exited when this write runs, it fails with BrokenPipe; its exit and output are checked below.
@@ -260,7 +261,7 @@ fn nav_rebuild_case(folder: &str, has_warning: bool) {
     let mut fixture = Fixture::new(true);
     let server = fixture.start();
     fixture.locks.push(hold(&fixture.root, folder, REBUILD_LOCK_FILE));
-    let output = server.command(&fixture.root).env("CODEGRAPH_DIR", ".custom").arg("files").output().unwrap();
+    let output = server.command(&fixture.root).env("CODEGRAPH_DIR", ".custom").env("CCTING_DIR", ".custom").arg("files").output().unwrap();
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert_eq!(output.status.code(), Some(0), "{stderr}");
     assert_eq!(stderr.lines().any(|line| line.contains("An index rebuild") && line.contains("is running in another process")), has_warning, "{stderr}");
@@ -278,21 +279,21 @@ cli_folder_cases!(prompt_folder_case;
 );
 cli_folder_cases!(prompt_rebuild_case;
     zit_cli_folder_b2_prompt_custom_rebuild => (".custom", false),
-    zit_cli_folder_b2_prompt_default_rebuild => (".codegraph", true),
+    zit_cli_folder_b2_prompt_default_rebuild => (DEFAULT_CODEGRAPH_DIR, true),
 );
 cli_folder_cases!(nav_rebuild_case;
     zit_cli_folder_b2_nav_custom_rebuild => (".custom", true),
-    zit_cli_folder_b2_nav_default_rebuild => (".codegraph", false),
+    zit_cli_folder_b2_nav_default_rebuild => (DEFAULT_CODEGRAPH_DIR, false),
 );
 
 fn cli_builder_folder_case(operation: &str) {
     let _slot = process_slot(false);
-    assert!(std::env::var_os("CODEGRAPH_DIR").is_none());
+    assert!(std::env::var_os("CODEGRAPH_DIR").is_none() && std::env::var_os("CCTING_DIR").is_none());
     let temp = TempDir::new("cli-folder-builder");
     let root = init_repo(&temp.path.join("repo"));
     std::fs::write(root.join(".gitignore"), ".custom/\n").unwrap();
     build(&root);
-    std::fs::rename(root.join(".codegraph"), root.join(".custom")).unwrap();
+    std::fs::rename(root.join(DEFAULT_CODEGRAPH_DIR), root.join(".custom")).unwrap();
     let fixture = Fixture { temp, root, locks: Vec::new() };
     let server = fixture.start();
 
@@ -300,7 +301,7 @@ fn cli_builder_folder_case(operation: &str) {
         std::fs::write(fixture.root.join("src/app/main.ts"), "export function changedB1b() { return 42; }\n").unwrap();
     }
     if operation == "sync" {
-        let output = server.command(&fixture.root).env("CODEGRAPH_DIR", ".custom").arg("sync").output().unwrap();
+        let output = server.command(&fixture.root).env("CODEGRAPH_DIR", ".custom").env("CCTING_DIR", ".custom").arg("sync").output().unwrap();
         assert_eq!(output.status.code(), Some(0), "sync must succeed in the CLI folder: {}", String::from_utf8_lossy(&output.stderr));
     } else if !operation.starts_with("tool_") {
         cli(&server, &fixture.root, &["status", "-j"]);
@@ -319,7 +320,7 @@ fn cli_builder_folder_case(operation: &str) {
             assert!(Instant::now() < deadline, "{operation}: no builder took {} within {HANG_GUARD:?}", lock.display());
             std::thread::sleep(Duration::from_millis(25));
         }
-        assert!(!fixture.root.join(".codegraph").exists(), "the default folder must remain untouched");
+        assert!(!fixture.root.join(DEFAULT_CODEGRAPH_DIR).exists(), "the default folder must remain untouched");
     } else {
         // The first command in `.custom` has the builder hold the root, and the hold's open queues a catch-up sync
         // (`crates/builder/src/builder/open_job.rs`) that a worker runs, in no order against the hold's
@@ -335,7 +336,7 @@ fn cli_builder_folder_case(operation: &str) {
             std::thread::sleep(Duration::from_millis(50));
             answer = cli(&server, &fixture.root, &["explore", "changedB1b"]);
         }
-        assert!(!fixture.root.join(".codegraph").exists(), "the default folder must remain untouched");
+        assert!(!fixture.root.join(DEFAULT_CODEGRAPH_DIR).exists(), "the default folder must remain untouched");
         assert!(answer.contains("src/app/main.ts"), "{operation} must index the changed symbol in the CLI folder: {answer}");
     }
 }
@@ -351,42 +352,42 @@ cli_folder_cases!(cli_builder_folder_case;
 #[test]
 fn zit_cli_folder_b1b_seed() {
     let _slot = process_slot(false);
-    assert!(std::env::var_os("CODEGRAPH_DIR").is_none());
+    assert!(std::env::var_os("CODEGRAPH_DIR").is_none() && std::env::var_os("CCTING_DIR").is_none());
     let temp = TempDir::new("cli-folder-seed");
     let root = init_repo(&temp.path.join("repo"));
     std::fs::write(root.join(".gitignore"), ".custom/\n").unwrap();
     build(&root);
-    std::fs::rename(root.join(".codegraph"), root.join(".custom")).unwrap();
+    std::fs::rename(root.join(DEFAULT_CODEGRAPH_DIR), root.join(".custom")).unwrap();
     git(&root, &["worktree", "add", "-q", "--detach", "../target"]);
     let target = temp.path.join("target");
     assert!(!target.join(".custom").exists());
-    assert!(!target.join(".codegraph").exists());
+    assert!(!target.join(DEFAULT_CODEGRAPH_DIR).exists());
     let fixture = Fixture { temp, root, locks: Vec::new() };
     let server = fixture.start();
-    let output = server.command(&fixture.root).env("CODEGRAPH_DIR", ".custom")
+    let output = server.command(&fixture.root).env("CODEGRAPH_DIR", ".custom").env("CCTING_DIR", ".custom")
         .args(["project", "seed", target.to_str().unwrap()]).output().unwrap();
     let stdout = String::from_utf8(output.stdout).unwrap();
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert_eq!(output.status.code(), Some(0), "stdout: {stdout}; stderr: {stderr}");
     assert!(stdout.contains(&format!("Seeded {}", target.display())), "{stdout}");
     assert!(target.join(".custom").join(database_path(&target).file_name().unwrap()).is_file());
-    assert!(!target.join(".codegraph").exists());
+    assert!(!target.join(DEFAULT_CODEGRAPH_DIR).exists());
 }
 
 #[test]
 fn zit_cli_folder_b1b_quiet_sync_no_daemon_notice() {
     let _slot = process_slot(false);
-    assert!(std::env::var_os("CODEGRAPH_DIR").is_none());
+    assert!(std::env::var_os("CODEGRAPH_DIR").is_none() && std::env::var_os("CCTING_DIR").is_none());
     let temp = TempDir::new("cli-folder-quiet-sync");
     let root = init_repo(&temp.path.join("repo"));
     build(&root);
     let fixture = Fixture { temp, root, locks: Vec::new() };
     let server = fixture.start();
-    let output = server.command(&fixture.root).env_remove("CODEGRAPH_DIR").env("CODEGRAPH_NO_DAEMON", "1")
+    let output = server.command(&fixture.root).env_remove("CODEGRAPH_DIR").env_remove("CCTING_DIR").env("CCTING_NO_DAEMON", "1")
         .args(["sync", "--quiet"]).output().unwrap();
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert_eq!(output.status.code(), Some(0), "quiet sync must succeed: {stderr}");
     let lines: Vec<_> = stderr.lines().collect();
     assert_eq!(lines.len(), 1, "quiet sync must print exactly one notice line: {stderr:?}");
-    assert!(lines[0].contains("CODEGRAPH_NO_DAEMON"), "{stderr}");
+    assert!(lines[0].contains("CCTING_NO_DAEMON"), "{stderr}");
 }

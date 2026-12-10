@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 /// and bounded scan counts print, timestamped in seconds from "Indexing project". A failed progress write stops those
 /// lines and fails the command once the build returns. The builder's warnings go to `err`. Quiet prints nothing to `out` after admission and exits 1 for an
 /// unsuccessful build (the warnings still go to `err`), but never hides admission diagnostics; a failed request is
-/// the returned failure, which the dispatcher prints. The state dir's `CODEGRAPH_NO_DAEMON` notice goes to `err`, quiet or not (spec rule 42).
+/// the returned failure, which the dispatcher prints. The state dir's `CCTING_NO_DAEMON` notice goes to `err`, quiet or not (spec rule 42).
 /// Admission lines colour their glyph as the fork's `error`/`info` helpers do (codegraph.ts:1008-1018).
 /// A build that created no nodes gets the gitignored-repositories offer (fork `codegraph.ts:972`), interactive
 /// when `terminal` and answered from `input`; an accepted offer's re-index, run as this build was, is the build
@@ -73,7 +73,7 @@ fn not_initialized(
     root: &Path, cwd: &Path, options: &IndexOptions, g: &Glyphs, out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
     let c = &g.colors;
-    writeln!(err, "{} CodeGraph not initialized in {}", c.paint(c.red, g.err), root.display())?;
+    writeln!(err, "{} Ting not initialized in {}", c.paint(c.red, g.err), root.display())?;
     let ancestor = resolve_project_path(options.path.as_deref(), cwd);
     if ancestor != root {
         writeln!(out, "{} The nearest initialized project is {} — pass that path to rebuild it, or run \"{PROGRAM_NAME} init\" in {} to index it on its own.",

@@ -10,7 +10,7 @@ use std::sync::Arc;
 /// The session for a connection whose hello gave `peers` (None: no hello), served from the server's shared
 /// `engine`. Its scope is its client's own, as the fork's daemon builds it: the anchor of its launch directory
 /// (none without one), its focus entries, and the allowlist its hello carried (`told`), or, from a client that
-/// sent none, this process's `CODEGRAPH_MCP_TOOLS` (`process_tools`, `untold`). It is a control session, the only
+/// sent none, this process's `CCTING_MCP_TOOLS` (`process_tools`, `untold`). It is a control session, the only
 /// kind answered `codegraph/indexWrite`, when the hello was the codegraph CLI's control hello (`ClientPeers::control`).
 pub fn session_for_peers(
     peers: Option<&ClientPeers>,

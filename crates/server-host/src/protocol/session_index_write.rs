@@ -22,12 +22,12 @@ type WriteReply = Result<Value, (ErrorCode, String, Option<&'static str>)>;
 impl Session {
     /// The `result` of `codegraph/indexWrite {op, root, folder?, quiet?}`, or the error to reply with (code,
     /// message, and the `errorName` for `data` when the error has one). As the fork's `handleIndexWrite`, a session
-    /// that is not the codegraph CLI's control connection is refused first, invalid request ("codegraph/indexWrite
-    /// is only for the codegraph CLI"), before any param is read. Params are then checked in the fork's order, each
+    /// that is not the ccting CLI's control connection is refused first, invalid request ("codegraph/indexWrite
+    /// is only for the ccting CLI"), before any param is read. Params are then checked in the fork's order, each
     /// failure invalid params with no name: an `op` missing, not a string or not one of `FORK_OPS` ("Unknown op:
     /// <op>", `undefined` when missing); then a missing, non-string or blank `root` ("Missing root"); then a `root`
     /// that is not absolute ("The root must be an absolute path: <root>"); then a `folder` (the CLI's raw
-    /// `CODEGRAPH_DIR`; absent or null: the default folder) that is not a string ("Invalid folder"), both read by
+    /// `CCTING_DIR`; absent or null: the default folder) that is not a string ("Invalid folder"), both read by
     /// `folder_and_quiet`. `quiet` (a bool, false when absent) is passed on only by `index`. `reindex` and
     /// `release` are not routed, and an engine with no builder routes nothing. A `sync` and a `seed` work in the
     /// request's folder, keyed by `folder_key` at the root (None: the server's own folder). A `sync` goes to the
@@ -37,11 +37,11 @@ impl Session {
     /// carries no message for it). The other routed ops go to the builder as `builder_write` says and the request
     /// waits for the builder's answer; for `index` and `uninit` the server opens none of that root and folder until
     /// the builder answers. An `init` or `index` hands `events` each of the build's progress reports as an
-    /// `index_write_event_line`, in order, before the reply. It is answered only on the codegraph CLI's control
+    /// `index_write_event_line`, in order, before the reply. It is answered only on the ccting CLI's control
     /// connection, and its `root` is still not checked against an anchor.
     pub(super) fn index_write(&self, params: Option<&Value>, events: &mut dyn FnMut(&str)) -> WriteReply {
         if !self.control_client {
-            let message = "codegraph/indexWrite is only for the codegraph CLI".to_string();
+            let message = "codegraph/indexWrite is only for the ccting CLI".to_string();
             return Err((ErrorCode::InvalidRequest, message, None));
         }
         let invalid = |message: String| Err((ErrorCode::InvalidParams, message, None));
@@ -81,7 +81,7 @@ impl Session {
     }
 }
 
-/// The request's `folder` (the CLI's raw `CODEGRAPH_DIR`; None when absent or null) and `quiet` (false when absent
+/// The request's `folder` (the CLI's raw `CCTING_DIR`; None when absent or null) and `quiet` (false when absent
 /// or not a bool); None when `folder` is neither a string nor null.
 fn folder_and_quiet(params: Option<&Value>) -> Option<(Option<&str>, bool)> {
     let folder = match params.and_then(|p| p.get("folder")) {

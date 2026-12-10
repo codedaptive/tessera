@@ -132,7 +132,7 @@ fn references(symbol: &str, found: bool) {
     let (value, text) = answers(
         &server,
         root,
-        "codegraph_references",
+        "references",
         json!({"symbol": symbol}),
         &["references", symbol],
     );
@@ -171,7 +171,7 @@ fn reachable(symbol: &str, found: bool) {
     let (value, text) = answers(
         &server,
         root,
-        "codegraph_reachable",
+        "reachable",
         json!({"symbol": symbol}),
         &["reachable", symbol],
     );
@@ -202,7 +202,7 @@ fn orphaned_by(symbol: &str, found: bool) {
     let (value, text) = answers(
         &server,
         root,
-        "codegraph_orphaned_by",
+        "orphaned_by",
         json!({"symbols": [symbol]}),
         &["orphaned-by", symbol],
     );

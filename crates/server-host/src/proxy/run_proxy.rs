@@ -7,7 +7,7 @@ use std::io::BufRead;
 use std::sync::Arc;
 
 /// Methods the proxy answers itself, as the fork's local handshake: the listings depend only on
-/// this process (its registry and `CODEGRAPH_MCP_TOOLS`, which is also what the server's session
+/// this process (its registry and `CCTING_MCP_TOOLS`, which is also what the server's session
 /// got in the hello), so the client's tools register at once instead of after the server has been
 /// found or started; `ping` is answered at once too, so a client's ping never waits on a server
 /// being found (server spec rule 41).

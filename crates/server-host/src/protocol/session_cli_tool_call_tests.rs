@@ -1,10 +1,11 @@
-use super::session_builder_support_tests::{assert_no_codegraph_dir, ensures, marker, marker_in};
+use super::session_builder_support_tests::{assert_no_data_dir_env, ensures, marker, marker_in};
 use crate::builder::test_builder::RecordingBuilder;
 use super::Session;
 use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{CliIndexGate, SessionCall, Tool, ToolCall, ToolRegistry, ToolResult};
 use ::shared::test_repo::TempDir;
+use ::store::location::{DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -18,7 +19,7 @@ struct RootProbe {
 
 impl Tool for RootProbe {
     fn name(&self) -> &str {
-        "codegraph_explore"
+        "explore"
     }
 
     fn definition(&self) -> Value {
@@ -47,7 +48,7 @@ struct BuilderProbe {
 
 impl Tool for BuilderProbe {
     fn name(&self) -> &str {
-        "codegraph_explore"
+        "explore"
     }
 
     fn definition(&self) -> Value {
@@ -70,7 +71,7 @@ pub(super) struct FolderProbe;
 
 impl Tool for FolderProbe {
     fn name(&self) -> &str {
-        "codegraph_explore"
+        "explore"
     }
 
     fn definition(&self) -> Value {
@@ -91,7 +92,7 @@ struct UncoveredAt(PathBuf, Option<&'static str>);
 
 impl CliIndexGate for UncoveredAt {
     fn uncovered(&self, tool: &str, start: &Path, _: &Path, folder: Option<&str>, _: &OpenProjects) -> bool {
-        tool == "codegraph_explore" && start == self.0 && folder == self.1
+        tool == "explore" && start == self.0 && folder == self.1
     }
 }
 
@@ -123,7 +124,7 @@ fn text_of(reply: &Value) -> String {
 }
 
 fn named(at: &Path) -> Value {
-    json!({"code": -32602, "message": format!("CodeGraph not initialized in {}", at.display()),
+    json!({"code": -32602, "message": format!("Ting not initialized in {}", at.display()),
            "data": {"errorName": "notInitialized"}})
 }
 
@@ -132,25 +133,25 @@ mod integration {
 
     #[test]
     fn zit_cli_tool_call() {
-        assert_no_codegraph_dir();
+        assert_no_data_dir_env();
         let outside = TempDir::new("cli-tool-call-outside");
         let index = TempDir::new("cli-tool-call-index");
         marker(&index.path);
         let sub = index.join("sub");
-        std::fs::create_dir_all(sub.join(".codegraph")).unwrap();
-        std::fs::write(sub.join(".codegraph/tessera.db"), "").unwrap();
+        std::fs::create_dir_all(sub.join(DEFAULT_CODEGRAPH_DIR)).unwrap();
+        std::fs::write(sub.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME), "").unwrap();
         let root = index.path.to_str().unwrap();
-        let call = |arguments: Value, start: &Path| json!({"name": "codegraph_explore", "arguments": arguments, "start": start});
+        let call = |arguments: Value, start: &Path| json!({"name": "explore", "arguments": arguments, "start": start});
 
         let (refused, calls) = session(false, None);
         assert_eq!(
             reply(&refused, call(json!({}), &index.path))["error"],
-            json!({"code": -32600, "message": "codegraph/cliToolCall is only for the codegraph CLI"})
+            json!({"code": -32600, "message": "codegraph/cliToolCall is only for the ccting CLI"})
         );
         assert_eq!(calls.load(Ordering::SeqCst), 0);
 
         let (control, calls) = session(true, None);
-        let tool = json!({"name": "codegraph_explore", "arguments": {}});
+        let tool = json!({"name": "explore", "arguments": {}});
         let with = |extra: Value| {
             let mut params = tool.clone();
             params.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
@@ -177,19 +178,19 @@ mod integration {
         }
 
         let guarded = text_of(&reply(&control, call(json!({"projectPath": outside.path}), &index.path)));
-        let expected = format!("This codegraph session answers only for the repository it was launched in, {root}, and its git worktrees");
+        let expected = format!("This Ting session answers only for the repository it was launched in, {root}, and its git worktrees");
         assert!(guarded.starts_with(&expected), "{guarded}");
         assert_eq!(calls.load(Ordering::SeqCst), 2);
     }
 
     #[test]
     fn zit_cli_tool_call_answers_not_initialized_for_an_unindexed_start_or_an_uncovered_one() {
-        assert_no_codegraph_dir();
+        assert_no_data_dir_env();
         let nested = TempDir::new("cli-tool-call-gate-nested");
         let index = TempDir::new("cli-tool-call-gate-index");
         marker(&index.path);
         let bare = TempDir::new("cli-tool-call-gate-bare");
-        let call = |arguments: Value, start: &Path| json!({"name": "codegraph_explore", "arguments": arguments, "start": start});
+        let call = |arguments: Value, start: &Path| json!({"name": "explore", "arguments": arguments, "start": start});
         let (control, calls) = session(true, Some(UncoveredAt(nested.path.clone(), None)));
         let rows = [
             ("unindexed start", call(json!({}), &bare.path), Some(named(&bare.path))),
@@ -210,7 +211,7 @@ mod integration {
 
     #[test]
     fn zit_cli_tool_call_admits_a_nested_repository_under_the_index_root_and_refuses_outside_it() {
-        assert_no_codegraph_dir();
+        assert_no_data_dir_env();
         let outer = TempDir::new("cli-tool-call-outer");
         let beyond = TempDir::new("cli-tool-call-beyond");
         let nested = outer.join("packages/inner");
@@ -220,7 +221,7 @@ mod integration {
         marker(&outer.path);
         let root = outer.path.to_str().unwrap();
         let call = |project: &Path| {
-            json!({"name": "codegraph_explore", "arguments": {"projectPath": project}, "start": root})
+            json!({"name": "explore", "arguments": {"projectPath": project}, "start": root})
         };
         let (control, calls) = session(true, None);
 
@@ -229,7 +230,7 @@ mod integration {
         assert_eq!(calls.load(Ordering::SeqCst), 1);
 
         let refused = text_of(&reply(&control, call(&beyond.path)));
-        let expected = format!("This codegraph session answers only for the repository it was launched in, {root}, and its git worktrees");
+        let expected = format!("This Ting session answers only for the repository it was launched in, {root}, and its git worktrees");
         assert!(refused.starts_with(&expected), "{refused}");
         assert_eq!(calls.load(Ordering::SeqCst), 1);
     }
@@ -243,8 +244,8 @@ mod integration {
         let sub = index.join("sub");
         std::fs::create_dir_all(&sub).unwrap();
         let call = |folder: Option<&str>| match folder {
-            Some(folder) => json!({"name": "codegraph_explore", "arguments": {}, "start": sub, "folder": folder}),
-            None => json!({"name": "codegraph_explore", "arguments": {}, "start": sub}),
+            Some(folder) => json!({"name": "explore", "arguments": {}, "start": sub, "folder": folder}),
+            None => json!({"name": "explore", "arguments": {}, "start": sub}),
         };
         let (control, calls) = session(true, None);
         let (gated, gated_calls) = session(true, Some(UncoveredAt(index.path.clone(), Some(".custom"))));
@@ -258,7 +259,7 @@ mod integration {
     /// folder at a root indexed in the default folder.
     #[test]
     fn zit_cli_tool_call_gives_the_tool_the_calls_folder() {
-        assert_no_codegraph_dir();
+        assert_no_data_dir_env();
         let custom = TempDir::new("cli-tool-call-folder-custom");
         marker_in(&custom.path, ".custom");
         let own = TempDir::new("cli-tool-call-folder-own");
@@ -268,8 +269,8 @@ mod integration {
         let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
         let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
         let rows = [
-            ("folder .custom", json!({"name": "codegraph_explore", "arguments": {}, "start": custom.path, "folder": ".custom"}), json!(".custom")),
-            ("no folder", json!({"name": "codegraph_explore", "arguments": {}, "start": own.path}), Value::Null),
+            ("folder .custom", json!({"name": "explore", "arguments": {}, "start": custom.path, "folder": ".custom"}), json!(".custom")),
+            ("no folder", json!({"name": "explore", "arguments": {}, "start": own.path}), Value::Null),
         ];
         for (case, params, expected) in rows {
             let seen: Value = serde_json::from_str(&text_of(&reply(&session, params))).unwrap();
@@ -278,11 +279,11 @@ mod integration {
     }
 
     /// The builder holds the root in the call's folder (spec rule 39): a root indexed only in `.custom`, named by its
-    /// folder, is ensured once as itself in `.custom`; a root indexed in `.codegraph`, with no folder, is ensured
+    /// folder, is ensured once as itself in `.custom`; a root indexed in `.ccting`, with no folder, is ensured
     /// once as itself in the server's own folder. Either way the tool has the builder and a fresh-sync handle.
     #[test]
     fn zit_cli_tool_call_has_the_builder_hold_the_root_in_the_calls_folder() {
-        assert_no_codegraph_dir();
+        assert_no_data_dir_env();
         let custom = TempDir::new("cli-tool-call-builder-custom");
         marker_in(&custom.path, ".custom");
         let own = TempDir::new("cli-tool-call-builder-own");
@@ -301,7 +302,7 @@ mod integration {
             registry.register(Box::new(BuilderProbe { calls: calls.clone() }));
             let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder.clone());
             let session = Session::shared(None, &[], Arc::new(engine)).with_control_client(true);
-            let params = json!({"name": "codegraph_explore", "arguments": {}, "start": start, "folder": folder});
+            let params = json!({"name": "explore", "arguments": {}, "start": start, "folder": folder});
             let answer = reply(&session, params);
             assert_eq!(answer["result"]["indexRoot"], json!(start), "{case}");
             let seen: Value = serde_json::from_str(&text_of(&answer)).unwrap();

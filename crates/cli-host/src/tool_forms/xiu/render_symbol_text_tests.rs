@@ -31,8 +31,8 @@ fn zut_render_symbol_text() {
             "No symbol named \"zz\" in the index.\n",
         ),
         (
-            json!({"id": "notes.txt::n", "file": "notes.txt", "hash": "h4", "not_indexed": "Tessera does not index this kind of file."}),
-            "notes.txt::n\nnotes.txt: Tessera does not index this kind of file.\nhash h4\n",
+            json!({"id": "notes.txt::n", "file": "notes.txt", "hash": "h4", "not_indexed": "Ting does not index this kind of file."}),
+            "notes.txt::n\nnotes.txt: Ting does not index this kind of file.\nhash h4\n",
         ),
         (
             json!({"id": "a.ts::gone", "file": "a.ts", "hash": "h5", "stale": true}),

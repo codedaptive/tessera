@@ -12,7 +12,7 @@ const SHUTTING_DOWN: &str = "The server is shutting down.";
 
 impl OpenProjects {
     /// The project at `root` (any spelling) from the data folder a request names (`folder`, its raw
-    /// `CODEGRAPH_DIR`; None when unset), opened now if the table does not hold it, and marked used now. Rows are
+    /// `CCTING_DIR`; None when unset), opened now if the table does not hold it, and marked used now. Rows are
     /// keyed by canonical root and `folder_key`: the server's own folder opens with the table's opener, another
     /// folder with its opener for other folders (`with_opener_in`), refused when it has none. Opens run under the
     /// table's lock, so two sessions racing on a first call never open one project twice. With an open hook

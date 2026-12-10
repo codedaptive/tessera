@@ -55,7 +55,7 @@ impl Project {
     pub fn indexed_once(tag: &str, files: &[(&str, &str)]) -> Project {
         let mut hasher = DefaultHasher::new();
         env!("CARGO_MANIFEST_DIR").hash(&mut hasher);
-        let raw = std::env::temp_dir().join(format!("tessera-{tag}-{:x}", hasher.finish()));
+        let raw = std::env::temp_dir().join(format!("ccting-{tag}-{:x}", hasher.finish()));
         let _ = std::fs::remove_dir_all(&raw);
         std::fs::create_dir_all(&raw).unwrap();
         Project::build(TempDir { path: std::fs::canonicalize(&raw).unwrap() }, files, true)
@@ -90,11 +90,11 @@ impl Project {
     /// The binary with `args` from `cwd`, with `env` on top of the harness's environment.
     pub fn run_in(&self, cwd: &Path, env: &[(&str, &str)], args: &[&str]) -> Outcome {
         if !self.shared {
-            return tessera(cwd, &self.dir.join("state"), env, args);
+            return ccting(cwd, &self.dir.join("state"), env, args);
         }
         let scratch = TempDir::new("cli-nav-run-state");
         let server = ServerStop(scratch.join("state"));
-        tessera(cwd, &server.0, env, args)
+        ccting(cwd, &server.0, env, args)
     }
 
     /// The store's file records, in its order (by path).
@@ -127,7 +127,7 @@ impl Drop for Project {
 }
 
 /// Stops the machine server of the state folder it holds when dropped (`daemon --stop` with that
-/// `CODEGRAPH_STATE_DIR`), so a server a run started is asked to stop before the folder goes: a caller declares
+/// `CCTING_STATE_DIR`), so a server a run started is asked to stop before the folder goes: a caller declares
 /// it after the folder's owner, so it drops first. A folder that was never made had no server, so there is
 /// nothing to stop.
 pub struct ServerStop(pub PathBuf);
@@ -140,6 +140,7 @@ impl Drop for ServerStop {
                 .current_dir(std::env::temp_dir())
                 .stdin(Stdio::null())
                 .env("CODEGRAPH_STATE_DIR", &self.0)
+                .env("CCTING_STATE_DIR", &self.0)
                 .output();
         }
     }
@@ -178,22 +179,25 @@ pub fn with_state(answer: &str) -> String {
 }
 
 /// The binary with `args` from `cwd`, its machine server (which `explore`, `node` and `suspects` start when none
-/// runs) at `state`: no watchdog or watcher, `CODEGRAPH_NO_DAEMON` unset (set, it adds a stderr line to routed
+/// runs) at `state`: no watchdog or watcher, `CCTING_NO_DAEMON` unset (set, it adds a stderr line to routed
 /// runs), the glyphs pinned to Unicode, and no colour signal from the environment unless `env` gives one. A
 /// caller that lets the binary start a server owns its stop (`ServerStop`, or a `Project`).
-pub fn tessera(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> Outcome {
+pub fn ccting(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> Outcome {
     let output = Command::new(env!("CARGO_BIN_EXE_ccting"))
         .args(args)
         .current_dir(cwd)
         .stdin(Stdio::null())
         .env("CODEGRAPH_STATE_DIR", state)
-        .env_remove("CODEGRAPH_NO_DAEMON")
-        .env("CODEGRAPH_NO_WATCHDOG", "1")
-        .env("CODEGRAPH_PPID_POLL_MS", "0")
+        .env("CCTING_STATE_DIR", state)
+        .env_remove("CCTING_NO_DAEMON")
+        .env("CCTING_NO_WATCHDOG", "1")
+        .env("CCTING_PPID_POLL_MS", "0")
         .env("CODEGRAPH_NO_WATCH", "1")
-        .env("CODEGRAPH_UNICODE", "1")
-        .env_remove("CODEGRAPH_ASCII")
+        .env("CCTING_NO_WATCH", "1")
+        .env("CCTING_UNICODE", "1")
+        .env_remove("CCTING_ASCII")
         .env_remove("CODEGRAPH_DIR")
+        .env_remove("CCTING_DIR")
         .env_remove("NO_COLOR")
         .env_remove("FORCE_COLOR")
         .env_remove("CI")

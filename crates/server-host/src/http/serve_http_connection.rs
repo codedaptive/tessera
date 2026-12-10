@@ -62,7 +62,7 @@ fn refusal(error: HttpReadError, shared: &HttpShared) -> io::Result<HttpResponse
     Ok(HttpResponse {
         headers: vec![
             close_header(),
-            ("Codegraph-Server-Pid".to_string(), shared.server_pid.to_string()),
+            ("Ccting-Server-Pid".to_string(), shared.server_pid.to_string()),
         ],
         ..HttpResponse::empty(match error {
             HttpReadError::Malformed => 400,

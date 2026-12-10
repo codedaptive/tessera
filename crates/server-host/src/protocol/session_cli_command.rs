@@ -17,12 +17,12 @@ use std::sync::Arc;
 impl Session {
     /// The `result` of `codegraph/cliCommand` (a `CliCommandRequest`), or the error to reply with (code, message,
     /// and the `errorName` for `data` when the error has one): a CLI-only command answered by the server (server
-    /// spec rule 39, third bullet). A session that is not the codegraph CLI's control connection is refused first,
-    /// invalid request ("codegraph/cliCommand is only for the codegraph CLI"), before any param is read. Then each
+    /// spec rule 39, third bullet). A session that is not the ccting CLI's control connection is refused first,
+    /// invalid request ("codegraph/cliCommand is only for the ccting CLI"), before any param is read. Then each
     /// of `launchDir` and `start`, in that order, must be an absolute path (`absolute_param`); params that are
     /// not a request are invalid params ("Invalid params: <why>"), and a command the registry does not hold is
     /// invalid params ("Unknown CLI command: <name>"). The server picks the index root from `start`, in the data
-    /// folder the request names (`folder`, the CLI's raw `CODEGRAPH_DIR`; unset resolves per root as the CLI's
+    /// folder the request names (`folder`, the CLI's raw `CCTING_DIR`; unset resolves per root as the CLI's
     /// would, never from the server's own environment): `start` itself when `startIsRoot` (initialized there),
     /// else the nearest initialized index at or above it (`nearest_index_root_in`). No root is the error named
     /// `NOT_INITIALIZED`, naming `start`. A command that picks its own index (`picks_its_own_index`) skips that
@@ -39,7 +39,7 @@ impl Session {
         params: Option<&Value>,
     ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
         if !self.control_client {
-            let message = "codegraph/cliCommand is only for the codegraph CLI".to_string();
+            let message = "codegraph/cliCommand is only for the ccting CLI".to_string();
             return Err((ErrorCode::InvalidRequest, message, None));
         }
         let unnamed = |(code, message)| (code, message, None);

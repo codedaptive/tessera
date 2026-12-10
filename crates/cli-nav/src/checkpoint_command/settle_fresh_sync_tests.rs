@@ -4,8 +4,8 @@ use std::sync::mpsc;
 
 #[test]
 fn zut_settle_fresh_sync_writes_one_line_only_for_a_sync_still_running_at_the_cap() {
-    let still_running = "The sync started by --fresh is still running after CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS (1 ms); \
-                         exiting; the sync keeps running in the CodeGraph server's index builder.\n";
+    let still_running = "The sync started by --fresh is still running after CCTING_FRESH_SETTLE_TIMEOUT_MS (1 ms); \
+                         exiting; the sync keeps running in the Ting server's index builder.\n";
     let rows: [(&str, Option<Result<usize, FreshSyncError>>, bool, &str); 4] = [
         ("a sync that ended", Some(Ok(3)), true, ""),
         ("a sync that failed", Some(Err(FreshSyncError::Failed("boom".into()))), true, ""),

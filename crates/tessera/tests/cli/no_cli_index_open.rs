@@ -1,7 +1,7 @@
 //! No CLI command opens the index in its own process: the machine server answers (server spec rules 39 and 40).
 //!
 //! Each command runs under macOS `sandbox-exec` with a profile that denies reading the data of, and writing, any
-//! file under the fixture's `.codegraph` folder; its metadata stays readable. The machine server is started
+//! file under the fixture's index folder; its metadata stays readable. The machine server is started
 //! outside the sandbox first, so it reads the index as usual. A command that opens the index in the CLI process
 //! (the database or a probe of its schema) fails to read it; a command the server answers prints index data, and
 //! `changed` prints the paths the server accepted for re-read. The commands to cover are not listed by hand: every
@@ -12,7 +12,7 @@
 //! JSON, its `indexPath`), and against fixed text and JSON pins with only paths, sizes, times, versions and write
 //! counts masked, the text's WAL size line dropped and the index revision set to the fixture's HEAD; the text kind
 //! rows, which the pin collapses, are compared with `KIND_ROWS`. Sandboxed `sync`, `init`, `index` and `uninit`
-//! check that the server's builder can write and remove indexes without the CLI accessing `.codegraph`. Init and
+//! check that the server's builder can write and remove indexes without the CLI accessing the index folder. Init and
 //! index also check the builder's progress output, including verbose and quiet modes.
 
 use crate::masked_status_json::masked_status_json;
@@ -20,18 +20,21 @@ use crate::masked_status_text::masked_status_text;
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use crate::cli_server::{started, Server};
+use ::store::location::{DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
 const SANDBOX_EXEC: &str = "/usr/bin/sandbox-exec";
 const SEPARATELY_CHECKED_COMMAND: &str = "status";
-const TOOL_ALIASES: &[(&str, &str)] = &[("codegraph_search", "query")];
+/// Tools whose command name is not the tool name. The tools lane drops the `codegraph_` prefix from its tool names in
+/// the rename batch; until that lands, the prefixed name is the registered one, so both are listed.
+const TOOL_ALIASES: &[(&str, &str)] = &[("search", "query"), ("codegraph_search", "query")];
 
 /// The fixture holds `Repo`'s `src/app/a.ts` (one exported constant) and `src/a.rs`: two file nodes, five Rust
 /// functions, one trait, one struct and the constant make 10 nodes, with 13 edges.
 const STATUS_TEXT: &str = concat!(
-    "\nCodeGraph Status\n\nProject: <path>\n\nIndex Statistics:\n",
+    "\nTing Status\n\nProject: <path>\n\nIndex Statistics:\n",
     "  Files:     2\n  Nodes:     10\n  Edges:     13\n  DB Size:   <N> MB\n",
     "  Backend:   PersistenceKit (SQLite) — full WAL + search sidecar\n  Journal:   wal\n\n",
     "Nodes by Kind:\n  <kinds>\n\nFiles by Language:\n  rust            1\n  typescript      1\n\n",
@@ -104,7 +107,7 @@ const ROWS: &[(&[&str], &str)] = &[
     (&["node", "-f", "src/a.rs", "--symbols-only", "--json"], "gamma"),
     (&["explore", "alpha"], "pub fn alpha()"),
     (&["suspects"], "No suspect call edges."),
-    (&["prompt-hook"], "<codegraph_context"),
+    (&["prompt-hook"], "<ccting_context"),
     // Last: `changed` has the server re-read the file, so no row after it reads an index it moved.
     (&["changed", "src/a.rs", "--json"], "\"accepted\""),
 ];
@@ -133,10 +136,10 @@ fn commit(root: &Path, source: &str, message: &str) {
     git(root, &["commit", "-qm", message]);
 }
 
-/// Denies reading the data of, and writing, every file under `root/.codegraph`, except its `.gitignore`, which git
+/// Denies reading the data of, and writing, every file under `root`'s index folder, except its `.gitignore`, which git
 /// reads for a status and which is no part of the index.
 fn profile(root: &Path) -> String {
-    let index = root.join(".codegraph");
+    let index = root.join(DEFAULT_CODEGRAPH_DIR);
     format!(
         "(version 1)(allow default)(deny file-read-data file-write* (subpath \"{}\"))\
          (allow file-read-data (literal \"{}\"))",
@@ -158,7 +161,7 @@ fn sandboxed(server: &Server, root: &Path, profile: &str, args: &[&str], env: &[
     }
     command.envs(env.iter().copied());
     if let Some(input) = stdin {
-        command.env_remove("CODEGRAPH_NO_PROMPT_HOOK").env_remove("CODEGRAPH_PROMPT_HOOK");
+        command.env_remove("CCTING_NO_PROMPT_HOOK").env_remove("CCTING_PROMPT_HOOK");
         let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
         if let Err(e) = child.stdin.take().unwrap().write_all(input.as_bytes()) {
             // If the command has already exited when this write runs, it fails with BrokenPipe; its output is checked.
@@ -187,7 +190,7 @@ fn assert_json_status(text: &str, root: &Path, canonical: &Path, expected: &serd
     let actual: serde_json::Value = serde_json::from_str(text).unwrap();
     let project = actual["projectPath"].as_str().unwrap();
     assert_project_path(project, root, canonical);
-    assert_eq!(actual["indexPath"].as_str().unwrap(), Path::new(project).join(".codegraph").to_str().unwrap());
+    assert_eq!(actual["indexPath"].as_str().unwrap(), Path::new(project).join(DEFAULT_CODEGRAPH_DIR).to_str().unwrap());
     let masked: serde_json::Value = serde_json::from_str(&masked_status_json(text)).unwrap();
     assert_eq!(&masked, expected);
     assert_eq!(masked.to_string(), expected.to_string());
@@ -202,7 +205,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     names.extend(registry.definitions().into_iter().map(|definition| {
         let name = definition["name"].as_str().unwrap();
         TOOL_ALIASES.iter().find(|(tool, _)| *tool == name).map_or_else(
-            || name.strip_prefix("codegraph_").unwrap().replace('_', "-"),
+            || name.strip_prefix("codegraph_").unwrap_or(name).replace('_', "-"),
             |(_, command)| (*command).to_owned(),
         )
     }));
@@ -232,7 +235,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     // The profile must deny the index's data, or a passing row would prove nothing.
     let profile = profile(&root);
     let mut cat = Command::new(SANDBOX_EXEC);
-    let cat = cat.args(["-p", &profile, "/bin/cat"]).arg(root.join(".codegraph/tessera.db")).output().unwrap();
+    let cat = cat.args(["-p", &profile, "/bin/cat"]).arg(root.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME)).output().unwrap();
     assert!(!cat.status.success(), "the sandbox let the index be read");
     assert!(String::from_utf8_lossy(&cat.stderr).contains("Operation not permitted"), "{cat:?}");
 
@@ -243,7 +246,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     let canonical = std::fs::canonicalize(&root).unwrap();
 
     // Fix glyphs and colours; mask fields that vary between runs or with the build, and collapse kind rows for the pin.
-    let env = [("CODEGRAPH_ASCII", "1"), ("NO_COLOR", "1")];
+    let env = [("CCTING_ASCII", "1"), ("NO_COLOR", "1")];
     for args in [&["status"][..], &["status", "-j"][..]] {
         let plain = server.command(&root).args(args).envs(env).output().unwrap();
         let confined = sandboxed(&server, &root, &profile, args, &env, None);
@@ -309,7 +312,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     let after_summary = after_linking.split_once("Indexed ")
         .unwrap_or_else(|| panic!("init: missing summary after phases: {stdout}")).1;
     assert!(after_summary.contains("Done"), "init: missing outro after summary: {stdout}");
-    assert!(root2.join(".codegraph/tessera.db").is_file());
+    assert!(root2.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME).is_file());
 
     let init_again = sandboxed(&server, &root2, &profile2, &["init", "-y", root2.to_str().unwrap()], &env, None);
     let stdout = String::from_utf8_lossy(&init_again.stdout);
@@ -348,8 +351,8 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
         }
     }
 
-    let db = root2.join(".codegraph/tessera.db");
-    let lock = root2.join(".codegraph/writer.pid");
+    let db = root2.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME);
+    let lock = root2.join(DEFAULT_CODEGRAPH_DIR).join("writer.pid");
     let acquired = ::host_lock::writer::try_acquire_writer_lock_at_path_in(&root2, &lock, "builder", None, || {
         ::host_lock::writer::read_index_identity_at_database(&db)
     }).unwrap();
@@ -365,8 +368,8 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     let uninit = sandboxed(&server, &root2, &profile2, &["uninit", "--force"], &env, None);
     let stdout = String::from_utf8_lossy(&uninit.stdout);
     assert_eq!(uninit.status.code(), Some(0), "uninit: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&uninit.stderr));
-    assert!(stdout.contains("Removed CodeGraph from"), "uninit: {stdout}");
-    assert!(!root2.join(".codegraph/tessera.db").exists());
+    assert!(stdout.contains("Removed Ting from"), "uninit: {stdout}");
+    assert!(!root2.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME).exists());
 
     let verbose_init = sandboxed(&server, &root2, &profile2, &["init", "-y", "--verbose", root2.to_str().unwrap()], &env, None);
     let stdout = String::from_utf8_lossy(&verbose_init.stdout);
@@ -378,12 +381,12 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
 
     let schemaless_fixture = Repo::new("no-cli-index-open-schemaless");
     let root3 = schemaless_fixture.repo();
-    std::fs::create_dir(root3.join(".codegraph")).unwrap();
-    std::fs::write(root3.join(".codegraph/.gitignore"), "*\n").unwrap();
-    std::fs::write(root3.join(".codegraph/tessera.db"), "").unwrap();
+    std::fs::create_dir(root3.join(DEFAULT_CODEGRAPH_DIR)).unwrap();
+    std::fs::write(root3.join(DEFAULT_CODEGRAPH_DIR).join(".gitignore"), "*\n").unwrap();
+    std::fs::write(root3.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME), "").unwrap();
     let rebuilt = sandboxed(&server, &root3, &self::profile(&root3), &["init", "-y", root3.to_str().unwrap()], &env, None);
     let stdout = String::from_utf8_lossy(&rebuilt.stdout);
     assert_eq!(rebuilt.status.code(), Some(0), "schemaless init: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&rebuilt.stderr));
-    assert!(stdout.contains("without the codegraph schema"), "schemaless init: {stdout}");
+    assert!(stdout.contains("without the Ting schema"), "schemaless init: {stdout}");
     assert!(stdout.contains("Initialized in"), "schemaless init: {stdout}");
 }

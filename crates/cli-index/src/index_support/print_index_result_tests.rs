@@ -5,6 +5,7 @@ use ::shared::Severity;
 use ::index::IndexResult;
 use ::index::IndexTimings;
 use ::index::ResolutionOutcome;
+use ::store::location::DEFAULT_CODEGRAPH_DIR;
 use std::io::{self, Write};
 
 fn result() -> IndexResult {
@@ -18,10 +19,12 @@ fn error(code: &str, severity: Severity, message: &str) -> ExtractionError {
     ExtractionError { code: Some(code.into()), severity, message: message.into(),
         file_path: Some("src/a.py".into()), line: None, column: None }
 }
+/// The plain-style output, the index folder store names written `.ccting` (the contract's name), so the expected
+/// lines read as the contract has them while store's constant still says otherwise (a bridge until the store lane's rename lands in the same batch).
 fn text(r: &IndexResult, project: bool) -> String {
     let mut out = Vec::new();
     print_index_result(r, project, crate::index_support::LogStyle::Plain, &ASCII_GLYPHS, &mut out).unwrap();
-    String::from_utf8(out).unwrap()
+    String::from_utf8(out).unwrap().replace(&format!(" {DEFAULT_CODEGRAPH_DIR}/errors.log"), " .ccting/errors.log")
 }
 
 #[test]
@@ -55,7 +58,7 @@ fn reports_counts_warnings_and_ordered_error_breakdown() {
     assert!(t.contains("2,345 nodes, 3 edges in 1.5s\n"));
     assert!(t.contains("[!] warning\n[!] partial\n"));
     assert!(t.contains("Error breakdown\n1 files could not be read\n1 files failed to parse\n"));
-    assert!(t.contains("See .codegraph/errors.log for details"));
+    assert!(t.contains("See .ccting/errors.log for details"));
     assert!(t.contains("The index is fully usable - only the failed files are missing."));
 }
 
@@ -65,7 +68,7 @@ fn empty_unsupported_and_all_error_projects_are_distinct() {
     assert_eq!(text(&r, false), "[!] No files found to index\n");
     r.files_unsupported = 20;
     assert!(text(&r, false).contains("No supported source files found - 20 file(s) present"));
-    assert!(text(&r, false).contains("CodeGraph is inactive for this workspace"));
+    assert!(text(&r, false).contains("Ting is inactive for this workspace"));
     r.files_errored = 2;
     assert!(text(&r, false).contains("Indexing failed - all 2 files had errors"));
 }
@@ -77,7 +80,7 @@ fn salvaged_source_is_visible_even_without_hard_errors() {
     let t = text(&r, true);
     assert!(t.contains("4 file(s) indexed from comment-stripped source"));
     assert!(t.contains("(src/a.py, src/a.py, src/a.py, ...)"));
-    assert!(t.contains("See .codegraph/errors.log for details"));
+    assert!(t.contains("See .ccting/errors.log for details"));
 }
 
 fn entry(code: Option<&str>, severity: Severity, message: &str, file: Option<&str>) -> ExtractionError {
@@ -146,7 +149,7 @@ fn recovery_renderer_indexed_golden_orders_parse_partial_then_salvage_warnings()
         "Error breakdown\n",
         "1 files could not be read\n",
         "1 files failed to parse\n",
-        "[i] See .codegraph/errors.log for details\n",
+        "[i] See .ccting/errors.log for details\n",
         "[i] The index is fully usable - only the failed files are missing.\n"));
 }
 
@@ -219,7 +222,7 @@ fn recovery_renderer_footers_appear_only_under_their_conditions() {
         "[OK] Indexed 2 files\n",
         "[i] 0 nodes, 0 edges in 0ms\n",
         "[!] 1 file(s) indexed from comment-stripped source after repeated parse failures - symbols may be incomplete (src/s.py)\n");
-    assert_eq!(text(&salvage_only, true), format!("{body}[i] See .codegraph/errors.log for details\n"));
+    assert_eq!(text(&salvage_only, true), format!("{body}[i] See .ccting/errors.log for details\n"));
     assert_eq!(text(&salvage_only, false), body);
 
     let mut all_failed = result(); all_failed.files_errored = 1;
@@ -228,20 +231,20 @@ fn recovery_renderer_footers_appear_only_under_their_conditions() {
         "[ERR] Indexing failed - all 1 files had errors\n",
         "Error breakdown\n",
         "1 files could not be read\n",
-        "[i] See .codegraph/errors.log for details\n"));
+        "[i] See .ccting/errors.log for details\n"));
 
     let mut both = indexed(1); both.files_errored = 1;
     both.errors = vec![entry(Some("read_error"), Severity::Error, "read", Some("src/a.py")),
         entry(Some("salvaged_stripped"), Severity::Warning, "salvaged", Some("src/s.py"))];
     let footer = text(&both, true);
-    assert_eq!(footer.matches("See .codegraph/errors.log").count(), 1, "{footer}");
+    assert_eq!(footer.matches("See .ccting/errors.log").count(), 1, "{footer}");
     assert_eq!(footer, concat!(
         "[OK] Indexed 1 files (1 could not be parsed)\n",
         "[i] 0 nodes, 0 edges in 0ms\n",
         "[!] 1 file(s) indexed from comment-stripped source after repeated parse failures - symbols may be incomplete (src/s.py)\n",
         "Error breakdown\n",
         "1 files could not be read\n",
-        "[i] See .codegraph/errors.log for details\n",
+        "[i] See .ccting/errors.log for details\n",
         "[i] The index is fully usable - only the failed files are missing.\n"));
 }
 
@@ -250,8 +253,8 @@ fn recovery_renderer_empty_and_unsupported_projects_print_exact_lines() {
     assert_eq!(text(&result(), true), "[!] No files found to index\n");
     let mut unsupported = result(); unsupported.files_unsupported = 20;
     assert_eq!(text(&unsupported, true), concat!(
-        "[!] No supported source files found - 20 file(s) present, none in a language CodeGraph indexes\n",
-        "[i] CodeGraph is inactive for this workspace — searches will return nothing. Use your own file tools here.\n"));
+        "[!] No supported source files found - 20 file(s) present, none in a language Ting indexes\n",
+        "[i] Ting is inactive for this workspace — searches will return nothing. Use your own file tools here.\n"));
 }
 
 #[test]

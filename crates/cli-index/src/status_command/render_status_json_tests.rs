@@ -69,7 +69,7 @@ fn ordered_json_has_null_mismatch_and_filters_zero_kind_and_language_names() {
     f.nodes_by_kind = vec![("function".into(), 3), ("zero".into(), 0)];
     f.files_by_language = vec![("rust".into(), 2), ("zero".into(), 0)];
     assert_eq!(render_status_json(&f), concat!(
-        "{\"initialized\":true,\"version\":\"1.6.2\",\"projectPath\":\"/repo\",\"indexPath\":\"/repo/.codegraph\",",
+        "{\"initialized\":true,\"version\":\"1.6.2\",\"projectPath\":\"/repo\",\"indexPath\":\"/repo/.ccting\",",
         "\"lastIndexed\":null,\"fileCount\":2,\"nodeCount\":3,\"edgeCount\":4,",
         "\"dbSizeBytes\":1048576,\"walSizeBytes\":0,",
         "\"backend\":\"PersistenceKit (SQLite) — full WAL + search sidecar\",\"journalMode\":\"wal\",",
@@ -94,9 +94,9 @@ fn ordered_json_has_mismatch_object_timestamp_and_no_sidecar_label() {
     f.rebuild_in_progress = true;
     f.pending_refs = 7;
     f.changes = PendingChangeCounts { added: 1, modified: 2, removed: 3 };
-    f.layer_states = vec![layer("/wt/.codegraph/codegraph.db", Some(""), 2), layer("/repo/.codegraph/codegraph.db", None, 7)];
+    f.layer_states = vec![layer("/wt/.ccting/ccting.db", Some(""), 2), layer("/repo/.ccting/ccting.db", None, 7)];
     assert_eq!(render_status_json(&f), concat!(
-        "{\"initialized\":true,\"version\":\"1.6.2\",\"projectPath\":\"/repo\",\"indexPath\":\"/repo/.codegraph\",",
+        "{\"initialized\":true,\"version\":\"1.6.2\",\"projectPath\":\"/repo\",\"indexPath\":\"/repo/.ccting\",",
         "\"lastIndexed\":\"1970-01-01T00:00:00.000Z\",\"fileCount\":2,\"nodeCount\":3,\"edgeCount\":4,",
         "\"dbSizeBytes\":1048576,\"walSizeBytes\":0,",
         "\"backend\":\"PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)\",\"journalMode\":\"wal\",",
@@ -127,7 +127,7 @@ fn unfinished_layers_add_completeness_before_index_state() {
         ("both unfinished", IndexCompletion::Incomplete, IndexCompletion::Unrecorded),
     ] {
         let mut f = facts();
-        f.layer_states = vec![layer("/wt/.codegraph/codegraph.db", Some("def"), 2), layer("/repo/.codegraph/codegraph.db", Some("abc"), 7)];
+        f.layer_states = vec![layer("/wt/.ccting/ccting.db", Some("def"), 2), layer("/repo/.ccting/ccting.db", Some("abc"), 7)];
         f.layer_states[0].completion = top;
         f.layer_states[1].completion = bottom;
         let output = render_status_json(&f);

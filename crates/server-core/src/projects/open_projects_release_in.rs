@@ -13,7 +13,7 @@ const IN_USE_POLL: Duration = Duration::from_millis(5);
 
 impl OpenProjects {
     /// Lets go of the project at `root` (any spelling) in the data folder a request names (`folder`, its raw
-    /// `CODEGRAPH_DIR`, keyed as `open_in` keys it), whether or not it is idle; the root's rows in other folders
+    /// `CCTING_DIR`, keyed as `open_in` keys it), whether or not it is idle; the root's rows in other folders
     /// stay. The row leaves the table at once, so a call that names it meanwhile opens it again with a handle of
     /// its own, and this returns once the calls still using the released handle have finished, it has closed,
     /// and the release hook has been told the root and folder key. The hook is told even when the table did not

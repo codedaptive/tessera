@@ -12,7 +12,7 @@ fn module_path(file: &str, expected: &str, missing: bool) {
     let (value, text) = answers(
         &server,
         root,
-        "codegraph_module_path",
+        "module_path",
         json!({"file": file, "language": "rust"}),
         &["module-path", file, "rust"],
     );
@@ -40,7 +40,7 @@ fn zit_imports_rust_use_statements() {
     let (value, text) = answers(
         &server,
         root,
-        "codegraph_imports",
+        "imports",
         json!({"file": "src/lib.rs"}),
         &["imports", "src/lib.rs"],
     );
@@ -64,7 +64,7 @@ fn inline_check(symbol: &str, inlinable: bool) {
     let (value, text) = answers(
         &server,
         root,
-        "codegraph_inline_check",
+        "inline_check",
         json!({"symbol": symbol}),
         &["inline-check", symbol],
     );

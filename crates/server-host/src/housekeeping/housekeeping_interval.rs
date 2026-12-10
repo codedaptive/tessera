@@ -9,7 +9,7 @@ const DEFAULT_INTERVAL: Duration = Duration::from_secs(60);
 /// both.
 const MAX_INTERVAL_MS: f64 = 2_147_483_647.0;
 
-/// The interval for a raw `CODEGRAPH_HOUSEKEEPING_INTERVAL_MS` value: unset, blank (after trimming), not a number,
+/// The interval for a raw `CCTING_HOUSEKEEPING_INTERVAL_MS` value: unset, blank (after trimming), not a number,
 /// not finite or negative gives the default 60 s; a fraction is floored to whole milliseconds and the result is
 /// capped at 2147483647 ms; `0` is None, no housekeeping. As the fork's `resolveHousekeepingIntervalMs`.
 pub fn housekeeping_interval(raw: Option<&str>) -> Option<Duration> {

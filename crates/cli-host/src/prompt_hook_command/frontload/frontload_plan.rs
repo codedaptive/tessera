@@ -12,6 +12,6 @@ pub(crate) struct FrontloadPlan {
     /// `explore_root` is `None`.
     pub nudge_projects: Vec<PathBuf>,
     /// The plan came from scanning down into sub-projects (the working directory is under no index), so a
-    /// follow-up `codegraph_explore` needs an explicit `projectPath`.
+    /// follow-up `explore` needs an explicit `projectPath`.
     pub via_sub_scan: bool,
 }

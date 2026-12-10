@@ -1,7 +1,7 @@
 mod integration {
     use super::super::{
         install_env::InstallEnv, install_manifest::InstallManifest, item_kind::ItemKind, load_manifest::load_manifest,
-        manifest_item::ManifestItem, place_binary::place_binary,
+        manifest_item::ManifestItem, place_binary::place_binary, test_support::test_env,
     };
     use shared::test_support::TempDir;
     use shared::PROGRAM_NAME;
@@ -11,7 +11,7 @@ mod integration {
     fn setup(t: &TempDir) -> (InstallEnv, InstallManifest) {
         std::fs::create_dir(t.join("home")).unwrap();
         std::fs::write(t.join("exe"), b"v1").unwrap();
-        let env = InstallEnv { home: t.join("home"), path: None, xdg_state_home: None, current_exe: t.join("exe"), cwd: t.join("home"), interactive: false };
+        let env = test_env(t.join("home"), t.join("home"), t.join("exe"));
         (env, InstallManifest { path: t.join("state/install.json"), items: Vec::new() })
     }
 

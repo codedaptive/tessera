@@ -4,7 +4,7 @@ use super::select_index_root_with_git::select_index_root_with_git;
 use ::shared::git::default_vcs;
 use std::path::{Path, PathBuf};
 
-/// `select_index_root_for_call` for the data folder `folder` names (a CLI request's raw `CODEGRAPH_DIR`): every
+/// `select_index_root_for_call` for the data folder `folder` names (a CLI request's raw `CCTING_DIR`): every
 /// index pick looks for an index initialized in that folder. `None` resolves per root, as the store's default
 /// folder, never from the server's own environment.
 pub fn select_index_root_for_call_in(

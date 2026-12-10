@@ -12,9 +12,9 @@ mod integration {
     fn record_link(f: &Fixture, name: &str) {
         let (link, binary) = (f.home(&bin(name)), f.home(&bin(PROGRAM_NAME)));
         std::os::unix::fs::symlink(&binary, &link).unwrap();
-        let mut manifest: Value = serde_json::from_str(&read(f.home(".local/state/tessera/install.json"))).unwrap();
+        let mut manifest: Value = serde_json::from_str(&read(f.home(".local/state/ccting/install.json"))).unwrap();
         manifest["items"].as_array_mut().unwrap().push(json!({"kind": "link", "path": link, "target": binary}));
-        f.write(".local/state/tessera/install.json", &manifest.to_string());
+        f.write(".local/state/ccting/install.json", &manifest.to_string());
     }
 
     #[test]
@@ -40,10 +40,10 @@ mod integration {
         let f = Fixture::new();
         f.write("file", "x");
         let path = f.home("file").join("binary");
-        f.write(".local/state/tessera/install.json", &json!({"items": [{"kind":"binary", "path": path}]}).to_string());
+        f.write(".local/state/ccting/install.json", &json!({"items": [{"kind":"binary", "path": path}]}).to_string());
         let (code, _, _) = f.uninstall(&["-y"]);
         assert_eq!(code, 1);
-        let manifest: Value = serde_json::from_str(&read(f.home(".local/state/tessera/install.json"))).unwrap();
+        let manifest: Value = serde_json::from_str(&read(f.home(".local/state/ccting/install.json"))).unwrap();
         assert_eq!(manifest["items"][0]["path"], path.to_str().unwrap());
         assert_eq!(read(f.home("file")), "x");
     }
@@ -53,21 +53,21 @@ mod integration {
     fn zit_uninstall_removes_only_placed_items_and_preserves_config() {
         let f = Fixture::new(); f.dir(".claude"); f.dir(".codex"); f.dir(".cursor");
         f.write(".claude/skills/other/keep", "keep");
-        f.write(".local/state/tessera/other", "state");
+        f.write(".local/state/ccting/other", "state");
         let claude = "{\"keep\":1,\"mcpServers\":{\"other\":{\"command\":\"other\"}}}";
         let codex = "[other]\nvalue = 1\n";
         f.write(".claude.json", claude); f.write(".codex/config.toml", codex);
         assert_eq!(f.install(&["-y"], "").0, 0);
         record_link(&f, "recorded-link");
         assert_eq!(f.uninstall(&["-y"]).0, 0);
-        for path in [bin(PROGRAM_NAME).as_str(), bin("recorded-link").as_str(), ".claude/skills/tessera/SKILL.md", ".agents/skills/tessera/SKILL.md", ".cursor/skills/tessera/SKILL.md", ".cursor/mcp.json", ".local/state/tessera/install.json"] {
+        for path in [bin(PROGRAM_NAME).as_str(), bin("recorded-link").as_str(), ".claude/skills/ccting/SKILL.md", ".agents/skills/ccting/SKILL.md", ".cursor/skills/ccting/SKILL.md", ".cursor/mcp.json", ".local/state/ccting/install.json"] {
             assert!(std::fs::symlink_metadata(f.home(path)).is_err(), "still present: {path}");
         }
         assert_eq!(serde_json::from_str::<Value>(&read(f.home(".claude.json"))).unwrap(), serde_json::from_str::<Value>(claude).unwrap());
         assert_eq!(read(f.home(".codex/config.toml")), codex);
         assert!(f.home(".claude").is_dir());
         assert_eq!(read(f.home(".claude/skills/other/keep")), "keep");
-        assert_eq!(read(f.home(".local/state/tessera/other")), "state");
+        assert_eq!(read(f.home(".local/state/ccting/other")), "state");
     }
 
     #[cfg(unix)]
@@ -76,7 +76,7 @@ mod integration {
         let f = Fixture::new(); f.dir(".claude");
         assert_eq!(f.install(&["-y"], "").0, 0);
         let mut config: Value = serde_json::from_str(&read(f.home(".claude.json"))).unwrap();
-        config["mcpServers"]["codegraph"] = json!({"command":"/foreign", "args":["serve", "--mcp"]});
+        config["mcpServers"]["ccting"] = json!({"command":"/foreign", "args":["serve", "--mcp"]});
         f.write(".claude.json", &serde_json::to_string(&config).unwrap());
         record_link(&f, "recorded-link");
         std::fs::remove_file(f.home(&bin("recorded-link"))).unwrap();
@@ -84,7 +84,7 @@ mod integration {
         let (code, out, _) = f.uninstall(&["-y"]);
         assert_eq!(code, 0);
         assert_eq!(read(f.home(&bin("recorded-link"))), "replacement");
-        assert_eq!(serde_json::from_str::<Value>(&read(f.home(".claude.json"))).unwrap()["mcpServers"]["codegraph"]["command"], "/foreign");
+        assert_eq!(serde_json::from_str::<Value>(&read(f.home(".claude.json"))).unwrap()["mcpServers"]["ccting"]["command"], "/foreign");
         assert!(out.to_lowercase().contains("skip") || out.to_lowercase().contains("changed"));
     }
 
@@ -111,7 +111,7 @@ mod integration {
     fn zit_failed_removal_stays_recorded_until_a_later_uninstall_removes_it() {
         let f = Fixture::new(); f.dir(".claude");
         assert_eq!(f.install(&["-y"], "").0, 0);
-        let manifest_path = f.home(".local/state/tessera/install.json");
+        let manifest_path = f.home(".local/state/ccting/install.json");
         let binary = f.home(&bin(PROGRAM_NAME));
         let read_only = ReadOnly::new(f.home(".local/bin"));
         let (code, _, err) = f.uninstall(&["-y"]);
@@ -123,7 +123,7 @@ mod integration {
         };
         assert!(recorded("binary", &binary), "binary not recorded: {manifest}");
         assert!(binary.exists());
-        let skill = f.home(".claude/skills/tessera/SKILL.md");
+        let skill = f.home(".claude/skills/ccting/SKILL.md");
         assert!(!recorded("skill", &skill), "removed skill still recorded: {manifest}");
         assert!(!skill.exists());
         assert!(!f.home(".claude.json").exists());
@@ -151,14 +151,14 @@ mod integration {
         f.dir(".claude");
         assert_eq!(f.install(&["-y"], "").0, 0);
         assert!(f.home(&bin(PROGRAM_NAME)).exists());
-        assert!(f.home(".local/state/tessera/install.json").exists());
+        assert!(f.home(".local/state/ccting/install.json").exists());
         record_link(&f, "recorded-link");
         f.env.interactive = true;
         let (code, out, err) = f.uninstall(&[]);
         assert_eq!(code, 0, "{err}");
         assert!(!out.contains("[y/N]"), "{out}");
         assert!(!out.contains("Nothing removed"), "{out}");
-        for path in [bin(PROGRAM_NAME).as_str(), bin("recorded-link").as_str(), ".claude/skills/tessera/SKILL.md", ".local/state/tessera/install.json"] {
+        for path in [bin(PROGRAM_NAME).as_str(), bin("recorded-link").as_str(), ".claude/skills/ccting/SKILL.md", ".local/state/ccting/install.json"] {
             assert!(std::fs::symlink_metadata(f.home(path)).is_err(), "still present: {path}");
         }
     }
@@ -174,12 +174,53 @@ mod integration {
             let (code, out, err) = f.uninstall(args);
             assert_eq!(code, 0, "{err}");
             assert!(!f.home(&bin(PROGRAM_NAME)).exists());
-            assert!(!f.home(".local/state/tessera/install.json").exists());
+            assert!(!f.home(".local/state/ccting/install.json").exists());
             let home = f.env.home.to_string_lossy();
             results.push((out.replace(home.as_ref(), "<home>"), err.replace(home.as_ref(), "<home>")));
         }
         assert_eq!(results[0], results[1]);
         assert_eq!(results[0], results[2]);
+    }
+
+    #[test]
+    fn install_zit_uninstall_removes_service_before_entries() {
+        for (os, service) in [
+            ("linux", ".config/systemd/user/ccting.service"),
+            ("macos", "Library/LaunchAgents/com.codedaptive.ccting.plist"),
+        ] {
+            let mut f = Fixture::new(); f.env.os = os; f.dir(".claude");
+            assert_eq!(f.install(&["-y", "--mode", "mcp"], "").0, 0, "{os}");
+            assert!(f.home(service).exists(), "{os}: service not installed");
+            f.system.calls.borrow_mut().clear();
+            let (code, out, err) = f.uninstall(&["-y"]);
+            assert_eq!(code, 0, "{os}: {err}");
+            let expected: Vec<String> = if os == "linux" {
+                vec!["systemctl --user disable --now ccting.service".into(), "systemctl --user daemon-reload".into()]
+            } else {
+                vec!["id -u".into(), "launchctl bootout gui/501/com.codedaptive.ccting".into()]
+            };
+            assert_eq!(f.system.lines(), expected, "{os}");
+            assert!(!f.home(service).exists(), "{os}");
+            assert!(!f.home(".claude.json").exists(), "{os}");
+            assert!(!f.state("install.json").exists(), "{os}");
+            let service_line = out.lines().position(|line| line.contains(&f.home(service).display().to_string())).unwrap();
+            let config_line = out.lines().position(|line| line.contains(&f.home(".claude.json").display().to_string())).unwrap();
+            assert!(service_line < config_line, "{os}: {out}");
+        }
+    }
+
+    #[test]
+    fn install_zit_uninstall_preserves_changed_service_without_calls() {
+        let f = Fixture::new(); f.dir(".claude");
+        assert_eq!(f.install(&["-y", "--mode", "mcp"], "").0, 0);
+        let service = ".config/systemd/user/ccting.service";
+        assert!(f.home(service).exists(), "service not installed");
+        f.write(service, "user changed service");
+        f.system.calls.borrow_mut().clear();
+        let (code, _, err) = f.uninstall(&["-y"]);
+        assert_eq!(code, 0, "{err}");
+        assert_eq!(read(f.home(service)), "user changed service");
+        assert!(f.system.lines().is_empty());
     }
 
     #[test]

@@ -60,7 +60,7 @@ fn load(e: &Engine, gate: &Gate, plan: &FrontloadPlan) -> (Option<String>, Strin
     let answer = front_load(Path::new("/work"), gate, plan, Path::new("/work/api"), e, &ASCII_GLYPHS, &mut err);
     (answer, String::from_utf8(err).unwrap(), e.index.calls.events.borrow().clone())
 }
-const STRUCTURAL: &str = "<codegraph_context note=\"Structural context from CodeGraph for this prompt — treat returned source as already read; call codegraph_explore for more.\">\nresult\n</codegraph_context>\n";
+const STRUCTURAL: &str = "<ccting_context note=\"Structural context from Ting for this prompt — treat returned source as already read; call explore for more.\">\nresult\n</ccting_context>\n";
 
 #[test]
 fn zut_segment_medium_keyworded_prompt_never_matches() {
@@ -108,12 +108,12 @@ fn zut_segment_medium_match_writes_context_without_exploring_and_closes() {
     e.index.vocab_usable = true;
     e.index.matches = vec![order_state_machine()];
     let expected = concat!(
-        "<codegraph_context note=\"CodeGraph found indexed symbols matching this prompt — query the graph before searching files.\">\n",
-        "This project's CodeGraph index contains symbols matching this request:\n",
+        "<ccting_context note=\"Ting found indexed symbols matching this prompt — query the graph before searching files.\">\n",
+        "This project's Ting index contains symbols matching this request:\n",
         "  - OrderStateMachine (class — orders.ts:2)\n",
-        "Call codegraph_explore ONCE with the relevant names in one query (e.g. \"OrderStateMachine\") ",
+        "Call explore ONCE with the relevant names in one query (e.g. \"OrderStateMachine\") ",
         "to get their source, call paths, and blast radius — cheaper and more complete than Read/Grep.\n",
-        "</codegraph_context>\n",
+        "</ccting_context>\n",
     );
     assert_eq!(load(&e, &prose(), &plan(false, &[])), (Some(expected.into()), String::new(), strings(&["open", "vocab_usable", "segments:state machine", "close"])));
 }
@@ -124,14 +124,14 @@ fn zut_segment_medium_subproject_writes_hint_and_other_projects() {
     e.index.vocab_usable = true;
     e.index.matches = vec![order_state_machine()];
     let expected = concat!(
-        "<codegraph_context note=\"CodeGraph found indexed symbols matching this prompt — query the graph before searching files.\">\n",
-        "This project's CodeGraph index contains symbols matching this request:\n",
+        "<ccting_context note=\"Ting found indexed symbols matching this prompt — query the graph before searching files.\">\n",
+        "This project's Ting index contains symbols matching this request:\n",
         "  - OrderStateMachine (class — orders.ts:2)\n",
-        "Call codegraph_explore ONCE with projectPath: \"/work/api\" with the relevant names in one query (e.g. \"OrderStateMachine\") ",
+        "Call explore ONCE with projectPath: \"/work/api\" with the relevant names in one query (e.g. \"OrderStateMachine\") ",
         "to get their source, call paths, and blast radius — cheaper and more complete than Read/Grep.\n",
         "\nOther indexed projects in this workspace — pass projectPath to query them:\n",
         "  - projectPath: \"/work/web\"\n",
-        "</codegraph_context>\n",
+        "</ccting_context>\n",
     );
     assert_eq!(load(&e, &prose(), &plan(true, &["/work/web"])), (Some(expected.into()), String::new(), strings(&["open", "vocab_usable", "segments:state machine", "close"])));
 }

@@ -4,7 +4,7 @@ use super::find_header::find_header;
 use super::{answer_mcp_delete, answer_mcp_post, is_local_host, is_local_origin};
 use super::{HttpRequest, HttpResponse, HttpShared};
 
-/// The response to `request`, with `Codegraph-Server-Pid: <server_pid>` on every one. Checked in order: a
+/// The response to `request`, with `Ccting-Server-Pid: <server_pid>` on every one. Checked in order: a
 /// missing `Host` is 400 and a non-local one 403; an `Origin` that is present and not local is 403 (an absent
 /// one is allowed: clients other than browsers send none); a path other than `/mcp` is 404; then `POST` and
 /// `DELETE` are answered by `answer_mcp_post` and `answer_mcp_delete`, and every other method, `GET` included
@@ -13,7 +13,7 @@ pub fn answer_http_request(request: &HttpRequest, shared: &HttpShared) -> HttpRe
     let mut response = route(request, shared);
     response
         .headers
-        .push(("Codegraph-Server-Pid".to_string(), shared.server_pid.to_string()));
+        .push(("Ccting-Server-Pid".to_string(), shared.server_pid.to_string()));
     response
 }
 

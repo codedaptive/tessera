@@ -12,19 +12,19 @@ const OPTIONS: [(&str, &str); 4] = [
     ("-h, --help", "display help for command"),
 ];
 
-/// The commands Tessera builds, as (term, description), in the order the fork registers them and with its
+/// The commands Ting builds, as (term, description), in the order the fork registers them and with its
 /// description strings (codegraph-ours 4fdda779: src/bin/codegraph.ts and its host, queries, blast, orphans and
-/// resolution extensions), then Tessera's own Xiu commands (symbol, symbols-in, changed, parse-check, references,
+/// resolution extensions), saying Ting, `.ccting/` and the bare MCP tool names where the fork names itself, then Ting's own Xiu commands (symbol, symbols-in, changed, parse-check, references,
 /// reachable, orphaned-by, module-path, imports, inline-check), install and uninstall; commander's own
 /// `help [command]` comes last. The suspects row carries the spec's sentence that edge confidence is a ranking, not
 /// a probability, in place of the fork's ranking phrase.
 /// A description's `{program}` is replaced by `PROGRAM_NAME` when the help is printed.
-const COMMANDS: [(&str, &str); 38] = [
+pub(crate) const COMMANDS: [(&str, &str); 38] = [
     (
         "init [options] [path]",
-        "Initialize CodeGraph in a project directory and build the initial index",
+        "Initialize Ting in a project directory and build the initial index",
     ),
-    ("uninit [options] [path]", "Remove CodeGraph from a project (deletes .codegraph/ directory)"),
+    ("uninit [options] [path]", "Remove Ting from a project (deletes .ccting/ directory)"),
     ("index [options] [path]", "Rebuild the full index from scratch (same result as a fresh init)"),
     ("sync [options] [path]", "Sync changes since last index"),
     ("status [options] [path]", "Show index status and statistics"),
@@ -32,7 +32,7 @@ const COMMANDS: [(&str, &str); 38] = [
     (
         "explore [options] <query...>",
         "Explore an area: relevant symbols' source + call paths in one shot (same output as the \
-         codegraph_explore MCP tool)",
+         explore MCP tool)",
     ),
     (
         "context [options] <task...>",
@@ -41,12 +41,12 @@ const COMMANDS: [(&str, &str); 38] = [
     (
         "node [options] [name]",
         "One symbol's source + caller/callee trail, or read a file with line numbers + dependents \
-         (same output as the codegraph_node MCP tool)",
+         (same output as the node MCP tool)",
     ),
     ("files [options]", "Show project file structure from the index"),
     (
         "daemon|daemons [options]",
-        "Show the running CodeGraph MCP server (one per machine) and optionally stop it",
+        "Show the running Ting MCP server (one per machine) and optionally stop it",
     ),
     ("unlock [path]", "Remove a stale lock file that is blocking indexing"),
     ("callers [options] <symbol>", "Find all functions/methods that call a specific symbol"),
@@ -58,13 +58,13 @@ const COMMANDS: [(&str, &str); 38] = [
     ),
     ("affected [options] [files...]", "Find test files affected by changed source files"),
     ("cycles [options] [path]", "List circular imports between files (exits 1 when there are any)"),
-    ("version", "Print the installed CodeGraph version (also: -v, --version)"),
+    ("version", "Print the installed Ting version (also: -v, --version)"),
     (
         "checkpoint [options] [path]",
         "Show the workspace state the index reflects (git HEAD, uncommitted-change hash, files \
          pending); exit 0 fresh, 3 not fresh",
     ),
-    ("project", "List, seed, pin, unpin or unregister the projects CodeGraph manages"),
+    ("project", "List, seed, pin, unpin or unregister the projects Ting manages"),
     (
         "grep [options] <pattern>",
         "Search every indexed file, with each hit grouped under its enclosing symbol and the \
@@ -88,50 +88,50 @@ const COMMANDS: [(&str, &str); 38] = [
     (
         "symbol [options] <symbol>",
         "One symbol's place, byte span, file hash and source, by id or name (same answer as the \
-         codegraph_symbol MCP tool)",
+         symbol MCP tool)",
     ),
     (
         "symbols-in [options] <file>",
         "Every symbol of one file with its lines and byte spans, and the file's hash (same answer \
-         as the codegraph_symbols_in MCP tool)",
+         as the symbols_in MCP tool)",
     ),
     (
         "changed [options] <paths...>",
         "Re-read changed files into the index now and list the paths accepted and refused (same \
-         answer as the codegraph_changed MCP tool)",
+         answer as the changed MCP tool)",
     ),
     (
         "parse-check [options] <path>",
         "Check whether the text on stdin parses as the given file, and where each error is (same \
-         answer as the codegraph_parse_check MCP tool)",
+         answer as the parse_check MCP tool)",
     ),
     (
         "references [options] <symbol>",
         "Every place where one symbol's own name is written, so that replacing each span renames it \
-         (same answer as the codegraph_references MCP tool)",
+         (same answer as the references MCP tool)",
     ),
     (
         "reachable [options] <symbol>",
         "Who reaches one symbol: each use the index counts, and whether a caller may sit outside this \
-         folder (same answer as the codegraph_reachable MCP tool)",
+         folder (same answer as the reachable MCP tool)",
     ),
     (
         "orphaned-by [options] <symbols...>",
         "Which further symbols deleting a set of symbols would leave unreached (same answer as the \
-         codegraph_orphaned_by MCP tool)",
+         orphaned_by MCP tool)",
     ),
     (
         "module-path [options] <file> <language>",
-        "How other files name one file's items (same answer as the codegraph_module_path MCP tool)",
+        "How other files name one file's items (same answer as the module_path MCP tool)",
     ),
     (
         "imports [options] <file>",
         "Each import statement in one file, at any depth, in order (same answer as the \
-         codegraph_imports MCP tool)",
+         imports MCP tool)",
     ),
     (
         "inline-check [options] <symbol>",
-        "Whether one function or method can be inlined (same answer as the codegraph_inline_check MCP \
+        "Whether one function or method can be inlined (same answer as the inline_check MCP \
          tool)",
     ),
     (
@@ -144,9 +144,9 @@ const COMMANDS: [(&str, &str); 38] = [
 
 /// The program help as commander prints it to a stdout that is not a TTY (help width 80): the usage line, the
 /// description, then the options and the commands, every term padded to the longest term of both sections. It
-/// lists the commands Tessera builds: the fork's telemetry and upgrade rows are left out, and its serve and
-/// prompt-hook commands are hidden there, as is ui unless `CODEGRAPH_UI=1` is set. The text ends in one "\n"; the
-/// caller prints it with no added newline.
+/// lists the commands Ting builds: the fork's telemetry and upgrade rows are left out, and its serve and
+/// prompt-hook commands are hidden there. There is no ui command, so nothing is hidden for ui. The text ends in one
+/// "\n"; the caller prints it with no added newline.
 pub fn program_help() -> String {
     let term_width = OPTIONS
         .iter()

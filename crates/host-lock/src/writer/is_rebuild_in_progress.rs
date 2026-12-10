@@ -7,7 +7,7 @@ use super::{
 use std::path::Path;
 
 /// Whether another live process holds `rebuild.pid` in `project_root`'s index folder named by the process's
-/// own `CODEGRAPH_DIR`: `is_rebuild_in_progress_at_path` on that file and folder, judged against the project's
+/// own `CCTING_DIR`: `is_rebuild_in_progress_at_path` on that file and folder, judged against the project's
 /// index identity there.
 pub fn is_rebuild_in_progress(project_root: &Path) -> bool {
     let folder = process_index_folder();

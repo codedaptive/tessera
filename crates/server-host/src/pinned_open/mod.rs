@@ -9,7 +9,7 @@
 //! pass, so a pin made while the server runs needs no control request: it is picked up by the first pass that
 //! starts after the pass in flight, if any, has finished, which is at a housekeeping tick after that. A pass has no
 //! time bound (each open waits on the builder), and a call to `pass` while one runs waits for that pass instead of
-//! starting another. With CODEGRAPH_HOUSEKEEPING_INTERVAL_MS=0 no pass runs after the first, so a later pin is
+//! starting another. With CCTING_HOUSEKEEPING_INTERVAL_MS=0 no pass runs after the first, so a later pin is
 //! picked up at the next server start only.
 //!
 //! What "open" means is the engine's own path for a tool call that names the root, with no session: the builder is
@@ -18,7 +18,7 @@
 //! cold-building it, because a pin is a request to keep an existing project current, not to index a directory.
 //!
 //! Unpinning needs nothing from the opener: the project stays open with the time it was opened, and the idle
-//! release closes it once it has been idle past CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS (re-run after each housekeeping
+//! release closes it once it has been idle past CCTING_PROJECT_IDLE_TIMEOUT_MS (re-run after each housekeeping
 //! pass, because no call arms it).
 
 mod flight;

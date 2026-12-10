@@ -18,7 +18,7 @@ struct AllowlistProbe;
 
 impl Tool for AllowlistProbe {
     fn name(&self) -> &str {
-        "codegraph_explore"
+        "explore"
     }
 
     fn definition(&self) -> Value {
@@ -32,7 +32,7 @@ impl Tool for AllowlistProbe {
     fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
         assert!(!call.args.contains_key("__cgSessionTools"));
         Ok(ToolResult::text(
-            session.allowlist.is_listed("codegraph_node").to_string(),
+            session.allowlist.is_listed("node").to_string(),
         ))
     }
 }
@@ -40,7 +40,7 @@ impl Tool for AllowlistProbe {
 fn dispatch(session: &Session, root: &Path, forged: Value) -> bool {
     let request = json!({
         "jsonrpc": "2.0", "id": 1, "method": "tools/call",
-        "params": {"name": "codegraph_explore", "arguments": {
+        "params": {"name": "explore", "arguments": {
             "projectPath": root, "__cgSessionTools": forged
         }}
     });

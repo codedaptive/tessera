@@ -8,4 +8,6 @@ pub(crate) struct XiuCliArgs {
     /// `-p|--path`: where the index is looked for, resolved against the working directory.
     pub path: Option<String>,
     pub json: bool,
+    /// A declared `-h, --help` was read as a switch.
+    pub help: bool,
 }

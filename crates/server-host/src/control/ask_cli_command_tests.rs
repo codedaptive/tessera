@@ -28,7 +28,7 @@ mod integration {
             (
                 "not a command answer",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"cliCommand\",\"result\":{\"content\":[]}}\n",
-                Err(ControlFailure::Failed("the CodeGraph server's answer is not a command answer".into())),
+                Err(ControlFailure::Failed("the Ting server's answer is not a command answer".into())),
             ),
         ];
         let request = CliCommandRequest {

@@ -30,7 +30,7 @@ impl Daemon {
     /// (`start_http_listener`), whose failure is logged and leaves `http_port` None, never failing the start.
     /// A failure after the lock was taken removes it and any socket, so the next launcher does not wait on a
     /// lock naming a server that never listened.
-    /// `process_tools` is this process's `CODEGRAPH_MCP_TOOLS`, the allowlist of a client whose hello names
+    /// `process_tools` is this process's `CCTING_MCP_TOOLS`, the allowlist of a client whose hello names
     /// none.
     pub fn start(
         paths: &ServerPaths,

@@ -21,8 +21,8 @@ mod integration {
             ("custom held, custom asked", Some(".custom"), Some(".custom"), &UNICODE_GLYPHS, Some(PLAIN)),
             ("custom held, custom asked, color", Some(".custom"), Some(".custom"), &painted, Some(PAINTED)),
             ("custom held, default asked", Some(".custom"), None, &UNICODE_GLYPHS, None),
-            ("default held, default asked", Some(".codegraph"), None, &UNICODE_GLYPHS, Some(PLAIN)),
-            ("default held, custom asked", Some(".codegraph"), Some(".custom"), &UNICODE_GLYPHS, None),
+            ("default held, default asked", Some(::store::location::DEFAULT_CODEGRAPH_DIR), None, &UNICODE_GLYPHS, Some(PLAIN)),
+            ("default held, custom asked", Some(::store::location::DEFAULT_CODEGRAPH_DIR), Some(".custom"), &UNICODE_GLYPHS, None),
             ("no lock, default asked", None, None, &UNICODE_GLYPHS, None),
             ("no lock, custom asked", None, Some(".custom"), &UNICODE_GLYPHS, None),
         ];

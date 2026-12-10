@@ -40,7 +40,7 @@ mod integration {
         let good = json!({"root": "/r", "base": "/b", "kind": "overlay"});
         let failed = Some(Err(WatchSyncError::Failed("the base /b is the folder itself".into())));
         let rows: [(&str, bool, Option<Answer>, Value, Value); 9] = [
-            ("not the control client", false, Some(Some(Ok(record()))), good.clone(), err(-32600, "codegraph/projectRegister is only for the codegraph CLI")),
+            ("not the control client", false, Some(Some(Ok(record()))), good.clone(), err(-32600, "codegraph/projectRegister is only for the ccting CLI")),
             ("missing root", true, Some(None), json!({"base": "/b", "kind": "overlay"}), err(-32602, "Missing root")),
             ("relative root", true, Some(None), json!({"root": "r", "base": "/b", "kind": "overlay"}), err(-32602, "The root must be an absolute path: r")),
             ("missing base", true, Some(None), json!({"root": "/r", "kind": "overlay"}), err(-32602, "Missing base")),

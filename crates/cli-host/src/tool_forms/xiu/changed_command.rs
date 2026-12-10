@@ -1,4 +1,4 @@
-//! `<program> changed <paths...>`: the named paths re-read into the index now (`codegraph_changed`).
+//! `<program> changed <paths...>`: the named paths re-read into the index now (`changed`).
 
 use super::render_changed_text::render_changed_text;
 use super::xiu_command::xiu_command;
@@ -10,7 +10,7 @@ use std::path::Path;
 
 const FORM: XiuForm = XiuForm {
     command: "changed",
-    tool: "codegraph_changed",
+    tool: "changed",
     operands: &["paths"],
     variadic: true,
     tool_args,

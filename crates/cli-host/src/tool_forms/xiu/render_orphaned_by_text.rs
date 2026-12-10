@@ -1,4 +1,4 @@
-//! `render_orphaned_by_text`: `codegraph_orphaned_by`'s JSON answer (server spec rule 61) as the lines
+//! `render_orphaned_by_text`: `orphaned_by`'s JSON answer (server spec rule 61) as the lines
 //! `<program> orphaned-by` prints.
 
 use super::answer_span::answer_span;

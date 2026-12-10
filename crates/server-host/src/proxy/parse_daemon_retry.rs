@@ -7,7 +7,7 @@ use std::time::Duration;
 const BASE_MS: u64 = 5_000;
 const MAX_MS: u64 = 300_000;
 
-/// The proxy's backoff from `CODEGRAPH_DAEMON_RETRY_MS` (`base`) and `CODEGRAPH_DAEMON_RETRY_MAX_MS` (`max`), as
+/// The proxy's backoff from `CCTING_DAEMON_RETRY_MS` (`base`) and `CCTING_DAEMON_RETRY_MAX_MS` (`max`), as
 /// the fork's: a value unset or not a non-negative number takes its default; a base of `0` turns retrying off
 /// (None); the longest wait is never shorter than the first.
 pub fn parse_daemon_retry(base: Option<&str>, max: Option<&str>) -> Option<DaemonRetry> {

@@ -26,7 +26,7 @@ pub(crate) fn offer_watch_fallback(
 ) -> io::Result<()> {
     let Some(reason) = watch_disabled_reason(root, probe) else { return Ok(()); };
     clack_log(ClackLevel::Warn, &format!("Live file watching is disabled here — {reason}."), g, out)?;
-    clack_log(ClackLevel::Info, "Until you re-sync, the CodeGraph index stays frozen — it will not pick up edits on its own.", g, out)?;
+    clack_log(ClackLevel::Info, "Until you re-sync, the Ting index stays frozen — it will not pick up edits on its own.", g, out)?;
     let manual = |out: &mut dyn Write| clack_log(ClackLevel::Info,
         &format!("Run `{PROGRAM_NAME} sync` after changing files to refresh the index."), g, out);
     if !is_git_repo_vcs(vcs, root) { return manual(out); }
@@ -49,7 +49,7 @@ pub(crate) fn offer_watch_fallback(
 enum HookChoice { Install, Manual, Skipped }
 
 fn read_hook_choice(input: &mut dyn BufRead, out: &mut dyn Write) -> io::Result<HookChoice> {
-    writeln!(out, "How should CodeGraph keep its index fresh?")?;
+    writeln!(out, "How should Ting keep its index fresh?")?;
     writeln!(out, "1. Sync on git commit / pull / checkout (installs git hooks (recommended))")?;
     writeln!(out, "2. I'll run `{PROGRAM_NAME} sync` myself (fully manual)")?;
     out.flush()?;

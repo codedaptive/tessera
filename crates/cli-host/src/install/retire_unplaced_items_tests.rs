@@ -13,7 +13,7 @@ mod integration {
     const X_DIGEST: &str = "fnv1a64:af63f54c86021707";
 
     #[derive(Clone, Copy, Debug)]
-    enum Recorded { LinkToPlaced, LinkRepointed, LinkGone, OtherBinary, HeldBinary, PlacedBinary }
+    enum Recorded { LinkToPlaced, LinkRepointed, LinkGone, OtherBinary, HeldBinary, ServiceHeldBinary, PlacedBinary, Service }
 
     #[test]
     fn zit_retires_recorded_items_install_does_not_place() {
@@ -25,7 +25,9 @@ mod integration {
             (Recorded::OtherBinary, true, false, false, true),
             (Recorded::OtherBinary, false, true, true, false),
             (Recorded::HeldBinary, true, true, true, false),
+            (Recorded::ServiceHeldBinary, true, true, true, false),
             (Recorded::PlacedBinary, true, true, true, false),
+            (Recorded::Service, true, true, true, false),
         ] {
             let t = TempDir::new("retire-unplaced");
             std::fs::create_dir(t.join("bin")).unwrap();
@@ -41,15 +43,21 @@ mod integration {
                     }
                     ManifestItem { target: Some(binary.clone()), ..ManifestItem::new(ItemKind::Link, &link) }
                 }
-                Recorded::OtherBinary | Recorded::HeldBinary => {
+                Recorded::OtherBinary | Recorded::HeldBinary | Recorded::ServiceHeldBinary => {
                     std::fs::write(t.join("bin/older"), b"x").unwrap();
                     ManifestItem { digest: Some(X_DIGEST.into()), ..ManifestItem::new(ItemKind::Binary, &t.join("bin/older")) }
                 }
                 Recorded::PlacedBinary => ManifestItem { digest: Some(X_DIGEST.into()), ..ManifestItem::new(ItemKind::Binary, &binary) },
+                Recorded::Service => {
+                    std::fs::write(t.join("service.plist"), b"x").unwrap();
+                    ManifestItem { digest: Some(X_DIGEST.into()), ..ManifestItem::new(ItemKind::Service, &t.join("service.plist")) }
+                }
             };
-            // A recorded MCP entry that runs the older binary holds it; any other row records a skill beside the item.
+            // A recorded MCP entry or login service that runs the older binary holds it; any other row records a skill
+            // beside the item.
             let other = match recorded {
                 Recorded::HeldBinary => ManifestItem { command: Some(t.join("bin/older").display().to_string()), ..ManifestItem::new(ItemKind::Mcp, &t.join("mcp.json")) },
+                Recorded::ServiceHeldBinary => ManifestItem { command: Some(t.join("bin/older").display().to_string()), ..ManifestItem::new(ItemKind::Service, &t.join("service.plist")) },
                 _ => ManifestItem::new(ItemKind::Skill, &t.join("skill.md")),
             };
             let mut manifest = InstallManifest { path: t.join("install.json"), items: vec![item.clone(), other.clone()] };

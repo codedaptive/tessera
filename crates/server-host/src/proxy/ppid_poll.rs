@@ -5,7 +5,7 @@ use std::time::Duration;
 /// Default poll of the parent-pid watchdog, as the fork's.
 const DEFAULT_POLL: Duration = Duration::from_millis(5000);
 
-/// The poll interval for a raw `CODEGRAPH_PPID_POLL_MS`: unset, empty, not a number or negative gives the
+/// The poll interval for a raw `CCTING_PPID_POLL_MS`: unset, empty, not a number or negative gives the
 /// default 5 s; `0` is None, the watchdog off (for an embedding that re-parents the process on purpose). As
 /// the fork's `parsePpidPollMs`.
 pub fn ppid_poll(raw: Option<&str>) -> Option<Duration> {

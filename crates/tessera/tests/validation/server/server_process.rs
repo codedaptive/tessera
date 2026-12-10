@@ -1,5 +1,5 @@
 //! `serve --mcp` as hosts run it: real processes over a real socket. Each test has its own state dir
-//! (`CODEGRAPH_STATE_DIR`), so the machine's own server is never touched. A deliberately unregistered tool
+//! (`CCTING_STATE_DIR`), so the machine's own server is never touched. A deliberately unregistered tool
 //! probe proves request routing by its "Unknown tool" answer without triggering indexing.
 #![cfg(unix)]
 
@@ -33,14 +33,15 @@ impl Launcher {
             .args(["serve", "--mcp"])
             .current_dir(fixture.repo())
             .env("CODEGRAPH_STATE_DIR", fixture.state())
-            .env_remove("CODEGRAPH_NO_DAEMON")
-            .env_remove("CODEGRAPH_MCP_TOOLS")
+            .env("CCTING_STATE_DIR", fixture.state())
+            .env_remove("CCTING_NO_DAEMON")
+            .env_remove("CCTING_MCP_TOOLS")
             .envs(extra.iter().copied())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(if capture_stderr { Stdio::piped() } else { Stdio::null() })
             .spawn()
-            .expect("spawn tessera");
+            .expect("spawn ccting");
         let stdout = child.stdout.take().unwrap();
         let (tx, lines) = channel();
         std::thread::spawn(move || {
@@ -155,13 +156,13 @@ fn alive(pid: i64) -> bool {
 fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm() {
     let _slot = process_slot(true);
     let f = Fixture::new("share");
-    let mut first = Launcher::start(&f, &[("CODEGRAPH_DAEMON_RETRY_MS", "0")]);
+    let mut first = Launcher::start(&f, &[("CCTING_DAEMON_RETRY_MS", "0")]);
     let init = first.request(
         0,
         "initialize",
         json!({"protocolVersion": "2025-11-25", "capabilities": {}}),
     );
-    assert_eq!(init["result"]["serverInfo"]["name"], json!("codegraph"));
+    assert_eq!(init["result"]["serverInfo"]["name"], json!("ccting"));
     assert_eq!(first.request(1, "ping", json!({}))["result"], json!({}));
     let lock = f.wait_for_lock();
     let server_pid = lock["pid"].as_i64().unwrap();
@@ -173,11 +174,11 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
     let call = second.request(
         2,
         "tools/call",
-        json!({"name": "codegraph_test_unregistered_lifecycle_probe", "arguments": {"projectPath": f.repo()}}),
+        json!({"name": "test_unregistered_lifecycle_probe", "arguments": {"projectPath": f.repo()}}),
     );
     assert_eq!(
         call["error"]["message"],
-        json!("Unknown tool: codegraph_test_unregistered_lifecycle_probe")
+        json!("Unknown tool: test_unregistered_lifecycle_probe")
     );
     assert_eq!(f.server_lock().unwrap()["pid"], json!(server_pid));
 
@@ -202,7 +203,7 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
     assert_eq!(offline["error"]["code"], -32603);
     assert_eq!(
         offline["error"]["message"],
-        json!("the connection to the CodeGraph server closed (it stopped or crashed).")
+        json!("the connection to the Ting server closed (it stopped or crashed).")
     );
     assert_eq!(first.request(5, "ping", json!({}))["result"], json!({}));
     assert_eq!(first.finish(), 0);
@@ -212,13 +213,13 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
 fn validation_no_daemon_is_ignored_and_the_session_goes_through_the_server() {
     let _slot = process_slot(true);
     let f = Fixture::new("ignored-no-daemon");
-    let mut client = Launcher::start_inner(&f, &[("CODEGRAPH_NO_DAEMON", "1")], true);
+    let mut client = Launcher::start_inner(&f, &[("CCTING_NO_DAEMON", "1")], true);
     let released = client.request(1, "codegraph/releaseProject", json!({"root": f.repo()}));
     assert_eq!(released["result"], json!({"released": true}));
     f.wait_for_lock();
     let (code, stderr) = client.finish_with_stderr();
     assert_eq!(code, 0);
-    assert_eq!(stderr.lines().filter(|line| *line == "CODEGRAPH_NO_DAEMON is ignored: this command answers through the CodeGraph server.").count(), 1, "{stderr}");
+    assert_eq!(stderr.lines().filter(|line| *line == "CCTING_NO_DAEMON is ignored: this command answers through the Ting server.").count(), 1, "{stderr}");
 }
 
 #[test]
@@ -244,7 +245,7 @@ fn validation_a_launch_that_never_hears_a_byte_shuts_itself_down() {
     let _slot = process_slot(true);
     let f = Fixture::new("abandoned");
     let extra = [
-        ("CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS", "200"),
+        ("CCTING_STARTUP_HANDSHAKE_TIMEOUT_MS", "200"),
     ];
     // Its stdin stays open, as a host that killed the launcher chain but kept the pipes leaves it.
     let silent = Launcher::start(&f, &extra);
@@ -256,7 +257,7 @@ fn validation_a_launch_that_never_hears_a_byte_shuts_itself_down() {
 fn validation_a_proxy_whose_server_was_stopped_starts_and_attaches_to_a_new_one() {
     let _slot = process_slot(true);
     let f = Fixture::new("reattach");
-    let mut client = Launcher::start(&f, &[("CODEGRAPH_DAEMON_RETRY_MS", "50")]);
+    let mut client = Launcher::start(&f, &[("CCTING_DAEMON_RETRY_MS", "50")]);
     let release = json!({"root": f.repo()});
     let reply = client.request(1, "codegraph/releaseProject", release.clone());
     assert_eq!(reply["result"], json!({"released": true}));
@@ -283,9 +284,10 @@ fn daemon(state: &Path, args: &[&str]) -> (i32, String) {
         .arg("daemon")
         .args(args)
         .env("CODEGRAPH_STATE_DIR", state)
+        .env("CCTING_STATE_DIR", state)
         .stderr(Stdio::null())
         .output()
-        .expect("run tessera daemon");
+        .expect("run ccting daemon");
     let stdout = String::from_utf8(out.stdout).unwrap();
     (out.status.code().unwrap_or(-1), stdout)
 }
@@ -294,7 +296,7 @@ fn daemon(state: &Path, args: &[&str]) -> (i32, String) {
 fn validation_daemon_shows_the_server_and_stop_ends_it() {
     let _slot = process_slot(true);
     let f = Fixture::new("control");
-    let mut client = Launcher::start(&f, &[("CODEGRAPH_DAEMON_RETRY_MS", "0")]);
+    let mut client = Launcher::start(&f, &[("CCTING_DAEMON_RETRY_MS", "0")]);
     assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
     let server_pid = f.wait_for_lock()["pid"].as_i64().unwrap();
     // The lock is published before the server answers its first hello; wait for it to answer.
@@ -313,7 +315,7 @@ fn validation_daemon_shows_the_server_and_stop_ends_it() {
     assert_eq!(code, 0, "{out}");
     assert!(
         out.contains(&format!(
-            "Stopped the CodeGraph server (pid {server_pid}, v{version})."
+            "Stopped the Ting server (pid {server_pid}, v{version})."
         )),
         "{out}"
     );
@@ -321,7 +323,7 @@ fn validation_daemon_shows_the_server_and_stop_ends_it() {
     assert!(f.server_lock().is_none());
     let (code, out) = daemon(&f.state(), &[]);
     assert_eq!(code, 0);
-    assert!(out.contains("No CodeGraph server running."), "{out}");
+    assert!(out.contains("No Ting server running."), "{out}");
     assert_eq!(client.request(2, "ping", json!({}))["result"], json!({}));
     assert_eq!(client.finish(), 0);
 }
@@ -501,11 +503,15 @@ fn hold_discovery(f: &Fixture, client: &mut Launcher, pid: i64) -> HeldDiscovery
         .status()
         .unwrap()
         .success());
-    let reply = client.request(
-        2,
-        "tools/call",
-        json!({"name": "codegraph_status", "arguments": {"projectPath": f.repo()}}),
-    );
+    // Bridge until the tools lane's rename lands: its status tool is `status` or `codegraph_status`, and the
+    // name it is not registered under answers "Unknown tool" before any tool runs.
+    let reply = [(2, "status"), (3, "codegraph_status")]
+        .into_iter()
+        .map(|(id, name)| {
+            client.request(id, "tools/call", json!({"name": name, "arguments": {"projectPath": f.repo()}}))
+        })
+        .find(|reply| reply.get("result").is_some())
+        .unwrap_or(Value::Null);
     assert!(reply.get("result").is_some(), "status call failed: {reply}");
     held.writer = wait_until(|| {
         match std::fs::OpenOptions::new()
@@ -530,8 +536,10 @@ fn indexed_server(f: &Fixture) -> (Launcher, i64) {
         .args(["init", "--yes"])
         .current_dir(f.repo())
         .env("CODEGRAPH_STATE_DIR", f.state())
-        .env("CODEGRAPH_NO_DAEMON", "1")
+        .env("CCTING_STATE_DIR", f.state())
+        .env_remove("CCTING_NO_DAEMON")
         .env_remove("CODEGRAPH_DIR")
+        .env_remove("CCTING_DIR")
         .stdin(Stdio::null())
         .output()
         .unwrap();

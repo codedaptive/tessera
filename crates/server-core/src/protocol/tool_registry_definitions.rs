@@ -8,14 +8,22 @@ impl ToolRegistry {
     /// default project, so every call must carry one, and a schema's `required` list is the channel clients
     /// surface and often validate (the fork's `withRequiredProjectPath`). A schema whose properties have
     /// `projectPath` gains it at the end of its `required` list (created when absent); a schema without the
-    /// property, or already requiring it, is listed as the tool gave it. Each definition is a fresh value, so
-    /// listing never changes a tool.
+    /// property, or already requiring it, is listed as the tool gave it. Each definition's `name` is the name the
+    /// tool is registered and called by (`Tool::name`), so a client calls a tool by the name it is shown. Each
+    /// definition is a fresh value, so listing never changes a tool.
     pub fn definitions(&self) -> Vec<Value> {
         self.tools
             .iter()
-            .map(|t| with_required_project_path(t.definition()))
+            .map(|t| with_registered_name(with_required_project_path(t.definition()), t.name()))
             .collect()
     }
+}
+
+fn with_registered_name(mut definition: Value, name: &str) -> Value {
+    if let Some(object) = definition.as_object_mut() {
+        object.insert("name".to_string(), Value::String(name.to_string()));
+    }
+    definition
 }
 
 fn with_required_project_path(mut definition: Value) -> Value {

@@ -54,7 +54,7 @@ fn a_state_dir_it_cannot_name_exits_one() {
     let (code, out, err) = run(&env);
     assert_eq!(code, 1);
     assert!(
-        err.starts_with("error: CODEGRAPH_STATE_DIR must be an absolute path"),
+        err.starts_with("error: CCTING_STATE_DIR must be an absolute path"),
         "{err}"
     );
     assert!(out.text().is_empty());

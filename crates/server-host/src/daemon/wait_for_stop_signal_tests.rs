@@ -109,7 +109,7 @@ mod integration {
 
     /// Set for child processes: the wait installs process-wide signal handlers, so these tests run it
     /// in a child rather than in the parent process shared by the tests.
-    const CHILD: &str = "TESSERA_STOP_SIGNAL_CHILD";
+    const CHILD: &str = "CCTING_STOP_SIGNAL_CHILD";
 
     #[test]
     fn child_returns_the_signal_it_receives() {

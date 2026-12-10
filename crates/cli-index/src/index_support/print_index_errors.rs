@@ -5,6 +5,7 @@ use super::{log_line, LogStyle};
 use ::cli_support::{clack_note, ClackLevel, Glyphs};
 use ::shared::Severity;
 use ::index::IndexResult;
+use ::store::location::DEFAULT_CODEGRAPH_DIR;
 use std::io::{self, Write};
 
 /// Prints the breakdown when files failed, or only the project detail hint when salvage warrants it. The breakdown
@@ -15,7 +16,7 @@ pub(super) fn print_index_errors(
     let info =|message: &str, out: &mut dyn Write| log_line(style, ClackLevel::Info, message, g, out);
     if r.files_errored == 0 {
         if project && r.errors.iter().any(|e| e.code.as_deref() == Some("salvaged_stripped")) {
-            info("See .codegraph/errors.log for details", out)?;
+            info(&format!("See {DEFAULT_CODEGRAPH_DIR}/errors.log for details"), out)?;
         }
         return Ok(());
     }
@@ -33,7 +34,7 @@ pub(super) fn print_index_errors(
         },
         LogStyle::Clack => clack_note("Error breakdown", &lines.join("\n"), g, out)?,
     }
-    if project { info("See .codegraph/errors.log for details", out)?; }
+    if project { info(&format!("See {DEFAULT_CODEGRAPH_DIR}/errors.log for details"), out)?; }
     if r.files_indexed > 0 {
         info(&format!("The index is fully usable {} only the failed files are missing.", g.dash), out)?;
     }

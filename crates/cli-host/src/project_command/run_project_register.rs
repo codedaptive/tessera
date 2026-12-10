@@ -43,7 +43,7 @@ pub(crate) fn run_project_register(
             return 0;
         }
         Err(ControlFailure::Failed(why)) => why,
-        Err(ControlFailure::NotInitialized) => format!("the CodeGraph server did not register {}", folder.display()),
+        Err(ControlFailure::NotInitialized) => format!("the Ting server did not register {}", folder.display()),
     };
     let _ = writeln!(err, "{failed} {why}");
     1

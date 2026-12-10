@@ -6,7 +6,7 @@ use std::path::Path;
 
 /// Sends the fork's control-client hello (`control: 1` and no launch directory: the CLI's control connection,
 /// not a session; both the fork's server and this one accept index writes only on it) and one `codegraph/indexWrite`
-/// `{op, root, folder}` request with id `op` on `writer` (`folder`, the CLI's raw `CODEGRAPH_DIR`, left out when
+/// `{op, root, folder}` request with id `op` on `writer` (`folder`, the CLI's raw `CCTING_DIR`, left out when
 /// None), then reads `reader` until the reply with that id, skipping
 /// notifications (`codegraph/indexWriteEvent`) and other ids, and returns it. No timeout: the builder queues the
 /// write behind its other work and answers when done. None when the write fails, or the connection ends or sends

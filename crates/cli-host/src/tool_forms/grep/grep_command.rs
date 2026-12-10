@@ -34,10 +34,10 @@ pub fn grep_command(
     let explicit = parsed.project_path.as_deref().map(|path| resolve_path(cwd, Path::new(path)));
     let no_index = |err: &mut dyn Write| {
         let _ = match &explicit {
-            Some(root) => writeln!(err, "✗ no codegraph index at {} — run {PROGRAM_NAME} init there first", root.display()),
+            Some(root) => writeln!(err, "✗ no Ting index at {} — run {PROGRAM_NAME} init there first", root.display()),
             None => writeln!(
                 err,
-                "✗ no codegraph index at or above {} — run {PROGRAM_NAME} init in the project first",
+                "✗ no Ting index at or above {} — run {PROGRAM_NAME} init in the project first",
                 cwd.display()
             ),
         };

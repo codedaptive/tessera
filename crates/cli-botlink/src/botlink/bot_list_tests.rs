@@ -4,7 +4,7 @@ use serde_json::json;
 
 #[test]
 fn one_page_is_printed_as_the_result_object() {
-    let tools = json!([{"name": "codegraph_explore", "inputSchema": {"type": "object"}}]);
+    let tools = json!([{"name": "explore", "inputSchema": {"type": "object"}}]);
     let (mut transport, sent) =
         canned(vec![Ok(Some(json!({"id": 1, "result": {"tools": tools}})))]);
     let outcome = bot_list(&mut transport);

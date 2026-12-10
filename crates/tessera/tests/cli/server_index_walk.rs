@@ -1,11 +1,12 @@
-//! A command started below an initialized index, in a folder whose own `.codegraph/tessera.db` holds no index (a
-//! 0-byte file), answers from the initialized index above it (server spec rule 39: the nearest index at or above its
-//! path), through the built binary and a machine server. `grep -p` names its index root with no upward walk, so it
-//! says no index is at that folder.
+//! A command started below an initialized index, in a folder whose own index file (`DATABASE_FILENAME` in its index
+//! folder) holds no index (a 0-byte file), answers from the initialized index above it (server spec rule 39: the
+//! nearest index at or above its path), through the built binary and a machine server. `grep -p` names its index
+//! root with no upward walk, so it says no index is at that folder.
 
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use crate::cli_server::Server;
+use ::store::location::{DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
 use std::path::Path;
 
 const FILES: &[(&str, &str)] = &[
@@ -34,8 +35,8 @@ fn zit_a_command_below_a_zero_byte_index_answers_from_the_initialized_index_abov
     let init = server.command(&outer).args(["init", "-y"]).arg(&outer).output().unwrap();
     assert_eq!(init.status.code(), Some(0), "init: {}", String::from_utf8_lossy(&init.stderr));
     let sub = outer.join("sub");
-    std::fs::create_dir_all(sub.join(".codegraph")).unwrap();
-    std::fs::write(sub.join(".codegraph/tessera.db"), "").unwrap();
+    std::fs::create_dir_all(sub.join(DEFAULT_CODEGRAPH_DIR)).unwrap();
+    std::fs::write(sub.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME), "").unwrap();
     let elsewhere = fixture.dir.clone();
     let sub_arg = sub.to_str().unwrap();
 
@@ -43,7 +44,7 @@ fn zit_a_command_below_a_zero_byte_index_answers_from_the_initialized_index_abov
     let explore: &[&str] = &["parseToken", "src/auth.ts"];
     let grep: &[&str] = &["src/auth.ts:L1"];
     let grep_no_index =
-        format!("✗ no codegraph index at {sub_arg} — run {} init there first\n", ::shared::PROGRAM_NAME);
+        format!("✗ no Ting index at {sub_arg} — run {} init there first\n", ::shared::PROGRAM_NAME);
     let rows: [(&str, &Path, Vec<&str>, Expect); 7] = [
         ("callers from sub", &sub, vec!["callers", "util"], Expect::Answer(callers)),
         ("callers -p sub", &elsewhere, vec!["callers", "util", "-p", sub_arg], Expect::Answer(callers)),

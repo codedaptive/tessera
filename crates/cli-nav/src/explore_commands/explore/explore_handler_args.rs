@@ -1,4 +1,4 @@
-//! The explore command's arguments as the codegraph_explore handler reads them.
+//! The explore command's arguments as the explore handler reads them.
 
 use crate::nav_commands::support::js_parse_int;
 use serde_json::{Map, Value};

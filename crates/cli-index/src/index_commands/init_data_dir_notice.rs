@@ -8,6 +8,6 @@ pub(super) fn init_data_dir_notice(selected: &Path, configured: &str) -> Option<
     let name = selected.file_name()?.to_string_lossy();
     (name != configured).then(|| format!(
         "The index is in {name}/: this project is on a Windows drive, so WSL keeps its own index \
-         rather than share {DEFAULT_CODEGRAPH_DIR}/ with CodeGraph on Windows. Set CODEGRAPH_DIR to choose the name yourself."
+         rather than share {DEFAULT_CODEGRAPH_DIR}/ with Ting on Windows. Set CCTING_DIR to choose the name yourself."
     ))
 }

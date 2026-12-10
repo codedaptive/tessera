@@ -63,7 +63,7 @@ fn the_handshake_is_local_calls_go_to_the_server_and_its_initialize_reply_is_dro
     let got = parsed(&out.wait_lines(4));
     drop(client_in);
     running.join().unwrap().unwrap();
-    assert_eq!(got[0]["result"]["serverInfo"]["name"], json!("codegraph"));
+    assert_eq!(got[0]["result"]["serverInfo"]["name"], json!("ccting"));
     assert_eq!(got[1]["result"]["tools"], json!([]));
     assert_eq!(got[2]["error"]["code"], json!(-32601));
     assert_eq!(
@@ -82,12 +82,12 @@ fn with_no_server_each_call_is_answered_with_why_the_server_cannot_be_reached() 
     let out = SharedOut::default();
     let link = ProxyLink::new(local_session(), Box::new(out.clone()));
     let (proxy_in, mut client_in) = std::io::pipe().unwrap();
-    let connect = || Err("cannot reach or start the CodeGraph server: test.".into());
+    let connect = || Err("cannot reach or start the Ting server: test.".into());
     let running =
         std::thread::spawn(move || run_proxy(link, connect, None, BufReader::new(proxy_in)));
     for line in [
         json!({"jsonrpc": "2.0", "id": 1, "method": "ping"}),
-        json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "codegraph_explore"}}),
+        json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "explore"}}),
         json!({"jsonrpc": "2.0", "id": 3, "method": "codegraph/releaseProject", "params": {"root": "/r"}}),
         json!({"jsonrpc": "2.0", "method": "notifications/initialized"}),
     ] {
@@ -96,7 +96,7 @@ fn with_no_server_each_call_is_answered_with_why_the_server_cannot_be_reached() 
     let got = parsed(&out.wait_lines(3));
     drop(client_in);
     running.join().unwrap().unwrap();
-    let why = json!({"code": -32603, "message": "cannot reach or start the CodeGraph server: test."});
+    let why = json!({"code": -32603, "message": "cannot reach or start the Ting server: test."});
     assert_eq!(
         got,
         [
@@ -135,7 +135,7 @@ fn a_server_lost_mid_call_has_the_call_answered_with_the_lost_connection() {
     let got = parsed(&out.wait_lines(1));
     drop(client_in);
     running.join().unwrap().unwrap();
-    let lost = "the connection to the CodeGraph server closed (it stopped or crashed).";
+    let lost = "the connection to the Ting server closed (it stopped or crashed).";
     assert_eq!(
         got,
         [json!({"jsonrpc": "2.0", "id": 9, "error": {"code": -32603, "message": lost}})]

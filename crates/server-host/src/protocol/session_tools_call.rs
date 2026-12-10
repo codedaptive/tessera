@@ -21,13 +21,13 @@ impl Session {
     /// The `result` of one tool call, or the JSON-RPC error to reply with: an MCP `tools/call` (`anchor` the
     /// session's own, `cli_index_root` and `cli_folder` None) or a CLI `codegraph/cliToolCall` (`anchor` resolved
     /// from the request's launch directory, `cli_index_root` the index root the command picked, `cli_folder` the
-    /// data folder the CLI's raw `CODEGRAPH_DIR` names, None when it had none). As the fork's
+    /// data folder the CLI's raw `CCTING_DIR` names, None when it had none). As the fork's
     /// `dispatchToolCall`, each step before any tool runs: a missing or blank tool name, then a name the
-    /// registry does not hold, are invalid params; then the call guard (required `projectPath` inside `anchor`)
-    /// answers with its success-shaped text when it refuses; then a tool the session's allowlist does not let
-    /// through is answered with its refusal as an error. Only then does the engine's builder gate run: for an MCP
-    /// call in the server's own folder, on the root the server selects under `anchor`, where it may need ensure or
-    /// lifecycle guidance; for a CLI call in the folder `hold_folder` keys (None: the server's own), on
+    /// registry does not resolve (`ToolRegistry::resolve`), are invalid params; then the call guard (required
+    /// `projectPath` inside `anchor`) answers with its success-shaped text when it refuses; then a tool the
+    /// session's allowlist does not let through is answered with its refusal as an error.
+    /// Only then does the engine's builder gate run: for an MCP call in the server's own folder, on the root
+    /// the server selects under `anchor`, where it may need ensure or lifecycle guidance; for a CLI call in the folder `hold_folder` keys (None: the server's own), on
     /// `cli_index_root` under that root's own repository anchor (spec rule 39), where it only ensures that root or
     /// steps aside and never answers with guidance;
     /// eligible cached indexes can avoid IPC after disk, rebuild and repository-boundary checks; a selected
@@ -49,7 +49,7 @@ impl Session {
             Some(name) if !name.trim().is_empty() => name,
             _ => return Err((ErrorCode::InvalidParams, "Missing tool name".to_string())),
         };
-        let Some(tool) = self.engine.registry.get(name) else {
+        let Some(tool) = self.engine.registry.resolve(name) else {
             return Err((ErrorCode::InvalidParams, format!("Unknown tool: {name}")));
         };
         let mut args: Map<String, Value> = params

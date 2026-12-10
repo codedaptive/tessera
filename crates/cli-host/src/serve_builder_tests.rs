@@ -6,7 +6,7 @@ use std::path::PathBuf;
 fn no_program_or_a_state_dir_it_cannot_name_gives_no_builder() {
     assert!(serve_builder(&ServeEnv::default()).is_none());
     let relative = ServeEnv {
-        builder_program: Some(PathBuf::from("/bin/tessera")),
+        builder_program: Some(PathBuf::from("/bin/ccting")),
         state_dir: Some("relative".into()),
         ..ServeEnv::default()
     };
@@ -16,7 +16,7 @@ fn no_program_or_a_state_dir_it_cannot_name_gives_no_builder() {
 #[test]
 fn a_program_and_a_state_dir_give_a_builder_that_has_not_started() {
     let env = ServeEnv {
-        builder_program: Some(PathBuf::from("/nonexistent/tessera")),
+        builder_program: Some(PathBuf::from("/nonexistent/ccting")),
         state_dir: Some("/state".into()),
         ..ServeEnv::default()
     };
@@ -52,7 +52,7 @@ mod integration {
         let root = std::fs::canonicalize(&tmp.path).unwrap();
         for (folder, asked) in [
             (None, format!("release_in {} None", root.display())),
-            (Some(".codegraph-x"), format!("release_in {} Some(\".codegraph-x\")", root.display())),
+            (Some(".ccting-x"), format!("release_in {} Some(\".ccting-x\")", root.display())),
         ] {
             let recorder = std::sync::Arc::new(ReleaseRecorder::default());
             let engine = super::super::serve_engine::serve_engine(

@@ -10,6 +10,7 @@ impl ItemKind {
             ItemKind::Dir => "dir",
             ItemKind::Skill => "skill",
             ItemKind::Mcp => "mcp",
+            ItemKind::Service => "service",
         }
     }
 }

@@ -10,7 +10,7 @@ use std::path::Path;
 const REQUEST_ID: &str = "projectRegister";
 
 /// The failure when the reply's `result` is not a registration record.
-const NOT_A_RECORD: &str = "the CodeGraph server's answer is not a registration record";
+const NOT_A_RECORD: &str = "the Ting server's answer is not a registration record";
 
 /// The record the machine server of `state_dir` has its builder write for `root` over `base` as a `kind` layer
 /// (`control_request`, which reaches or starts it): one `codegraph/projectRegister` request. The builder checks the

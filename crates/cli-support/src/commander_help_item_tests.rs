@@ -22,11 +22,11 @@ fn zut_long_description_wraps_at_spaces_and_indents_continuation() {
         commander_help_item(
             "init [options] [path]",
             34,
-            "Initialize CodeGraph in a project directory and build the initial index",
+            "Initialize Ting in a project directory and build the initial index",
         ),
         concat!(
-            "  init [options] [path]               Initialize CodeGraph in a project\n",
-            "                                      directory and build the initial index\n",
+            "  init [options] [path]               Initialize Ting in a project directory and\n",
+            "                                      build the initial index\n",
         )
     );
 }

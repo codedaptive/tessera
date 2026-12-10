@@ -35,9 +35,9 @@ fn reply(stream: &TcpStream, headers: &[(&str, &str)]) {
 #[test]
 fn zit_the_probe_tells_this_server_from_another_program_and_from_nothing() {
     let cases: [(&str, fn(&TcpStream), HttpProbe); 4] = [
-        ("a pid header", |s| reply(s, &[("Codegraph-Server-Pid", "77")]), HttpProbe::Serves { pid: 77 }),
+        ("a pid header", |s| reply(s, &[("Ccting-Server-Pid", "77")]), HttpProbe::Serves { pid: 77 }),
         ("no pid header", |s| reply(s, &[]), HttpProbe::Other),
-        ("a pid that is not a number", |s| reply(s, &[("Codegraph-Server-Pid", "x")]), HttpProbe::Other),
+        ("a pid that is not a number", |s| reply(s, &[("Ccting-Server-Pid", "x")]), HttpProbe::Other),
         ("not HTTP", |mut s| s.write_all(b"SSH-2.0-OpenSSH\r\n").unwrap(), HttpProbe::Other),
     ];
     for (case, answer, expected) in cases {

@@ -26,7 +26,7 @@ use std::time::Duration;
 /// `if (!this.closing && pinned(root)) continue;`). With `builder`, the call gate asks it to `ensure` when disk,
 /// open-handle, hold, seed or rebuild checks require it; before each open of a root the table does not hold in the
 /// server's own folder, outside the table's lock, it is asked to catch up each stale layer of the root's stack
-/// within the `fresh` wait's bound (`CODEGRAPH_FRESH_TIMEOUT_MS`; server spec rules 11 and 36), and a layer still
+/// within the `fresh` wait's bound (`CCTING_FRESH_TIMEOUT_MS`; server spec rules 11 and 36), and a layer still
 /// behind is opened anyway; and every root whose row the table lets go of is released from it in that row's folder
 /// (`release_in` with the row's folder key, None for the server's own), so the root's holds in other folders stay.
 /// Stopping it stays with the caller, once the engine has shut down. None (no
@@ -61,7 +61,7 @@ pub(super) fn serve_engine(
             let is_stale = |layer: &Path| {
                 matches!(read_layer_currency(&state, layer), Ok(Some(c)) if c != OverlayCurrency::Current)
             };
-            let bound = resolve_fresh_timeout_ms(std::env::var("CODEGRAPH_FRESH_TIMEOUT_MS").ok().as_deref());
+            let bound = resolve_fresh_timeout_ms(std::env::var("CCTING_FRESH_TIMEOUT_MS").ok().as_deref());
             let catch_up = |layer: &Path, left: Duration| {
                 matches!(catcher.catch_up_layer(layer, left), Some(Ok(CatchUpOutcome::CaughtUp)))
             };

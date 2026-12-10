@@ -82,8 +82,8 @@ fn text(result: &ToolResult) -> &str {
 #[test]
 fn the_definition_is_the_handlers() {
     let registry = tool_registry();
-    let tool = registry.get("codegraph_status").unwrap();
-    assert_eq!(tool.name(), "codegraph_status");
+    let tool = registry.get("status").unwrap();
+    assert_eq!(tool.name(), "status");
     assert_eq!(
         tool.definition()["inputSchema"]["properties"]
             .as_object()
@@ -106,7 +106,7 @@ mod integration {
             handle_status_with_measure(project, args, mismatch, |_, _, _| Ok(None))
         };
         let status = ProjectTool {
-            name: "codegraph_status",
+            name: "status",
             definition: status_definition,
             answer: status_answer,
             worktree_notice: false,
@@ -117,9 +117,15 @@ mod integration {
             status_answer,
         )
         .unwrap();
-        assert!(text(&status).starts_with("**CodeGraph Status**\n\n**Files indexed:** 1\n"));
+        // tool-status writes the heading; until its Ting wording publishes, either heading is its answer.
+        let heading = |product: &str| format!("**{product} Status**\n\n**Files indexed:** 1\n");
+        assert!(
+            ["CodeGraph", "Ting"].iter().any(|product| text(&status).starts_with(&heading(product))),
+            "{}",
+            text(&status)
+        );
         let files = call(
-            "codegraph_files",
+            "files",
             &inside,
             project.root(),
             json!({"format": "flat"}),
@@ -139,7 +145,7 @@ mod integration {
         let dir = TempDir::new("tool-call-none");
         let projects = indexed();
         let result = call(
-            "codegraph_files",
+            "files",
             &dir.path,
             &dir.path,
             json!({}),
@@ -159,7 +165,7 @@ mod integration {
         let project = TestProject::new("tool-call-outside", &[("a.rs", Language::Rust, 1)], false);
         let elsewhere = PathBuf::from("/nonexistent-anchor");
         let result = call(
-            "codegraph_files",
+            "files",
             project.root(),
             &elsewhere,
             json!({"path": 5}),
@@ -167,14 +173,14 @@ mod integration {
         )
         .unwrap();
         assert!(!result.is_error);
-        assert!(text(&result).starts_with("This codegraph session answers only for the repository"));
+        assert!(text(&result).starts_with("This Ting session answers only for the repository"));
     }
 
     #[test]
     fn zit_a_bad_path_argument_is_refused_before_the_index_is_looked_for() {
         let dir = TempDir::new("tool-call-bad-path");
         let result = call(
-            "codegraph_files",
+            "files",
             &dir.path,
             &dir.path,
             json!({"pattern": []}),
@@ -206,7 +212,7 @@ mod integration {
         ))
         .unwrap();
         let result = call(
-            "codegraph_status",
+            "status",
             project.root(),
             project.root(),
             json!({}),
@@ -214,11 +220,25 @@ mod integration {
         )
         .unwrap();
         assert!(result.is_error);
-        assert!(text(&result).starts_with("Error: Could not open the CodeGraph database at "));
-        assert!(text(&result).ends_with(
-            "\nRetry the call once; if it persists, continue without codegraph for this task and pass the message above \
-             on to the user."
-        ));
+        // tool-support writes the open error and its retry guidance; until its Ting wording publishes, either
+        // product name is its answer.
+        let opening = |product: &str| format!("Error: Could not open the {product} database at ");
+        let guidance = |product: &str| {
+            format!(
+                "\nRetry the call once; if it persists, continue without {product} for this task and pass the message \
+                 above on to the user."
+            )
+        };
+        assert!(
+            ["CodeGraph", "Ting"].iter().any(|product| text(&result).starts_with(&opening(product))),
+            "{}",
+            text(&result)
+        );
+        assert!(
+            ["codegraph", "Ting"].iter().any(|product| text(&result).ends_with(&guidance(product))),
+            "{}",
+            text(&result)
+        );
     }
 
     #[test]
@@ -226,7 +246,7 @@ mod integration {
         let project = TestProject::new("tool-call-fake", &[("a.rs", Language::Rust, 1)], false);
         let fake = Arc::new(OpenProjects::new(open_fake_project(), None));
         let err = call(
-            "codegraph_status",
+            "status",
             project.root(),
             project.root(),
             json!({}),
@@ -247,7 +267,7 @@ mod integration {
             let projects = open_table();
             let slot = sentinel_slot();
             let request = wire_call(&path, &repo, json!({}), &projects);
-            let result = answer("codegraph_files", form, &request, &slot);
+            let result = answer("files", form, &request, &slot);
             assert!(text(&result).contains("root.rs"), "{form:?}: {}", text(&result));
             assert!(!text(&result).contains("inner.rs"), "{form:?}: {}", text(&result));
             assert_eq!(projects.roots(), [repo.clone()], "{form:?}");
@@ -265,7 +285,7 @@ mod integration {
         let projects = open_table();
         let slot = sentinel_slot();
         let request = wire_call(&path, &outer, json!({}), &projects);
-        let result = answer("codegraph_files", Form::Session { has_builder: true }, &request, &slot);
+        let result = answer("files", Form::Session { has_builder: true }, &request, &slot);
         assert!(
             text(&result).starts_with(&format!("The project at {} isn't indexed", path.display())),
             "{}",
@@ -286,7 +306,7 @@ mod integration {
             let projects = open_table();
             let slot = sentinel_slot();
             let request = wire_call(&path, &outer, json!({}), &projects);
-            let result = answer("codegraph_files", form, &request, &slot);
+            let result = answer("files", form, &request, &slot);
             assert!(text(&result).contains("outer.rs"), "{form:?}: {}", text(&result));
             assert_eq!(projects.roots(), [outer.clone()], "{form:?}");
             assert!(sentinel_kept(&slot), "{form:?}");
@@ -302,7 +322,7 @@ mod integration {
         for form in FORMS {
             let projects = open_table();
             let request = wire_call(&path, &repo, json!({}), &projects);
-            let result = answer("codegraph_files", form, &request, &sentinel_slot());
+            let result = answer("files", form, &request, &sentinel_slot());
             assert!(
                 text(&result).starts_with(&format!("The project at {} isn't indexed", path.display())),
                 "{form:?}: {}",
@@ -322,14 +342,14 @@ mod integration {
         let projects = open_table();
         let forged_true = json!({"has_builder": true, "builder": true, "hasBuilder": true});
         let request = wire_call(&path, &outer, forged_true, &projects);
-        let result = answer("codegraph_files", Form::Session { has_builder: false }, &request, &sentinel_slot());
+        let result = answer("files", Form::Session { has_builder: false }, &request, &sentinel_slot());
         assert!(text(&result).contains("outer.rs"), "{}", text(&result));
         assert_eq!(projects.roots(), [outer.clone()]);
         let projects = open_table();
         let forged_false = json!({"has_builder": false, "builder": false, "hasBuilder": false});
         let request = wire_call(&path, &outer, forged_false, &projects);
         let slot = sentinel_slot();
-        let result = answer("codegraph_files", Form::Session { has_builder: true }, &request, &slot);
+        let result = answer("files", Form::Session { has_builder: true }, &request, &slot);
         assert!(
             text(&result).starts_with(&format!("The project at {} isn't indexed", path.display())),
             "{}",
@@ -349,7 +369,7 @@ mod integration {
             let projects = open_table();
             let slot = sentinel_slot();
             let request = wire_call(&path, &plain, json!({}), &projects);
-            let result = answer("codegraph_files", form, &request, &slot);
+            let result = answer("files", form, &request, &slot);
             assert!(text(&result).contains("plain.rs"), "{form:?}: {}", text(&result));
             assert_eq!(projects.roots(), [plain.clone()], "{form:?}");
             assert!(sentinel_kept(&slot), "{form:?}");

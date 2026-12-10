@@ -40,7 +40,7 @@ pub(crate) fn run_init(
     root: &Path, options: &IndexOptions, terminal: bool, env: &ServeEnv, g: &Glyphs,
     input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
-    clack_intro("Initializing CodeGraph", g, out)?;
+    clack_intro("Initializing Ting", g, out)?;
     if let Some(reason) = unsafe_index_root_reason(root, effective_home(env).as_deref()).filter(|_| !options.force) {
         clack_log(ClackLevel::Error, &format!("Refusing to initialize in {} — it looks like {reason}.", root.display()), g, out)?;
         clack_log(ClackLevel::Info, "Run this inside a specific project directory, or pass --force if you really mean to index everything under it.", g, out)?;
@@ -86,7 +86,7 @@ pub(crate) fn run_init(
         }
     };
     if schemaless_rebuilt {
-        clack_log(ClackLevel::Warn, &format!("Found a {DATABASE_FILENAME} without the codegraph schema in {} (left by an interrupted init?) — rebuilding it.", data_dir.display()), g, out)?;
+        clack_log(ClackLevel::Warn, &format!("Found a {DATABASE_FILENAME} without the Ting schema in {} (left by an interrupted init?) — rebuilding it.", data_dir.display()), g, out)?;
     }
     report_build(root, &selected_dir, &build, progress.header, g, out, err)?;
     if build.nodes_created == 0 {

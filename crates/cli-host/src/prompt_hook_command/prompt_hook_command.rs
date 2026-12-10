@@ -11,7 +11,7 @@ use super::prompt_hook_help::prompt_hook_help;
 /// `prompt-hook [-h|--help]`: Claude Code's `UserPromptSubmit` hook. Takes no arguments: help on `out` and 0, or an
 /// unknown option or a positional reported on `err` as commander does, with 1, all without reading `input`.
 /// Otherwise forwards the hook payload on `input` to the machine server (`forward_prompt_hook`), which front-loads
-/// CodeGraph context for it: only that context is written, on `out`, and nothing on `err`, always ending 0. `cwd`
+/// Ting context for it: only that context is written, on `out`, and nothing on `err`, always ending 0. `cwd`
 /// is the process's working directory; when stdin is a terminal the caller passes an empty `input`, which the hook
 /// answers with nothing.
 pub fn prompt_hook_command(

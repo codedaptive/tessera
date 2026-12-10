@@ -2,7 +2,7 @@ use super::{glyphs_for_terminal, Glyphs, ANSI_COLORS, ASCII_GLYPHS, PLAIN_COLORS
 
 #[test]
 fn chosen_glyphs_match_one_of_the_plain_sets() {
-    // `clack` is chosen apart from the glyph keys (CODEGRAPH_ASCII/UNICODE do not move it), so it is not compared.
+    // `clack` is chosen apart from the glyph keys (CCTING_ASCII/UNICODE do not move it), so it is not compared.
     let mut chosen = *glyphs_for_terminal();
     chosen.colors = PLAIN_COLORS;
     let unicode = Glyphs { clack: chosen.clack, ..UNICODE_GLYPHS };

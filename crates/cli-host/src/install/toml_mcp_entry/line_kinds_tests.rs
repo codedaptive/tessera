@@ -2,7 +2,7 @@ use super::{line_kind::LineKind::{Header, Plain, Value}, line_kinds::line_kinds}
 
 #[test]
 fn zut_header_plain_and_value_lines() {
-    let lines = ["  [mcp_servers.codegraph]", "command = \"/ours\"", "", "# [x]", "[[t]]", "y = 1"];
+    let lines = ["  [mcp_servers.ccting]", "command = \"/ours\"", "", "# [x]", "[[t]]", "y = 1"];
     assert_eq!(line_kinds(lines), [Header, Plain, Plain, Plain, Header, Plain]);
 }
 

@@ -100,7 +100,7 @@ fn an_unrelated_repository_gets_guidance_naming_the_anchor() {
     let root = f.anchor.root.display().to_string();
     let given = other.display().to_string();
     let expected = format!(
-        "This codegraph session answers only for the repository it was launched in, {root}, and its git worktrees, \
+        "This Ting session answers only for the repository it was launched in, {root}, and its git worktrees, \
          or, launched outside git, only the launch directory and what is below it. \"{given}\" is outside it. Pass a \
          projectPath inside {root} (or one of its worktrees), and use your built-in tools (Read/Grep/Glob) for code elsewhere."
     );

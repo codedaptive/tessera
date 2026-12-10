@@ -1,6 +1,6 @@
 //! The machine server's install check, end to end on the shipped binary (rule 11: a run of the built binary is
 //! validation, which runs on the quiet machine): a copy of the binary serves with
-//! `CODEGRAPH_DAEMON_INSTALL_CHECK_MS` at 50, its executable is removed or replaced, and the server must notice, say
+//! `CCTING_DAEMON_INSTALL_CHECK_MS` at 50, its executable is removed or replaced, and the server must notice, say
 //! why on stderr, exit 0 and remove its lock and socket. `HANG_GUARD` bounds each wait so a server that never answers
 //! fails the test instead of hanging it; it is not a timing claim, and no assertion measures how fast.
 
@@ -19,7 +19,7 @@ struct Scratch {
 
 impl Scratch {
     fn new(tag: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("tessera-validation-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ccting-validation-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         Scratch { dir: std::fs::canonicalize(&dir).unwrap() }
@@ -48,10 +48,11 @@ impl Server {
         std::fs::copy(env!("CARGO_BIN_EXE_ccting"), &exe).unwrap();
         let child = Command::new(&exe)
             .args(["serve", "--mcp"])
-            .env("CODEGRAPH_DAEMON_INTERNAL", "1")
+            .env("CCTING_DAEMON_INTERNAL", "1")
             .env("CODEGRAPH_STATE_DIR", &state)
-            .env("CODEGRAPH_DAEMON_INSTALL_CHECK_MS", "50")
-            .env_remove("CODEGRAPH_NO_DAEMON")
+            .env("CCTING_STATE_DIR", &state)
+            .env("CCTING_DAEMON_INSTALL_CHECK_MS", "50")
+            .env_remove("CCTING_NO_DAEMON")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::piped())
@@ -103,10 +104,10 @@ fn validation_install_check_removed_executable_stops_server_and_cleans_up() {
     std::fs::remove_file(&server.exe).unwrap();
     let stderr = server.finish();
     let lines: Vec<_> = stderr.lines().collect();
-    let removed = lines.iter().position(|line| line.starts_with("[CodeGraph daemon] Install removed (") && line.ends_with(&format!("/{} is gone); exiting so the next session starts a server from the current install.", shared::PROGRAM_NAME))).expect("removed line");
-    let path = lines[removed].strip_prefix("[CodeGraph daemon] Install removed (").unwrap().strip_suffix(" is gone); exiting so the next session starts a server from the current install.").unwrap();
+    let removed = lines.iter().position(|line| line.starts_with("[Ting daemon] Install removed (") && line.ends_with(&format!("/{} is gone); exiting so the next session starts a server from the current install.", shared::PROGRAM_NAME))).expect("removed line");
+    let path = lines[removed].strip_prefix("[Ting daemon] Install removed (").unwrap().strip_suffix(" is gone); exiting so the next session starts a server from the current install.").unwrap();
     assert!(server.exe.ends_with(path) || std::path::Path::new(path).ends_with(&server.exe) || path.trim_start_matches("/private") == server.exe.to_string_lossy().trim_start_matches("/private"), "{path}");
-    assert_eq!(lines.get(removed + 1), Some(&"[CodeGraph daemon] Shutting down (install changed; clients=0)."));
+    assert_eq!(lines.get(removed + 1), Some(&"[Ting daemon] Shutting down (install changed; clients=0)."));
 }
 
 #[test]
@@ -116,6 +117,6 @@ fn validation_install_check_replaced_executable_stops_server_and_cleans_up() {
     std::fs::write(&replacement, b"different executable").unwrap();
     std::fs::rename(replacement, &server.exe).unwrap();
     let stderr = server.finish();
-    let expected = format!("[CodeGraph daemon] Install replaced (this daemon is v{}); exiting so the next session starts a server from the current install.\n[CodeGraph daemon] Shutting down (install changed; clients=0).", env!("CARGO_PKG_VERSION"));
+    let expected = format!("[Ting daemon] Install replaced (this daemon is v{}); exiting so the next session starts a server from the current install.\n[Ting daemon] Shutting down (install changed; clients=0).", env!("CARGO_PKG_VERSION"));
     assert!(stderr.contains(&expected), "{stderr}");
 }

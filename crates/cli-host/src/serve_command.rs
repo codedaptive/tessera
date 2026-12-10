@@ -30,7 +30,7 @@ use std::path::Path;
 /// and `env.mode` decides who serves: the machine server through this process as its proxy
 /// (`serve_through_server`), or, in the detached server itself, every client (`run_server_process`). A proxy
 /// whose state dir cannot be named prints why, with the error glyph, and gives 1 before serving anything. A
-/// client session that hears no byte within `CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS` is an abandoned launch
+/// client session that hears no byte within `CCTING_STARTUP_HANDSHAKE_TIMEOUT_MS` is an abandoned launch
 /// and exits 0 (`arm_startup_alarm`). The session ends when `input` closes: 0, or 1
 /// when reading or writing fails.
 pub fn serve_command(
@@ -77,13 +77,13 @@ pub fn serve_command(
 }
 
 /// A client session's `input` with the startup-handshake alarm armed: no byte within
-/// `CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS` means an abandoned launch, and the process exits 0.
+/// `CCTING_STARTUP_HANDSHAKE_TIMEOUT_MS` means an abandoned launch, and the process exits 0.
 fn armed<R>(input: R, env: &ServeEnv) -> HeardInput<R> {
     let alarm = startup_handshake_timeout(env.startup_handshake.as_deref());
     arm_startup_alarm(input, alarm, || {
         eprintln!(
-            "[CodeGraph MCP] No MCP traffic since startup; assuming an abandoned launch and shutting down. Tune \
-             with CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS (0 disables)."
+            "[Ting MCP] No MCP traffic since startup; assuming an abandoned launch and shutting down. Tune \
+             with CCTING_STARTUP_HANDSHAKE_TIMEOUT_MS (0 disables)."
         );
         std::process::exit(0);
     })

@@ -1,5 +1,5 @@
 //! `<program> orphaned-by <symbols...>`: the symbols left unused if a set of symbols were removed
-//! (`codegraph_orphaned_by`).
+//! (`orphaned_by`).
 
 use super::render_orphaned_by_text::render_orphaned_by_text;
 use super::xiu_command::xiu_command;
@@ -11,7 +11,7 @@ use std::path::Path;
 
 const FORM: XiuForm = XiuForm {
     command: "orphaned-by",
-    tool: "codegraph_orphaned_by",
+    tool: "orphaned_by",
     operands: &["symbols"],
     variadic: true,
     tool_args,
