@@ -38,6 +38,10 @@ and the fork run back to back on the same clone and machine. Measured at `7a6852
 | Ting | 35.1 s | 32.5 s | 67.6 s | 1.89 GB, 1.75 GB |
 | CodeGraph (the fork) | 57.2 s | 70.3 s | 127.4 s | 2.49 GB, 2.28 GB |
 
+## Processes at scale
+
+<!-- 80-session run: processes, resident memory, cold-index time; Ting 0.2.0 over HTTP vs CodeGraph per-session -->
+
 ## Correct answers
 
 Measured against 12 labelled example repos covering four kinds of hard case: ambiguous names, dynamic dispatch,
