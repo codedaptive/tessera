@@ -23,6 +23,7 @@ use ::shared::FileRecord;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::UnresolvedReference;
+use ::store::location::DATABASE_FILENAME;
 use ::store::Store;
 use ::store::StoreBatch;
 
@@ -132,7 +133,7 @@ pub fn store_run_with_refs(
     let root = dir.path().join("root");
     std::fs::create_dir(&root).expect("create the root");
     std::fs::create_dir(dir.path().join("index")).expect("create the index folder");
-    let store = Store::open_writer(&dir.path().join("index").join("tessera.db")).expect("open the store");
+    let store = Store::open_writer(&dir.path().join("index").join(DATABASE_FILENAME)).expect("open the store");
     let mut paths: Vec<String> = Vec::new();
     for (path, content, language, nodes) in hand {
         write_file(&root, path, content);
@@ -233,7 +234,7 @@ pub fn store_edges(src: &[(&str, &str)], hand: &[(&str, &str, Language, Vec<Node
 /// persists the answers. Unlike `store_run`, it does not resolve pending references through the store-backed driver.
 pub fn persist(built: &Built) -> Vec<Edge> {
     let dir = temp_dir();
-    let store = Store::open_writer(&dir.path().join("tessera.db")).expect("open the store");
+    let store = Store::open_writer(&dir.path().join(DATABASE_FILENAME)).expect("open the store");
     store
         .write_batch(&StoreBatch {
             nodes: built.all_nodes(),

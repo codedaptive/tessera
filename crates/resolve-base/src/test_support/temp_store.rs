@@ -3,11 +3,12 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use ::store::location::DATABASE_FILENAME;
 use ::store::Store;
 
-/// A fresh folder holding `root/` (the project, empty until a test writes files) and `index/tessera.db` (a writer
-/// store), so the index never shows up among the project's directories. Named after the process and a counter so
-/// parallel tests never share one.
+/// A fresh folder holding `root/` (the project, empty until a test writes files) and `index/` with the store's
+/// database file (`DATABASE_FILENAME`, a writer store), so the index never shows up among the project's directories.
+/// Named after the process and a counter so parallel tests never share one.
 pub struct TempStore {
     dir: PathBuf,
     pub store: Store,
@@ -25,7 +26,7 @@ impl TempStore {
         std::fs::create_dir_all(dir.join("root")).expect("create the project root");
         let dir = dir.canonicalize().expect("canonicalize the temp folder");
         let store =
-            Store::open_writer(&dir.join("index").join("tessera.db")).expect("open the store");
+            Store::open_writer(&dir.join("index").join(DATABASE_FILENAME)).expect("open the store");
         TempStore { dir, store }
     }
 
