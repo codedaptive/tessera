@@ -525,7 +525,7 @@ fn reference_sites(rows: &[(UnresolvedReference, ::shared::Node)]) -> Vec<(Strin
 }
 
 #[test]
-fn zit_overlay_unresolved_references_match_a_fresh_index_once_per_site() {
+fn zit_overlay_unresolved_references_match_a_fresh_index() {
     let f = Fixture::with_base_files("wire-unresolved", true, true, true, &[("m1.rs", "pub fn m1() {}\n")]);
     write(&f.worktree, "m1.rs", "pub fn m1() { f2(); }\n");
     write(&f.worktree, "added.rs", "pub fn added_caller() { g7(); }\n");
