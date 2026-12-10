@@ -1,4 +1,4 @@
-//! Moot Kit release checks over the repositories recorded by build.rs in `TESSERA_KIT_REPOS`.
+//! Moot Kit release checks over the repositories recorded by build.rs in `CCTING_KIT_REPOS`.
 
 mod check_kit_releases;
 mod check_kit_releases_with;

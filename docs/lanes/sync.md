@@ -202,7 +202,8 @@ Test-only items are not listed.
   (same content hash under a new stat: keep the rows, refresh the record's stat).
 - **watcher/:** `FileWatcher` (`file_watcher.rs`), the live handle; `WatchOptions` (`watch_options.rs`); `ChangeSet`
   (`change_set.rs`); `WatchStartError` (`watch_start_error.rs`); `is_scope_file` (`is_scope_file.rs`): scope files by name, which the fold
-  reads to choose a whole-tree reconcile.
+  reads to choose a whole-tree reconcile; with `is_in_data_folder` and `is_always_ignored` it names the index folders as
+  `source_files::is_index_folder` does: `.ccting`, `.ccting-*`, `.codegraph`, `.codegraph-*`, and the index folder itself when it is a plain name.
 - **watch_sync/:** `WatchSync` (`watch_sync.rs`), the watcher joined to the engine; `WatchSyncOptions`,
   `WatchSyncError`; `SyncRunner` (`sync_runner.rs`), the seam a host or test gives the driver; `sync_with_store`;
   `PendingFile` (`pending_file.rs`, the stale-result banners); `is_file_state_current`, `classify_store_error`.
@@ -264,7 +265,7 @@ Test-only items are not listed.
   `default_vcs`. Every sync read of version-control state goes through ccvcslib v0.6.8 (`locate_repository` through
   `Vcs::worktree_link` and `Vcs::shared_store`, `judged_worktree` through `Vcs::worktree_link`, the scope digest
   through `ignore_rule_files_by_role`).
-  builder-process's `build.rs` runs `git describe` at build time; it is a build step, not shipped code, so it is
+  builder-process's `build.rs` runs `git describe` at build time and records the Kit list in `CCTING_KIT_REPOS`; it is a build step, not shipped code, so it is
   outside rule 19. The
   watcher's `.git` name tests are path filters, not version-control reads. `VcsError::Failed`
   carries a `VcsFailure` (message, and git's exit status when git exited with one); `VcsError::Stopped` says a call
@@ -428,7 +429,7 @@ The `index` request takes an optional `quiet` (absent means false); the clients 
 callback on the calling thread, in order, before the call returns.
 `init` and `index` hold the folder's `writer.pid` from before the build until after `errors.log` is written. After a build
 with errors they write `errors.log`, and after a clean one they remove it, as the CLI does; `index` with `quiet: true` leaves
-`errors.log` untouched. `removeIndex` refuses with 'Another index rebuild is already in progress.' when another process holds
+`errors.log` untouched. `removeIndex` refuses with 'Another index rebuild is already in progress.' (`REBUILD_IN_PROGRESS_MESSAGE`, also the answer of `seedWorktree` and `init`; `index` is not answered with it: a root it cannot close is refused as "the index of <root> is in use", `close_held_root.rs`) when another process holds
 `rebuild.pid`, and with the held-writer message when another live process holds `writer.pid`; in both cases nothing is
 deleted. Otherwise it holds `writer.pid` through the deletion.
 A builder job that panics is caught: it ends as Failed with the panic's message, its End line is logged, it is finished in
@@ -716,6 +717,7 @@ make fmt-one DIR=crates/<crate>/src/<folder>
 make zone-test-status
 ```
 
+- Sync's tests set and assert only Ting's names (spec rule 0): `ccting.json`, `CCTING_*`, `.ccting`, and the `*-alone` ignore file pinned byte for byte. The `.codegraph` rows remain only to prove Ting skips CodeGraph's folder. Test markers use the `CCTING_` prefix (`CCTING_*_TEST_*`, `CCTING_KILLED_JOB_*`, `CCTING_TEST_ROOT`, `CCTING_VCS_RULE_FILES_CHILD_DIR`).
 - A filter is `CARGO_TEST_ARGS=<name>`. `make lines` lists files over roughly 150 lines of code, counted as R-10
   counts them (item 2 covers the test-support file).
 - `make fmt-one DIR=crates/<crate>/src/<folder>` formats one folder. Never `make fmt`: it formats the whole workspace

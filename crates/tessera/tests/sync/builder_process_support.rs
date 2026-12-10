@@ -21,10 +21,10 @@ use ::builder_process::BuilderProcessOptions;
 use crate::builder_service_support::{options as service_options, JobLines, EVENT_HANG_GUARD};
 
 /// Set in the builder process: the state folder it runs on.
-pub const BUILDER_STATE_DIR: &str = "TESSERA_BUILDER_PROCESS_TEST_STATE";
+pub const BUILDER_STATE_DIR: &str = "CCTING_BUILDER_PROCESS_TEST_STATE";
 
 /// Set in the builder child to disable its live watcher.
-pub const BUILDER_NO_WATCH: &str = "TESSERA_BUILDER_PROCESS_TEST_NO_WATCH";
+pub const BUILDER_NO_WATCH: &str = "CCTING_BUILDER_PROCESS_TEST_NO_WATCH";
 
 /// Hang guard for fixture polling and the client stop wait, allowing the child time to exit under load.
 pub const LIMIT: Duration = Duration::from_secs(60);

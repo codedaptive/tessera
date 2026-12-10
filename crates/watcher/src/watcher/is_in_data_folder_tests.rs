@@ -2,16 +2,14 @@ use super::is_in_data_folder::is_in_data_folder;
 
 #[test]
 fn data_folder_component_at_any_depth() {
-    // bridge until 0.2.0 publishes: source-files learns .ccting and .ccting-* in the same batch.
-    let knows_ccting = ::source_files::is_index_folder(".ccting-wsl", "cg-alt");
     // (path, in the data folder for ".ccting", for "cg-alt")
     let rows = vec![
-        (".ccting/.gitignore", true, knows_ccting),
-        (".ccting/ccting.db", true, knows_ccting),
-        (".ccting/x", true, knows_ccting),
-        (".ccting-wsl/x", knows_ccting, knows_ccting),
-        ("a/.ccting-wsl/x", knows_ccting, knows_ccting),
-        (".ccting-win", knows_ccting, knows_ccting),
+        (".ccting/.gitignore", true, true),
+        (".ccting/ccting.db", true, true),
+        (".ccting/x", true, true),
+        (".ccting-wsl/x", true, true),
+        ("a/.ccting-wsl/x", true, true),
+        (".ccting-win", true, true),
         (".codegraph/x", true, true),
         (".codegraph-wsl/x", true, true),
         ("cg-alt/x.rs", false, true),

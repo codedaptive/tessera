@@ -19,8 +19,8 @@ fn a_child_past_the_client_stop_wait_is_reaped_before_its_tree_on_success_and_un
             let options = BuilderClientOptions {
                 program: "/bin/sh".into(),
                 // exec leaves one child, not a shell with a separate sleep that could survive killing the shell.
-                args: vec!["-c".into(), "cd \"$TESSERA_TEST_ROOT\"; printf '{\"op\":\"ready\",\"pid\":%s}\\n' $$; exec sleep 60".into()],
-                envs: vec![("TESSERA_TEST_ROOT".into(), tree.root.clone().into_os_string())],
+                args: vec!["-c".into(), "cd \"$CCTING_TEST_ROOT\"; printf '{\"op\":\"ready\",\"pid\":%s}\\n' $$; exec sleep 60".into()],
+                envs: vec![("CCTING_TEST_ROOT".into(), tree.root.clone().into_os_string())],
                 timings: BuilderClientTimings { stop_wait: Duration::ZERO, ..BuilderClientTimings::default() },
                 log: Arc::new(|_| {}),
             };
