@@ -3,6 +3,9 @@
 use super::paren_list_after::paren_list_after;
 use super::swift_argument_labels::swift_argument_labels;
 use super::swift_labels_fit::swift_labels_fit;
+use crate::driver::go::GoMemo;
+use crate::name_match::is_visible_across_files;
+use crate::swift::module::swift_module;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
@@ -17,12 +20,34 @@ fn owner(n: &Node) -> &str {
     n.qualified_name.rsplit_once("::").map_or("", |(o, _)| o)
 }
 
+/// Whether a sibling in another file than `own` can be the call's overload: its file is in the SwiftPM module of the
+/// reference's file or of `own`'s (a file outside the `Sources/<T>/`, `Tests/<T>/` layout has none, so it matches
+/// nothing), and the reference can see it (`is_visible_across_files`: a Swift `private` or `fileprivate` member is
+/// file-local). An `extension Cache` in another module extends that module's `Cache`, not this one. A module the
+/// reference only imports is not admitted: an overload declared there is missed, never wrongly taken. Swift targets
+/// never read the Go memo, so a fresh one is passed.
+fn reaches(sibling: &Node, own: &Node, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
+    if sibling.file_path == own.file_path {
+        return true;
+    }
+    let Some(module) = swift_module(&sibling.file_path) else {
+        return false;
+    };
+    [&r.file_path, &own.file_path]
+        .iter()
+        .any(|p| swift_module(p).is_some_and(|m| m.id == module.id))
+        && is_visible_across_files(sibling, r, ctx, &GoMemo::default())
+}
+
 /// A Swift call's answer moved to the overload its argument labels fit (the Swift branch of the fork's
 /// `retargetSelfOverload`): Swift overloads by argument label as much as by count, so Alamofire's
 /// `self.tableView(tableView, numberOfRowsInSection: section)` inside `tableView(_:titleForHeaderInSection:)` is the
-/// other `tableView`. Only a method or function with same-owner overloads in its file moves, only when its own
-/// parameter list does not fit the call's labels, and only to the one sibling whose list does; a list that cannot be
-/// read changes nothing.
+/// other `tableView`. Its siblings are the Swift methods and functions of the same name and owner in its own file, and
+/// in another file of the reference's or its own module that the reference can see (`reaches`), since an
+/// `extension Outbox` in another file declares members of `Outbox` too. Only a method or function with such siblings
+/// moves, only when its own parameter list does not fit the call's labels, and only to the one sibling whose list
+/// does. When its own list or the call's cannot be read the answer stays, and a sibling whose parameter list cannot
+/// be read is not counted.
 pub(crate) fn retarget_swift_overload(
     found: ResolvedRef,
     r: &UnresolvedRef,
@@ -38,10 +63,11 @@ pub(crate) fn retarget_swift_overload(
         return found;
     }
     let siblings: Vec<Node> = ctx
-        .shared_nodes_in_file(&own.file_path)
+        .shared_nodes_by_name(&own.name)
         .iter()
-        .filter(|n| n.id != own.id && n.name == own.name && owner(n) == owner(&own))
+        .filter(|n| n.id != own.id && owner(n) == owner(&own) && n.language == Language::Swift)
         .filter(|n| matches!(n.kind, NodeKind::Method | NodeKind::Function))
+        .filter(|n| reaches(n, &own, r, ctx))
         .cloned()
         .collect();
     let params = |n: &Node| paren_list_after(&n.file_path, n.start_line, 0, &own.name, ctx);

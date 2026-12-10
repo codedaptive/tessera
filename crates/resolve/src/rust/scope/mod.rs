@@ -9,6 +9,7 @@ mod is_in_rust_inline_module;
 mod is_rust_assoc_binding;
 mod is_rust_associated_item;
 mod is_rust_generic_param;
+mod is_rust_included_item;
 mod is_rust_name_from_std;
 mod is_rust_name_in_scope;
 mod is_rust_prelude_name;
@@ -56,6 +57,8 @@ mod is_rust_assoc_binding_tests;
 mod is_rust_associated_item_tests;
 #[cfg(test)]
 mod is_rust_generic_param_tests;
+#[cfg(test)]
+mod is_rust_included_item_tests;
 #[cfg(test)]
 mod is_rust_name_from_std_tests;
 #[cfg(test)]

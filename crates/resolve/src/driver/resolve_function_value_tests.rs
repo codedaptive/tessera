@@ -1,8 +1,10 @@
 //! `resolve_function_value`: a `function_ref` keeps the import answer when it targets a function or method (a class
-//! too in Python), else takes the function-ref matcher's; a `this.<member>` name takes `this_member_fn_ref`'s answer
-//! and never reaches either.
+//! too in Python) and the caller does not shadow it, else takes the function-ref matcher's (only a target declared
+//! inside the calling function when the import is shadowed); a `this.<member>` name takes `this_member_fn_ref`'s
+//! answer and never reaches either.
 
 use super::ReferenceResolver;
+use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::driver::ImportStrategy;
 use ::resolve_base::test_support::context_of;
@@ -94,6 +96,53 @@ fn zut_a_this_member_takes_the_this_member_answer() {
             .resolve_function_value(&r)
             .map(|m| (m.target_node_id, m.resolved_by));
         assert_eq!(got, want, "{name}");
+    }
+}
+
+/// `import { format } from "./json"` (node `imp`) is shadowed inside `alerts` (from line 3): a nested function `format`
+/// (node `nested`, line 4) takes the `.map(format)` reference; a parameter `format` gives no answer, also when a
+/// function `format` (node `outer`, line 6) is declared in the same file outside `alerts`.
+#[test]
+fn zut_an_import_the_caller_shadows_is_not_taken() {
+    let file = "src/main.ts";
+    let head = "import { format } from \"./json\";\n\nfunction alerts";
+    let rows = [
+        (
+            "(rows: Row[]): string {\n  function format(row: Row): string { return `LOW ${row.sku}`; }\n  \
+             return lowStock(rows, 5).map(format).join(\"\\n\");\n}\n",
+            Some(("nested", "alerts::format", 4)),
+            5,
+            31,
+            Some(("nested".to_string(), ResolvedBy::FunctionRef)),
+        ),
+        ("(format) {\n  return xs.map(format);\n}\n", None, 4, 16, None),
+        (
+            "(format) {\n  return xs.map(format);\n}\nfunction format(row) { return row; }\n",
+            Some(("outer", "format", 6)),
+            4,
+            16,
+            None,
+        ),
+    ];
+    for (body, local, line, column, want) in rows {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file(file, &format!("{head}{body}"));
+        let mut alerts = node("alerts", NodeKind::Function, "alerts", "alerts", file, Language::Typescript, 3);
+        alerts.end_line = line + 1;
+        ctx.add_node(alerts);
+        ctx.add_node(node("imp", NodeKind::Function, "format", "format", "src/json.ts", Language::Typescript, 1));
+        if let Some((id, qualified, start)) = local {
+            let mut declared = node(id, NodeKind::Function, "format", qualified, file, Language::Typescript, start);
+            declared.end_line = start;
+            ctx.add_node(declared);
+        }
+        let mut r = uref("alerts", "format", ReferenceKind::FunctionRef, file, Language::Typescript, line);
+        r.column = column;
+        let got = ReferenceResolver::new(&ctx)
+            .with_imports(&ToImp)
+            .resolve_function_value(&r)
+            .map(|m| (m.target_node_id, m.resolved_by));
+        assert_eq!(got, want, "{body:?}");
     }
 }
 

@@ -1,8 +1,11 @@
 use super::is_rust_name_in_scope::is_rust_name_in_scope;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
+use crate::test_support::rust_project;
 use crate::test_support::RustCaller;
+use ::resolve_base::test_support::uref;
 use ::shared::EdgeKind;
+use ::shared::Language;
 use ::shared::ReferenceKind;
 
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
@@ -64,4 +67,35 @@ fn a_name_through_a_path_is_what_the_path_names() {
     let r = p.at("other", CALLS, 14, 25);
     assert!(is_rust_name_in_scope(&p.named("src/util.rs", "other"), &r, cx));
     assert!(!is_rust_name_in_scope(&p.named("src/models.rs", "other"), &r, cx));
+}
+
+const CONSTS: &str = "src/generated/frame_consts.rs";
+const PRIVATE_CONSTS: &str = "src/generated/private_consts.rs";
+const ENCODE: &str = "pub fn encode(out: &[u8]) -> u8 {\n    checksum(&out)\n}\n";
+
+#[test]
+fn a_bare_call_reaches_an_item_of_a_file_the_caller_includes() {
+    let p = RustCaller {
+        ctx: rust_project(&[
+            ("Cargo.toml", "[package]\nname = \"app\"\n"),
+            ("src/lib.rs", "pub mod codec;\npub mod wire;\npub mod plain;\n"),
+            (CONSTS, "pub fn checksum(bytes: &[u8]) -> u8 { bytes[0] }\n"),
+            (PRIVATE_CONSTS, "fn checksum(bytes: &[u8]) -> u8 { bytes[0] }\n"),
+            ("src/codec.rs", &format!("include!(\"generated/frame_consts.rs\");\n{ENCODE}")),
+            ("src/wire.rs", &format!("include!(\"generated/private_consts.rs\");\n{ENCODE}")),
+            ("src/plain.rs", &format!("pub const ID: u8 = 0;\n{ENCODE}")),
+        ]),
+    };
+    let memo = RustMemo::default();
+    let cx = RustCx { ctx: &p.ctx, memo: &memo };
+    let rows = [
+        ("a pub item of an included file", "src/codec.rs", CONSTS, true),
+        ("a private item of an included file", "src/wire.rs", PRIVATE_CONSTS, true),
+        ("a pub item of a file the caller does not include", "src/plain.rs", CONSTS, false),
+    ];
+    for (case, file, declared_in, expected) in rows {
+        let mut r = uref("encode", "checksum", CALLS, file, Language::Rust, 3);
+        r.column = 4;
+        assert_eq!(is_rust_name_in_scope(&p.named(declared_in, "checksum"), &r, cx), expected, "{case}");
+    }
 }
