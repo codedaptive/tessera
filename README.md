@@ -252,7 +252,7 @@ The tool names stay CodeGraph's: `codegraph_explore`, `codegraph_search`, `codeg
 - **`fresh: true`** on any tool waits, within a bound, until the index matches the working tree before answering.
 - **One server per machine.** Each `serve --mcp` process is a proxy to a single background server, which it starts
   when none is running. `CODEGRAPH_NO_DAEMON` changes nothing: a session or command that finds it set writes one
-  line on stderr saying it is ignored (the prompt hook writes none), and still goes through the server.
+  line on stderr saying it is ignored (the prompt hook and botlink write none), and still goes through the server.
 
 ### botLink
 
