@@ -4,9 +4,9 @@
 /// One answer's shape: which tool printed it, and in which form.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AnswerKind {
-    /// `codegraph_explore` or the CLI's `explore`: Relationships lines and Flow steps.
+    /// The MCP tool `explore` or the CLI's `explore`: Relationships lines and Flow steps.
     ExploreText,
-    /// `codegraph_impact`'s text: entries `name:line`, comma-separated under each file.
+    /// The MCP tool `impact`'s text: entries `name:line`, comma-separated under each file.
     ImpactMcpText,
     /// The CLI's `impact` text: one `kind name:line` entry per line under each file.
     ImpactCliText,
@@ -16,7 +16,7 @@ pub enum AnswerKind {
     AffectedText,
     /// The CLI's `affected -j`: `affectedTests` and `uncertainTests`.
     AffectedJson,
-    /// `codegraph_suspects` in JSON: rule 50's reference list.
+    /// The MCP tool `suspects` in JSON: rule 50's reference list.
     Suspects,
     /// A CLI command's `--help`.
     Help,

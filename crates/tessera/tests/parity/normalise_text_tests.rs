@@ -13,6 +13,12 @@ fn literal_paths_become_their_tokens_longest_first() {
     ];
     let got = normalise_text("Project: /w/run/repo\nstate: /w/run/state\n", &subs);
     assert_eq!(got, "Project: <ROOT>\nstate: <WORK>/state\n");
+    let folder = [(".ccting/".to_string(), ".codegraph/".to_string())];
+    let db = ::store::location::DATABASE_FILENAME;
+    assert_eq!(
+        normalise_text(&format!("<RUN>/repo/.ccting/{db} <RUN>/repo/xccting/a <RUN>/.ccting"), &folder),
+        format!("<RUN>/repo/.codegraph/{db} <RUN>/repo/xccting/a <RUN>/.ccting\n")
+    );
 }
 
 #[test]

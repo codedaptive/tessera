@@ -11,23 +11,25 @@
 #
 # Environment: TESSERA_BIN, a built release binary (require_release_bin, bin/lib.sh: anything else is refused, exit 3,
 # before anything is made; this script never builds Tessera). Every ccting call runs with HOME=DIR/home and
-# CODEGRAPH_STATE_DIR=DIR/state, so the run's server, registry and indexes are its own; CODEGRAPH_BUILDER_EXIT_GRACE_MS=0
-# lets the builder exit when the server stops.
+# CCTING_STATE_DIR=DIR/state, so the run's server, registry and indexes are its own; CCTING_BUILDER_EXIT_GRACE_MS=0
+# lets the builder exit when the server stops. Until Ting 0.2.0 each CCTING_ setting is also set under its CODEGRAPH_
+# name (ct below).
 #
 # Steps (the evidence, EV = DIR/evidence, is what done/overlay/run_done_6.rs judges):
 #   1. DIR/repos/base: 200 Rust files src/m<i>.rs (f<i>, and g<i> calling it), one commit, `ccting init -y`; then
 #      `ccting daemon --stop` (EV/stop-0.txt) and EV/stamps-init.txt (the base db's files rows, as stamps-before.txt).
 #   2. A git worktree DIR/repos/wt on branch work: src/m1.rs rewritten, src/added.rs added, src/m3.rs deleted, all
-#      committed; then src/m5.rs rewritten and left uncommitted. No .gitignore, codegraph.json or info/exclude is
+#      committed; then src/m5.rs rewritten and left uncommitted. No .gitignore, ccting.json or info/exclude is
 #      touched: a scope-file change widens the landing's fold to a full rescan. EV/changed.txt: `<A|M|D>\t<path>`.
 #   3. `ccting project register <wt> --base <base>` (EV/register.txt): the layer record only, no index yet.
-#   4. One MCP call in wt (`botlink call codegraph_status`, EV/ensure.txt) makes the server build the overlay; then
-#      wait (120 s) until the overlay db reads layer_kind overlay, no build under way and a recorded commit
+#   4. One MCP call in wt (`botlink call status`, status_call below, EV/ensure.txt) makes the server build the
+#      overlay; then wait (120 s) until the overlay db reads layer_kind overlay, no build under way and a recorded commit
 #      (EV/overlay-wait.txt says what was read on a timeout).
 #   5. The queries (QUERIES below) in wt, and in DIR/repos/fresh, a one-commit repo of wt's files as they are now
-#      (tracked and untracked, but not wt's .codegraph/) with its own full index: EV/answers/<worktree|fresh>/<name>.txt in lib.sh's capture form; EV/roots.txt.
+#      (tracked and untracked, but not wt's .ccting/) with its own full index: EV/answers/<worktree|fresh>/<name>.txt
+#      in lib.sh's capture form; EV/roots.txt.
 #   6. `ccting daemon --stop` (the writer checkpoints), then EV/base-state.tsv and EV/overlay-state.tsv (each file under
-#      the root's .codegraph/: `name\tsize\tsha256`), EV/overlay-kind.txt, EV/overlay-files.txt,
+#      the root's .ccting/: `name\tsize\tsha256`), EV/overlay-kind.txt, EV/overlay-files.txt,
 #      EV/overlay-tombstones.txt, EV/pages.txt (`base <bytes>`, `overlay <bytes>`) and EV/stamps-before.txt (the base
 #      db's files rows `path|indexed_at|content_hash`). Kept for tracing a count difference, and not judged:
 #      EV/overlay.db (a copy of the overlay db, when it exists) and EV/base-unresolved.txt, EV/overlay-unresolved.txt
@@ -38,9 +40,9 @@
 #      EV/stamps-after.txt and EV/base-meta-after.txt (the base db's project_metadata, `key|value`).
 #   9. The copy-in (server spec rule 11, first bullet), for done-9's process trace and not judged here: a detached git
 #      worktree DIR/repos/copy of the landed base, with no registration and no index; one MCP call in it
-#      (`botlink call codegraph_status`, EV/copy-in-ensure.txt) makes the server copy a sibling worktree's index in; then wait
-#      (120 s) until its .codegraph/tessera.db exists (EV/copy-in-wait.txt on a timeout), `query f10 -j` there
-#      (EV/copy-in-query.txt), `ccting daemon --stop` (EV/stop-3.txt) and EV/copy-in-state.tsv.
+#      (`botlink call status`, EV/copy-in-ensure.txt) makes the server copy a sibling worktree's index in; then wait
+#      (120 s) until its .ccting/<db> exists, <db> being the adapter's db-name (EV/copy-in-wait.txt on a timeout),
+#      `query f10 -j` there (EV/copy-in-query.txt), `ccting daemon --stop` (EV/stop-3.txt) and EV/copy-in-state.tsv.
 #  10. Unless --drive-only: the Rust step, harness_done_6, once through bin/rust-step.sh (`ccjin run --live
 #      tessera-parity-done-6`, a receipt under validation/jin/), logged to DIR/step.log; it judges 8 assertions,
 #      writes DIR/VERDICT-done-6.txt and prints `done-6: judged 8 assertions, <f> failed`, which rust-step.sh prints
@@ -66,6 +68,8 @@ while [ $# -gt 0 ]; do
 done
 . "$PARITY_DIR/bin/lib.sh"
 require_release_bin done-6 || exit $?
+# The index db's file name, from the adapter (ccting.db, or tessera.db from a build before 0.2.0).
+db_name=$(TESSERA_BIN="$TESSERA_BIN" "$PARITY_DIR/tool/tessera.sh" db-name)
 [ -n "$dir" ] || dir="$PARITY_WORK/runs/done-6"
 case "$dir" in /*) ;; *) dir="$PWD/$dir" ;; esac
 [ ! -e "$dir" ] || { echo "done-6: $dir exists; move it away for a fresh run" >&2; exit 2; }
@@ -80,10 +84,26 @@ base="$dir/repos/base"
 wt="$dir/repos/wt"
 fresh="$dir/repos/fresh"
 
-# ct <args...>: ccting in this run's own environment.
+# ct <args...>: ccting in this run's own environment. The CODEGRAPH_ names on the third and fourth lines are the
+# pre-0.2.0 bridge: ccting on this tree still reads the ones for settings it has
+# (not telemetry or the update check).
 ct() {
-  env HOME="$dir/home" CODEGRAPH_STATE_DIR="$dir/state" NO_COLOR=1 CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 \
-    CODEGRAPH_NO_UPDATE_CHECK=1 CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 "$TESSERA_BIN" "$@"
+  env HOME="$dir/home" CCTING_STATE_DIR="$dir/state" NO_COLOR=1 CCTING_TELEMETRY=0 DO_NOT_TRACK=1 \
+    CCTING_NO_UPDATE_CHECK=1 CCTING_BUILDER_EXIT_GRACE_MS=0 \
+    CODEGRAPH_STATE_DIR="$dir/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 \
+    CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 "$TESSERA_BIN" "$@"
+}
+# status_call <root>: `botlink call status` for <root>. The pre-0.2.0 bridge: a ccting that refuses the bare name
+# (botlink's exit 1 with `Unknown tool: ` in its stdout error) is asked once more as codegraph_status.
+status_call() {
+  _sc_out=$(ct botlink call status "{\"projectPath\":\"$1\"}")
+  _sc_rc=$?
+  if [ "$_sc_rc" -eq 1 ] && printf '%s' "$_sc_out" | grep -q 'Unknown tool: '; then
+    ct botlink call codegraph_status "{\"projectPath\":\"$1\"}"
+    return
+  fi
+  printf '%s\n' "$_sc_out"
+  return "$_sc_rc"
 }
 g() { git -c user.name=parity -c user.email=parity@localhost -c commit.gpgsign=false "$@"; }
 # in_dir <dir> <command...>: the command with its cwd in <dir>.
@@ -118,10 +138,10 @@ rows() {
   [ -f "$1" ] || return 0
   sqlite3 "file:$1?immutable=1" "$2"
 }
-# state_listing <root>: each file under <root>/.codegraph, `name\tsize\tsha256`, sorted by name.
+# state_listing <root>: each file under <root>/.ccting, `name\tsize\tsha256`, sorted by name.
 state_listing() {
-  [ -d "$1/.codegraph" ] || return 0
-  (cd "$1/.codegraph" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r _n; do
+  [ -d "$1/.ccting" ] || return 0
+  (cd "$1/.ccting" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r _n; do
     printf '%s\t%s\t%s\n' "$_n" "$(wc -c <"$_n" | tr -d ' ')" "$(shasum -a 256 "$_n" | cut -d ' ' -f 1)"
   done)
 }
@@ -130,9 +150,9 @@ db_bytes() {
   if [ -f "$1" ]; then rows "$1" 'select page_count * page_size from pragma_page_count(), pragma_page_size()'
   else echo 0; fi
 }
-wt_db="$wt/.codegraph/tessera.db"
-base_db="$base/.codegraph/tessera.db"
-fresh_db="$fresh/.codegraph/tessera.db"
+wt_db="$wt/.ccting/$db_name"
+base_db="$base/.ccting/$db_name"
+fresh_db="$fresh/.ccting/$db_name"
 overlay_ready() {
   [ "$(live_meta "$wt_db" layer_kind)" = overlay ] && [ -z "$(live_meta "$wt_db" overlay_build_under_way)" ] &&
     [ -n "$(live_meta "$wt_db" indexed_at_commit)" ]
@@ -180,7 +200,7 @@ printf 'pub fn f5() -> u32 { 55 }\npub fn dirty5() -> u32 { f5() }\n' >"$wt/src/
 
 # 3 and 4. The overlay: registered, then built by the server on the first call that names it.
 capture "$ev/register.txt" ct project register "$wt" --base "$base"
-capture "$ev/ensure.txt" in_dir "$wt" ct botlink call codegraph_status "{\"projectPath\":\"$wt\"}"
+capture "$ev/ensure.txt" in_dir "$wt" status_call "$wt"
 wait_until 120 overlay_ready || printf 'timeout after 120 s: db %s, layer_kind "%s", overlay_build_under_way "%s", indexed_at_commit "%s"\n' \
   "$([ -f "$wt_db" ] && echo present || echo absent)" "$(live_meta "$wt_db" layer_kind)" \
   "$(live_meta "$wt_db" overlay_build_under_way)" "$(live_meta "$wt_db" indexed_at_commit)" >"$ev/overlay-wait.txt"
@@ -188,8 +208,8 @@ wait_until 120 overlay_ready || printf 'timeout after 120 s: db %s, layer_kind "
 # 5. The answers: the worktree's, and a fresh full index's of the same files.
 ask_all worktree "$wt"
 mkdir "$fresh" || fail "cannot make $fresh"
-# The overlay's .codegraph/ holds no .gitignore of its own, so git lists the index there as untracked: not copied.
-git -C "$wt" ls-files -co --exclude-standard | grep -v '^\.codegraph/' | while IFS= read -r p; do
+# The overlay's .ccting/ holds no .gitignore of its own, so git lists the index there as untracked: not copied.
+git -C "$wt" ls-files -co --exclude-standard | grep -v '^\.ccting/' | while IFS= read -r p; do
   mkdir -p "$fresh/$(dirname "$p")" && cp -p "$wt/$p" "$fresh/$p" || exit 1
 done || fail "cannot copy the worktree's files to $fresh"
 g -C "$fresh" init -q -b main && g -C "$fresh" add -A && g -C "$fresh" commit -q -m fresh || fail "cannot commit fresh"
@@ -232,9 +252,9 @@ rows "$base_db" 'select key, value from project_metadata order by key' >"$ev/bas
 # 9. The copy-in: a worktree the server has never seen gets a copy of a sibling's index on its first call.
 copy="$dir/repos/copy"
 g -C "$base" worktree add -q --detach "$copy" || fail "cannot add the copy-in worktree"
-capture "$ev/copy-in-ensure.txt" in_dir "$copy" ct botlink call codegraph_status "{\"projectPath\":\"$copy\"}"
-wait_until 120 test -f "$copy/.codegraph/tessera.db" ||
-  echo "timeout after 120 s: no $copy/.codegraph/tessera.db" >"$ev/copy-in-wait.txt"
+capture "$ev/copy-in-ensure.txt" in_dir "$copy" status_call "$copy"
+wait_until 120 test -f "$copy/.ccting/$db_name" ||
+  echo "timeout after 120 s: no $copy/.ccting/$db_name" >"$ev/copy-in-wait.txt"
 capture "$ev/copy-in-query.txt" in_dir "$copy" ct query f10 -j
 ct daemon --stop >"$ev/stop-3.txt" 2>&1
 state_listing "$copy" >"$ev/copy-in-state.tsv"

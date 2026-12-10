@@ -1,5 +1,5 @@
 //! Done 7, the CLI answers through the server: every command in commands.tsv runs plain and then under
-//! deny-codegraph.sb, a profile that denies the CLI process the fixture's `.codegraph`, and each is judged against
+//! deny-codegraph.sb, a profile that denies the CLI process the fixture's `.ccting`, and each is judged against
 //! rule 39 (every command asks the one server), beside a control proving the profile denies the index.
 mod command_class;
 mod command_row;

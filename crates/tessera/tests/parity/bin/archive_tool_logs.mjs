@@ -15,9 +15,14 @@ function logNames(state) {
   return fs.readdirSync(state).filter(name => /\.log(?:\..+)?$/.test(name)).sort();
 }
 
-// The state's direct logs keep their names. A clone or index resource's `.codegraph/errors.log`, where an
-// index run names the files it could not parse, becomes `<resource>-errors.log`. Every folder a source sits
-// in is listed with its identity, so the boundaries can prove none was replaced.
+// The index folders a resource can hold: Tessera's and the fork's. A run root holds one side's resources, so a
+// resource holds one of them; one that holds both keeps them apart by folder.
+const INDEX_FOLDERS = ['.ccting', '.codegraph'];
+
+// The state's direct logs keep their names. A clone or index resource's `<index folder>/errors.log`, where an
+// index run names the files it could not parse, becomes `<resource>-errors.log`, or `<resource>-<folder>-errors.log`
+// (`repo-ccting-errors.log`) when the resource holds both. Every folder a source sits in is listed with its
+// identity, so the boundaries can prove none was replaced.
 function findSources(root, names) {
   const sources = [];
   const directories = [];
@@ -28,11 +33,14 @@ function findSources(root, names) {
     for (const name of logNames(state)) sources.push({ file: path.join(state, name), target: name });
   }
   for (const name of names.filter(name => name !== 'state' && name !== 'home')) {
-    const index = path.join(root, name, '.codegraph');
-    if (!safe_path(path.join(index, 'errors.log'), true)) continue;
-    watch(path.join(root, name));
-    watch(index);
-    sources.push({ file: path.join(index, 'errors.log'), target: `${name}-errors.log` });
+    const held = INDEX_FOLDERS.filter(folder => safe_path(path.join(root, name, folder, 'errors.log'), true));
+    if (held.length > 0) watch(path.join(root, name));
+    for (const folder of held) {
+      const index = path.join(root, name, folder);
+      watch(index);
+      const target = held.length === 1 ? `${name}-errors.log` : `${name}-${folder.slice(1)}-errors.log`;
+      sources.push({ file: path.join(index, 'errors.log'), target });
+    }
   }
   const targets = sources.map(source => source.target);
   const twice = targets.find((target, i) => targets.indexOf(target) !== i);

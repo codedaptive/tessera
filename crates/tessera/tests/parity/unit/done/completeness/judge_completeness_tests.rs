@@ -1,7 +1,7 @@
 use crate::done::RuleOutcome;
 use crate::done::completeness::{judge_completeness, read_done_answer};
 
-const MCP_TEXT: &str = "call\tcallers/q.mcp-text\tcodegraph_callers\t{}";
+const MCP_TEXT: &str = "call\tcallers/q.mcp-text\tcallers\t{}";
 const CLI_JSON: &str = "cli\tcallers/q.cli-json\tcallers\tq\t-j";
 const QUIET: &str = "cli\taffected/q.cli-quiet\taffected\tf\t-q";
 const MCP_TEXT_OWNER: &str = "tools crates/tool-support/src/handlers/one_state_text_with_folder.rs:54";

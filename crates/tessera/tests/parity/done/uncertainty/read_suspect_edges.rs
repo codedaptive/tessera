@@ -4,7 +4,7 @@ use serde_json::Value;
 use super::SuspectEdges;
 use crate::answer_json::answer_json;
 
-/// The edges of a `codegraph_suspects` JSON answer (`{"suspects": [{"targetId", "targetName", "edges": [{"callerId",
+/// The edges of a `suspects` JSON answer (`{"suspects": [{"targetId", "targetName", "edges": [{"callerId",
 /// "callerName", ...}]}]}`); None when the stdout is not such an object.
 pub fn read_suspect_edges(text: &str) -> Option<SuspectEdges> {
     let json = answer_json(text)?;

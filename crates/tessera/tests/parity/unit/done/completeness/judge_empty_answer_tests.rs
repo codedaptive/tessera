@@ -1,7 +1,7 @@
 use crate::done::RuleOutcome;
 use crate::done::completeness::{judge_empty_answer, read_done_answer};
 
-const CALLERS_MCP: &str = "call\tcallers/absent.mcp-text\tcodegraph_callers\t{}";
+const CALLERS_MCP: &str = "call\tcallers/absent.mcp-text\tcallers\t{}";
 const CALLERS_CLI: &str = "cli\tcallers/absent.cli-text\tcallers\tq";
 const AFFECTED: &str = "cli\taffected/absent.cli-text\taffected\tf";
 const ORPHANS: &str = "query\torphans/base\torphans\t-b\tx";
@@ -33,8 +33,8 @@ fn zut_judge_empty_answer() {
         ("orphans: its heading, an indented entry named deadCode", ORPHANS, format!("orphans — x...HEAD (merge base abc)\n\nsymbols with no callers found (1)\n  a.rs:1-2  function  deadCode\n{orphans_end}"), Some((None, Some(3), ORPHANS_OWNER))),
         ("orphans: called orphaned", ORPHANS, format!("orphans — x...HEAD (merge base abc)\n\norphaned symbols (0)\n{orphans_end}"), Some((Some("`orphaned symbols (0)` says what exists"), Some(3), ORPHANS_OWNER))),
         ("orphans: no heading", ORPHANS, format!("orphans — x...HEAD (merge base abc)\n\n{orphans_end}"), Some((Some("no line says what was searched"), None, ORPHANS_OWNER))),
-        ("an answer with entries is not judged", "call\tcallers/q.mcp-text\tcodegraph_callers\t{}", "- main (function) - a.rs:4\n\nComplete.\n--- exit 0 ---\n".to_string(), None),
-        ("a JSON answer is not judged", "call\tcallers/absent.mcp-json\tcodegraph_callers\t{}", "{\"message\": \"parse has no callers\"}\n--- exit 0 ---\n".to_string(), None),
+        ("an answer with entries is not judged", "call\tcallers/q.mcp-text\tcallers\t{}", "- main (function) - a.rs:4\n\nComplete.\n--- exit 0 ---\n".to_string(), None),
+        ("a JSON answer is not judged", "call\tcallers/absent.mcp-json\tcallers\t{}", "{\"message\": \"parse has no callers\"}\n--- exit 0 ---\n".to_string(), None),
     ] {
         if std::panic::catch_unwind(|| {
             let answer = read_done_answer(row, &text).unwrap();

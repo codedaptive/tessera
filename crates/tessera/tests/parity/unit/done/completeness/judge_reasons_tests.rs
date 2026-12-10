@@ -1,9 +1,9 @@
 use crate::done::RuleOutcome;
 use crate::done::completeness::{judge_reasons, read_done_answer};
 
-const MCP_TEXT: &str = "call\timpact/q.mcp-text\tcodegraph_impact\t{}";
-const CUT_MCP: &str = "call\tcallers/cut-short.mcp-text\tcodegraph_callers\t{}";
-const CALLERS_MCP: &str = "call\tcallers/q.mcp-text\tcodegraph_callers\t{}";
+const MCP_TEXT: &str = "call\timpact/q.mcp-text\timpact\t{}";
+const CUT_MCP: &str = "call\tcallers/cut-short.mcp-text\tcallers\t{}";
+const CALLERS_MCP: &str = "call\tcallers/q.mcp-text\tcallers\t{}";
 const CALLERS_CLI: &str = "cli\tcallers/q.cli-text\tcallers\tq";
 const CLI_JSON: &str = "cli\tcallers/q.cli-json\tcallers\tq\t-j";
 const WORDS: &str = "tools crates/tool-support/src/completeness/reason_details.rs:15";

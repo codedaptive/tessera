@@ -20,8 +20,20 @@ fn tesseras_side_gets_the_r1_mappings_after_the_paths() {
     let subs = side_substitutions(SUBST, "tessera").unwrap();
     assert_eq!(subs[0], ("/w/run".to_string(), "<RUN>".to_string()));
     assert!(subs[1..].contains(&("tessera.db".to_string(), "codegraph.db".to_string())));
+    assert!(subs[1..].contains(&("ccting.db".to_string(), "codegraph.db".to_string())));
     assert!(subs[1..].contains(&("tessera ".to_string(), "codegraph ".to_string())));
     assert!(subs[1..].contains(&("ccting ".to_string(), "codegraph ".to_string())));
+    let db = ::store::location::DATABASE_FILENAME;
+    let status = format!("**Ting Status**\nIndex: /w/run/repo/.ccting/{db}");
+    assert_eq!(
+        normalise_text(&status, &subs),
+        "**CodeGraph Status**\nIndex: <RUN>/repo/.codegraph/codegraph.db\n"
+    );
+    let fork = side_substitutions(SUBST, "fork").unwrap();
+    assert_eq!(
+        normalise_text(&status, &fork),
+        format!("**Ting Status**\nIndex: <RUN>/repo/.ccting/{db}\n")
+    );
 }
 
 #[test]

@@ -35,7 +35,8 @@ const ITEMS: [(&str, &str, &str); 9] = [
     (
         "N-names",
         ":5",
-        "note: every MCP tool carries the codegraph_ prefix and `-` becomes `_`; the check accepts that spelling",
+        "note: Xiu's MCP tools carry no prefix and `-` becomes `_` (server spec rules 0 and 57); the check accepts that \
+         spelling, and until 0.2.0 the codegraph_ prefixed one",
     ),
 ];
 

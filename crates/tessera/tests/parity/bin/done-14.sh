@@ -91,7 +91,7 @@ ask_forms() {
 # read_confidences <repo>: answers/confidences.txt, every distinct confidence the clone's index records on an edge,
 # ascending. A failed read is reported and leaves the file empty.
 read_confidences() {
-  db="$1/.codegraph/$(tool db-name)"
+  db="$1/$(tool index-folder)/$(tool db-name)"
   sqlite3 "$db" "SELECT DISTINCT json_extract(metadata,'\$.confidence') FROM edges \
 WHERE json_extract(metadata,'\$.confidence') IS NOT NULL ORDER BY 1;" >"$answers/confidences.txt" ||
     echo "done-14: cannot read the confidence values of $db" >&2

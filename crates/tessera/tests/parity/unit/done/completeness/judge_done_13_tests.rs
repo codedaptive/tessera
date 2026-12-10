@@ -7,7 +7,7 @@ fn zut_judge_done_13() {
     let answers = [
         read_done_answer("cli\taffected/absent.cli-text\taffected\tf", &format!("{basis}\nNo tests found in the index\n\nComplete.\n--- exit 0 ---\n")).unwrap(),
         read_done_answer("cli\tcallers/q.cli-text\tcallers\tq", "a\n--- exit 0 ---\n").unwrap(),
-        read_done_answer("call\tcallers/q.mcp-text\tcodegraph_callers\t{}", "b\n\nComplete.\n--- exit 0 ---\n").unwrap(),
+        read_done_answer("call\tcallers/q.mcp-text\tcallers\t{}", "b\n\nComplete.\n--- exit 0 ---\n").unwrap(),
     ];
     let got: Vec<_> = judge_done_13(&answers)
         .into_iter()
