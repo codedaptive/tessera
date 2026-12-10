@@ -177,7 +177,7 @@ fn zit_http_binds_the_recorded_port_loopback_only_and_stops_listening_on_stop() 
     server.0.stop();
     // Stop joins the accept loop, which owns the listener, so the listener is closed when stop returns and a
     // connect to the port is refused. Re-binding the port is not checked: spec item 20 promises nothing about the
-    // port after stop, and whether a bind succeeds depends on every other socket on the machine.
+    // port after stop, and whether a bind succeeds depends on what else holds that port.
     let after_stop = TcpStream::connect(("127.0.0.1", port)).err().map(|error| error.kind());
     assert_eq!(after_stop, Some(std::io::ErrorKind::ConnectionRefused), "the HTTP listener on {port} still accepts after stop");
 }
