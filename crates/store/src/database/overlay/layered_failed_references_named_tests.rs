@@ -59,13 +59,38 @@ pub(super) fn fixture(label: &str) -> Fixture {
     Fixture { _dir: dir, layer, oracle, base_id }
 }
 
-fn without_ids(mut rows: Vec<(UnresolvedReference, Node)>) -> Vec<(UnresolvedReference, Node)> {
+pub(super) fn without_ids(mut rows: Vec<(UnresolvedReference, Node)>) -> Vec<(UnresolvedReference, Node)> {
     for (row, _) in &mut rows { row.row_id = None; }
     rows
 }
 
+pub(super) fn orphan_stores(label: &str) -> (TestDir, Store, Store, i64) {
+    let (dir, base) = writer(label);
+    let oracle = Store::open_writer(&dir.join("oracle.db")).unwrap();
+    let reference = reference("ghost", "pkg.orphan", "ghost.ts");
+    base.write_batch(&StoreBatch { references: &[reference.clone()], files: &[file("ghost.ts", "ghost")], ..Default::default() }).unwrap();
+    base.park_references_by_key(&[ReferenceKey::from(&reference)]).unwrap();
+    let base_id = base.failed_references_by_full_name(&["pkg.orphan"]).unwrap()[0].row_id.unwrap();
+    oracle.write_batch(&StoreBatch { nodes: &[node("ghost", "ghost", "ghost.ts", 1)], references: &[reference.clone()], files: &[file("ghost.ts", "ghost")], ..Default::default() }).unwrap();
+    oracle.park_references_by_key(&[ReferenceKey::from(&reference)]).unwrap();
+    (dir, base, oracle, base_id)
+}
+
 mod integration {
     use super::*;
+
+    #[test]
+    fn zit_failed_named_pairs_base_reference_with_overlay_only_node() {
+        let (dir, base, oracle, base_id) = orphan_stores("failed-named-overlay-node");
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.overlay.write_batch(&StoreBatch { nodes: &[node("ghost", "ghost", "ghost.ts", 1)], ..Default::default() }).unwrap();
+        let expected = ReferenceReads::failed_references_named(&oracle, &["orphan"]).unwrap();
+        assert_eq!(expected.len(), 1);
+        assert_eq!(expected[0].1.id, "ghost");
+        let rows = ReferenceReads::failed_references_named(&layer, &["orphan"]).unwrap();
+        assert_eq!(without_ids(rows.clone()), without_ids(expected));
+        assert_eq!(rows[0].0.row_id, Some(base_id));
+    }
 
     #[test]
     fn zit_failed_named_pairs_base_reference_with_replaced_merged_node() {

@@ -2,6 +2,22 @@ use super::layered_failed_references_named_tests::fixture;
 
 mod integration {
     use super::*;
+    use super::super::layered_failed_references_named_tests::{orphan_stores, without_ids};
+    use crate::database::test_store::node;
+    use crate::{LayeredStore, StoreBatch};
+
+    #[test]
+    fn zit_full_name_pairs_base_reference_with_overlay_only_node() {
+        let (dir, base, oracle, base_id) = orphan_stores("full-name-overlay-node");
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.overlay.write_batch(&StoreBatch { nodes: &[node("ghost", "ghost", "ghost.ts", 1)], ..Default::default() }).unwrap();
+        let expected = oracle.failed_references_with_full_name(&["pkg.orphan"]).unwrap();
+        assert_eq!(expected.len(), 1);
+        assert_eq!(expected[0].1.id, "ghost");
+        let rows = layer.into_store().failed_references_with_full_name(&["pkg.orphan"]).unwrap();
+        assert_eq!(without_ids(rows.clone()), without_ids(expected));
+        assert_eq!(rows[0].0.row_id, Some(base_id));
+    }
 
     #[test]
     fn zit_full_name_handle_reads_merged_failed_references() {

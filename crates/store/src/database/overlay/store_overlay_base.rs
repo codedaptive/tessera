@@ -1,8 +1,8 @@
 //! `OverlayBase for Store`: a full index is the bottom of a stack.
 
-use ::shared::{Node, UnresolvedReference};
+use ::shared::UnresolvedReference;
 
-use super::failed_references_with_full_name_base::FailedReferencesWithFullNameBase;
+use super::failed_references_base::FailedReferencesBase;
 use super::layer_depth::LayerDepth;
 use super::overlay_base::OverlayBase;
 use crate::database::base::store::Store;
@@ -15,10 +15,21 @@ impl LayerDepth for Store {
     }
 }
 
-/// A full index answers its own failed references with some full names (the inherent read).
-impl FailedReferencesWithFullNameBase for Store {
-    fn failed_references_with_full_name(&self, names: &[&str]) -> Result<Vec<(UnresolvedReference, Node)>, StoreError> {
-        Store::failed_references_with_full_name(self, names)
+/// A full index answers its own failed references by tail or full name, unpaired (the inherent reads); an overlay
+/// write handle (`LayeredStore::into_store`) answers its stack's merged ones, as its other reads do.
+impl FailedReferencesBase for Store {
+    fn failed_references_by_tail_unpaired(&self, tails: &[&str]) -> Result<Vec<UnresolvedReference>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_failed_references_by_tail_unpaired(tails);
+        }
+        self.failed_references_by_tail(tails)
+    }
+
+    fn failed_references_by_full_name_unpaired(&self, names: &[&str]) -> Result<Vec<UnresolvedReference>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_failed_references_by_full_name_unpaired(names);
+        }
+        self.failed_references_by_full_name(names)
     }
 }
 

@@ -11,8 +11,7 @@ use crate::database::base::store_error::StoreError;
 /// through `failed_refs_over`, and `failed_references_from_nodes` in `external_conformances`. Tool-support's
 /// `unlinked_reference_sites` (crates/tool-support/src/handlers/symbols/unlinked_reference_sites.rs) calls
 /// `failed_references_named` and the inherent `Store::failed_references_with_full_name`. On a single layer each method answers as the `Store` method of the same name; on a
-/// `LayeredStore` it answers the merged view in the same order, save the limit
-/// `LayeredStore::layered_failed_references_named` names.
+/// `LayeredStore` it answers the merged view in the same order.
 pub trait ReferenceReads {
     fn references_from(
         &self,
