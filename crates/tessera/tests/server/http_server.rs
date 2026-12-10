@@ -21,8 +21,8 @@ use ::server_host::engine::Engine;
 
 // Below the default ephemeral ranges, so bind(0) and outgoing connections do not take these ports unless the
 // machine's range is changed. Two tests here draw from it, half the range apart, so they never pick the same port;
-// the loopback test tries up to 32 ports when another program holds one, and the post-stop rebind tests the server
-// alone. The port-record test makes one attempt, since the server binds the recorded port or none.
+// the loopback test tries up to 32 ports when another program holds one, and after stop checks only that nothing
+// listens there. The port-record test makes one attempt, since the server binds the recorded port or none.
 const HTTP_TEST_PORTS: std::ops::Range<u32> = 20000..32768;
 
 struct StatusTool;
@@ -146,7 +146,7 @@ fn initialize(port: u16, launch: &Path, focus: &str, tools: &str) -> Response {
 }
 
 #[test]
-fn zit_http_binds_the_recorded_port_loopback_only_and_releases_it_on_stop() {
+fn zit_http_binds_the_recorded_port_loopback_only_and_stops_listening_on_stop() {
     let width = HTTP_TEST_PORTS.end - HTTP_TEST_PORTS.start;
     let (tmp, server, port) = (0..32).find_map(|attempt| {
         let port = u16::try_from(HTTP_TEST_PORTS.start + (std::process::id() % width + attempt) % width).unwrap();
@@ -175,7 +175,11 @@ fn zit_http_binds_the_recorded_port_loopback_only_and_releases_it_on_stop() {
     }
     assert_eq!(TcpListener::bind(("127.0.0.1", port)).unwrap_err().kind(), std::io::ErrorKind::AddrInUse);
     server.0.stop();
-    assert!(TcpListener::bind(("127.0.0.1", port)).is_ok());
+    // Stop joins the accept loop, which owns the listener, so the listener is closed when stop returns and a
+    // connect to the port is refused. Re-binding the port is not checked: spec item 20 promises nothing about the
+    // port after stop, and whether a bind succeeds depends on what else holds that port.
+    let after_stop = TcpStream::connect(("127.0.0.1", port)).err().map(|error| error.kind());
+    assert_eq!(after_stop, Some(std::io::ErrorKind::ConnectionRefused), "the HTTP listener on {port} still accepts after stop");
 }
 
 #[test]

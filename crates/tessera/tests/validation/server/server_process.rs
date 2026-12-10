@@ -96,7 +96,9 @@ fn stop_launcher(child: &mut Child) {
     let _ = child.wait();
 }
 
-/// A one-commit repository and state path. Cleanup kills and reaps launchers, then waits for discoverable
+/// A one-commit repository and state path. The server writes its lock before it binds its socket and starts
+/// serving, so a test that signals the server or removes the state dir first waits for it to log that it is
+/// listening (`wait_until_listening`). Cleanup kills and reaps launchers, then waits for discoverable
 /// servers before Repo deletes the state dir; it also runs when a test unwinds.
 struct Fixture {
     r: crate::repo::Repo,
@@ -125,6 +127,10 @@ impl Fixture {
     fn wait_for_lock(&self) -> Value {
         wait_until(|| self.server_lock()).expect("the server publishes its lock")
     }
+    fn wait_until_listening(&self) {
+        wait_until(|| server_log(self).contains("Listening on").then_some(()))
+            .expect("the server logs that it is listening");
+    }
 }
 
 impl Drop for Fixture {
@@ -147,6 +153,10 @@ fn wait_until<T>(mut probe: impl FnMut() -> Option<T>) -> Option<T> {
     None
 }
 
+fn server_log(f: &Fixture) -> String {
+    std::fs::read_to_string(f.state().join("server.log")).unwrap_or_default()
+}
+
 fn alive(pid: i64) -> bool {
     // SAFETY: signal 0 only checks that the process exists.
     unsafe { libc::kill(pid as libc::pid_t, 0) == 0 }
@@ -165,6 +175,7 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
     assert_eq!(init["result"]["serverInfo"]["name"], json!("ccting"));
     assert_eq!(first.request(1, "ping", json!({}))["result"], json!({}));
     let lock = f.wait_for_lock();
+    f.wait_until_listening();
     let server_pid = lock["pid"].as_i64().unwrap();
     assert_ne!(server_pid, first.child.borrow().id() as i64);
     assert_eq!(lock["version"], json!(env!("CARGO_PKG_VERSION")));
@@ -190,15 +201,20 @@ fn validation_launchers_share_one_server_that_outlives_a_client_and_stops_on_sig
 
     // Stop while the launcher that spawned the server still runs: the server removes its lock and socket and
     // exits, and is reaped rather than left a zombie a pid probe would take for live. Requests then fail
-    // with the connection-closed reason while ping remains local.
+    // with the connection-closed reason while ping remains local. On a failure the server's log tells a server
+    // killed before it logged "Shutting down" from one whose stop the backstop ended ("did not finish within").
     // SAFETY: signalling the test's own server process.
     unsafe { libc::kill(server_pid as libc::pid_t, libc::SIGTERM) };
     assert!(
         wait_until(|| (!alive(server_pid)).then_some(())).is_some(),
         "the server exits"
     );
-    assert!(f.server_lock().is_none());
-    assert!(!f.state().join("server.sock").exists());
+    assert!(f.server_lock().is_none(), "the server removes its lock; server.log:\n{}", server_log(&f));
+    assert!(
+        !f.state().join("server.sock").exists(),
+        "the server removes its socket; server.log:\n{}",
+        server_log(&f)
+    );
     let offline = first.request(4, "codegraph/releaseProject", json!({"root": f.repo()}));
     assert_eq!(offline["error"]["code"], -32603);
     assert_eq!(
@@ -412,6 +428,8 @@ fn validation_a_server_that_lost_its_state_dir_exits_on_sigterm() {
     let lock = f.wait_for_lock();
     let pid = lock["pid"].as_i64().unwrap();
     let socket = PathBuf::from(lock["socketPath"].as_str().unwrap());
+    // The server writes into the state dir until it listens; removing the dir earlier races those writes.
+    f.wait_until_listening();
     assert_eq!(launcher.finish(), 0);
     std::fs::remove_dir_all(f.state()).unwrap();
     // Long temporary paths use a fallback socket outside the state dir; simulate its loss too.
@@ -557,10 +575,6 @@ fn indexed_server(f: &Fixture) -> (Launcher, i64) {
 fn signal_server(pid: i64) {
     // SAFETY: the pid is the server started by this test.
     assert_eq!(unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM) }, 0);
-}
-
-fn server_log(f: &Fixture) -> String {
-    std::fs::read_to_string(f.state().join("server.log")).unwrap_or_default()
 }
 
 #[test]
