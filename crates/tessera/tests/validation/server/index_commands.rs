@@ -43,7 +43,7 @@ fn run_env(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> (i3
 }
 fn run_output(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(cwd)
-        .stdin(Stdio::null()).env("CODEGRAPH_STATE_DIR", state).env("CODEGRAPH_NO_DAEMON", "1")
+        .stdin(Stdio::null()).env("CODEGRAPH_STATE_DIR", state).env_remove("CODEGRAPH_NO_DAEMON")
         .env("CODEGRAPH_NO_WATCHDOG", "1").env("CODEGRAPH_PPID_POLL_MS", "0")
         .env("CODEGRAPH_NO_WATCH", "0").env("NO_COLOR", "1").env_remove("CODEGRAPH_DIR")
         .envs(env.iter().copied()).output().unwrap()
@@ -52,7 +52,7 @@ fn run_output(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> 
 fn color_output(p: &Project, args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(&p.0)
         .stdin(Stdio::null()).env("CODEGRAPH_STATE_DIR", p.0.join("state"))
-        .env("CODEGRAPH_NO_DAEMON", "1").env("CODEGRAPH_UNICODE", "1").env_remove("CODEGRAPH_ASCII")
+        .env_remove("CODEGRAPH_NO_DAEMON").env("CODEGRAPH_UNICODE", "1").env_remove("CODEGRAPH_ASCII")
         .env_remove("CODEGRAPH_DIR").env_remove("CI").env_remove("FORCE_COLOR").env_remove("NO_COLOR")
         .output().unwrap()
 }

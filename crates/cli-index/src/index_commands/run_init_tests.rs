@@ -13,7 +13,7 @@ mod integration {
         let tmp = TempDir::new("cli-init-home");
         let env = ServeEnv { home: Some(tmp.path.clone()), ..ServeEnv::default() };
         let mut out = Vec::new();
-        assert_eq!(run_init(&tmp.path, &IndexOptions::default(), &env, &ASCII_GLYPHS,
+        assert_eq!(run_init(&tmp.path, &IndexOptions::default(), false, &env, &ASCII_GLYPHS,
             &mut Cursor::new(""), &mut out, &mut Vec::new()).unwrap(), 1);
         assert!(String::from_utf8(out).unwrap().contains("your home directory"));
         assert!(!database_path(&tmp.path).exists());
@@ -25,7 +25,7 @@ mod integration {
         let tmp = TempDir::new("cli-init-home-frame");
         let env = ServeEnv { home: Some(tmp.path.clone()), ..ServeEnv::default() };
         let mut out = Vec::new();
-        assert_eq!(run_init(&tmp.path, &IndexOptions::default(), &env, &ASCII_GLYPHS,
+        assert_eq!(run_init(&tmp.path, &IndexOptions::default(), false, &env, &ASCII_GLYPHS,
             &mut Cursor::new(""), &mut out, &mut Vec::new()).unwrap(), 1);
         assert_eq!(String::from_utf8(out).unwrap(), format!(concat!(
             "T  Initializing CodeGraph\n|\n",

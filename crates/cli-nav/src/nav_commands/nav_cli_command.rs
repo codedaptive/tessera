@@ -24,8 +24,10 @@ impl CliCommand for NavCliCommand {
     /// `warn_rebuild_in_progress`'s warning (read in the request's data folder) on stderr while another process
     /// rebuilds the root, then answers: `files` with
     /// `files_command`, `cycles` with `answer_cycles`, the others with `signed_answer`, which adds a partial folder's
-    /// sign. A failed open or read is `<failure prefix>: <why>` after the error glyph, exit 1. A `glyphs` value that
-    /// is not a glyph choice is a line on stderr and exit 1.
+    /// sign. After the answer on an open project, whatever its outcome, it empties the project's graph error slot,
+    /// so a later call on the cached project never reports this call's store error. A failed open or read is
+    /// `<failure prefix>: <why>` after the error glyph, exit 1. A `glyphs` value that is not a glyph choice is a line
+    /// on stderr and exit 1.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
         let request = call.request;
         let (mut out, mut err) = (Vec::new(), Vec::new());
@@ -76,12 +78,18 @@ fn answer_command(
     };
     let answered = projects.open_in(root, folder).and_then(|handle| {
         with_indexed_project(handle.as_ref(), |project| {
-            warn_rebuild_in_progress(root, folder, glyphs, err)?;
-            match command {
-                "files" => files_command(project, &options, glyphs, out, err),
-                "cycles" => answer_cycles(project, &options, glyphs, out),
-                _ => signed_answer(command, project, root, &options, glyphs, out, err),
-            }
+            let result = (|| {
+                warn_rebuild_in_progress(root, folder, glyphs, err)?;
+                match command {
+                    "files" => files_command(project, &options, glyphs, out, err),
+                    "cycles" => answer_cycles(project, &options, glyphs, out),
+                    _ => signed_answer(command, project, root, &options, glyphs, out, err),
+                }
+            })();
+            // The table keeps this project open for later calls, and its graph error slot with it: empty the slot
+            // on every outcome so a store error this call met but did not report never surfaces in a later call.
+            let _ = project.graph().take_error();
+            result
         })
         .unwrap_or_else(|| Err(format!("the project at {} is not an indexed project", root.display())))
     });

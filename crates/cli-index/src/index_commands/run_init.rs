@@ -2,7 +2,7 @@
 //! the CLI asks and prints (server spec rule 40).
 
 use ::cli_support::effective_home;
-use super::{foreign_db_remedy, init_data_dir_notice, offer_watch_fallback};
+use super::{foreign_db_remedy, init_data_dir_notice, offer_index_ignored_repos, offer_watch_fallback, request_index_build};
 use crate::index_support::{index_result_from_build_answer, phase_line, print_index_result, verbose_progress};
 use crate::index_support::{IndexOptions, LogStyle};
 use ::builder::{BuildAnswer, InitAnswer};
@@ -33,9 +33,11 @@ use std::time::Instant;
 /// the fork's line for each new phase, or under `--verbose` by timestamped lines; with no report it prints after the
 /// answer. The builder's warnings go to `err`. Refusals, a failed request (the dispatcher prints it) and a failed
 /// progress write (nothing more prints after it) fail the command; hook-offer errors are ignored. An unsuccessful
-/// build is printed without changing the command's exit code.
+/// build is printed without changing the command's exit code. A new build that created no nodes gets the
+/// gitignored-repositories offer before the hook offer (fork `codegraph.ts:824`), interactive when `terminal` and
+/// not `--yes`; its re-index prints as the build did, without the header, and leaves the exit code as it is.
 pub(crate) fn run_init(
-    root: &Path, options: &IndexOptions, env: &ServeEnv, g: &Glyphs,
+    root: &Path, options: &IndexOptions, terminal: bool, env: &ServeEnv, g: &Glyphs,
     input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
     clack_intro("Initializing CodeGraph", g, out)?;
@@ -87,6 +89,22 @@ pub(crate) fn run_init(
         clack_log(ClackLevel::Warn, &format!("Found a {DATABASE_FILENAME} without the codegraph schema in {} (left by an interrupted init?) — rebuilding it.", data_dir.display()), g, out)?;
     }
     report_build(root, &selected_dir, &build, progress.header, g, out, err)?;
+    if build.nodes_created == 0 {
+        // The re-index prints as the build did, without the header: a dim rail line unless verbose, then each
+        // report's timestamped line under verbose, else a line for each new phase.
+        let mut reindex = |out: &mut dyn Write| {
+            if !options.verbose {
+                writeln!(out, "{}", g.colors.paint(g.colors.dim, g.rail))?;
+            }
+            let (mut last_phase, mut verbose_state) = (None, (None, -1));
+            let mut print = |report: &IndexProgress, elapsed: f64, out: &mut dyn Write| match options.verbose {
+                true => verbose_progress(&mut verbose_state, elapsed, report, g, out),
+                false => phase_line(&mut last_phase, report, out),
+            };
+            request_index_build(&state, root, folder.as_deref(), false, &mut print, g, out, err)
+        };
+        offer_index_ignored_repos(root, terminal && !options.yes, LogStyle::Clack, &mut reindex, input, g, out)?;
+    }
     offer_hooks(root, options, input, g, out);
     clack_outro("Done", g, out)?;
     Ok(0)

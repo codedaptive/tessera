@@ -114,7 +114,8 @@ The useful seams are deliberately smaller than the list of implementation files:
   After the kill switch, it forwards the payload to the machine server (`forward_prompt_hook`,
   `ask_cli_command_quietly`) and writes only the answer's stdout, nothing else ever, exit 0 (SPEC rules 42-44). The server
   computes it (`PromptHookCliCommand` -> `run_prompt_hook`, reading the index through its open-project table) and
-  holds the root the hook's plan picks (`hook_plan`, `own_index_root`) under that root's anchor, as any command's
+  holds the root the hook's plan picks (`hook_plan`, made in `own_index_root` and kept for
+  `answer` to take when the request matches, `plan_memo.rs`) under that root's anchor, as any command's
   (rule 39) when the request's data folder there is the server's own; rule 56's first-open sync applies then. Context comes only through store's location API, tools'
   `handle_explore` and `IndexedProject`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`. The
   prompt hook writes nothing to the index (spec rule 40; `CODEGRAPH_EXPLORE_DEBUG` may still write its diagnostics
@@ -149,7 +150,9 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `cli_index::index_maintenance_command`: injectable init/uninit/index/sync dispatch. Past their local refusals and
   checks, all four ask the machine server's builder (`control::request_project_init`, `request_project_index`,
   `request_project_uninit`, `request_project_sync`), reaching or starting the server; the builder does every
-  data-folder write, and the CLI takes no lock and composes no store or index internals.
+  data-folder write, and the CLI takes no lock and composes no store or index internals. It takes `terminal` (stdin
+  is a terminal), which makes the ignored-repository offer interactive;
+  that offer scans for ignored repositories and may write `codegraph.json` in the CLI process.
   host-lock's `writer::*_at_database` and `*_at_path` forms tie `rebuild.pid`, `writer.pid` and the identity check to
   one selected database file (S-30); `try_acquire_writer_lock_at_path_in`, `with_rebuild_locks_at_database` and
   `is_rebuild_in_progress_in` take the caller's folder with its identity (None is the default folder), and the other
@@ -350,7 +353,7 @@ Interactive stdin prints an explanation rather than waiting for MCP traffic.
 The real environment selects `ServeMode::Server` for truthy `CODEGRAPH_DAEMON_INTERNAL` (nonempty, not `0`, and
 not case-insensitive `false`), otherwise `ServeMode::Proxy`. `CODEGRAPH_NO_DAEMON` set to any value, empty
 included, changes nothing: one stderr line says it is ignored, except prompt-hook, which writes nothing on stderr
-but a refused argument's error line (SPEC rules 39 and 44).
+but a refused argument's error line, and botlink, which writes nothing on stderr at all (SPEC rules 23, 42 and 44).
 The machine server is detached and serves multiple sessions over its local socket (a Unix socket on unix, a named
 pipe on Windows) and, on the port recorded in
 `<state>/http-port`, over MCP streamable HTTP on 127.0.0.1; its lock scopes

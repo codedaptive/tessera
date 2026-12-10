@@ -15,7 +15,7 @@ mod format_number;
 mod log_style;
 pub(crate) use log_style::LogStyle;
 mod log_line;
-use log_line::log_line;
+pub(crate) use log_line::log_line;
 mod phase_line;
 pub(crate) use phase_line::phase_line;
 pub(crate) use index_options::IndexOptions;

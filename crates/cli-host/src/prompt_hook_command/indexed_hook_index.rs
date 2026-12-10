@@ -24,7 +24,8 @@ const SEGMENT_MATCH_LIMIT: usize = 6;
 /// `withWorktreeNotice`), which `handle_explore` itself does not write, and, when the answer is neither an error nor
 /// blank and the project root is a partial folder, `PARTIAL_INDEX_SIGN` and a blank line in front of it all: the hook
 /// caps its injection by cutting the end (`cap_prompt_hook_injection`), so a sign at the end of a long answer would
-/// be lost.
+/// be lost. Explore empties the project's graph error slot before and after its reads, so it reports only its own
+/// store errors and leaves none for a later call.
 pub(super) struct IndexedHookIndex {
     pub(super) project: Arc<IndexedProject>,
 }
@@ -37,6 +38,8 @@ impl HookIndex for IndexedHookIndex {
     fn explore(&self, query: &str, cwd: &Path) -> HookAnswer {
         let mismatch = detect_worktree_index_mismatch(&default_vcs(), cwd, self.project.root());
         let args = Map::from_iter([("query".to_string(), Value::String(query.to_string()))]);
+        // The slot is shared with the server and with `has_symbol`, so an error already in it is not explore's.
+        let _ = self.project.graph().take_error();
         let result = handle_explore(&self.project, &args, mismatch.as_ref());
         let is_error = result.is_error;
         let text = match (result.content.into_iter().next(), &mismatch) {
@@ -47,16 +50,13 @@ impl HookIndex for IndexedHookIndex {
             (None, _) => String::new(),
         };
         // Blank as `front_load` judges it, so a blank answer stays blank and injects nothing.
-        if is_error
-            || trim_js_whitespace(&text).is_empty()
-            || !is_partial_index(&self.project)
-        {
-            return HookAnswer { is_error, text };
-        }
-        HookAnswer {
-            is_error,
-            text: format!("{PARTIAL_INDEX_SIGN}\n\n{text}"),
-        }
+        let signed = !is_error
+            && !trim_js_whitespace(&text).is_empty()
+            && is_partial_index(&self.project);
+        // Empty the slot once every read is done, so no error left here reaches a later call on the shared project.
+        let _ = self.project.graph().take_error();
+        let text = if signed { format!("{PARTIAL_INDEX_SIGN}\n\n{text}") } else { text };
+        HookAnswer { is_error, text }
     }
 
     fn segment_vocab_usable(&self) -> bool {

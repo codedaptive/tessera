@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 fn maintenance(command: &str, args: &[&str], cwd: &Path, env: &ServeEnv) -> (i32, String, String) {
     let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
     let (mut out, mut err) = (Vec::new(), Vec::new());
-    let status = index_maintenance_command(command, &args, cwd, env, &ASCII_GLYPHS, &mut Cursor::new(""), &mut out, &mut err);
+    let status = index_maintenance_command(command, &args, cwd, env, &ASCII_GLYPHS, false, &mut Cursor::new(""), &mut out, &mut err);
     (status, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 
@@ -23,7 +23,7 @@ fn rit_recovery_cli_index_refuses_the_native_home_when_no_home_is_injected() {
     assert!(!is_initialized(&native), "the test account's home holds an index; this test does not run against it");
     let (mut out, mut err) = (Vec::new(), Vec::new());
     let status = index_maintenance_command("index", &[native.to_string_lossy().into_owned()], &tmp.path,
-        &ServeEnv::default(), &ASCII_GLYPHS, &mut Cursor::new(""), &mut out, &mut err);
+        &ServeEnv::default(), &ASCII_GLYPHS, false, &mut Cursor::new(""), &mut out, &mut err);
     let err = String::from_utf8(err).unwrap();
     assert_eq!(status, 1, "{err}");
     assert!(err.contains("Refusing to index") && err.contains("your home directory"), "{err}");
@@ -34,13 +34,13 @@ fn rit_recovery_cli_index_refuses_the_native_home_when_no_home_is_injected() {
     let env = ServeEnv { home: Some(injected.clone()), ..ServeEnv::default() };
     let (mut out, mut err) = (Vec::new(), Vec::new());
     let status = index_maintenance_command("index", &[injected.to_string_lossy().into_owned()], &tmp.path,
-        &env, &ASCII_GLYPHS, &mut Cursor::new(""), &mut out, &mut err);
+        &env, &ASCII_GLYPHS, false, &mut Cursor::new(""), &mut out, &mut err);
     assert_eq!(status, 1);
     assert!(String::from_utf8(err).unwrap().contains("your home directory"));
     let ordinary = tmp.join("ordinary");
     let (mut out, mut err) = (Vec::new(), Vec::new());
     index_maintenance_command("index", &[ordinary.to_string_lossy().into_owned()], &tmp.path,
-        &env, &ASCII_GLYPHS, &mut Cursor::new(""), &mut out, &mut err);
+        &env, &ASCII_GLYPHS, false, &mut Cursor::new(""), &mut out, &mut err);
     let err = String::from_utf8(err).unwrap();
     assert!(!err.contains("Refusing"), "{err}");
     assert!(err.contains("not initialized in"), "{err}");
@@ -49,11 +49,11 @@ fn rit_recovery_cli_index_refuses_the_native_home_when_no_home_is_injected() {
 #[test]
 fn parser_and_help_run_before_admission_or_any_write() {
     let tmp = TempDir::new("cli-maintenance-parse");
-    assert_eq!(index_maintenance_command("status", &["--help".into()], &tmp.path, &ServeEnv::default(), &ASCII_GLYPHS,
+    assert_eq!(index_maintenance_command("status", &["--help".into()], &tmp.path, &ServeEnv::default(), &ASCII_GLYPHS, false,
         &mut Cursor::new(""), &mut Vec::new(), &mut Vec::new()), 1);
     for (args, expected) in [(vec!["--help".into()], 0), (vec!["--quiet".into()], 1)] {
         let (mut out, mut err) = (Vec::new(), Vec::new());
-        let status = index_maintenance_command("init", &args, &tmp.path, &ServeEnv::default(), &ASCII_GLYPHS,
+        let status = index_maintenance_command("init", &args, &tmp.path, &ServeEnv::default(), &ASCII_GLYPHS, false,
             &mut Cursor::new(""), &mut out, &mut err);
         assert_eq!(status, expected);
         assert_eq!(err.is_empty(), expected == 0);

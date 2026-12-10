@@ -17,8 +17,10 @@ use std::path::Path;
 /// Parses and dispatches init, uninit, index or sync, returning command status with command-specific diagnostic streams.
 /// Past their local refusals and checks, each asks the machine server's builder, reaching or starting the server,
 /// and the builder does every data-folder write; the CLI composes no store or index internals.
+/// `terminal` says stdin is a terminal: `index` then offers to opt gitignored nested repositories in with a prompt on
+/// `input`, and `init` does so only without `--yes`; otherwise the offer prints its opt-in hint.
 pub fn index_maintenance_command(
-    command: &str, args: &[String], cwd: &Path, env: &ServeEnv, g: &Glyphs,
+    command: &str, args: &[String], cwd: &Path, env: &ServeEnv, g: &Glyphs, terminal: bool,
     input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
 ) -> i32 {
     if !["init", "uninit", "index", "sync"].contains(&command) {
@@ -32,7 +34,7 @@ pub fn index_maintenance_command(
         Ok(options) => options,
         Err(message) => { let _ = writeln!(err, "{message}"); return 1; }
     };
-    match dispatch_index_command(command, &options, cwd, env, g, input, out, err) {
+    match dispatch_index_command(command, &options, cwd, env, g, terminal, input, out, err) {
         Ok(status) => status,
         Err(error) => {
             print_command_error(command, options.quiet, &error, g, out, err);
@@ -42,15 +44,15 @@ pub fn index_maintenance_command(
 }
 
 fn dispatch_index_command(
-    command: &str, options: &IndexOptions, cwd: &Path, env: &ServeEnv, g: &Glyphs,
+    command: &str, options: &IndexOptions, cwd: &Path, env: &ServeEnv, g: &Glyphs, terminal: bool,
     input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
     match command {
         "init" => {
             let root = resolve_path(cwd, Path::new(options.path.as_deref().filter(|p| !p.is_empty()).unwrap_or(".")));
-            run_init(&root, options, env, g, input, out, err)
+            run_init(&root, options, terminal, env, g, input, out, err)
         },
-        "index" => run_index(cwd, options, env, g, out, err),
+        "index" => run_index(cwd, options, terminal, env, g, input, out, err),
         "sync" => run_sync(&resolve_project_path(options.path.as_deref(), cwd), options, env, g, out, err),
         "uninit" => run_uninit(&resolve_project_path(options.path.as_deref(), cwd), options, env, g, input, out, err),
         _ => { let _ = writeln!(err, "error: unknown command '{command}'"); Ok(1) },

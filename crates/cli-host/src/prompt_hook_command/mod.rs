@@ -33,6 +33,7 @@ mod hook_plan;
 mod indexed_hook_index;
 mod other_projects;
 mod payload_text;
+mod plan_memo;
 mod prompt_hook_cli_command;
 mod prompt_hook_command;
 mod prompt_hook_disabled;
@@ -59,6 +60,8 @@ mod indexed_hook_index_tests;
 mod other_projects_tests;
 #[cfg(test)]
 mod payload_text_tests;
+#[cfg(test)]
+mod plan_memo_tests;
 #[cfg(test)]
 mod prompt_hook_cli_command_tests;
 #[cfg(test)]
