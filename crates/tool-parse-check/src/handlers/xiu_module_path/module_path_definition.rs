@@ -16,7 +16,7 @@ pub fn module_path_definition() -> Value {
             "dotted module name below the longest source root that holds it (pkg.mod). A path not yet on disk is ",
             "answered as the module it would be once created, with hash null; for Rust, parent names the file its ",
             "mod declaration goes in. A file with no module path answers module_path null and not_found in plain ",
-            "words. A stale file is caught up first. A file Tessera does not index answers not_indexed in plain ",
+            "words. A stale file is caught up first. A file Ting does not index answers not_indexed in plain ",
             "words. Rust and Python only; any other language answers unsupported in plain words."
         ),
         "inputSchema": {
