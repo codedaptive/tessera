@@ -8,8 +8,8 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use super::edge_kind::EdgeKind;
 
 /// The kind an unresolved reference carries. `FunctionRef` is internal only: a function name used as a value (a
-/// callback registration). It never becomes an edge kind; resolution maps it to a `references` edge that targets
-/// function and method nodes only.
+/// callback registration). It never becomes an edge kind; resolution maps it to a `references` edge that targets a
+/// function, a method (not in every language) or, in Python, a class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ReferenceKind {
     /// The reference will become an edge of this kind.
