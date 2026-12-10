@@ -600,7 +600,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
    `seed/stage_search_sidecar.rs`), all or nothing: only when every sidecar file's WAL is empty before and after its copy;
    otherwise the seed installs no sidecar, and the target's first sync job rebuilds it from the store: `SearchWriter::open`
    creates no file, so the check finds none and rebuilds (`project_index/open_hold_search.rs`). The sidecar is installed before the database
-   (`seed/install_seed.rs`). A copied sidecar whose stamp differs from the copied store's revision is rebuilt
+   (`seed/install_seed.rs`). The seed writes the standard `.gitignore` (the one `init` writes) into a target data folder that has none, and never copies the source's; one already there stays as it is (`seed/write_target_gitignore.rs`). A copied sidecar whose stamp differs from the copied store's revision is rebuilt
    (`index/search/check_search.rs`). Each `sync`, `catch-up` or `watch-sync` job on a held index root takes the hold's
    search writer, or opens one and checks it against the store, before its first write; a writer whose open or check
    warned is dropped and the job runs without one (`builder/hold_search/take_hold_search.rs`). A fold restamps the sidecar after its finish moves the
