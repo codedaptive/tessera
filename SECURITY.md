@@ -82,8 +82,13 @@ and it reads no `CODEGRAPH_*` variable, so CodeGraph can run beside it.
 
 ## Verifying your binary
 
-There are no released binaries yet, so there is nothing signed to verify. Build from source and you know what you
-run. When releases begin, this section will say how they are signed and how to check them.
+Each release's `checksums.txt` is signed with minisign. Check it with the key in `distribution/minisign.pub`, then
+check your archive against it:
+
+```sh
+minisign -Vm checksums.txt -P RWSIt7W8ah5NvMXMLQ3+T2flXrQ+J6xoDxDrL62I+8iEkR04YIAlXa12
+shasum -a 256 -c checksums.txt --ignore-missing
+```
 
 ## Reporting a vulnerability
 
