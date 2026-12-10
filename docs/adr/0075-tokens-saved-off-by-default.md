@@ -4,7 +4,7 @@
 - Decided by: Bob, 2026-12-10 (creator #24773), after four blind reviewers in two rounds called the "tell the user"
   text a dealbreaker: the line is "off by default", printed only when switched on, and every instruction to the agent
   ("At the end of your reply, tell the user...", the 🌱 sign-off) is removed; "CODETEAM_SESSION keeps switching it on
-  for our teams so nothing changes for them". Folded into 0.2.0 because 0.2.0 prints the line.
+  for our teams so nothing changes for them". 0.2.0 prints no line (Orc-Ting #24791), so the line is built to these rules in 0.2.1.
 - Amends: 0074 (the line and its switch).
 
 ## What changed in the spec
