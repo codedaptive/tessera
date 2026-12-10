@@ -19,9 +19,12 @@ fn hook(mut command: Command, root: &Path) -> Output {
         .env_remove("CODEGRAPH_PROMPT_HOOK")
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
         .spawn().unwrap();
-    write!(child.stdin.take().unwrap(), "{}", serde_json::json!({
+    if let Err(e) = write!(child.stdin.take().unwrap(), "{}", serde_json::json!({
         "prompt": "how does alpha work?", "cwd": root
-    })).unwrap();
+    })) {
+        // If the hook has already exited when this write runs, it fails with BrokenPipe; its output is checked.
+        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "stdin write: {e}");
+    }
     child.wait_with_output().unwrap()
 }
 

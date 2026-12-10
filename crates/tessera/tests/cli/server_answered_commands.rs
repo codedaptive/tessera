@@ -25,7 +25,10 @@ const FILES: &[(&str, &str)] = &[
 /// The binary with `args`, run from `cwd` through `server`, with `stdin` as its input.
 fn run(server: &Server, cwd: &Path, args: &[&str], stdin: &str) -> Output {
     let mut child = server.command(cwd).args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
-    child.stdin.take().unwrap().write_all(stdin.as_bytes()).unwrap();
+    if let Err(e) = child.stdin.take().unwrap().write_all(stdin.as_bytes()) {
+        // If the command has already exited when this write runs, it fails with BrokenPipe; its output is checked.
+        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "stdin write: {e}");
+    }
     child.wait_with_output().unwrap()
 }
 

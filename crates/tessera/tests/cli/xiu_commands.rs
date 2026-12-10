@@ -47,7 +47,10 @@ fn run(server: &Server, root: &Path, args: &[&str]) -> String {
 
 fn run_with_stdin(server: &Server, root: &Path, args: &[&str], content: &[u8]) -> String {
     let mut child = server.command(root).args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
-    child.stdin.take().unwrap().write_all(content).unwrap();
+    if let Err(e) = child.stdin.take().unwrap().write_all(content) {
+        // If the command has already exited when this write runs, it fails with BrokenPipe; its output is checked.
+        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "stdin write: {e}");
+    }
     let output = child.wait_with_output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
     String::from_utf8(output.stdout).unwrap()

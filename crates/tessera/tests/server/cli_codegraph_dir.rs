@@ -1,10 +1,10 @@
 //! CLI requests select their own index folder; MCP sessions keep the machine server's folder (rule 39).
 #![cfg(unix)]
 
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, ErrorKind, Write};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use ::host_lock::writer::{read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path_in};
 use ::host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
@@ -216,7 +216,10 @@ fn prompt_hook(server: &Server, root: &Path) -> String {
     // Names a symbol of each index, so a hook that reads `.codegraph` instead of `.custom` answers, unless a rebuild
     // holds `.codegraph`.
     let prompt = "where are customOnly and defaultOnly defined";
-    write!(child.stdin.take().unwrap(), "{}", json!({"prompt": prompt, "cwd": root})).unwrap();
+    if let Err(e) = write!(child.stdin.take().unwrap(), "{}", json!({"prompt": prompt, "cwd": root})) {
+        // If the hook has already exited when this write runs, it fails with BrokenPipe; its exit and output are checked below.
+        assert_eq!(e.kind(), ErrorKind::BrokenPipe, "stdin write: {e}");
+    }
     let output = child.wait_with_output().unwrap();
     assert_eq!(output.status.code(), Some(0));
     assert!(output.stderr.is_empty(), "{}", String::from_utf8_lossy(&output.stderr));
@@ -303,17 +306,21 @@ fn cli_builder_folder_case(operation: &str) {
         if operation == "tool_ensure" {
             cli(&server, &fixture.root, &["explore", "x"]);
         }
+        // The builder takes the lock in the background once the command has asked it to hold the root, so this waits
+        // for the lock itself, with no clock: a builder that never takes it leaves the test to the runner's timeout.
         let lock = fixture.root.join(".custom").join(WRITER_LOCK_FILE);
-        let deadline = Instant::now() + Duration::from_secs(8);
-        while !lock.exists() && Instant::now() < deadline {
+        while !lock.exists() {
             std::thread::sleep(Duration::from_millis(25));
         }
         assert!(!fixture.root.join(".codegraph").exists(), "the default folder must remain untouched");
-        assert!(lock.exists(), "builder must hold the CLI folder: {}", lock.display());
     } else {
-        let deadline = Instant::now() + Duration::from_secs(8);
+        // A first-open or fresh sync runs in the background after the command that started it has answered, so the
+        // answer is read again until it names the changed symbol's file, with no clock: a sync that never indexes it
+        // leaves the test to the runner's timeout. `status -j`'s completeness cannot stand in for that answer: on a
+        // complete index the sync sets no incomplete mark until its reconcile has found a change (server spec rule 56),
+        // so a status read before then looks caught up.
         let mut answer = cli(&server, &fixture.root, &["explore", "changedB1b"]);
-        while !answer.contains("src/app/main.ts") && (operation == "first_open_sync" || operation == "tool_fresh_sync") && Instant::now() < deadline {
+        while !answer.contains("src/app/main.ts") && (operation == "first_open_sync" || operation == "tool_fresh_sync") {
             std::thread::sleep(Duration::from_millis(50));
             answer = cli(&server, &fixture.root, &["explore", "changedB1b"]);
         }

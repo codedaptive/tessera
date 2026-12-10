@@ -495,7 +495,10 @@ fn hook(root: &Path) -> Answer {
     let mut child = server.command(root).arg("prompt-hook")
         .env_remove("CODEGRAPH_NO_PROMPT_HOOK").env_remove("CODEGRAPH_PROMPT_HOOK")
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
-    child.stdin.take().unwrap().write_all(br#"{"prompt":"how does alpha work?"}"#).unwrap();
+    if let Err(e) = child.stdin.take().unwrap().write_all(br#"{"prompt":"how does alpha work?"}"#) {
+        // If the hook has already exited when this write runs, it fails with BrokenPipe; its output is checked.
+        assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "stdin write: {e}");
+    }
     let output = child.wait_with_output().unwrap();
     Answer {
         code: output.status.code().unwrap(),

@@ -160,7 +160,10 @@ fn sandboxed(server: &Server, root: &Path, profile: &str, args: &[&str], env: &[
     if let Some(input) = stdin {
         command.env_remove("CODEGRAPH_NO_PROMPT_HOOK").env_remove("CODEGRAPH_PROMPT_HOOK");
         let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
-        child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
+        if let Err(e) = child.stdin.take().unwrap().write_all(input.as_bytes()) {
+            // If the command has already exited when this write runs, it fails with BrokenPipe; its output is checked.
+            assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "stdin write: {e}");
+        }
         child.wait_with_output().unwrap()
     } else {
         command.output().unwrap()
