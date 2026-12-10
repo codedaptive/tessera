@@ -13,7 +13,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 # Pre-0.2.0 bridge: every CCTING_ variable is also set under its CODEGRAPH_ name, which Tessera on this tree still reads
 # for the settings it has (not telemetry or the update check). As in tool/tessera.sh, XDG_CONFIG_HOME puts Ting's config
 # under the sandbox HOME, whose off switch the gate writes first, and CODETEAM_SESSION and CCTING_TOKENS_SAVED, which
-# turn the tokens-saved line on and the savings log, are removed (server spec rules 27, 28 and 30).
+# would turn the tokens-saved line on (CODETEAM_SESSION would also name the session in Ting's savings record), are
+# removed (server spec rules 24, 27, 28 and 30).
 . "$here/../bin/ccting_config.sh"
 ccting_config "$PARITY_HOME" || { echo "tessera: cannot write $PARITY_HOME/.config/ccting/config.toml" >&2; exit 2; }
 env -u CODETEAM_SESSION -u CCTING_TOKENS_SAVED HOME="$PARITY_HOME" XDG_CONFIG_HOME="$PARITY_HOME/.config" \

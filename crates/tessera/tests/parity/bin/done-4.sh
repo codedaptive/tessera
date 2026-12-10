@@ -22,13 +22,14 @@
 #      the same settings, under its own names, and no others but Tessera's XDG_CONFIG_HOME below: HOME, NO_COLOR=1
 #      and DO_NOT_TRACK=1; the fork CODEGRAPH_STATE_DIR, CODEGRAPH_TELEMETRY=0 and CODEGRAPH_NO_UPDATE_CHECK=1,
 #      Tessera CCTING_STATE_DIR, CCTING_TELEMETRY=0 and CCTING_NO_UPDATE_CHECK=1 and, until Ting 0.2.0 (the
-#      pre-0.2.0 bridge: Tessera on this tree reads CODEGRAPH_STATE_DIR), the same three CODEGRAPH_ ones (tool/fork.sh's and tool/tessera.sh's
-#      sandbox, without their ALLOW_UNSAFE_NODE and BUILDER_EXIT_GRACE_MS: the fork at 4fdda779 refuses only a Node
-#      below 20, and the exit grace tunes the server's builder, left at its default here); every other CODEGRAPH_*,
-#      CCTING_* and TESSERA_* variable, and CODETEAM_SESSION, is removed. Telemetry, Do Not Track and the update check
-#      off are the fork's one non-default; Tessera reads none of them. Tessera's runs also get XDG_CONFIG_HOME under
-#      their HOME, which holds .config/ccting/config.toml turning its tokens-saved line off (ccting_config,
-#      bin/ccting_config.sh; server spec rules 27 and 30), as every parity run of Tessera does.
+#      pre-0.2.0 bridge: Tessera on this tree reads CODEGRAPH_STATE_DIR), the same three CODEGRAPH_ ones
+#      (tool/fork.sh's and tool/tessera.sh's sandbox, without their ALLOW_UNSAFE_NODE and BUILDER_EXIT_GRACE_MS: the
+#      fork at 4fdda779 refuses only a Node below 20, and the exit grace tunes the server's builder, left at its
+#      default here); every other CODEGRAPH_*, CCTING_* and TESSERA_* variable, and CODETEAM_SESSION, is removed.
+#      Telemetry, Do Not Track and the update check off are the fork's one non-default; Tessera reads none of them.
+#      Tessera's runs also get XDG_CONFIG_HOME under their HOME, which holds .config/ccting/config.toml turning its
+#      tokens-saved line off (ccting_config, bin/ccting_config.sh; server spec rules 27 and 30), as every parity run
+#      of Tessera does.
 #      Measured: wall (node's millisecond clock around the command; macOS `date` has whole seconds), user and sys
 #      CPU and peak memory, load before and after (sysctl -n vm.loadavg), and files, nodes and edges from the
 #      summary lines both tools print (`Indexed <n> files`, `<n> nodes, <n> edges`; `-` when absent). The fork's CPU

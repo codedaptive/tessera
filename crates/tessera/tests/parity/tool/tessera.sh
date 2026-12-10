@@ -31,9 +31,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 # after its 30 s grace. It matters to the server-driven runs whose server starts a builder; `init` starts none, so it
 # is inert there. Pre-0.2.0 bridge: every CCTING_ variable is also set under its CODEGRAPH_ name, which Tessera on
 # this tree still reads for the settings it has (not telemetry or the update check).
-# XDG_CONFIG_HOME puts Ting's config, the tokens-saved off switch in it included, under the sandbox HOME, and with no
-# CODETEAM_SESSION Ting keeps no savings log and counts no session (server spec rules 27, 28 and 30). No
-# CCTING_TOKENS_SAVED either: it turns the line on (rule 27).
+# XDG_CONFIG_HOME puts Ting's config, the tokens-saved off switch in it included, under the sandbox HOME.
+# CODETEAM_SESSION is removed: it would turn the tokens-saved line on and name the session in Ting's savings record
+# (server spec rules 24, 27, 28 and 30). So is CCTING_TOKENS_SAVED, which would turn the line on (rule 27).
 exec env -u CODETEAM_SESSION -u CCTING_TOKENS_SAVED HOME="$PARITY_HOME" XDG_CONFIG_HOME="$PARITY_HOME/.config" NO_COLOR=1 DO_NOT_TRACK=1 \
   CCTING_STATE_DIR="$PARITY_STATE" CCTING_TELEMETRY=0 CCTING_NO_UPDATE_CHECK=1 CCTING_BUILDER_EXIT_GRACE_MS=0 \
   CODEGRAPH_STATE_DIR="$PARITY_STATE" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 \

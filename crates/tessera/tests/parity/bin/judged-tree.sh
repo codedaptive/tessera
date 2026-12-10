@@ -27,8 +27,8 @@ REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
 refuse() { echo "judged-tree: $*" >&2; exit 2; }
 
 commit=""
-# Without CODETEAM_SESSION or CCTING_TOKENS_SAVED, either of which turns Ting's tokens-saved line on (server spec
-# rules 27 and 28), so the version line is Ting's alone.
+# Without CODETEAM_SESSION or CCTING_TOKENS_SAVED, either of which would turn Ting's tokens-saved line on (server spec
+# rule 27), so the version line is Ting's alone.
 if [ -n "${TESSERA_BIN:-}" ] &&
   version=$(env -u CODETEAM_SESSION -u CCTING_TOKENS_SAVED "$TESSERA_BIN" version 2>/dev/null); then
   last=$(printf '%s\n' "$version" | head -1 | awk '{ print $NF }')

@@ -72,10 +72,11 @@ export CODEGRAPH_MCP_TOOLS="$CCTING_MCP_TOOLS"
 fact() { printf '%s\t%s\n' "$1" "$2" >>"$answers/facts.tsv"; }
 
 # ting <args...>: the release binary in the repo, under tool/tessera.sh's sandbox environment (the run's HOME, with
-# XDG_CONFIG_HOME under it, and state dir, so `tool stop` stops the server it starts; no CODETEAM_SESSION or
-# CCTING_TOKENS_SAVED). Not `tool cli`: the adapter unwraps botlink's MCP result to its text and gives its child no
-# stdin, and this check judges the raw result and feeds parse-check its stdin. Each CCTING_ variable is also set as CODEGRAPH_ with the same value:
-# the pre-0.2.0 bridge, for a Ting that reads the old names.
+# XDG_CONFIG_HOME under it, and state dir, so `tool stop` stops the server it starts; without CODETEAM_SESSION or
+# CCTING_TOKENS_SAVED, which would turn the tokens-saved line on). Not `tool cli`: the adapter unwraps botlink's MCP
+# result to its text and gives its child no stdin, and this check judges the raw result and feeds parse-check its
+# stdin. Each CCTING_ variable is also set as CODEGRAPH_ with the same value: the pre-0.2.0 bridge, for a Ting that
+# reads the old names.
 ting() {
   (cd "$repo" && env -u CODETEAM_SESSION -u CCTING_TOKENS_SAVED HOME="$PARITY_HOME" \
     XDG_CONFIG_HOME="$PARITY_HOME/.config" \
