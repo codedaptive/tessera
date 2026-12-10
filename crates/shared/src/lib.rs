@@ -155,6 +155,8 @@ mod severity_tests;
 #[cfg(test)]
 mod string_enum_tests;
 #[cfg(test)]
+mod test_repo_tests;
+#[cfg(test)]
 mod unresolved_reference_tests;
 #[cfg(test)]
 mod utf16_prefix_tests;
