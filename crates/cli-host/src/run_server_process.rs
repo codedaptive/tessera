@@ -7,9 +7,9 @@ use ::server_core::projects::project_idle_timeout;
 use ::server_core::protocol::ToolRegistry;
 use ::server_host::control::{judge_lock_holder, probe_server_identity, LockHolder};
 use ::server_host::daemon::{
-    clear_stale_server_lock, client_sweep_interval, ensure_state_dir, install_changed_line,
-    install_changed_reason, install_check_interval, state_dir, wait_for_stop_signal, Daemon,
-    DaemonStartError, InstallStamp, ServerPaths,
+    arm_stop_signal, clear_stale_server_lock, client_sweep_interval, ensure_state_dir,
+    install_changed_line, install_changed_reason, install_check_interval, state_dir,
+    wait_for_stop_signal, Daemon, DaemonStartError, InstallStamp, ServerPaths,
 };
 use std::io::Write;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -27,10 +27,14 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 /// a lock held by a live server (`judge_lock_holder`) makes this one redundant, so it says so and exits 0 (its
 /// launcher connects to the holder); a stale lock is cleared (`clear_stale_server_lock`, only while it still holds the
 /// text judged) and taken on the next round; a state dir it cannot name, create or bind in exits 1, and the
-/// launcher answers each call with why. Once serving, it sweeps for dead clients and runs the liveness
-/// watchdog (its heartbeat goes through the shared open-project table). Its engine opens projects from their
-/// indexes and runs the index builder of the state dir (`serve_builder`: started by the first tool call,
-/// stopped once the server has stopped). The server never exits for being idle. The stop runs under
+/// launcher answers each call with why. The stop handlers are armed (`arm_stop_signal`) once the state dir is
+/// named and created, before the lock is taken: the first SIGTERM or SIGINT from then on is recorded instead of
+/// killing the process, and once serving the wait returns it at once and the stop removes the lock and socket.
+/// On an early return (the lock held by another server, a start that fails) a signal already recorded is not
+/// acted on: the function returns its code as it would without the signal, and `serve` exits with it. Once
+/// serving, it sweeps for dead clients and runs the liveness watchdog (its heartbeat goes through the shared
+/// open-project table). Its engine opens projects from their indexes and runs the index builder of the state
+/// dir (`serve_builder`: started by the first tool call, stopped once the server has stopped). The server never exits for being idle. The stop runs under
 /// `SERVER_STOP_BACKSTOP`: on overrun the watcher attempts to log one line and exits 0. A later server can
 /// clear a stale lock and reuse a stale socket path, subject to the usual takeover and filesystem checks.
 pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut dyn Write) -> i32 {
@@ -50,6 +54,9 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
             return 1;
         }
     };
+    // Before `Daemon::start` can publish the lock: a SIGTERM or SIGINT during startup is then recorded, and the
+    // wait below returns it at once, so the stop removes the lock and socket.
+    arm_stop_signal();
     let idle = project_idle_timeout(env.project_idle.as_deref());
     let registry = std::sync::Arc::new(registry);
     // One builder for every attempt: only the attempt that becomes the server answers calls, and only a call

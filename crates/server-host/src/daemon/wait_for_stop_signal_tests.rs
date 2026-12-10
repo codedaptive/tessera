@@ -3,7 +3,7 @@
 
 /// These tests use child processes and process-wide signal handlers, so they are integration tests (rule 11).
 mod integration {
-    use super::super::wait_for_stop_signal;
+    use super::super::{arm_stop_signal, wait_for_stop_signal};
     use std::io::Write;
     use std::os::unix::process::ExitStatusExt;
     use std::time::{Duration, Instant};
@@ -26,14 +26,14 @@ mod integration {
         old.sa_sigaction
     }
 
-    fn raise_sigterm_after_handler_install() -> std::thread::JoinHandle<()> {
+    fn raise_sigterm_after_arming() -> std::thread::JoinHandle<()> {
         let initial = sigterm_disposition();
         std::thread::spawn(move || {
-            // Wait for a changed disposition: SIGTERM must never meet the default action before handler installation.
+            // Wait for a changed disposition: SIGTERM must never meet the default action before arming.
             while sigterm_disposition() == initial {
                 std::thread::sleep(Duration::from_millis(1));
             }
-            // SAFETY: this signal is intentionally directed at the child with its handler installed.
+            // SAFETY: this signal is intentionally directed at the child once it is armed.
             unsafe { libc::raise(libc::SIGTERM) };
         })
     }
@@ -77,7 +77,8 @@ mod integration {
     #[test]
     fn sigterm_has_default_action_after_signal_stop() {
         if std::env::var(CHILD).is_ok() {
-            let raiser = raise_sigterm_after_handler_install();
+            let raiser = raise_sigterm_after_arming();
+            arm_stop_signal();
             assert_eq!(wait_for_stop_signal(&|| None), "SIGTERM");
             raiser.join().unwrap();
             write_marker();
@@ -94,6 +95,7 @@ mod integration {
     #[test]
     fn sigint_has_default_action_after_requested_stop() {
         if std::env::var(CHILD).is_ok() {
+            arm_stop_signal();
             let reason = wait_for_stop_signal(&|| Some("install changed"));
             assert_eq!(reason, "install changed");
             write_marker();
@@ -107,7 +109,7 @@ mod integration {
         );
     }
 
-    /// Set for child processes: the wait installs process-wide signal handlers, so these tests run it
+    /// Set for child processes: arming installs process-wide signal handlers, so these tests arm and wait
     /// in a child rather than in the parent process shared by the tests.
     const CHILD: &str = "CCTING_STOP_SIGNAL_CHILD";
 
@@ -116,7 +118,8 @@ mod integration {
         if std::env::var(CHILD).is_err() {
             return;
         }
-        let raiser = raise_sigterm_after_handler_install();
+        let raiser = raise_sigterm_after_arming();
+        arm_stop_signal();
         assert_eq!(wait_for_stop_signal(&|| None), "SIGTERM");
         raiser.join().unwrap();
     }
@@ -126,6 +129,7 @@ mod integration {
         if std::env::var(CHILD).is_err() {
             return;
         }
+        arm_stop_signal();
         assert_eq!(
             wait_for_stop_signal(&|| Some("install changed")),
             "install changed"
