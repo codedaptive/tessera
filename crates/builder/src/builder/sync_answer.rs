@@ -4,8 +4,9 @@ use serde::{Deserialize, Serialize};
 
 use super::BuildAnswer;
 
-/// What a sync did, on the wire: `SyncResult`'s flags, counts, sorted path lists and warnings field for field, its
-/// re-extraction as a `BuildAnswer`. Built only by `From<&SyncResult>`, so the index types need no serde.
+/// What a sync did, on the wire: `SyncResult`'s flags, counts, path lists (`failed` sorted, `added` and `modified` in
+/// candidate order) and warnings field for field, its re-extraction as a `BuildAnswer`. Built only by
+/// `From<&SyncResult>`, so the index types need no serde.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SyncAnswer {

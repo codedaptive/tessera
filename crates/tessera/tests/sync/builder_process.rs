@@ -30,8 +30,8 @@ use ::builder::SystemClock;
 use ::builder::BUILDER_QUEUE_FILENAME;
 
 use crate::builder_process_support::{
-    builder_log, builder_pid_file, client_options, index, job_ended_ok, process_options, queue_lease_free,
-    spawn_builder, wait_until, writer_pid, BUILDER_STATE_DIR, LIMIT,
+    builder_log, builder_pid_file, client_options, force_kill, index, job_ended_ok, process_options,
+    queue_lease_free, spawn_builder, wait_until, writer_pid, BUILDER_STATE_DIR, LIMIT,
 };
 use crate::support::{temp_tree, write};
 use crate::test_child::TestChild;
@@ -67,6 +67,7 @@ fn rit_the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
     assert_eq!(builder_pid_file(&state), None);
 }
 
+#[cfg(unix)]
 #[test]
 fn rit_a_killed_builder_is_restarted_answers_the_request_that_waited_and_holds_the_roots_again() {
     let tree = temp_tree("builder-process-kill");
@@ -137,10 +138,10 @@ fn zit_index_in_uses_the_requested_folder_and_quiet_flag() {
 // For the child waits, the watchdog attempts a kill on timeout so a blocked read or wait can return and fail.
 const CHILD_HANG: Duration = Duration::from_secs(600);
 
-/// Attempts to send SIGKILL to `pid` once `bound` passes with nothing sent on the returned sender and the sender
-/// still alive; a send or a drop cancels it. Returns the watchdog thread, whose result says whether it attempted the
-/// kill, and a receiver that disconnects as the thread ends, so a test can bound its wait before joining
-/// (`JoinHandle::join` takes no timeout).
+/// Attempts to force-kill `pid` (`kill -9` on unix, `taskkill /F` on windows) once `bound` passes with nothing
+/// sent on the returned sender and the sender still alive; a send or a drop cancels it. Returns the watchdog thread,
+/// whose result says whether it attempted the kill, and a receiver that disconnects as the thread ends, so a test can
+/// bound its wait before joining (`JoinHandle::join` takes no timeout).
 fn kill_after(pid: u32, bound: Duration) -> (mpsc::Sender<()>, JoinHandle<bool>, mpsc::Receiver<()>) {
     let (cancel, cancelled) = mpsc::channel();
     let (finished, ended) = mpsc::channel::<()>();
@@ -148,7 +149,7 @@ fn kill_after(pid: u32, bound: Duration) -> (mpsc::Sender<()>, JoinHandle<bool>,
         let _finished = finished;
         if let Err(RecvTimeoutError::Timeout) = cancelled.recv_timeout(bound) {
             eprintln!("hang guard: child pid {pid} neither answered nor exited in {bound:?}; killing it");
-            let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
+            force_kill(pid);
             return true;
         }
         false

@@ -90,8 +90,9 @@ fn leave_building(shared: &ServiceShared, key: &HoldKey) {
 
 /// The cold build of the index layer `root` (its key `key`) whose index was dropped, while the caller holds `key` in
 /// `building`: with `CODEGRAPH_NO_AUTO_SEED` set to `1` in the service's `env` (read with no lock held) nothing is
-/// built and it answers `none`, as `ensure_root` does with seeding off; else `cold_build_root` for the root's own key,
-/// never an indexed ancestor's. No seed: the root has a layer file, so a copy from a sibling never applies.
+/// built and it answers `none`, never holding an indexed ancestor as `ensure_root` does with seeding off (`rehold_root`
+/// then frees both pid files and takes the root out of `building`, unheld); else `cold_build_root` for the root's own
+/// key, never an indexed ancestor's. No seed: the root has a layer file, so a copy from a sibling never applies.
 fn cold_build_dropped_root(shared: &ServiceShared, root: &Path, key: HoldKey) -> EnsureOutcome {
     if (shared.options.env)("CODEGRAPH_NO_AUTO_SEED").as_deref() == Some("1") {
         return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };

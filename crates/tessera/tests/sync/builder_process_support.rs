@@ -1,6 +1,6 @@
 //! The builder process for the builder-process tests: this test binary run again on
 //! `builder_process::rit_builder_child`, which calls `run_builder` on its stdin and stdout, and the client options that
-//! start it that way.
+//! start it that way, with the polling, kill and log helpers the builder tests share.
 
 use std::ffi::OsString;
 use std::path::Path;
@@ -107,6 +107,14 @@ pub fn wait_for(check: impl Fn() -> bool) -> bool {
         std::thread::sleep(Duration::from_millis(25));
     }
     true
+}
+
+/// Force-kills `pid` (`kill -9` on unix, `taskkill /F` on windows), the status ignored: a hang guard's best effort.
+pub fn force_kill(pid: u32) {
+    #[cfg(unix)]
+    let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
+    #[cfg(windows)]
+    let _ = Command::new("taskkill").args(["/F", "/PID", &pid.to_string()]).status();
 }
 
 // The builder's QueueKit drain lease: QueueKit names it `<stream>.drain.lease`, and the builder's stream is

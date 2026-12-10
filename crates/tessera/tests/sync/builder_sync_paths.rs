@@ -1,7 +1,6 @@
 //! Named-path sync through a real builder process, including scope refusals and a foreign writer.
 
 use std::path::Path;
-use std::process::Command;
 use std::sync::mpsc;
 use std::time::Duration;
 
@@ -10,12 +9,15 @@ use ::builder_process::{BuilderClient, BuilderClientOptions};
 use ::store::{location::database_path, Store};
 use ::watch_sync::WatchSyncError;
 
-use crate::builder_process_support::{builder_log, client_options, index, writer_pid, BUILDER_NO_WATCH, LIMIT};
+use crate::builder_process_support::{
+    builder_log, client_options, force_kill, index, wait_until, writer_pid, BUILDER_NO_WATCH, LIMIT,
+};
 use crate::builder_service_support::OtherBuilder;
 use crate::support::{snapshot, temp_tree, write};
 use crate::test_client::TestClient;
 
-// No live watcher: a watcher's own sync of an edited file would race the named-path request under test.
+// Disable the watcher where its own sync would race exact counts, job assertions or the rows of an edited file the
+// request does not name.
 fn unwatched(state: &Path) -> BuilderClientOptions {
     let mut options = client_options(state, LIMIT);
     options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
@@ -32,7 +34,7 @@ fn sync(client: &BuilderClient, root: &str, paths: &[String]) -> Result<PathsSyn
     let (cancel, cancelled) = mpsc::channel::<()>();
     let watchdog = std::thread::spawn(move || {
         if matches!(cancelled.recv_timeout(Duration::from_secs(600)), Err(mpsc::RecvTimeoutError::Timeout)) {
-            let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
+            force_kill(pid);
             true
         } else {
             false
@@ -59,6 +61,28 @@ fn zit_named_change_is_fresh_on_return() {
     assert_eq!(sync(client, &root, &["src/a.rs".into()]), Ok(PathsSync {
         accepted: vec!["src/a.rs".into()], refused: vec![], changed: 1,
     }));
+    let store = Store::open_reader(&database_path(&repo)).unwrap();
+    assert!(store.nodes_by_name("fresh_a").unwrap().iter().any(|node| node.file_path == "src/a.rs"));
+    assert!(store.nodes_by_name("old_a").unwrap().is_empty());
+}
+
+/// A live watcher's sync may race the named request, but the store must be fresh when it returns.
+#[test]
+fn zit_named_change_is_fresh_on_return_with_a_live_watcher() {
+    let tree = temp_tree("builder-sync-paths-live-watcher");
+    let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
+    write(&repo, "src/a.rs", "pub fn old_a() {}\n");
+    index(&repo);
+    let root = repo.to_string_lossy().into_owned();
+    let guard = TestClient::start(client_options(&state, LIMIT));
+    let client = guard.client.as_ref().unwrap();
+    held(client, &root);
+    assert!(wait_until(|| client.freshness(&root).is_some_and(|f| f.watching)), "the live watcher is on");
+
+    write(&repo, "src/a.rs", "pub fn fresh_a() {}\n");
+    let result = sync(client, &root, &["src/a.rs".into()]).unwrap();
+    assert_eq!(result.accepted, vec!["src/a.rs"]);
+    assert!(result.refused.is_empty());
     let store = Store::open_reader(&database_path(&repo)).unwrap();
     assert!(store.nodes_by_name("fresh_a").unwrap().iter().any(|node| node.file_path == "src/a.rs"));
     assert!(store.nodes_by_name("old_a").unwrap().is_empty());

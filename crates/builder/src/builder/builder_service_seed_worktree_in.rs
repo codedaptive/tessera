@@ -13,7 +13,7 @@ impl BuilderService {
     /// process. Blocks until the seed, cold build or discard already under way for the root in that folder has ended;
     /// if a discard's caller queued a seed or cold build for it, it also waits for that job, then answers. It never
     /// queues a cold build. As for every job this service runs, the caller holds the state folder's `builder.pid`
-    /// (`BuilderService::start`); a process with no builder running uses `BuilderClient::seed_worktree`, whose builder
+    /// (`BuilderService::start`); a process with no builder running uses `BuilderClient::seed_worktree_in`, whose builder
     /// process takes it.
     pub fn seed_worktree_in(&self, project_path: &Path, folder: Option<&str>) -> SeedOutcome {
         seed_worktree(&self.shared, project_path, folder)

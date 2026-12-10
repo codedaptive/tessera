@@ -1,9 +1,9 @@
 //! `release_hold`: let go of a root's hold, freeing `writer.pid` or keeping it (what `release_root` and `close_held_root` call).
 
 use std::path::Path;
-use std::sync::Arc;
 use std::time::Duration;
 
+use super::close_released_store::close_released_store;
 use super::hold_key::HoldKey;
 use super::service_shared::ServiceShared;
 use super::stop_watch::stop_watch;
@@ -57,19 +57,7 @@ pub(super) fn release_hold(shared: &ServiceShared, key: &HoldKey, free_writer: b
         stop_watch(shared, watch);
     }
     drop(search);
-    let closed = match store.map(Arc::try_unwrap) {
-        Some(Ok(store)) => {
-            if let Err(e) = store.close() {
-                shared.log(&format!("closing the index of {}: {e}", key.root));
-            }
-            true
-        }
-        Some(Err(_)) => {
-            shared.log(&format!("the index of {} is still open elsewhere; it closes when that ends", key.root));
-            false
-        }
-        None => true,
-    };
+    let closed = close_released_store(shared, &key.root, store);
     if owner && free_writer {
         release_writer_lock_in(Path::new(&key.root), key.folder.as_deref(), WRITER_LOCK_FILE);
     }

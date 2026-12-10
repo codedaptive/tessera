@@ -60,6 +60,7 @@ mod caught_up;
 mod clean_up_queue;
 mod claim_init_root;
 mod close_held_root;
+mod close_released_store;
 mod cold_build_delay;
 mod cold_build_delay_wait;
 mod cold_build_job;
@@ -241,6 +242,8 @@ mod clean_up_queue_tests;
 mod claim_init_root_tests;
 #[cfg(test)]
 mod close_held_root_tests;
+#[cfg(test)]
+mod close_released_store_tests;
 #[cfg(test)]
 mod build_outcome_tests;
 #[cfg(test)]

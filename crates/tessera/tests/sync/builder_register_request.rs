@@ -1,7 +1,6 @@
 //! Registration through a real builder holding a seeded worktree.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -15,7 +14,7 @@ use ::store::location::database_path;
 use ::store::{LayeredStore, Store};
 use ::watch_sync::WatchSyncError;
 
-use crate::builder_process_support::{builder_log, client_options, job_ended_ok, queue_lease_free, wait_until, writer_pid, BUILDER_NO_WATCH, LIMIT};
+use crate::builder_process_support::{builder_log, client_options, force_kill, job_ended_ok, queue_lease_free, wait_until, writer_pid, BUILDER_NO_WATCH, LIMIT};
 use crate::support::{git, snapshot, temp_tree, write, TempTree};
 use crate::test_client::TestClient;
 
@@ -76,7 +75,7 @@ fn hang_guard(pid: u32) -> Sender<()> {
     let (cancel, cancelled) = mpsc::channel();
     std::thread::spawn(move || {
         if let Err(RecvTimeoutError::Timeout) = cancelled.recv_timeout(Duration::from_secs(600)) {
-            let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
+            force_kill(pid);
         }
     });
     cancel

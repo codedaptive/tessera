@@ -27,7 +27,7 @@ use ::store::{Store, StoreError};
 
 /// Folds what landed at `root` into `store`, the base index: the paths changed between the commit the base records and
 /// the revision checked out now, plus the uncommitted paths it held, those dirty now and the paths of the wiped
-/// zero-node rows `fold_start` heals, are synced with `sync_project_with_store_counted` (the project's scan config, and
+/// zero-node rows `fold_start` heals (before its fold mark is written), are synced with `sync_project_with_store_counted` (the project's scan config, and
 /// `search`, the caller's search writer, fed), as a whole-tree reconcile when one of them is a scope file or, on a resumed
 /// fold, the scope digest read at the fold's start differs from the base's (server spec rule 11); then the landed revision is
 /// recorded, with that digest and the walk's not-indexed counts (server spec rule 46) after a whole-tree reconcile.
@@ -39,10 +39,10 @@ use ::store::{Store, StoreError};
 /// leaves both set; `base_claim`, through `catch_up_overlay` and the builder's `read_layer_currency`, reads the fold
 /// mark as a moved base and the incomplete mark as a job under way. The next `fold_in` syncs the same paths again. The
 /// sync runs with `options.git` off, since this function owns the git keys, and as a job step (`job_step`), since the
-/// fold is one job, begun before its first row write (server spec rules 52 and 56): by `fold_start` when it resumes a
-/// fold or heals a row, else by the sync's `step_begin` hook, which right before the sync's first row write begins the
-/// job (`Store::begin_index_job`) and then writes the fold mark (`write_fold_mark`), so a fold cut short after its first
-/// row leaves the base incomplete and the mark it folds again from (rule 56). `fold_stamp` then finishes a begun fold's
+/// fold is one job, begun before its first row write (server spec rules 52 and 56): by the fold `fold_start` resumes
+/// (it set the incomplete mark) or by `fold_start` when it heals a row, else by the sync's `step_begin` hook, which
+/// right before the sync's first row write begins the job (`Store::begin_index_job`) and then writes the fold mark
+/// (`write_fold_mark`), so a fold cut short after its first row leaves the base incomplete and the mark it folds again from (rule 56). `fold_stamp` then finishes a begun fold's
 /// job; a fold whose sync wrote no row is never begun, and its stamp is one write with no mark and no raised write
 /// count, which also clears a copied-in mark (server spec rule 55). A failed or cancelled sync of a fold never begun
 /// leaves nothing of the fold's written.

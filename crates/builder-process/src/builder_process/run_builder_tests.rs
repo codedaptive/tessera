@@ -81,8 +81,6 @@ fn signal_handler_child(name: &str) {
     let status = loop {
         if let Some(status) = child.0.try_wait().unwrap() { break status; }
         if Instant::now() >= deadline {
-            let _ = child.0.kill();
-            let _ = child.0.wait();
             panic!("signal handler child did not exit\n{}", std::fs::read_to_string(&output_path).unwrap());
         }
         std::thread::sleep(Duration::from_millis(25));

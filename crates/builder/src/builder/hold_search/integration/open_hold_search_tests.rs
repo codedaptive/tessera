@@ -65,8 +65,9 @@ fn rit_a_sidecar_that_cannot_open_is_a_sidecar_failure_never_silent() {
     // A folder where the sidecar file should be: SQLite cannot open it.
     std::fs::create_dir_all(search_sidecar_path(&db)).unwrap();
     let store = Store::open_writer(&db).unwrap();
-    // A writer that opens its sidecar at `open` meets the folder there (the warning); one that opens nothing until
-    // its first write meets it at that write. Either way the failure is a sidecar one, and never silent.
+    // `SearchWriter::open` keeps no connection and creates nothing, but looks at an existing sidecar read-only: if that
+    // refuses the folder, the warning; else the writer meets the folder at its first write, which opens the sidecar.
+    // Either way the failure is a sidecar one, and never silent.
     let failure = match open_hold_search(&store, &db) {
         (_, Some(warning)) => warning,
         (Some(mut writer), None) => writer.rebuild(&[]).expect_err("the first write meets the folder"),
