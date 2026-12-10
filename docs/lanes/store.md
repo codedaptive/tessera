@@ -5,7 +5,7 @@
 - the format: tables and indexes as a Kit `SchemaDeclaration`, its kit id and version;
 - `Store`: opening the index as the one writer (the builder) or as a reader (the server), batched writes in one
   transaction, the lookups other lanes need, deleting a file's rows for a sync, parking failed references, counts;
-- where the index file is (`<project>/.ccting/tessera.db`, `CCTING_DIR`, the WSL rule) and how it is
+- where the index file is (`<project>/.ccting/ccting.db`, `CCTING_DIR`, the WSL rule) and how it is
   discarded;
 - the mapping between `crate::shared` types and column values, and the tails failed references are parked under.
 
@@ -383,7 +383,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `BASE_CONTENT_REVISION_KEY` (`LayeredStore::create` writes `LAYER_KIND_KEY` and `BASE_CONTENT_REVISION_KEY`;
   `write_batch_pinned` and `write_batch_with_metadata` rewrite the pin in an overlay write transaction, and
   `set_metadata` on a `LayeredStore` or its `into_store` handle refuses it with `StoreError::PinBySetMetadata`).
-- `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
+- `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`ccting.db`),
   `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-49):
   `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
   `has_schemaless_db(project_root) -> bool`, `has_foreign_db_file(project_root) -> bool`,
@@ -627,7 +627,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - an absent optional is NULL (an edge's coordinates are the exception);
   - JSON is compact, keeps its key order, and reads as `None` when empty, malformed or of the wrong shape;
   - unknown enum text is `RowError::UnknownValue`.
-- **The index file is `tessera.db`,** never the fork's `codegraph.db`, so both tools can index one project side by
+- **The index file is `ccting.db`,** never the fork's `codegraph.db`, so both tools can index one project side by
   side.
 
 ## Name-substring index

@@ -596,7 +596,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
    done (the fork's server reads `seeded` as `ready`), `building` while it is still queued or running, and `none`
    if the copy failed, naming the worktree unless another process gave it an index meanwhile (seed.ts:1080, :1091;
    `seed_or_build.rs`): never a cold build, and the next call tries the copy again. A registered index layer, even one nested under a registered overlay, never takes the copy-in path and gets its own cold build. When the nearest folder at or above the path with a layer record has an overlay record, that folder is held instead (`seed_or_build_with.rs`). A registered layer root with no index never holds an indexed ancestor (server SPEC rule 11; `ensure_root.rs`). The copy takes the search sidecar
-   (`tessera-search*.db`) with `tessera.db` from the same fenced snapshot (`seed/fenced_snapshot.rs`,
+   (`ccting-search*.db`) with `ccting.db` from the same fenced snapshot (`seed/fenced_snapshot.rs`,
    `seed/stage_search_sidecar.rs`), all or nothing: only when every sidecar file's WAL is empty before and after its copy;
    otherwise the seed installs no sidecar, and the target's first sync job rebuilds it from the store: `SearchWriter::open`
    creates no file, so the check finds none and rebuilds (`project_index/open_hold_search.rs`). The sidecar is installed before the database

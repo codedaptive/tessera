@@ -366,7 +366,7 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 
 | Input | Purpose |
 |---|---|
-| `CCTING_STATE_DIR`, `XDG_STATE_HOME`, `HOME` | Explicit state directory; else `$XDG_STATE_HOME/tessera` when absolute; else `~/.local/state/tessera`. |
+| `CCTING_STATE_DIR`, `XDG_STATE_HOME`, `HOME` | Explicit state directory; else `$XDG_STATE_HOME/ccting` when absolute; else `~/.local/state/ccting`. |
 | `CCTING_MCP_TOOLS` | Launcher's tool allowlist, carried in the client hello. |
 | `CCTING_PROJECT_IDLE_TIMEOUT_MS` | Project idle close; default 10 minutes, zero disables idle close. The machine server never idle-closes a pinned root (`ccting project pin`). |
 | `CCTING_HOUSEKEEPING_INTERVAL_MS` | Machine server's housekeeping pass; default 60 s, zero runs no timer pass (fork `resolveHousekeepingIntervalMs`, teardown.ts:162-168). Read from the process env in `Daemon::start`, not through `ServeEnv`. With a builder, the start-up pinned-open pass still runs; a later pin waits for the next start. |
@@ -647,7 +647,7 @@ These are responsibility mappings, not claims that every fork feature is registe
 - **Selected database, process folder identity:** index maintenance names its data folder (the CLI's
   `CCTING_DIR`) to the builder, which discards, builds, takes the locks and checks identity on that folder's
   database. `read_index_identity` reads `database_path_in(root, process_index_folder())`, the
-  project's `tessera.db` in the process's own folder (`CCTING_DIR`; `.ccting`, or `.ccting-wsl` on a fresh
+  project's `ccting.db` in the process's own folder (`CCTING_DIR`; `.ccting`, or `.ccting-wsl` on a fresh
   WSL Windows-drive project, when unset). The copied-index rule probes that same folder; the `_at_path`/`_in` forms
   judge the folder the caller names. That is not whole-server identity parity, which stays an open point.
   PID-owned cleanup keeps the existing ownership rules, with no stronger replacement-file guarantee. The
