@@ -18,9 +18,10 @@ use ::tool_support::handlers::{answer_json_in_one_state, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
 
 /// Answers `rel`, an index key inside the root with no bytes on disk, with a null hash and no imports. A path the
-/// index still holds a record for is stale whatever the ignore rules now say (rule 35 is only for a file the index
-/// does not hold). A path it does not hold that Tessera does not index (`indexes_path`) answers `not_indexed`, never
-/// stale (rule 35). A path whose language, from its name, is other than Rust or Python answers `unsupported` (rule
+/// index still holds a record for is never answered `not_indexed`, whatever the ignore rules now say (rule 35 is only
+/// for a file the index does not hold). A path it does not hold that Tessera does not index (`indexes_path`) answers
+/// `not_indexed`, never stale (rule 35). A path whose language, from its name, is other than Rust or Python answers
+/// `unsupported` (rule
 /// 57). Otherwise, when the index holds a record for it and `fresh_sync` is lent, the root is caught up once. The
 /// record that sets `stale` is looked up in the one state of the index the answer is given in (rule 54), as the
 /// answer's used file, so a record that outlasts the catch-up gives completeness `stale` and `staleFiles` (rules 53

@@ -25,11 +25,12 @@ use std::path::Path;
 /// `python` answers `unsupported`, with the index state it is given in. A path that leaves the root (`inside_root`)
 /// answers `not_found` with the file as asked. Otherwise, when `fresh_sync` is lent and the file is stale, the root
 /// is caught up once (rule 57): the index holds a record and the file differs from it on disk or is gone from disk
-/// (`is_stale`), or it holds none and the file is on disk and Tessera indexes it (`indexes_path`). The answer then names the file
-/// by its index key, with the hash of its disk bytes read after that catch-up (null when it is not on disk), read in
-/// one state of the index: a file on disk that the index reads, or that Tessera would index, as another language
-/// answers `not_found`; any other file answers `module_path_json` of `module_path` over the index and the disk. A
-/// file with no record that Tessera does not index also carries `not_indexed` (rule 35). A rust or python answer for
+/// (`is_stale`), or it holds none and the file is on disk and Tessera indexes it (`indexes_path`). The answer then
+/// names the file by its index key, with the hash of its disk bytes read after that catch-up (null when it is not on
+/// disk), read in one state of the index: a file on disk that the index reads, or that Tessera would index, as
+/// another language answers `not_found`; any other file answers `module_path_json` of `module_path` over the index
+/// and the disk. A file with no record that Tessera does not index also carries `not_indexed` (rule 35). A rust or
+/// python answer for
 /// a file on disk, its `not_found` for another language included, carries `files`, `files_json` of the file in the
 /// same state, as the last of its own keys (before `completeness`, `indexState` and `staleFiles`); `unsupported`, the
 /// miss outside the root and the answer for a file not on disk carry none. Every answer that names the file uses its
