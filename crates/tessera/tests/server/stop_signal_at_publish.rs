@@ -27,9 +27,9 @@ fn zit_a_sigterm_right_after_the_lock_appears_removes_the_lock_and_socket() {
         let mut server = ServerChild(
             Command::new(env!("CARGO_BIN_EXE_ccting"))
                 .args(["serve", "--mcp"])
-                .env("CODEGRAPH_DAEMON_INTERNAL", "1")
-                .env("CODEGRAPH_STATE_DIR", &state.path)
-                .env_remove("CODEGRAPH_NO_DAEMON")
+                .env("CCTING_DAEMON_INTERNAL", "1")
+                .env("CCTING_STATE_DIR", &state.path)
+                .env_remove("CCTING_NO_DAEMON")
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
