@@ -12,14 +12,17 @@ use ::resolve_base::paths::normalize_path;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 use ::shared::Node;
+use ::strip_comments::blank_rust_code;
 
 const INCLUDE: &str = "include!(";
 
-/// The byte column and string literal of each `include!("…")` on `line`. An argument that is not one plain literal
+/// The byte column and string literal of each `include!("…")` on a line: `masked` is the line with comments and
+/// string contents blanked, `line` the line as written, the same length. A match is taken from `masked`, so only a live
+/// invocation counts, and its literal is read from `line` at the same column. An argument that is not one plain literal
 /// (`include!(concat!(…))`, `include!(env!(…))`) names no file the line can tell.
-fn included_paths(line: &str) -> impl Iterator<Item = (usize, &str)> {
-    line.match_indices(INCLUDE).filter_map(move |(at, _)| {
-        let before = line[..at].bytes().next_back();
+fn included_paths<'a>(masked: &'a str, line: &'a str) -> impl Iterator<Item = (usize, &'a str)> {
+    masked.match_indices(INCLUDE).filter_map(move |(at, _)| {
+        let before = masked[..at].bytes().next_back();
         if before.is_some_and(|c| c.is_ascii_alphanumeric() || c == b'_') {
             return None;
         }
@@ -31,18 +34,19 @@ fn included_paths(line: &str) -> impl Iterator<Item = (usize, &str)> {
 
 /// Each file `file_path` pastes in with `include!("…")`, normalized (the literal is relative to the including file's
 /// directory), with the inline module the `include!` sits in (`None` for the file's top level), read once per memo.
-/// A `//` comment line includes nothing.
+/// Only live invocations count: comments and string literals are blanked before the scan.
 fn rust_includes_of(file_path: &str, cx: RustCx) -> Arc<Vec<(String, Option<usize>)>> {
     if let Some(hit) = cx.memo.includes.get(file_path) {
         return hit;
     }
     let uses = rust_uses_of(file_path, cx);
     let includes = rust_lines_of(file_path, cx).map_or_else(Vec::new, |lines| {
-        lines
-            .iter()
+        let masked = blank_rust_code(&lines.join("\n"));
+        masked
+            .split('\n')
+            .zip(lines.iter())
             .enumerate()
-            .filter(|(_, l)| !l.trim_start().starts_with("//"))
-            .flat_map(|(i, l)| included_paths(l).map(move |(at, p)| (i, at, p)))
+            .flat_map(|(i, (m, l))| included_paths(m, l).map(move |(at, p)| (i, at, p)))
             .map(|(i, at, p)| {
                 let offset = uses.line_starts.get(i).copied().unwrap_or(0) + at;
                 // `<file>/..` is the file's directory once normalized, at the root too.

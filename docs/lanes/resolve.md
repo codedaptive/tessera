@@ -220,7 +220,8 @@ Rust scope resolution (`resolve-rust-scope`) is implemented: Cargo crate/depende
 uses, module and re-export walking, prelude and private-item scope, renamed imports, and module-path resolution at 0.9
 by import. A bare Rust name reaches a module-level item of a file that a string-literal `include!("…")` names, with the
 path taken from the including file's folder, when the `include!` sits in the reference's own inline module. Such an
-item counts as that module's, private or not, with no `use`-shadowing check (`is_rust_included_item`).
+item counts as that module's, private or not, with no `use`-shadowing check (`is_rust_included_item`). An `include!` inside a comment or a string
+literal does not count.
 A file the regular module rules don't place, and that exactly one `#[path = "…"] mod name;` loads, belongs to the
 module and crate of that declaring file, so module walks, `super::`, `crate::` and private-item visibility see it there
 (`resolve-r18-rust-path-claim`, `rust_path_claim.rs`). A file the regular rules place keeps that placement whatever
@@ -708,8 +709,8 @@ to both products, it brings its guards.
   its project supertypes supply (`swift_supertype_chain`, read from the context's supertype edges), never by name
   alone; only declarations in a module the caller sees (own module, imports, `@_exported` re-exports); a static call
   whose member is external gives a `references` edge to the type (`unresolved_type_member_edges`).
-- `swift/labels/` argument labels: a call's labels against a parameter list, the overload a `Type.member(…)` or a
-  self-call's labels pick; `call_site_text`, a call site's text from its column (UTF-16 units,
+- `swift/labels/` argument labels: a call's labels against a parameter list, the overload the labels of any Swift
+  `calls` reference pick, whatever shape the call has; `call_site_text`, a call site's text from its column (UTF-16 units,
   as references store it) over up to a dozen lines. A Swift call moves to the one same-owner method or function whose
   parameter labels fit the call's argument labels, when the target's own list does not fit (`retarget_swift_overload`).
   Its siblings are in its own file, or in another file of the reference's or the target's SwiftPM module that the

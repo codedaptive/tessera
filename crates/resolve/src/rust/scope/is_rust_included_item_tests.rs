@@ -18,7 +18,7 @@ fn an_item_is_included_only_through_a_live_include_of_its_file_by_a_plain_litera
     let p = RustCaller {
         ctx: rust_project(&[
             ("Cargo.toml", "[package]\nname = \"app\"\n"),
-            ("src/lib.rs", "pub mod a; pub mod b; pub mod c; pub mod d; pub mod e; pub mod f; pub mod g; pub mod h;\n"),
+            ("src/lib.rs", "pub mod a; pub mod b; pub mod c; pub mod d; pub mod e; pub mod f; pub mod g; pub mod h; pub mod i; pub mod j; pub mod k; pub mod l; pub mod m; pub mod n;\n"),
             (CONSTS, "pub fn checksum(bytes: &[u8]) -> u8 { bytes[0] }\n"),
             (FRAME, "pub struct Frame;\nimpl Frame { pub fn checksum(&self) -> u8 { 0 } }\n"),
             ("src/generated/other.rs", "pub fn unrelated() {}\n"),
@@ -30,6 +30,12 @@ fn an_item_is_included_only_through_a_live_include_of_its_file_by_a_plain_litera
             ("src/f.rs", "include!(\"../src/./generated/frame_consts.rs\");\nfn f() { checksum(&[]); }\n"),
             ("src/g.rs", "mod inner { include!(\"generated/frame_consts.rs\"); }\nfn f() { checksum(&[]); }\n"),
             ("src/h.rs", "mod inner {\ninclude!(\"generated/frame_consts.rs\");\nfn f() { checksum(&[]); }\n}\n"),
+            ("src/i.rs", "fn x() {} // include!(\"generated/frame_consts.rs\");\nfn f() { checksum(&[]); }\n"),
+            ("src/j.rs", "/*\ninclude!(\"generated/frame_consts.rs\");\n*/\nfn f() { checksum(&[]); }\n"),
+            ("src/k.rs", "/* outer /* inner */ include!(\"generated/frame_consts.rs\"); */\nfn f() { checksum(&[]); }\n"),
+            ("src/l.rs", "include!(\"generated/frame_consts.rs\"); // pastes the consts\nfn f() { checksum(&[]); }\n"),
+            ("src/m.rs", "const S: &str = r#\"include!(\"generated/frame_consts.rs\")\"#;\nfn f() { checksum(&[]); }\n"),
+            ("src/n.rs", "/* note */\ninclude!(\"generated/frame_consts.rs\");\nfn f() { checksum(&[]); }\n"),
         ]),
     };
     let memo = RustMemo::default();
@@ -48,6 +54,12 @@ fn an_item_is_included_only_through_a_live_include_of_its_file_by_a_plain_litera
         ("a path with `.` and `..` segments", "src/f.rs", 2, &consts, true),
         ("an include inside `mod inner`, the reference at file level", "src/g.rs", 2, &consts, false),
         ("an include and the reference both inside `mod inner`", "src/h.rs", 3, &consts, true),
+        ("trailing line comment", "src/i.rs", 2, &consts, false),
+        ("multiline block comment", "src/j.rs", 4, &consts, false),
+        ("nested block comment", "src/k.rs", 2, &consts, false),
+        ("live include before comment", "src/l.rs", 2, &consts, true),
+        ("include in string", "src/m.rs", 2, &consts, false),
+        ("live include after block comment", "src/n.rs", 3, &consts, true),
     ];
     for (case, file, line, candidate, expected) in rows {
         let r = uref("f", "checksum", CALLS, file, Language::Rust, line);
