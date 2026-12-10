@@ -17,11 +17,11 @@ pub const NOT_INDEXED: &str =
 ///
 /// For a regular file on disk, the answer is discovery's: `would_index` with the project's scan config
 /// (`load_scan_config(root)`), so ignore rules, `exclude` patterns and custom extensions all count. That costs one
-/// scan of the root per call; the callers ask only for a file the index holds no record for, so the scan runs only
-/// on that path. For a path with no regular file behind it, `would_index` answers `Missing` or `NotAFile` and cannot
-/// say whether the file would be indexed, so the answer is `is_source_file` with no custom extensions and `root` as
-/// the project root: by the path, and for a Shopify theme's `templates/` or `sections/` JSON file, by the theme
-/// folders under `root`.
+/// scan of the root per call; the callers ask about a file on disk only when the index holds no record for it, so the
+/// scan runs only on that path. For a path with no regular file behind it, `would_index` answers `Missing` or
+/// `NotAFile` and cannot say whether the file would be indexed, so the answer is `is_source_file` with no custom
+/// extensions and `root` as the project root: by the path, and for a Shopify theme's `templates/` or `sections/` JSON
+/// file, by the theme folders under `root`.
 pub fn indexes_path(root: &Path, rel: &str) -> bool {
     if !root.join(rel).is_file() {
         return is_source_file(rel, None, Some(root));
