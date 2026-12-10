@@ -61,6 +61,22 @@ fn zit_xiu_imports_unindexed_on_disk() {
     assert_eq!(result.as_object().unwrap().keys().map(String::as_str).take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles")).last(), Some("files"));
 }
 
+#[test]
+fn zit_xiu_imports_ignored_on_disk() {
+    let repo = Repo::new();
+    std::fs::write(repo.dir.path.join(".gitignore"), "ignored/\n").unwrap();
+    std::fs::create_dir_all(repo.dir.path.join("ignored")).unwrap();
+    std::fs::write(repo.dir.path.join("ignored/x.rs"), "use a::b;\n").unwrap();
+    let args = json!({"file":"ignored/x.rs"});
+    let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
+    assert_eq!(result["file"], "ignored/x.rs");
+    assert_hash(&result["hash"]);
+    assert_eq!(result["stale"], false, "{result}");
+    assert_eq!(result["not_indexed"], ::tool_support::handlers::xiu::NOT_INDEXED);
+    assert_eq!(result["imports"], json!([]));
+    assert_eq!(result["files"], json!([{"file":"ignored/x.rs","hash":result["hash"],"stale":false}]), "{result}");
+}
+
 fn assert_unsupported(result: &Value) {
     assert_eq!(result["unsupported"], "not supported for javascript yet", "{result}");
     assert!(result["indexState"].is_array(), "{result}");
