@@ -28,6 +28,16 @@ Answers reported and not judged are those whose output text is not compared (MIS
 burndown counts 64 of 64 core answers matched. The count is unchanged from `7a685228`, where the v0.1.0 scorecard
 took it: the three resolution fixes below change none of these answers.
 
+## Speed
+
+MISSION, Done item 4: a cold index of mootx01-ce (2,852 files) by the release build with default settings, Ting
+and the fork run back to back on the same clone and machine. Measured at `7a685228`, receipt `cd47acf3`:
+
+| | First run | Second run | Total | Peak memory |
+|---|---|---|---|---|
+| Ting | 35.1 s | 32.5 s | 67.6 s | 1.89 GB, 1.75 GB |
+| CodeGraph (the fork) | 57.2 s | 70.3 s | 127.4 s | 2.49 GB, 2.28 GB |
+
 ## Correct answers
 
 Measured against 12 labelled example repos covering four kinds of hard case: ambiguous names, dynamic dispatch,

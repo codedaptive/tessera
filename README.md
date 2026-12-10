@@ -1,3 +1,5 @@
+<img src="docs/assets/ting-hero.png" alt="Code Chi Ting: ask your codebase anything, get the answer in one call. Callers, impact and symbols, instantly." width="100%">
+
 <div align="center">
 
 # Ting
@@ -8,13 +10,185 @@
 
 Ting reads a codebase and answers questions about it: where a symbol is defined, what calls it, what a change
 would reach, and which tests cover a file. It builds an index of the code once, keeps it in a `.codegraph/` folder
-inside the project, and answers from that index on the command line and as MCP tools.
+inside the project, and answers from that index on the command line and as MCP tools. An agent asks Ting where it
+would otherwise search text and open file after file.
 
-It is a Rust rewrite of [CodeGraph](https://github.com/colbymchenry/codegraph), checked against it answer for
-answer: on the core answers, 0 of 68 differ ([the scorecards](docs/SCORECARD.md)). It is built for coding agents: an agent
-asks Ting where it would otherwise search text and read files.
+Ting is a Rust rewrite of [CodeGraph](https://github.com/colbymchenry/codegraph), checked against it answer for
+answer. Version 0.1.0 is released for macOS, Linux and Windows.
 
-Version 0.1.0 is released, with packages for macOS, Linux and Windows; see [Install](#install).
+## Why try it
+
+Measured, with the record for each number:
+
+- **Nearly twice as fast to index.** A cold index of mootx01-ce (2,852 files), release builds back to back on one machine:
+  Ting took 35.1 s and 32.5 s, CodeGraph 57.2 s and 70.3 s. That is 67.6 s against 127.4 s, at a peak of
+  1.9 GB of memory against 2.5 GB ([`docs/SCORECARD.md`](docs/SCORECARD.md#speed)).
+- **The same answers as CodeGraph.** Where a name is defined, what calls it, what it calls and what a change
+  reaches: 68 answers compared, 0 different ([`docs/SCORECARD.md`](docs/SCORECARD.md#parity)).
+- **More right answers on hard code.** On 12 example repos of ambiguous names, dynamic dispatch, generated code and
+  incomplete checkouts, labelled by hand before either tool ran: Ting finds 88 of 110 callers, 60 of 77 callees and
+  161 of 225 reach entries; CodeGraph finds 81, 54 and 144. Ting is right where CodeGraph is wrong in 88 cases, and
+  wrong where CodeGraph is right in 3 ([`docs/SCORECARD.md`](docs/SCORECARD.md#correct-answers)).
+- **It tells you when an answer may be incomplete, and why.** In those repos Ting names the reason in 56 of 56
+  cases; CodeGraph in 0.
+- **One native program.** No Node, no runtime to install. One server per machine answers every project and every
+  git worktree, and a new worktree gets its index copied from a sibling on its first question.
+
+## Get it
+
+### Homebrew (macOS and Linux)
+
+```bash
+brew install codedaptive/codechi/ccting
+```
+
+Homebrew checks the download against the SHA-256 the formula pins.
+
+### curl (macOS and Linux)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/codedaptive/ting/main/install.sh | sh
+```
+
+The script picks the build for your OS and architecture, checks its SHA-256 sum and the minisign signature on
+`checksums.txt` (it needs `minisign` on your `PATH`), and on macOS checks the Developer ID signature. It installs to
+`~/.ccting/bin` and links `ccting` into `~/.local/bin`, prints the installed version, and tells you how to put
+`~/.local/bin` on your `PATH` if it is not there.
+
+| Variable | Effect |
+|---|---|
+| `CCTING_VERSION` | Release tag to install, for example `v0.1.0` (default: the latest release) |
+| `CCTING_INSTALL_DIR` | Where the binary goes (default `~/.ccting/bin`) |
+| `CCTING_BIN_DIR` | Where the link goes (default `~/.local/bin`) |
+
+Run the same command again to upgrade.
+
+### Windows
+
+Download the script, read it, then run it; do not pipe it into the shell. `-ExecutionPolicy Bypass` applies to this
+one run only.
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+irm https://raw.githubusercontent.com/codedaptive/ting/main/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+It verifies `checksums.txt` and its signature, installs into `%LOCALAPPDATA%\ccting\bin` and adds that folder to your
+user `PATH`. Or take the zip by hand: `ccting-v0.1.0-windows-x64.zip` (or `-arm64`) from the
+[releases page](https://github.com/codedaptive/ting/releases) holds `ccting.exe`; check it as below and put it on
+your `PATH`.
+
+### Check a download by hand
+
+Every release on the [releases page](https://github.com/codedaptive/ting/releases) has builds for macOS and Linux
+(arm64 and x86_64, `.tar.gz`) and Windows (arm64 and x64, `.zip`), with `checksums.txt` and its minisign signature
+`checksums.txt.minisig`. In the folder you downloaded them to:
+
+```bash
+minisign -Vm checksums.txt -P RWSIt7W8ah5NvMXMLQ3+T2flXrQ+J6xoDxDrL62I+8iEkR04YIAlXa12
+shasum -a 256 -c checksums.txt --ignore-missing   # Linux: sha256sum -c checksums.txt --ignore-missing
+```
+
+The key is also in [`distribution/minisign.pub`](distribution/minisign.pub).
+
+### Remove it
+
+First `ccting uninstall`, which removes exactly what `ccting install` placed, if you ran it. Then:
+
+| Installed with | Remove with |
+|---|---|
+| Homebrew | `brew uninstall ccting` |
+| curl | `curl -fsSL https://raw.githubusercontent.com/codedaptive/ting/main/install.sh \| sh -s -- --uninstall` |
+| Windows script | `powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall` |
+
+`ccting uninit` in a project deletes that project's `.codegraph/` folder.
+
+## First success in five minutes
+
+In any git repository you have checked out:
+
+```bash
+ccting init -y .              # build the index into .codegraph/
+ccting status                 # what it holds; ends with "Index is up to date"
+ccting query <word>           # symbols whose names match
+ccting node <function>        # one symbol's source, with what calls it
+ccting callers <function>     # every caller, with file and line
+ccting impact <function>      # what changing it would reach
+ccting affected <file>        # the test files that reach a changed file
+```
+
+This is what it looks like on [sharkdp/fd](https://github.com/sharkdp/fd) at `5c8c805`, 30 files, on a Mac:
+
+```text
+$ ccting init -y .
+┌  Initializing CodeGraph
+│
+◆  Initialized in /home/you/fd
+│
+Scanning files...
+Parsing code...
+Resolving refs...
+Linking dynamic dispatch...
+│
+◆  Indexed 30 files
+│
+●  732 nodes, 2,478 edges in 1.6s
+│
+└  Done
+
+$ ccting callers build_regex_matcher
+Callers of "build_regex_matcher" (1):
+
+function build_regex_matcher (rust) — src/patterns.rs:145
+function    build_patterns
+  src/patterns.rs:99
+
+May be missing edges: 24 files not in the index
+Index: 5c8c8050820e7d52294023dacbf1b93b8be119ca write 1
+```
+
+Every answer ends with two lines. `Complete.` or `May be missing edges:` says whether anything could be missing
+from this answer, and why; here the 24 files are the repository's files that are not source code Ting parses
+(documents, licences, configuration). `Index:` names the commit and write the answer was read from.
+
+Ting prints CodeGraph's messages as CodeGraph wrote them, so its output says "CodeGraph" in places. That is Ting
+speaking. To give the same answers to an AI agent, see [Wire it into your agents](#wire-it-into-your-agents).
+
+## When it fails
+
+| What you see | Exit | Do this |
+|---|---|---|
+| `ccting: command not found` | 127, from your shell | Put `~/.local/bin` (curl), `%LOCALAPPDATA%\ccting\bin` (Windows) or your build's `target/release/` on your `PATH`, and open a new terminal |
+| `✗ CodeGraph not initialized in <folder>` | 1 | `ccting init -y .` in the project, or pass `-p <project>` |
+| `Refusing to initialize in / — it looks like the filesystem root.` (or your home folder) | 1 | Run `init` inside one project; `--force` if you mean it |
+| `error: unknown command '<word>'` or `error: missing required argument '<name>'` | 1 | `ccting --help`, or `ccting help <command>` |
+| `ccting checkpoint` prints `fresh=no` | 3 | The index is behind your files: `ccting sync`, or `ccting checkpoint --fresh` |
+| `ccting cycles` lists groups of files | 1 | That is its answer: those files import each other in a circle |
+
+`ccting status` in a folder with no index says `Not initialized` and `Run "ccting init" to initialize`, and exits 0.
+If indexing reports a lock left by a process that died, `ccting unlock` removes it.
+
+## Contribute
+
+A fresh clone builds with plain cargo. You need a stable Rust toolchain, a C compiler (the vendored grammars are
+C), `git` and network access: cargo fetches Moot's PersistenceKit, QueueKit and CorpusKit and `ccvcslib` from their
+public GitHub repositories by tag.
+
+```bash
+git clone https://github.com/codedaptive/ting
+cd ting
+cargo build --release --locked -p tessera --bin ccting   # the binary is target/release/ccting
+cargo test --locked -p name-segments                     # one crate's tests
+```
+
+A fresh clone of `main` at `8527ec1b` built this way in 6 min 53 s on a Mac, and `name-segments` passed its
+7 tests. Every crate is a folder under `crates/` with its own tests; `cargo test -p <crate>` runs them.
+
+To send a change: open an issue saying what you saw, then a pull request with the tests that prove the fix.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) says where a fix belongs, how the code is written and the `make` targets the
+maintainers use. Wrong answers are the most useful report: the command, what Ting said, what you expected, and the
+smallest code that shows it.
 
 ## Who it is for
 
@@ -34,94 +208,21 @@ Version 0.1.0 is released, with packages for macOS, Linux and Windows; see [Inst
 - **Not a compiler, linter or test runner.** It reports structure. Whether the code is correct is still the job
   of your compiler, tests and linter.
 - **Not semantic search.** `explore` and `query` match names and indexed code words, not meaning.
-- **Not exact about every call.** Calls across files are resolved by name where nothing better is known, and an
-  ambiguous call can be bound to the wrong definition. `ccting suspects` lists the edges bound that way.
 - **Not a hosted service.** Everything runs on your machine. The server listens on a local Unix socket and, for MCP over HTTP, on
   `127.0.0.1` only, never on another interface. Neither has access control beyond the repository a session was
   launched in ([`SECURITY.md`](SECURITY.md)).
 - **Not all of CodeGraph.** Ting has no web UI, and no `telemetry` or `upgrade` command.
 
-## Install
+Calls across files are resolved by name where nothing better is known, so an ambiguous call can be bound to the
+wrong definition. `ccting suspects` lists the edges bound that way.
 
-The program is `ccting`. Release v0.1.0 is on the [releases page](https://github.com/codedaptive/ting/releases): builds for macOS and Linux
-(arm64 and x86_64, `.tar.gz`) and Windows (arm64 and x64, `.zip`), with `checksums.txt` and its minisign
-signature, `checksums.txt.minisig`. Install it one of the ways below, or build it from source.
+## Wire it into your agents
 
-### Homebrew (macOS and Linux)
-
-```bash
-brew install codedaptive/codechi/ccting
-```
-
-### curl (macOS and Linux)
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/codedaptive/ting/main/install.sh | sh
-```
-
-The script picks the build for your OS and architecture, checks its SHA-256 sum and the minisign signature on
-`checksums.txt` (it needs `minisign` on your `PATH`), and on macOS checks the Developer ID signature. It installs to
-`~/.ccting/bin` and links `ccting` into `~/.local/bin`. It prints the installed version, and tells you how to put
-`~/.local/bin` on your `PATH` if it is not there.
-
-| Variable | Effect |
-|---|---|
-| `CCTING_VERSION` | Release tag to install, for example `v0.1.0` (default: the latest release) |
-| `CCTING_INSTALL_DIR` | Where the binary goes (default `~/.ccting/bin`) |
-| `CCTING_BIN_DIR` | Where the link goes (default `~/.local/bin`) |
-
-Upgrade by running the command again. Remove with `curl -fsSL .../install.sh | sh -s -- --uninstall` (run
-`ccting uninstall` first to remove what `ccting install` wired).
-
-### Windows
-
-Download the script, read it, then run it; do not pipe it into the shell. `-ExecutionPolicy Bypass` applies to this
-one run only.
-
-```powershell
-[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
-irm https://raw.githubusercontent.com/codedaptive/ting/main/install.ps1 -OutFile install.ps1
-powershell -ExecutionPolicy Bypass -File .\install.ps1
-```
-
-It verifies `checksums.txt` and its signature, installs into `%LOCALAPPDATA%\ccting\bin` and adds that folder to your
-user `PATH`. `-Uninstall` removes both.
-
-Or take the zip by hand: download `ccting-v0.1.0-windows-x64.zip` (or `-arm64`) from the
-[releases page](https://github.com/codedaptive/ting/releases), check it against `checksums.txt`, and put the `ccting.exe` it holds on your
-`PATH`.
-
-### Build from source
-
-You need a recent stable Rust toolchain, a C compiler (the vendored grammars are compiled as C), `make`, `python3` and
-`git`. From a clone of this repository:
-
-```bash
-make bin-release
-```
-
-This builds `ccting` in cargo's release folder (`target/release/` unless you have set another). Put that folder on
-your `PATH`.
-
-At run time Ting calls `git` for projects that are git repositories. `ccting grep` searches with its own
-regular-expression engine and needs no other program.
-
-> **The build fetches git dependencies.** The workspace manifest (`Cargo.toml`) takes Moot's PersistenceKit and
-> QueueKit from `https://github.com/codedaptive/moot-system` and CorpusKit from `https://github.com/codedaptive/moot-memory`,
-> both at Moot's SDK tag `v1.1.8`, and `ccvcslib` from `https://github.com/codedaptive/ccvcslib` at its pinned `tag`.
-> Cargo needs network access; every one of them is public. The grammar crate (`kernel-grammars/`) is in this
-> repository.
-
-### The name
-
-The program is `ccting`, its one name. Ting writes `ccting` in every command line it prints or installs.
-
-### `ccting install`
-
-Once `ccting` is installed, from a package or a build, `ccting install` sets it up for your user, without root.
-A binary under `/opt/homebrew` or `/usr/local` (Homebrew on macOS) stays where it is. One anywhere else is copied to
-`~/.local/bin/ccting`, unless a file install did not place is already there, such as the curl installer's link; then
-install uses the binary where it is and says so. `--no-place` always leaves it. The full contract is
+`ccting install` sets Ting up for your user, without root: it writes a skill file, an MCP entry or both for the
+agent harnesses it finds (Claude, Codex, Cursor). A binary under `/opt/homebrew` or `/usr/local` (Homebrew on macOS)
+stays where it is. One anywhere else is copied to `~/.local/bin/ccting`, unless a file install did not place is
+already there, such as the curl installer's link; then install uses the binary where it is and says so.
+`--no-place` always leaves it. The full contract is
 [`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md).
 
 ```bash
@@ -143,25 +244,7 @@ CodeGraph itself), install leaves it, skips the MCP step for that harness and sa
 in its state folder, `~/.local/state/tessera` (`$XDG_STATE_HOME` is followed when set), and `uninstall` removes what that record names. It never touches a
 project's index or the server's state.
 
-## First run
-
-In a project you want indexed:
-
-```bash
-ccting init .                # build the index into .codegraph/
-ccting status                # what the index holds, and whether it is current
-ccting query greet           # find symbols by name
-ccting node greet            # one symbol's source, with who calls it
-ccting callers greet         # every caller
-ccting affected src/app.py   # the test files that reach a changed file
-```
-
-Replace `greet` and `src/app.py` with a symbol and a file of your own. `init` refuses your home folder, a parent
-of it, and the filesystem root unless you pass `--force`. It may ask one question, about git hooks; `--yes` skips the question
-and takes the default (see [The index](#the-index)).
-
-Ting prints CodeGraph's messages as CodeGraph wrote them, so its output says "CodeGraph" in places
-("Initializing CodeGraph", "CodeGraph Status"). That is Ting speaking.
+The program is `ccting`, its one name, and Ting writes `ccting` in every command line it prints or installs.
 
 ## Languages
 
@@ -393,7 +476,7 @@ problem, are in [`SECURITY.md`](SECURITY.md).
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Start at [Contribute](#contribute); the details are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 

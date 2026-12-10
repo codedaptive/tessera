@@ -9,8 +9,19 @@ user wants it, verify it, and leave the user knowing what changed. Use this docu
 
 ## Status you must carry into every answer
 
-Ting is **released**, version `0.1.0`. It is a Rust rewrite of CodeGraph, checked against it answer for answer
-([`docs/SCORECARD.md`](docs/SCORECARD.md): on the core answers, 0 of 68 differ).
+Ting is **released**, version `0.1.0`, for macOS, Linux and Windows. It is a Rust rewrite of CodeGraph, checked
+against it answer for answer, and the measured case for it is in the README's "Why try it": a cold index in
+67.6 s against CodeGraph's 127.4 s, 0 of 68 core answers different, and more right answers on hard code
+([`docs/SCORECARD.md`](docs/SCORECARD.md)).
+
+The path that works, the same one the README and `llms.txt` give:
+
+    brew install codedaptive/codechi/ccting        # or the curl or Windows installer (README, Get it)
+    ccting --version                               # 0.1.0 (<commit>)
+    cd <project>
+    ccting init -y .                               # build the index into .codegraph/
+    ccting status                                  # ends with "Index is up to date"
+    ccting callers <function>                      # every caller, with file and line
 
 - Packages (README, Install): Homebrew (`brew install codedaptive/codechi/ccting`), which checks each build against
   the SHA-256 the formula pins; the curl and Windows installers, which check `checksums.txt` and its minisign
@@ -114,12 +125,13 @@ question spans files.
 
 ### 2. Install or build
 
-A package is the first way: Homebrew, the curl installer or the Windows installer (README, Install). Then go to
-step 3. To build instead, you need a recent stable Rust toolchain, a C compiler, `make`, `python3` and `git`.
+A package is the first way: Homebrew, the curl installer or the Windows installer (README, Get it). Then go to
+step 3. To build instead, from a fresh clone, you need a stable Rust toolchain, a C compiler and `git`:
 
-    make bin-release
+    git clone https://github.com/codedaptive/ting && cd ting
+    cargo build --release --locked -p tessera --bin ccting
 
-The result is `ccting` in cargo's release folder (`target/release/` by default).
+The result is `target/release/ccting`. A fresh clone of `main` built this way in under 7 minutes on a Mac.
 
 The build fetches the Moot Kits in `[workspace.dependencies]` of the root `Cargo.toml` from the public
 `https://github.com/codedaptive/moot-system` and `https://github.com/codedaptive/moot-memory`, so it needs network
@@ -136,7 +148,7 @@ choose how to add it.
 ### 4. Index a project
 
     cd <project>
-    ccting init .
+    ccting init -y .
     ccting status
 
 `status` ends with `Index is up to date` when the index matches the files.
@@ -204,10 +216,14 @@ After a successful setup, tell the user:
 
 | What you see | What to do |
 |---|---|
-| `ccting: command not found` | The release folder is not on `PATH` |
-| `error: unknown command 'install'` | The binary is older than install. Rebuild from source |
+| `ccting: command not found` (exit 127, from the shell) | Put `~/.local/bin` (curl), `%LOCALAPPDATA%\ccting\bin` (Windows) or `target/release/` on `PATH`, and open a new terminal |
+| `✗ CodeGraph not initialized in <folder>` (exit 1) | `ccting init -y .` in the project, or pass `-p <project>` |
+| `Refusing to initialize in / ...` (exit 1) | Run `init` inside one project, not the root or the home folder |
+| `error: unknown command` or `error: missing required argument` (exit 1) | `ccting --help`, `ccting help <command>` |
+| `ccting cycles` exits 1 | That is its answer: it found files that import each other in a circle |
+| `May be missing edges: N files not in the index` | The answer stands; N counts the repository's files Ting does not parse, documents and configuration included |
 | `missing argument: root path to the code you wish to query` | Add `projectPath` to the tool call |
-| `ccting checkpoint` exits 3 | The index is behind the working tree. Run `ccting sync`, or `ccting checkpoint --fresh` |
+| `ccting checkpoint` exits 3 (`fresh=no`) | The index is behind the working tree. Run `ccting sync`, or `ccting checkpoint --fresh` |
 | Indexing is blocked by a lock left by a dead process | `ccting unlock` |
 | `No CodeGraph server running.` from `ccting daemon` | Nothing is wrong: the next MCP session or `botlink` call starts one |
 | `--help` is an unknown option for `grep`, `blast`, `orphans`, `suspects`, `daemon` or `botlink` | Their options are in the README |

@@ -30,7 +30,7 @@ Not every fix belongs in this repository.
 
 | The problem is in | The fix goes to |
 |---|---|
-| The parsing kernel, `kernel/` | Upstream [CodeGraph](https://github.com/colbymchenry/codegraph), `codegraph-kernel/`. This copy is used unchanged ([`docs/KERNEL.md`](docs/KERNEL.md)) |
+| The parsing kernel, `kernel/` | Codedaptive's fork of CodeGraph, [codedaptive/codegraph](https://github.com/codedaptive/codegraph), `codegraph-kernel/`. This copy is used unchanged ([`docs/KERNEL.md`](docs/KERNEL.md)) |
 | A vendored grammar under `kernel/grammars/` or `kernel-grammars/grammars/` | That grammar's own repository. `kernel-grammars/grammars/SOURCES` names each one and the commit it was taken at |
 | Moot's PersistenceKit, QueueKit or CorpusKit | The Moot library repositories |
 | Everything under `crates/` | Here |
@@ -39,7 +39,21 @@ Not every fix belongs in this repository.
 
 ## Build and test
 
-You need a recent stable Rust toolchain, a C compiler, `make` and `python3`. Everything goes through `make`:
+A fresh clone builds and tests with plain cargo. You need a stable Rust toolchain, a C compiler (the vendored
+grammars are C), `git` and network access for the public git dependencies:
+
+```bash
+git clone https://github.com/codedaptive/ting
+cd ting
+cargo build --release --locked -p tessera --bin ccting   # target/release/ccting
+cargo test --locked -p <crate>                          # one crate's tests, for example name-segments
+cargo check --workspace --all-targets
+cargo fmt
+```
+
+A fresh clone of `main` at `8527ec1b` built this way in 6 min 53 s on a Mac.
+
+The maintainers use these `make` targets, which also need `make` and `python3`:
 
 | Purpose | Command |
 |---|---|
@@ -58,7 +72,7 @@ You need a recent stable Rust toolchain, a C compiler, `make` and `python3`. Eve
 | Files over the size guideline | `make lines DIR=crates/<crate>` |
 
 Every dependency is public; Moot's Kits come from Moot's public SDK release by git tag. The README's
-[Install](README.md#install) section has the details.
+[Contribute](README.md#contribute) section has the same path.
 
 ### Three kinds of test
 
@@ -101,10 +115,9 @@ The kernel under `kernel/` and the vendored grammars are not Ting's code and are
 
 ## Pull requests
 
-Keep a change focused, include the tests that prove it, and describe what it does and why. Run `make check`,
-`make fmt` and the tests of the crates you touched before you open it.
-
-Until the license is chosen, expect a pull request to wait on that decision.
+Keep a change focused, include the tests that prove it, and describe what it does and why. Run
+`cargo check --workspace --all-targets` (or `make check`), `cargo fmt` and the tests of the crates you touched
+before you open it. Contributions are accepted under the MIT License ([`LICENSE`](LICENSE)).
 
 ---
 
