@@ -96,9 +96,9 @@ fn stop_launcher(child: &mut Child) {
     let _ = child.wait();
 }
 
-/// A one-commit repository and state path. The server writes its lock before it binds its socket and installs
-/// its stop handler, so a test that signals the server or removes the state dir first waits for it to log that
-/// it is listening (`wait_until_listening`). Cleanup kills and reaps launchers, then waits for discoverable
+/// A one-commit repository and state path. The server writes its lock before it binds its socket and starts
+/// serving, so a test that signals the server or removes the state dir first waits for it to log that it is
+/// listening (`wait_until_listening`). Cleanup kills and reaps launchers, then waits for discoverable
 /// servers before Repo deletes the state dir; it also runs when a test unwinds.
 struct Fixture {
     r: crate::repo::Repo,

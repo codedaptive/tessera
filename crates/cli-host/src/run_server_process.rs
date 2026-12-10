@@ -34,9 +34,10 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 /// acted on: the function returns its code as it would without the signal, and `serve` exits with it. Once
 /// serving, it sweeps for dead clients and runs the liveness watchdog (its heartbeat goes through the shared
 /// open-project table). Its engine opens projects from their indexes and runs the index builder of the state
-/// dir (`serve_builder`: started by the first tool call, stopped once the server has stopped). The server never exits for being idle. The stop runs under
-/// `SERVER_STOP_BACKSTOP`: on overrun the watcher attempts to log one line and exits 0. A later server can
-/// clear a stale lock and reuse a stale socket path, subject to the usual takeover and filesystem checks.
+/// dir (`serve_builder`: started by the first tool call, stopped once the server has stopped). The server never
+/// exits for being idle. The stop runs under `SERVER_STOP_BACKSTOP`: on overrun the watcher attempts to log one
+/// line and exits 0. A later server can clear a stale lock and reuse a stale socket path, subject to the usual
+/// takeover and filesystem checks.
 pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut dyn Write) -> i32 {
     let install = std::env::current_exe()
         .ok()
