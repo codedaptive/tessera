@@ -12,6 +12,8 @@ fn check(file: &str, imports: Value) {
     assert_eq!(result["stale"], false);
     assert_eq!(result["imports"], imports);
     assert!(result["indexState"].is_array());
+    assert!(result.get("completeness").is_none(), "{result}");
+    assert!(result.get("staleFiles").is_none(), "{result}");
     assert_eq!(result["files"], json!([{"file":file,"hash":result["hash"],"stale":false}]), "{result}");
     assert_eq!(result.as_object().unwrap().keys().map(String::as_str).take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles")).last(), Some("files"));
 }
@@ -32,6 +34,12 @@ rows!(
     ])),
 );
 
+fn assert_stale(result: &Value, file: &str) {
+    assert_eq!(result["completeness"]["complete"], false, "{result}");
+    assert!(result["completeness"]["reasons"].as_array().unwrap().iter().any(|reason| reason["kind"] == "stale"), "{result}");
+    assert_eq!(result["staleFiles"], json!([file]), "{result}");
+}
+
 #[test]
 fn zit_xiu_imports_stale() {
     let repo = Repo::new();
@@ -44,6 +52,7 @@ fn zit_xiu_imports_stale() {
     assert_eq!(result["imports"], json!([]));
     assert!(result["indexState"].is_array());
     assert_eq!(result["files"], json!([{"file":"pkg/mod.py","hash":"6cd2496379a7718b033ab28a6587b1f6bacd9528746180da8c4bc8ae3d5aa8e8","stale":true}]), "{result}");
+    assert_stale(&result, "pkg/mod.py");
     assert_eq!(result.as_object().unwrap().keys().map(String::as_str).take_while(|key| !matches!(*key, "completeness" | "indexState" | "staleFiles")).last(), Some("files"));
 }
 
@@ -120,6 +129,8 @@ fn zit_xiu_imports_deleted_synced() {
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));
     assert!(sync.0.lock().unwrap().contains(&repo.dir.path));
     assert_missing(&result, "src/orphan.rs", false);
+    assert!(result.get("completeness").is_none(), "{result}");
+    assert!(result.get("staleFiles").is_none(), "{result}");
 }
 
 #[test]
@@ -131,10 +142,28 @@ fn zit_xiu_imports_deleted_sync_incomplete() {
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));
     assert!(!sync.0.lock().unwrap().is_empty());
     assert_missing(&result, "src/orphan.rs", true);
+    assert_stale(&result, "src/orphan.rs");
 }
 
-fn check_never_existing(file: &str, not_indexed: bool) {
+#[test]
+fn zit_xiu_imports_held_ignored_deleted() {
     let repo = Repo::new();
+    std::fs::write(repo.dir.path.join(".gitignore"), "src/orphan.rs\n").unwrap();
+    std::fs::remove_file(repo.dir.path.join("src/orphan.rs")).unwrap();
+    let sync = RecordingFreshSync::default();
+    let args = json!({"file":"src/orphan.rs"});
+    let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), Some(&sync)));
+    assert_eq!(*sync.0.lock().unwrap(), vec![repo.dir.path.clone()]);
+    assert_missing(&result, "src/orphan.rs", true);
+    assert!(result.get("not_indexed").is_none(), "{result}");
+    assert_stale(&result, "src/orphan.rs");
+}
+
+fn check_never_existing(file: &str, not_indexed: bool, ignored: bool) {
+    let repo = Repo::new();
+    if ignored {
+        std::fs::write(repo.dir.path.join(".gitignore"), "ignored/\n").unwrap();
+    }
     let args = json!({"file":file});
     let result = json_answer(answer_imports(&repo.project, args.as_object().unwrap(), None));
     assert_missing(&result, file, false);
@@ -146,13 +175,16 @@ fn check_never_existing(file: &str, not_indexed: bool) {
 }
 
 macro_rules! missing_rows {
-    ($(($name:ident, $file:expr, $not_indexed:expr)),+ $(,)?) => {
-        $(#[test] fn $name() { check_never_existing($file, $not_indexed); })+
+    ($(($name:ident, $file:expr, $not_indexed:expr, $ignored:expr)),+ $(,)?) => {
+        $(#[test] fn $name() { check_never_existing($file, $not_indexed, $ignored); })+
     };
 }
 missing_rows!(
-    (zit_xiu_imports_never_existing_rust, "src/never.rs", false),
-    (zit_xiu_imports_never_existing_unindexed, "notes.txt", true),
+    (zit_xiu_imports_never_existing_rust, "src/never.rs", false, false),
+    (zit_xiu_imports_never_existing_python, "pkg/never.py", false, false),
+    (zit_xiu_imports_never_existing_unindexed, "notes.txt", true, false),
+    (zit_xiu_imports_ignored_missing_rust, "ignored/never.rs", true, true),
+    (zit_xiu_imports_ignored_missing_python, "ignored/never.py", true, true),
 );
 
 #[test]

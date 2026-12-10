@@ -19,7 +19,7 @@ fn incomplete_index_json_answers() {
         ] {
             let args = args.as_object().unwrap();
             let result = match name {
-                "module_path" => answer_module_path(&repo.project, args),
+                "module_path" => answer_module_path(&repo.project, args, None),
                 "imports" => answer_imports(&repo.project, args, None),
                 _ => unreachable!(),
             };
