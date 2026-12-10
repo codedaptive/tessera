@@ -19,6 +19,12 @@
 - Rule 57: Xiu's ten tools are named without the prefix (`symbol`, `symbols_in`, `orphaned_by`, `inline_check`, ...).
 - MISSION, "Names": Ting is its own MCP server and credits CodeGraph as its origin in the README and `NOTICE`.
 
+## Added the same day (creator #24585)
+
+- Rule 0 also names the HTTP headers `Ccting-Launch-Dir`, `Ccting-Focus`, `Ccting-Tools` (rule 21 updated), and makes
+  the index folder's `.gitignore` `*` alone, so the folder never shows in git (Bob had every tracked `.codegraph`
+  removed from git).
+
 ## Why
 
 - Answering as `codegraph` let Ting pass for CodeGraph in every client and every team's config, and read or overwrite
