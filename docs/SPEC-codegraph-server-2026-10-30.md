@@ -13,7 +13,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - **The index folder ignores itself.** The `.gitignore` that `init` (and a seed) writes in it is `*` alone, with no `!.gitignore` line, and its comment says Ting, so git shows nothing of the folder, not even that file.
    - **Install** writes the client entry as server `ccting`; the worktree hook matches `mcp__ccting__.*`; the prompt hook and the bundled skill say Ting.
    - **Parity** compares the fork's `codegraph_X` with Ting's `X`, and its folders and variables likewise; the answers compared are unchanged.
-   - The engine's own file names (`tessera.db`, the state folder `~/.local/state/tessera`) are not CodeGraph's and are unchanged.
+   - **One name everywhere** (Bob, 2026-12-10, creator #24682: "one name everywhere"). Nothing a user sees says Tessera or CodeGraph: the index file is `ccting.db`, the state folder `~/.local/state/ccting`, the config folder `~/.config/ccting`, the skill `ccting`, the tokens-saved tag `[ccting]`, and the build command names the package `ccting`. There is no migration from the old names: 0.2 starts a new state folder and a new index.
 
 ## Server
 
@@ -129,7 +129,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 
 24. **Every answer that replaces reading opens with a tokens-saved line.** That is every search, callers, node and explore answer, from the MCP tool and from the CLI command alike. The line is the answer's first:
 
-    `[tessera] tokens saved ≈ N (P%) — this output ≈ X tok vs <baseline> ≈ B tok (estimate)`
+    `[ccting] tokens saved ≈ N (P%) — this output ≈ X tok vs <baseline> ≈ B tok (estimate)`
 
    - Tokens are characters divided by 4.
    - The line ends with an ask: at the end of its reply, the agent tells the user the total saved this turn, summed across Ting's calls.
@@ -138,8 +138,8 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - They are the files that hold the answer's symbols, taken in the answer's rank order, at most 8 per call.
    - A file is credited once per session.
 26. **JSON output carries the same numbers in a `saved` object:** what was counted and its character total, as `"saved": {"files": <count>, "baselineChars": <characters>}`.
-27. **An off switch** in Ting's user configuration (`~/.config/tessera`), documented in its help, turns the line and the ask off. The JSON field stays.
-28. **Each answer appends one line to `savings.jsonl`** in Ting's state folder (`~/.local/state/tessera`; `SPEC-install-2026-11-18.md`, item 2): the time, the folder, the verb, the output tokens, the baseline tokens and the session key, so savings can be totalled per team and day.
+27. **An off switch** in Ting's user configuration (`~/.config/ccting`), documented in its help, turns the line and the ask off. The JSON field stays.
+28. **Each answer appends one line to `savings.jsonl`** in Ting's state folder (`~/.local/state/ccting`; `SPEC-install-2026-11-18.md`, item 2): the time, the folder, the verb, the output tokens, the baseline tokens and the session key, so savings can be totalled per team and day.
    - The session key is the value of the environment variable `CODETEAM_SESSION`.
    - When `CODETEAM_SESSION` is unset, no line is written.
 29. **The help text says what the number is:** an estimate of the reading the answer replaced.

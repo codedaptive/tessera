@@ -25,11 +25,17 @@
   the index folder's `.gitignore` `*` alone, so the folder never shows in git (Bob had every tracked `.codegraph`
   removed from git).
 
+## One name everywhere (creator #24682)
+
+- Bob, 2026-12-10, after four blind readers of the README: "one name everywhere": no "Initializing CodeGraph", no
+  `tessera.db`, `~/.local/state/tessera` or `-p tessera`. Rule 0's last bullet now renames the index file
+  (`ccting.db`), the state and config folders (`~/.local/state/ccting`, `~/.config/ccting`), the skill (`ccting`),
+  the tokens-saved tag (`[ccting]`) and the build package (`ccting`); rules 27-28 and install items 2, 8 and 10
+  follow. This replaces the earlier line that kept `tessera.db` and the state folder.
+
 ## Why
 
 - Answering as `codegraph` let Ting pass for CodeGraph in every client and every team's config, and read or overwrite
   CodeGraph's own `.codegraph/`. The name is not ours.
 - No migration, because a `.codegraph/` written by Ting 0.1 cannot be told from CodeGraph's; 0.2 leaves it alone.
 - No fallback to `CODEGRAPH_*`, because reading those names is the impersonation.
-- `tessera.db` and the state folder keep their names: they are not CodeGraph's, and renaming them is not needed for
-  this change.
