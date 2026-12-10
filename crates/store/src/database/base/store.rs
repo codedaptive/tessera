@@ -37,7 +37,7 @@ pub struct Store {
     pub(in crate::database) wal_heal: WalHealThread,
     /// On an overlay write handle (`LayeredStore::into_store`), the stack this store answers for: each method with a
     /// layered-trait counterpart answers the stack's merged view or writes only the overlay, and so do the row-id
-    /// writes and the resolution-edge reads, in layered row ids; `None` on every other store.
+    /// writes, the resolution-edge reads and `failed_references_with_full_name`, in layered row ids; `None` on every other store.
     /// The `LayeredStore`'s own overlay `Store` is never a handle.
     pub(in crate::database) layer: Option<Box<LayeredStore>>,
 }

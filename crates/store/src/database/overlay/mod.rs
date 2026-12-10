@@ -1,7 +1,7 @@
 //! `LayeredStore`: an overlay store file stacked over a base (a full index or another overlay), pinned to the base
 //! content revision it was built over, and `OverlayBase`, the trait of what it can be stacked over, sealed by
-//! `LayerDepth`, `LayeredRowIds`, `LayerStamps`, `TopLevelSignatureNodes` and `FailedParseCountAt`, supertraits code
-//! outside the crate cannot name. Its lifecycle (create, open, pin, clear), its change stamps, the row ids it hands out, and its merged reads:
+//! `LayerDepth`, `LayeredRowIds`, `LayerStamps`, `TopLevelSignatureNodes`, `FailedParseCountAt` and
+//! `FailedReferencesWithFullNameBase`, supertraits code outside the crate cannot name. Its lifecycle (create, open, pin, clear), its change stamps, the row ids it hands out, and its merged reads:
 //! the whole read API and the top-level signature read answered over the stack, base rows the overlay hides
 //! (`ShadowedReads`) left out, and the segment
 //! vocabulary, the union of the layers with nothing shadowed; and its writes, the whole
@@ -24,6 +24,7 @@ mod drop_merged_file;
 mod encode;
 mod every_reference_kind;
 pub(in crate::database) mod failed_parse_count_at;
+pub(in crate::database) mod failed_references_with_full_name_base;
 mod hidden_rows;
 mod hide_base_edge;
 mod hide_base_reference;
@@ -47,6 +48,7 @@ mod layered_edge_reads;
 mod layered_edge_writes;
 mod layered_failed_references_from_nodes;
 mod layered_failed_references_named;
+mod layered_failed_references_with_full_name;
 mod layered_file_reads;
 mod layered_file_writes;
 mod layered_finish_index_job;
@@ -198,6 +200,8 @@ mod layered_edge_reads_tests;
 mod layered_edge_writes_tests;
 #[cfg(test)]
 mod layered_failed_references_named_tests;
+#[cfg(test)]
+mod layered_failed_references_with_full_name_tests;
 #[cfg(test)]
 mod layered_failed_references_from_nodes_tests;
 #[cfg(test)]

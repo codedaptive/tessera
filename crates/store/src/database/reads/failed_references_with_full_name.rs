@@ -14,10 +14,15 @@ impl Store {
     /// It exists beside the tail-keyed `failed_references_named` because a tail does not single out every name: an
     /// ObjC selector such as `doThing:with:` is parked under the empty tail, and a dotted path such as `pkgs.foo.bar`
     /// shares its tail with every other path that ends the same way.
+    /// On an overlay write handle (`LayeredStore::into_store`) it answers the stack's merged view
+    /// (`LayeredStore::layered_failed_references_with_full_name`).
     pub fn failed_references_with_full_name(
         &self,
         names: &[&str],
     ) -> Result<Vec<(UnresolvedReference, Node)>, StoreError> {
+        if let Some(layer) = self.layer.as_deref() {
+            return layer.layered_failed_references_with_full_name(names);
+        }
         let references = self.failed_references_by_full_name(names)?;
         let from_ids: Vec<&str> = references.iter().map(|r| r.from_node_id.as_str()).collect();
         let nodes: HashMap<String, Node> = self
