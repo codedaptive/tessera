@@ -19,6 +19,7 @@ the call paths, from an index it keeps current as the code changes.
 and every git worktree talks to it over MCP on HTTP. Other code-graph tools run one server per agent: 80 agents means
 80 servers, one Node process each, every one holding its own copy of the index. Ting's single, optimized server
 gives that memory and CPU back to your machine, so everything else runs cleaner and builds faster.
+<!-- measured figure from the 80-session run goes here -->
 
 - **Fast.** A cold index of a 2,852-file repository in 32-35 s, against 57-70 s for CodeGraph on the same machine
   ([scorecard](docs/SCORECARD.md#speed)). A new worktree copies its index from a sibling instead of rebuilding.
@@ -42,8 +43,8 @@ Measured, with the record for each number:
   reaches: 68 answers compared, 0 different ([`docs/SCORECARD.md`](docs/SCORECARD.md#parity)).
 - **More right answers on hard code.** On 12 example repos of ambiguous names, dynamic dispatch, generated code and
   incomplete checkouts, labelled by hand before either tool ran: Ting finds 88 of 110 callers, 60 of 77 callees and
-  161 of 225 reach entries; CodeGraph finds 81, 54 and 144. Ting is right where CodeGraph is wrong in 88 cases, and
-  wrong where CodeGraph is right in 3 ([`docs/SCORECARD.md`](docs/SCORECARD.md#correct-answers)).
+  161 of 225 reach entries; CodeGraph finds 81, 54 and 144. Counting definitions, callers, callees and reach entries
+  together, 88 labelled entries are right in Ting and wrong in CodeGraph, and 3 the other way round ([`docs/SCORECARD.md`](docs/SCORECARD.md#correct-answers)).
 - **It tells you when an answer may be incomplete, and why.** In those repos Ting names the reason in 56 of 56
   cases; CodeGraph in 0.
 - **One native program.** No Node, no runtime to install. One server per machine answers every project and every
@@ -117,14 +118,14 @@ First `ccting uninstall`, which removes exactly what `ccting install` placed, if
 | curl | `curl -fsSL https://raw.githubusercontent.com/codedaptive/ting/main/install.sh \| sh -s -- --uninstall` |
 | Windows script | `powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall` |
 
-`ccting uninit` in a project deletes that project's `.codegraph/` folder.
+`ccting uninit` in a project deletes that project's `.ccting/` folder.
 
 ## First success in five minutes
 
 In any git repository you have checked out:
 
 ```bash
-ccting init -y .              # build the index into .codegraph/
+ccting init -y .              # build the index into .ccting/
 ccting status                 # what it holds; ends with "Index is up to date"
 ccting query <word>           # symbols whose names match
 ccting node <function>        # one symbol's source, with what calls it
@@ -137,9 +138,9 @@ This is what it looks like on [sharkdp/fd](https://github.com/sharkdp/fd) at `5c
 
 ```text
 $ ccting init -y .
-┌  Initializing CodeGraph
+┌  Initializing Ting
 │
-◆  Initialized in /home/you/fd
+◆  Initialized in /Users/you/fd
 │
 Scanning files...
 Parsing code...
@@ -164,18 +165,18 @@ Index: 5c8c8050820e7d52294023dacbf1b93b8be119ca write 1
 ```
 
 Every answer ends with two lines. `Complete.` or `May be missing edges:` says whether anything could be missing
-from this answer, and why; here the 24 files are the repository's files that are not source code Ting parses
-(documents, licences, configuration). `Index:` names the commit and write the answer was read from.
+from this answer, and why. Here the 24 are files Ting has no parser for (README, LICENSE, configuration files),
+which server spec rule 46 counts as not indexed, so the line means "may be missing edges from those files", not a failed index.
+`Index:` names the commit and write the answer was read from.
 
-Ting prints CodeGraph's messages as CodeGraph wrote them, so its output says "CodeGraph" in places. That is Ting
-speaking. To give the same answers to an AI agent, see [Wire it into your agents](#wire-it-into-your-agents).
+To give the same answers to an AI agent, see [Wire it into your agents](#wire-it-into-your-agents).
 
 ## When it fails
 
 | What you see | Exit | Do this |
 |---|---|---|
 | `ccting: command not found` | 127, from your shell | Put `~/.local/bin` (curl), `%LOCALAPPDATA%\ccting\bin` (Windows) or your build's `target/release/` on your `PATH`, and open a new terminal |
-| `✗ CodeGraph not initialized in <folder>` | 1 | `ccting init -y .` in the project, or pass `-p <project>` |
+| `✗ Ting not initialized in <folder>` | 1 | `ccting init -y .` in the project, or pass `-p <project>` |
 | `Refusing to initialize in / — it looks like the filesystem root.` (or your home folder) | 1 | Run `init` inside one project; `--force` if you mean it |
 | `error: unknown command '<word>'` or `error: missing required argument '<name>'` | 1 | `ccting --help`, or `ccting help <command>` |
 | `ccting checkpoint` prints `fresh=no` | 3 | The index is behind your files: `ccting sync`, or `ccting checkpoint --fresh` |
@@ -193,7 +194,7 @@ public GitHub repositories by tag.
 ```bash
 git clone https://github.com/codedaptive/ting
 cd ting
-cargo build --release --locked -p tessera --bin ccting   # the binary is target/release/ccting
+cargo build --release --locked -p ccting --bin ccting    # the binary is target/release/ccting
 cargo test --locked -p name-segments                     # one crate's tests
 ```
 
@@ -207,7 +208,7 @@ smallest code that shows it.
 
 ## Who it is for
 
-- **Coding agents.** An agent that speaks MCP launches `ccting serve --mcp` and asks `codegraph_explore` for the
+- **Coding agents.** An agent that speaks MCP connects over HTTP and asks `explore` (`mcp__ccting__explore`) for the
   source of the symbols a task touches, with the call paths between them. An agent that cannot hold an MCP
   connection runs `ccting botlink`, one process per question.
 - **People working beside agents.** Every answer is also a command: `ccting callers`, `ccting impact`,
@@ -218,7 +219,7 @@ smallest code that shows it.
 ## What it is not
 
 - **Not a writer.** Ting reads and reports. It never changes your code and never commits, stages, checks out or
-  moves a ref. Inside a project it writes only its own `.codegraph/` folder, with one exception you choose:
+  moves a ref. Inside a project it writes only its own `.ccting/` folder, with one exception you choose:
   `ccting init` can add a sync block to the repository's git hooks (see [The index](#the-index)).
 - **Not a compiler, linter or test runner.** It reports structure. Whether the code is correct is still the job
   of your compiler, tests and linter.
@@ -254,9 +255,9 @@ ccting install -y   # -y takes every default; from a build: target/release/cctin
 | `--no-place` | Use the binary where it is instead of copying it; implied when it runs from `/opt/homebrew` or `/usr/local` |
 | `ccting uninstall` | Remove exactly what install placed, and nothing else; it asks nothing |
 
-Install never overwrites what it did not write. Where a harness already has an MCP entry named `codegraph` (from
-CodeGraph itself), install leaves it, skips the MCP step for that harness and says so. It records each thing it placed
-in its state folder, `~/.local/state/tessera` (`$XDG_STATE_HOME` is followed when set), and `uninstall` removes what that record names. It never touches a
+Install never overwrites what it did not write. Ting's MCP entry is named `ccting`; a `codegraph` entry belongs to
+CodeGraph, and install leaves it alone. It records each thing it placed
+in its state folder, `~/.local/state/ccting` (`$XDG_STATE_HOME` is followed when set), and `uninstall` removes what that record names. It never touches a
 project's index or the server's state.
 
 The program is `ccting`, its one name, and Ting writes `ccting` in every command line it prints or installs.
@@ -279,13 +280,13 @@ working directory. Most accept `-j, --json`.
 
 | Command | What it does |
 |---|---|
-| `ccting init [path]` | Create `.codegraph/` and build the first index. `-y, --yes` no prompts; `-f, --force` allow a home folder or root; `-v, --verbose` |
+| `ccting init [path]` | Create `.ccting/` and build the first index. `-y, --yes` no prompts; `-f, --force` allow a home folder or root; `-v, --verbose` |
 | `ccting index [path]` | Rebuild the whole index from scratch. `-q, --quiet`, `-v, --verbose`, `-f, --force` |
 | `ccting sync [path]` | Bring the index up to date with the files changed since the last index. `-q, --quiet` |
 | `ccting status [path]` | Files, symbols and edges in the index, and whether it is up to date |
 | `ccting checkpoint [path]` | The git state the index reflects (HEAD, a hash of uncommitted changes, files pending). Exit 0 when fresh, 3 when not. `--fresh` syncs first, then reports |
 | `ccting unlock [path]` | Remove a stale lock file that is blocking indexing |
-| `ccting uninit [path]` | Delete the project's `.codegraph/` folder. `-f, --force` skips the confirmation |
+| `ccting uninit [path]` | Delete the project's `.ccting/` folder. `-f, --force` skips the confirmation |
 
 ### Ask about the code
 
@@ -319,8 +320,8 @@ Each takes `-p, --path <path>` and `--json`; the JSON is the contract (`docs/SPE
 "Answers for Xiu"), and the text form prints the same facts as lines. A symbol is an id,
 `<path>::<qualified name>` as answers give it (`src/app.rs::Server::start`), or a name; a name that matches several
 symbols answers with the candidates. Every file an answer names carries the SHA-256 of its bytes on disk, and
-`stale: true` when the index is behind the disk. Each is also an MCP tool, `codegraph_` and the command with `_` for
-`-` (`codegraph_symbols_in`).
+`stale: true` when the index is behind the disk. Each is also an MCP tool, the command with `_` for
+`-` (`symbols_in`).
 
 | Command | What it answers |
 |---|---|
@@ -342,7 +343,7 @@ supported yet.
 
 | Command | What it does |
 |---|---|
-| `ccting daemon` | Show the running server: pid, version, uptime, socket and state folder. `--stop` stops it. Also `ccting daemons` |
+| `ccting daemon` | Show the running server: pid, version, uptime, socket, HTTP port and state folder. `--stop` stops it. Also `ccting daemons` |
 | `ccting project list\|seed\|register\|pin\|unpin\|remove` | The projects the server knows. `seed <path>` gives a worktree an index now, copied from a sibling; `register <folder>` registers a folder over a base; a pinned project stays open instead of closing when idle; `remove` unregisters one and deletes nothing |
 | `ccting version` | Print the version. Also `-V`, `--version` |
 | `ccting help [command]` | Help |
@@ -353,37 +354,47 @@ The global options `--color` and `--no-color` force or disable ANSI colours; `NO
 
 ### MCP
 
-Ting's MCP server speaks JSON-RPC on stdio. Register it in your client under the name `codegraph`:
+Ting's MCP server speaks JSON-RPC over HTTP. `ccting install` writes this entry, under the name `ccting`; the
+port is in `~/.local/state/ccting/http-port`:
 
 ```json
 {
   "mcpServers": {
-    "codegraph": {
-      "command": "ccting",
-      "args": ["serve", "--mcp"]
+    "ccting": {
+      "type": "http",
+      "url": "http://127.0.0.1:<port>/mcp",
+      "headers": {
+        "Ccting-Launch-Dir": "${PWD}",
+        "Ccting-Tools": "${CCTING_MCP_TOOLS:-}"
+      }
     }
   }
 }
 ```
 
-The tool names stay CodeGraph's: `codegraph_explore`, `codegraph_search`, `codegraph_callers`, `codegraph_callees`, `codegraph_impact`, `codegraph_node`,
-`codegraph_status`, `codegraph_files`, `codegraph_grep`, `codegraph_blast`, `codegraph_orphans` and
-`codegraph_suspects`.
+A further header, `"Ccting-Focus": "<dir>,<dir>"`, is optional. Install also registers a login service that keeps
+the one server running (macOS launchd LaunchAgent `com.codedaptive.ccting`; Linux systemd user unit
+`ccting.service`), and `ccting daemon` shows the server and its port. The stdio relay `ccting serve --mcp` is only
+for clients that cannot take a URL (Claude Desktop) and for Windows in 0.2.0, where install writes the stdio entry
+(`"command": "ccting", "args": ["serve", "--mcp"]`) and registers no service.
 
-- **One tool is listed by default.** `tools/list` shows `codegraph_explore` alone; the others can be called but
-  are not listed. Set `CODEGRAPH_MCP_TOOLS` to a comma list (`explore,callers,impact`) to list and allow exactly
+The tools are `explore`, `search`, `callers`, `callees`, `impact`, `node`, `status`, `files`, `grep`, `blast`,
+`orphans` and `suspects`; a client shows them as `mcp__ccting__explore` and so on.
+
+- **One tool is listed by default.** `tools/list` shows `explore` alone; the others can be called but
+  are not listed. Set `CCTING_MCP_TOOLS` to a comma list (`explore,callers,impact`) to list and allow exactly
   those.
 - **Every call needs `projectPath`,** the root of the code to query. A call without it is answered
   `missing argument: root path to the code you wish to query`.
 - **A session answers for one repository:** the one it was launched in, and that repository's git worktrees. A
   path outside them gets guidance, not results. `-p, --path <path>` sets the launch directory.
-- **`--focus <dir>`** (repeatable) narrows `codegraph_search` and `codegraph_explore` to those directories; pass
-  `scope: "repo"` on a call to search the whole repository. `codegraph_callers` and `codegraph_impact` always
-  cover the whole repository and list results outside the focus separately.
+- **Focus** (`--focus <dir>` on `serve --mcp`, repeatable; over HTTP the `Ccting-Focus` header) narrows `search`
+  and `explore` to those directories; pass `scope: "repo"` on a call to search the whole repository. `callers` and
+  `impact` always cover the whole repository and list results outside the focus separately.
 - **`fresh: true`** on any tool waits, within a bound, until the index matches the working tree before answering.
-- **One server per machine.** Each `serve --mcp` process is a proxy to a single background server, which it starts
-  when none is running. `CODEGRAPH_NO_DAEMON` changes nothing: a session or command that finds it set writes one
-  line on stderr saying it is ignored (the prompt hook and botlink write none), and still goes through the server.
+- **One server per machine.** Sessions reach the one server over HTTP; each `serve --mcp` relay process finds that
+  server or starts it when none is running. `CCTING_NO_DAEMON` changes nothing: a session or command that finds it
+  set writes one line on stderr saying it is ignored (the prompt hook and botlink write none), and still goes through the server.
 
 ### botLink
 
@@ -393,7 +404,7 @@ server on this machine and prints exactly one JSON value:
 ```bash
 ccting botlink ping
 ccting botlink list
-ccting botlink call codegraph_explore --projectPath "$PWD" --query "greet"
+ccting botlink call explore --projectPath "$PWD" --query "greet"
 ccting botlink rpc '<json-rpc frame>'
 ```
 
@@ -405,15 +416,15 @@ server failure, 64 for bad arguments. A link named `ccting-botLink` to the binar
 ### Hooks for Claude Code
 
 Two commands are meant to be run by a harness, not typed: `ccting worktree-hook`, a `PreToolUse` hook for the
-`codegraph` tools, and `ccting prompt-hook`, a `UserPromptSubmit` hook that adds code context to prompts about
+`mcp__ccting__*` tools, and `ccting prompt-hook`, a `UserPromptSubmit` hook that adds code context to prompts about
 code structure. Nothing installs them for you today.
 
 ## The index
 
-- **Where.** `<project>/.codegraph/`. The main file is `tessera.db`, with its search files beside it. The folder
+- **Where.** `<project>/.ccting/`. The main file is `ccting.db`, with its search files beside it. The folder
   carries its own `.gitignore`, so git leaves it out. Storage is built on Moot's PersistenceKit, over SQLite.
 - **Beside CodeGraph.** Ting's index format is its own, and it neither reads nor writes CodeGraph's index.
-  Both tools can index the same project; each keeps its own file in `.codegraph/`.
+  Both tools can index the same project; Ting's is in `.ccting/`, CodeGraph's in `.codegraph/`.
 - **Staying current.** While the server has a project open, a background builder watches its files and syncs
   the index as they change. From the command line, `ccting sync` brings it up to date, and
   `ccting checkpoint --fresh` syncs and then reports.
@@ -422,10 +433,9 @@ code structure. Nothing installs them for you today.
   or checkout. It installs them only when you agree, or when you pass `--yes`. Existing hook content is kept.
 - **Worktrees.** A git worktree with no index gets one on its first call: copied from an indexed worktree of the
   same repository, or built in the background when there is none.
-- **Server state.** The server keeps its lock, socket, logs and build queue in `~/.local/state/tessera`
-  (`$XDG_STATE_HOME/tessera` when that is set to an absolute path), or in the absolute path `CODEGRAPH_STATE_DIR`
-  names. CodeGraph's default is `~/.codegraph`, so the two stay apart unless `CODEGRAPH_STATE_DIR` points both at
-  one folder.
+- **Server state.** The server keeps its lock, socket, logs and build queue in `~/.local/state/ccting`
+  (`$XDG_STATE_HOME/ccting` when that is set to an absolute path), or in the absolute path `CCTING_STATE_DIR`
+  names. CodeGraph's default is `~/.codegraph`, so the two stay apart: Ting reads only `CCTING_STATE_DIR`.
 
 ## Ting and CodeGraph
 
@@ -455,8 +465,8 @@ Two scorecards, kept apart and never added together:
   change reaches), 68 answers compared: 0 different, 3 known differences.
 - **Correct answers,** against 12 labelled example repos of hard cases. Ting finds 76 of 78 definitions, 88 of
   110 callers, 60 of 77 callees and 161 of 225 reach entries; CodeGraph finds 75, 81, 54 and 144. Ting names the
-  reason an answer may be incomplete in 56 of 56 cases, CodeGraph in 0. Ting is right where CodeGraph is wrong in
-  88 cases, and wrong where CodeGraph is right in 3.
+  reason an answer may be incomplete in 56 of 56 cases, CodeGraph in 0. Counting definitions, callers, callees and
+  reach entries together, 88 labelled entries are right in Ting and wrong in CodeGraph, and 3 the other way round.
 
 [`docs/SCORECARD.md`](docs/SCORECARD.md) has both in full, the commit they were measured at, and where each wrong
 answer went.
