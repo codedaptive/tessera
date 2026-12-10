@@ -4,7 +4,7 @@ use serde_json::json;
 #[test]
 fn blast_definition_has_the_fork_schema_in_property_order() {
     let definition = blast_definition();
-    assert_eq!(definition["name"], "codegraph_blast");
+    assert_eq!(definition["name"], "blast");
     assert_eq!(definition["description"], concat!(
         "Blast radius of a diff: which symbols and files depend on the lines changed since a base git ref ",
         "(or, with no base, the uncommitted changes against HEAD, or the last commit when the tree is clean), ",

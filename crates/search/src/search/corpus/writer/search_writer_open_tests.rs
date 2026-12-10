@@ -4,6 +4,7 @@ use persistence_kit::{SchemaDeclaration, Storage};
 
 use super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
+use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::format_one_sidecar;
 use crate::search::corpus::corpus_test_support::format_two_sidecar;
 use crate::search::corpus::corpus_test_support::meta_of;
@@ -59,8 +60,8 @@ fn padded_answers(db: &Path) -> PaddedAnswers {
 #[test]
 fn a_padded_format_one_sidecar_migrates_on_first_write_and_keeps_its_answers() {
     let dir = TempDir::new("writer-open-padded-format-one");
-    let db = dir.join("tessera.db");
-    let sidecar = dir.join("tessera-search.db");
+    let db = dir.join(DATABASE_FILENAME);
+    let sidecar = dir.join("ccting-search.db");
     padded_legacy_sidecar(&sidecar, 1);
     assert_eq!(version_of(&sidecar), 1);
     assert_eq!(format_two_leftovers(&sidecar), (true, true));
@@ -87,15 +88,15 @@ fn a_padded_format_one_sidecar_migrates_on_first_write_and_keeps_its_answers() {
 #[test]
 fn opening_keeps_the_sidecar_path_without_creating_files() {
     let dir = TempDir::new("writer-open");
-    let writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
-    assert_eq!(writer.sidecar, dir.join("tessera-search.db"));
+    let writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
+    assert_eq!(writer.sidecar, dir.join("ccting-search.db"));
     assert_eq!(std::fs::read_dir(&dir.path).unwrap().count(), 0);
 }
 
 #[test]
 fn first_write_creates_a_format_three_sidecar_without_legacy_fields() {
     let dir = TempDir::new("writer-open-format-three");
-    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     assert!(!writer.sidecar.exists());
     writer.begin().unwrap();
     assert_eq!(version_of(&writer.sidecar), 3);
@@ -105,8 +106,8 @@ fn first_write_creates_a_format_three_sidecar_without_legacy_fields() {
 #[test]
 fn first_write_migrates_format_two_keeping_its_meta_and_answers() {
     let dir = TempDir::new("writer-open-format-two");
-    let db = dir.join("tessera.db");
-    let sidecar = dir.join("tessera-search.db");
+    let db = dir.join(DATABASE_FILENAME);
+    let sidecar = dir.join("ccting-search.db");
     format_two_sidecar(&sidecar);
     assert_eq!(format_two_leftovers(&sidecar), (true, true));
     let before = alpha_ids(&db);
@@ -135,9 +136,9 @@ fn first_write_migrates_format_two_keeping_its_meta_and_answers() {
 #[test]
 fn first_write_migrates_format_one_through_both_steps() {
     let dir = TempDir::new("writer-open-format-one");
-    let sidecar = dir.join("tessera-search.db");
+    let sidecar = dir.join("ccting-search.db");
     format_one_sidecar(&sidecar);
-    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     assert_eq!(version_of(&sidecar), 1);
     writer.begin().unwrap();
     assert_eq!(version_of(&sidecar), 3);
@@ -149,11 +150,11 @@ fn first_write_migrates_format_one_through_both_steps() {
 #[test]
 fn a_sidecar_a_newer_tessera_wrote_is_refused() {
     let dir = TempDir::new("writer-open-newer");
-    let storage = sidecar_storage(&dir.join("tessera-search.db"), 1.0).unwrap();
+    let storage = sidecar_storage(&dir.join("ccting-search.db"), 1.0).unwrap();
     let newer = SchemaDeclaration::new(SEARCH_KIT_ID, SEARCH_SCHEMA_VERSION + 1, vec![]);
     storage.open(&newer).unwrap();
     drop(storage);
-    let Err(err) = SearchWriter::open(&dir.join("tessera.db")) else {
+    let Err(err) = SearchWriter::open(&dir.join(DATABASE_FILENAME)) else {
         panic!("a newer sidecar opened");
     };
     assert!(err.contains("newer"), "{err}");

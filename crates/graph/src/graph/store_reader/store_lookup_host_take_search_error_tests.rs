@@ -8,7 +8,7 @@ use super::test_index::TestIndex;
 #[test]
 fn the_kept_error_is_taken_once_and_the_slot_is_free_again() {
     let index = TestIndex::new("host-take-error", &[], &[], &[]);
-    let host = StoreLookupHost::open(&index.folder().join("tessera.db"), SearchOptions::default())
+    let host = StoreLookupHost::open(&index.folder().join(::store::location::DATABASE_FILENAME), SearchOptions::default())
         .unwrap();
     assert!(host.take_search_error().is_none());
     host.keep_error("first".into());

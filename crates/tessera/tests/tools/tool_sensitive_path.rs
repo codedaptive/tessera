@@ -12,6 +12,7 @@ use ::server_core::protocol::SessionCall;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
 use ::cli::registry::tool_registry;
+use crate::served_name::served_name;
 
 use super::indexed_repo::IndexedRepo;
 
@@ -44,7 +45,7 @@ fn answer(repo: &IndexedRepo, tool: &str, path: &Path, mode: EntryMode) -> ToolR
         projects: repo.projects.clone(),
     };
     let registry = tool_registry();
-    let tool = registry.get(tool).unwrap();
+    let tool = registry.get(&served_name(tool)).unwrap();
     match mode {
         EntryMode::Bare => tool.call(&call).unwrap(),
         EntryMode::SessionWithoutBuilder | EntryMode::SessionWithBuilder => {
@@ -85,17 +86,17 @@ fn assert_link_refused(tool: &str) {
 
 #[test]
 fn rit_search_refuses_system_link() {
-    assert_link_refused("codegraph_search");
+    assert_link_refused("search");
 }
 
 #[test]
 fn rit_explore_session_refuses_system_link() {
-    assert_link_refused("codegraph_explore");
+    assert_link_refused("explore");
 }
 
 #[test]
 fn rit_grep_refuses_system_link_at_shared_admission() {
-    assert_link_refused("codegraph_grep");
+    assert_link_refused("grep");
 }
 
 #[test]
@@ -111,7 +112,7 @@ fn rit_file_under_system_link_gets_the_folders_refusal() {
         link.display(),
         std::fs::canonicalize("/etc").unwrap().display()
     );
-    for tool in ["codegraph_search", "codegraph_explore", "codegraph_grep"] {
+    for tool in ["search", "explore", "grep"] {
         for mode in ENTRY_MODES {
             let folder = answer(&repo, tool, &link, mode);
             let file = answer(&repo, tool, &link.join("hosts"), mode);
@@ -126,7 +127,7 @@ fn rit_file_under_system_link_gets_the_folders_refusal() {
 #[test]
 fn rit_normal_project_answers_with_real_results() {
     let repo = repo();
-    for tool in ["codegraph_search", "codegraph_explore", "codegraph_grep"] {
+    for tool in ["search", "explore", "grep"] {
         for mode in ENTRY_MODES {
             let result = answer(&repo, tool, repo.root(), mode);
             assert!(!result.is_error, "{tool} {mode:?}: {}", result.content[0].text);
@@ -142,7 +143,7 @@ fn rit_normal_project_answers_with_real_results() {
 #[test]
 fn rit_missing_project_path_walks_up_and_answers() {
     let repo = repo();
-    for tool in ["codegraph_search", "codegraph_explore", "codegraph_grep"] {
+    for tool in ["search", "explore", "grep"] {
         for mode in ENTRY_MODES {
             let result = answer(&repo, tool, &repo.root().join("missing/deeper"), mode);
             assert!(!result.is_error, "{tool} {mode:?}: {}", result.content[0].text);

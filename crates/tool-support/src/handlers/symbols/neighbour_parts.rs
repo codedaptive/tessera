@@ -1,4 +1,4 @@
-//! `neighbour_parts`: the parts of a `codegraph_callers` or `codegraph_callees` answer, read in one state.
+//! `neighbour_parts`: the parts of a `callers` or `callees` answer, read in one state.
 
 use super::file_filter_note::file_filter_note;
 use super::find_all_symbols::find_all_symbols;

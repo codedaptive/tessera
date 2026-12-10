@@ -1,4 +1,4 @@
-//! `handle_node_in_session`: answer `codegraph_node` in a session, catching a stale file up first.
+//! `handle_node_in_session`: answer `node` in a session, catching a stale file up first.
 //! No sibling test: it needs a real indexed project. The node rows of
 //! crates/tessera/tests/tools/tool_stale_catch_up.rs (session calls) prove it.
 

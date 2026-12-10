@@ -1,12 +1,13 @@
 use super::search_reader::SearchReader;
 use ::shared::test_support::TempDir;
+use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::node;
 use crate::search::corpus::SearchWriter;
 
 #[test]
 fn a_commit_reloads_the_delta_and_keeps_the_base() {
     let dir = TempDir::new("reader-refresh");
-    let db = dir.join("tessera.db");
+    let db = dir.join(DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.rebuild(&[node("n1", "x", "a.ts")]).unwrap();
     let mut reader = SearchReader::open(&db).unwrap().unwrap();
@@ -43,7 +44,7 @@ fn a_commit_reloads_the_delta_and_keeps_the_base() {
 #[test]
 fn a_discarded_sidecar_is_an_error_even_after_a_new_one_appears() {
     let dir = TempDir::new("reader-refresh-discard");
-    let db = dir.join("tessera.db");
+    let db = dir.join(DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.rebuild(&[node("n1", "x", "a.ts")]).unwrap();
     let mut reader = SearchReader::open(&db).unwrap().unwrap();

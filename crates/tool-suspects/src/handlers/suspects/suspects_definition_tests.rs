@@ -5,7 +5,7 @@ use serde_json::json;
 fn unit_b_definition_matches_fork_and_property_order() {
     let definition = suspects_definition();
     assert_eq!(definition, json!({
-        "name": "codegraph_suspects",
+        "name": "suspects",
         "description": "Lists the call edges the resolver bound by name only or with low confidence, i.e. the calls most likely to point at the wrong definition, ranked by how suspicious they are. Each edge is flagged std-collision (Swift, Rust, Python, Dart, C#, VB.NET, Kotlin, Scala and Ruby: the name is a standard-library method, so a stdlib call may have been bound to a project method), missing-import (caller and target are in different modules and the caller does not import the target's), several-definitions (more than one definition of the name exists) or low-confidence. Returns ranked targets, each with its edge count, flags and up to maxEdgesPerTarget sample edges (caller, file, line). Use it to audit the call graph before trusting a flow through a common name. Confidence ranks how an edge was bound; it is not a probability.",
         "inputSchema": {
             "type": "object",

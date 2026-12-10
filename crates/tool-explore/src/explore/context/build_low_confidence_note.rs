@@ -20,12 +20,12 @@ pub fn build_low_confidence_note(entries: &[Node]) -> String {
         String::new()
     } else {
         format!(
-            "\n- `codegraph_files` a likely area: {}",
+            "\n- `files` a likely area: {}",
             dirs.iter()
                 .map(|d| format!("`{d}`"))
                 .collect::<Vec<_>>()
                 .join(", ")
         )
     };
-    format!("\n\n{LOW_CONFIDENCE_MARKER}\n\nThis query matched mostly on common words, so the entry points above may be off-target — treat them as a starting point, not a complete answer. For a reliable result:\n- `codegraph_explore` with the **exact symbol names** you are after (class / function / method names), or\n- `codegraph_search <name>` for one specific symbol{dir_line}\n\nDo not assume the list above is comprehensive.")
+    format!("\n\n{LOW_CONFIDENCE_MARKER}\n\nThis query matched mostly on common words, so the entry points above may be off-target — treat them as a starting point, not a complete answer. For a reliable result:\n- `explore` with the **exact symbol names** you are after (class / function / method names), or\n- `search <name>` for one specific symbol{dir_line}\n\nDo not assume the list above is comprehensive.")
 }

@@ -7,7 +7,7 @@ pub(crate) fn assemble_explore_text(prefix: &[String], sections: &[FileSection])
             .iter_mut()
             .find(|line| line.starts_with("> The code below"))
         {
-            header.push_str(" (Files marked **\"Already sent earlier in this conversation\"** are not repeated: their source came back on an earlier codegraph_explore call in THIS conversation and the file has not changed since, so that copy is exact and current — scroll back for it rather than re-fetching or Reading.)");
+            header.push_str(" (Files marked **\"Already sent earlier in this conversation\"** are not repeated: their source came back on an earlier explore call in THIS conversation and the file has not changed since, so that copy is exact and current — scroll back for it rather than re-fetching or Reading.)");
         }
     }
     if sections.iter().any(|s| s.mode == "stale-omitted") {

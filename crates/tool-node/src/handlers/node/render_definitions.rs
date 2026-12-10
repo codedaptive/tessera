@@ -82,7 +82,7 @@ pub fn render_definitions<'a>(
         let basename = first.file_path.rsplit('/').next().unwrap_or("");
         out.extend([
             String::new(),
-            format!("> Need one of these in full? Call codegraph_node again with `file` (e.g. `\"{basename}\"`) or `line` — do NOT Read it."),
+            format!("> Need one of these in full? Call node again with `file` (e.g. `\"{basename}\"`) or `line` — do NOT Read it."),
         ]);
     }
     let folded = listed.get(LIST_CAP..).unwrap_or_default();

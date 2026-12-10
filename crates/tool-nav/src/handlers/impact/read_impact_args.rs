@@ -1,4 +1,4 @@
-//! `read_impact_args`: the `format` argument of a `codegraph_impact` or `codegraph_callers` call.
+//! `read_impact_args`: the `format` argument of a `impact` or `callers` call.
 
 use serde_json::{Map, Value};
 use tool_support::handlers::format_refusal;

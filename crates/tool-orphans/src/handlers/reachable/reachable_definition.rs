@@ -1,4 +1,4 @@
-//! `reachable_definition`: the MCP definition of `codegraph_reachable` (Xiu's B2).
+//! `reachable_definition`: the MCP definition of `reachable` (Xiu's B2).
 
 use ::tool_support::handlers::{project_path_property, read_only_annotations};
 use serde_json::{json, Value};
@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 /// read-only annotations every built-in tool carries.
 pub fn reachable_definition() -> Value {
     json!({
-        "name": "codegraph_reachable",
+        "name": "reachable",
         "description": concat!(
             "Who reaches one symbol: each use the index counts, by the innermost symbol holding it (null at file ",
             "level), its file, line and kind (call, reference or test); whether the symbol is reached, also as an ",

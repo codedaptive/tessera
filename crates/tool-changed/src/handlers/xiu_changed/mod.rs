@@ -1,4 +1,4 @@
-//! Xiu's A4 `codegraph_changed`: re-reads the accepted files into the index now and answers which paths were
+//! Xiu's A4 `changed`: re-reads the accepted files into the index now and answers which paths were
 //! accepted and which were refused and why (server spec rule 38), and how many files changed.
 
 mod answer_changed;

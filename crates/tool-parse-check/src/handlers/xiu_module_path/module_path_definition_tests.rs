@@ -5,7 +5,7 @@ use serde_json::json;
 fn zut_module_path_definition() {
     let definition = module_path_definition();
     let rows = [
-        ("/name", json!("codegraph_module_path")),
+        ("/name", json!("module_path")),
         ("/inputSchema/required", json!(["file", "language"])),
         ("/inputSchema/properties/file/type", json!("string")),
         ("/inputSchema/properties/language/type", json!("string")),

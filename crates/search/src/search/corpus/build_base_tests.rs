@@ -14,8 +14,8 @@ fn tokens(text: &str) -> Vec<String> {
 fn leftovers(dir: &Path) -> Vec<String> {
     let mut names = Vec::new();
     for stem in [
-        "tessera-search-base-1.db.tmp",
-        "tessera-search-base-1.db.shard",
+        "ccting-search-base-1.db.tmp",
+        "ccting-search-base-1.db.shard",
     ] {
         for suffix in ["", "-wal", "-shm"] {
             let name = format!("{stem}{suffix}");
@@ -30,7 +30,7 @@ fn leftovers(dir: &Path) -> Vec<String> {
 #[test]
 fn rit_the_base_is_renamed_into_place_in_wal_mode_with_every_posting() {
     let dir = TempDir::new("build-base");
-    let path = dir.join("tessera-search-base-1.db");
+    let path = dir.join("ccting-search-base-1.db");
     let docs = [
         ("n1", "a.ts", tokens("get user")),
         ("n2", "b.ts", tokens("set user user")),
@@ -42,7 +42,7 @@ fn rit_the_base_is_renamed_into_place_in_wal_mode_with_every_posting() {
         .read_exact(&mut header)
         .unwrap();
     assert_eq!([header[18], header[19]], [2, 2], "WAL");
-    assert!(!dir.join("tessera-search-base-1.db.tmp").exists());
+    assert!(!dir.join("ccting-search-base-1.db.tmp").exists());
     assert_eq!(kit_hits(&path, "user"), ["n1", "n2"]);
     assert_eq!(kit_hits(&path, "set"), ["n2"]);
 }
@@ -50,7 +50,7 @@ fn rit_the_base_is_renamed_into_place_in_wal_mode_with_every_posting() {
 #[test]
 fn rit_the_base_holds_exactly_the_docs_with_no_padding() {
     let dir = TempDir::new("build-base-count");
-    let path = dir.join("tessera-search-base-1.db");
+    let path = dir.join("ccting-search-base-1.db");
     let docs = [
         ("n1", "a.ts", tokens("get user")),
         ("n2", "b.ts", tokens("set user user")),
@@ -63,7 +63,7 @@ fn rit_the_base_holds_exactly_the_docs_with_no_padding() {
 #[test]
 fn rit_the_base_is_a_merged_kit_store_with_its_item_index_and_no_build_files_left() {
     let dir = TempDir::new("build-base-merged");
-    let path = dir.join("tessera-search-base-1.db");
+    let path = dir.join("ccting-search-base-1.db");
     build_base(&path, &[("n1", "a.ts", tokens("get user"))], &mut || {}).unwrap();
     assert!(
         sqlite_objects(&path, "index").contains(&"idx_iix_tf_item".to_string()),
@@ -76,10 +76,10 @@ fn rit_the_base_is_a_merged_kit_store_with_its_item_index_and_no_build_files_lef
 #[test]
 fn rit_a_file_left_by_a_crashed_build_is_replaced() {
     let dir = TempDir::new("build-base-stale");
-    let path = dir.join("tessera-search-base-1.db");
+    let path = dir.join("ccting-search-base-1.db");
     std::fs::write(&path, b"stale").unwrap();
-    std::fs::write(dir.join("tessera-search-base-1.db.tmp"), b"stale").unwrap();
-    std::fs::write(dir.join("tessera-search-base-1.db.shard"), b"stale").unwrap();
+    std::fs::write(dir.join("ccting-search-base-1.db.tmp"), b"stale").unwrap();
+    std::fs::write(dir.join("ccting-search-base-1.db.shard"), b"stale").unwrap();
     build_base(&path, &[("n1", "a.ts", tokens("x"))], &mut || {}).unwrap();
     assert_eq!(kit_hits(&path, "x"), ["n1"]);
     assert_eq!(kit_document_count(&path), 1);
@@ -89,12 +89,12 @@ fn rit_a_file_left_by_a_crashed_build_is_replaced() {
 #[test]
 fn rit_nonempty_building_wal_rejects_the_build_and_cleans_up() {
     let dir = TempDir::new("build-base-wal-guard");
-    let path = dir.join("tessera-search-base-1.db");
-    let building = dir.join("tessera-search-base-1.db.tmp");
-    let wal = dir.join("tessera-search-base-1.db.tmp-wal");
+    let path = dir.join("ccting-search-base-1.db");
+    let building = dir.join("ccting-search-base-1.db.tmp");
+    let wal = dir.join("ccting-search-base-1.db.tmp-wal");
     let result = build_base_before_wal_check(&path, &[("n1", "a.ts", tokens("alpha"))], &|seen| {
         assert_eq!(seen, building);
-        assert!(!dir.join("tessera-search-base-1.db.shard").exists());
+        assert!(!dir.join("ccting-search-base-1.db.shard").exists());
         std::fs::write(&wal, b"frames").unwrap();
     });
     let error = result.unwrap_err();
@@ -107,9 +107,9 @@ fn rit_nonempty_building_wal_rejects_the_build_and_cleans_up() {
 #[test]
 fn rit_checkpointed_building_wal_is_empty_and_all_postings_reach_the_base() {
     let dir = TempDir::new("build-base-wal-fold");
-    let path = dir.join("tessera-search-base-1.db");
-    let building = dir.join("tessera-search-base-1.db.tmp");
-    let wal = dir.join("tessera-search-base-1.db.tmp-wal");
+    let path = dir.join("ccting-search-base-1.db");
+    let building = dir.join("ccting-search-base-1.db.tmp");
+    let wal = dir.join("ccting-search-base-1.db.tmp-wal");
     let calls = Cell::new(0);
     let wal_empty = Cell::new(false);
     let docs = [
@@ -120,7 +120,7 @@ fn rit_checkpointed_building_wal_is_empty_and_all_postings_reach_the_base() {
     build_base_before_wal_check(&path, &docs, &|seen| {
         calls.set(calls.get() + 1);
         assert_eq!(seen, building);
-        assert!(!dir.join("tessera-search-base-1.db.shard").exists());
+        assert!(!dir.join("ccting-search-base-1.db.shard").exists());
         wal_empty.set(match std::fs::metadata(&wal) {
             Ok(metadata) => metadata.len() == 0,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => true,
@@ -131,7 +131,7 @@ fn rit_checkpointed_building_wal_is_empty_and_all_postings_reach_the_base() {
     assert_eq!(calls.get(), 1);
     assert!(wal_empty.get());
     assert_eq!(leftovers(&dir.path), Vec::<String>::new());
-    match std::fs::metadata(dir.join("tessera-search-base-1.db-wal")) {
+    match std::fs::metadata(dir.join("ccting-search-base-1.db-wal")) {
         Ok(metadata) => assert_eq!(metadata.len(), 0),
         Err(error) => assert_eq!(error.kind(), std::io::ErrorKind::NotFound),
     }

@@ -1,4 +1,4 @@
-//! The rules of Xiu's B3 `codegraph_orphaned_by` (server spec rule 61): one step of which further symbols a deleted
+//! The rules of Xiu's B3 `orphaned_by` (server spec rule 61): one step of which further symbols a deleted
 //! set leaves unreached (`find_orphaned_by`), built on `orphans`' own rules (`counted_uses`, `inside_of`,
 //! `exclusion`, `failed_refs_named`, the text-mention search).
 

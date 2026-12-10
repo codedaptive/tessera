@@ -1,4 +1,4 @@
-//! `neighbour_answer`: the answer of `codegraph_callers` and `codegraph_callees`.
+//! `neighbour_answer`: the answer of `callers` and `callees`.
 
 use super::neighbour_parts::neighbour_parts;
 use super::neighbour_side::NeighbourSide;

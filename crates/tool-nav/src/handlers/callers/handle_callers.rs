@@ -1,4 +1,4 @@
-//! `handle_callers`: answer `codegraph_callers`.
+//! `handle_callers`: answer `callers`.
 
 use serde_json::{Map, Value};
 

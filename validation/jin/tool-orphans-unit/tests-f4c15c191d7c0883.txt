@@ -27,7 +27,7 @@ handlers::orphans::orphans_text_tests::zut_pre_image_uses_given_vcs_root_and_mer
 handlers::orphans::orphans_text_tests::zut_search_uses_given_reads_and_closure
 handlers::orphans::orphans_text_tests::zut_unknown_ref_uses_given_vcs_and_root
 handlers::orphans::orphans_tool_call_tests::orphans_definition_includes_answer_checkpoint_properties
-handlers::orphans::orphans_tool_call_tests::orphans_tool_name_is_codegraph_orphans
+handlers::orphans::orphans_tool_call_tests::orphans_tool_name_is_orphans
 handlers::orphans::read_orphans_args_tests::absent_null_and_empty_base_return_required_guidance_before_format
 handlers::orphans::read_orphans_args_tests::any_string_format_is_preserved_for_run_orphans_to_validate
 handlers::orphans::read_orphans_args_tests::non_string_base_returns_guidance_before_format

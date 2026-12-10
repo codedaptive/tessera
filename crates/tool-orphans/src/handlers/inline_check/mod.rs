@@ -1,4 +1,4 @@
-//! The tool of Xiu's C3 `codegraph_inline_check` (server spec rule 64): its definition, the verdict over its reasons,
+//! The tool of Xiu's C3 `inline_check` (server spec rule 64): its definition, the verdict over its reasons,
 //! its answer read from one state of the index (the found symbol's inline facts, its call sites with their argument
 //! side effects, and the contract words of extract's reasons), and the tool that serves it.
 

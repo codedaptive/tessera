@@ -1,4 +1,4 @@
-//! `single_definition_listing`: the listing of a `codegraph_callers` or `codegraph_callees` answer for a symbol with
+//! `single_definition_listing`: the listing of a `callers` or `callees` answer for a symbol with
 //! one definition.
 //! No sibling test: it reads a real store. `neighbour_answer_tests.rs` proves it through `neighbour_answer`.
 

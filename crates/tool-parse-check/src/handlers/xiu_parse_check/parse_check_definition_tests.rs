@@ -5,7 +5,7 @@ use serde_json::json;
 fn zut_parse_check_definition() {
     let definition = parse_check_definition();
     let rows = [
-        ("name", "/name", json!("codegraph_parse_check")),
+        ("name", "/name", json!("parse_check")),
         ("schema type", "/inputSchema/type", json!("object")),
         ("required", "/inputSchema/required", json!(["path", "content"])),
         ("project path", "/inputSchema/properties/projectPath", ::tool_support::handlers::project_path_property()),

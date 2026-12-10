@@ -1,4 +1,4 @@
-//! `codegraph_orphans`: its definition, its call's inputs, its answer read from one state of the index and rendered,
+//! `orphans`: its definition, its call's inputs, its answer read from one state of the index and rendered,
 //! and the tool that serves it.
 
 mod handle_orphans;

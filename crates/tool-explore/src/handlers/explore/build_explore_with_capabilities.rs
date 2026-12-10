@@ -43,7 +43,7 @@ pub(crate) fn build_explore_with_capabilities(
     let key = explore_project_key(&root);
     let prior = prior.filter(|p| key.is_some() && explore_project_key(&p.project_root) == key);
     let mut diag = super::start_explore_diagnostics::start_explore_diagnostics(
-        std::env::var("CODEGRAPH_EXPLORE_DEBUG").ok().as_deref(),
+        std::env::var("CCTING_EXPLORE_DEBUG").ok().as_deref(),
         &gather.query,
         &root,
         budget,
@@ -67,11 +67,11 @@ pub(crate) fn build_explore_with_capabilities(
         budget,
         max_files: limits.pin_cap,
         prior,
-        numbered: std::env::var("CODEGRAPH_EXPLORE_LINENUMS").ok().as_deref() != Some("0"),
+        numbered: std::env::var("CCTING_EXPLORE_LINENUMS").ok().as_deref() != Some("0"),
         dedup: explore_dedup_requested()
             && prior.is_some_and(|p| !p.calls.is_empty()),
         adaptive: !matches!(
-            std::env::var("CODEGRAPH_ADAPTIVE_EXPLORE").ok().as_deref(),
+            std::env::var("CCTING_ADAPTIVE_EXPLORE").ok().as_deref(),
             Some("0" | "false")
         ),
     };

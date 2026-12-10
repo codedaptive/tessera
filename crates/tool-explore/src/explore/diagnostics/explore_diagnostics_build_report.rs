@@ -58,7 +58,7 @@ impl ExploreDiagnostics {
                 .then(b.final_chars.cmp(&a.final_chars))
                 .then(a.meta.rank.cmp(&b.meta.rank))
         });
-        let mut report = json!({"tool":"codegraph_explore","query":self.query,"projectRoot":self.project_root,
+        let mut report = json!({"tool":"explore","query":self.query,"projectRoot":self.project_root,
    "indexedFileCount":self.indexed_file_count,"budget":{"maxOutputChars":self.budget.max_output_chars,
    "maxCharsPerFile":self.budget.max_chars_per_file,"maxFiles":self.max_files,"hardCeiling":hard_ceiling},
    "envelope":{"chars":envelope,"allocatedChars":allocated_chars,"overBudget":allocated_chars>self.budget.max_output_chars,

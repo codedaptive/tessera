@@ -38,7 +38,7 @@ fn rit_callees_and_callers_are_named_with_their_places() {
         lines[..2],
         [
             "",
-            "**Trail — codegraph_node any of these to follow it (no Read needed)**"
+            "**Trail — node any of these to follow it (no Read needed)**"
         ]
     );
     assert!(

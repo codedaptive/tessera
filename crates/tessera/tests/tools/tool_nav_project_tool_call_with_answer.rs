@@ -22,7 +22,7 @@ fn rit_the_shared_path_preserves_typed_capture_and_overwrites_wire_focus() {
         anchor: RepoAnchor { launch_dir: fixture.root().to_path_buf(), root: fixture.root().to_path_buf(), common_dir: None },
         projects: Arc::new(OpenProjects::new(opener, None)),
     };
-    let tool = ProjectTool { name: "codegraph_files", definition: files_definition, answer: handle_files, worktree_notice: true };
+    let tool = ProjectTool { name: "files", definition: files_definition, answer: handle_files, worktree_notice: true };
     let mut captured = None;
     let result = tool.call_with_answer(&call, false, |_, args, _| {
         captured = Some(args["__cgSessionFocus"].clone());

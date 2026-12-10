@@ -1,4 +1,4 @@
-//! `status_definition`: the MCP definition of `codegraph_status`.
+//! `status_definition`: the MCP definition of `status`.
 
 use serde_json::{json, Value};
 
@@ -10,7 +10,7 @@ use ::tool_support::handlers::read_only_annotations::read_only_annotations;
 /// adds to every tool it lists are not here: `ProjectTool::definition` adds them to the served schema.
 pub fn status_definition() -> Value {
     json!({
-        "name": "codegraph_status",
+        "name": "status",
         "description": "Index health check: files, nodes, edges, last indexed time, and added/modified/removed counts. Skip unless debugging.",
         "inputSchema": {
             "type": "object",

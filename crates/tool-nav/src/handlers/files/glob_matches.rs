@@ -1,4 +1,4 @@
-//! `glob_matches`: whether a path matches a `codegraph_files` glob, as the fork's `globToRegex` decides.
+//! `glob_matches`: whether a path matches a `files` glob, as the fork's `globToRegex` decides.
 
 /// One piece of a glob.
 #[derive(Debug, Clone, Copy, PartialEq)]

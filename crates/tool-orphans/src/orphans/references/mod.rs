@@ -1,4 +1,4 @@
-//! The rules of Xiu's B1 `codegraph_references` (server spec rule 59): the places where a symbol's own name is
+//! The rules of Xiu's B1 `references` (server spec rule 59): the places where a symbol's own name is
 //! written (`find_references`, as `Place`s), read over orphans' seams with orphans' use, guess and test rules, and the
 //! pure text tests they stand on (`name_span`, `word_in_name`, `code_name_spans`).
 

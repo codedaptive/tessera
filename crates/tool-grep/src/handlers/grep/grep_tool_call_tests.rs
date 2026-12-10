@@ -26,7 +26,7 @@ use std::sync::{Arc, Mutex};
 fn grep_definition_includes_answer_checkpoint_properties() {
     let tool = GrepTool {
         project: ProjectTool {
-            name: "codegraph_grep",
+            name: "grep",
             definition: grep_definition,
             answer: handle_grep,
             worktree_notice: true,
@@ -75,10 +75,12 @@ fn rit_nearest_sensitive_root_returns_unprefixed_error() {
 
 #[test]
 fn answer_from_nearest_picks_and_opens_in_the_calls_data_folder() {
-    assert!(
-        std::env::var_os("CODEGRAPH_DIR").is_none(),
-        "run with CODEGRAPH_DIR unset: the server's own data folder is read from it"
-    );
+    for name in ["CCTING_DIR", "CODEGRAPH_DIR"] {
+        assert!(
+            std::env::var_os(name).is_none(),
+            "run with {name} unset: the server's own data folder is read from it"
+        );
+    }
     let tmp = TempDir::new("grep-call-folder");
     // `outer` holds an index in the default folder, `outer/nested` one only in the folder named `cli-data`, and
     // the passed project is a third root, so each row's open of the nearest root is recorded.
@@ -166,7 +168,7 @@ mod integration {
         };
         let tool = GrepTool {
             project: ProjectTool {
-                name: "codegraph_grep",
+                name: "grep",
                 definition: grep_definition,
                 answer: handle_grep,
                 worktree_notice: true,
@@ -217,7 +219,7 @@ fn rit_bare_call_and_builder_session_use_their_own_index_selection() {
     let path = inner.join("src/missing");
     let tool = GrepTool {
         project: ProjectTool {
-            name: "codegraph_grep",
+            name: "grep",
             definition: grep_definition,
             answer: handle_grep,
             worktree_notice: true,

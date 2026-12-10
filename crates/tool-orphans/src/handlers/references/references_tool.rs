@@ -1,4 +1,4 @@
-//! `ReferencesTool`: the server's `codegraph_references` tool (Xiu's B1).
+//! `ReferencesTool`: the server's `references` tool (Xiu's B1).
 //!
 //! A plain struct, so it has no test; its `Tool` methods are in references_tool_call.rs.
 

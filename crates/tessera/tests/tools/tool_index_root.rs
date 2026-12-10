@@ -22,6 +22,7 @@ use ::index::index_repo;
 use ::index::IndexOptions;
 use ::tool_support::project::open_indexed_project;
 use ::cli::registry::tool_registry;
+use crate::served_name::served_name;
 use ::search::search::corpus::SearchWriter;
 
 #[derive(Clone, Copy, Debug)]
@@ -36,7 +37,7 @@ const FORMS: [Form; 3] = [
     Form::Session { has_builder: true },
 ];
 
-const TOOLS: [&str; 2] = ["codegraph_files", "codegraph_explore"];
+const TOOLS: [&str; 2] = ["files", "explore"];
 
 /// A git repository at `dir` (created when missing), with no commit: only its `.git` marks it.
 fn git_init(dir: &Path) {
@@ -101,7 +102,7 @@ fn answer(
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();
     let registry = tool_registry();
-    let tool = registry.get(tool).expect("the tool is registered");
+    let tool = registry.get(&served_name(tool)).expect("the tool is registered");
     let answered = match form {
         Form::Bare => tool.call(&call),
         Form::Session { has_builder } => tool.call_in_session(
@@ -125,7 +126,7 @@ fn rit_a_worktree_answers_from_its_own_index_not_a_subproject_index_in_every_for
             let projects = open_table();
             let result = answer(tool, form, &path, &repo, json!({"query": "root"}), &projects);
             let text = &result.content[0].text;
-            if tool == "codegraph_files" {
+            if tool == "files" {
                 assert!(text.contains("root.rs") && !text.contains("inner.rs"), "{form:?}: {text}");
             }
             assert_eq!(projects.roots(), [repo.clone()], "{tool} {form:?}");

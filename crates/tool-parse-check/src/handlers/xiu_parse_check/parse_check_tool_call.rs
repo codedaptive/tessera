@@ -9,7 +9,7 @@ use std::path::Path;
 
 impl Tool for ParseCheckTool {
     fn name(&self) -> &str {
-        "codegraph_parse_check"
+        "parse_check"
     }
 
     fn definition(&self) -> Value {
@@ -26,7 +26,7 @@ impl Tool for ParseCheckTool {
 }
 
 /// The check from the admitted root (`projectPath` itself when no index is found: the check reads the project's
-/// codegraph.json and, for a JSON file in a Shopify theme folder, the theme markers under it, no index), or the
+/// ccting.json and, for a JSON file in a Shopify theme folder, the theme markers under it, no index), or the
 /// root's refusal.
 fn answer(call: &ToolCall, has_builder: bool, cli_index_root: Option<&Path>) -> ToolResult {
     match admit_call_root(

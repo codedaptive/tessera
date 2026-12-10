@@ -53,7 +53,7 @@ fn zit_incomplete_index_text_answers() {
             Store::open_writer(&database_path(repo.root())).unwrap().begin_index_job(1000).unwrap();
         }
         for (name, args) in &rows {
-            let result = if *name == "suspects" { repo.call("codegraph_suspects", args.clone()) } else { text_answer(&project, name, args) };
+            let result = if *name == "suspects" { repo.call("suspects", args.clone()) } else { text_answer(&project, name, args) };
             let text = &result.content[0].text;
             let expected = format!("\n\nMay be missing edges: {DETAIL}\nIndex: no revision write 1");
             let ok = if incomplete { text.ends_with(&expected) } else {
@@ -72,10 +72,10 @@ fn zit_incomplete_index_text_answers() {
 fn zit_incomplete_index_json_answers() {
     let repo = IndexedRepo::new("incomplete-json", &[("src/lib.rs", SOURCE)]);
     let rows = [
-        ("symbol", "codegraph_symbol", json!({"symbol":"target"})),
-        ("symbols-in", "codegraph_symbols_in", json!({"file":"src/lib.rs"})),
-        ("suspects", "codegraph_suspects", json!({"format":"json"})),
-        ("grep", "codegraph_grep", json!({"pattern":"marker", "json":true})),
+        ("symbol", "symbol", json!({"symbol":"target"})),
+        ("symbols-in", "symbols_in", json!({"file":"src/lib.rs"})),
+        ("suspects", "suspects", json!({"format":"json"})),
+        ("grep", "grep", json!({"pattern":"marker", "json":true})),
     ];
     let mut failures = Vec::new();
     for (incomplete, state) in [(false, "complete"), (true, "incomplete")] {

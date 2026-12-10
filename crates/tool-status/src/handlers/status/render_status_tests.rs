@@ -30,7 +30,7 @@ fn facts() -> StatusFacts {
 
 #[test]
 fn zut_prints_the_forks_lines_in_its_order() {
-    let expected = "**CodeGraph Status**\n\
+    let expected = "**Ting Status**\n\
         \n\
         **Files indexed:** 3\n\
         **Total nodes:** 12\n\
@@ -39,8 +39,8 @@ fn zut_prints_the_forks_lines_in_its_order() {
         **Latest file indexed:** 2025-10-31T12:14:56.789Z\n\
         **Changes since index:** unknown (measurement timed out or failed; do not assume the index is current)\n\
         **Backend:** PersistenceKit (SQLite) — full WAL + search sidecar\n\
-        **Index built with:** CodeGraph v1.6.2 (extraction 28)\n\
-        **Running CodeGraph:** v0.1.0 (extraction 28)\n\
+        **Index built with:** Ting v1.6.2 (extraction 28)\n\
+        **Running Ting:** v0.1.0 (extraction 28)\n\
         **Re-index recommended:** no\n\
         **Journal mode:** wal (concurrent reads safe)\n\
         \n\
@@ -92,7 +92,7 @@ fn zut_prints_the_forks_lines_in_indexed_status_without_stamps() {
     let text = render_status(&facts, None);
     assert!(
         text.contains(
-            "\n**Index built with:** an earlier CodeGraph version (extraction unknown)\n"
+            "\n**Index built with:** an earlier Ting version (extraction unknown)\n"
         ),
         "{text}"
     );
@@ -131,16 +131,22 @@ fn zut_a_borrowed_index_gets_the_verbose_warning_quoted_under_the_heading() {
         index_root: PathBuf::from("/repo/main"),
     };
     let text = render_status(&facts(), Some(&mismatch));
-    let expected_head = format!(
-        "**CodeGraph Status**\n\
-        \n\
-        > ⚠ This CodeGraph index belongs to a different git working tree.\n\
-        >   Running in: /repo/wt\n\
-        >   Index from: /repo/main\n\
-        > Results reflect that tree's code (often a different branch), not this worktree — symbols changed only \
-        here are missing. Run \"{PROGRAM_NAME} init -i\" in this worktree for a worktree-local index.\n\
-        \n\
-        **Files indexed:** 3\n"
+    // The warning sentence is repo-state's text; it accepts either product name until the rename batch publishes.
+    let expected_head = |product: &str| {
+        format!(
+            "**Ting Status**\n\
+            \n\
+            > ⚠ This {product} index belongs to a different git working tree.\n\
+            >   Running in: /repo/wt\n\
+            >   Index from: /repo/main\n\
+            > Results reflect that tree's code (often a different branch), not this worktree — symbols changed only \
+            here are missing. Run \"{PROGRAM_NAME} init -i\" in this worktree for a worktree-local index.\n\
+            \n\
+            **Files indexed:** 3\n"
+        )
+    };
+    assert!(
+        text.starts_with(&expected_head("Ting")) || text.starts_with(&expected_head("CodeGraph")),
+        "{text}"
     );
-    assert!(text.starts_with(&expected_head), "{text}");
 }

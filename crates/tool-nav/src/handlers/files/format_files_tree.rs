@@ -1,4 +1,4 @@
-//! `format_files_tree`: `codegraph_files` as a directory tree.
+//! `format_files_tree`: `files` as a directory tree.
 
 use std::collections::HashMap;
 

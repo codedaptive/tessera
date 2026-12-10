@@ -2,7 +2,7 @@
 
 use super::Impacted;
 
-/// The dependents the walk reached in one directory. CodeGraph has no concept nodes, so a module is keyed by
+/// The dependents the walk reached in one directory. Ting has no concept nodes, so a module is keyed by
 /// directory and labelled from its symbols' names.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Module {

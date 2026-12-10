@@ -53,8 +53,8 @@ fn zit_open_overlay_in_selects_every_layer_and_plain_index() {
     let Err(error) = IndexedProject::open_overlay_in(&top, &[bottom.clone()], Some(NAME)) else {
         panic!("opened a missing named base");
     };
-    assert!(error.starts_with("Could not open the CodeGraph database"), "{error}");
-    assert!(error.contains(&bottom.join(".codegraph-alt/tessera.db").display().to_string()), "{error}");
+    assert!(error.starts_with("Could not open the Ting database"), "{error}");
+    assert!(error.contains(&bottom.join(NAME).join(::store::location::DATABASE_FILENAME).display().to_string()), "{error}");
 }
 
 #[test]
@@ -78,6 +78,6 @@ fn zit_open_indexed_project_over_in_returns_handle_and_refuses_missing_named_bas
     let Err(error) = ::tool_support::project::open_indexed_project_over_in::open_indexed_project_over_in(&top, &[bottom.clone()], Some(NAME)) else {
         panic!("opened a missing named base");
     };
-    assert!(error.starts_with("Could not open the CodeGraph database"), "{error}");
-    assert!(error.contains(&bottom.join(".codegraph-alt/tessera.db").display().to_string()), "{error}");
+    assert!(error.starts_with("Could not open the Ting database"), "{error}");
+    assert!(error.contains(&bottom.join(NAME).join(::store::location::DATABASE_FILENAME).display().to_string()), "{error}");
 }

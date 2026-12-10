@@ -1,4 +1,4 @@
-//! The tool of Xiu's B3 `codegraph_orphaned_by` (server spec rules 57 and 61): its definition, its arguments, its
+//! The tool of Xiu's B3 `orphaned_by` (server spec rules 57 and 61): its definition, its arguments, its
 //! answer read in one state of the index over `orphans::orphaned_by`'s rules, and the tool that serves it.
 
 mod answer_orphaned_by;

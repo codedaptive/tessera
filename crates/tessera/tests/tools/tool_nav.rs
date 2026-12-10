@@ -1,4 +1,4 @@
-//! `codegraph_search`, `codegraph_callers`, `codegraph_callees` and `codegraph_impact` end to end: a small Rust
+//! `search`, `callers`, `callees` and `impact` end to end: a small Rust
 //! repository indexed by sync's `index_repo`, called through the tools' `Tool`s as the server calls them.
 //!
 //! The answers follow the fork's MCP form (`handleSearch` and `handleImpact` in tools.ts at f2b04c92;
@@ -32,7 +32,7 @@ fn list_lines(text: &str) -> Vec<&str> {
 fn rit_search_lists_the_hits_in_the_node_searchs_order() {
     // The query of golden search/memory-store.txt (`query MemoryStore -l 10`).
     let repo = repo();
-    let text = repo.text("codegraph_search", json!({"query": "area", "limit": 10}));
+    let text = repo.text("search", json!({"query": "area", "limit": 10}));
     let hits = repo.project().search_nodes("area", &[], 10).unwrap();
     assert!(!hits.is_empty());
     let mut expected = vec![
@@ -57,14 +57,14 @@ fn rit_search_by_kind_keeps_that_kind() {
     // The query of golden search/insert-entry-methods.txt (`query insertEntry -k method`).
     let repo = repo();
     let text = repo.text(
-        "codegraph_search",
+        "search",
         json!({"query": "area", "kind": "method"}),
     );
     assert!(
         text.starts_with("**Search Results (1 found)**\n\n**area** (method)\nsrc/shape.rs:"),
         "{text}"
     );
-    let none = repo.text("codegraph_search", json!({"query": "zzzqqq"}));
+    let none = repo.text("search", json!({"query": "zzzqqq"}));
     assert_eq!(none, "No results found for \"zzzqqq\"\n\nIndex: no revision write 1");
 }
 
@@ -73,7 +73,7 @@ fn rit_callers_list_the_calling_functions() {
     // The query of golden callers/insert-entry.txt (`callers insertEntry -l 10`).
     let repo = repo();
     let text = repo.text(
-        "codegraph_callers",
+        "callers",
         json!({"symbol": "helper", "limit": 10}),
     );
     assert!(
@@ -89,7 +89,7 @@ fn rit_callers_list_the_calling_functions() {
             "- report (function) - src/lib.rs:9"
         ]
     );
-    let cut = repo.text("codegraph_callers", json!({"symbol": "helper", "limit": 1}));
+    let cut = repo.text("callers", json!({"symbol": "helper", "limit": 1}));
     assert!(
         cut.ends_with("\n\n> Showing 1 of 2 callers; pass `limit` (up to 100) to widen.\n\nMay be missing edges: cut short by the limit of 1\nIndex: no revision write 1"),
         "{cut}"
@@ -100,13 +100,13 @@ fn rit_callers_list_the_calling_functions() {
 fn rit_callers_of_a_shared_name_are_per_definition_and_file_narrows() {
     // The query of golden callers/dispatch.txt (`callers dispatch -f <file>`).
     let repo = repo();
-    let both = repo.text("codegraph_callers", json!({"symbol": "area"}));
+    let both = repo.text("callers", json!({"symbol": "area"}));
     assert!(
         both.starts_with("**Callers of area — 2 distinct definitions (narrow with `file`)**\n\n**"),
         "{both}"
     );
     let narrowed = repo.text(
-        "codegraph_callers",
+        "callers",
         json!({"symbol": "area", "file": "src/lib.rs"}),
     );
     assert!(narrowed.starts_with("**Callers of area ("), "{narrowed}");
@@ -122,7 +122,7 @@ fn rit_callees_list_what_the_symbol_calls() {
     // The query of golden callees/insert-entry.txt (`callees insertEntry -l 10`).
     let repo = repo();
     let text = repo.text(
-        "codegraph_callees",
+        "callees",
         json!({"symbol": "report", "limit": 10}),
     );
     assert!(text.starts_with("**Callees of report ("), "{text}");
@@ -137,7 +137,7 @@ fn rit_callees_list_what_the_symbol_calls() {
 fn rit_impact_groups_the_affected_symbols_by_file() {
     // The query of golden impact/dispatch-depth1.txt (`impact dispatch -f <file> -d 1`).
     let repo = repo();
-    let text = repo.text("codegraph_impact", json!({"symbol": "helper", "depth": 1}));
+    let text = repo.text("impact", json!({"symbol": "helper", "depth": 1}));
     assert!(
         text.starts_with("**Impact: \"helper\" affects 3 symbols**\n\n**src/lib.rs:**\n"),
         "{text}"
@@ -152,7 +152,7 @@ fn rit_impact_groups_the_affected_symbols_by_file() {
 fn rit_a_mistyped_symbol_is_not_found_with_a_did_you_mean() {
     // No golden runs this query: the fork's findAllSymbols note (named-symbol-flow.ts), not in queries.tsv.
     let repo = repo();
-    let text = repo.text("codegraph_callers", json!({"symbol": "helpr"}));
+    let text = repo.text("callers", json!({"symbol": "helpr"}));
     assert!(
         text.starts_with("No symbol \"helpr\" found in the index\n\n> **Note:** no symbol named \"helpr\". Did you mean: "),
         "{text}"
@@ -164,7 +164,7 @@ fn rit_a_mistyped_symbol_is_not_found_with_a_did_you_mean() {
 fn rit_a_missing_symbol_argument_is_the_forks_error() {
     // No golden runs this query: the fork's validateString answer, which the CLI cannot send.
     let repo = repo();
-    let result = repo.call("codegraph_impact", json!({}));
+    let result = repo.call("impact", json!({}));
     assert!(result.is_error);
     assert_eq!(
         result.content[0].text,

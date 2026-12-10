@@ -1,4 +1,4 @@
-//! `ReachableTool`: the server's `codegraph_reachable` tool (Xiu's B2).
+//! `ReachableTool`: the server's `reachable` tool (Xiu's B2).
 //!
 //! A plain struct, so it has no test; its `Tool` methods are in reachable_tool_call.rs.
 

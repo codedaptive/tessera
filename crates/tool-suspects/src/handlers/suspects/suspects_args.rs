@@ -1,6 +1,6 @@
 use super::suspects_format::SuspectsFormat;
 
-/// The checked arguments of one `codegraph_suspects` call.
+/// The checked arguments of one `suspects` call.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SuspectsArgs {
     pub project_path: Option<String>,

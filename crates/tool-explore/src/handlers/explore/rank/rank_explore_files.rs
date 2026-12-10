@@ -101,7 +101,7 @@ pub(crate) fn rank_explore_files(
     if gate_applied {
         relevant = gated;
     }
-    let multiterm = std::env::var("CODEGRAPH_RANK_NO_MULTITERM").ok().as_deref() != Some("1");
+    let multiterm = std::env::var("CCTING_RANK_NO_MULTITERM").ok().as_deref() != Some("1");
     relevant.sort_by(|a, b| super::compare_explore_files(a, b, &g.pinned, max_graph, multiterm));
     for (i, f) in relevant.iter_mut().enumerate() {
         f.meta.rank = i + 1;

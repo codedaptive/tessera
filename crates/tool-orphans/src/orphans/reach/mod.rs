@@ -1,4 +1,4 @@
-//! The rules of Xiu's B2 `codegraph_reachable` (server spec rule 60), over orphans' own: `find_reach` gives a
+//! The rules of Xiu's B2 `reachable` (server spec rule 60), over orphans' own: `find_reach` gives a
 //! symbol's `Reach`, its `by` entries (`ReachUse`, each `use_kind`), and `from_outside` as judged for the asker's
 //! `FolderShape`.
 

@@ -46,7 +46,7 @@ pub(super) enum Settled {
 /// stale. Otherwise the first read is answered, with no sync. When the read answered still shows the revision moved,
 /// its stale files are the used files that differ on disk or are gone from it, then the used files that differ from
 /// the recorded revision not already listed (`stale_with_moved`). The build may run up to `STATE_READ_TRIES` times in
-/// each read, so it changes nothing outside the call; its `CODEGRAPH_EXPLORE_DEBUG` diagnostics are written once, for
+/// each read, so it changes nothing outside the call; its `CCTING_EXPLORE_DEBUG` diagnostics are written once, for
 /// the read answered. A settled answer ends, after a blank line, with a `Stale: <path>` line for each stale used file,
 /// then, when the read answered still shows the revision moved, one `Folder: <revision>` line naming the folder's own
 /// revision (`Folder: no revision` when it has none), then the `Index:` lines of the state it was read from; an answer

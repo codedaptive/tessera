@@ -1,4 +1,4 @@
-//! `Tool` methods: shared admission, then `codegraph_node`'s answer on the project it opened.
+//! `Tool` methods: shared admission, then `node`'s answer on the project it opened.
 //! No sibling test: it needs a real indexed project. The node rows of
 //! crates/tessera/tests/tools/tool_stale_catch_up.rs (session and bare calls) prove it.
 

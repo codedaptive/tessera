@@ -30,7 +30,7 @@ fn nodes() -> Vec<Node> {
 }
 
 fn host(index: &TestIndex) -> StoreLookupHost {
-    StoreLookupHost::open(&index.folder().join("tessera.db"), SearchOptions::default()).unwrap()
+    StoreLookupHost::open(&index.folder().join(::store::location::DATABASE_FILENAME), SearchOptions::default()).unwrap()
 }
 
 fn ids(nodes: &[Node]) -> Vec<&str> {
@@ -51,7 +51,7 @@ fn rit_the_search_falls_back_without_a_sidecar_and_uses_one_once_written() {
     assert_eq!(ids(&host.search_nodes("signIn", 10)), ["b", "a"]);
     // Only FTS reads docstrings.
     assert!(host.search_nodes("widget", 10).is_empty());
-    let mut writer = SearchWriter::open(&index.folder().join("tessera.db")).unwrap();
+    let mut writer = SearchWriter::open(&index.folder().join(::store::location::DATABASE_FILENAME)).unwrap();
     writer.rebuild(&nodes()).unwrap();
     assert_eq!(ids(&host.search_nodes("widget", 10)), ["c"]);
     assert!(host.take_search_error().is_none());

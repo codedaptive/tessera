@@ -4,6 +4,7 @@ use std::process::Command;
 use std::sync::Arc;
 
 use ::cli::registry::tool_registry;
+use crate::served_name::served_name;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::server_core::protocol::{ToolCall, ToolResult};
@@ -317,7 +318,7 @@ fn partial_folder_answer_leaves_no_pending_error() {
     ::tool_support::project::with_indexed_project(handle.as_ref(), |p| {
         p.graph().record_error(::store::StoreError::ReadOnly);
         let registry = tool_registry();
-        let result = registry.get("codegraph_reachable").unwrap().call(&call).unwrap();
+        let result = registry.get(&served_name("reachable")).unwrap().call(&call).unwrap();
         assert!(result.is_error, "{:?}", result.content);
         assert!(p.graph().take_error().is_none());
     }).unwrap();
@@ -422,7 +423,7 @@ fn shared_answer(case: &str) {
         projects: Arc::new(OpenProjects::new(opener, None)),
     };
     let tool = ProjectTool {
-        name: "codegraph_files",
+        name: "files",
         definition: files_definition,
         answer: handle_files,
         worktree_notice: false,
@@ -467,7 +468,7 @@ fn file_view(case: &str) {
     if matches!(case, "present" | "full" | "nowhere") {
         assert_eq!(
             text,
-            &format!("No indexed file matches \"{path}\". Codegraph indexes source files; configs/docs it doesn't parse won't appear — Read those directly.\n\nIndex: no revision write 1"),
+            &format!("No indexed file matches \"{path}\". Ting indexes source files; configs/docs it doesn't parse won't appear — Read those directly.\n\nIndex: no revision write 1"),
             "{case}"
         );
     } else {

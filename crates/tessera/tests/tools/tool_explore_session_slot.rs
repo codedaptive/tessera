@@ -73,7 +73,7 @@ fn rit_a_bare_call_stays_untracked_beside_a_session_with_history() {
         let s = session(&engine(), root);
         explore(&s, root, BOTH);
         assert_eq!(pointed_at(&explore(&s, root, BOTH).text).len(), 1);
-        let bare = repo.text("codegraph_explore", json!({"query": BOTH}));
+        let bare = repo.text("explore", json!({"query": BOTH}));
         assert!(bare.contains("alpha-body") && bare.contains("beta-body"), "{bare}");
         assert!(pointed_at(&bare).is_empty(), "{bare}");
         assert_eq!(call_count(&snapshot(&s, root), root), 2);

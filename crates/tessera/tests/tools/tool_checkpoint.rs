@@ -12,6 +12,7 @@ use ::server_core::protocol::ToolResult;
 use ::tool_support::project::IndexedProject;
 use ::tool_support::registry::project_tool::ProjectTool;
 use ::cli::registry::tool_registry;
+use crate::served_name::served_name;
 
 use crate::indexed_repo::IndexedRepo;
 use crate::tool_status_changes::status_calls::status_calls;
@@ -48,7 +49,7 @@ fn tool_call(repo: &IndexedRepo, args: Value) -> ToolCall {
 
 /// The text of `answer` as `call_with_answer` returns it for a call with `args` on `repo`.
 fn answered_text(repo: &IndexedRepo, args: Value, answer: ToolResult) -> String {
-    let tool = ProjectTool { name: "codegraph_files", definition, answer: unused_answer, worktree_notice: true };
+    let tool = ProjectTool { name: "files", definition, answer: unused_answer, worktree_notice: true };
     let result = tool.call_with_answer(&tool_call(repo, args), false, |_, _, _| answer).unwrap();
     result.content[0].text.clone()
 }
@@ -88,7 +89,7 @@ fn rit_tools_checkpoint_the_served_files_tool_ends_with_the_measured_checkpoint(
     let repo = one_file_repo("checkpoint-served");
     std::fs::remove_file(repo.root().join("src/a.rs")).unwrap();
     let call = tool_call(&repo, json!({"checkpoint": true}));
-    let result = tool_registry().get("codegraph_files").unwrap().call(&call).unwrap();
+    let result = tool_registry().get(&served_name("files")).unwrap().call(&call).unwrap();
     let text = &result.content[0].text;
     assert!(!result.is_error, "{text}");
     assert!(text.ends_with("\n\nCheckpoint: head=none dirty=none pending=1 fresh=no"), "{text}");

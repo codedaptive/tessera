@@ -15,7 +15,7 @@ pub(super) fn render_diagnostic_header(r: &Value) -> Vec<String> {
     );
     let mut out = vec![
         String::new(),
-        format!("codegraph explore diagnostic — \"{}\"", s(&r["query"])),
+        format!("Ting explore diagnostic — \"{}\"", s(&r["query"])),
         format!(
             "  project {} · {} files indexed",
             s(&r["projectRoot"]),

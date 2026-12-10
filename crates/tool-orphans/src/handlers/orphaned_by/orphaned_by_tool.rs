@@ -1,4 +1,4 @@
-//! `OrphanedByTool`: the server's `codegraph_orphaned_by` tool (Xiu's B3).
+//! `OrphanedByTool`: the server's `orphaned_by` tool (Xiu's B3).
 //!
 //! A plain struct, so it has no test; its `Tool` methods are in orphaned_by_tool_call.rs.
 

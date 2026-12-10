@@ -1,4 +1,4 @@
-//! `codegraph_grep`: its definition, its answer, and the tool that serves it.
+//! `grep`: its definition, its answer, and the tool that serves it.
 
 pub mod grep_definition;
 mod grep_parts;

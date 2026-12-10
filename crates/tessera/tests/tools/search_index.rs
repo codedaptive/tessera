@@ -56,7 +56,7 @@ impl SearchIndex {
     /// them when `sidecar` (else the sidecar has no corpus and the search runs as the fork without FTS5).
     pub fn new(label: &str, nodes: &[Node], sidecar: bool) -> SearchIndex {
         let dir = TempDir::new(label);
-        let path = dir.join("tessera.db");
+        let path = dir.join(::store::location::DATABASE_FILENAME);
         let writer = Store::open_writer(&path).expect("open the writer");
         for run in nodes.chunk_by(|a, b| a.file_path == b.file_path) {
             write(&writer, run);
@@ -77,7 +77,7 @@ impl SearchIndex {
 
     /// The index file.
     pub fn db(&self) -> PathBuf {
-        self.dir.join("tessera.db")
+        self.dir.join(::store::location::DATABASE_FILENAME)
     }
 
     /// `search_nodes` with `options`.

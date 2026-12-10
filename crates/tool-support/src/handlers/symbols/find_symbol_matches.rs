@@ -1,4 +1,4 @@
-//! `find_symbol_matches`: the definitions a `codegraph_node` symbol names.
+//! `find_symbol_matches`: the definitions a `node` symbol names.
 
 use ::server_core::projects::ProjectHandle;
 use ::shared::Node;

@@ -1,5 +1,6 @@
 use super::search_reader::SearchReader;
 use ::shared::test_support::TempDir;
+use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::node;
 use crate::search::corpus::corpus_test_support::padded_legacy_sidecar;
 use crate::search::corpus::search_sidecar_path;
@@ -8,7 +9,7 @@ use crate::search::corpus::SearchWriter;
 #[test]
 fn a_padded_format_two_sidecar_expands_to_its_real_terms_only_before_and_after_migration() {
     let dir = TempDir::new("reader-expand-padded");
-    let db = dir.join("tessera.db");
+    let db = dir.join(DATABASE_FILENAME);
     padded_legacy_sidecar(&search_sidecar_path(&db), 2);
     let real = ["alpha", "alphabet", "beta", "gamma"];
     let mut reader = SearchReader::open(&db).unwrap().unwrap();
@@ -26,7 +27,7 @@ fn a_padded_format_two_sidecar_expands_to_its_real_terms_only_before_and_after_m
 #[test]
 fn a_prefix_expands_to_every_term_it_starts_and_no_other() {
     let dir = TempDir::new("reader-expand");
-    let db = dir.join("tessera.db");
+    let db = dir.join(DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     // U+F0000 is private use (Co), a token character beyond U+FFFF.
     let nodes = [
@@ -48,7 +49,7 @@ fn a_prefix_expands_to_every_term_it_starts_and_no_other() {
 #[test]
 fn base_and_delta_terms_join_once_each_in_order() {
     let dir = TempDir::new("reader-expand-union");
-    let db = dir.join("tessera.db");
+    let db = dir.join(DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.rebuild(&[node("n1", "alpha", "a.ts")]).unwrap();
     let mut reader = SearchReader::open(&db).unwrap().unwrap();
@@ -66,7 +67,7 @@ fn base_and_delta_terms_join_once_each_in_order() {
 #[test]
 fn a_term_only_a_replaced_delta_node_held_no_longer_expands() {
     let dir = TempDir::new("reader-expand-replaced");
-    let db = dir.join("tessera.db");
+    let db = dir.join(DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.rebuild(&[node("n1", "alpha", "a.ts")]).unwrap();
     let mut reader = SearchReader::open(&db).unwrap().unwrap();

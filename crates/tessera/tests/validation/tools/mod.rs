@@ -44,5 +44,8 @@ mod project;
 #[path = "../../tools/search_index.rs"]
 mod search_index;
 #[allow(dead_code)]
+#[path = "../../tools/served_name.rs"]
+mod served_name;
+#[allow(dead_code)]
 #[path = "../../tools/tool_explore_calls.rs"]
 mod tool_explore_calls;

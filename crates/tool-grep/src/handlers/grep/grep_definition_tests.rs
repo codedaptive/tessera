@@ -4,9 +4,9 @@ use serde_json::json;
 #[test]
 fn grep_definition_is_the_fork_schema_in_property_order() {
     let definition = grep_definition();
-    assert_eq!(definition["name"], "codegraph_grep");
+    assert_eq!(definition["name"], "grep");
     assert_eq!(definition["description"], concat!(
-        "Regex search over every file the codegraph index has (only the session focus, when the session has one), with each hit grouped under its innermost enclosing ",
+        "Regex search over every file the Ting index has (only the session focus, when the session has one), with each hit grouped under its innermost enclosing ",
         "symbol (function, method, class) and the groups ranked by how many incoming calls, references, imports and ",
         "inheritance edges they have; a count marked `(N questionable)` includes N calls bound by name only, which ",
         "`strict: true` leaves out. Use it when you need EVERY occurrence of a string or name, not the top ",

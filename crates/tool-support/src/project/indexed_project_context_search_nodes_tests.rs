@@ -105,18 +105,21 @@ fn usage_project(label: &str) -> TestProject {
     TestProject::with_rows(label, &rows, &[], &[], true)
 }
 
-/// Write `codegraph.json` as `body` under `root`, its mtime set to `secs` after the epoch, so the reload is seen
+/// Write `codegraph.json` and `ccting.json` as `body` under `root`, each mtime set to `secs` after the epoch, so the reload is seen
 /// without a sleep.
 fn write_config(root: &Path, body: &str, secs: u64) {
-    let path = root.join("codegraph.json");
-    std::fs::write(&path, body).unwrap();
-    let file = std::fs::OpenOptions::new()
-        .write(true)
-        .open(&path)
-        .unwrap();
-    let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
-    file.set_times(std::fs::FileTimes::new().set_modified(mtime))
-        .unwrap();
+    // Both names until 0.2.0 publishes: the loader reads ccting.json once extract's slice is in, codegraph.json before.
+    for name in ["codegraph.json", "ccting.json"] {
+        let path = root.join(name);
+        std::fs::write(&path, body).unwrap();
+        let file = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&path)
+            .unwrap();
+        let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
+        file.set_times(std::fs::FileTimes::new().set_modified(mtime))
+            .unwrap();
+    }
 }
 
 fn score_of(hits: &[SearchResult], id: &str) -> f64 {

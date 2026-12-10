@@ -1,4 +1,4 @@
-//! `callers_definition`: the MCP definition of `codegraph_callers`.
+//! `callers_definition`: the MCP definition of `callers`.
 
 use serde_json::{json, Value};
 
@@ -11,8 +11,8 @@ use ::tool_support::handlers::read_only_annotations::read_only_annotations;
 /// 45 and 53); the rest is the fork's, word for word.
 pub fn callers_definition() -> Value {
     json!({
-        "name": "codegraph_callers",
-        "description": "List functions that call <symbol>. For the full flow, use codegraph_explore.",
+        "name": "callers",
+        "description": "List functions that call <symbol>. For the full flow, use explore.",
         "inputSchema": {
             "type": "object",
             "properties": {

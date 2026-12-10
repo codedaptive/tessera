@@ -1,4 +1,4 @@
-//! `handle_grep`: answer `codegraph_grep`.
+//! `handle_grep`: answer `grep`.
 
 use super::grep_parts::grep_parts;
 use super::pattern_refusal::pattern_refusal;
@@ -28,7 +28,7 @@ pub fn handle_grep(
 ) -> ToolResult {
     let Some(pattern) = args.get("pattern").and_then(Value::as_str) else {
         return ToolResult::text(
-            "codegraph_grep needs a `pattern` string (a regex, or a literal with fixed: true).",
+            "grep needs a `pattern` string (a regex, or a literal with fixed: true).",
         );
     };
     if args

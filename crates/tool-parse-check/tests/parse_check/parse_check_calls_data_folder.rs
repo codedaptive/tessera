@@ -17,17 +17,22 @@ use ::tool_parse_check::handlers::xiu_parse_check::ParseCheckTool;
 
 #[test]
 fn zit_parse_check_reads_the_cli_root_or_picks_in_the_servers_folder() {
-    assert!(std::env::var_os("CODEGRAPH_DIR").is_none(), "run with CODEGRAPH_DIR unset: the server's own data folder is read from it");
+    for name in ["CCTING_DIR", "CODEGRAPH_DIR"] {
+        assert!(std::env::var_os(name).is_none(), "run with {name} unset: the server's own data folder is read from it");
+    }
     let tmp = TempDir::new("parse-check-folder");
-    // `project` holds an index in the default folder and no codegraph.json; `project/sub` holds one only in the
-    // folder named `cli-data`, and a codegraph.json that maps `.foo` to TypeScript.
+    // `project` holds an index in the default folder and no ccting.json; `project/sub` holds one only in the
+    // folder named `cli-data`, and a ccting.json that maps `.foo` to TypeScript.
     let project = tmp.join("project");
     let sub = project.join("sub");
     std::fs::create_dir_all(&sub).unwrap();
     for db in [database_path_in(&project, None), database_path_in(&sub, Some("cli-data"))] {
         Store::open_writer(&db).unwrap().close().unwrap();
     }
-    std::fs::write(sub.join("codegraph.json"), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
+    // Both names until 0.2.0 publishes: the loader reads ccting.json once extract's slice is in, codegraph.json before.
+    for name in ["codegraph.json", "ccting.json"] {
+        std::fs::write(sub.join(name), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
+    }
     let parses = json!({"parses": true});
     let unsupported = json!({"parses": false, "errors": [], "unsupported": "Tessera does not parse this kind of file."});
     let rows: [(&str, Option<&Path>, Value); 2] = [

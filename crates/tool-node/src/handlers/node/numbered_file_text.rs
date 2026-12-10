@@ -63,7 +63,7 @@ pub fn numbered_file_text(
     if !complete {
         out.push(String::new());
         out.push(format!(
-            "(lines {offset}–{shown_end} of {total} — pass `offset`/`limit` for another range, or `codegraph_node <symbol>` for one symbol in full)"
+            "(lines {offset}–{shown_end} of {total} — pass `offset`/`limit` for another range, or `node <symbol>` for one symbol in full)"
         ));
     }
     out.join("\n")

@@ -1,5 +1,5 @@
 //! `BlastRepo`: a real git repository in a temp folder, its history built by the test, then indexed by sync's
-//! `index_repo`, for `codegraph_blast` and its diff and store seams end to end.
+//! `index_repo`, for `blast` and its diff and store seams end to end.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -95,7 +95,7 @@ impl BlastRepo {
         IndexedProject::open(&self.root).unwrap()
     }
 
-    /// Calls `codegraph_blast` with `args` as the server does, from a session anchored at the root with `focus`.
+    /// Calls `blast` with `args` as the server does, from a session anchored at the root with `focus`.
     pub fn blast(&self, args: Value, focus: &[&str]) -> ToolResult {
         let Value::Object(args) = args else { panic!("not an object") };
         let opener: ProjectOpener = Arc::new(open_indexed_project);
@@ -130,11 +130,11 @@ pub fn index_at(root: &Path) {
     store.close().unwrap();
 }
 
-/// The tool as the server registers it (`codegraph_blast`, with the worktree notice).
+/// The tool as the server registers it (`blast`, with the worktree notice).
 fn blast_tool() -> BlastTool {
     BlastTool {
         project: ProjectTool {
-            name: "codegraph_blast",
+            name: "blast",
             definition: blast_definition,
             answer: handle_blast,
             worktree_notice: true,

@@ -1,4 +1,4 @@
-//! `SuspectsTool`: the server's `codegraph_suspects` tool.
+//! `SuspectsTool`: the server's `suspects` tool.
 
 use ::tool_support::registry::ProjectTool;
 

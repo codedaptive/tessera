@@ -1,8 +1,8 @@
 //! `fresh: true` over the real fresh-sync path: `ccting serve --mcp` (the binary under test) as a host runs
-//! it, with the test's own `CODEGRAPH_STATE_DIR`, so the launcher starts that state dir's machine server, whose
+//! it, with the test's own state dir (`CCTING_STATE_DIR`), so the launcher starts that state dir's machine server, whose
 //! builder is the ccting binary under test (`ccting builder`), on a committed git repository indexed by
 //! `index_repo` (`BlastRepo`). A file written after the index is synced by the builder through the server session's
-//! `BuilderFreshSync` before `codegraph_files` answers: the answer holds the new file and ends `pending=0 fresh=yes`.
+//! `BuilderFreshSync` before `files` answers: the answer holds the new file and ends `pending=0 fresh=yes`.
 //! `ServedSession`'s drop stops the processes the test starts, within the limit stated in `served_session.rs`.
 //! Builds on macOS and Linux only, as its fixture `served_session.rs` does, gated at its `mod` in `validation/tools/mod.rs`.
 
@@ -30,7 +30,7 @@ fn rit_tools_fresh_through_the_real_builder_syncs_an_edit_before_the_answer() {
     // The first call starts the builder and has it hold the root; the index is already current.
     let before = session.call_text(
         1,
-        "codegraph_files",
+        "files",
         json!({"projectPath": repo.root, "format": "flat"}),
     );
     assert!(before.starts_with("**Files (1)**\n"), "{before}");
@@ -38,7 +38,7 @@ fn rit_tools_fresh_through_the_real_builder_syncs_an_edit_before_the_answer() {
     repo.write("src/b.rs", "pub fn b() {}\n");
     let text = session.call_text(
         2,
-        "codegraph_files",
+        "files",
         json!({"projectPath": repo.root, "format": "flat", "fresh": true}),
     );
     assert!(

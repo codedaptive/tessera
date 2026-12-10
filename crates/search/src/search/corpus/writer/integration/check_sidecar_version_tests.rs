@@ -13,7 +13,7 @@ fn a_recorded_version_up_to_this_tesseras_is_returned_and_a_newer_one_refused() 
         (SEARCH_SCHEMA_VERSION + 1, true),
     ] {
         let dir = TempDir::new("check-sidecar-version");
-        let sidecar = dir.join("tessera-search.db");
+        let sidecar = dir.join("ccting-search.db");
         let storage = sidecar_storage(&sidecar, 1.0).unwrap();
         storage
             .open(&SchemaDeclaration::new(SEARCH_KIT_ID, recorded, vec![]))

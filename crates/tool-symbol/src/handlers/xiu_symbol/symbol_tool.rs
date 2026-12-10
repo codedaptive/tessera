@@ -1,4 +1,4 @@
-//! `SymbolTool`: the server's `codegraph_symbol` tool (Xiu's A1).
+//! `SymbolTool`: the server's `symbol` tool (Xiu's A1).
 
 use ::tool_support::registry::ProjectTool;
 

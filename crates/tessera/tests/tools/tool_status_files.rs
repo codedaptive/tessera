@@ -1,4 +1,4 @@
-//! `codegraph_status` and `codegraph_files` end to end: a small repository indexed by sync's `index_repo` (with a
+//! `status` and `files` end to end: a small repository indexed by sync's `index_repo` (with a
 //! search sidecar), opened by the server's open-project table through `open_indexed_project`, and called through
 //! the registered tools' bare `Tool::call` entry; status calls share a lock through measurement cleanup.
 //!
@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use ::cli::registry::tool_registry;
+use crate::served_name::served_name;
 use ::index::index_repo;
 use ::index::IndexOptions;
 use ::index::INDEXED_WITH_EXTRACTION_VERSION_KEY;
@@ -94,7 +95,7 @@ impl Indexed {
             },
             projects: self.projects.clone(),
         };
-        let result = tool_registry().get(tool).unwrap().call(&call).unwrap();
+        let result = tool_registry().get(&served_name(tool)).unwrap().call(&call).unwrap();
         assert!(!result.is_error, "{}", result.content[0].text);
         assert_eq!(result.content.len(), 1);
         result
@@ -114,9 +115,9 @@ fn rit_status_is_the_forks_heading_counts_and_sections() {
     // The query of golden status/text.txt (`status .`).
     let repo = indexed("status");
     let _status = status_calls();
-    let text = repo.text("codegraph_status", json!({}));
+    let text = repo.text("status", json!({}));
     let lines: Vec<&str> = text.lines().collect();
-    assert_eq!(lines[..2], ["**CodeGraph Status**", ""]);
+    assert_eq!(lines[..2], ["**Ting Status**", ""]);
     assert_eq!(lines[2], format!("**Files indexed:** {}", repo.files.len()));
     assert!(lines[3].starts_with("**Total nodes:** "));
     assert!(lines[4].starts_with("**Total edges:** "));
@@ -133,14 +134,14 @@ fn rit_status_is_the_forks_heading_counts_and_sections() {
     assert_eq!(
         lines[9],
         format!(
-            "**Index built with:** CodeGraph v{} (extraction 28)",
+            "**Index built with:** Ting v{} (extraction 28)",
             env!("CARGO_PKG_VERSION")
         )
     );
     assert_eq!(
         lines[10],
         format!(
-            "**Running CodeGraph:** v{} (extraction 28)",
+            "**Running Ting:** v{} (extraction 28)",
             env!("CARGO_PKG_VERSION")
         )
     );
@@ -185,16 +186,16 @@ fn rit_status_is_the_forks_stale_index_build_and_recommendation() {
         .unwrap();
     writer.close().unwrap();
     let _status = status_calls();
-    let text = repo.text("codegraph_status", json!({}));
+    let text = repo.text("status", json!({}));
     assert!(
         text.lines()
-            .any(|line| line == "**Index built with:** CodeGraph v1.2.3 (extraction 27)"),
+            .any(|line| line == "**Index built with:** Ting v1.2.3 (extraction 27)"),
         "{text}"
     );
     assert!(
         text.lines().any(|line| line
             == format!(
-                "**Running CodeGraph:** v{} (extraction 28)",
+                "**Running Ting:** v{} (extraction 28)",
                 env!("CARGO_PKG_VERSION")
             )),
         "{text}"
@@ -208,7 +209,7 @@ fn rit_status_is_the_forks_stale_index_build_and_recommendation() {
 fn rit_files_flat_under_a_directory_lists_its_files_with_metadata() {
     // The query of golden files/queuekit-flat.txt (`files --filter <dir> --format flat`).
     let repo = indexed("flat");
-    let text = repo.text("codegraph_files", json!({"path": "src", "format": "flat"}));
+    let text = repo.text("files", json!({"path": "src", "format": "flat"}));
     let mut paths = ["src/cli/MainCommand.rs", "src/lib.rs", "src/shape.rs"];
     paths.sort_by(|a, b| locale_compare(a, b));
     let mut expected = vec!["**Files (3)**".to_string(), String::new()];
@@ -223,7 +224,7 @@ fn rit_files_flat_under_a_directory_lists_its_files_with_metadata() {
 fn rit_files_grouped_puts_the_largest_language_first() {
     // The query of golden files/queuekit-grouped.txt (`files --filter <dir> --format grouped`).
     let repo = indexed("grouped");
-    let text = repo.text("codegraph_files", json!({"format": "grouped"}));
+    let text = repo.text("files", json!({"format": "grouped"}));
     let gen = repo.record("tools/gen.py").node_count;
     assert!(text.starts_with(
         "**Files by Language (4 total)**\n\n**rust (3)**\n- src/cli/MainCommand.rs ("
@@ -238,7 +239,7 @@ fn rit_files_grouped_puts_the_largest_language_first() {
 fn rit_files_tree_under_a_directory_draws_it_from_the_root() {
     // The query of golden files/rust-cli-tree.txt (`files --filter <dir> --format tree`).
     let repo = indexed("tree");
-    let text = repo.text("codegraph_files", json!({"path": "./src/"}));
+    let text = repo.text("files", json!({"path": "./src/"}));
     let main = repo.record("src/cli/MainCommand.rs").node_count;
     let lib = repo.record("src/lib.rs").node_count;
     let shape = repo.record("src/shape.rs").node_count;
@@ -259,7 +260,7 @@ fn rit_files_pattern_keeps_the_matching_paths() {
     // The query of golden files/command-pattern.txt (`files --filter <dir> --pattern **/*Command.rs --format flat`).
     let repo = indexed("pattern");
     let text = repo.text(
-        "codegraph_files",
+        "files",
         json!({"path": "src", "pattern": "**/*Command.rs", "format": "flat"}),
     );
     let main = repo.record("src/cli/MainCommand.rs").node_count;
@@ -267,7 +268,7 @@ fn rit_files_pattern_keeps_the_matching_paths() {
         text,
         format!("**Files (1)**\n\n- src/cli/MainCommand.rs (rust, {main} symbols)\n\nIndex: no revision write 1")
     );
-    let none = repo.text("codegraph_files", json!({"path": "docs"}));
+    let none = repo.text("files", json!({"path": "docs"}));
     assert_eq!(none, "No files found matching the criteria.\n\nIndex: no revision write 1");
 }
 
@@ -275,8 +276,8 @@ fn rit_files_pattern_keeps_the_matching_paths() {
 fn rit_one_table_holds_one_project_for_both_tools() {
     let repo = indexed("shared");
     let _status = status_calls();
-    repo.call("codegraph_status", json!({}));
-    repo.call("codegraph_files", json!({}));
+    repo.call("status", json!({}));
+    repo.call("files", json!({}));
     let roots: Vec<PathBuf> = repo.projects.roots();
     assert_eq!(roots, [repo.root().to_path_buf()]);
 }

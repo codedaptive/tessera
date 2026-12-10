@@ -3,7 +3,7 @@ use super::node_definition::node_definition;
 #[test]
 fn is_the_forks_definition() {
     let definition = node_definition();
-    assert_eq!(definition["name"], "codegraph_node");
+    assert_eq!(definition["name"], "node");
     let properties = definition["inputSchema"]["properties"].as_object().unwrap();
     let names: Vec<&str> = properties.keys().map(String::as_str).collect();
     assert_eq!(

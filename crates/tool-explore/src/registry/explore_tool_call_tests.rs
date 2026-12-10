@@ -16,7 +16,7 @@ use ::tool_support::registry::index_root_fixture_tests::FORMS;
 use super::explore_tool::ExploreTool;
 use ::tool_support::registry::project_tool::ProjectTool;
 fn explore() -> ExploreTool {
-    ExploreTool { project: ProjectTool { name: "codegraph_explore", definition: explore_definition, answer: handle_explore, worktree_notice: true } }
+    ExploreTool { project: ProjectTool { name: "explore", definition: explore_definition, answer: handle_explore, worktree_notice: true } }
 }
 
 mod integration {
@@ -76,7 +76,7 @@ mod integration {
 #[test]
 fn the_adapter_keeps_the_registered_name_and_definition() {
     let tool = explore();
-    assert_eq!(tool.name(), "codegraph_explore");
+    assert_eq!(tool.name(), "explore");
     let mut expected = explore_definition();
     let properties = expected["inputSchema"]["properties"].as_object_mut().unwrap();
     properties.insert("fresh".into(), json!({"type":"boolean", "description":"Wait (bounded) until the index matches the working tree, then answer; ends a successful answer with a Checkpoint line."}));

@@ -1,4 +1,4 @@
-//! Serializes the tests that call `codegraph_status` through the registry with a real measurement, extends the
+//! Serializes the tests that call `status` through the registry with a real measurement, extends the
 //! measurement timeout, and ends workers before fixture removal. The shared measurement has two worker slots, and
 //! `tool_checkpoint` sets the process default timeout to zero under this lock, so a registry status call outside it
 //! could turn a locked test's count into unknown.

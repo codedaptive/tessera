@@ -1,4 +1,4 @@
-//! `search_parts`: the parts of a `codegraph_search` answer, read in one state of the index.
+//! `search_parts`: the parts of a `search` answer, read in one state of the index.
 //! No sibling test: it reads a real store. The search rows of crates/tessera/tests/tools/tool_index_state_all.rs and
 //! `handle_search_tests.rs` prove it.
 

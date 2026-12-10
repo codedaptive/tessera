@@ -11,7 +11,7 @@ use crate::search::corpus::search_meta::SearchMeta;
 #[test]
 fn zit_the_tables_become_exactly_the_rebuilds_rows_and_totals() {
     let dir = TempDir::new("write-base-tables");
-    let sidecar = dir.join("tessera-search.db");
+    let sidecar = dir.join("ccting-search.db");
     let handles = open_writer_handles(&sidecar).unwrap();
     let rows = handles.rows.as_ref();
     rows.insert("search_docs", doc_row("stale", "x.ts", 3, DocTier::Retired))

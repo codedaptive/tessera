@@ -1,4 +1,4 @@
-//! `resolve_fresh_timeout_ms`: the fresh wait's bound from `CODEGRAPH_FRESH_TIMEOUT_MS` (fork 4fdda779
+//! `resolve_fresh_timeout_ms`: the fresh wait's bound from `CCTING_FRESH_TIMEOUT_MS` (fork 4fdda779
 //! checkpoint.ts:61-68).
 
 /// The bound when the value is unset or not a plain non-negative integer.

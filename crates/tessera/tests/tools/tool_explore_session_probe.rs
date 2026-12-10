@@ -1,4 +1,4 @@
-//! The session probe: a second `Tool`, registered beside the production `codegraph_explore` in a test engine. It reads
+//! The session probe: a second `Tool`, registered beside the production `explore` in a test engine. It reads
 //! and writes the session's opaque slot through `SessionCall` and reports what it holds, so a test can see what explore
 //! recorded. It answers no explore question, and no default session lists it.
 use std::any::Any;

@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 /// The defaults written into the descriptions are `MCP_DEFAULT_LIMIT` and `DEFAULT_MAX_EDGES`.
 pub fn suspects_definition() -> Value {
     json!({
-        "name": "codegraph_suspects",
+        "name": "suspects",
         "description": concat!(
             "Lists the call edges the resolver bound by name only or with low confidence, i.e. the calls most ",
             "likely to point at the wrong definition, ranked by how suspicious they are. Each edge is flagged ",

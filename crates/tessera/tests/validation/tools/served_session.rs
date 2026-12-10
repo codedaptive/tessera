@@ -1,5 +1,5 @@
 //! `ServedSession`: `ccting serve --mcp` (the binary under test) run as a host runs it, out of process, with
-//! the test's own `CODEGRAPH_STATE_DIR`. The launcher is the proxy: it starts that state dir's machine server, which
+//! the test's own state dir (`CCTING_STATE_DIR`). The launcher is the proxy: it starts that state dir's machine server, which
 //! runs the `ccting` binary under test as its builder, and pipes the session to it. The launcher's stderr goes to
 //! `launcher.stderr` beside the state dir, so it can be read after the calls without a pipe filling. The type, its
 //! calls and its cleanup are one objective, a served session and its cleanup, kept in one file as the tests/tools
@@ -24,6 +24,10 @@ use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
+use ::server_core::allowlist::MCP_TOOLS_ENV;
+use ::server_core::serve_env::{DAEMON_INTERNAL_ENV, HOST_PPID_ENV};
+
+use super::served_name::served_name;
 
 // Bounds the waits for `server.pid`, for replies and for the cleanup: a hang guard under machine load, not a bound
 // under test.
@@ -53,12 +57,16 @@ impl ServedSession {
         let launcher = Command::new(env!("CARGO_BIN_EXE_ccting"))
             .args(["serve", "--mcp"])
             .current_dir(launch_dir)
+            // The server reads these; until it reads only the CCTING_ names, both names are set or cleared.
             .env("CODEGRAPH_STATE_DIR", state)
+            .env("CCTING_STATE_DIR", state)
             .env("CODEGRAPH_NO_WATCHDOG", "1")
+            .env("CCTING_NO_WATCHDOG", "1")
             .env_remove("CODEGRAPH_NO_DAEMON")
-            .env_remove("CODEGRAPH_DAEMON_INTERNAL")
-            .env_remove("CODEGRAPH_MCP_TOOLS")
-            .env_remove("CODEGRAPH_HOST_PPID")
+            .env_remove("CCTING_NO_DAEMON")
+            .env_remove(DAEMON_INTERNAL_ENV)
+            .env_remove(MCP_TOOLS_ENV)
+            .env_remove(HOST_PPID_ENV)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(File::create(&stderr).unwrap())
@@ -89,12 +97,13 @@ impl ServedSession {
         session
     }
 
-    /// Sends one `tools/call` and returns the answer's text; the answer must not be an error.
+    /// Sends one `tools/call` of `tool` (its bare name; `served_name` finds the server's) and returns the answer's
+    /// text; the answer must not be an error.
     pub fn call_text(&mut self, id: u64, tool: &str, arguments: Value) -> String {
         let reply = self.request(
             id,
             "tools/call",
-            json!({"name": tool, "arguments": arguments}),
+            json!({"name": served_name(tool), "arguments": arguments}),
         );
         assert_ne!(reply["result"]["isError"], json!(true), "{reply}");
         reply["result"]["content"][0]["text"]

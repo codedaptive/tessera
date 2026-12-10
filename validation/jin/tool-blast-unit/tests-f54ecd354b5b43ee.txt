@@ -81,7 +81,7 @@ focus::split_report_by_focus_tests::none_prefixes_keep_all_modules_and_attach_em
 focus::split_report_by_focus_tests::splits_symbols_on_whole_path_segments_and_recomputes_files
 handlers::blast::blast_definition_tests::blast_definition_has_the_fork_schema_in_property_order
 handlers::blast::blast_tool_call_tests::blast_definition_includes_answer_checkpoint_properties
-handlers::blast::blast_tool_call_tests::blast_tool_name_is_codegraph_blast
+handlers::blast::blast_tool_call_tests::blast_tool_name_is_blast
 handlers::blast::check_blast_tests::checks_answer_each_failure_with_its_guidance
 handlers::blast::check_blast_tests::checks_read_the_diff
 handlers::blast::check_blast_tests::checks_resolve_the_depth

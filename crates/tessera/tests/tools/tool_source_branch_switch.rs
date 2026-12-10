@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use ::cli::registry::tool_registry;
+use crate::served_name::served_name;
 use ::index::{index_repo, sync_repo, IndexOptions, NoSearchSink};
 use ::repo_state::GitVcs;
 use ::search::search::corpus::SearchWriter;
@@ -90,8 +91,8 @@ fn run_case(case: &str) {
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
     let registry = tool_registry();
-    let tool = if symbol_tool { "codegraph_symbol" } else { "codegraph_node" };
-    let result = registry.get(tool).unwrap().call_in_session(&call, &session).unwrap();
+    let tool = if symbol_tool { "symbol" } else { "node" };
+    let result = registry.get(&served_name(tool)).unwrap().call_in_session(&call, &session).unwrap();
     let text = &result.content[0].text;
     assert!(!result.is_error, "{case}: {text}");
     if matches!(case, "node_symbols_only_none" | "node_without_include_code_none") {
@@ -187,7 +188,7 @@ pub(super) fn run_guidance(tool: &str) {
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
     let registry = tool_registry();
-    let result = registry.get(&format!("codegraph_{tool}")).unwrap().call_in_session(&call, &session).unwrap();
+    let result = registry.get(&served_name(tool)).unwrap().call_in_session(&call, &session).unwrap();
     let text = &result.content[0].text;
     assert!(!result.is_error, "{tool}: {text}");
     assert_eq!(*sync.calls.lock().unwrap(), [overlay.root.clone()], "{tool}: {text}");

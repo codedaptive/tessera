@@ -1,4 +1,4 @@
-//! `node_answer`: a `codegraph_node` answer, caught up once when it used a stale file or, for an answer that shows
+//! `node_answer`: a `node` answer, caught up once when it used a stale file or, for an answer that shows
 //! source, when the folder's revision moved.
 
 use serde_json::{Map, Value};

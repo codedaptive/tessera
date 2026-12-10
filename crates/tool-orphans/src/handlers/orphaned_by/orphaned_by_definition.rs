@@ -1,4 +1,4 @@
-//! `orphaned_by_definition`: the MCP definition of `codegraph_orphaned_by` (Xiu's B3).
+//! `orphaned_by_definition`: the MCP definition of `orphaned_by` (Xiu's B3).
 
 use ::tool_support::handlers::{project_path_property, read_only_annotations};
 use serde_json::{json, Value};
@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 /// deleted, one step, with the read-only annotations every built-in tool carries.
 pub fn orphaned_by_definition() -> Value {
     json!({
-        "name": "codegraph_orphaned_by",
+        "name": "orphaned_by",
         "description": concat!(
             "Which further symbols deleting a set of symbols would leave unreached: each orphaned symbol has a use ",
             "and every use lies inside the set, and it is not a test, an entry point, an implementation, or named or ",

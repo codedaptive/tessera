@@ -1,4 +1,4 @@
-//! Xiu's `codegraph_parse_check`, `codegraph_module_path` and `codegraph_imports` handlers.
+//! Xiu's `parse_check`, `module_path` and `imports` handlers.
 
 pub mod xiu_imports;
 pub mod xiu_module_path;

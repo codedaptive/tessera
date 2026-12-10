@@ -17,11 +17,10 @@ use serde_json::{json, Value};
 fn zit_parse_check_admits_every_root() {
     let project = ::shared::test_support::TempDir::new("parse-root-project");
     let other = ::shared::test_support::TempDir::new("parse-root-anchor");
-    fs::write(
-        project.path.join("codegraph.json"),
-        json!({"extensions": {".foo": "typescript"}}).to_string(),
-    )
-    .unwrap();
+    // Both names until 0.2.0 publishes: the loader reads ccting.json once extract's slice is in, codegraph.json before.
+    for name in ["codegraph.json", "ccting.json"] {
+        fs::write(project.path.join(name), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
+    }
     let projects = Arc::new(OpenProjects::new(Arc::new(|_| Err("project must not be opened".into())), None));
     let anchor = |root: &Path| RepoAnchor {
         launch_dir: root.to_path_buf(),

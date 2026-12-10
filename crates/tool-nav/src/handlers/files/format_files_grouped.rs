@@ -1,4 +1,4 @@
-//! `format_files_grouped`: `codegraph_files` grouped by language.
+//! `format_files_grouped`: `files` grouped by language.
 
 use ::shared::locale_compare;
 use ::shared::FileRecord;
