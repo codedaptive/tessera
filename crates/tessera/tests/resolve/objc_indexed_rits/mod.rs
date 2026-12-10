@@ -10,3 +10,8 @@ mod ported;
 #[rustfmt::skip]
 #[path = "../../tools/indexed_repo.rs"]
 mod indexed_repo;
+
+// Bridge for indexed_repo.rs's `super::served_name` import; unused on the zone, where indexed_repo does not import it.
+#[allow(dead_code)]
+#[path = "../support/served_name.rs"]
+mod served_name;

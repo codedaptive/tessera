@@ -5,6 +5,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::store_context::{ContextProfile, MemoBounds, StoreContext};
 use ::resolve_base::test_support::TempStore;
 use ::shared::{FileRecord, Language};
+use ::store::location::DATABASE_FILENAME;
 use ::store::{StoreBatch, StoreError};
 
 #[test]
@@ -28,7 +29,7 @@ fn rit_store_context_counts_store_reads_and_methods_in_separate_tables() {
 #[test]
 fn rit_store_context_keeps_failed_store_reads_without_memoizing_them() {
     let t = TempStore::new("base-failed-read");
-    let database = t.root().parent().unwrap().join("index").join("tessera.db");
+    let database = t.root().parent().unwrap().join("index").join(DATABASE_FILENAME);
     let connection = rusqlite::Connection::open(database).expect("open the fixture database");
     connection
         .execute_batch("DROP TABLE nodes;")

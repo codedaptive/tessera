@@ -6,6 +6,7 @@ mod integration {
     use ::extract::extract_file;
     use ::resolve_base::test_support::TempStore;
     use ::shared::{FileRecord, Language};
+    use ::store::location::DATABASE_FILENAME;
     use ::store::StoreBatch;
     use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
 
@@ -32,7 +33,7 @@ mod integration {
         let expected = sequential(&expected_store, 1);
         let t = calls_project("failure-parallel");
         let root = t.root();
-        let db = root.parent().unwrap().join("index/tessera.db");
+        let db = root.parent().unwrap().join("index").join(DATABASE_FILENAME);
         let seen = Arc::new(AtomicUsize::new(0));
         let mut progress = Vec::new();
         let actual = drive_parallel(&t.store, &root, ParallelResolve { workers: 2, chunk: 10_000, min_refs: 0 }, 1, 1,

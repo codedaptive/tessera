@@ -8,9 +8,10 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use ::extract::extract_file;
 use ::shared::{FileRecord, UnresolvedReference};
 use ::source_files::detect_language;
+use ::store::location::DATABASE_FILENAME;
 use ::store::{Store, StoreBatch};
 
-/// A temp folder holding `root/` and `index/tessera.db`, removed on drop.
+/// A temp folder holding `root/` and `index/` with the store's database file (`DATABASE_FILENAME`), removed on drop.
 struct TempDir(PathBuf);
 
 impl Drop for TempDir {
@@ -41,7 +42,7 @@ impl PendingIndex {
     pub fn new(files: &[(&str, &str)]) -> PendingIndex {
         let dir = temp_dir();
         let root = dir.0.join("root");
-        let store = Store::open_writer(&dir.0.join("index").join("tessera.db")).expect("open the store");
+        let store = Store::open_writer(&dir.0.join("index").join(DATABASE_FILENAME)).expect("open the store");
         for (path, content) in files {
             let full = root.join(path);
             std::fs::create_dir_all(full.parent().expect("a parent")).expect("create folders");

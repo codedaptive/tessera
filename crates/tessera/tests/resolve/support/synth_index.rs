@@ -20,12 +20,13 @@ use ::resolve::frameworks::{extract_frameworks, FrameworkRegistry, FrameworkReso
 use ::resolve_base::context::MemoryContext;
 use std::sync::Arc;
 use ::shared::{Edge, EdgeKind, FileRecord, Node, NodeKind, UnresolvedReference};
+use ::store::location::DATABASE_FILENAME;
 use ::store::{Store, StoreBatch};
 
 /// One synthesis pass, as `::resolve::synthesis::SynthPass::run` holds it.
 pub type PassFn = fn(&dyn SynthesisGraph, &dyn ResolutionContext) -> Vec<Edge>;
 
-/// A temp folder holding `root/` and `index/tessera.db`, removed on drop.
+/// A temp folder holding `root/` and `index/` with the store's database file (`DATABASE_FILENAME`), removed on drop.
 struct TempDir(PathBuf);
 
 impl Drop for TempDir {
@@ -97,7 +98,7 @@ impl SynthIndex {
         let dir = temp_dir();
         let root = dir.0.join("root");
         let store =
-            Store::open_writer(&dir.0.join("index").join("tessera.db")).expect("open the store");
+            Store::open_writer(&dir.0.join("index").join(DATABASE_FILENAME)).expect("open the store");
         for (path, content) in files {
             let full = root.join(path);
             std::fs::create_dir_all(full.parent().expect("a parent")).expect("create folders");
