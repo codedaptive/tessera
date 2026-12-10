@@ -23,6 +23,21 @@ fn rit_is_an_opener_the_servers_table_opens_projects_with() {
 }
 
 #[test]
+fn zit_the_seam_empties_the_graph_error_slot_after_each_answer() {
+    let project = TestProject::new("seam-error-slot", &[("a.rs", Language::Rust, 1)], false);
+    let opener: ProjectOpener = Arc::new(open_indexed_project);
+    let table = OpenProjects::new(opener, None);
+    let handle = table.open(project.root()).unwrap();
+
+    with_indexed_project(handle.as_ref(), |p| {
+        p.graph().record_error(::store::StoreError::ReadOnly);
+    })
+    .unwrap();
+    let second = with_indexed_project(handle.as_ref(), |p| p.graph().take_error());
+    assert!(matches!(second, Some(None)));
+}
+
+#[test]
 fn rit_a_root_with_no_index_is_refused_with_the_open_failure() {
     let dir = TempDir::new("opener-none");
     let Err(err) = open_indexed_project(&dir.path) else {
