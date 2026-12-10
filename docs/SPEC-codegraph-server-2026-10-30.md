@@ -13,7 +13,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - **The index folder ignores itself.** The `.gitignore` that `init` (and a seed) writes in it is `*` alone, with no `!.gitignore` line, and its comment says Ting, so git shows nothing of the folder, not even that file.
    - **Install** writes the client entry as server `ccting`; the worktree hook matches `mcp__ccting__.*`; the prompt hook and the bundled skill say Ting.
    - **Parity** compares the fork's `codegraph_X` with Ting's `X`, and its folders and variables likewise; the answers compared are unchanged.
-   - **One name everywhere** (Bob, 2026-12-10, creator #24682: "one name everywhere"). Nothing a user sees says Tessera or CodeGraph: the index file is `ccting.db`, the state folder `~/.local/state/ccting`, the config folder `~/.config/ccting`, the skill `ccting`, the tokens-saved tag `[ccting]`, and the build command names the package `ccting`. There is no migration from the old names: 0.2 starts a new state folder and a new index.
+   - **One name everywhere** (Bob, 2026-12-10, creator #24682: "one name everywhere"). Nothing a user sees says Tessera or CodeGraph: the index file is `ccting.db` and the search files beside it `ccting-search.db` (with its delta and base files named the same way), the state folder `~/.local/state/ccting`, the config folder `~/.config/ccting`, the skill `ccting`, the tokens-saved tag `[ccting]`, and the build command names the package `ccting`. There is no migration from the old names: 0.2 starts a new state folder and a new index. Names no user sees, such as a Kit id, are not covered.
 
 ## Server
 
