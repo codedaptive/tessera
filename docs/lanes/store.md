@@ -345,10 +345,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   a base row id.
   Where it answers differently from one full store (server spec rule 11, named limits): a synthetic node id written at
   two paths, then deleted at the old one, hides that node's base edges; `nodes_by_name_substring` ties of equal length
-  put a re-homed node at the overlay's scan position; the requeue scan misses references whose `from_node_id` is not a
-  node; and `failed_references_named` and `failed_references_with_full_name` leave out a base failed reference whose
-  from-node only the overlay holds (store-read-defaults-removal). The designer ruled that last one a defect against
-  rule 11, and store's fix is ordered (store-layered-failed-base-pairing).
+  put a re-homed node at the overlay's scan position; and the requeue scan misses references whose `from_node_id` is
+  not a node.
+  `failed_references_named` and `failed_references_with_full_name` pair each failed reference with its from-node on
+  the merged view, so a base reference whose from-node only the overlay holds is paired with that node (server spec rule 11).
   A `files` row whose `content_hash` equals the base's record at its path, with no nodes of the batch at that path, is a
   stat record: it replaces the base's file record and leaves the base's nodes, edges and references there visible
   (`content_paths`, `stat_paths`). Any other row content-shadows its path. A path deleted first (`delete_file_rows`, or
