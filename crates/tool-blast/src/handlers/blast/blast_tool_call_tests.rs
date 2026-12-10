@@ -13,23 +13,23 @@ use serde_json::json;
 use std::sync::{Arc, Mutex};
 
 #[test]
-fn blast_tool_name_is_codegraph_blast() {
+fn blast_tool_name_is_blast() {
     let tool = BlastTool {
         project: ProjectTool {
-            name: "codegraph_blast",
+            name: "blast",
             definition: blast_definition,
             answer: handle_blast,
             worktree_notice: true,
         },
     };
-    assert_eq!(tool.name(), "codegraph_blast");
+    assert_eq!(tool.name(), "blast");
 }
 
 #[test]
 fn blast_definition_includes_answer_checkpoint_properties() {
     let tool = BlastTool {
         project: ProjectTool {
-            name: "codegraph_blast",
+            name: "blast",
             definition: blast_definition,
             answer: handle_blast,
             worktree_notice: true,
@@ -79,7 +79,7 @@ mod integration {
             projects: Arc::new(OpenProjects::new(opener, None)),
         };
         let tool = BlastTool { project: ProjectTool {
-            name: "codegraph_blast", definition: blast_definition, answer: handle_blast, worktree_notice: true,
+            name: "blast", definition: blast_definition, answer: handle_blast, worktree_notice: true,
         }};
         (tmp, root, call, tool)
     }
@@ -122,7 +122,7 @@ mod integration {
         let path = inner.join("src/missing");
         let tool = BlastTool {
             project: ProjectTool {
-                name: "codegraph_blast",
+                name: "blast",
                 definition: blast_definition,
                 answer: handle_blast,
                 worktree_notice: true,

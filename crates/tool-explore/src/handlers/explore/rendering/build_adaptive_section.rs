@@ -32,9 +32,9 @@ pub(crate) fn build_adaptive_section(
     }
     names.truncate(ctx.budget.max_symbols_in_file_header);
     let tag = if selected.focused {
-        "focused (the methods you named in full, the rest as signatures — codegraph_explore a signature by name for its body; do NOT Read)"
+        "focused (the methods you named in full, the rest as signatures — explore a signature by name for its body; do NOT Read)"
     } else {
-        "skeleton (signatures only — codegraph_explore a name for its full body; do NOT Read)"
+        "skeleton (signatures only — explore a name for its full body; do NOT Read)"
     };
     let header = file_section_header(&group.path, &format!("{} · {tag}", names.join(", ")));
     let language = group

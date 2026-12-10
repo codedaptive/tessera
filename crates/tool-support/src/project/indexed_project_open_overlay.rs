@@ -19,7 +19,7 @@ impl IndexedProject {
     /// hits). The search settings take the overlay root's name tokens. The overlay's stat is taken first, as `open`
     /// takes it. An empty `bases` opens `overlay_root` as a plain index (`open`).
     ///
-    /// An error in `open`'s form ("Could not open the CodeGraph database at <path>: <reason>.", with the path of the
+    /// An error in `open`'s form ("Could not open the Ting database at <path>: <reason>.", with the path of the
     /// database refused) when a layer has no index file (`StoreError::NoIndex`), the bottom entry is itself an
     /// overlay (`StoreError::OverlayNeedsBase`), the overlay or an upper base is not an overlay
     /// (`StoreError::NotAnOverlay`), or a layer is not of this format (`StoreError::SchemaVersion`).

@@ -1,4 +1,4 @@
-//! `callers_json`: the body of a `codegraph_callers` JSON answer, the object the CLI's `callers --json` prints, built
+//! `callers_json`: the body of a `callers` JSON answer, the object the CLI's `callers --json` prints, built
 //! from the shared projections in `handlers::cli_json`; `callers_json_answer` adds `completeness`, `indexState` and `staleFiles` (SPEC-codegraph-server rules 45 and 53).
 
 use serde_json::{json, Map, Value};

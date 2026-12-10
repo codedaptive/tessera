@@ -1,4 +1,4 @@
-//! `symbol_definition`: the MCP definition of `codegraph_symbol` (Xiu's A1).
+//! `symbol_definition`: the MCP definition of `symbol` (Xiu's A1).
 
 use ::tool_support::handlers::read_only_annotations;
 use serde_json::{json, Value};
@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 /// every built-in tool carries.
 pub fn symbol_definition() -> Value {
     json!({
-        "name": "codegraph_symbol",
+        "name": "symbol",
         "description": concat!(
             "One symbol's place: its id, kind, file and lines, the byte span of its text in the file as it is on ",
             "disk, the file's hash and the symbol's source. A name defined more than once answers its candidates, ",

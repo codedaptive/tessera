@@ -1,4 +1,4 @@
-//! `handle_search`: answer `codegraph_search`.
+//! `handle_search`: answer `search`.
 
 use serde_json::{Map, Value};
 

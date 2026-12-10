@@ -1,4 +1,4 @@
-//! The integration tests of the `codegraph_symbol` and `codegraph_symbols_in` handlers over a real index.
+//! The integration tests of the `symbol` and `symbols_in` handlers over a real index.
 
 mod indexed_repo;
 mod xiu_session;

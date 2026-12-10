@@ -1,4 +1,4 @@
-//! `BlastTool`: the server's `codegraph_blast` tool.
+//! `BlastTool`: the server's `blast` tool.
 
 use ::tool_support::registry::ProjectTool;
 

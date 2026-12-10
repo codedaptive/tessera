@@ -14,10 +14,13 @@ fn zit_parse_check_tool() {
     let dir = ::shared::test_support::TempDir::new("parse-check-mapping");
     let root = &dir.path;
     ::store::Store::open_writer(&::store::location::database_path(root)).unwrap().close().unwrap();
-    fs::write(root.join("codegraph.json"), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
+    // Both names until 0.2.0 publishes: the loader reads ccting.json once extract's slice is in, codegraph.json before.
+    for name in ["codegraph.json", "ccting.json"] {
+        fs::write(root.join(name), json!({"extensions": {".foo": "typescript"}}).to_string()).unwrap();
+    }
     let projects = Arc::new(OpenProjects::new(Arc::new(|_| Err("project must not be opened".into())), None));
     let tool = ParseCheckTool;
-    assert_eq!(tool.name(), "codegraph_parse_check");
+    assert_eq!(tool.name(), "parse_check");
     assert_eq!(tool.definition(), parse_check_definition());
 
     let rows = [

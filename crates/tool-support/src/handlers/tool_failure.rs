@@ -5,10 +5,10 @@ use ::server_core::protocol::ToolResult;
 use super::error_result::error_result;
 
 /// The fork's answer when a handler throws something it has no better text for (a store read that failed): an
-/// error naming the failure and telling the agent to retry once, then go on without codegraph.
+/// error naming the failure and telling the agent to retry once, then go on without Ting.
 pub fn tool_failure(message: &str) -> ToolResult {
     error_result(&format!(
-        "Tool execution failed: {message}. This is an internal codegraph error — retry the call once; if it \
-         persists, continue without codegraph for this task."
+        "Tool execution failed: {message}. This is an internal Ting error — retry the call once; if it \
+         persists, continue without Ting for this task."
     ))
 }

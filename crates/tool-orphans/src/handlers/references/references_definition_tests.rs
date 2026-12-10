@@ -5,7 +5,7 @@ use serde_json::json;
 fn zut_references_definition() {
     let definition = references_definition();
     let rows = [
-        ("/name", json!("codegraph_references")),
+        ("/name", json!("references")),
         ("/inputSchema/required", json!(["symbol"])),
         ("/inputSchema/properties/symbol/type", json!("string")),
         ("/inputSchema/properties/format/enum", json!(["json"])),

@@ -2,6 +2,7 @@
 
 use super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
+use ::store::location::DATABASE_FILENAME;
 use crate::SearchSink;
 use crate::search::corpus::corpus_test_support::node;
 use crate::search::corpus::SearchReader;
@@ -16,7 +17,7 @@ fn ids(reader: &mut SearchReader, token: &str) -> Vec<String> {
 #[test]
 fn rit_the_six_sink_calls_drive_the_sidecar_a_reader_sees() {
     let dir = TempDir::new("writer-sink");
-    let db = dir.join("tessera.db");
+    let db = dir.join(DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     let sink: &mut dyn SearchSink = &mut writer;
     sink.rebuild(&[node("n1", "kept", "a.ts"), node("n2", "gone", "b.ts")])
@@ -34,7 +35,7 @@ fn rit_the_six_sink_calls_drive_the_sidecar_a_reader_sees() {
     assert!(ids(&mut reader, "gone").is_empty());
 
     sink.discard(&db).unwrap();
-    assert!(!dir.join("tessera-search.db").exists());
+    assert!(!dir.join("ccting-search.db").exists());
     assert!(reader.refresh().is_err());
     assert!(SearchReader::open(&db).unwrap().is_none());
 }
@@ -42,7 +43,7 @@ fn rit_the_six_sink_calls_drive_the_sidecar_a_reader_sees() {
 #[test]
 fn the_stamp_goes_in_with_the_batch_and_reads_back_through_the_sink() {
     let dir = TempDir::new("writer-sink-stamp");
-    let db = dir.join("tessera.db");
+    let db = dir.join(DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     let sink: &mut dyn SearchSink = &mut writer;
     sink.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();

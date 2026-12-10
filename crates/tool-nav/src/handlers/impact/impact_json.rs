@@ -1,4 +1,4 @@
-//! `impact_json`: the body of a `codegraph_impact` JSON answer, the object the CLI's `impact --json` prints with the
+//! `impact_json`: the body of a `impact` JSON answer, the object the CLI's `impact --json` prints with the
 //! edge and entry marks of SPEC-codegraph-server rule 49, built from the shared projections in `handlers::cli_json`;
 //! `impact_json_answer` adds `completeness`, `indexState` and `staleFiles`.
 

@@ -1,4 +1,4 @@
-//! `ImportsTool`: the server's `codegraph_imports` tool (Xiu's C2).
+//! `ImportsTool`: the server's `imports` tool (Xiu's C2).
 //!
 //! A plain struct, so it has no test; its `Tool` methods are in imports_tool_call.rs.
 

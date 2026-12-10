@@ -52,9 +52,9 @@ pub(crate) fn build_explore_miss(
         text.push_str(&format!("\nMatched indexed words: {}; these did not yield a relevant result after filtering/scoring.", list(&miss.matched, 200)));
     }
     if miss.candidates.is_empty() {
-        text.push_str("\nNo shared-word symbol candidates found; retry codegraph_explore with literal symbol/file names or code terms.");
+        text.push_str("\nNo shared-word symbol candidates found; retry explore with literal symbol/file names or code terms.");
     } else {
-        text.push_str(&format!("\nCandidates to retry with codegraph_explore (shared words, not confirmed answers): {}", list(&miss.candidates, 350)));
+        text.push_str(&format!("\nCandidates to retry with explore (shared words, not confirmed answers): {}", list(&miss.candidates, 350)));
     }
     let named = explore_query_tokens(&gather.match_query)?
         .into_iter()

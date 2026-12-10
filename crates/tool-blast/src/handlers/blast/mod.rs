@@ -1,4 +1,4 @@
-//! `codegraph_blast`: its definition, its answer, and the tool that serves it.
+//! `blast`: its definition, its answer, and the tool that serves it.
 
 mod blast_args;
 mod blast_parts;

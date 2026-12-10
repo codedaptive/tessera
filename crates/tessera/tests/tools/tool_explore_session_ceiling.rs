@@ -18,7 +18,7 @@ use super::tool_explore_session_read::{
 
 // One indexed file selects a 13,000-unit output budget; the final ceiling is 3/2 of that (below the 25,000 cap).
 const CEILING: u64 = 19_500;
-const EXPLORE: &str = "codegraph_explore";
+const EXPLORE: &str = "explore";
 
 /// The first and last 200 characters of an answer, for a failure message that does not print the whole answer.
 fn excerpt(text: &str) -> String {

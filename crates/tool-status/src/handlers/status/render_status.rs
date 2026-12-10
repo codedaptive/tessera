@@ -1,4 +1,4 @@
-//! `render_status`: the text of `codegraph_status`.
+//! `render_status`: the text of `status`.
 
 use ::shared::iso_utc;
 use ::shared::PROGRAM_NAME;
@@ -26,7 +26,7 @@ use super::status_facts::StatusFacts;
 /// own text for an unknown measurement, kept word for word.
 /// This renderer does not emit the fork's watcher-based auto-sync and pending-sync sections.
 pub fn render_status(facts: &StatusFacts, mismatch: Option<&WorktreeIndexMismatch>) -> String {
-    let mut lines: Vec<String> = vec!["**CodeGraph Status**".into(), String::new()];
+    let mut lines: Vec<String> = vec!["**Ting Status**".into(), String::new()];
     if let Some(mismatch) = mismatch {
         let warning = worktree_mismatch_warning(mismatch).replace('\n', "\n> ");
         lines.push(format!("> ⚠ {warning}"));
@@ -61,7 +61,7 @@ pub fn render_status(facts: &StatusFacts, mismatch: Option<&WorktreeIndexMismatc
     };
     lines.push(format!("**Index built with:** {built_with}"));
     lines.push(format!(
-        "**Running CodeGraph:** {}",
+        "**Running Ting:** {}",
         running_version_label(&facts.running_version, facts.running_extraction_version)
     ));
     lines.push(if facts.reindex_recommended {

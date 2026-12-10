@@ -1,5 +1,5 @@
-//! `codegraph.json` `deprioritize`, end to end. In these fixtures, search (`codegraph_search`) and explore's context
-//! retrieval (`find_relevant_context`) rank the configured helper below the product while keeping it findable.
+//! The project config's (`PROJECT_CONFIG_FILENAME`) `deprioritize`, end to end. In these fixtures, the `search` tool
+//! and explore's context retrieval (`find_relevant_context`) rank the configured helper below the product while keeping it findable.
 //! Patterns are trimmed by the config owner, gitignore-matched by ranking consumers and reloaded when the file changes.
 //! The helper's path names the query, so before the config it ranks first; only the config changes between calls.
 

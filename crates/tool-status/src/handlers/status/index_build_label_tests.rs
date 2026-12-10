@@ -4,7 +4,7 @@ use super::index_build_label::index_build_label;
 fn zut_version_without_prefix() {
     assert_eq!(
         index_build_label(Some("1.6.2"), Some(28)),
-        "CodeGraph v1.6.2 (extraction 28)"
+        "Ting v1.6.2 (extraction 28)"
     );
 }
 
@@ -12,7 +12,7 @@ fn zut_version_without_prefix() {
 fn zut_version_with_prefix() {
     assert_eq!(
         index_build_label(Some("v1.6.2"), Some(28)),
-        "CodeGraph v1.6.2 (extraction 28)"
+        "Ting v1.6.2 (extraction 28)"
     );
 }
 
@@ -20,7 +20,7 @@ fn zut_version_with_prefix() {
 fn zut_only_one_leading_v_is_removed() {
     assert_eq!(
         index_build_label(Some("vv1.6.2"), Some(28)),
-        "CodeGraph vv1.6.2 (extraction 28)"
+        "Ting vv1.6.2 (extraction 28)"
     );
 }
 
@@ -28,7 +28,7 @@ fn zut_only_one_leading_v_is_removed() {
 fn zut_unknown_extraction() {
     assert_eq!(
         index_build_label(Some("1.6.2"), None),
-        "CodeGraph v1.6.2 (extraction unknown)"
+        "Ting v1.6.2 (extraction unknown)"
     );
 }
 
@@ -36,7 +36,7 @@ fn zut_unknown_extraction() {
 fn zut_missing_version() {
     assert_eq!(
         index_build_label(None, Some(27)),
-        "an earlier CodeGraph version (extraction 27)"
+        "an earlier Ting version (extraction 27)"
     );
 }
 
@@ -44,6 +44,6 @@ fn zut_missing_version() {
 fn zut_empty_version_and_unknown_extraction() {
     assert_eq!(
         index_build_label(Some(""), None),
-        "an earlier CodeGraph version (extraction unknown)"
+        "an earlier Ting version (extraction unknown)"
     );
 }

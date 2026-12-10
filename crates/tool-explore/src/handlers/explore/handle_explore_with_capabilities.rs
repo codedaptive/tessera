@@ -11,7 +11,7 @@ use serde_json::{Map, Value};
 /// the folder's revision has moved, and its `Index:` lines (`explore_parts`), with no sync lent, so neither a stale
 /// file nor a moved revision is caught up: the stale files and, when the folder's revision has moved, the used files
 /// that differ from the recorded one are listed stale.
-/// `node_listed` says whether follow-up hints may name `codegraph_node`.
+/// `node_listed` says whether follow-up hints may name `node`.
 pub(crate) fn handle_explore_with_capabilities(
     project: &IndexedProject,
     args: &Map<String, Value>,

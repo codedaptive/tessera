@@ -3,7 +3,7 @@ use super::search_definition::search_definition;
 #[test]
 fn is_the_forks_definition_with_the_session_scope_override() {
     let definition = search_definition();
-    assert_eq!(definition["name"], "codegraph_search");
+    assert_eq!(definition["name"], "search");
     let properties = definition["inputSchema"]["properties"].as_object().unwrap();
     let names: Vec<&str> = properties.keys().map(String::as_str).collect();
     assert_eq!(names, ["query", "kind", "limit", "scope", "projectPath"]);

@@ -129,6 +129,6 @@ pub fn build_call_paths_section(sub: &Subgraph) -> String {
         lines.push(format!("- {text}"));
     }
     lines.push(String::new());
-    lines.push(if has_synth {"_Hops marked `[…]` are dynamic dispatch bridged by codegraph (with the registration site); the rest are direct calls. codegraph_node any symbol for its body._"} else {"_codegraph_node any symbol above for its source + its own callers/callees._"}.into());
+    lines.push(if has_synth {"_Hops marked `[…]` are dynamic dispatch bridged by Ting (with the registration site); the rest are direct calls. node any symbol for its body._"} else {"_node any symbol above for its source + its own callers/callees._"}.into());
     format!("\n{}\n", lines.join("\n"))
 }

@@ -4,6 +4,7 @@ use std::time::{Duration, SystemTime};
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
+use ::search::search::corpus::search_sidecar_path;
 use ::search::search::rank::SearchResult;
 
 use super::indexed_project_deprioritized_paths_tests::deprioritized_loss;
@@ -48,7 +49,12 @@ fn rit_without_a_readable_sidecar_the_search_still_answers_by_name() {
     let files = [file_record("src/a.rs", Language::Rust, 3)];
     let project = TestProject::with_rows("search-nodes-bad", &rows(), &[], &files, false);
     std::fs::write(
-        project.root().join(".codegraph/tessera-search.db"),
+        search_sidecar_path(
+            &project
+                .root()
+                .join(::store::location::DEFAULT_CODEGRAPH_DIR)
+                .join(::store::location::DATABASE_FILENAME),
+        ),
         b"not sqlite",
     )
     .unwrap();
@@ -75,18 +81,21 @@ fn usage_project(label: &str) -> TestProject {
     TestProject::with_rows(label, &rows, &[], &files, true)
 }
 
-/// Write `codegraph.json` as `body` under `root`, its mtime set to `secs` after the epoch, so the reload is seen
+/// Write `codegraph.json` and `ccting.json` as `body` under `root`, each mtime set to `secs` after the epoch, so the reload is seen
 /// without a sleep.
 fn write_config(root: &Path, body: &str, secs: u64) {
-    let path = root.join("codegraph.json");
-    std::fs::write(&path, body).unwrap();
-    let file = std::fs::OpenOptions::new()
-        .write(true)
-        .open(&path)
-        .unwrap();
-    let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
-    file.set_times(std::fs::FileTimes::new().set_modified(mtime))
-        .unwrap();
+    // Both names until 0.2.0 publishes: the loader reads ccting.json once extract's slice is in, codegraph.json before.
+    for name in ["codegraph.json", "ccting.json"] {
+        let path = root.join(name);
+        std::fs::write(&path, body).unwrap();
+        let file = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&path)
+            .unwrap();
+        let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
+        file.set_times(std::fs::FileTimes::new().set_modified(mtime))
+            .unwrap();
+    }
 }
 
 fn score_of(hits: &[SearchResult], id: &str) -> f64 {

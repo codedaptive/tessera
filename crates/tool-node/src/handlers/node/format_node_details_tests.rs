@@ -35,7 +35,7 @@ fn an_outline_replaces_the_code_and_a_short_docstring_is_shown() {
     let text = format_node_details(&node, Some("ignored"), Some("**Members (0):**"));
     assert_eq!(
         text,
-        "**dispatch** (function)\n\n**Location:** src/commands/mod.rs:31\n**Signature:** `(command: Command) -> ExitCode`\n\nRuns a command.\n\n**Members (0):**\n\n> Structural outline only. Read `src/commands/mod.rs` or call codegraph_node on a specific member for its body."
+        "**dispatch** (function)\n\n**Location:** src/commands/mod.rs:31\n**Signature:** `(command: Command) -> ExitCode`\n\nRuns a command.\n\n**Members (0):**\n\n> Structural outline only. Read `src/commands/mod.rs` or call node on a specific member for its body."
     );
 }
 

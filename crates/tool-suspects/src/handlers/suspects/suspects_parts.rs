@@ -1,4 +1,4 @@
-//! `suspects_parts`: the parts of a `codegraph_suspects` answer, read in one state of the index.
+//! `suspects_parts`: the parts of a `suspects` answer, read in one state of the index.
 //! No sibling test: it reads a real store. The suspects rows of crates/tessera/tests/tools/tool_index_state_all.rs
 //! and `handle_suspects_tests.rs` prove it.
 

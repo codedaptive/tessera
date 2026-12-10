@@ -1,4 +1,4 @@
-//! `format_files_flat`: `codegraph_files` as a flat list.
+//! `format_files_flat`: `files` as a flat list.
 
 use ::shared::locale_compare;
 use ::shared::FileRecord;

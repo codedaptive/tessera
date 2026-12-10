@@ -20,6 +20,7 @@ use ::index::IndexOptions;
 use ::tool_support::project::open_indexed_project;
 use ::tool_support::project::IndexedProject;
 use ::cli::registry::tool_registry;
+use super::served_name::served_name;
 use ::search::search::corpus::SearchWriter;
 
 /// A repository root, indexed, and the server's table over it. Dropping it removes the folder.
@@ -96,7 +97,7 @@ impl IndexedRepo {
             },
             projects: self.projects.clone(),
         };
-        let result = tool_registry().get(tool).unwrap().call(&call).unwrap();
+        let result = tool_registry().get(&served_name(tool)).unwrap().call(&call).unwrap();
         assert_eq!(result.content.len(), 1);
         result
     }

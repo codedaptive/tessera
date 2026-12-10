@@ -1,4 +1,4 @@
-//! `callers_json_answer`: a `codegraph_callers` call's JSON answer, read in one state of the index.
+//! `callers_json_answer`: a `callers` call's JSON answer, read in one state of the index.
 //! No sibling test: it reads a real store. `crates/tessera/tests/tools/tool_callers_json.rs` proves it.
 
 use std::slice;

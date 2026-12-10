@@ -1,4 +1,4 @@
-//! `codegraph_callers`: the callers of a symbol (`handle_callers`): as the fork's `handleCallers` prints them
+//! `callers`: the callers of a symbol (`handle_callers`): as the fork's `handleCallers` prints them
 //! (`symbols::neighbour_answer`), or with `format` `json` as the CLI's callers JSON object (`callers_json`, over the
 //! call-site rows `caller_rows` holds and `caller_rows_merge` merges) with its completeness and index state
 //! (`callers_json_answer`).

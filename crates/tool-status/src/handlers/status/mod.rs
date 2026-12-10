@@ -1,4 +1,4 @@
-//! `codegraph_status`: the index's health, as the fork's `handleStatus` prints it.
+//! `status`: the index's health, as the fork's `handleStatus` prints it.
 
 mod change_counts;
 pub mod handle_status;

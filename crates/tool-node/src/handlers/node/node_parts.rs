@@ -1,4 +1,4 @@
-//! `node_parts`: the parts of a `codegraph_node` symbol answer, read in one state.
+//! `node_parts`: the parts of a `node` symbol answer, read in one state.
 //! No sibling test: it reads a real store. The node rows of crates/tessera/tests/tools/tool_index_state_all.rs
 //! (`node_symbol`, `node_symbol_not_found`, `node_with_code`) prove it.
 

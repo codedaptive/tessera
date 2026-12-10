@@ -14,7 +14,7 @@ fn definition_has_read_only_annotations() {
 #[test]
 fn definition_name_description_and_schema_are_the_advertised_ones() {
     let definition = orphans_definition();
-    assert_eq!(definition["name"], "codegraph_orphans");
+    assert_eq!(definition["name"], "orphans");
     assert_eq!(definition["description"], concat!(
         "Symbols a branch adds with no callers found: the functions, methods and types added since the merge base of a base git ref ",
         "and HEAD with no incoming edge in the index, no unresolved reference by that name from the same ",

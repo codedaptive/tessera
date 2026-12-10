@@ -20,13 +20,13 @@ fn rit_the_trusted_listed_flag_alone_adds_the_node_followup_to_the_dynamic_hint(
     let project = fixture.open();
     let unlisted = build_dynamic_boundaries(&project, &[node.clone()], &[], None, false).unwrap();
     let listed = build_dynamic_boundaries(&project, &[node], &[], None, true).unwrap();
-    assert!(unlisted.contains("To follow it, run codegraph_explore on a candidate;"));
-    assert!(!unlisted.contains("codegraph_node"));
+    assert!(unlisted.contains("To follow it, run explore on a candidate;"));
+    assert!(!unlisted.contains("or node"));
     assert_eq!(
         listed,
         unlisted.replace(
-            "codegraph_explore on a candidate",
-            "codegraph_explore or codegraph_node on a candidate"
+            "explore on a candidate",
+            "explore or node on a candidate"
         )
     );
 }

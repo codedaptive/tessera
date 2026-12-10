@@ -1,4 +1,4 @@
-//! `format_node_details`: the head of one symbol's `codegraph_node` section.
+//! `format_node_details`: the head of one symbol's `node` section.
 
 use ::shared::Node;
 use ::tool_support::handlers::symbols::line_suffix;
@@ -36,7 +36,7 @@ pub fn format_node_details(node: &Node, code: Option<&str>, outline: Option<&str
         lines.push(outline.to_string());
         lines.push(String::new());
         lines.push(format!(
-            "> Structural outline only. Read `{}` or call codegraph_node on a specific member for its body.",
+            "> Structural outline only. Read `{}` or call node on a specific member for its body.",
             node.file_path
         ));
     } else if let Some(code) = code.filter(|c| !c.is_empty()) {

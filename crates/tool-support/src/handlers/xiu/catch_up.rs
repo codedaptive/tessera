@@ -6,7 +6,7 @@ use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::FreshSync;
 use std::time::Duration;
 
-/// Syncs the whole root through `fresh_sync`, bounded by the `fresh` wait's bound (`CODEGRAPH_FRESH_TIMEOUT_MS`), so a
+/// Syncs the whole root through `fresh_sync`, bounded by the `fresh` wait's bound (`CCTING_FRESH_TIMEOUT_MS`), so a
 /// stale file is caught up before it is answered: symbol, explore and node each catch a stale file up this way
 /// before they answer, and each also catches up a folder whose revision moved when it answers for source (explore,
 /// symbol, node with `includeCode` or on a file without `symbolsOnly`), its misses, unsettled reads and a layer's
@@ -15,6 +15,6 @@ use std::time::Duration;
 /// file as it was, so the caller re-checks staleness after this and answers stale when the file is still behind.
 pub fn catch_up(project: &IndexedProject, fresh_sync: &dyn FreshSync) {
     let bound =
-        resolve_fresh_timeout_ms(std::env::var("CODEGRAPH_FRESH_TIMEOUT_MS").ok().as_deref());
+        resolve_fresh_timeout_ms(std::env::var("CCTING_FRESH_TIMEOUT_MS").ok().as_deref());
     let _ = fresh_sync.sync_within(project.root(), Duration::from_millis(bound));
 }

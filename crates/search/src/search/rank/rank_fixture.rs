@@ -5,6 +5,7 @@ use ::shared::test_support::TempDir;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
+use ::store::location::DATABASE_FILENAME;
 use ::store::CatalogNode;
 use ::store::Store;
 use ::store::StoreBatch;
@@ -97,7 +98,7 @@ impl RankIndex {
     /// rebuild the sidecar from them when `sidecar`, and open the readers.
     pub(super) fn new(label: &str, nodes: &[Node], sidecar: bool) -> RankIndex {
         let dir = TempDir::new(&format!("rank-{label}"));
-        let path = dir.join("tessera.db");
+        let path = dir.join(DATABASE_FILENAME);
         let store = Store::open_writer(&path).expect("open the writer");
         for run in nodes.chunk_by(|a, b| a.file_path == b.file_path) {
             write(&store, run);
@@ -119,7 +120,7 @@ impl RankIndex {
 
     /// Write `nodes` (one file's) to the index through a new writer.
     pub(super) fn write_more(&self, nodes: &[Node]) {
-        let store = Store::open_writer(&self.dir.join("tessera.db")).expect("open the writer");
+        let store = Store::open_writer(&self.dir.join(DATABASE_FILENAME)).expect("open the writer");
         write(&store, nodes);
         store.close().expect("close the writer");
     }

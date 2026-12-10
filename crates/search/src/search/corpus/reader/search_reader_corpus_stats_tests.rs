@@ -1,5 +1,6 @@
 use super::search_reader::SearchReader;
 use ::shared::test_support::TempDir;
+use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::node;
 use crate::search::corpus::SearchWriter;
 use crate::search::rank::Fts5CorpusStats;
@@ -7,7 +8,7 @@ use crate::search::rank::Fts5CorpusStats;
 #[test]
 fn the_totals_follow_rebuilds_and_syncs() {
     let dir = TempDir::new("reader-stats");
-    let db = dir.join("tessera.db");
+    let db = dir.join(DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     writer
         .rebuild(&[node("n1", "x", "a.ts"), node("n2", "y", "b.ts")])

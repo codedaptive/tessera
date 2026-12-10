@@ -29,7 +29,7 @@ impl TestIndex {
         files: &[FileRecord],
     ) -> TestIndex {
         let dir = TempDir::new(&format!("store-graph-{label}"));
-        let path = dir.join("tessera.db");
+        let path = dir.join(::store::location::DATABASE_FILENAME);
         let writer = Store::open_writer(&path).expect("open the writer");
         let batch = StoreBatch {
             nodes,

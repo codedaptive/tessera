@@ -3,8 +3,8 @@
 /// The callers of a symbol (incoming call-like edges) or its callees (outgoing ones).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NeighbourSide {
-    /// `codegraph_callers`.
+    /// `callers`.
     Callers,
-    /// `codegraph_callees`.
+    /// `callees`.
     Callees,
 }

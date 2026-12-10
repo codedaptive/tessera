@@ -2,7 +2,7 @@ use super::*;
 #[test]
 fn schema_matches_pinned_explore() {
     let d = explore_definition();
-    assert_eq!(d["name"], "codegraph_explore");
+    assert_eq!(d["name"], "explore");
     assert_eq!(d["inputSchema"]["required"], serde_json::json!(["query"]));
     let p = d["inputSchema"]["properties"].as_object().unwrap();
     assert_eq!(

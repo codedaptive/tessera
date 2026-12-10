@@ -1,4 +1,4 @@
-//! `impact_parts`: the parts of a `codegraph_impact` text answer, read in one state.
+//! `impact_parts`: the parts of a `impact` text answer, read in one state.
 
 use std::collections::HashSet;
 

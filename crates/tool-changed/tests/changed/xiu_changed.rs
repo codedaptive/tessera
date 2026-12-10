@@ -64,7 +64,7 @@ impl FreshSync for WritingFreshSync {
 fn changed_tool() -> ChangedTool {
     ChangedTool {
         project: ProjectTool {
-            name: "codegraph_changed",
+            name: "changed",
             definition: changed_definition,
             answer: handle_changed,
             worktree_notice: false,

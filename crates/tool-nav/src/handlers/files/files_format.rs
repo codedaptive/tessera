@@ -1,4 +1,4 @@
-//! `FilesFormat`: how `codegraph_files` lays out its list.
+//! `FilesFormat`: how `files` lays out its list.
 
 /// The fork's `format` argument: `tree` (the default), `flat` or `grouped`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

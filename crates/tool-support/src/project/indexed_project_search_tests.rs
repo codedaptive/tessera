@@ -1,4 +1,5 @@
 use ::shared::Language;
+use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 
 use super::test_project::TestProject;
@@ -17,10 +18,6 @@ fn no_sidecar_is_none_until_one_is_written() {
 fn a_sidecar_that_cannot_be_read_is_an_error() {
     let project = TestProject::new("search-bad", &[("a.rs", Language::Rust, 1)], false);
     let opened = project.open();
-    std::fs::write(
-        project.root().join(".codegraph/tessera-search.db"),
-        b"not sqlite",
-    )
-    .unwrap();
+    std::fs::write(search_sidecar_path(opened.db_path()), b"not sqlite").unwrap();
     assert!(opened.search().is_err());
 }

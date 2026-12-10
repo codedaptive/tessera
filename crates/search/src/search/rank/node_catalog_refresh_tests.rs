@@ -3,6 +3,7 @@
 use super::node_catalog::NodeCatalog;
 use super::rank_fixture::{node, RankIndex};
 use ::shared::Node;
+use ::store::location::DATABASE_FILENAME;
 use ::store::Store;
 
 #[test]
@@ -51,7 +52,7 @@ fn rit_segment_vocab_follows_each_add_and_keeps_deleted_names() {
         catalog.segment_vocab["factory"],
         vec!["WidgetFactory".to_string()]
     );
-    let writer = Store::open_writer(&index.dir.join("tessera.db")).unwrap();
+    let writer = Store::open_writer(&index.dir.join(DATABASE_FILENAME)).unwrap();
     assert_eq!(writer.delete_file_rows("a.rs").unwrap(), 1);
     writer.close().unwrap();
     catalog.refresh(&index.store).unwrap();

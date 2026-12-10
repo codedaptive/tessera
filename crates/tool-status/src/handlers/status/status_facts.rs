@@ -1,4 +1,4 @@
-//! `StatusFacts`: what `codegraph_status` reports.
+//! `StatusFacts`: what `status` reports.
 
 use super::change_counts::ChangeCounts;
 

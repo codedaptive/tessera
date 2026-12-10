@@ -5,9 +5,9 @@ use serde_json::{json, Value};
 /// Port of grep-definition.ts `GREP_TOOL`, with the server's read-only annotations.
 pub fn grep_definition() -> Value {
     json!({
-        "name": "codegraph_grep",
+        "name": "grep",
         "description": concat!(
-            "Regex search over every file the codegraph index has (only the session focus, when the session has one), with each hit grouped under its innermost enclosing ",
+            "Regex search over every file the Ting index has (only the session focus, when the session has one), with each hit grouped under its innermost enclosing ",
             "symbol (function, method, class) and the groups ranked by how many incoming calls, references, imports and ",
             "inheritance edges they have; a count marked `(N questionable)` includes N calls bound by name only, which ",
             "`strict: true` leaves out. Use it when you need EVERY occurrence of a string or name, not the top ",

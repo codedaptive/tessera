@@ -1,4 +1,4 @@
-//! `handle_suspects`: answer `codegraph_suspects`.
+//! `handle_suspects`: answer `suspects`.
 
 use super::{parse_suspects_args, suspects_parts::suspects_parts, SuspectsFormat};
 use ::repo_state::WorktreeIndexMismatch;

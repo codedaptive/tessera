@@ -1,4 +1,4 @@
-//! `neighbour_sections`: the listing of a `codegraph_callers` or `codegraph_callees` answer for a symbol with several
+//! `neighbour_sections`: the listing of a `callers` or `callees` answer for a symbol with several
 //! definitions, one section each.
 //! No sibling test: it reads a real store. `neighbour_answer_tests.rs` proves it through `neighbour_answer`.
 

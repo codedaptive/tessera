@@ -16,7 +16,7 @@ fn row(id: &str, file: &str, length: i64, tier: i64) -> (String, String, i64, i6
 #[test]
 fn zit_live_rows_of_the_file_or_the_ids_are_retired_and_leave_the_totals() {
     let dir = TempDir::new("retire-docs");
-    let sidecar = dir.join("tessera-search.db");
+    let sidecar = dir.join("ccting-search.db");
     let handles = open_writer_handles(&sidecar).unwrap();
     let delta = open_delta_handles(&sidecar).unwrap();
     let rows = &handles.rows;
@@ -56,13 +56,13 @@ fn zit_live_rows_of_the_file_or_the_ids_are_retired_and_leave_the_totals() {
             row("other", "b.ts", 4, 0),
         ]
     );
-    assert!(kit_hits(&dir.join("tessera-search-delta.db"), "word").is_empty());
+    assert!(kit_hits(&dir.join("ccting-search-delta.db"), "word").is_empty());
 }
 
 #[test]
 fn zit_nothing_live_retires_nothing() {
     let dir = TempDir::new("retire-docs-none");
-    let sidecar = dir.join("tessera-search.db");
+    let sidecar = dir.join("ccting-search.db");
     let handles = open_writer_handles(&sidecar).unwrap();
     let delta = open_delta_handles(&sidecar).unwrap();
     let mut meta = SearchMeta::default();

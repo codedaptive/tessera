@@ -60,7 +60,7 @@ fn rit_with_code_up_to_sixteen_bodies_come_whole_and_the_rest_are_listed() {
     assert!(text.contains("```rust\n1\tfn poll() {}\n```"), "{text}");
     assert!(text.ends_with(
         "**Other definitions**\n- `poll` (method) — src/p16.rs:1\n- `poll` (method) — src/p17.rs:1\n\n\
-         > Need one of these in full? Call codegraph_node again with `file` (e.g. `\"p16.rs\"`) or `line` — do NOT Read it."
+         > Need one of these in full? Call node again with `file` (e.g. `\"p16.rs\"`) or `line` — do NOT Read it."
     ), "{text}");
 }
 

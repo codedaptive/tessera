@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 fn zut_orphaned_by_definition() {
     let definition = orphaned_by_definition();
     for (name, pointer, expected) in [
-        ("name", "/name", json!("codegraph_orphaned_by")),
+        ("name", "/name", json!("orphaned_by")),
         ("required", "/inputSchema/required", json!(["symbols"])),
         ("symbols type", "/inputSchema/properties/symbols/type", json!("array")),
         ("symbols items", "/inputSchema/properties/symbols/items/type", json!("string")),

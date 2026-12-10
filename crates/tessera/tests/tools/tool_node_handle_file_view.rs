@@ -73,7 +73,7 @@ mod integration {
         let project = project("view-window");
         let expected = "**src/commands/mod.rs** — 6 lines, 1 symbol · used by 1 file: src/main.rs\n\n\
              3\tpub fn dispatch() {\n4\t    a::run();\n\n\
-             (lines 3–4 of 6 — pass `offset`/`limit` for another range, or `codegraph_node <symbol>` for one symbol in full)\n\nIndex: no revision write 1";
+             (lines 3–4 of 6 — pass `offset`/`limit` for another range, or `node <symbol>` for one symbol in full)\n\nIndex: no revision write 1";
         assert_eq!(
             view(&project, "src/commands/mod.rs", Some(3.0), Some(2), false),
             expected

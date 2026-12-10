@@ -1,4 +1,4 @@
-//! `OrphansTool`: the server's `codegraph_orphans` tool.
+//! `OrphansTool`: the server's `orphans` tool.
 
 use ::tool_support::registry::ProjectTool;
 

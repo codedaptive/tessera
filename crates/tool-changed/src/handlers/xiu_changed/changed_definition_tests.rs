@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 fn zut_changed_definition() {
     let definition = changed_definition();
     for (name, pointer, expected) in [
-        ("name", "/name", json!("codegraph_changed")),
+        ("name", "/name", json!("changed")),
         ("required", "/inputSchema/required", json!(["paths"])),
         (
             "paths type",

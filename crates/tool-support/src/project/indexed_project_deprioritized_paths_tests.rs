@@ -1,4 +1,4 @@
-//! `IndexedProject::deprioritized_paths`: a call-local snapshot of the `codegraph.json` `deprioritize` predicate.
+//! `IndexedProject::deprioritized_paths`: a call-local snapshot of the `ccting.json` `deprioritize` predicate.
 //! Absolute paths are lexically normalized and made root-relative; relative paths are passed as supplied.
 //! Empty paths, the root itself, absolute paths outside it and relative paths starting with `..` plus a separator
 //! (or equal to `..`) are rejected before pattern matching.
@@ -31,17 +31,20 @@ fn project_with_config(label: &str, body: &str, secs: u64) -> TestProject {
     project
 }
 
-/// Write `codegraph.json` as `body` under `root`, its mtime set to `secs` after the epoch.
+/// Write `codegraph.json` and `ccting.json` as `body` under `root`, each mtime set to `secs` after the epoch.
 fn write_config(root: &Path, body: &str, secs: u64) {
-    let path = root.join("codegraph.json");
-    std::fs::write(&path, body).unwrap();
-    let file = std::fs::OpenOptions::new()
-        .write(true)
-        .open(&path)
-        .unwrap();
-    let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
-    file.set_times(std::fs::FileTimes::new().set_modified(mtime))
-        .unwrap();
+    // Both names until 0.2.0 publishes: the loader reads ccting.json once extract's slice is in, codegraph.json before.
+    for name in ["codegraph.json", "ccting.json"] {
+        let path = root.join(name);
+        std::fs::write(&path, body).unwrap();
+        let file = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&path)
+            .unwrap();
+        let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
+        file.set_times(std::fs::FileTimes::new().set_modified(mtime))
+            .unwrap();
+    }
 }
 
 #[test]

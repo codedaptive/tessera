@@ -2,7 +2,7 @@
 
 use ::builder::RefusalReason;
 
-/// The plain sentence `codegraph_changed` answers for a refused path's reason (server spec rule 38).
+/// The plain sentence `changed` answers for a refused path's reason (server spec rule 38).
 pub fn refusal_words(reason: RefusalReason) -> &'static str {
     match reason {
         RefusalReason::OutsideRoot => "This path is outside the project's folder.",

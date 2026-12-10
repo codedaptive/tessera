@@ -1,4 +1,4 @@
-//! `handle_node_js_offset`: answer `codegraph_node` with the offset given as a JavaScript number.
+//! `handle_node_js_offset`: answer `node` with the offset given as a JavaScript number.
 
 use serde_json::{Map, Value};
 

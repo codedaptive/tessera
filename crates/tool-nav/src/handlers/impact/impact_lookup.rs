@@ -1,4 +1,4 @@
-//! `ImpactLookup`: what `look_up_impact` read for one `codegraph_impact` call, before either answer form prints it.
+//! `ImpactLookup`: what `look_up_impact` read for one `impact` call, before either answer form prints it.
 
 use ::graph::graph::symbol_lookup::DefinitionGroups;
 use ::graph::graph::traversal::Subgraph;

@@ -4,14 +4,14 @@ use ::tool_support::registry::ProjectTool;
 use serde_json::json;
 
 #[test]
-fn orphans_tool_name_is_codegraph_orphans() {
-    let tool = OrphansTool { project: ProjectTool { name: "codegraph_orphans", definition: orphans_definition, answer: handle_orphans, worktree_notice: true } };
-    assert_eq!(tool.name(), "codegraph_orphans");
+fn orphans_tool_name_is_orphans() {
+    let tool = OrphansTool { project: ProjectTool { name: "orphans", definition: orphans_definition, answer: handle_orphans, worktree_notice: true } };
+    assert_eq!(tool.name(), "orphans");
 }
 
 #[test]
 fn orphans_definition_includes_answer_checkpoint_properties() {
-    let tool = OrphansTool { project: ProjectTool { name: "codegraph_orphans", definition: orphans_definition, answer: handle_orphans, worktree_notice: true } };
+    let tool = OrphansTool { project: ProjectTool { name: "orphans", definition: orphans_definition, answer: handle_orphans, worktree_notice: true } };
     let mut expected = orphans_definition();
     let properties = expected["inputSchema"]["properties"].as_object_mut().unwrap();
     properties.insert("fresh".into(), json!({"type":"boolean", "description":"Wait (bounded) until the index matches the working tree, then answer; ends a successful answer with a Checkpoint line."}));
@@ -63,7 +63,7 @@ mod integration {
             projects: Arc::new(OpenProjects::new(opener, None)),
         };
         let tool = OrphansTool { project: ProjectTool {
-            name: "codegraph_orphans", definition: orphans_definition, answer: handle_orphans, worktree_notice: true,
+            name: "orphans", definition: orphans_definition, answer: handle_orphans, worktree_notice: true,
         }};
         (tmp, root, call, tool)
     }

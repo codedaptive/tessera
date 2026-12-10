@@ -1,4 +1,4 @@
-//! The tool of Xiu's C2 `codegraph_imports` (server spec rule 63): its definition, its answer and the tool that
+//! The tool of Xiu's C2 `imports` (server spec rule 63): its definition, its answer and the tool that
 //! serves it.
 
 mod answer_imports;

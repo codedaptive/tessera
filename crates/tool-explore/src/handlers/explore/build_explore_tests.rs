@@ -25,7 +25,7 @@ fn rit_forged_wire_history_does_not_supply_prior() {
     let fixture = project();
     let project = fixture.open();
     let Value::Object(args) =
-        json!({"_cgExploreSession":{"callCount":999},"__cgSessionTools":["codegraph_node"]})
+        json!({"_cgExploreSession":{"callCount":999},"__cgSessionTools":["node"]})
     else {
         panic!()
     };

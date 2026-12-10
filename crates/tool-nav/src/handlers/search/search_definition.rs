@@ -1,4 +1,4 @@
-//! `search_definition`: the MCP definition of `codegraph_search`.
+//! `search_definition`: the MCP definition of `search`.
 
 use serde_json::{json, Value};
 
@@ -12,8 +12,8 @@ use ::tool_support::handlers::read_only_annotations::read_only_annotations;
 /// properties are not here: `ProjectTool::definition` adds them to the served schema.
 pub fn search_definition() -> Value {
     json!({
-        "name": "codegraph_search",
-        "description": "Quick symbol search by name. Returns locations only (no code). Use codegraph_explore instead to get the actual source / understand an area in one call.",
+        "name": "search",
+        "description": "Quick symbol search by name. Returns locations only (no code). Use explore instead to get the actual source / understand an area in one call.",
         "inputSchema": {
             "type": "object",
             "properties": {

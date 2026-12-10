@@ -1,4 +1,4 @@
-//! `NodeArgs`: the arguments of one `codegraph_node` call.
+//! `NodeArgs`: the arguments of one `node` call.
 
 /// The call's arguments as the fork's `handleNode` reads them (`read_node_args`).
 #[derive(Debug, Clone, PartialEq)]

@@ -8,7 +8,7 @@ fn non_string_pattern_and_non_boolean_strict_are_success_guidance() {
     for (args, expected) in [
         (
             json!({"pattern":42}),
-            "codegraph_grep needs a `pattern` string (a regex, or a literal with fixed: true).",
+            "grep needs a `pattern` string (a regex, or a literal with fixed: true).",
         ),
         (
             json!({"pattern":"x", "strict":"yes"}),

@@ -1,4 +1,4 @@
-//! `codegraph_files`: the indexed files as a tree, a flat list or by language, as the fork's `handleFiles` prints
+//! `files`: the indexed files as a tree, a flat list or by language, as the fork's `handleFiles` prints
 //! them. `glob_matches` and `normalize_path_filter` are public for the CLI's `files`, which filters the same way.
 
 mod files_args;

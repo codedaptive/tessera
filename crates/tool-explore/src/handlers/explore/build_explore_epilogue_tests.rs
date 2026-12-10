@@ -27,9 +27,9 @@ fn a_small_tier_trim_gets_the_safe_explore_only_followup() {
         "{text}"
     );
     assert!(
-        text.contains("run another `codegraph_explore` with those exact names for their source.")
+        text.contains("run another `explore` with those exact names for their source.")
     );
-    assert!(!text.contains("codegraph_node"));
+    assert!(!text.contains("`node`"));
 }
 #[test]
 fn the_trim_note_uses_the_typed_listed_decision() {
@@ -49,7 +49,7 @@ fn the_trim_note_uses_the_typed_listed_decision() {
         true,
     )
     .unwrap();
-    assert!(text.contains("run another `codegraph_explore` (or `codegraph_node`) with those exact names for their source."));
+    assert!(text.contains("run another `explore` (or `node`) with those exact names for their source."));
 }
 #[test]
 fn indexed_file_counts_use_the_forks_grouping() {

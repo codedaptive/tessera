@@ -9,6 +9,7 @@ use std::time::{Duration, SystemTime};
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
+use ::search::search::corpus::search_sidecar_path;
 use ::search::search::rank::SearchResult;
 
 use super::indexed_project_deprioritized_paths_tests::deprioritized_loss;
@@ -138,7 +139,8 @@ fn wide(label: &str, sidecar: bool) -> TestProject {
     ];
     let project = TestProject::with_rows(label, &rows, &[], &files, sidecar);
     if !sidecar {
-        std::fs::write(project.root().join(".codegraph/tessera-search.db"), b"not sqlite").unwrap();
+        let db = project.root().join(::store::location::DEFAULT_CODEGRAPH_DIR).join(::store::location::DATABASE_FILENAME);
+        std::fs::write(search_sidecar_path(&db), b"not sqlite").unwrap();
     }
     project
 }
@@ -284,17 +286,21 @@ fn usage_project(label: &str) -> TestProject {
     TestProject::with_rows(label, &rows, &[], &files, true)
 }
 
-/// Write `codegraph.json` under `root` with its mtime at `secs` after the epoch, so a reload is seen without a sleep.
+/// Write `codegraph.json` and `ccting.json` under `root`, each mtime at `secs` after the epoch, so a reload is seen
+/// without a sleep.
 fn write_config(root: &Path, body: &str, secs: u64) {
-    let path = root.join("codegraph.json");
-    std::fs::write(&path, body).unwrap();
-    let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
-    std::fs::OpenOptions::new()
-        .write(true)
-        .open(&path)
-        .unwrap()
-        .set_times(std::fs::FileTimes::new().set_modified(mtime))
-        .unwrap();
+    // Both names until 0.2.0 publishes: the loader reads ccting.json once extract's slice is in, codegraph.json before.
+    for name in ["codegraph.json", "ccting.json"] {
+        let path = root.join(name);
+        std::fs::write(&path, body).unwrap();
+        let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_times(std::fs::FileTimes::new().set_modified(mtime))
+            .unwrap();
+    }
 }
 
 /// The ranked ids and scores, for comparing whole answers.

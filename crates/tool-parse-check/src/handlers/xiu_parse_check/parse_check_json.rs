@@ -1,4 +1,4 @@
-//! `parse_check_json`: the JSON `codegraph_parse_check` answers.
+//! `parse_check_json`: the JSON `parse_check` answers.
 
 use ::extract::{ParseCheckAnswer, UnsupportedReason};
 use serde_json::{json, Value};

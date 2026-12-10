@@ -12,7 +12,7 @@ pub fn explore_completeness_notes(
         n => format!("{n} files"),
     };
     if trimmed.is_empty() {
-        return vec![format!("> **Complete source for {files} is included above — do NOT re-read them.** If your question also needs files/symbols listed under \"Not shown above\" (or any area this call didn't cover), make ANOTHER codegraph_explore targeting those names — it returns the same source with line numbers and is cheaper and more complete than reading.")];
+        return vec![format!("> **Complete source for {files} is included above — do NOT re-read them.** If your question also needs files/symbols listed under \"Not shown above\" (or any area this call didn't cover), make ANOTHER explore targeting those names — it returns the same source with line numbers and is cheaper and more complete than reading.")];
     }
     let mut paths = known_paths.to_vec();
     paths.extend(trimmed.iter().map(|t| t.file_path.clone()));
@@ -64,7 +64,7 @@ pub fn explore_completeness_notes(
     let head =
         format!("> **Verbatim source for {files} is included above — treat it as already Read.**");
     let what = "gap markers and file headers name what was elided";
-    let tail="For those, or anything under \"Not shown above\", make ANOTHER codegraph_explore with those exact names instead of reading the files — it returns their source with line numbers.";
+    let tail="For those, or anything under \"Not shown above\", make ANOTHER explore with those exact names instead of reading the files — it returns their source with line numbers.";
     let with_files = format!("{head} Trimmed for size: {files_named}; {what}");
     let mut out = Vec::new();
     if !names.is_empty() {

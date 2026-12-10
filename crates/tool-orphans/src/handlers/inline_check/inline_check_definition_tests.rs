@@ -5,7 +5,7 @@ use serde_json::json;
 fn zut_inline_check_definition() {
     let definition = inline_check_definition();
     let rows = [
-        ("/name", json!("codegraph_inline_check")),
+        ("/name", json!("inline_check")),
         ("/inputSchema/required", json!(["symbol"])),
         ("/inputSchema/properties/symbol/type", json!("string")),
         ("/inputSchema/properties/format/enum", json!(["json"])),

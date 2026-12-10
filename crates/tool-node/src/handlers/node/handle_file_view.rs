@@ -1,4 +1,4 @@
-//! `handle_file_view`: `codegraph_node`'s file mode, a file read like the Read tool.
+//! `handle_file_view`: `node`'s file mode, a file read like the Read tool.
 
 use ::server_core::protocol::ToolResult;
 use ::tool_support::handlers::answer_in_one_state;

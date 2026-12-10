@@ -1,4 +1,4 @@
-//! `changed_json`: the JSON `codegraph_changed` answers.
+//! `changed_json`: the JSON `changed` answers.
 
 use serde_json::{json, Value};
 

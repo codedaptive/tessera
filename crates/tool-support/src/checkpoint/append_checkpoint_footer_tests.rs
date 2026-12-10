@@ -207,7 +207,7 @@ fn parity_node_codex_memory_store() {
 - removeState (method):135
 - secureWrite (method):140
 
-> Structural outline only. Read `apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift` or call codegraph_node on a specific member for its body."###;
+> Structural outline only. Read `apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift` or call node on a specific member for its body."###;
     let expected = r###"**CodexMemoryStore** (enum)
 
 **Location:** apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:110
@@ -221,7 +221,7 @@ fn parity_node_codex_memory_store() {
 - removeState (method):135
 - secureWrite (method):140
 
-> Structural outline only. Read `apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift` or call codegraph_node on a specific member for its body.
+> Structural outline only. Read `apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift` or call node on a specific member for its body.
 
 Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes"###;
     let result = append_checkpoint_footer(ToolResult::text(base), &args(json!({"checkpoint":true})), None, checkpoint);

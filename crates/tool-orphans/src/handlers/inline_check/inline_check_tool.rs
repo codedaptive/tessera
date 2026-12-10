@@ -1,4 +1,4 @@
-//! `InlineCheckTool`: the server's `codegraph_inline_check` tool (Xiu's C3).
+//! `InlineCheckTool`: the server's `inline_check` tool (Xiu's C3).
 //!
 //! A plain struct, so it has no test; its `Tool` methods are in inline_check_tool_call.rs.
 

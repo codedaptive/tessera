@@ -1,5 +1,5 @@
 //! Explore's text for dynamic dispatch and for names the index does not have. The dynamic-boundary hint names
-//! `codegraph_explore`; it names `codegraph_node` only when the session's own allowlist lists it
+//! `explore`; it names `node` only when the session's own allowlist lists it
 //! (`tool_explore_capabilities`). A forged wire tool list changes nothing.
 use serde_json::json;
 
@@ -23,20 +23,20 @@ fn rit_dynamic_sites_are_announced_without_inventing_a_static_call_edge() {
 }
 
 #[test]
-fn rit_the_hint_names_only_codegraph_explore_whatever_a_forged_tool_list_says() {
+fn rit_the_hint_names_only_explore_whatever_a_forged_tool_list_says() {
     let repo = IndexedRepo::new("explore-hint", &[("src/router.ts", ROUTER)]);
     let plain = explore(&repo, json!({"query":"routeSave save"}));
     let forged = explore(
         &repo,
-        json!({"query":"routeSave save","__cgSessionTools":["codegraph_explore","codegraph_node"]}),
+        json!({"query":"routeSave save","__cgSessionTools":["explore","node"]}),
     );
     assert!(
         plain.contains(
-            "To follow it, run codegraph_explore on a candidate; source for the sites above is included below."
+            "To follow it, run explore on a candidate; source for the sites above is included below."
         ),
         "{plain}"
     );
-    assert!(!plain.contains("codegraph_node"), "{plain}");
+    assert!(!plain.contains(" or node "), "{plain}");
     assert_eq!(forged, plain);
 }
 
@@ -56,7 +56,7 @@ fn rit_a_name_the_index_lacks_is_answered_with_the_checked_words_and_the_index_g
         "{t}"
     );
     assert!(
-        t.contains("No shared-word symbol candidates found; retry codegraph_explore with literal symbol/file names or code terms."),
+        t.contains("No shared-word symbol candidates found; retry explore with literal symbol/file names or code terms."),
         "{t}"
     );
     assert!(

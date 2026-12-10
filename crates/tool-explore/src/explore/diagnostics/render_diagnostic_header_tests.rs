@@ -5,7 +5,7 @@ use super::*;
 fn contract() {
     let r = diag().build_report("", 0, 13000, 0);
     let text = render_diagnostic_header(&r).join("\n");
-    assert!(text.contains("codegraph explore diagnostic — \"q\""));
+    assert!(text.contains("Ting explore diagnostic — \"q\""));
     assert!(text.contains("nothing cliffed"));
 }
 

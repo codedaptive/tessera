@@ -71,7 +71,8 @@ rows!(
 fn zit_xiu_inline_check_non_function() {
     let repo = repo();
     let result = answer(&repo, answer_inline_check, json!({"symbol":"src/def.rs::Thing"}));
-    assert!(result["unsupported"].as_str().is_some_and(|s| !s.is_empty()), "{result}");
+    assert_eq!(result["unsupported"], "Thing is a struct, not a function or method.", "{result}");
+    assert_eq!(result["id"], "src/def.rs::Thing", "{result}");
     assert!(result.get("inlinable").is_none());
 }
 

@@ -1,7 +1,7 @@
 //! Parse the per-call debug setting before allocating any diagnostic state.
 use super::{DiagnosticSink, ExploreDiagnostics, ExploreOutputBudget};
 impl ExploreDiagnostics {
-    /// `raw` is the current CODEGRAPH_EXPLORE_DEBUG value, supplied per call so tests need no global env changes.
+    /// `raw` is the current CCTING_EXPLORE_DEBUG value, supplied per call so tests need no global env changes.
     pub fn start(
         raw: Option<&str>,
         query: &str,

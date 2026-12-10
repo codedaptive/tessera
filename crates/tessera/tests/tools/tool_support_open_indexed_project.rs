@@ -44,7 +44,7 @@ fn rit_a_root_with_no_index_is_refused_with_the_open_failure() {
         panic!("opened a root with no index");
     };
     assert!(
-        err.starts_with("Could not open the CodeGraph database"),
+        err.starts_with("Could not open the Ting database"),
         "{err}"
     );
 }

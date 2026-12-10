@@ -1,4 +1,4 @@
-//! `render_node_section`: one symbol's section of a `codegraph_node` answer.
+//! `render_node_section`: one symbol's section of a `node` answer.
 
 use ::shared::Node;
 use ::tool_support::project::IndexedProject;

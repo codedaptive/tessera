@@ -1,4 +1,4 @@
-//! `file_view_parts`: the parts of a `codegraph_node` file answer, read in one state.
+//! `file_view_parts`: the parts of a `node` file answer, read in one state.
 //! No sibling test: it reads a real store. The node file rows of crates/tessera/tests/tools/tool_index_state_all.rs
 //! (`node_file_view` in three groups) and crates/tessera/tests/tools/tool_node_handle_file_view.rs prove it.
 
@@ -70,7 +70,7 @@ pub(crate) fn file_view_parts(
         (
             format!("**{path}**{label} — configuration/data file, {deps}"),
             "**Keys (values withheld for safety)**",
-            "> Values may be secrets, so codegraph indexes keys only. Read the file directly if you need a value.".to_string(),
+            "> Values may be secrets, so Ting indexes keys only. Read the file directly if you need a value.".to_string(),
         )
     } else if is_file_stale_on_disk(project, path) {
         (
@@ -132,6 +132,6 @@ fn unmatched(project: &IndexedProject, no_files: bool, lookup: &FileLookup, file
     }
     (
         String::new(),
-        format!("No indexed file matches \"{file_arg}\". Codegraph indexes source files; configs/docs it doesn't parse won't appear — Read those directly."),
+        format!("No indexed file matches \"{file_arg}\". Ting indexes source files; configs/docs it doesn't parse won't appear — Read those directly."),
     )
 }

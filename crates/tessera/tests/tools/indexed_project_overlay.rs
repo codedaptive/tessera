@@ -249,7 +249,7 @@ fn zit_overlay_open_refusals() {
             Err(error) => error,
         };
         assert!(
-            error.contains("Could not open the CodeGraph database at"),
+            error.contains("Could not open the Ting database at"),
             "{name}: {error}"
         );
         assert!(
