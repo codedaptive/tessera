@@ -31,15 +31,16 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 /// named and created, before the lock is taken: the first SIGTERM or SIGINT from then on is recorded instead of
 /// killing the process, and once serving the wait returns it at once and the stop removes the lock and socket.
 /// The early returns after arming (the lock held by another server, the takeover attempts exhausted, a start
-/// that fails) leave the handlers armed and do not restore the defaults: a signal is recorded and not acted on,
-/// and `serve` exits with the returned code. In a process that keeps running after it returns (only its unit
-/// tests), the first SIGTERM or SIGINT is absorbed and restores the defaults. Once
-/// serving, it sweeps for dead clients and runs the liveness watchdog (its heartbeat goes through the shared
-/// open-project table). Its engine opens projects from their indexes and runs the index builder of the state
-/// dir (`serve_builder`: started by the first tool call, stopped once the server has stopped). The server never
-/// exits for being idle. The stop runs under `SERVER_STOP_BACKSTOP`: on overrun the watcher attempts to log one
-/// line and exits 0. A later server can clear a stale lock and reuse a stale socket path, subject to the usual
-/// takeover and filesystem checks.
+/// that fails) leave the handlers armed and do not restore the defaults on return: a signal that arrived before
+/// then was recorded and is not acted on (the first one restored the defaults, as `arm_stop_signal` says), and
+/// `serve` exits with the returned code. In a process that keeps running after it returns (only its unit
+/// tests), the first SIGTERM or SIGINT is absorbed and restores the defaults. Once serving, it sweeps for dead
+/// clients and runs the liveness watchdog (its heartbeat goes through the shared open-project table). Its
+/// engine opens projects from their indexes and runs the index builder of the state dir (`serve_builder`:
+/// started by the first tool call, stopped once the server has stopped). The server never exits for being idle.
+/// The stop runs under `SERVER_STOP_BACKSTOP`: on overrun the watcher attempts to log one line and exits 0. A
+/// later server can clear a stale lock and reuse a stale socket path, subject to the usual takeover and
+/// filesystem checks.
 pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut dyn Write) -> i32 {
     let install = std::env::current_exe()
         .ok()

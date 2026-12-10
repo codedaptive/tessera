@@ -147,7 +147,7 @@ mod integration {
         assert!(out.contains("1 passed"), "{out}");
     }
 
-    /// A child killed by the SIGTERM it raised before its wait fails both checks.
+    /// A child killed by the SIGTERM it raises before its wait fails the first check (its status).
     #[test]
     fn sigterm_ends_the_wait_instead_of_the_process() {
         let (status, out) = run_child(
