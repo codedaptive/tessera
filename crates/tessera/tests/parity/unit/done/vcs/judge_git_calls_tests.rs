@@ -32,7 +32,7 @@ fn kernel() -> Vec<Site> {
 
 const SHIM: &str = "crates/tessera/tests/parity/bin/done-9.sh:1";
 const BY_DESIGN: &str =
-    "ccvcslib calls by subcommand (by design: ccvcslib spawns git, at v0.6.8, the tag Cargo.toml:53 pins): ";
+    "ccvcslib calls by subcommand (by design: ccvcslib spawns git, at v0.6.8, the tag Cargo.toml's ccvcslib line pins): ";
 const CALLERS: &str =
     "callers are judged by 9a alone: a crate's own git spawn with a ccvcslib subcommand reads as ccvcslib here";
 const SPAWNS: &str = "crates/vcs git spawns in the source: crates/vcs/src/spawn_git.rs:7";

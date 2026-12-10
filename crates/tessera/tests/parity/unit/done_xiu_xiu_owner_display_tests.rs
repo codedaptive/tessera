@@ -2,7 +2,8 @@ use crate::done::xiu::XiuOwner::{self, *};
 
 #[test]
 fn zut_xiu_owner_display() {
-    let rows: [(XiuOwner, &str); 11] = [
+    let rows: [(XiuOwner, &str); 12] = [
+        (OrphanedBy, "tools, crates/tool-orphans/src/handlers/orphaned_by/orphaned_by_read.rs:49"),
         (Symbol, "tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbol.rs:35"),
         (
             Span,

@@ -42,6 +42,7 @@ unit::done::overlay::read_file_stamps_tests::zut_read_file_stamps
 unit::done::overlay::read_meta_tests::zut_read_meta
 unit::done::overlay::read_state_listing_tests::zut_read_state_listing
 unit::done::overlay::restamped_paths_tests::zut_restamped_paths
+unit::done::overlay::strip_index_state_tests::zut_strip_index_state
 unit::done::render_assertions_tests::zut_render_assertions
 unit::done::render_verdicts_tests::zut_render_verdicts
 unit::done::served::command_words_tests::commands_tsv_names_every_dispatched_word

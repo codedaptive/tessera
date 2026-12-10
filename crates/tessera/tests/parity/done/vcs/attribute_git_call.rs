@@ -2,8 +2,8 @@
 use super::Attribution;
 
 /// The argument starts of crates/vcs's own two calls: `ls-files` under `--literal-pathspecs`, and
-/// `config --bool core.sparseCheckout`. ccvcslib v0.6.8 (the tag Cargo.toml:53 pins) runs neither, so they are
-/// crates/vcs's while the scanned source holds a production crates/vcs git spawn.
+/// `config --bool core.sparseCheckout`. ccvcslib v0.6.8 (the tag Cargo.toml's ccvcslib line pins) runs neither, so
+/// they are crates/vcs's while the scanned source holds a production crates/vcs git spawn.
 const CRATES_VCS_CALLS: [&[&str]; 2] =
     [&["--literal-pathspecs", "ls-files"], &["config", "--bool", "core.sparseCheckout"]];
 

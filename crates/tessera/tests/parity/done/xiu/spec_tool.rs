@@ -2,7 +2,7 @@
 use super::XiuOwner;
 
 /// A spec tool: its row id (`A1`), spec name (`symbol`), MCP name (`codegraph_symbol`), the spec line that defines
-/// it (`:13`) and who owns a failed listing or answer.
+/// it (`:13`) and who owns a failed listing, and a failed answer unless judge_unserved names the answer's own owner.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SpecTool {
     pub row: &'static str,

@@ -13,11 +13,12 @@
 #
 # Steps, Tessera first, then the fork, each side in its own run root PARITY_WORK/runs/scorecard-<side> (refused when it
 # exists, as every run root is; its copies of the examples, repos/, are removed when the side ends):
-#   copy each example, scorecard/examples/<example>, to repos/<example>: only the paths scorecard/examples/<example>.sparse
-#   lists and no git when that file exists, else the whole example as a one-commit git repo; build its index; ask each
-#   pair, sorted and unique, through the tool's own CLI in JSON. A label row is a non-comment line of five tab fields;
-#   its pair is (field 2 without a leading `reasons:`, field 1). The queries keep the published run's flags, so the
-#   published number repeats:
+#   copy each example, scorecard/examples/<example>, to repos/<example>: the whole example as a one-commit git repo,
+#   sparse-checked-out (non-cone, git sparse-checkout) to the paths scorecard/examples/<example>.sparse lists when that
+#   file exists; build its index; ask each pair, sorted and unique, through the tool's own CLI in JSON. A label row is a
+#   non-comment line of five tab fields; its pair is (field 2 without a leading `reasons:`, field 1). The queries keep
+#   the published run's flags, so the published number repeats except for a sparse example, whose copy is a sparse
+#   checkout the published run did not have:
 #     def -> query <id> -l 50 -j; callers -> callers <id> -l 500 -j; callees -> callees <id> -l 500 -j;
 #     reach -> impact <id> -d 50 -j
 #   (any other answer is an error line on stderr and is not asked).
@@ -68,16 +69,14 @@ mkdir -p "$answers" "$(dirname "$out")" || exit 1
 # copy_example <example> <dest>: the example's copy to index (the header gives the rule).
 copy_example() {
   _src="$PARITY_DIR/scorecard/examples/$1"
-  mkdir -p "$2" || return 1
-  if [ -f "$_src.sparse" ]; then
-    while IFS= read -r _path; do
-      [ -n "$_path" ] || continue
-      mkdir -p "$2/$(dirname "$_path")" && cp -Rp "$_src/$_path" "$2/$_path" || return 1
-    done <"$_src.sparse"
-  else
-    cp -Rp "$_src/." "$2/" && git -C "$2" init --quiet && git -C "$2" add -A &&
-      git -C "$2" -c user.name=parity -c user.email=parity@localhost -c commit.gpgsign=false commit --quiet -m example
-  fi
+  mkdir -p "$2" && cp -Rp "$_src/." "$2/" && git -C "$2" init --quiet && git -C "$2" add -A &&
+    git -C "$2" -c user.name=parity -c user.email=parity@localhost -c commit.gpgsign=false commit --quiet -m example ||
+    return 1
+  [ -f "$_src.sparse" ] || return 0
+  # Non-cone, since cone mode also keeps the root's own files; the set writes both what Tessera reads to name
+  # not-indexed (the index's skip-worktree bits) and what the fork's sparseCheckoutStamp reads
+  # (.git/info/sparse-checkout); each listed path is one directory pattern.
+  grep -v '^$' "$_src.sparse" | sed 's|.*|/&/|' | git -C "$2" sparse-checkout set --no-cone --stdin
 }
 
 # ask_pairs <example> <repo>: one answer per labelled pair, from this side's tool.

@@ -9,3 +9,4 @@ mod read_file_stamps_tests;
 mod read_meta_tests;
 mod read_state_listing_tests;
 mod restamped_paths_tests;
+mod strip_index_state_tests;

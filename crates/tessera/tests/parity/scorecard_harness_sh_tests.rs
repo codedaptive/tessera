@@ -2,8 +2,8 @@
 //! scores them once through `ccjin run --live tessera-parity-score` and writes the SCORECARD text;
 //! a relative `--out` names a file under the folder the script was run from. It rejects example
 //! arguments and fails when the score step printed no summary line. The sandbox holds two
-//! hand-written examples: alpha, a one-commit git copy, and beta, a sparse copy; TESSERA_BIN is a
-//! copy of the stripped `/usr/bin/true`, a release build to require_release_bin.
+//! hand-written examples: alpha, a one-commit git copy, and beta, a sparse checkout of Core;
+//! TESSERA_BIN is a copy of the stripped `/usr/bin/true`, a release build to require_release_bin.
 use std::fs;
 
 use crate::cleanup::{base_env, build_sandbox, fake_log, run_sh_in, set_var, ShRun, FORK_COMMIT};
@@ -98,6 +98,28 @@ fn scorecard_harness_asks_only_the_labelled_pairs_and_writes_the_scorecard() {
     let ccjin = fs::read_to_string(root.path.join("ccjin.log")).unwrap_or_default();
     assert_eq!(ccjin, "run --live tessera-parity-score\n");
     assert_eq!(fs::read_to_string(root.path.join("SCORECARD.md")).unwrap(), SCORECARD);
+}
+
+#[test]
+fn scorecard_harness_copies_a_sparse_example_as_a_sparse_checkout() {
+    let (root, out) = run_scorecard(&[("FAKE_INDEX_SNAPSHOT", "1")], &[], None);
+    assert_eq!(out.code, 0, "{}{}", out.stdout, out.stderr);
+    let log = fs::read_to_string(root.path.join("index-snapshot.log")).unwrap();
+    for side in ["tessera", "fork"] {
+        let repos = root.path.join(format!("work/runs/scorecard-{side}/repos"));
+        for (example, files, sparse) in [
+            ("alpha", "./main.py\n", None),
+            ("beta", "./Core/a.swift\n", Some("/Core/\n")),
+        ] {
+            let header = format!("index {}\n", repos.join(example).display());
+            let block = log.split(&header).nth(1).unwrap().split("index ").next().unwrap();
+            let (before_sparse, sparse_output) = block.split_once("sparse:\n").unwrap();
+            assert_eq!(before_sparse, format!("files:\n{files}status:\n"), "{side} {example}");
+            if let Some(expected) = sparse {
+                assert_eq!(sparse_output, expected, "{side} {example}");
+            }
+        }
+    }
 }
 
 #[test]

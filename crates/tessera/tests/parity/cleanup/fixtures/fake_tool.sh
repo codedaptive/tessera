@@ -11,6 +11,8 @@
 # on stderr (the reason is the last line, as C1 has it), and exits 4, the adapter's skipped code.
 # FAKE_BUILDER_HOLDS (any value): `open-dbs builder` names the database of the last call, as a builder that never
 # closes it; otherwise it prints nothing. Each call appends the PARITY_IDLE_MS it saw to $FAKE_DIR/idle.log.
+# FAKE_INDEX_SNAPSHOT (set to any value): before index creates .codegraph, append `index <repo>`, `files:`,
+# `status:` and `sparse:` lines with their output to $FAKE_DIR/index-snapshot.log; files exclude .git and are sorted.
 # cli (the tool's own CLI, unmapped) prints `{}`, a fake answer, and exits 0.
 set -u
 verb=$2
@@ -35,6 +37,16 @@ case "$verb" in
   version) echo "fake 0" ;;
   db-name) echo codegraph.db ;;
   index)
+    if [ "${FAKE_INDEX_SNAPSHOT+x}" = x ]; then
+      {
+        printf 'index %s\nfiles:\n' "$1"
+        (cd "$1" && find . -path ./.git -prune -o -type f -print | LC_ALL=C sort)
+        echo 'status:'
+        git -C "$1" status --porcelain 2>&1
+        echo 'sparse:'
+        git -C "$1" sparse-checkout list 2>&1
+      } >>"$FAKE_DIR/index-snapshot.log"
+    fi
     mkdir -p "$1/.codegraph" && : >"$1/.codegraph/codegraph.db" || exit 1
     state_log builder.log 'builder log: cold build' && state_log server.log 'server log: serving' || exit 1
     if [ -n "${FAKE_INDEX_FAIL:-}" ]; then echo "fake: index failed" >&2; exit 1; fi
