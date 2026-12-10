@@ -128,7 +128,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 - Parallel: once its pool has started, `resolve_store_references_parallel` resolves each batch of 1,000 or more
   references (resolver-pool.ts:47) on read-only workers, `store_driver::resolver_pool::ResolverPool` (crate-internal;
   fork `resolver-pool.ts`/`resolver-worker.ts`): `ParallelResolve.workers` threads, 4 by default, or as many as asked
-  up to 16 (the fork's cap on an explicit `CODEGRAPH_RESOLVE_WORKERS`, resolver-pool.ts:176), each with its own
+  up to 16 (the cap on an explicit `CCTING_RESOLVE_WORKERS`, the fork's `CODEGRAPH_RESOLVE_WORKERS`, resolver-pool.ts:176), each with its own
   `Store::open_reader`, `StoreContext`, `JsImportResolver` and `ReferenceResolver`. The workers' chunk results are
   merged in chunk order, and every write stays on the caller. `Store::open_reader` holds no read transaction between
   calls, so a reader never pins the WAL and the pool has no reader recycling (fork resolver-pool.ts:387-422). How

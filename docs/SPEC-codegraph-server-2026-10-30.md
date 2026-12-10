@@ -2,6 +2,19 @@
 
 What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` records when each later change was made and why. Sessions reach the server over HTTP or through the `serve --mcp` fallback (rules 20-22), and the launch settings below travel either way.
 
+## Ting's own name
+
+0. **Ting answers as `ccting`, never as CodeGraph** (Bob, 2026-12-10: "ting should not impersonate codegraph; it should register as mcp__ccting__*; the codegraph name doesn't belong to us"). From 0.2.0 this rule overrides every name in the rules below that follows the fork's:
+   - **The MCP server** answers `initialize` with `serverInfo.name` `ccting`. Its instructions, help and every user-facing line say Ting, never CodeGraph (`CodeGraph not initialized` becomes `Ting not initialized`).
+   - **Tool names** have no `codegraph_` prefix: the fork's `codegraph_explore` is `explore`, and so for every tool; a client that registers the server as `ccting` sees `mcp__ccting__explore`. Xiu's tools are the command's word with `_` for `-` (`symbols_in`, `orphaned_by`, `inline_check`).
+   - **Environment variables:** every `CODEGRAPH_*` the rules name is `CCTING_*` with the same meaning (`CCTING_DIR`, `CCTING_STATE_DIR`, `CCTING_NO_DAEMON`, `CCTING_MCP_TOOLS`, and the rest). The old names are not read.
+   - **The index folder** is `.ccting/` (and `.ccting-*` where the rules name `.codegraph-*`). **Project files** are `ccting.json` and `.cctingignore`. Ting never reads, writes or removes `.codegraph/`, `codegraph.json` or `.codegraphignore`; `uninit` removes only `.ccting/`. There is no migration: an index left by 0.1 is not read, and 0.2 builds a new one.
+   - **HTTP headers** (rule 21) are `Ccting-Launch-Dir`, `Ccting-Focus`, `Ccting-Tools` and `Ccting-Session`; the `Codegraph-*` names are not read.
+   - **The index folder ignores itself.** The `.gitignore` that `init` (and a seed) writes in it is `*` alone, with no `!.gitignore` line, and its comment says Ting, so git shows nothing of the folder, not even that file.
+   - **Install** writes the client entry as server `ccting`; the worktree hook matches `mcp__ccting__.*`; the prompt hook and the bundled skill say Ting.
+   - **Parity** compares the fork's `codegraph_X` with Ting's `X`, and its folders and variables likewise; the answers compared are unchanged.
+   - **One name everywhere** (Bob, 2026-12-10, creator #24682: "one name everywhere"). Nothing a user sees says Tessera or CodeGraph: the index file is `ccting.db` and the search files beside it `ccting-search.db` (with its delta and base files named the same way), the state folder `~/.local/state/ccting`, the config folder `~/.config/ccting`, the skill `ccting`, the tokens-saved tag `[ccting]`, and the build command names the package `ccting`. There is no migration from the old names: 0.2 starts a new state folder and a new index. Names no user sees, such as a Kit id, are not covered.
+
 ## Server
 
 1. **One server per computer.** It serves any repo or directory on the machine.
@@ -20,7 +33,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 ## Calls
 
 6. **Every call needs a root path** (`projectPath`). A call without one gets: "missing argument: root path to the code you wish to query".
-7. **Worktree hook** (optional, shipped with CodeGraph). A Claude Code `PreToolUse` hook on `mcp__codegraph__.*` sets `projectPath` to the working-copy root of the calling agent's `cwd`.
+7. **Worktree hook** (optional, shipped with CodeGraph). A Claude Code `PreToolUse` hook on `mcp__ccting__.*` sets `projectPath` to the working-copy root of the calling agent's `cwd`.
    - **When deployed, it always wins.**
    - **When not deployed,** callers pass the path themselves.
    - **Either way, a call on a registered folder is answered over its base.** The folder's own rows answer where it has them, its base's rows answer the rest, and the two are merged into one answer that covers the whole repo (rule 11).
@@ -47,7 +60,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - **No mixed revisions.** A layer records the content revision of the base it was built over. When the base has moved, the layer is brought up to date before it answers.
      - If that catch-up does not finish within the call's time bound, the answer is guidance in place of entries (rule 53): it names the layer and says it is being brought up to date over its base's new revision, and where rule 45 gives completeness, the reason is `not-run` (rule 46). The catch-up goes on, so a later call answers. The answer never comes from the layer as it stands, which would mix revisions, nor from the base alone, which would drop the folder's own changes.
    - **A landing folds into the base.** When a folder's changes land in its base, the base's index is synced over the paths changed between its revision and the landed one. The same write records the landed revision. Nothing is rebuilt from scratch. A zone lands in integration the same way.
-   - **Scope files.** The files that set which paths a folder's index holds are the folder's `codegraph.json`, its `.gitignore` files, its `info/exclude` files and git's `core.excludesFile`. The `info/exclude` files are two in a linked worktree and one in a plain repository: the one in the folder's own git directory (`<common>/worktrees/<name>/info/exclude` for a linked worktree), which is read as the fork reads it and applies to every listed file, tracked ones included; and the common git directory's, which git applies when it lists the untracked files (fork 4fdda779 `src/extraction/index.ts:499-515`, `:567-571`, `:642-656`, `:1421`). A change to any of them made while nothing watched is seen by the folder's next catch-up or sync, even when version control does not report it, as the fork's catch-up sees it by walking the tree again under the scope it reads afresh. This holds for a folder's own index and for each layer (an overlay or a base) alike. A path the change brings into scope is indexed. A path it puts out of scope leaves the index.
+   - **Scope files.** The files that set which paths a folder's index holds are the folder's `ccting.json`, its `.gitignore` files, its `info/exclude` files and git's `core.excludesFile`. The `info/exclude` files are two in a linked worktree and one in a plain repository: the one in the folder's own git directory (`<common>/worktrees/<name>/info/exclude` for a linked worktree), which is read as the fork reads it and applies to every listed file, tracked ones included; and the common git directory's, which git applies when it lists the untracked files (fork 4fdda779 `src/extraction/index.ts:499-515`, `:567-571`, `:642-656`, `:1421`). A change to any of them made while nothing watched is seen by the folder's next catch-up or sync, even when version control does not report it, as the fork's catch-up sees it by walking the tree again under the scope it reads afresh. This holds for a folder's own index and for each layer (an overlay or a base) alike. A path the change brings into scope is indexed. A path it puts out of scope leaves the index.
      - Each index and each layer records a digest of its scope files with its revision, in the same write (rule 52). A catch-up that finds the digest changed walks the tree again under the new scope.
      - A scope file that version control reports when it changes, such as a nested `.gitignore`, may be left out of the digest.
      - An index or layer with no digest recorded, which includes every one made before the digest, reads as changed: its next catch-up walks the tree once and records one.
@@ -94,9 +107,10 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - **Local only.** The server binds 127.0.0.1, never all interfaces. It refuses a request whose `Origin` header names a non-local origin, as the MCP transport spec requires against DNS rebinding.
    - **Sessions** follow streamable HTTP's own rules. The server issues `Mcp-Session-Id` at initialize, and a client's DELETE ends the session. A session the server no longer knows (after a restart) gets 404, and the client initializes again.
 21. **A session's MCP entry is `{"type": "http", "url": "http://127.0.0.1:<port>/mcp", "headers": {...}}`.** The launch settings (rules 4 and 5) and the tool list travel as headers, filled from the session's environment.
-   - `Codegraph-Launch-Dir: ${PWD}`.
-   - `Codegraph-Focus: <dir>,<dir>`, written only by a writer that has a focus (codeteam fills it from the zone, rule 14).
-   - `Codegraph-Tools: ${CODEGRAPH_MCP_TOOLS:-}`. The `:-` default is there because Claude Code refuses a config that names an unset variable with no default.
+   - `Ccting-Launch-Dir: ${PWD}`.
+   - `Ccting-Focus: <dir>,<dir>`, written only by a writer that has a focus (codeteam fills it from the zone, rule 14).
+   - `Ccting-Tools: ${CCTING_MCP_TOOLS:-}`.
+   - `Ccting-Session: ${CODETEAM_SESSION:-}`, the session key for tokens saved (rules 25 and 28); install's entry writes it. The `:-` default is there because Claude Code refuses a config that names an unset variable with no default.
    - Each header carries what `serve --mcp` carries for the same environment, so a session gets the same anchor, focus and tool list over either transport, and the same answers.
    - An HTTP entry cannot start the server. The login service that `ccting install` registers keeps it running (`SPEC-install-2026-11-18.md`, item 9).
 22. **`serve --mcp` is the fallback,** for clients without HTTP and for when the server is down. It is one process, never a launcher plus a child. It finds the server or starts it; the server it starts is the detached machine server, not a child of the session.
@@ -114,24 +128,28 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 
 ## Tokens saved
 
-24. **Every answer that replaces reading opens with a tokens-saved line.** That is every search, callers, node and explore answer, from the MCP tool and from the CLI command alike. The line is the answer's first:
+Ting counts as the Code Chi family does (Tao's `docs/spec/SPEC-savings.md`); these rules say where Ting differs. The line is off by default and gives the agent no instruction (Bob, 2026-12-10, creator #24773).
 
-    `[tessera] tokens saved ≈ N (P%) — this output ≈ X tok vs <baseline> ≈ B tok (estimate)`
+24. **When switched on (rule 27), every answer that replaces reading opens with a tokens-saved line.** That is every search, callers, node and explore answer, from the MCP tool and from the CLI command alike. The line is a plain output string, the answer's first, on one line, and asks nothing of the agent:
 
-   - Tokens are characters divided by 4.
-   - The line ends with an ask: at the end of its reply, the agent tells the user the total saved this turn, summed across Ting's calls.
-   - The line, the ask and the `saved` object (rule 26) follow graft 0.16's (`/Volumes/llm_models/archive/replay-bench/cases/gs002/wt/fleet/golden/graft-0.16/grep/`, the `.txt` and `.json` files). The baseline is Ting's own (rule 25).
+    `[ccting] saved ≈ N tokens (estimate)`
+
+   - **Characters** are Unicode scalar values, not bytes. **Tokens** are characters / 4, rounded half up.
+   - **X** is the tokens of the answer after the line (in JSON, the object without `saved`); **B** is rule 25's baseline. **N** = B − X, never below 0. **P** = N × 100 / B, rounded down; 0 when B is 0.
+   - N in the line carries thousands commas; numbers in JSON are plain integers.
+   - No line when the switch is off, when B is 0, or under `--json`; the line never appears inside JSON output.
 25. **The baseline is the reading the answer replaced:** the files the agent would have read to get the answer.
    - They are the files that hold the answer's symbols, taken in the answer's rank order, at most 8 per call.
-   - A file is credited once per session.
-26. **JSON output carries the same numbers in a `saved` object:** what was counted and its character total, as `"saved": {"files": <count>, "baselineChars": <characters>}`.
-27. **An off switch** in Ting's user configuration (`~/.config/tessera`), documented in its help, turns the line and the ask off. The JSON field stays.
-28. **Each answer appends one line to `savings.jsonl`** in Ting's state folder (`~/.local/state/tessera`; `SPEC-install-2026-11-18.md`, item 2): the time, the folder, the verb, the output tokens, the baseline tokens and the session key, so savings can be totalled per team and day.
-   - The session key is the value of the environment variable `CODETEAM_SESSION`.
-   - When `CODETEAM_SESSION` is unset, no line is written.
-29. **The help text says what the number is:** an estimate of the reading the answer replaced.
+   - A file is credited once per session: a file already credited in this session, at the same content hash, adds nothing. With a session key (rule 28) the credited files are kept in `~/.local/state/ccting/sessions/<key>.keys`; a key holding `/`, `\`, `:`, NUL or `..` is treated as no key. With no key, the session is the MCP session (its `Mcp-Session-Id`, or the `serve --mcp` process), held in the server's memory; a CLI command with no key is a session of its own. A keys file that cannot be read credits every file; one that cannot be written drops the new key, silently.
+26. **JSON output carries the numbers in a `saved` object,** whatever the switch: `"saved": {"files": <count>, "baseline_chars", "output_chars", "baseline_tokens": B, "output_tokens": X, "tokens_saved": N, "percent": P}`.
+27. **The switch is off by default.** The line prints when any of these is set: `savings_line = true` in `~/.config/ccting/config.toml`; the environment variable `CCTING_TOKENS_SAVED=1` (for the CLI and `serve --mcp`); or a non-empty session key (rule 28), so codeteam's teams see it as before. `savings_line = false` in the file turns it off whatever else is set. The switch decides only whether the line prints: `saved` and the record (rule 28) never depend on it. A missing file or no home folder leaves the file's setting unset. A file that does not parse, or an unknown key, gives one stderr line (`ccting: ignoring ~/.config/ccting/config.toml: <why>`) and is treated as unset; it never changes an answer or an exit code. Over MCP the stderr line goes to the server's log, not the session.
+28. **Ting always records its estimates.** Every call of a command or tool that rule 24 names appends one line, B 0 included, to `~/.local/state/ccting/savings.jsonl` (folder made if missing), whatever the switch and with or without a session key: `{"time":"<UTC RFC 3339, seconds>","folder":"<the answer's project root, absolute>","verb":"<command or tool>","output_tokens":X,"baseline_tokens":B,"session":"<key, or empty>"}`.
+   - The session key is `CODETEAM_SESSION` for the CLI and `serve --mcp`, and the `Ccting-Session` header over HTTP (rule 21). Unset or empty, the line records `"session":""`.
+   - One write per line, on a file opened for append. A write failure is silent and changes nothing. A symlink at the log's path is never written through (on Windows, any reparse point).
+   - The log is bounded at 16 MiB with one older file, `savings.jsonl.1`; keys files unchanged for 30 days are removed.
+29. **The help text says what the number is:** an estimate of the reading the answer replaced, at characters / 4; it names the switch (rule 27) and the log. The installed skill text says the line may appear and what it means, and asks nothing of the agent.
 30. **Against the fork.** The line is a deliberate difference from the fork. Parity runs set the off switch, and the JSON `saved` field is a known difference.
-31. **It is a milestone after Done,** not part of Done.
+31. **`ccting stats` reports the recorded estimates** from `savings.jsonl` (and `savings.jsonl.1`): tokens saved over a period, per repository (`folder`) and in total. `--since <duration>` sets the period (`7d`, `24h`; default 7 days); `--json` prints `{"since", "repositories": [{"folder", "answers", "tokens_saved"}], "total": {"answers", "tokens_saved"}}`, where `tokens_saved` sums each line's B − X floored at 0. The text output says the figures are estimates: characters / 4 of the files an answer replaced reading (rule 25), less the answer itself. It works whatever the switch. No log, or nothing in the period, answers zeros, exit 0. A malformed log line is skipped.
 
 ## Answers for Xiu
 
@@ -156,21 +174,21 @@ The contract is `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md` (MISSION
 MISSION, Done, item 7: `ccting` sends each question to the one server, and no command opens an index itself.
 
 39. **Every `ccting` command asks the one server.** A command that finds no server starts the detached machine server, as `serve --mcp` does (rule 22), so the bare binary works alone (`SPEC-install-2026-11-18.md`, item 6).
-   - A command whose output is an MCP tool's answer, exactly as the tool gives it, sends that tool's call. `explore` asks `codegraph_explore`.
-   - Every other command is answered by a server request on the CLI's own control connection. That includes a command that prints a tool's answer in its own form, such as `grep`, whose zero-hit note goes to stderr. These requests are not MCP tools and never appear in `tools/list`, so the tool list stays the fork's.
+   - A command whose output is an MCP tool's answer, exactly as the tool gives it, sends that tool's call. `explore` asks `explore`.
+   - Every other command is answered by a server request on the CLI's own control connection. That includes a command that prints a tool's answer in its own form, such as `grep`, whose zero-hit note goes to stderr. These requests are not MCP tools and never appear in `tools/list`, so the tool list stays the fork's, under rule 0's names.
    - The server computes each answer and the command prints it. Each command keeps its output text and its exit codes as they are.
    - Each command answers from the index it picks today: the nearest index at or above its path; `blast` and `orphans` also keep their check for a nested repo. Every request a command sends, tool calls included, carries that choice to the server. The server's own choice for MCP sessions does not apply to it.
-     - The choice includes the index folder's name, which `CODEGRAPH_DIR` sets in the command's own shell, as the fork reads it: a plain folder name, `.codegraph` when it is invalid, and when it is unset the name the fork picks for each root. That is `.codegraph`, except for a root on a Windows drive under WSL, which gets `.codegraph-wsl` when that folder exists or `.codegraph` holds no index (fork 4fdda779 `src/directory.ts:95-127`). It travels as a field of the request, not as the server's environment, and an unset name travels as unset.
+     - The choice includes the index folder's name, which `CCTING_DIR` sets in the command's own shell, read as the fork reads `CODEGRAPH_DIR`: a plain folder name, `.ccting` when it is invalid, and when it is unset the name picked for each root as the fork picks its own. That is `.ccting`, except for a root on a Windows drive under WSL, which gets `.ccting-wsl` when that folder exists or `.ccting` holds no index (fork 4fdda779 `src/directory.ts:95-127`). It travels as a field of the request, not as the server's environment, and an unset name travels as unset.
      - The server opens, and the builder writes, the index in that folder. Open indexes and builder holds are kept per root and folder, so one root's indexes under two folder names never share a handle, and rule 2's idle close applies to each on its own.
      - In a layered answer (rule 11), the name applies to every layer's root, bases included, and an unset name is picked for each of them, as the fork's process applies its one name to every root it reads, siblings it copies from included (fork 4fdda779 `src/extensions/host/worktree-lifecycle/seed.ts:658-663`). A base with no index in that folder has no index for that answer, and its index under another name is never read in its place.
-     - The file walk and the watcher for that index skip that folder, as the fork's skip the folder its own process names. `.codegraph` and every `.codegraph-*` folder are always skipped.
+     - The file walk and the watcher for that index skip that folder, as the fork's skip the folder its own process names. `.ccting` and every `.ccting-*` folder are always skipped, and so are CodeGraph's `.codegraph` and `.codegraph-*`, which Ting never reads (rule 0).
      - A command has no launch directory of its own, so the index root it picked stands as one. Rule 4's anchor for its requests, control requests and tool calls alike, is the repo of that root, and the builder's hold on the root is asked under that anchor. A path at or below the root is never refused, one in a nested repo included, so a command answers wherever the fork's would.
 40. **Index writes go to the builder through the server** (rule 9). `init`, `index`, `sync`, `checkpoint --fresh` and `uninit` ask the server, which queues the work on the builder and answers when it is done. The builder takes any root it is asked for. No command writes an index itself, not even as a fallback when the builder does not answer.
    - `init`'s index folder and its `.gitignore` are part of `init`, so the builder makes them. `init --force` discards nothing: as in the fork, it only overrides the refusal of an unsafe root, and a root already initialized answers that it is.
    - `uninit` removes the index in the root and folder the command picked (rule 39). The server first closes its own handles on that index and opens none until the removal ends. The builder lets go of its hold on the root and removes the index. No command removes an index itself.
 41. **`serve --mcp` never answers from an index it opens itself.** It reaches or starts the machine server (rule 22). If it cannot, each tool call is answered with an error that says why in plain words. Requests that read no index, such as `initialize`, `ping` and `tools/list`, are still answered, so the session sees its tools and gets the reason when it calls one.
-42. **`CODEGRAPH_NO_DAEMON` changes nothing.** A command or `serve --mcp` that finds it set writes one line on stderr saying the variable is ignored, and goes on through the server. `prompt-hook` writes no such line (rule 44).
-43. **A state directory that cannot be named** (for example a relative `CODEGRAPH_STATE_DIR`) is an error. Without it no command can find the server, so the command names the bad value on stderr and exits 1.
+42. **`CCTING_NO_DAEMON` changes nothing.** A command or `serve --mcp` that finds it set writes one line on stderr saying the variable is ignored, and goes on through the server. `prompt-hook` writes no such line (rule 44).
+43. **A state directory that cannot be named** (for example a relative `CCTING_STATE_DIR`) is an error. Without it no command can find the server, so the command names the bad value on stderr and exits 1.
 44. **A command that can neither reach nor start the server** says why on stderr and exits 1. There are two exceptions. `prompt-hook` prints nothing and exits 0, so the hook never stands in the way of a prompt. For the same reason, it writes no rule 42 line, and a state directory that cannot be named (rule 43) ends it in the same way: nothing printed, exit 0. `botlink` gives the reason as JSON on stdout and exits 1 (rule 23).
 
 ## Absence: what an answer did not find
@@ -257,7 +275,7 @@ MISSION, Done, item 15.
 MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`) leaves open for Parts B and C. Where the contract says what to answer, these rules say how Ting decides it, from rules the code already keeps: the fork's `orphans` (`crates/tool-orphans/src/orphans/`), rule 50's name-only test, and the resolver's own reading of modules and imports.
 
 57. **What every Part B and C answer shares.**
-   - **Names.** Each answer is a `ccting` command named as the contract names it (`references`, `reachable`, `orphaned-by`, `module-path`, `imports`, `inline-check`) and an MCP tool named `codegraph_` and the same word with `_` for `-` (`codegraph_references`, `codegraph_orphaned_by`, ...). Part A's tools are named the same way: `codegraph_symbol`, `codegraph_symbols_in`, `codegraph_parse_check`, `codegraph_changed`. These ten tools are the one addition to the fork's tool list that rule 39 otherwise keeps unchanged.
+   - **Names.** Each answer is a `ccting` command named as the contract names it (`references`, `reachable`, `orphaned-by`, `module-path`, `imports`, `inline-check`) and an MCP tool named with the same word and `_` for `-` (`references`, `orphaned_by`, ...; rule 0). Part A's tools are named the same way: `symbol`, `symbols_in`, `parse_check`, `changed`. These ten tools are the one addition to the fork's tool list that rule 39 otherwise keeps unchanged.
    - **The JSON is the contract.** Without `--json` the command prints the same facts as lines, followed by the lines rules 45 and 53 give. Part A's four commands (`symbol`, `symbols-in`, `parse-check`, `changed`) print the same way, so that every Xiu command reads alike. `symbol` prints its source as the file's lines, not as an escaped string.
    - **A symbol argument** is an id (rule 34) or a name, and is looked up as `symbol` looks it up. A name that matches several symbols answers only `candidates[]`, as `symbol` does. One that matches none answers `{"candidates": [], "not_found": "<plain words>"}`. Neither is an error.
    - **Files and hashes.** Each answer that names files carries `"files": [{"file": "<path>", "hash": "<disk hash>", "stale": <bool>}]`, one entry for each file it names, in path order (rule 33's hash and `stale`).

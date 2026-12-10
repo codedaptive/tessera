@@ -1,4 +1,4 @@
-# Tessera workspace targets: tests by group, the type-check, the binary, formatting and the file-size check.
+# Ting workspace targets: tests by group, the type-check, the binary, formatting and the file-size check.
 CARGO ?= cargo
 .PHONY: test-one test-group check fmt fmt-one lines bin bin-release windows-run
 
@@ -33,18 +33,18 @@ check:
 	  crates/?*) c=$${d#crates/}; c=$${c%%/*}; \
 	    test -e "crates/$$c" || { echo "check: crates/$$c does not exist; nothing to check"; exit 0; }; \
 	    test -f "crates/$$c/Cargo.toml" || { echo "check: no crate at crates/$$c"; exit 2; }; \
-	    $(CARGO) check -p "$$c" --all-targets ;; \
+	    $(CARGO) check --manifest-path "crates/$$c/Cargo.toml" --all-targets ;; \
 	  *) echo "check: DIR must be . or a path under crates/"; exit 2 ;; \
 	esac
 
 # One shipped binary, built from this workspace's command crates, under its one name `ccting` (MISSION:20-21,
 # SPEC-install item 4): no link and no second name.
 bin:
-	$(CARGO) build -p tessera --bin ccting
+	$(CARGO) build -p ccting --bin ccting
 
 # The same binary in the release profile (stripped, Cargo.toml [profile.release]), as parity's counted runs require.
 bin-release:
-	$(CARGO) build --release -p tessera --bin ccting
+	$(CARGO) build --release -p ccting --bin ccting
 
 # Kernel mounts carry rustfmt::skip so the kernel subtree stays as taken. No --all: it also formats path
 # dependencies, and the kernel-grammars pin is one and stays read-only. The root is a virtual workspace, so
