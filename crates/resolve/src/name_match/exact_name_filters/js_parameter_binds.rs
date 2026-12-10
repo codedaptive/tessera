@@ -4,7 +4,7 @@ use super::js_balanced_group::js_balanced_group;
 use super::js_name_at::js_name_at;
 use super::js_parameter_parts::js_parameter_parts;
 use crate::frameworks::object_literal::skip_js_space;
-use crate::js::is_js_word_char;
+use ::resolve_base::source_text::is_js_word_char;
 
 /// A TypeScript parameter property's modifiers (fork `PARAM_MODIFIERS`, `name-matcher.ts:14038`).
 const MODIFIERS: [&str; 5] = ["public", "private", "protected", "readonly", "override"];

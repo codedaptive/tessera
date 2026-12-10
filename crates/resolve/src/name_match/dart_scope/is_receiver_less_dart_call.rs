@@ -1,8 +1,8 @@
 //! `is_receiver_less_dart_call`: is a bare Dart call really written without a receiver?
 
 use crate::name_match::ExactNameMemo;
-use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::source_text::rust_byte_column;
 use ::resolve_base::types::UnresolvedRef;
 
 /// Where the name starts on `line`: at the column, or just before it (a Dart ref's column sits just past the name),

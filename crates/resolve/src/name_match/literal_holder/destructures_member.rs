@@ -3,8 +3,8 @@
 use regex::Regex;
 use std::sync::LazyLock;
 
+use ::resolve_base::source_text::is_js_word_char;
 use ::resolve_base::source_text::is_plain_identifier;
-use crate::js::is_js_word_char;
 use ::resolve_base::context::ResolutionContext;
 use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
 

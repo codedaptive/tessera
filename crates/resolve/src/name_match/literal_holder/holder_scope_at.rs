@@ -3,12 +3,12 @@
 use super::file_blocks::file_blocks;
 use super::holder_path::holder_path;
 use super::is_path_holder::is_path_holder;
-use super::line_at;
+use ::resolve_base::object_literal::line_at;
 use ::resolve_base::source_text::is_plain_identifier;
 use crate::js::is_js_family;
-use crate::rust::rust_byte_column;
 use crate::synthesis::js_code_binds_name::js_code_binds_name;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::source_text::rust_byte_column;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{Language, Node, NodeKind};
 

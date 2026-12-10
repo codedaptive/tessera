@@ -3,11 +3,11 @@
 use super::extends_clause::extends_clause;
 use super::is_js_super_call_language::is_js_super_call_language;
 use super::js_words::js_words;
-use crate::rust::rust_byte_column;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::ExportWant;
 use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base::source_text::rust_byte_column;
 use ::resolve_base::types::ImportMapping;
 use ::shared::Node;
 use ::shared::NodeKind;

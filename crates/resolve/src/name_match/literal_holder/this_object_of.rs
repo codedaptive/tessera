@@ -4,12 +4,12 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 use super::is_object_literal_owner::is_object_literal_owner;
-use super::line_at;
 use super::object_literal_owner_of::object_literal_owner_of;
-use super::range_within;
 use crate::js::is_js_family;
-use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::object_literal::line_at;
+use ::resolve_base::object_literal::range_within;
+use ::resolve_base::source_text::rust_byte_column;
 use ::shared::Node;
 
 /// An arrow function's text, `(a) =>`, `async (a) =>`, `a =>`, `<T>(a: T) =>`, and not `name(…) {` or `function …`

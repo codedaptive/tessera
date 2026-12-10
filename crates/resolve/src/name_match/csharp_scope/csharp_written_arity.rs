@@ -1,8 +1,8 @@
 //! `csharp_written_arity`: how many type arguments a C# type name is written with.
 
 use crate::name_match::ExactNameMemo;
-use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::source_text::rust_byte_column;
 use ::resolve_base::types::UnresolvedRef;
 
 /// Fork `csharpWrittenArity` (`name-matcher.ts:8223-8241`): how many type arguments the type `r` names is written

@@ -13,8 +13,8 @@ use super::js_for_statement_open_at_end::js_for_statement_open_at_end;
 use super::js_function_code_through::js_function_code_through;
 use super::js_parameter_list_matches::js_parameter_list_matches;
 use crate::is_js_space::is_js_space;
-use crate::js::is_js_word_char;
-use crate::rust::rust_byte_column;
+use ::resolve_base::source_text::is_js_word_char;
+use ::resolve_base::source_text::rust_byte_column;
 
 /// JavaScript's `\s` in a `regex` pattern: White_Space without U+0085, plus U+FEFF.
 const S: &str = r"[\s\x{FEFF}&&[^\x{85}]]";

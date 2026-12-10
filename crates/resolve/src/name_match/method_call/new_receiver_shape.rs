@@ -1,6 +1,6 @@
 //! `new_receiver_shape`: the class and method of a `new C().m` reference.
 
-use crate::js::is_js_word_char;
+use ::resolve_base::source_text::is_js_word_char;
 
 /// The written class and the method of a TS/JS constructor receiver the extractor encodes as `new C().m` (fork
 /// `NEW_RECEIVER_SHAPE`, name-matcher.ts:31160-31165, `/^new ([\w$.]+)\(\)\.([\w$]+)$/`): `new m.Logger().info`

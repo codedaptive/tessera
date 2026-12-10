@@ -3,7 +3,7 @@
 use ::resolve_base::types::UnresolvedRef;
 
 use super::dart_code::DartCode;
-use crate::rust::rust_byte_column;
+use ::resolve_base::source_text::rust_byte_column;
 
 /// The byte offset in `code` where the reference's name starts (fork `dartNameStart`, `name-matcher.ts:5557-5567`).
 /// Its column (UTF-16 units, converted to bytes on its line) sits on the name or just past it; where the name is at

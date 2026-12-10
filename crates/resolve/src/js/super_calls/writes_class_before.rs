@@ -1,9 +1,9 @@
 //! `writes_class_before`: whether a `class` is written between a member's start and a call in it.
 
 use super::js_words::js_words;
-use crate::rust::rust_byte_column;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::source_text::rust_byte_column;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};

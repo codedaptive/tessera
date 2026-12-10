@@ -9,7 +9,7 @@
 //! binding its property names (`resolve_object_literal_binding`), on the nearest holder the call can see
 //! (`holder_scope_at`). The text readers they share (`holder_extent`, `range_within`, `line_at`,
 //! `object_literal_property`, `is_object_literal_language`) and `resolve_object_literal_member` come from
-//! `resolve_base::object_literal` and are re-exported here.
+//! `resolve_base::object_literal`.
 
 mod destructures_member;
 mod file_blocks;
@@ -25,10 +25,6 @@ mod match_object_path_member;
 mod object_literal_owner_of;
 mod resolve_object_literal_binding;
 mod this_object_of;
-pub(crate) use ::resolve_base::object_literal::{
-    holder_extent, is_object_literal_language, line_at, object_literal_property, range_within,
-    resolve_object_literal_member,
-};
 pub(crate) use host_global_prefixes::HOST_GLOBAL_PREFIXES;
 pub(crate) use is_object_literal_owner::is_object_literal_owner;
 pub(crate) use is_object_member_reachable_by_name::is_object_member_reachable_by_name;

@@ -33,7 +33,6 @@ mod rust_cx;
 mod rust_lines_of;
 mod rust_memo;
 mod rust_memo_clear;
-pub(crate) use ::resolve_base::source_text::rust_byte_column;
 pub(crate) use rust_cx::RustCx;
 pub(crate) use rust_lines_of::rust_lines_of;
 pub use cargo::workspace_crate_map;

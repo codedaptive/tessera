@@ -52,7 +52,9 @@ fn alias_gate() {
         ("64 distinct names", many(64), "", false, true),
         ("duplicate does not cross limit", sixty_four_with_duplicate, "", false, true),
         ("signature hit", vec![definition("join", NodeKind::Function, Language::Typescript)], "= fns.join", true, true),
-        ("no prefix", vec![definition("join", NodeKind::Function, Language::Typescript)], "(a) => join(a)", false, true),
+        // Today's producers always write the "= " prefix on a value; this input pins the contract that only a
+        // "= …" signature counts (alias_may_name.rs:21-22).
+        ("only a \"= …\" signature counts", vec![definition("join", NodeKind::Function, Language::Typescript)], "fns.join", false, true),
         ("substring only", vec![definition("join", NodeKind::Function, Language::Typescript)], "= fns.joiner", false, true),
         ("python", vec![definition("join", NodeKind::Function, Language::Python)], "= fns.join", false, false),
         ("class", vec![definition("join", NodeKind::Class, Language::Typescript)], "= fns.join", false, false),

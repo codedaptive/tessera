@@ -4,10 +4,10 @@
 use super::super::is_browser_host_global::is_browser_host_global;
 use super::receiver_kind::ReceiverKind;
 use super::word_positions::word_positions;
-use crate::rust::rust_byte_column;
 use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::source_text::rust_byte_column;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Language;
 

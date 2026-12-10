@@ -2,9 +2,10 @@
 //! with `ownBinding` :174-178 and `memberOf` :180-190).
 
 use crate::import_scope::import_mappings_of;
-use crate::name_match::{resolve_object_literal_binding, resolve_object_literal_member};
+use crate::name_match::resolve_object_literal_binding;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::{is_stated_default_export, JsImportResolver};
+use ::resolve_base::object_literal::resolve_object_literal_member;
 use ::resolve_base::types::{ResolvedBy, UnresolvedRef};
 use ::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
 

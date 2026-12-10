@@ -3,13 +3,13 @@
 
 use super::has_parameter_binding::has_parameter_binding;
 use super::js_block_index::JsBlockIndex;
-use super::line_at;
-use super::object_literal_property;
-use super::range_within;
-use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::driver::ImportStrategy;
 use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base::object_literal::line_at;
+use ::resolve_base::object_literal::object_literal_property;
+use ::resolve_base::object_literal::range_within;
+use ::resolve_base::source_text::rust_byte_column;
 use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
 use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};

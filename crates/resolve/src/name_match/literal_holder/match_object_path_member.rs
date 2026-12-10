@@ -2,11 +2,11 @@
 
 use super::holder_path::holder_path;
 use super::holder_scope_at::holder_scope_at;
-use super::is_object_literal_language;
 use super::resolve_object_literal_binding::resolve_object_literal_binding;
-use super::resolve_object_literal_member;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base::object_literal::is_object_literal_language;
+use ::resolve_base::object_literal::resolve_object_literal_member;
 use ::resolve_base::types::{same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared::NodeKind;
 

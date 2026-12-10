@@ -4,7 +4,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 
 use super::GoPackages;
-use crate::rust::rust_byte_column;
+use ::resolve_base::source_text::rust_byte_column;
 
 /// The text of `r`'s line (1-based) and `r`'s column as a byte offset into it: the index stores columns in UTF-16
 /// units, and Rust indexes text by bytes. `None` when the file cannot be read or has no such line.

@@ -1,12 +1,12 @@
 //! `object_literal_owner_of`: the object literal a function node is a member of (fork name-matcher.ts:15737).
 
-use super::holder_extent;
 use super::is_object_literal_owner::is_object_literal_owner;
 use super::js_block_index::JsBlockIndex;
-use super::range_within;
 use crate::js::is_js_family;
-use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::object_literal::holder_extent;
+use ::resolve_base::object_literal::range_within;
+use ::resolve_base::source_text::rust_byte_column;
 use ::shared::Node;
 use ::shared::NodeKind;
 

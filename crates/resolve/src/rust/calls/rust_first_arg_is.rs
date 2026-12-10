@@ -1,10 +1,10 @@
 //! `rust_first_arg_is`: source evidence selecting a trait impl's concrete argument.
 
-use crate::rust::rust_byte_column;
 use crate::rust::rust_lines_of;
 use crate::rust::types::rust_captures;
 use crate::rust::types::rust_name_captures;
 use crate::rust::RustCx;
+use ::resolve_base::source_text::rust_byte_column;
 use ::resolve_base::types::UnresolvedRef;
 
 /// Whether the call's first argument is a `ty`: written as one, or a name declared or built as one. Unreadable source

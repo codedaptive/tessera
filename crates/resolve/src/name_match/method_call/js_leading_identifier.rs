@@ -1,6 +1,6 @@
 //! `js_leading_identifier`: the JavaScript identifier a text starts with.
 
-use crate::js::is_js_word_char;
+use ::resolve_base::source_text::is_js_word_char;
 
 /// The leading `[A-Za-z_$][A-Za-z0-9_$]*` of `text` (the fork's identifier head, name-matcher.ts:21301 and :30953,
 /// its `\w` ASCII-only), or `None` when `text` does not start with one: `Logger<T>` gives `Logger`, `pino.Logger`

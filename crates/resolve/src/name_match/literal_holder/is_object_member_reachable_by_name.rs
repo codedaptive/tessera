@@ -3,14 +3,14 @@
 
 use super::destructures_member::destructures_member;
 use super::holder_path::holder_path;
-use super::line_at;
 use super::object_literal_owner_of::object_literal_owner_of;
 use super::this_object_of::this_object_of;
-use crate::js::is_js_word_char;
 use crate::name_match::bare_call_receiver::bare_call_receiver;
-use crate::rust::rust_byte_column;
 use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::object_literal::line_at;
+use ::resolve_base::source_text::is_js_word_char;
+use ::resolve_base::source_text::rust_byte_column;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 

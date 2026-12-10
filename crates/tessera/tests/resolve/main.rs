@@ -85,6 +85,7 @@ mod interface_fixture;
 mod interface_override_edges;
 mod js_builtin_external_rits;
 mod js_default_export_parity_rits;
+mod js_import_member_namesake_rits;
 mod js_object_literal;
 mod js_over_links;
 mod js_self_target;

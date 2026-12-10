@@ -4,9 +4,9 @@ use std::sync::PoisonError;
 
 use super::accessor_tails::accessor_tails;
 use crate::name_match::ExactNameMemo;
-use crate::rust::rust_byte_column;
 use crate::is_js_space::is_js_space;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::source_text::rust_byte_column;
 use ::shared::{Language, Node, NodeKind};
 
 /// Whether the Dart method `n` is a setter, declared `set <name>(…)`: no call or read runs it (fork `isDartSetter`,

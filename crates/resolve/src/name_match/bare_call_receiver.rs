@@ -4,12 +4,12 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 use super::is_js_global_self::is_js_global_self;
-use crate::js::is_js_word_char;
+use ::resolve_base::source_text::is_js_word_char;
 use ::resolve_base::source_text::is_plain_identifier;
 use super::written_receiver::WrittenReceiver;
-use crate::rust::rust_byte_column;
 use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::source_text::rust_byte_column;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
 use ::shared::ReferenceKind;

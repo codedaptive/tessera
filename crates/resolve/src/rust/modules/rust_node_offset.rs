@@ -1,8 +1,8 @@
 //! `rust_node_offset`: where a node starts in its file's text.
 
-use crate::rust::rust_byte_column;
 use crate::rust::rust_lines_of;
 use crate::rust::RustCx;
+use ::resolve_base::source_text::rust_byte_column;
 use ::shared::Node;
 
 /// The byte offset `n` starts at: its byte line start plus its UTF-16 column converted on the original line. A missing

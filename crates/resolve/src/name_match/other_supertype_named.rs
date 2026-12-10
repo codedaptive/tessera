@@ -3,7 +3,7 @@
 use super::owner_path_of::owner_path_of;
 use ::resolve_base::cached_regex::cached_regex;
 use ::resolve_base::context::ResolutionContext;
-use crate::rust::rust_byte_column;
+use ::resolve_base::source_text::rust_byte_column;
 use ::resolve_base::types::is_supertype_target;
 use ::resolve_base::types::same_language_family;
 use ::resolve_base::types::ResolvedBy;

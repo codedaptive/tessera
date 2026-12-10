@@ -1,10 +1,10 @@
 //! `has_no_receiver_on_line`: whether a bare reference has no receiver where it is written.
 
 use crate::is_js_space::is_js_space;
-use crate::js::is_js_word_char;
 use crate::name_match::ExactNameMemo;
-use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::source_text::is_js_word_char;
+use ::resolve_base::source_text::rust_byte_column;
 use ::resolve_base::types::UnresolvedRef;
 use std::sync::PoisonError;
 

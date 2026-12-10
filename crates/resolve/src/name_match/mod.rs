@@ -84,7 +84,7 @@ pub(crate) use lua::match_lua_bare_call;
 pub(crate) use lua::LuaMemo;
 pub use gate_language_match::gate_language_match;
 pub(crate) use is_import_shadowed_by_js_binding::is_import_shadowed_by_js_binding;
-pub(crate) use literal_holder::{resolve_object_literal_binding, resolve_object_literal_member};
+pub(crate) use literal_holder::resolve_object_literal_binding;
 pub use match_by_exact_name::match_by_exact_name;
 pub(crate) use match_by_file_path::match_by_file_path;
 pub(crate) use method_on_type::{methods_of, resolve_method_on_type};
