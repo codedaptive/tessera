@@ -2,22 +2,25 @@
 
 Ting reads a codebase, builds an index of its symbols and the calls, imports and inheritance between them, and
 answers questions from that index on the command line and as MCP tools. It is a Rust rewrite of CodeGraph
-(https://github.com/colbymchenry/codegraph), shipped as one binary, built for coding agents. It reads and reports;
-it never edits code. This file routes humans and AI agents to the maintained sources.
+(https://github.com/colbymchenry/codegraph), checked answer for answer against it (docs/SCORECARD.md), shipped as
+one binary, built for coding agents. It reads and reports; it never edits code. This file routes humans and AI
+agents to the maintained sources.
 
 ## Status
 
-Pre-release, version 0.1.0. No published release. Still being compared with CodeGraph, answer for answer.
-Built from source, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. Every
-dependency is public: Moot's Kits come from Moot's public SDK release (moot-system, moot-memory) by git tag.
+Released: version 0.1.0, tag v0.1.0. The command is `ccting`. Packages for macOS and Linux (arm64, x86_64) and
+Windows (x64, arm64), each release with a minisign-signed checksums.txt. `ccting install` wires AI clients and
+`ccting uninstall` removes exactly what it placed. The license is MIT. Every dependency is public: Moot's Kits come
+from Moot's public SDK release (moot-system, moot-memory) by git tag.
 
 ## Start here
 
 - Product overview, install, first run, every command: README.md
-- AI-assisted explanation, build and safe use: AI_START_HERE.md
-- What Ting reads, writes and runs; reporting a vulnerability: SECURITY.md
+- AI-assisted explanation, install and safe use: AI_START_HERE.md
+- What Ting reads, writes and runs; verifying a download; reporting a vulnerability: SECURITY.md
+- How Ting's answers compare with CodeGraph's, and where they are wrong: docs/SCORECARD.md
 - Building, testing, where a fix belongs, how code is written: CONTRIBUTING.md
-- What is built and what is not: CHANGELOG.md
+- What changed: CHANGELOG.md
 - The MIT license and third-party notices: LICENSE
 - Documentation index and source map: docs/README.md
 
@@ -27,32 +30,55 @@ dependency is public: Moot's Kits come from Moot's public SDK release (moot-syst
 - The install specification: docs/SPEC-install-2026-11-18.md
 - The parsing kernel's provenance and license: docs/KERNEL.md
 - The small-files rule the code follows: docs/CHARTER-small-code-files-2026-10-30.md
+- Why each specification changed, and when: docs/adr/
 
 A specification says what Ting must do. It does not say the code already does it. For what is built, read
 README.md and CHANGELOG.md, or the code.
 
+## Install
+
+- Homebrew (macOS, Linux): `brew install codedaptive/codechi/ccting`
+- Script (macOS, Linux): `curl -fsSL https://raw.githubusercontent.com/codedaptive/ting/main/install.sh | sh`
+  Needs minisign. Installs to ~/.ccting/bin and links ~/.local/bin/ccting. CCTING_VERSION pins a release tag.
+- Script (Windows): download https://raw.githubusercontent.com/codedaptive/ting/main/install.ps1, review it, run
+  `powershell -ExecutionPolicy Bypass -File .\install.ps1`. Installs to %LOCALAPPDATA%\ccting\bin.
+- Release assets: ccting-<version>-macos-arm64.tar.gz, ccting-<version>-macos-x86_64.tar.gz,
+  ccting-<version>-linux-arm64.tar.gz, ccting-<version>-linux-x86_64.tar.gz, ccting-<version>-windows-x64.zip,
+  ccting-<version>-windows-arm64.zip, checksums.txt, checksums.txt.minisig. The version carries its leading v.
+- Release key: distribution/minisign.pub, key ID BC4D1E6ABCB5B788. Verify with
+  `minisign -V -p distribution/minisign.pub -m checksums.txt -x checksums.txt.minisig`.
+- From source: `make bin-release` (Rust, a C compiler, make, git), which runs
+  `cargo build --release -p tessera --bin ccting`.
+- Wire an AI client: `ccting install [--target claude,codex,cursor] [--mode skill|mcp|both] [--location
+  global|local] [-y] [--no-place]`.
+
 ## The facts an agent needs
 
 - Binary: `ccting`, its one name. Use `ccting` in scripts, hooks and MCP configuration.
-- Build: `make bin-release` (Rust, a C compiler, make, python3). macOS and Linux; not Windows.
 - Index a project: `ccting init .` then `ccting status`.
 - Index location: `<project>/.codegraph/tessera.db`, git-ignored by a `.gitignore` inside the folder.
 - MCP: command `ccting`, args `["serve", "--mcp"]`, registered under the name `codegraph`.
 - MCP tools: codegraph_explore, codegraph_search, codegraph_callers, codegraph_callees, codegraph_impact,
   codegraph_node, codegraph_status, codegraph_files, codegraph_grep, codegraph_blast, codegraph_orphans,
-  codegraph_suspects. Only codegraph_explore is listed by default; CODEGRAPH_MCP_TOOLS lists others.
+  codegraph_suspects, codegraph_symbol, codegraph_symbols_in, codegraph_changed, codegraph_parse_check,
+  codegraph_references, codegraph_reachable, codegraph_orphaned_by, codegraph_module_path, codegraph_imports,
+  codegraph_inline_check. Only codegraph_explore is listed by default; CODEGRAPH_MCP_TOOLS lists others.
 - Every tool call needs `projectPath`. Without it the answer is exactly:
   `missing argument: root path to the code you wish to query`
 - A session answers only for the repository it was launched in and that repository's git worktrees.
 - `fresh: true` on a tool call waits, bounded, until the index matches the working tree.
 - No MCP connection: `ccting botlink ping | list | call <tool> --<key> <value>... | rpc`. One JSON value on
   stdout. Exit 0 result, 2 tool error, 1 transport failure, 64 bad arguments.
+- The background server listens on a local socket (owner-only) and on 127.0.0.1 for MCP over HTTP
+  (`http://127.0.0.1:<port>/mcp`, the port in `http-port` in the state folder). Never on another interface. No
+  accounts, no tokens.
 - Server state: `~/.local/state/tessera` ($XDG_STATE_HOME/tessera when set), or the absolute path in
   CODEGRAPH_STATE_DIR. CodeGraph's default is `~/.codegraph`; both read CODEGRAPH_STATE_DIR, so keep them apart.
 - `ccting init --yes` can write git hooks (post-commit, post-merge, post-checkout) where live watching is
   unavailable. `ccting uninit` deletes `.codegraph/`.
-- `ccting grep` needs ripgrep (`rg`), or CODEGRAPH_RG set to its path.
 - Output text is CodeGraph's, so messages say "CodeGraph".
+- `tessera` is the engine's internal name. It remains in three on-disk names: the index file, the state folder and
+  the skill folder `ccting install` writes (`skills/tessera/`). It is not a command.
 
 ## Source files that settle a question
 
@@ -64,28 +90,32 @@ README.md and CHANGELOG.md, or the code.
 - Serve options: crates/cli-host/src/parse_serve_args.rs
 - Server environment variables: crates/cli-support/src/serve_env.rs
 - botlink arguments and exit codes: crates/cli-botlink/src/botlink/parse_bot_args.rs,
-  crates/cli-botlink/src/botlink/botlink_command.rs
+  crates/cli-botlink/src/botlink/bot_exit.rs
+- The loopback HTTP transport: crates/server-host/src/http/
+- Install and uninstall: crates/cli-host/src/install/
 - Languages: crates/shared/src/language.rs
 - Index location and file name: crates/store/src/location/
 - Refused directories: crates/shared/src/sensitive_path/
 - Version control (ccvcslib): crates/shared/src/git/ (default_vcs, the one choice of Vcs, and the git helpers);
   crates/vcs/src/ re-exports the ccvcslib types its callers use
 - Git hooks: crates/index/src/hooks/
+- Install scripts and release: install.sh, install.ps1, .github/workflows/release.yml, distribution/
 - Build and test entry points: Makefile, scripts/test_one.sh
 
 ## Sibling tools
 
 Ting (`ccting`) is one of the Code Chi tools, each with one job: Code Chi Tao (`cctao`, https://github.com/codedaptive/tao)
 checks code against a repository's rules, Code Chi Jin (`ccjin`, https://github.com/codedaptive/jin) runs tests and keeps
-receipts, Code Chi Wuji (`ccwuji`, https://github.com/codedaptive/wuji) writes version-control history, and `ccvcslib`
-(https://github.com/codedaptive/ccvcslib) is the Rust library through which they read and write version control.
-The `ccting` program calls none of the other tools and reads version control only through `ccvcslib`. Tao can ask Ting the questions
-its rules need the code graph for.
+receipts, Code Chi Wuji (`ccwuji`, https://github.com/codedaptive/wuji) writes version-control history, Code Chi Xiu
+(`ccxiu`) changes source code by name, and `ccvcslib` (https://github.com/codedaptive/ccvcslib) is the Rust library
+through which they read and write version control. The `ccting` program calls none of the other tools and reads
+version control only through `ccvcslib`. Its symbol-level commands and tools answer the questions an editing tool
+such as Xiu asks before it changes code.
 
 ## Third-party code
 
-- kernel/: CodeGraph's codegraph-kernel/, MIT, Copyright (c) 2026 Colby Mchenry. Used unchanged; a parser fix goes
-  upstream.
+- kernel/: CodeGraph's codegraph-kernel/, MIT, Copyright (c) 2026 Colby Mchenry. Copied unchanged from the
+  repository and commit docs/KERNEL.md records; a parser fix goes there.
 - kernel/grammars/ and kernel-grammars/grammars/: vendored tree-sitter grammars, each under the LICENSE file in
   its folder. LICENSE lists them.
 - Moot's PersistenceKit, QueueKit and CorpusKit: Apache-2.0, linked at build time, not vendored.
@@ -93,6 +123,8 @@ its rules need the code graph for.
 ## What not to infer
 
 - Do not run `ccting install` without the user's approval. It edits their AI clients' configuration.
-- Do not present Ting's answers as identical to CodeGraph's. The comparison is not finished.
+- Do not present Ting's answers as identical to CodeGraph's. docs/SCORECARD.md counts the known differences and
+  the wrong answers; quote it.
 - Do not treat a name-matched call edge as proof. `ccting suspects` lists the edges bound by name only.
+- Do not skip a failed signature or checksum check when installing.
 - Do not quote speed or size figures. None is published.

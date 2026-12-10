@@ -3,22 +3,24 @@
 Thank you for your interest in Ting. This document says how to report a problem, where a fix belongs, and how
 the code is built, tested and written.
 
-The short version: **issues are welcome now.** Ting is a pre-release under the MIT License
-([`LICENSE`](LICENSE)). Open an issue before you write code for a pull request.
+The short version: **issues are welcome.** Ting is released under the MIT License ([`LICENSE`](LICENSE)). Open an
+issue before you write code for a pull request.
 
 ---
 
 ## Issues: tell us what you saw
 
-The most useful report today is a wrong answer. Ting is being compared with CodeGraph, answer for answer, and a
-case where the two differ, or where Ting is simply wrong about your code, is exactly what that work needs.
+The most useful report is a wrong answer. Ting is checked against CodeGraph answer for answer, and against
+labelled examples of hard cases ([`docs/SCORECARD.md`](docs/SCORECARD.md)). A case where Ting and CodeGraph differ,
+or where Ting is simply wrong about your code, is what that scorecard is built from.
 
 A good issue includes:
 
 - the command or MCP tool and its arguments;
 - what Ting answered and what you expected;
 - the smallest piece of code that shows it, and its language;
-- `ccting --version`, or the commit you built, and your platform.
+- `ccting --version` (it prints the version and the commit the binary was built from), how you installed it, and
+  your platform.
 
 A missed or wrong call edge is worth reporting even when `ccting suspects` already lists it.
 
@@ -30,7 +32,7 @@ Not every fix belongs in this repository.
 
 | The problem is in | The fix goes to |
 |---|---|
-| The parsing kernel, `kernel/` | Upstream [CodeGraph](https://github.com/colbymchenry/codegraph), `codegraph-kernel/`. This copy is used unchanged ([`docs/KERNEL.md`](docs/KERNEL.md)) |
+| The parsing kernel, `kernel/` | The CodeGraph repository it is copied from, in `codegraph-kernel/`. [`docs/KERNEL.md`](docs/KERNEL.md) names that repository and the commit; this copy is used unchanged |
 | A vendored grammar under `kernel/grammars/` or `kernel-grammars/grammars/` | That grammar's own repository. `kernel-grammars/grammars/SOURCES` names each one and the commit it was taken at |
 | Moot's PersistenceKit, QueueKit or CorpusKit | The Moot library repositories |
 | Everything under `crates/` | Here |
@@ -39,7 +41,8 @@ Not every fix belongs in this repository.
 
 ## Build and test
 
-You need a recent stable Rust toolchain, a C compiler, `make` and `python3`. Everything goes through `make`:
+You need a recent stable Rust toolchain, a C compiler, `make`, `git` and, for `make lines`, `python3`. Everything
+goes through `make`:
 
 | Purpose | Command |
 |---|---|
@@ -58,7 +61,8 @@ You need a recent stable Rust toolchain, a C compiler, `make` and `python3`. Eve
 | Files over the size guideline | `make lines DIR=crates/<crate>` |
 
 Every dependency is public; Moot's Kits come from Moot's public SDK release by git tag. The README's
-[Install](README.md#install) section has the details.
+[Build from source](README.md#build-from-source) section has the details. The binary these targets build is
+`ccting`; its crate is `crates/tessera`, the engine's internal name.
 
 ### Three kinds of test
 
@@ -104,7 +108,8 @@ The kernel under `kernel/` and the vendored grammars are not Ting's code and are
 Keep a change focused, include the tests that prove it, and describe what it does and why. Run `make check`,
 `make fmt` and the tests of the crates you touched before you open it.
 
-Until the license is chosen, expect a pull request to wait on that decision.
+Releases are cut from a `v<major>.<minor>.<patch>` tag by `.github/workflows/release.yml`, which builds the six
+archives, signs `checksums.txt` and publishes them. A pull request does not need to touch it.
 
 ---
 
