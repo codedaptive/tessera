@@ -17,9 +17,9 @@ fn start_retains_the_end_notifier_while_the_client_is_alive() {
         program: "/bin/sh".into(),
         args: vec![
             "-c".into(),
-            "cd \"$TESSERA_TEST_ROOT\"; printf '{\"op\":\"ready\",\"pid\":%s}\\n' $$; while IFS= read -r line; do :; done".into(),
+            "cd \"$CCTING_TEST_ROOT\"; printf '{\"op\":\"ready\",\"pid\":%s}\\n' $$; while IFS= read -r line; do :; done".into(),
         ],
-        envs: vec![("TESSERA_TEST_ROOT".into(), tree.root.clone().into_os_string())],
+        envs: vec![("CCTING_TEST_ROOT".into(), tree.root.clone().into_os_string())],
         timings: BuilderClientTimings { stop_wait: Duration::from_secs(1), ..BuilderClientTimings::default() },
         log: Arc::new(|_| {}),
     };

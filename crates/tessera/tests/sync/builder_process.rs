@@ -39,7 +39,7 @@ use crate::test_client::TestClient;
 
 // Only the pipe-close test's child gets this path; each cold build it runs is held at its start until the parent
 // creates the file.
-const COLD_BUILD_GATE: &str = "TESSERA_BUILDER_PROCESS_TEST_COLD_BUILD_GATE";
+const COLD_BUILD_GATE: &str = "CCTING_BUILDER_PROCESS_TEST_COLD_BUILD_GATE";
 
 #[test]
 fn rit_the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {

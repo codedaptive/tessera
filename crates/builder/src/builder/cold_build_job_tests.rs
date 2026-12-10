@@ -86,7 +86,6 @@ fn cold_builds_write_the_stores_bulk_bound_per_transaction() {
 fn rit_scan_config_cold_build_skips_what_the_root_config_excludes() {
     let root = repo("cold-build-scan-config-repo");
     write(&root, "src/skip.rs", "pub fn skip() {}\n");
-    write(&root, "codegraph.json", r#"{"exclude":["src/skip.rs"]}"#);
     write(&root, "ccting.json", r#"{"exclude":["src/skip.rs"]}"#);
     let (shared, _) = idle_shared("cold-build-scan-config");
     let key = root.to_string_lossy().into_owned();

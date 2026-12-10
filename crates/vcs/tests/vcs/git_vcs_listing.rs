@@ -118,7 +118,7 @@ fn untracked_folders_list_an_untracked_clone_as_one_entry() {
 }
 
 /// Set by `ignore_rule_files_with_core_excludes_file_unset` for the child it spawns: the temp folder holding `repo/`.
-const CHILD_RULES_DIR: &str = "TESSERA_VCS_RULE_FILES_CHILD_DIR";
+const CHILD_RULES_DIR: &str = "CCTING_VCS_RULE_FILES_CHILD_DIR";
 
 /// The child's half: runs only inside the child process the test below spawns, with the user's global and system
 /// git config switched off and the repository's own `core.excludesFile` unset by the parent (`init_repo` may set one

@@ -548,15 +548,9 @@ fn zit_first_reads_on_a_current_index_leave_database_files_alone() {
             // The data folder as the server makes it, with its own `.gitignore`.
             ::store::location::create_directory(&root).unwrap();
             assert!(build_project_index(&root, &db, &opts, Duration::ZERO, &mut |_| {}, None).unwrap().success, "{name}");
-            // bridge until 0.2.0 publishes: the old standard shows its own file, the new shows nothing.
-            let ignore = std::fs::read_to_string(root.join(DEFAULT_CODEGRAPH_DIR).join(".gitignore")).unwrap();
             if name != "excluded" {
                 let status = git(&root, &["status", "--porcelain", "--untracked-files=all"]);
-                if ignore.lines().any(|line| line == "!.gitignore") {
-                    assert!(status.lines().any(|line| line == format!("?? {DEFAULT_CODEGRAPH_DIR}/.gitignore")), "{name}: {status}");
-                } else {
-                    assert!(!status.lines().any(|line| line.contains(&format!("{DEFAULT_CODEGRAPH_DIR}/"))), "{name}: {status}");
-                }
+                assert!(!status.lines().any(|line| line.contains(&format!("{DEFAULT_CODEGRAPH_DIR}/"))), "{name}: {status}");
             }
             if name == "indexed-dirty-source" {
                 let status = git(&root, &["status", "--porcelain", "--untracked-files=all"]);

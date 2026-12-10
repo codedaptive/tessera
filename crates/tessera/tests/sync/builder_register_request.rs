@@ -56,7 +56,7 @@ impl Fixture {
         let mut options = client_options(&self.state, Duration::from_secs(20));
         options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
         if let Some(gate) = gate {
-            options.envs.push(("TESSERA_BUILDER_PROCESS_TEST_COLD_BUILD_GATE".into(), gate.into()));
+            options.envs.push(("CCTING_BUILDER_PROCESS_TEST_COLD_BUILD_GATE".into(), gate.into()));
         }
         TestClient::start(options)
     }
@@ -242,7 +242,7 @@ macro_rules! nested_index_layer_case {
                 let gate = tree.root.join("release-cold-build");
                 let mut options = client_options(&state, Duration::from_secs(20));
                 options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
-                options.envs.push(("TESSERA_BUILDER_PROCESS_TEST_COLD_BUILD_GATE".into(), gate.clone().into()));
+                options.envs.push(("CCTING_BUILDER_PROCESS_TEST_COLD_BUILD_GATE".into(), gate.clone().into()));
                 if !$auto_seed {
                     options.envs.push(("CCTING_NO_AUTO_SEED".into(), "1".into()));
                 }

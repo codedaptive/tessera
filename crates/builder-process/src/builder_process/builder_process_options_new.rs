@@ -61,7 +61,7 @@ impl BuilderProcessOptions {
             kit_releases: Arc::new(|| {
                 check_kit_releases(
                     &default_vcs_under(CallControl::default().deadline(KIT_RELEASE_DEADLINE)),
-                    env!("TESSERA_KIT_REPOS"),
+                    env!("CCTING_KIT_REPOS"),
                 )
             }),
             env: Arc::new(|name: &str| std::env::var(name).ok()),
