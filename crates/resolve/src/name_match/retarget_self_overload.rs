@@ -10,8 +10,8 @@ use regex::Regex;
 
 /// The languages that take the rule. The fork's `OVERLOADING_LANGUAGES` (name-matcher.ts:32378) also holds csharp,
 /// java, swift, cpp, dart, vbnet and solidity; only Kotlin and Scala are enabled here. Not ported: C++'s self-call-only
-/// gate (:32395), Swift's closure and argument-label picks (:32405-32408, :32427-32437) and Java's pick by argument
-/// types (:32412-32423).
+/// gate (:32395), Swift's closure pick (:32405-32408) and Java's pick by argument types (:32412-32423); Swift's label
+/// pick (:32427-32437) is `retarget_swift_overload`.
 const OVERLOADING_LANGUAGES: &[Language] = &[Language::Kotlin, Language::Scala];
 
 /// A parameter that takes any number of arguments: a C++ pack or C-style `...`, C#'s `params `, Kotlin's `vararg `

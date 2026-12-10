@@ -86,7 +86,9 @@ Every answer then passes the gates of `resolve_one` (`driver/gate_answer.rs`), i
 `#define` target (FO-9), the Go target kind (FO-10), Swift type visibility, generic parameters, the Dart local gate
 (`gateDartLocal`, dart-local-scope.ts:50-676, FO-9c) and Rust scope; then a Dart `references` answer whose target is
 the reference's own source is dropped (index.ts:1632-1636, FO-9c); last, an import's answer for a name the calling
-JS/TS function binds itself in scope at the reference is dropped (index.ts:1652, `is_import_shadowed_by_js_binding`). A Pascal `calls` answer then passes
+JS/TS function binds itself in scope at the reference is dropped (index.ts:1652, `is_import_shadowed_by_js_binding`). A JS/TS function value whose import the calling function shadows never takes the
+import. It takes the function-ref answer only when that declaration lies inside the calling function, otherwise none
+(`resolve_function_value`). A Pascal `calls` answer then passes
 `gate_pascal_call` (fork index.ts:1666), which re-decides a call that landed on data or on a nested routine by the
 call's Delphi scope.
 
@@ -216,7 +218,9 @@ From the resolver's exact guide, the integration text and paragraphs for Rust re
 
 Rust scope resolution (`resolve-rust-scope`) is implemented: Cargo crate/dependency readers, lexical bindings, scoped
 uses, module and re-export walking, prelude and private-item scope, renamed imports, and module-path resolution at 0.9
-by import.
+by import. A bare Rust name reaches a module-level item of a file that a string-literal `include!("…")` names, with the
+path taken from the including file's folder, when the `include!` sits in the reference's own inline module. Such an
+item counts as that module's, private or not, with no `use`-shadowing check (`is_rust_included_item`).
 A file the regular module rules don't place, and that exactly one `#[path = "…"] mod name;` loads, belongs to the
 module and crate of that declaring file, so module walks, `super::`, `crate::` and private-item visibility see it there
 (`resolve-r18-rust-path-claim`, `rust_path_claim.rs`). A file the regular rules place keeps that placement whatever
@@ -705,8 +709,13 @@ to both products, it brings its guards.
   alone; only declarations in a module the caller sees (own module, imports, `@_exported` re-exports); a static call
   whose member is external gives a `references` edge to the type (`unresolved_type_member_edges`).
 - `swift/labels/` argument labels: a call's labels against a parameter list, the overload a `Type.member(…)` or a
-  self-call's labels pick (`retarget_swift_overload`); `call_site_text`, a call site's text from its column (UTF-16 units,
-  as references store it) over up to a dozen lines.
+  self-call's labels pick; `call_site_text`, a call site's text from its column (UTF-16 units,
+  as references store it) over up to a dozen lines. A Swift call moves to the one same-owner method or function whose
+  parameter labels fit the call's argument labels, when the target's own list does not fit (`retarget_swift_overload`).
+  Its siblings are in its own file, or in another file of the reference's or the target's SwiftPM module that the
+  reference can see (an `extension` elsewhere in the module declares members of the same type). A module the
+  reference only imports is not searched. A sibling whose parameter list cannot be read is not counted. This is
+  narrower than the rule of `swift/type_visibility/` above (own module, imports, `@_exported`).
 - `swift/call_shape/` a bare Swift call's site (`SwiftCallSite`): bare, `self.`, `super.` or chained; a member reached
   bare or through self stays in the types around the call and what they inherit (nearest first); a member down a chain
   on a typed property (`var cache: ImageCache!`) is that type's or its supertypes'; a std-named member down a chain needs

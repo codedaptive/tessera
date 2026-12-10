@@ -28,6 +28,8 @@ pub struct RustMemo {
     pub(crate) uses: Memo<Arc<RustUses>>,
     /// Per file: its lines as written (`None` for a file that cannot be read).
     pub(crate) lines: Memo<Option<Arc<[String]>>>,
+    /// Per file: each file it pastes in with `include!("…")`, normalized, and the inline module the `include!` is in.
+    pub(crate) includes: Memo<Arc<Vec<(String, Option<usize>)>>>,
     /// Per file: its blocks, functions and bindings (`None` for a file that cannot be read).
     pub(crate) scopes: Memo<Option<Arc<RustScopes>>>,
     /// Per file: each name its `use`s bind → the paths, in written order (`None` for a file that cannot be read);

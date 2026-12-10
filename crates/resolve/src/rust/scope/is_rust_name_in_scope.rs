@@ -3,6 +3,7 @@
 use super::declares_rust_variant::declares_rust_variant;
 use super::is_rust_assoc_binding::is_rust_assoc_binding;
 use super::is_rust_associated_item::is_rust_associated_item;
+use super::is_rust_included_item::is_rust_included_item;
 use super::rust_bound_in_scope::rust_bound_in_scope;
 use super::rust_line_path::rust_line_path;
 use super::rust_pathed_in_scope::rust_pathed_in_scope;
@@ -47,8 +48,9 @@ fn variant_read(at: &str, name: &str, via_self: bool) -> Option<String> {
 /// names only an enum that declares the variant. A name written through a path is what the path names
 /// (`rust_pathed_in_scope`). Bare, an associated item is never named; a variant only through a `use`
 /// (`rust_variant_in_scope`); the file's own item unless a `use` in the block around the reference shadows it; another
-/// file's by what the file brings in (`rust_bound_in_scope`). A reference `match_rust_use_bound_name` answered from its
-/// scope needs no other look.
+/// file's by what the file brings in (`rust_bound_in_scope`), or, private or not and with no `use` shadowing check,
+/// when the file pastes it in with `include!("…")` (`is_rust_included_item`). A reference `match_rust_use_bound_name`
+/// answered from its scope needs no other look.
 pub(crate) fn is_rust_name_in_scope(candidate: &Node, r: &UnresolvedRef, cx: RustCx) -> bool {
     if cx
         .memo
@@ -58,7 +60,7 @@ pub(crate) fn is_rust_name_in_scope(candidate: &Node, r: &UnresolvedRef, cx: Rus
     {
         return true;
     }
-    if !is_rust_item_visible_from(candidate, r, cx) {
+    if !is_rust_item_visible_from(candidate, r, cx) && !is_rust_included_item(candidate, r, cx) {
         return false;
     }
     let name = r.reference_name.as_str();
@@ -106,5 +108,5 @@ pub(crate) fn is_rust_name_in_scope(candidate: &Node, r: &UnresolvedRef, cx: Rus
         return visible.is_none_or(|v| v.block.is_none())
             || rust_use_items_at(name, r, cx).is_none_or(|ids| ids.contains(&candidate.id));
     }
-    rust_bound_in_scope(candidate, r, cx, line)
+    rust_bound_in_scope(candidate, r, cx, line) || is_rust_included_item(candidate, r, cx)
 }
