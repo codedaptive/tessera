@@ -81,8 +81,10 @@ or checkout. It runs whichever `ccting` comes first on `PATH`.
 
 ## Verifying your binary
 
-There are no released binaries yet, so there is nothing signed to verify. Build from source and you know what you
-run. When releases begin, this section will say how they are signed and how to check them.
+Every release on the [releases page](https://github.com/codedaptive/ting/releases) has a `checksums.txt` signed with
+minisign (`checksums.txt.minisig`). The curl installer checks both before it installs; to check by hand, verify
+the signature with minisign, then compare the archive's SHA-256 with its line in `checksums.txt`. Building from
+source is the other way to know what you run.
 
 ## Reporting a vulnerability
 

@@ -98,7 +98,8 @@ question spans files.
 - That every call edge is correct. Name-matched edges can be wrong.
 - That it builds or runs on a platform you have not tried. Check before you say so.
 - That it searches by meaning.
-- Any speed or size figure. None is published.
+- A speed or size figure other than those in [`docs/SCORECARD.md`](docs/SCORECARD.md), with the machine and repository
+  it was measured on.
 
 ## Safety rules
 
