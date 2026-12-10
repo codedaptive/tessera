@@ -50,9 +50,9 @@ case "$1" in
     summary "${1#harness_}: judged 0 assertions, 0 failed" ;;
   harness_done-11)
     if [ -n "${FAKE_JUDGED_FAIL:-}" ]; then
-      summary "done-11: judged 1 requirements: 0 PASS, 1 FAIL, 0 by review; 0 diagnostic"; exit 1
+      summary "done-11: judged 1 requirements plus 0 diagnostic: 0 PASS, 1 FAIL, 0 by review"; exit 1
     fi
-    summary "done-11: judged 0 requirements: 0 PASS, 0 FAIL, 0 by review; 0 diagnostic" ;;
+    summary "done-11: judged 0 requirements plus 0 diagnostic: 0 PASS, 0 FAIL, 0 by review" ;;
   harness_done-7 | harness_done-13 | harness_done-14 | harness_done-15)
     if [ -n "${FAKE_JUDGED_FAIL:-}" ]; then summary "${1#harness_}: judged 1 answers, 0 PASS, 1 FAIL, 0 NOT RUN"; exit 1; fi
     if [ -n "${FAKE_NOT_RUN:-}" ]; then summary "${1#harness_}: judged 1 answers, 0 PASS, 0 FAIL, 1 NOT RUN"; exit 0; fi

@@ -31,8 +31,8 @@
 # every botlink call's stderr), index.txt and done-11.log; and the report at --out FILE (its folder is made; default
 # DONE-11.md there), whose path ends the last line printed.
 #
-# The last lines printed are the Rust step's summary, `done-11: judged <n> requirements: <p> PASS, <f> FAIL, <r> by
-# review; <d> diagnostic`, then the report's path.
+# The last lines printed are the Rust step's summary, `done-11: judged <n> requirements plus <d> diagnostic: <p> PASS,
+# <f> FAIL, <r> by review`, then the report's path.
 #
 # Exit codes (rust-step.sh's rule): 0 no requirement failed (each passed, is judged by review or is a diagnostic); 1 a
 # step failed (the copy, the index, or a Rust step that broke or printed no summary line); 2 a usage error (any

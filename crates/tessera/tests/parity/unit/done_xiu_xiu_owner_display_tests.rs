@@ -2,7 +2,12 @@ use crate::done::xiu::XiuOwner::{self, *};
 
 #[test]
 fn zut_xiu_owner_display() {
-    let rows: [(XiuOwner, &str); 12] = [
+    let rows: [(XiuOwner, &str); 17] = [
+        (References, "tools, crates/tool-orphans/src/handlers/references/read_references.rs:42"),
+        (Reachable, "tools, crates/tool-orphans/src/handlers/reachable/reachable_json.rs:30"),
+        (ModulePath, "tools, crates/tool-parse-check/src/handlers/xiu_module_path/module_path_json.rs:15"),
+        (Imports, "tools, crates/tool-parse-check/src/handlers/xiu_imports/imports_json.rs:33"),
+        (InlineCheck, "tools, crates/tool-orphans/src/handlers/inline_check/facts_answer.rs:61"),
         (OrphanedBy, "tools, crates/tool-orphans/src/handlers/orphaned_by/orphaned_by_read.rs:49"),
         (Symbol, "tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbol.rs:35"),
         (

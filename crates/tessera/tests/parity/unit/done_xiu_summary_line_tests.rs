@@ -5,11 +5,11 @@ use crate::done::xiu::{XiuOwner, XiuVerdict};
 #[test]
 fn zut_summary_line() {
     for (case, outcomes, want) in [
-        ("none", vec![], "done-11: judged 0 requirements: 0 PASS, 0 FAIL, 0 by review; 0 diagnostic"),
+        ("none", vec![], "done-11: judged 0 requirements plus 0 diagnostic: 0 PASS, 0 FAIL, 0 by review"),
         (
             "mixed",
             vec![Pass, Fail, Pass, ByReview, Diagnostic, Fail, Pass],
-            "done-11: judged 7 requirements: 3 PASS, 2 FAIL, 1 by review; 1 diagnostic",
+            "done-11: judged 6 requirements plus 1 diagnostic: 3 PASS, 2 FAIL, 1 by review",
         ),
     ] {
         let verdicts: Vec<XiuVerdict> = outcomes

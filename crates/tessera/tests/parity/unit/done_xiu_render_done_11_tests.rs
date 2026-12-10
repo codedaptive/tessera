@@ -29,7 +29,7 @@ fn zut_render_done_11() {
          | D-index-writes | diagnostic | diagnostic | index unchanged by the read calls | sync \
          (crates/index/src/engine/sync_repo_tests.rs:180 rit_an_unchanged_tree_does_no_work; the first served call on \
          an unedited, current project) |\n\
-         \ndone-11: judged 6 requirements: 1 PASS, 3 FAIL, 1 by review; 1 diagnostic\n",
+         \ndone-11: judged 5 requirements plus 1 diagnostic: 1 PASS, 3 FAIL, 1 by review\n",
         "y".repeat(199),
         "é".repeat(200),
     );

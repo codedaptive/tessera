@@ -2,7 +2,7 @@ use crate::done::overlay::judge_answers;
 
 const OK: &str = "[]\n--- exit 0 ---\n";
 const OPENER: &str = "crates/tool-support/src/project/open_indexed_project.rs:13";
-const MERGED_VIEW: &str = "crates/index/src/overlay/sync_overlay.rs:84";
+const MERGED_VIEW: &str = "crates/index/src/overlay/sync_overlay.rs:87";
 
 /// The nine queries, each answered `[]` with exit 0 on both sides, except the `changed` rows (name, worktree, fresh); a
 /// name in `dropped` has no row.
@@ -41,7 +41,7 @@ fn zut_judge_answers() {
 "#;
     let pass1 = (true, "9 of 9 worktree answers exit 0; failed: []; missing: []; unexpected: []", "tools", OPENER);
     let pass2 = (true, "9 of 9 worktree answers equal the fresh index's; differing: []; missing: []; unexpected: []", "tools", OPENER);
-    let differs = (false, "8 of 9 worktree answers equal the fresh index's; differing: [callers-f2 (answers differ: crates/index/src/overlay/sync_overlay.rs:84)]; missing: []; unexpected: []", "sync", MERGED_VIEW);
+    let differs = (false, "8 of 9 worktree answers equal the fresh index's; differing: [callers-f2 (answers differ: crates/index/src/overlay/sync_overlay.rs:87)]; missing: []; unexpected: []", "sync", MERGED_VIEW);
     let mut failed = Vec::new();
     for (case, answers, want) in [
         ("roots normalised", answers(&[("callers-f2", "g2 /w/wt/src/m2.rs\n--- exit 0 ---\n", "g2 /w/fresh/src/m2.rs\n--- exit 0 ---\n")], &[]), [pass1, pass2]),
@@ -51,7 +51,7 @@ fn zut_judge_answers() {
         ("first failure site", answers(&[("callers-f2", "[1]\n--- exit 0 ---\n", "[2]\n--- exit 0 ---\n"),
             ("impact-f1", OK, failing), ("query-h1", "--- stderr ---\n✗ Search failed: the index at /w/wt/.codegraph/tessera.db is an overlay\nmore\n--- exit 1 ---\n", OK)], &[]),
             [(false, "8 of 9 worktree answers exit 0; failed: [query-h1 (--- exit 1 --- ✗ Search failed: the index at <root>/.codegraph/tessera.db is an overlay)]; missing: []; unexpected: []", "tools", OPENER),
-             (false, "6 of 9 worktree answers equal the fresh index's; differing: [callers-f2 (answers differ: crates/index/src/overlay/sync_overlay.rs:84); impact-f1 (fresh exit is not 0: crates/tool-support/src/project/indexed_project_open.rs:18); query-h1 (worktree exit is not 0: crates/tool-support/src/project/open_indexed_project.rs:13)]; missing: []; unexpected: []", "sync", MERGED_VIEW)]),
+             (false, "6 of 9 worktree answers equal the fresh index's; differing: [callers-f2 (answers differ: crates/index/src/overlay/sync_overlay.rs:87); impact-f1 (fresh exit is not 0: crates/tool-support/src/project/indexed_project_open.rs:18); query-h1 (worktree exit is not 0: crates/tool-support/src/project/open_indexed_project.rs:13)]; missing: []; unexpected: []", "sync", MERGED_VIEW)]),
         ("missing and unexpected", answers(&[("query-extra", OK, OK)], &["callers-g7"]),
             [(false, "9 of 9 worktree answers exit 0; failed: []; missing: [callers-g7]; unexpected: [query-extra]", "tools", OPENER),
              (false, "9 of 9 worktree answers equal the fresh index's; differing: []; missing: [callers-g7]; unexpected: [query-extra]", "tools", OPENER)]),

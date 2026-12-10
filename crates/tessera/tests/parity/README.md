@@ -547,7 +547,7 @@ Xiu tool over botlink, edits the fixture twice, digests the project tree (everyt
 index around each phase, and asks each `ccting <command> --json` form last. It writes under `PARITY_WORK/done-11`,
 which must not exist, with the report in `DONE-11.md` there or at `--out`. One row per requirement: PASS, FAIL with its
 owner at file:line, by review with the reason, or diagnostic (the index-write row, reported but never failed). The
-summary line is `done-11: judged <n> requirements: <p> PASS, <f> FAIL, <r> by review; <d> diagnostic`. Exit 0 when
+summary line is `done-11: judged <n> requirements plus <d> diagnostic: <p> PASS, <f> FAIL, <r> by review`, where `<n>` counts the requirement rows and `<d>` the diagnostic rows. Exit 0 when
 nothing fails, 1 when a step failed, 2 for a usage error or an existing folder, 3 when `TESSERA_BIN` is not a release
 build, 4 when a requirement failed.
 

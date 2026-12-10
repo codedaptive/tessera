@@ -9,12 +9,12 @@
       },
       "env": {},
       "file": "crates/tessera/tests/parity/jin.toml",
-      "fresh": null,
-      "id": "tessera-parity-unit",
+      "fresh": true,
+      "id": "tessera-parity-done-6",
       "ignore": [],
-      "kind": "test",
-      "level": "unit",
-      "limit_secs": null,
+      "kind": "command",
+      "level": "harness",
+      "limit_secs": 1800,
       "numbers": [],
       "outside": [],
       "parallel": false,
@@ -28,22 +28,25 @@
         "--test",
         "parity",
         "--",
-        "unit::"
+        "--ignored",
+        "--exact",
+        "--nocapture",
+        "done::overlay::run_done_6::entry::harness_done_6"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "67aade302fafe1694de849b5449fa1cd15026d2ff433420652235a6f8c93c1cf",
-    "id": "tessera-parity-unit",
-    "kind": "test",
-    "level": "unit"
+    "definition_hash": "fa92eb5d9e4d819b8af367c28c9c4197a1f471861bf9dd5b133537e54ac6288d",
+    "id": "tessera-parity-done-6",
+    "kind": "command",
+    "level": "harness"
   },
   "code": {
-    "after": "9b12c4c1b0b510b1b4d8e5892c93cc428855fcfef53a2504487135a3c8d3214c",
-    "before": "9b12c4c1b0b510b1b4d8e5892c93cc428855fcfef53a2504487135a3c8d3214c",
-    "clean": true,
-    "commit": "32118d0206390c4a0b3a372314ead69cbb452476",
+    "after": "e761dad8a35a84464ff15ee12f9b6369eb319911c2c2405644848d9259312439",
+    "before": "e761dad8a35a84464ff15ee12f9b6369eb319911c2c2405644848d9259312439",
+    "clean": false,
+    "commit": "8993febb1ab8d08281501872f22bc6f38e02af30",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -5348,7 +5351,7 @@
       "crates/index/src/overlay/overlay_error.rs": "7b2b58a8db70b73422b5981fce531e88e293dab684c07b3c44be20d2d7d6f805",
       "crates/index/src/overlay/scope_changes.rs": "ae5c7cfdcd95399d6aa21022e83c7029a25fdadfb000956f700ad2bdd00e6f69",
       "crates/index/src/overlay/sync_base.rs": "d79950dd588f6cb6a51c2fac3b02acd6213eb966a20ace67cc5bdb2832769eab",
-      "crates/index/src/overlay/sync_overlay.rs": "150a9974c6bf86e7e811aabd9ee25b9827abbbbfa2836f577fb88ff43fc2b104",
+      "crates/index/src/overlay/sync_overlay.rs": "501012db7b990492781f943cabdc0db44523ba9b2cc038d7e7edcfe22acd3530",
       "crates/index/src/overlay/write_fold_mark.rs": "128340d6fdbcb41294e626a18951c4272c5820ca194d7f5c4456635548c3ce36",
       "crates/index/src/project_index/build_project_index.rs": "961223c2cc7c94156b52e671d1bcd8ce2f4a82eb97507d1226512737e5f8c3fa",
       "crates/index/src/project_index/cold_build_files_per_batch.rs": "e02f332a40f5767df71b1542a582f21c37dcb06a09e96d903bbc022e99171d05",
@@ -12895,7 +12898,7 @@
       "crates/strip-comments/src/strip_comments/strip_rust_tests.rs": "1cd135e2c6f7af705f97283d423b979de6525933c23e62d20bf3624c1ec0ea68",
       "crates/tessera/Cargo.toml": "4a2bb4e1f90109560a4dc9b9ac3b5f624babbb9809feb46c8c7a3bd574e04d59",
       "crates/tessera/src/main.rs": "f4dbf4ef9a0ffedc14dee94e2d73a00ecc321e3ad29b7e0162d8c7a498743e4b",
-      "crates/tessera/tests/cli/affected_route.rs": "7ac4fca2d7bdc6697f3e17d9a18f9da7e7100a5a14904678664783d01d37ff93",
+      "crates/tessera/tests/cli/affected_route.rs": "27fac5c9c2c461cf6da76383bfa30cd6e2a6c3eb522f368c19f6b165ed90a520",
       "crates/tessera/tests/cli/catch_up_ends.rs": "0e7d2bd003b6641a2818900a4ea9af9eae059475b69444297c06517d36862527",
       "crates/tessera/tests/cli/cli_same_answer.rs": "1a840bfba2be85d24616d5042c2660874a63d6377d3e60764ba9de12505fd74e",
       "crates/tessera/tests/cli/cli_server.rs": "9bed3e791c76d7006f2f6edfb85f6be3dd6d6ec27bfc68f873a5847cd6331d6e",
@@ -12930,7 +12933,7 @@
       "crates/tessera/tests/cli/tool_form_commands.rs": "2cfaa527740ed9ac5469e3b59761f7b0e881562d8473552705a6a1312f218124",
       "crates/tessera/tests/cli/wait_for_catch_up.rs": "3f8ef8db70d76cc19749c5b91d6063256bbecd984f2cc5faac2ef5ef28fd537b",
       "crates/tessera/tests/cli/xiu_commands.rs": "0b07ce29dcef5ce1c58bc49f77d5f56d30b3948bbf4267dbf81e8319aad2b4f8",
-      "crates/tessera/tests/parity/README.md": "dacdb79c007ef51968d07afa99f41b52ba74594b192e3ec19f80a8ed41317477",
+      "crates/tessera/tests/parity/README.md": "935f31d5d4b620ff9bb7f2287ee7b20f06906ac9595e8f9b4d82fd4654957bca",
       "crates/tessera/tests/parity/answer_json.rs": "f10af8cbaf402fd62ec2715033a3404c5440517e41eca71afeff3e5bb5a4f1a1",
       "crates/tessera/tests/parity/answer_json_tests.rs": "8101d85acc517232d3cef4bde609bd5ebf6060f1c79e09ac0082e1b28e8a915d",
       "crates/tessera/tests/parity/answer_key.rs": "28e43dd8077d64171650a23d6944e1cea51a4975cd5e1a35825a50c2fa044168",
@@ -14095,7 +14098,7 @@
       "crates/tessera/tests/server/botlink_starts_server.rs": "6cbc11173f761ab4c5e92debddfd0ad8d83e471718f8d94692c3b42f34db5ec3",
       "crates/tessera/tests/server/builder_fresh_sync_paths.rs": "78aa1fc12322ce80f0ddfa6963566ec9ac7ea26380e0dd7eddcf4afef920d74b",
       "crates/tessera/tests/server/checkpoint_cli.rs": "f04b6cc5132b01725786d8594c83c7954eff0ba8d5ac57dcaddaf9e339d951ce",
-      "crates/tessera/tests/server/cli_codegraph_dir.rs": "cead5a8da35b0dd9e261b4f5dafcf30adeccc1c73f1e31b0070bee02d6dad8c8",
+      "crates/tessera/tests/server/cli_codegraph_dir.rs": "c0077cd969e44c33e77dc6a35d92f1d5d014852b68440559b927b8e3c13eee18",
       "crates/tessera/tests/server/cli_command_first_open_sync.rs": "97a08bae1cd2ed456022ed99e509da7ce58f22f3ea1b7813edd0f49c199e23cb",
       "crates/tessera/tests/server/cut_short_callers.rs": "4d9b6b48b603459338591f179bf552c680c23edfbebff09056e0a10ef1c4e2b6",
       "crates/tessera/tests/server/daemon_start_hello.rs": "577c45bac1949efb6f70afb2b68a611f5e6268a7ea20ac38b8ecbde7bff708ed",
@@ -14174,9 +14177,9 @@
       "crates/tessera/tests/sync/module_config_nested/mod.rs": "1a469bc133c411001beb57676fef1a00a17f7fd357290f85a30772999cead799",
       "crates/tessera/tests/sync/not_indexed_counts.rs": "60b853ea412ce9f56ce5f80bc646fc9805e09acb9e3ba5e613031a7c1b0dd35d",
       "crates/tessera/tests/sync/overlay_changes.rs": "b22a3d79478d6a627b2e74ac0e463500df4feb13990d9b8b072bcb24acd6c536",
-      "crates/tessera/tests/sync/overlay_engine.rs": "3815442fcb9f32a690e4751a5e50d95353615bd358446ce872d9588944b6ae55",
+      "crates/tessera/tests/sync/overlay_engine.rs": "08339f9c66cecc89e7dedc5ffc8d61d7de1346ab7ad0c17b92aa9d4a1d8a4629",
       "crates/tessera/tests/sync/overlay_stack.rs": "a4432122d46aa440cce49332152cc950f04610b5f1b3a8497f0b074978365c75",
-      "crates/tessera/tests/sync/overlay_wire.rs": "2ea9ee50b9d74e7da11ebef4bb35306cf9b11f23fdbd050c7439b16d655e2221",
+      "crates/tessera/tests/sync/overlay_wire.rs": "56f4b7cd60ee96d7a7c8c7211f94b266f1e64270d69f004a52a5338f074a39e3",
       "crates/tessera/tests/sync/pascal_includes.rs": "2ead6c89b80338d0adf708dd94100d6a18d22deffc875c0b6526532c99ccadbb",
       "crates/tessera/tests/sync/repo_state_whole_tree_candidates.rs": "5192d7c4b3d247963465b0a83ba376ec2f4e60a1e3d639c0cf35eaa4fbbc5b88",
       "crates/tessera/tests/sync/scope_digest_catch_up.rs": "e7010555a8346be471391759871f6bead515ff61a5ce7cdbe65a8e6f82ea797b",
@@ -14216,7 +14219,7 @@
       "crates/tessera/tests/sync/watch_sync_after_edits.rs": "3451fda6aee7ad962338079a5e90d15aaa058f8d63c32da5510b530aeb31f5d2",
       "crates/tessera/tests/sync/worktree_real.rs": "5fca28ba6a92151dddca44cb91f50a38747bd256d4f98571e5558ee5245ae66e",
       "crates/tessera/tests/sync/zit_fallback_only_not_indexed.rs": "f9a62628f226e2b5ec41d5d07d2dba646ced5d989f4bd419d056c4e0bb6e4f1c",
-      "crates/tessera/tests/sync/zit_overlay_status.rs": "e33c6dc937077f2214e998a9fe7101db93bdfa8e9defacbdfe3dbbe1b45a17b8",
+      "crates/tessera/tests/sync/zit_overlay_status.rs": "aac24569ee823ba2788e00c5cdcd5b498722c52b4e739afa544512f927b4bd5a",
       "crates/tessera/tests/tools/blast_changed_files.rs": "810c3d7a1c9e82dad32bec62fd2241e4d4e0bf99695bab77faa9699584add4c4",
       "crates/tessera/tests/tools/blast_repo.rs": "b7b72d6ae2951c76a2b884e432fedf4073874ccaf152b308db482adb77198ae9",
       "crates/tessera/tests/tools/blast_store_over.rs": "2afffb13ae4186ede69e9a337995ac20f7dad82cef476b4e84c75bb088ac1d49",
@@ -16535,42 +16538,45 @@
     "sealed": false
   },
   "durations": {
-    "build": "measured",
+    "build": "not_observed",
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "1b4a9abc24e566ed",
+  "id": "0ee1290262cf42cd",
   "log": {
-    "chars": 17198,
-    "hash": "67e68cbc214621659c0d649577ee84901f2d46393320cd97a91f59f2f499ed72"
+    "chars": 12969,
+    "hash": "4e335e465ec60a2c206728b0d8c161e2d7f824fd3cd7bfc2f90f5b73c90b3962"
   },
   "machine": "33874ca7ef37",
   "outcome": {
-    "exit_code": 0,
+    "exit_code": 101,
     "reason": "",
-    "verdict": "proven"
+    "verdict": "failed"
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "cb4003fc7eade77419db3b35e9f78ae5515d1a34018592f41eb861a90cac5d60",
+  "signature": "9c917230f4e99f699490ec8dc8abecebb20319fb7aed633c3cfbcc8b1bddf500",
   "tests": {
-    "earlier_list": "4a5d2e2b05d61ae4",
-    "failed": 0,
-    "failures": [],
-    "list": "4a5d2e2b05d61ae4",
+    "earlier_list": "b17e0f281b7e654c",
+    "failed": 1,
+    "failures": [
+      {
+        "message": "done-6: 1 judged FAIL",
+        "name": "done::overlay::run_done_6::entry::harness_done_6",
+        "place": "crates/tessera/tests/parity/done/fail_judged.rs:10:9"
+      }
+    ],
+    "list": "b17e0f281b7e654c",
     "missing": [],
-    "passed": 145,
+    "passed": 0,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 32.76,
-    "cpu_seconds": 14.78,
+    "build_seconds": null,
+    "cpu_seconds": 11.17,
     "load": null,
-    "started_ms": 1796875503473,
-    "wall_seconds": 39.878565208
+    "started_ms": 1796877698237,
+    "wall_seconds": 44.226424375
   },
-  "tools": {
-    "cargo": "1.100.1",
-    "rustc": "1.100.1"
-  }
+  "tools": {}
 }

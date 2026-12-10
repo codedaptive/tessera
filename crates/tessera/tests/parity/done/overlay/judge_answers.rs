@@ -24,9 +24,9 @@ const QUERIES: [&str; 9] = [
 const OPENER: Site = ("crates/tool-support/src/project/open_indexed_project.rs:13", "tools");
 /// A plain index's open: a fresh index that fails here gives no reference answer.
 const PLAIN_OPEN: Site = ("crates/tool-support/src/project/indexed_project_open.rs:18", "tools");
-/// The overlay sync's options (`resolve: false` among them), which decide what the overlay holds: answers that differ
-/// from the fresh index's start here.
-const MERGED_VIEW: Site = ("crates/index/src/overlay/sync_overlay.rs:84", "sync");
+/// The options the overlay sync runs with (the project's scan config, git off, as a job step, and the caller's
+/// resolve), which decide what the overlay holds: answers that differ from the fresh index's start here.
+const MERGED_VIEW: Site = ("crates/index/src/overlay/sync_overlay.rs:87", "sync");
 
 /// Judges `answers`, each row (query name, the worktree's answer, the fresh index's answer) in lib.sh's capture form
 /// (stdout, then `--- stderr ---` and stderr when any, then `--- exit <code> ---`). Both assertions FAIL when a

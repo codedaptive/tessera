@@ -29,7 +29,9 @@
 #   6. `ccting daemon --stop` (the writer checkpoints), then EV/base-state.tsv and EV/overlay-state.tsv (each file under
 #      the root's .codegraph/: `name\tsize\tsha256`), EV/overlay-kind.txt, EV/overlay-files.txt,
 #      EV/overlay-tombstones.txt, EV/pages.txt (`base <bytes>`, `overlay <bytes>`) and EV/stamps-before.txt (the base
-#      db's files rows `path|indexed_at|content_hash`).
+#      db's files rows `path|indexed_at|content_hash`). Kept for tracing a count difference, and not judged:
+#      EV/overlay.db (a copy of the overlay db, when it exists) and EV/base-unresolved.txt, EV/overlay-unresolved.txt
+#      and EV/fresh-unresolved.txt (each db's unresolved_refs, one row per reference).
 #   7. The landing: src/m5.rs committed in wt, then base fast-forwarded to work: EV/landed.txt (the paths the landing
 #      changed) and EV/landed-head.txt.
 #   8. `ccting sync <base>` (EV/sync-base.txt), `ccting checkpoint <base>` (EV/checkpoint-base.txt), the daemon stopped;
@@ -130,6 +132,7 @@ db_bytes() {
 }
 wt_db="$wt/.codegraph/tessera.db"
 base_db="$base/.codegraph/tessera.db"
+fresh_db="$fresh/.codegraph/tessera.db"
 overlay_ready() {
   [ "$(live_meta "$wt_db" layer_kind)" = overlay ] && [ -z "$(live_meta "$wt_db" overlay_build_under_way)" ] &&
     [ -n "$(live_meta "$wt_db" indexed_at_commit)" ]
@@ -196,6 +199,13 @@ printf 'worktree %s\nfresh %s\n' "$wt" "$fresh" >"$ev/roots.txt"
 
 # 6. The state, with the server stopped so each db is checkpointed.
 ct daemon --stop >"$ev/stop-1.txt" 2>&1
+# Kept for tracing, not judged: a failed copy leaves the dumps below and fails no step.
+[ ! -f "$wt_db" ] || cp -p "$wt_db" "$ev/overlay.db"
+unresolved='select file_path, line, col, reference_name, reference_kind, from_node_id, status, candidates
+  from unresolved_refs order by file_path, line, col, reference_name'
+rows "$base_db" "$unresolved" >"$ev/base-unresolved.txt"
+rows "$wt_db" "$unresolved" >"$ev/overlay-unresolved.txt"
+rows "$fresh_db" "$unresolved" >"$ev/fresh-unresolved.txt"
 state_listing "$base" >"$ev/base-state.tsv"
 state_listing "$wt" >"$ev/overlay-state.tsv"
 rows "$wt_db" "select value from project_metadata where key = 'layer_kind'" >"$ev/overlay-kind.txt"

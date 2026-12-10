@@ -1,4 +1,5 @@
-//! The ten tools SPEC-ting-xiu.md asks for, in spec order.
+//! The ten tools the Xiu contract asks for, in spec order (~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md,
+//! as docs/MISSION-tessera-2026-10-30.md:120 names it).
 use super::SpecTool;
 use super::XiuOwner::{ParseCheck, Registry};
 

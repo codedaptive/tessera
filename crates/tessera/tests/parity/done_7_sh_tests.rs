@@ -1,38 +1,15 @@
 #![cfg(target_os = "macos")]
 
 use std::fs;
-use std::os::unix::fs::{symlink, PermissionsExt};
-use std::path::{Path, PathBuf};
+use std::os::unix::fs::PermissionsExt;
 
-use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var};
+use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, ShortRoot};
 use crate::test_dir::TestDir;
-
-struct ShortRoot(PathBuf);
-
-impl Drop for ShortRoot {
-    fn drop(&mut self) {
-        fs::remove_file(&self.0).unwrap();
-    }
-}
 
 #[test]
 fn done_7_sh_refuses_only_overlong_state_socket_paths() {
     let root = TestDir::new("7");
-    let short_root = if root.path.as_os_str().len() > 80 {
-        let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
-        let mut n = 0;
-        loop {
-            let path = checkout.join(format!("s{}-{n}", std::process::id()));
-            assert!(path.as_os_str().len() <= 80, "checkout path is too long for a short fixture alias");
-            match symlink(&root.path, &path) {
-                Ok(()) => break Some(ShortRoot(path)),
-                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => n += 1,
-                Err(error) => panic!("could not create {}: {error}", path.display()),
-            }
-        }
-    } else {
-        None
-    };
+    let short_root = ShortRoot::new(&root.path);
     let work_root = short_root.as_ref().map_or(&root.path, |root| &root.0);
     let corpus = build_sandbox(&root.path, &[]);
     fs::copy("/usr/bin/true", root.path.join("tessera-true")).unwrap();

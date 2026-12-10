@@ -114,7 +114,7 @@ fn rust_step_exits_with_the_judged_code_and_prints_the_summary() {
         ("done-6", "FAKE_JUDGED_FAIL", 4, "done-6: judged 1 assertions, 1 failed\n"),
         ("done-7", "FAKE_JUDGED_FAIL", 4, "done-7: judged 1 answers, 0 PASS, 1 FAIL, 0 NOT RUN\n"),
         ("done-7", "FAKE_NOT_RUN", 6, "done-7: judged 1 answers, 0 PASS, 0 FAIL, 1 NOT RUN\n"),
-        ("done-11", "FAKE_JUDGED_FAIL", 4, "done-11: judged 1 requirements: 0 PASS, 1 FAIL, 0 by review; 0 diagnostic\n"),
+        ("done-11", "FAKE_JUDGED_FAIL", 4, "done-11: judged 1 requirements plus 0 diagnostic: 0 PASS, 1 FAIL, 0 by review\n"),
         ("done-13", "FAKE_JUDGED_FAIL", 4, "done-13: judged 1 answers, 0 PASS, 1 FAIL, 0 NOT RUN\n"),
         ("done-13", "FAKE_NOT_RUN", 6, "done-13: judged 1 answers, 0 PASS, 0 FAIL, 1 NOT RUN\n"),
     ];

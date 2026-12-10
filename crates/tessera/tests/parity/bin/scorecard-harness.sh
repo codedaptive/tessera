@@ -73,10 +73,17 @@ copy_example() {
     git -C "$2" -c user.name=parity -c user.email=parity@localhost -c commit.gpgsign=false commit --quiet -m example ||
     return 1
   [ -f "$_src.sparse" ] || return 0
+  # Every listed path must exist: git's non-cone set accepts a pattern that matches nothing and leaves an empty
+  # checkout with exit 0, so a typo would otherwise index nothing.
+  # The `-n` test reads a last line with no newline, which grep below passes to git too.
+  while IFS= read -r _path || [ -n "$_path" ]; do
+    [ -z "$_path" ] || [ -e "$_src/$_path" ] ||
+      { echo "scorecard-harness: $1.sparse lists '$_path', which the example does not hold" >&2; return 1; }
+  done <"$_src.sparse"
   # Non-cone, since cone mode also keeps the root's own files; the set writes both what Tessera reads to name
   # not-indexed (the index's skip-worktree bits) and what the fork's sparseCheckoutStamp reads
-  # (.git/info/sparse-checkout); each listed path is one directory pattern.
-  grep -v '^$' "$_src.sparse" | sed 's|.*|/&/|' | git -C "$2" sparse-checkout set --no-cone --stdin
+  # (.git/info/sparse-checkout); each listed path is one pattern anchored at the root, matching a file or a folder.
+  grep -v '^$' "$_src.sparse" | sed 's|.*|/&|' | git -C "$2" sparse-checkout set --no-cone --stdin
 }
 
 # ask_pairs <example> <repo>: one answer per labelled pair, from this side's tool.
