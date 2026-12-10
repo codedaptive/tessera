@@ -9,7 +9,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - **Tool names** have no `codegraph_` prefix: the fork's `codegraph_explore` is `explore`, and so for every tool; a client that registers the server as `ccting` sees `mcp__ccting__explore`. Xiu's tools are the command's word with `_` for `-` (`symbols_in`, `orphaned_by`, `inline_check`).
    - **Environment variables:** every `CODEGRAPH_*` the rules name is `CCTING_*` with the same meaning (`CCTING_DIR`, `CCTING_STATE_DIR`, `CCTING_NO_DAEMON`, `CCTING_MCP_TOOLS`, and the rest). The old names are not read.
    - **The index folder** is `.ccting/` (and `.ccting-*` where the rules name `.codegraph-*`). **Project files** are `ccting.json` and `.cctingignore`. Ting never reads, writes or removes `.codegraph/`, `codegraph.json` or `.codegraphignore`; `uninit` removes only `.ccting/`. There is no migration: an index left by 0.1 is not read, and 0.2 builds a new one.
-   - **HTTP headers** (rule 21) are `Ccting-Launch-Dir`, `Ccting-Focus` and `Ccting-Tools`; the `Codegraph-*` names are not read.
+   - **HTTP headers** (rule 21) are `Ccting-Launch-Dir`, `Ccting-Focus`, `Ccting-Tools` and `Ccting-Session`; the `Codegraph-*` names are not read.
    - **The index folder ignores itself.** The `.gitignore` that `init` (and a seed) writes in it is `*` alone, with no `!.gitignore` line, and its comment says Ting, so git shows nothing of the folder, not even that file.
    - **Install** writes the client entry as server `ccting`; the worktree hook matches `mcp__ccting__.*`; the prompt hook and the bundled skill say Ting.
    - **Parity** compares the fork's `codegraph_X` with Ting's `X`, and its folders and variables likewise; the answers compared are unchanged.
@@ -109,7 +109,8 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 21. **A session's MCP entry is `{"type": "http", "url": "http://127.0.0.1:<port>/mcp", "headers": {...}}`.** The launch settings (rules 4 and 5) and the tool list travel as headers, filled from the session's environment.
    - `Ccting-Launch-Dir: ${PWD}`.
    - `Ccting-Focus: <dir>,<dir>`, written only by a writer that has a focus (codeteam fills it from the zone, rule 14).
-   - `Ccting-Tools: ${CCTING_MCP_TOOLS:-}`. The `:-` default is there because Claude Code refuses a config that names an unset variable with no default.
+   - `Ccting-Tools: ${CCTING_MCP_TOOLS:-}`.
+   - `Ccting-Session: ${CODETEAM_SESSION:-}`, the session key for tokens saved (rules 25 and 28); install's entry writes it. The `:-` default is there because Claude Code refuses a config that names an unset variable with no default.
    - Each header carries what `serve --mcp` carries for the same environment, so a session gets the same anchor, focus and tool list over either transport, and the same answers.
    - An HTTP entry cannot start the server. The login service that `ccting install` registers keeps it running (`SPEC-install-2026-11-18.md`, item 9).
 22. **`serve --mcp` is the fallback,** for clients without HTTP and for when the server is down. It is one process, never a launcher plus a child. It finds the server or starts it; the server it starts is the detached machine server, not a child of the session.
@@ -143,7 +144,7 @@ Mandatory (Bob, 2026-12-10). Ting counts as the Code Chi family does (Tao's `doc
 26. **JSON output carries the numbers in a `saved` object,** whatever the switch: `"saved": {"files": <count>, "baseline_chars", "output_chars", "baseline_tokens": B, "output_tokens": X, "tokens_saved": N, "percent": P}`.
 27. **The off switch** is `~/.config/ccting/config.toml`, key `savings_line = false`, default true. It removes the line and the ask together; `saved` and the log stay. A missing file or no home folder is the default. A file that does not parse, or an unknown key, gives one stderr line (`ccting: ignoring ~/.config/ccting/config.toml: <why>`) and the default; it never changes an answer or an exit code. Over MCP the stderr line goes to the server's log, not the session.
 28. **Each answer with B ≥ 1 appends one line to `~/.local/state/ccting/savings.jsonl`** (folder made if missing), whatever the switch: `{"time":"<UTC RFC 3339, seconds>","folder":"<the answer's project root, absolute>","verb":"<command or tool>","output_tokens":X,"baseline_tokens":B,"session":"<CODETEAM_SESSION>"}`.
-   - `CODETEAM_SESSION` unset or empty: no count, no line, and `saved` carries zeros.
+   - The session key is `CODETEAM_SESSION` for the CLI and `serve --mcp`, and the `Ccting-Session` header over HTTP (rule 21). Unset or empty: no count, no line, and `saved` carries zeros.
    - One write per line, on a file opened for append. A write failure is silent and changes nothing. A symlink at the log's path is never written through (on Windows, any reparse point).
    - The log is bounded at 16 MiB with one older file, `savings.jsonl.1`; keys files unchanged for 30 days are removed.
 29. **The help text says what the number is:** an estimate of the reading the answer replaced, at characters / 4, shown only when `CODETEAM_SESSION` is set; it names the switch and the log. The installed skill text says the same, so an agent expects the line.
