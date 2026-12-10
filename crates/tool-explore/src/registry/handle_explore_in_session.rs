@@ -10,6 +10,7 @@ use crate::handlers::explore::handle_explore_with_capabilities;
 use ::tool_support::handlers::required_string;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
+use std::cell::RefCell;
 
 pub(super) fn handle_explore_in_session(
     project: &IndexedProject,
@@ -17,6 +18,7 @@ pub(super) fn handle_explore_in_session(
     mismatch: Option<&WorktreeIndexMismatch>,
     session: &SessionCall<'_>,
     node_listed: bool,
+    files: &RefCell<Vec<String>>,
 ) -> ToolResult {
     // Rust's opaque slot can be poisoned or owned by another tool. Bookkeeping must not fail an
     // answer: release either guard and run untracked, preserving the unknown value and poison.
@@ -39,7 +41,9 @@ pub(super) fn handle_explore_in_session(
     // Only the resolved project's answer is built here; dispatch and admission stay outside the lock.
     // The answer is read in one state of the index (`explore_parts`), its build tried again while a write moves the
     // index. When that read shows a stale file or the folder's revision moved from the one recorded, the root is caught
-    // up once through the session's `fresh_sync` and read once more; only the emission of the read answered is recorded, once, and its diagnostics written once.
+    // up once through the session's `fresh_sync` and read once more; only the emission of the read answered is
+    // recorded, once, and its diagnostics written once. The files of that read's sections are noted into `files` for
+    // the tokens-saved estimate; the untracked fallbacks above note none.
     let view = state.view();
     let prior = view_for_project(Some(&view), &project.root().to_string_lossy());
     let query = match required_string(args, "query") {
@@ -47,7 +51,7 @@ pub(super) fn handle_explore_in_session(
         Err(result) => return result,
     };
     let (result, emission) =
-        explore_parts(project, query, args, prior.as_ref(), node_listed, session.fresh_sync);
+        explore_parts(project, query, args, prior.as_ref(), node_listed, session.fresh_sync, files);
     if let Some(emission) = emission {
         state.record(emission);
     }
