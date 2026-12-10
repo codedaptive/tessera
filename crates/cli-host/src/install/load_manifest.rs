@@ -31,6 +31,7 @@ fn read_item(item: &Value) -> Option<ManifestItem> {
             None => None,
         },
         command: text("command").map(str::to_owned),
+        url: text("url").map(str::to_owned),
         created_file: item.get("created_file").and_then(Value::as_bool).unwrap_or(false),
         created_servers: item.get("created_servers").and_then(Value::as_bool).unwrap_or(false),
         digest: text("digest").map(str::to_owned),

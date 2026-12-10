@@ -81,7 +81,7 @@ pub(super) fn callees_answer(
     Ok(0)
 }
 
-/// The records of the files the answer uses, as `codegraph_callees` counts them: the definitions'
+/// The records of the files the answer uses, as `callees` counts them: the definitions'
 /// files, then the files of the callees each definition shows within the limit.
 fn used_files(project: &IndexedProject, answer: &GraphAnswer<'_>) -> Vec<FileRecord> {
     let definitions = answer.collected.iter().flat_map(|entry| &entry.group);

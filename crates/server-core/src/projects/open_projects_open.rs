@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 impl OpenProjects {
-    /// The project at `root` (any spelling) from the server's own data folder (the process's `CODEGRAPH_DIR`),
+    /// The project at `root` (any spelling) from the server's own data folder (the process's `CCTING_DIR`),
     /// as `open_in` gives it: the row keyed by its canonical root and the server's folder, opened now with the
     /// table's opener if the table does not hold it, and marked used now.
     pub fn open(&self, root: &Path) -> Result<Arc<dyn ProjectHandle>, String> {

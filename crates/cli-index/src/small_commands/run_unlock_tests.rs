@@ -15,7 +15,7 @@ fn run(args: &[&str], glyphs: &Glyphs, deps: &UnlockDeps<'_>) -> (i32, String, S
 }
 
 fn none(_: &Path) -> io::Result<LockRepair> {
-    Ok(LockRepair::None { lock_path: "/project/.codegraph/codegraph.lock".into() })
+    Ok(LockRepair::None { lock_path: "/project/.ccting/ccting.lock".into() })
 }
 
 #[test]
@@ -49,7 +49,7 @@ fn zut_marker_passes_help_as_path_and_resolve_receives_cwd() {
 #[test]
 fn zut_uninitialized_reports_error_but_succeeds_without_repair() {
     let deps = UnlockDeps { resolve: &|_, _| "/project".into(), initialized: &|p| { assert_eq!(p, Path::new("/project")); false }, repair: &|_| panic!("repair") };
-    assert_eq!(run(&[], &ASCII_GLYPHS, &deps), (0, String::new(), "[ERR] CodeGraph not initialized in /project\n".into()));
+    assert_eq!(run(&[], &ASCII_GLYPHS, &deps), (0, String::new(), "[ERR] Ting not initialized in /project\n".into()));
 }
 
 #[test]

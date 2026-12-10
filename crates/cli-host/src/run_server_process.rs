@@ -46,7 +46,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
     let paths = match paths {
         Ok(paths) => paths,
         Err(why) => {
-            let _ = writeln!(errors, "[CodeGraph daemon] {why}");
+            let _ = writeln!(errors, "[Ting daemon] {why}");
             return 1;
         }
     };
@@ -61,7 +61,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
         if attempts == TAKEOVER_ATTEMPTS {
             let _ = writeln!(
                 errors,
-                "[CodeGraph daemon] Could not acquire the server lock; exiting."
+                "[Ting daemon] Could not acquire the server lock; exiting."
             );
             return 0;
         }
@@ -71,7 +71,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
             Ok(daemon) => break daemon,
             Err(DaemonStartError::LockHeld { existing, contents }) => (existing, contents),
             Err(why) => {
-                let _ = writeln!(errors, "[CodeGraph daemon] {why}");
+                let _ = writeln!(errors, "[Ting daemon] {why}");
                 return 1;
             }
         };
@@ -87,7 +87,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
             let pid = existing.map_or("unknown".to_string(), |l| l.pid.to_string());
             let _ = writeln!(
                 errors,
-                "[CodeGraph daemon] Another server (pid {pid}) already holds the lock; exiting."
+                "[Ting daemon] Another server (pid {pid}) already holds the lock; exiting."
             );
             return 0;
         };
@@ -110,7 +110,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
     let socket = daemon.socket_path.display();
     let _ = writeln!(
         errors,
-        "[CodeGraph daemon] Listening on {socket} (pid {pid}, v{version})."
+        "[Ting daemon] Listening on {socket} (pid {pid}, v{version})."
     );
     let signal = wait_for_stop_signal(&|| daemon.install_change().map(|_| "install changed"));
     // Only when the install change ended the wait: one recorded just after a signal does not explain it.
@@ -120,7 +120,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
     let clients = daemon.client_count();
     let _ = writeln!(
         errors,
-        "[CodeGraph daemon] Shutting down ({signal}; clients={clients})."
+        "[Ting daemon] Shutting down ({signal}; clients={clients})."
     );
     stop_within(
         SERVER_STOP_BACKSTOP,
@@ -133,7 +133,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
         || {
             let _ = writeln!(
                 std::io::stderr(),
-                "[CodeGraph daemon] Shutdown did not finish within {}ms; exiting anyway.",
+                "[Ting daemon] Shutdown did not finish within {}ms; exiting anyway.",
                 SERVER_STOP_BACKSTOP.as_millis()
             );
             std::process::exit(0);

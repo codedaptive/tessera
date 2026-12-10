@@ -5,7 +5,7 @@ use std::time::Duration;
 /// The fork's default: every 30 seconds.
 const DEFAULT: Duration = Duration::from_secs(30);
 
-/// The dead-client sweep interval from `CODEGRAPH_DAEMON_CLIENT_SWEEP_MS` (`raw`), as the fork's: unset, empty,
+/// The dead-client sweep interval from `CCTING_DAEMON_CLIENT_SWEEP_MS` (`raw`), as the fork's: unset, empty,
 /// negative or not a number gives 30 s; a fraction is truncated to whole milliseconds; `0` turns the sweep off
 /// (None).
 pub fn client_sweep_interval(raw: Option<&str>) -> Option<Duration> {

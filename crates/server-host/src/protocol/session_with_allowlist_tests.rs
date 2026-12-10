@@ -17,8 +17,8 @@ fn listed(session: &Session) -> Value {
 
 fn registry() -> ToolRegistry {
     let mut registry = ToolRegistry::new();
-    registry.register(echo("codegraph_explore"));
-    registry.register(echo("codegraph_node"));
+    registry.register(echo("explore"));
+    registry.register(echo("node"));
     registry
 }
 
@@ -26,12 +26,12 @@ fn registry() -> ToolRegistry {
 fn a_new_session_has_no_allowlist_and_lists_the_default_surface() {
     let session = Session::new(None, &[], registry());
     assert_eq!(session.allowlist, ToolAllowlist::default());
-    assert_eq!(listed(&session), json!(["codegraph_explore"]));
+    assert_eq!(listed(&session), json!(["explore"]));
 }
 
 #[test]
 fn the_allowlist_given_decides_the_listing() {
     let session = Session::new(None, &[], registry()).with_allowlist(ToolAllowlist::told("node"));
     assert_eq!(session.allowlist, ToolAllowlist::told("node"));
-    assert_eq!(listed(&session), json!(["codegraph_node"]));
+    assert_eq!(listed(&session), json!(["node"]));
 }

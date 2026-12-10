@@ -15,8 +15,8 @@ use std::process::{Command, Output, Stdio};
 
 fn hook(mut command: Command, root: &Path) -> Output {
     let mut child = command.arg("prompt-hook")
-        .env_remove("CODEGRAPH_NO_PROMPT_HOOK")
-        .env_remove("CODEGRAPH_PROMPT_HOOK")
+        .env_remove("CCTING_NO_PROMPT_HOOK")
+        .env_remove("CCTING_PROMPT_HOOK")
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
         .spawn().unwrap();
     if let Err(e) = write!(child.stdin.take().unwrap(), "{}", serde_json::json!({
@@ -52,15 +52,15 @@ fn indexed_hook(no_daemon: bool) {
     let (project, server) = indexed_fixture();
     let mut command = server.command(project.root());
     if no_daemon {
-        command.env("CODEGRAPH_NO_DAEMON", "1");
+        command.env("CCTING_NO_DAEMON", "1");
     }
     let output = hook(command, project.root());
     let stdout = String::from_utf8(output.stdout).unwrap();
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert_eq!(output.status.code(), Some(0), "{stdout:?} {stderr:?}");
     assert_eq!(stderr, "", "stdout: {stdout:?}");
-    assert!(stdout.starts_with("<codegraph_context"), "{stdout:?}");
-    assert!(stdout.trim_end().ends_with("</codegraph_context>"), "{stdout:?}");
+    assert!(stdout.starts_with("<ccting_context"), "{stdout:?}");
+    assert!(stdout.trim_end().ends_with("</ccting_context>"), "{stdout:?}");
 }
 
 #[test]
@@ -78,9 +78,9 @@ fn zit_prompt_hook_relative_state_dir_is_quiet() {
     let _slot = process_slot(false);
     let (project, server) = indexed_fixture();
     let output = hook(server.command(project.root()), project.root());
-    assert!(String::from_utf8_lossy(&output.stdout).starts_with("<codegraph_context"), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stdout).starts_with("<ccting_context"), "{output:?}");
     let mut command = server.command(project.root());
-    command.env("CODEGRAPH_STATE_DIR", "relative/state");
+    command.env("CODEGRAPH_STATE_DIR", "relative/state").env("CCTING_STATE_DIR", "relative/state");
     let output = hook(command, project.root());
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     assert_eq!(output.stdout, b"", "{output:?}");
@@ -94,7 +94,7 @@ fn zit_prompt_hook_unverified_older_server_is_quiet() {
     // real indexes, so it would inject too if the hook used it: its silence comes from the version gate.
     let (project, own) = indexed_fixture();
     let output = hook(own.command(project.root()), project.root());
-    assert!(String::from_utf8_lossy(&output.stdout).starts_with("<codegraph_context"), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stdout).starts_with("<ccting_context"), "{output:?}");
     let state = ::shared::test_support::TempDir::new("quiet-older-state");
     let paths = ServerPaths::for_state_dir(&state.path).unwrap();
     let opener = std::sync::Arc::new(::tool_support::project::open_indexed_project);

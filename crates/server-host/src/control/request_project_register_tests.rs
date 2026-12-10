@@ -34,7 +34,7 @@ mod integration {
             (
                 "not a record",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"projectRegister\",\"result\":{\"content\":[]}}\n",
-                Err(ControlFailure::Failed("the CodeGraph server's answer is not a registration record".into())),
+                Err(ControlFailure::Failed("the Ting server's answer is not a registration record".into())),
             ),
         ];
         for (name, reply, expected) in rows {

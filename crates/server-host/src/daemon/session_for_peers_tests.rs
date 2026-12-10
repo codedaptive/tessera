@@ -15,10 +15,10 @@ struct Echo;
 
 impl Tool for Echo {
     fn name(&self) -> &str {
-        "codegraph_explore"
+        "explore"
     }
     fn definition(&self) -> Value {
-        json!({"name": "codegraph_explore", "inputSchema": {"type": "object", "properties": {"projectPath": {"type": "string"}}}})
+        json!({"name": "explore", "inputSchema": {"type": "object", "properties": {"projectPath": {"type": "string"}}}})
     }
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
         Ok(ToolResult::text(
@@ -37,7 +37,7 @@ fn engine() -> Arc<Engine> {
 }
 
 fn call(session: &crate::protocol::Session, path: &std::path::Path) -> Value {
-    let line = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "codegraph_explore", "arguments": {"projectPath": path}}});
+    let line = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "explore", "arguments": {"projectPath": path}}});
     let reply: Value =
         serde_json::from_str(&session.handle_line(&line.to_string()).unwrap()).unwrap();
     reply["result"].clone()
@@ -59,8 +59,8 @@ mod integration {
         let line = json!({"jsonrpc":"2.0", "id":1, "method":"codegraph/indexWrite", "params":{"op":"bogus", "root":"/r"}}).to_string();
         for (peers, expected) in [
             (Some(&peers), json!({"code":-32602, "message":"Unknown op: bogus"})),
-            (Some(&ClientPeers { control: false, ..peers.clone() }), json!({"code":-32600, "message":"codegraph/indexWrite is only for the codegraph CLI"})),
-            (None, json!({"code":-32600, "message":"codegraph/indexWrite is only for the codegraph CLI"})),
+            (Some(&ClientPeers { control: false, ..peers.clone() }), json!({"code":-32600, "message":"codegraph/indexWrite is only for the ccting CLI"})),
+            (None, json!({"code":-32600, "message":"codegraph/indexWrite is only for the ccting CLI"})),
         ] {
             let session = session_for_peers(peers, engine(), None);
             let reply: Value = serde_json::from_str(&session.handle_line(&line).unwrap()).unwrap();
@@ -99,7 +99,7 @@ mod integration {
         assert_eq!(
             call(&refused, &repo)["content"][0]["text"],
             json!(
-                "Error: Tool codegraph_explore is not enabled for this session (CODEGRAPH_MCP_TOOLS)"
+                "Error: Tool explore is not enabled for this session (CCTING_MCP_TOOLS)"
             )
         );
     }
@@ -127,7 +127,7 @@ mod integration {
         let untold = session_for_peers(Some(&peers), engine(), Some("node"));
         assert_eq!(
             call(&untold, &repo)["content"][0]["text"],
-            json!("Error: Tool codegraph_explore is disabled via CODEGRAPH_MCP_TOOLS")
+            json!("Error: Tool explore is disabled via CCTING_MCP_TOOLS")
         );
     }
 }

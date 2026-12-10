@@ -2,14 +2,14 @@ use super::test_out::{local_session, SharedOut};
 use super::ProxyLink;
 use serde_json::{json, Value};
 
-const WHY: &str = "cannot reach or start the CodeGraph server: test.";
+const WHY: &str = "cannot reach or start the Ting server: test.";
 
 #[test]
 fn gives_every_request_but_initialize_the_reason_and_ignores_the_rest() {
     // (line sent, reply expected: None for no reply)
     let rows: [(String, Option<Value>); 6] = [
         (
-            json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "codegraph_explore"}})
+            json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "explore"}})
                 .to_string(),
             Some(json!({"jsonrpc": "2.0", "id": 1, "error": {"code": -32603, "message": WHY}})),
         ),

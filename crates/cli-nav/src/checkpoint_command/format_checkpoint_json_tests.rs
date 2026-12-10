@@ -9,7 +9,7 @@ fn clean() -> AnswerCheckpoint {
 /// One layer at `/repo` whose recorded revision is `abc`, written 4 times.
 fn states() -> Vec<LayerState> {
     vec![LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: Some("abc".to_string()),
         writes: 4,
         completion: IndexCompletion::Complete,
@@ -44,7 +44,7 @@ fn head_is_json_escaped() {
 #[test]
 fn index_state_is_the_last_key_one_entry_per_layer_top_first() {
     let mut layers = vec![LayerState {
-        layer: LayerId::new("/wt/.tessera/tessera.db"),
+        layer: LayerId::new("/wt/.ccting/ccting.db"),
         recorded_revision: Some(String::new()),
         writes: 0,
         completion: IndexCompletion::Complete,

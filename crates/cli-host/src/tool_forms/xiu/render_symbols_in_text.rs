@@ -1,4 +1,4 @@
-//! `render_symbols_in_text`: `codegraph_symbols_in`'s JSON answer as the lines `<program> symbols-in` prints.
+//! `render_symbols_in_text`: `symbols_in`'s JSON answer as the lines `<program> symbols-in` prints.
 
 use super::answer_span::answer_span;
 use super::answer_word::answer_word;

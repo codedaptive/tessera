@@ -26,7 +26,7 @@ pub fn keep_link(
             Ok(stream) => {
                 if found_before {
                     eprintln!(
-                        "[CodeGraph MCP] The CodeGraph server is reachable again; this session's calls go to it."
+                        "[Ting MCP] The Ting server is reachable again; this session's calls go to it."
                     );
                 }
                 let attached = Instant::now();

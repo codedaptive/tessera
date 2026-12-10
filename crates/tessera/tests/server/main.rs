@@ -9,6 +9,7 @@
 //! `xiu_part_b` and `xiu_part_c` compare Xiu CLI and MCP answers over the real index built by `xiu_fixture`,
 //! and check each text answer's `Index:` tail and, where owed, its completeness line against the JSON.
 //! `cli_command_first_open_sync` checks catch-up of an old index opened by a CLI control request.
+//! `prompt_hook_first_open` compares prompt-hook answers before and after the server holds a project.
 //! `cli_codegraph_dir` checks CLI index-folder selection and the machine server's MCP folder.
 //! `cut_short_callers` checks MCP callers answers from an incomplete index while a build is reported.
 
@@ -44,6 +45,7 @@ mod local_ipc_round_trip;
 mod machine_server;
 mod orphans_cli;
 mod overlay_opener;
+mod prompt_hook_first_open;
 mod serve_mcp_ping_without_server;
 mod serve_real_tools;
 mod server_core_nearest_index_root;
@@ -97,7 +99,7 @@ impl Client {
         let reply = self.request(
             id,
             "tools/call",
-            json!({"name": "codegraph_explore", "arguments": arguments}),
+            json!({"name": "explore", "arguments": arguments}),
         );
         assert_eq!(reply["result"]["isError"], Value::Null, "{reply}");
         reply["result"]["content"][0]["text"]
@@ -153,7 +155,7 @@ fn the_server_answers_a_client_over_a_pipe() {
     let init = client.request(0, "initialize", json!({"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}));
     assert_eq!(init["result"]["protocolVersion"], json!("2024-11-05"));
     assert_eq!(init["result"]["capabilities"]["tools"], json!({}));
-    assert_eq!(init["result"]["serverInfo"]["name"], json!("codegraph"));
+    assert_eq!(init["result"]["serverInfo"]["name"], json!("ccting"));
     assert!(init["result"]["instructions"]
         .as_str()
         .unwrap()
@@ -162,7 +164,7 @@ fn the_server_answers_a_client_over_a_pipe() {
     let list = client.request(1, "tools/list", json!({}));
     assert_eq!(
         list["result"]["tools"][0]["name"],
-        json!("codegraph_explore")
+        json!("explore")
     );
     assert_eq!(
         list["result"]["tools"][0]["inputSchema"]["required"],
@@ -197,7 +199,7 @@ fn the_server_answers_a_client_over_a_pipe() {
     let unknown = client.request(
         6,
         "tools/call",
-        json!({"name": "codegraph_nope", "arguments": {"projectPath": repo}}),
+        json!({"name": "nope", "arguments": {"projectPath": repo}}),
     );
     assert_eq!(unknown["error"]["code"], json!(-32602));
     let missing = client.request(7, "no/such/method", json!({}));

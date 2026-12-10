@@ -2,8 +2,8 @@
 
 use serde_json::{json, Value};
 
-/// `{"name": "codegraph", "version": <this crate's version>}`. The name is the fork's, so clients and the
-/// worktree hook (`mcp__codegraph__*`) see the same server whichever implementation answers.
+/// `{"name": "ccting", "version": <this crate's version>}`. Ting answers as its own server, never as CodeGraph
+/// (server spec rule 0), so a client that registers it as `ccting` sees its tools as `mcp__ccting__*`.
 pub fn server_info() -> Value {
-    json!({"name": "codegraph", "version": env!("CARGO_PKG_VERSION")})
+    json!({"name": "ccting", "version": env!("CARGO_PKG_VERSION")})
 }

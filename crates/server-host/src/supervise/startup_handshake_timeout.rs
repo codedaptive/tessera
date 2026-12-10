@@ -6,7 +6,7 @@ use std::time::Duration;
 /// nobody talks to ever reaches it.
 const DEFAULT: Duration = Duration::from_secs(900);
 
-/// The startup-handshake timeout from `CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS` (`raw`), as the fork's: unset,
+/// The startup-handshake timeout from `CCTING_STARTUP_HANDSHAKE_TIMEOUT_MS` (`raw`), as the fork's: unset,
 /// empty or not a number gives 15 minutes; zero or less turns the alarm off (None); a fraction is truncated to
 /// whole milliseconds.
 pub fn startup_handshake_timeout(raw: Option<&str>) -> Option<Duration> {

@@ -1,4 +1,4 @@
-//! `render_inline_check_text`: `codegraph_inline_check`'s JSON answer (server spec rule 64) as the lines
+//! `render_inline_check_text`: `inline_check`'s JSON answer (server spec rule 64) as the lines
 //! `<program> inline-check` prints.
 
 use super::answer_word::answer_word;

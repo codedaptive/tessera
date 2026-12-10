@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 /// The answer to a call from a session that reported no launch directory: without an anchor nothing can be
 /// shown to be inside, so the session must be restarted from the repository it should answer for.
-const NO_ANCHOR_TEXT: &str = "This codegraph session did not report the directory it was launched in, so it cannot \
+const NO_ANCHOR_TEXT: &str = "This Ting session did not report the directory it was launched in, so it cannot \
 tell which repository it answers for. Restart the session from inside the repository you want to query.";
 
 /// Checks one tool call's arguments. `Ok` is the call's `projectPath` resolved against the launch directory
@@ -33,7 +33,7 @@ pub fn session_call_guard(
     if !is_inside_anchor(anchor, &resolved) {
         let root = anchor.root.display();
         return Err(format!(
-            "This codegraph session answers only for the repository it was launched in, {root}, and its git \
+            "This Ting session answers only for the repository it was launched in, {root}, and its git \
              worktrees, or, launched outside git, only the launch directory and what is below it. \"{given}\" is \
              outside it. Pass a projectPath inside {root} (or one of its worktrees), and use your built-in tools \
              (Read/Grep/Glob) for code elsewhere."

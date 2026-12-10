@@ -11,5 +11,5 @@ pub(super) fn routed_write_result(mut result: Value, what: &str) -> Result<Value
     }
     let routed = result["routed"] == json!(true);
     result.get_mut("result").filter(|_| routed).map(Value::take)
-        .ok_or_else(|| ControlFailure::Failed(format!("the CodeGraph server's {what} reply is not routed")))
+        .ok_or_else(|| ControlFailure::Failed(format!("the Ting server's {what} reply is not routed")))
 }

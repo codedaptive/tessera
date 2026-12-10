@@ -8,7 +8,7 @@ use std::path::Path;
 /// `codegraph/cliToolCall` once the index root is known to be initialized; `true` is answered as not initialized.
 pub trait CliIndexGate: Send + Sync {
     /// True when `start` is not covered by the index at `index_root` for the tool `tool`, that index opened in the
-    /// data folder the request names (`folder`, its raw `CODEGRAPH_DIR`; None when unset).
+    /// data folder the request names (`folder`, its raw `CCTING_DIR`; None when unset).
     fn uncovered(
         &self,
         tool: &str,

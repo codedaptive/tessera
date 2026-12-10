@@ -101,7 +101,7 @@ fn rit_a_cached_handle_and_freshness_do_not_replace_an_actual_database_file() {
     *h.builder.fresh.lock().unwrap() = Some(fresh(&root));
     h.outcome(ProjectEnsureOutcome::Building { root: root.clone() });
     assert_text(call(&h.session, &root), &building_text(&root));
-    // A directory named tessera.db is not an index either.
+    // A directory named the index file is not an index either.
     std::fs::create_dir_all(database_path(&root)).unwrap();
     assert_text(call(&h.session, &root), &building_text(&root));
     assert_eq!(ensures(&h.builder).len(), 2);

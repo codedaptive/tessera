@@ -37,7 +37,7 @@ pub(crate) fn run_unlock(
     let project = (deps.resolve)(path, cwd);
     let failed = g.colors.paint(g.colors.red, g.err);
     if !(deps.initialized)(&project) {
-        return i32::from(writeln!(err, "{failed} CodeGraph not initialized in {}", project.display()).is_err());
+        return i32::from(writeln!(err, "{failed} Ting not initialized in {}", project.display()).is_err());
     }
     let written = match (deps.repair)(&project) {
         Ok(LockRepair::None { .. }) => {

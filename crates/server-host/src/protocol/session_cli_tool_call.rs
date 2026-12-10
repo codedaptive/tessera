@@ -14,10 +14,10 @@ impl Session {
     /// The `result` of `codegraph/cliToolCall {name, arguments, start, folder?}`, or the error to reply with (code,
     /// message, and the `errorName` for `data` when the error has one): a CLI command's tool call, answered from
     /// the index the server picks from the command's `start` (server spec rule 39, fourth bullet). A session that
-    /// is not the codegraph CLI's control connection is refused first, invalid request ("codegraph/cliToolCall is
-    /// only for the codegraph CLI"), before any param is read. Then `start` must be an absolute path
+    /// is not the ccting CLI's control connection is refused first, invalid request ("codegraph/cliToolCall is
+    /// only for the ccting CLI"), before any param is read. Then `start` must be an absolute path
     /// (`absolute_param`). The root is the nearest index at or above `start` initialized in the data folder the
-    /// optional string `folder` names (the CLI's raw `CODEGRAPH_DIR`; absent resolves per root as the CLI's would,
+    /// optional string `folder` names (the CLI's raw `CCTING_DIR`; absent resolves per root as the CLI's would,
     /// never from the server's own environment: `nearest_index_root_in`); none, then a start the registry's CLI
     /// index gate finds uncovered (start: the call's absolute `arguments.projectPath`, else the root; the gate is
     /// given the folder), is the error named `NOT_INITIALIZED`. The root stands as the command's launch directory:
@@ -33,7 +33,7 @@ impl Session {
         params: Option<&Value>,
     ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
         if !self.control_client {
-            let message = "codegraph/cliToolCall is only for the codegraph CLI".to_string();
+            let message = "codegraph/cliToolCall is only for the ccting CLI".to_string();
             return Err((ErrorCode::InvalidRequest, message, None));
         }
         let unnamed = |(code, message)| (code, message, None);

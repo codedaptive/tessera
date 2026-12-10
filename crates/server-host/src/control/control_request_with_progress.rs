@@ -1,4 +1,4 @@
-//! One request on the codegraph CLI's control connection to the machine server, handing over the progress reports
+//! One request on the ccting CLI's control connection to the machine server, handing over the progress reports
 //! the server streams before the reply.
 
 use super::reach_or_start_server;
@@ -10,7 +10,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 
 /// The failure when the connection ends, or sends what is not JSON, before the request's reply.
-const CLOSED_EARLY: &str = "the CodeGraph server closed the connection before answering";
+const CLOSED_EARLY: &str = "the Ting server closed the connection before answering";
 
 /// The notification that carries a write's event, as the fork streams it before the reply.
 const WRITE_EVENT: &str = "codegraph/indexWriteEvent";
@@ -20,7 +20,7 @@ const WRITE_EVENT: &str = "codegraph/indexWriteEvent";
 /// nowhere otherwise), each progress report the server sends before the reply handed to `progress` in order
 /// (`reply_with_progress`). The hello is the CLI's control hello: `control: 1` and no `launchDir` key, so the server
 /// makes a control session, and `tools: ""`, so the session has no allowlist whatever the server process's
-/// `CODEGRAPH_MCP_TOOLS` says. The answer has no timeout. Err: `reply_outcome`'s, or `Failed` with why the server
+/// `CCTING_MCP_TOOLS` says. The answer has no timeout. Err: `reply_outcome`'s, or `Failed` with why the server
 /// could not be reached or started, or `CLOSED_EARLY`.
 pub(super) fn control_request_with_progress(
     state_dir: &Path,

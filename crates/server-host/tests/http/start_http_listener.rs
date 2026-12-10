@@ -46,7 +46,7 @@ fn zit_with_no_record_the_port_recorded_is_the_port_the_listener_serves() {
     let response = read_http_response(&mut BufReader::new(client)).unwrap();
     assert_eq!(response.status, 405);
     assert_eq!(
-        find_header(&response.headers, "Codegraph-Server-Pid"),
+        find_header(&response.headers, "Ccting-Server-Pid"),
         Some(std::process::id().to_string().as_str())
     );
     listener.stop();

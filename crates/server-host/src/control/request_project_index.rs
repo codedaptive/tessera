@@ -12,7 +12,7 @@ use serde_json::json;
 use std::path::Path;
 
 /// The builder's `BuildAnswer` for a full rebuild of `root` in the data folder `folder` (the CLI's raw
-/// `CODEGRAPH_DIR`, the key left out when None) from the machine server of `state_dir`
+/// `CCTING_DIR`, the key left out when None) from the machine server of `state_dir`
 /// (`control_request_with_progress`, which reaches or starts it, its notices on stderr when `print_notices`): one
 /// `codegraph/indexWrite` `{op: "index", root, folder, quiet}` request, answered when the build is done; each
 /// progress report the server sends for the build reaches `progress`, in order, before the answer. `quiet` has the
@@ -36,9 +36,9 @@ pub fn request_project_index(
     control_request_with_progress(state_dir, "codegraph/indexWrite", "index", params, print_notices, progress)
         .and_then(|reply| routed_write_result(reply, "index"))
         .and_then(|result| serde_json::from_value(result)
-            .map_err(|_| ControlFailure::Failed("the CodeGraph server's index reply is not a build answer".to_string())))
+            .map_err(|_| ControlFailure::Failed("the Ting server's index reply is not a build answer".to_string())))
         .map_err(|failure| match failure {
             ControlFailure::Failed(message) => message,
-            ControlFailure::NotInitialized => format!("the CodeGraph server answered that {} is not initialized", root.display()),
+            ControlFailure::NotInitialized => format!("the Ting server answered that {} is not initialized", root.display()),
         })
 }

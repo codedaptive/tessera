@@ -5,7 +5,7 @@ mod integration {
     use std::path::Path;
 
     fn project_help_text() -> String {
-        format!("Usage: {PROGRAM_NAME} project [options] [command]\n\nList, seed, pin, unpin or unregister the projects CodeGraph manages\n\nOptions:\n  -h, --help                   display help for command\n\nCommands:\n  list [options]               List registered projects\n  seed <path>                  Give a worktree an index now, copied from its\n                               nearest sibling worktree that has one (exit 0\n                               indexed, 3 no sibling has one, 1 failed)\n  register [options] <folder>  Register a folder over a base (overlay unless\n                               --kind index; does not pin)\n  pin <path>                   Keep a project open in the CodeGraph MCP server\n                               (never idle-released)\n  unpin <path>                 Let a pinned project be idle-released again\n  remove <path>                Unregister a project (deletes nothing)\n  help [command]               display help for command\n")
+        format!("Usage: {PROGRAM_NAME} project [options] [command]\n\nList, seed, pin, unpin or unregister the projects Ting manages\n\nOptions:\n  -h, --help                   display help for command\n\nCommands:\n  list [options]               List registered projects\n  seed <path>                  Give a worktree an index now, copied from its\n                               nearest sibling worktree that has one (exit 0\n                               indexed, 3 no sibling has one, 1 failed)\n  register [options] <folder>  Register a folder over a base (overlay unless\n                               --kind index; does not pin)\n  pin <path>                   Keep a project open in the Ting MCP server\n                               (never idle-released)\n  unpin <path>                 Let a pinned project be idle-released again\n  remove <path>                Unregister a project (deletes nothing)\n  help [command]               display help for command\n")
     }
 
     fn run(args: &[&str], env: &ServeEnv) -> (i32, String, String) {
@@ -36,7 +36,7 @@ mod integration {
     #[test]
     fn zit_relative_state_dir_is_rejected_before_registry_access() {
         let env = ServeEnv { state_dir: Some("rel".into()), ..ServeEnv::default() };
-        assert_eq!(run(&["list"], &env), (1, String::new(), "error: CODEGRAPH_STATE_DIR must be an absolute path (it is \"rel\"); set it to an absolute path, or unset it to use $XDG_STATE_HOME/tessera or ~/.local/state/tessera.\n".into()));
+        assert_eq!(run(&["list"], &env), (1, String::new(), "error: CCTING_STATE_DIR must be an absolute path (it is \"rel\"); set it to an absolute path, or unset it to use $XDG_STATE_HOME/ccting or ~/.local/state/ccting.\n".into()));
     }
 
     use ::shared::test_support::TempDir;

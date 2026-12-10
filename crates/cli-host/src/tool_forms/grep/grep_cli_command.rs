@@ -21,7 +21,7 @@ pub struct GrepCliCommand;
 impl CliCommand for GrepCliCommand {
     /// What `grep_command` prints for the request's words, searched in one state of the index at the call's
     /// `index_root` (SPEC-codegraph-server rule 54), opened through the server's table in the request's data folder
-    /// (`folder`, its raw `CODEGRAPH_DIR`): exit 0 for an answer, zero hits and the guidance for an overlay layer not
+    /// (`folder`, its raw `CCTING_DIR`): exit 0 for an answer, zero hits and the guidance for an overlay layer not
     /// caught up over its base's new revision (rule 11) included; 1 with `✗` lines on stderr for bad arguments (plus
     /// the usage), a failed open, any other store error from the read, a bad pattern or scope, or a failed search. An
     /// answer ends with rule 53's and rule 56's lines: the

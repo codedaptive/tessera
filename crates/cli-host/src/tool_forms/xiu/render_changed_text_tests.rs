@@ -10,9 +10,9 @@ fn zut_render_changed_text() {
         ),
         (
             json!({"accepted": ["src/a.ts"],
-                   "refused": [{"path": "notes.txt", "reason": "Tessera does not index this kind of file."}],
+                   "refused": [{"path": "notes.txt", "reason": "Ting does not index this kind of file."}],
                    "changed": 0}),
-            "Accepted: src/a.ts\nRefused: notes.txt: Tessera does not index this kind of file.\nChanged: 0\n",
+            "Accepted: src/a.ts\nRefused: notes.txt: Ting does not index this kind of file.\nChanged: 0\n",
         ),
         (
             json!({"accepted": [], "refused": [{"path": "a", "reason": "r1"}, {"path": "b", "reason": "r2"}], "changed": 0,

@@ -1,5 +1,5 @@
-//! `<program> botlink` (also invoked as `<program>-botLink`): mootx01's botLink for Tessera (spec item 23). One
-//! process per MCP operation (`ping`, `list`, `call`, `rpc`) against the one Tessera server on this machine,
+//! `<program> botlink` (also invoked as `<program>-botLink`): mootx01's botLink for Ting (spec item 23). One
+//! process per MCP operation (`ping`, `list`, `call`, `rpc`) against the one Ting server on this machine,
 //! reached on its local socket (a named pipe on Windows) or, with `--http`, over MCP streamable HTTP on 127.0.0.1,
 //! with exactly one JSON value on stdout, for agents that cannot hold an MCP connection.
 

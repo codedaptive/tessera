@@ -53,7 +53,7 @@ fn the_four_verbs_parse() {
 #[test]
 fn socket_is_taken_from_anywhere_after_the_verb() {
     // An absolute local address on each platform: a socket path, or a pipe name on Windows.
-    let address = if cfg!(windows) { r"\\.\pipe\codegraph-server-0123456789abcdef" } else { "/tmp/s.sock" };
+    let address = if cfg!(windows) { r"\\.\pipe\ccting-server-0123456789abcdef" } else { "/tmp/s.sock" };
     let want = Some(PathBuf::from(address));
     assert_eq!(parse(&["ping", "--socket", address]).unwrap().socket, want);
     assert_eq!(

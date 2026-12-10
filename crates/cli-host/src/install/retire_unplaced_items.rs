@@ -8,8 +8,9 @@ use std::io::Write;
 use std::path::Path;
 
 /// Removes, by uninstall's rules (`remove_item`), every recorded link, since install places none, and, when this
-/// install placed the binary at `placed`, every recorded binary at another path that no recorded MCP entry runs.
-/// With `placed` None the recorded binaries stay: the binary the harnesses run may be one of them. An item now gone
+/// install placed the binary at `placed`, every recorded binary at another path that no recorded MCP entry or login
+/// service runs. With `placed` None the recorded binaries stay: the binary the harnesses run may be one of them. A
+/// recorded login service is never retired here. An item now gone
 /// is dropped from the manifest, which is saved when any was; one left on disk (changed since install) keeps its
 /// record, as does one whose removal failed, whose message is in the returned error (the other items still run).
 pub(super) fn retire_unplaced_items(
@@ -37,15 +38,15 @@ pub(super) fn retire_unplaced_items(
     }
 }
 
-/// A binary an MCP entry runs is held: the entry records its command as the path's display string.
+/// A binary an MCP entry or the login service runs is held: each records its command as the path's display string.
 fn is_unplaced(item: &ManifestItem, placed: Option<&Path>, items: &[ManifestItem]) -> bool {
     match item.kind {
         ItemKind::Link => true,
         ItemKind::Binary => {
             let command = item.path.display().to_string();
-            let held = items.iter().any(|other| other.kind == ItemKind::Mcp && other.command.as_deref() == Some(command.as_str()));
+            let held = items.iter().any(|other| matches!(other.kind, ItemKind::Mcp | ItemKind::Service) && other.command.as_deref() == Some(command.as_str()));
             placed.is_some_and(|placed| item.path != placed) && !held
         }
-        ItemKind::Skill | ItemKind::Mcp | ItemKind::Dir => false,
+        ItemKind::Skill | ItemKind::Mcp | ItemKind::Dir | ItemKind::Service => false,
     }
 }

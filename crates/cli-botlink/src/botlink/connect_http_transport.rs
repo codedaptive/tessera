@@ -11,11 +11,11 @@ use std::path::Path;
 /// A transport on an HTTP session of the machine server, or the failure to report (exit 1). The server is the
 /// one at `target`: the URL given (never started), or `/mcp` on the port recorded by the server of the state
 /// dir `env` names, found or started first as the socket road does (`recorded_http_url`). The session is
-/// opened with an `initialize` POST whose `Codegraph-Launch-Dir` (`launch_dir`) and `Codegraph-Tools` (this
-/// process's `CODEGRAPH_MCP_TOOLS`, empty when unset) carry what `connect_bot_transport`'s hello carries, so
+/// opened with an `initialize` POST whose `Ccting-Launch-Dir` (`launch_dir`) and `Ccting-Tools` (this
+/// process's `CCTING_MCP_TOOLS`, empty when unset) carry what `connect_bot_transport`'s hello carries, so
 /// the session has the same anchor, no focus and the same allowlist. The reply's `serverInfo.version` must be
 /// exactly this release, as the socket hello's must: another version is refused with `other_version_refusal`,
-/// and a reply naming none is no Tessera server's. Each frame is then POSTed with the `Mcp-Session-Id` the
+/// and a reply naming none is no Ting server's. Each frame is then POSTed with the `Mcp-Session-Id` the
 /// server issued: 200 is the JSON reply, 202 (a notification) `Ok(None)`, any other status an error naming it.
 /// A frame whose `method` is `initialize` is not sent but refused with an error: the server would open a second
 /// session for it that nothing ends, and this transport already holds its own. Every POST
@@ -38,8 +38,8 @@ pub fn connect_http_transport(
         &url,
         "POST",
         vec![
-            ("Codegraph-Launch-Dir".to_string(), launch_dir.to_string_lossy().into_owned()),
-            ("Codegraph-Tools".to_string(), env.tools.clone().unwrap_or_default()),
+            ("Ccting-Launch-Dir".to_string(), launch_dir.to_string_lossy().into_owned()),
+            ("Ccting-Tools".to_string(), env.tools.clone().unwrap_or_default()),
         ],
         json!({
             "jsonrpc": "2.0",
@@ -53,7 +53,7 @@ pub fn connect_http_transport(
         })
         .to_string(),
     )
-    .map_err(|e| format!("no Tessera server answered on {endpoint} ({e})"))?;
+    .map_err(|e| format!("no Ting server answered on {endpoint} ({e})"))?;
     // The guard exists as soon as the server has issued an id, so a reply that then fails still ends it.
     let session = find_header(&response.headers, "Mcp-Session-Id").map(|id| HttpSession {
         id: id.to_string(),
@@ -61,13 +61,13 @@ pub fn connect_http_transport(
     });
     let reply = json_reply(&response, &endpoint)?;
     let Some(session) = session else {
-        return Err(format!("the Tessera server on {endpoint} issued no Mcp-Session-Id"));
+        return Err(format!("the Ting server on {endpoint} issued no Mcp-Session-Id"));
     };
     let version = env!("CARGO_PKG_VERSION");
     match reply.pointer("/result/serverInfo/version").and_then(Value::as_str) {
         Some(theirs) if theirs == version => {}
         Some(theirs) => return Err(other_version_refusal(&endpoint, theirs, version)),
-        None => return Err(format!("no Tessera server answered on {endpoint}")),
+        None => return Err(format!("no Ting server answered on {endpoint}")),
     }
     let url = session.url.clone();
     let id_header = session.id_header();
@@ -81,7 +81,7 @@ pub fn connect_http_transport(
                 Err("botlink --http opens its own session, so an initialize frame is refused".to_string())
             } else {
                 mcp_exchange(&url, "POST", id_header.clone(), frame.to_string())
-                    .map_err(|e| format!("cannot reach the Tessera server on {endpoint}: {e}"))
+                    .map_err(|e| format!("cannot reach the Ting server on {endpoint}: {e}"))
                     .and_then(|response| match response.status {
                         202 => Ok(None),
                         _ => json_reply(&response, &endpoint).map(Some),
@@ -99,10 +99,10 @@ pub fn connect_http_transport(
 fn json_reply(response: &HttpResponse, endpoint: &str) -> Result<Value, String> {
     if response.status != 200 {
         return Err(format!(
-            "the Tessera server on {endpoint} answered HTTP status {}",
+            "the Ting server on {endpoint} answered HTTP status {}",
             response.status
         ));
     }
     serde_json::from_slice(&response.body)
-        .map_err(|_| format!("the Tessera server's reply on {endpoint} is not JSON"))
+        .map_err(|_| format!("the Ting server's reply on {endpoint} is not JSON"))
 }

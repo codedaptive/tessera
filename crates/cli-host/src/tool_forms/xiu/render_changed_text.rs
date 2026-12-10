@@ -1,4 +1,4 @@
-//! `render_changed_text`: `codegraph_changed`'s JSON answer as the lines `<program> changed` prints.
+//! `render_changed_text`: `changed`'s JSON answer as the lines `<program> changed` prints.
 
 use super::xiu_state_lines::xiu_state_lines;
 use serde_json::Value;

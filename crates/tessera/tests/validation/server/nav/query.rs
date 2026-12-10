@@ -1,6 +1,6 @@
 //! Query through the binary, against the shared indexed fixture.
 
-use super::support::{fixture, masked, tessera, Outcome};
+use super::support::{fixture, masked, ccting, Outcome};
 use crate::process_slot::process_slot;
 use serde_json::Value;
 use ::cli_support::UNICODE_GLYPHS;
@@ -111,17 +111,17 @@ fn validation_search_error_is_reported_on_stderr() {
 fn validation_uninitialized_project_is_reported_on_stderr() {
     let _slot = process_slot(false);
     let tmp = TempDir::new("nav-query-uninitialized");
-    let r = tessera(&tmp.path, &tmp.join("state"), &[], &["query", "util"]);
+    let r = ccting(&tmp.path, &tmp.join("state"), &[], &["query", "util"]);
     assert_eq!(r.code, 1, "{r:?}");
     assert_eq!(r.out, "");
-    assert_eq!(r.err, format!("✗ CodeGraph not initialized in {}\n", tmp.path.display()));
+    assert_eq!(r.err, format!("✗ Ting not initialized in {}\n", tmp.path.display()));
 }
 
 #[test]
 fn validation_query_help_is_printed_without_an_index() {
     let _slot = process_slot(false);
     let tmp = TempDir::new("nav-query-help");
-    let r = tessera(&tmp.path, &tmp.join("state"), &[], &["query", "-h"]);
+    let r = ccting(&tmp.path, &tmp.join("state"), &[], &["query", "-h"]);
     assert_eq!((r.code, r.err.as_str()), (0, ""), "{r:?}");
     assert!(r.out.contains("query [options] <search>"), "{r:?}");
     assert!(r.out.contains("Search for symbols in the codebase"), "{r:?}");

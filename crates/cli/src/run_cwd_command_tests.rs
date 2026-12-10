@@ -10,7 +10,7 @@ fn zut_unknown_word_returns_none_without_output() {
     let mut err = Vec::new();
 
     assert_eq!(
-        run_cwd_command("bogus", &[], Path::new("/tessera-run-cwd-command-tests-no-index"), &ASCII_GLYPHS, &mut out, &mut err),
+        run_cwd_command("bogus", &[], Path::new("/ccting-run-cwd-command-tests-no-index"), &ASCII_GLYPHS, &mut out, &mut err),
         None
     );
     assert!(out.is_empty());
@@ -23,7 +23,7 @@ fn zut_version_prints_the_workspace_version_and_build_commit() {
     let mut err = Vec::new();
 
     assert_eq!(
-        run_cwd_command("version", &[], Path::new("/tessera-run-cwd-command-tests-no-index"), &ASCII_GLYPHS, &mut out, &mut err),
+        run_cwd_command("version", &[], Path::new("/ccting-run-cwd-command-tests-no-index"), &ASCII_GLYPHS, &mut out, &mut err),
         Some(0)
     );
     let out = String::from_utf8(out).unwrap();
@@ -37,7 +37,7 @@ fn zut_version_flag_discards_following_arguments() {
     let mut err = Vec::new();
 
     assert_eq!(
-        run_cwd_command("--version", &["extra".to_string()], Path::new("/tessera-run-cwd-command-tests-no-index"), &ASCII_GLYPHS, &mut out, &mut err),
+        run_cwd_command("--version", &["extra".to_string()], Path::new("/ccting-run-cwd-command-tests-no-index"), &ASCII_GLYPHS, &mut out, &mut err),
         Some(0)
     );
     let out = String::from_utf8(out).unwrap();

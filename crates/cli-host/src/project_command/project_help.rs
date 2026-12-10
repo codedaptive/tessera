@@ -7,7 +7,7 @@ use ::shared::PROGRAM_NAME;
 /// the continuation lines under the description column.
 const PROJECT_HELP_BODY: [&str; 19] = [
     "",
-    "List, seed, pin, unpin or unregister the projects CodeGraph manages",
+    "List, seed, pin, unpin or unregister the projects Ting manages",
     "",
     "Options:",
     "  -h, --help                   display help for command",
@@ -19,7 +19,7 @@ const PROJECT_HELP_BODY: [&str; 19] = [
     "                               indexed, 3 no sibling has one, 1 failed)",
     "  register [options] <folder>  Register a folder over a base (overlay unless",
     "                               --kind index; does not pin)",
-    "  pin <path>                   Keep a project open in the CodeGraph MCP server",
+    "  pin <path>                   Keep a project open in the Ting MCP server",
     "                               (never idle-released)",
     "  unpin <path>                 Let a pinned project be idle-released again",
     "  remove <path>                Unregister a project (deletes nothing)",
@@ -55,7 +55,7 @@ pub(crate) fn project_help(subcommand: Option<&str>) -> String {
              registered over\n  --kind <kind>  overlay or index (default: overlay)\n  -h, --help     display help \
              for command\n"
         ),
-        Some("pin") => leaf("pin", "Keep a project open in the CodeGraph MCP server (never idle-released)"),
+        Some("pin") => leaf("pin", "Keep a project open in the Ting MCP server (never idle-released)"),
         Some("unpin") => leaf("unpin", "Let a pinned project be idle-released again"),
         Some("remove") => leaf("remove", "Unregister a project (deletes nothing)"),
         _ => format!("Usage: {PROGRAM_NAME} project [options] [command]\n{}", PROJECT_HELP_BODY.join("\n")),

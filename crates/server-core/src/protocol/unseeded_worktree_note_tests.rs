@@ -10,5 +10,5 @@ fn unseeded_note_preserves_the_requested_path_and_uses_the_program_name_only_in_
     let note = unseeded_worktree_note(path, root);
     assert_eq!(note, worktree_text(path, root));
     assert!(note.contains(&format!("'{PROGRAM_NAME} init'")));
-    assert!(note.contains("next codegraph call"));
+    assert!(note.contains("next Ting call"));
 }

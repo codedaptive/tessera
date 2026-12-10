@@ -8,9 +8,9 @@ mod integration {
     #[test]
     fn a_missing_directory_is_an_error_and_starts_no_builder() {
         let (mut out, mut err) = (Vec::new(), Vec::new());
-        let (state_dir, cwd) = (Path::new("/nonexistent-tessera-seed/state"), Path::new("/"));
-        let status = run_project_seed(state_dir, cwd, "/nonexistent-tessera-seed/x", None, &ASCII_GLYPHS, &mut out, &mut err);
+        let (state_dir, cwd) = (Path::new("/nonexistent-ccting-seed/state"), Path::new("/"));
+        let status = run_project_seed(state_dir, cwd, "/nonexistent-ccting-seed/x", None, &ASCII_GLYPHS, &mut out, &mut err);
         let printed = (status, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap());
-        assert_eq!(printed, (1, String::new(), "[ERR] No such directory: /nonexistent-tessera-seed/x\n".to_string()));
+        assert_eq!(printed, (1, String::new(), "[ERR] No such directory: /nonexistent-ccting-seed/x\n".to_string()));
     }
 }

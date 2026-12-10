@@ -42,7 +42,7 @@ fn zit_requests_are_answered_in_turn_until_close_and_each_stamps_activity() {
         let mut answered = Vec::new();
         for _ in &expected {
             let response = read_http_response(&mut reader).unwrap();
-            assert_eq!(find_header(&response.headers, "Codegraph-Server-Pid"), Some("4242"), "{sent:?}");
+            assert_eq!(find_header(&response.headers, "Ccting-Server-Pid"), Some("4242"), "{sent:?}");
             answered.push((response.status, find_header(&response.headers, "Connection").map(String::from)));
         }
         let expected: Vec<_> = expected.into_iter().map(|(s, c)| (s, c.map(String::from))).collect();
@@ -70,7 +70,7 @@ fn zit_a_refused_client_still_sending_reads_the_whole_refusal_then_eof() {
     let response = read_http_response(&mut reader).unwrap();
     assert_eq!(response.status, 411);
     assert_eq!(find_header(&response.headers, "Connection"), Some("close"));
-    assert_eq!(find_header(&response.headers, "Codegraph-Server-Pid"), Some("4242"));
+    assert_eq!(find_header(&response.headers, "Ccting-Server-Pid"), Some("4242"));
     assert_eq!(reader.read(&mut [0]).unwrap(), 0, "the server closed with an EOF, not a reset");
     server.join().unwrap().unwrap();
 }

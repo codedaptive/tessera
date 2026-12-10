@@ -1,5 +1,5 @@
 //! `<program> botlink` as a cloud agent runs it: the real binary, one process per operation, against a
-//! real machine server. The server runs in this test process with the fake `codegraph_explore` tool
+//! real machine server. The server runs in this test process with the fake `explore` tool
 //! (so an answer needs no index), in a state dir of the test's own, so the machine's own server is never
 //! touched; one test has the binary start its own server, which serves the tools lane's tools. Stdout
 //! must be exactly one JSON line (or nothing), whatever the outcome.
@@ -18,7 +18,7 @@ use ::server_core::projects::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ToolRegistry;
 
-/// A machine server of this release for `state`, in this process, serving the fake `codegraph_explore`.
+/// A machine server of this release for `state`, in this process, serving the fake `explore`.
 fn start_server(state: &Path) -> Daemon {
     std::fs::create_dir_all(state).unwrap();
     let mut registry = ToolRegistry::new();
@@ -41,12 +41,13 @@ fn run(
         .args(args)
         .current_dir(cwd)
         .env("CODEGRAPH_STATE_DIR", state)
-        .env_remove("CODEGRAPH_MCP_TOOLS")
+        .env("CCTING_STATE_DIR", state)
+        .env_remove("CCTING_MCP_TOOLS")
         .envs(extra.iter().copied())
         .stdin(Stdio::null())
         .stderr(Stdio::null())
         .output()
-        .expect("run tessera");
+        .expect("run ccting");
     let text = String::from_utf8(out.stdout).unwrap();
     let code = out.status.code().unwrap_or(-1);
     if text.is_empty() {
@@ -59,7 +60,7 @@ fn run(
     )
 }
 
-fn tessera() -> PathBuf {
+fn ccting() -> PathBuf {
     PathBuf::from(env!("CARGO_BIN_EXE_ccting"))
 }
 
@@ -72,7 +73,7 @@ fn validation_ping_list_call_and_rpc_reach_the_machine_server() {
     let bot = |args: &[&str], extra: &[(&str, &str)]| {
         let mut all = vec!["botlink"];
         all.extend_from_slice(args);
-        run(&tessera(), &all, &r.repo(), &state, extra)
+        run(&ccting(), &all, &r.repo(), &state, extra)
     };
 
     let (code, out) = bot(&["ping"], &[]);
@@ -86,10 +87,10 @@ fn validation_ping_list_call_and_rpc_reach_the_machine_server() {
     let (code, out) = bot(&["list"], &[]);
     assert_eq!(code, 0);
     let out = out.unwrap();
-    assert_eq!(out["tools"][0]["name"], json!("codegraph_explore"));
+    assert_eq!(out["tools"][0]["name"], json!("explore"));
     assert_eq!(out["tools"][0]["inputSchema"]["type"], json!("object"));
     // The allowlist of the botlink process applies, as for any client.
-    let (_, out) = bot(&["list"], &[("CODEGRAPH_MCP_TOOLS", "node")]);
+    let (_, out) = bot(&["list"], &[("CCTING_MCP_TOOLS", "node")]);
     assert_eq!(out.unwrap(), json!({"tools": []}));
 
     let (code, out) = bot(&["call", "explore", r#"{"projectPath":"src/app"}"#], &[]);
@@ -101,7 +102,7 @@ fn validation_ping_list_call_and_rpc_reach_the_machine_server() {
     let echoed: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(echoed["projectPath"], json!(r.repo().join("src/app")));
 
-    let (code, out) = bot(&["call", "codegraph_explore"], &[]);
+    let (code, out) = bot(&["call", "explore"], &[]);
     assert_eq!(code, 0);
     assert_eq!(
         out.unwrap(),
@@ -117,7 +118,7 @@ fn validation_ping_list_call_and_rpc_reach_the_machine_server() {
     assert_eq!(out["id"], json!(5));
     assert_eq!(
         out["result"]["tools"][0]["name"],
-        json!("codegraph_explore")
+        json!("explore")
     );
     daemon.stop();
 }
@@ -137,7 +138,7 @@ fn validation_a_non_local_address_is_refused_with_64_and_nothing_starts() {
         &["botlink", "list", "--socket", "10.0.0.1:4242"],
         &["botlink", "call", "explore", "--http", "http://example.com"],
     ] {
-        let (code, out) = run(&tessera(), args, &r.repo(), &state, &[]);
+        let (code, out) = run(&ccting(), args, &r.repo(), &state, &[]);
         assert_eq!(code, 64, "{args:?}");
         assert_eq!(out.unwrap()["ok"], json!(false), "{args:?}");
     }
@@ -151,7 +152,7 @@ fn validation_a_link_named_program_botlink_starts_the_machine_server_when_none_r
     let r = crate::repo::Repo::new("botlink-argv0");
     let state = r.dir.join("state");
     let link = r.dir.join(format!("{}-botLink", shared::PROGRAM_NAME));
-    std::os::unix::fs::symlink(tessera(), &link).unwrap();
+    std::os::unix::fs::symlink(ccting(), &link).unwrap();
     let _server = StopServer {
         state: state.clone(),
         created: SystemTime::now(),
@@ -167,7 +168,8 @@ fn validation_a_link_named_program_botlink_starts_the_machine_server_when_none_r
     let out = out.unwrap();
     let tools = out["tools"].as_array().unwrap();
     assert_eq!(tools.len(), 1, "{out}");
-    assert_eq!(tools[0]["name"], json!("codegraph_explore"));
+    // Bridge until the tools lane's rename lands: its explore is listed as `codegraph_explore` or `explore`.
+    assert!(["explore", "codegraph_explore"].map(|name| json!(name)).contains(&tools[0]["name"]), "{out}");
     assert!(!tools[0]["description"].as_str().unwrap().is_empty());
     assert!(tools[0]["inputSchema"].is_object());
     assert_eq!(tools[0]["inputSchema"]["type"], json!("object"));

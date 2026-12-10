@@ -127,7 +127,7 @@ fn socket_at(tokens: &[String], i: usize) -> Result<Option<(String, usize)>, Str
     Ok(Some((path.clone(), 2)))
 }
 
-/// The checked `--socket` path and `--http` choice: a value naming anything but the Tessera server on this
+/// The checked `--socket` path and `--http` choice: a value naming anything but the Ting server on this
 /// machine is the usage error.
 fn checked_address(
     socket: Option<String>,
@@ -138,7 +138,7 @@ fn checked_address(
         Some(raw) => Some(local_socket_address(&raw).ok_or_else(|| {
             format!(
                 "'--socket' must be the path of a local Unix socket (an absolute path, or unix:<absolute \
-                 path>): botlink talks only to the Tessera server on this machine; got '{raw}'"
+                 path>): botlink talks only to the Ting server on this machine; got '{raw}'"
             )
         })?),
     };
@@ -147,8 +147,8 @@ fn checked_address(
         Some(None) => Some(BotHttp::Recorded),
         Some(Some(raw)) => Some(LocalHttpUrl::parse(&raw).map(BotHttp::Url).ok_or_else(|| {
             format!(
-                "'--http' must be a URL of the Tessera server on this machine (http://127.0.0.1[:<port>][/<path>] \
-                 or http://localhost[:<port>][/<path>]): botlink talks only to the Tessera server on this \
+                "'--http' must be a URL of the Ting server on this machine (http://127.0.0.1[:<port>][/<path>] \
+                 or http://localhost[:<port>][/<path>]): botlink talks only to the Ting server on this \
                  machine; got '{raw}'"
             )
         })?),

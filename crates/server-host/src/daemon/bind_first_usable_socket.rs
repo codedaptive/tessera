@@ -49,7 +49,7 @@ pub fn bind_first_usable_socket(
 
 fn relocating(from: &Path, to: &Path, why: &std::io::Error) {
     eprintln!(
-        "[CodeGraph daemon] Socket {} unusable ({why}); relocating to {}.",
+        "[Ting daemon] Socket {} unusable ({why}); relocating to {}.",
         from.display(),
         to.display()
     );

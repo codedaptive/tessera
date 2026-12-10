@@ -12,14 +12,14 @@ mod integration {
         let shared = test_shared();
         let initialize = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}}).to_string();
         let opened = answer_mcp_post(
-            &request("POST", "/mcp", &[JSON, ("Codegraph-Tools", "status")], &initialize),
+            &request("POST", "/mcp", &[JSON, ("Ccting-Tools", "status")], &initialize),
             &shared,
         );
         assert_eq!(opened.status, 200);
         assert_eq!(find_header(&opened.headers, "Content-Type"), Some("application/json"));
         let reply: Value = serde_json::from_slice(&opened.body).unwrap();
         assert_eq!(reply["id"], 1);
-        assert_eq!(reply["result"]["serverInfo"]["name"], "codegraph");
+        assert_eq!(reply["result"]["serverInfo"]["name"], "ccting");
         let id = find_header(&opened.headers, "Mcp-Session-Id").unwrap().to_string();
         assert_eq!(id.len(), 32);
 
@@ -27,8 +27,8 @@ mod integration {
         let list = r#"{"jsonrpc":"2.0","id":3,"method":"tools/list"}"#;
         let notification = r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#;
         let batch = r#"[{"jsonrpc":"2.0","id":4,"method":"ping"}]"#;
-        // The later Codegraph-Tools header names explore; the session keeps the status allowlist it opened with.
-        let later = [JSON, ("Mcp-Session-Id", id.as_str()), ("Codegraph-Tools", "explore")];
+        // The later Ccting-Tools header names explore; the session keeps the status allowlist it opened with.
+        let later = [JSON, ("Mcp-Session-Id", id.as_str()), ("Ccting-Tools", "explore")];
         // The media type gates every POST before any session check, with or without a valid session id.
         let session = ("Mcp-Session-Id", id.as_str());
         for (headers, body, status, expected) in [
@@ -53,6 +53,6 @@ mod integration {
         let tools = answer_mcp_post(&request("POST", "/mcp", &later, list), &shared);
         let tools: Value = serde_json::from_slice(&tools.body).unwrap();
         let names: Vec<_> = tools["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].clone()).collect();
-        assert_eq!(names, vec![json!("codegraph_status")]);
+        assert_eq!(names, vec![json!("status")]);
     }
 }

@@ -17,7 +17,8 @@ impl StopServer {
             .args(["daemon", "--stop"])
             .current_dir(&self.repo)
             .env("CODEGRAPH_STATE_DIR", &self.state)
-            .env_remove("CODEGRAPH_MCP_TOOLS")
+            .env("CCTING_STATE_DIR", &self.state)
+            .env_remove("CCTING_MCP_TOOLS")
             .stdin(Stdio::null())
             .output()
             .expect("run daemon --stop")
@@ -30,7 +31,8 @@ impl Drop for StopServer {
             .args(["daemon", "--stop"])
             .current_dir(&self.repo)
             .env("CODEGRAPH_STATE_DIR", &self.state)
-            .env_remove("CODEGRAPH_MCP_TOOLS")
+            .env("CCTING_STATE_DIR", &self.state)
+            .env_remove("CCTING_MCP_TOOLS")
             .stdin(Stdio::null())
             .output();
     }
@@ -51,7 +53,8 @@ fn zit_botlink_starts_server_for_ping() {
             .args(args)
             .current_dir(&server.repo)
             .env("CODEGRAPH_STATE_DIR", &server.state)
-            .env_remove("CODEGRAPH_MCP_TOOLS")
+            .env("CCTING_STATE_DIR", &server.state)
+            .env_remove("CCTING_MCP_TOOLS")
             .stdin(Stdio::null())
             .output()
             .expect("run botlink ping");

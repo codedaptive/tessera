@@ -20,8 +20,8 @@ fn zut_render_symbols_in_text() {
             "a.ts\nhash h3\nStale: a.ts\n",
         ),
         (
-            json!({"file": "notes.txt", "hash": "h4", "not_indexed": "Tessera does not index this kind of file.", "symbols": []}),
-            "notes.txt\nhash h4\nTessera does not index this kind of file.\n",
+            json!({"file": "notes.txt", "hash": "h4", "not_indexed": "Ting does not index this kind of file.", "symbols": []}),
+            "notes.txt\nhash h4\nTing does not index this kind of file.\n",
         ),
         (
             json!({"file": "nope.ts", "symbols": [], "not_found": "No file \"nope.ts\" in /r."}),

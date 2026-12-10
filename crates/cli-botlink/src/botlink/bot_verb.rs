@@ -9,7 +9,7 @@ pub enum BotVerb {
     Ping,
     /// The server's `tools/list` result, every page in one `tools` array.
     List,
-    /// One `tools/call` of `tool` (given with or without `codegraph_`) with `arguments`, a JSON object.
+    /// One `tools/call` of the tool named `tool` with `arguments`, a JSON object.
     Call { tool: String, arguments: Value },
     /// One raw JSON-RPC frame: the command line's, or None to read it from stdin.
     Rpc { frame: Option<String> },

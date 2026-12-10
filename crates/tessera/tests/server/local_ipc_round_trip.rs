@@ -22,7 +22,7 @@ fn local_ipc_round_trip() {
     #[cfg(windows)]
     {
         let name = bound.to_str().unwrap();
-        let suffix = name.strip_prefix(r"\\.\pipe\codegraph-server-").unwrap();
+        let suffix = name.strip_prefix(r"\\.\pipe\ccting-server-").unwrap();
         assert_eq!(suffix.len(), 16);
         assert!(suffix.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
     }

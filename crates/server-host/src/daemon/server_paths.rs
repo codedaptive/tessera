@@ -17,7 +17,7 @@ pub struct ServerPaths {
     pub log_file: PathBuf,
     /// `<state>/http-port`: the port the server serves MCP over HTTP on, recorded once. The server records the
     /// port it binds on its first start when none is recorded; an existing record is used as it is. Spec item 20
-    /// lets whichever needs the port first record it, install included; here only the server writes it. Botlink
+    /// lets whichever needs the port first record it: install records it too, through `pick_free_port`. Botlink
     /// and `<program> daemon` read it.
     pub http_port_file: PathBuf,
     /// The socket paths to bind and to connect, most preferred first.

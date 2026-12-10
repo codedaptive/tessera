@@ -13,7 +13,7 @@ fn zut_peers_from_headers_maps_each_header_by_the_hello_rules() {
         ("focus a,b", None, Some("a,b"), None, peers(None, Some(&["a", "b"]), None)),
         ("focus trimmed, empties dropped", None, Some(" a , ,b "), None, peers(None, Some(&["a", "b"]), None)),
         ("focus too many", None, Some(&too_many), None, peers(None, None, None)),
-        ("tools one", None, None, Some("codegraph_explore"), peers(None, None, Some("codegraph_explore"))),
+        ("tools one", None, None, Some("explore"), peers(None, None, Some("explore"))),
         ("tools told blank: no allowlist", None, None, Some(""), peers(None, None, Some(""))),
     ];
     for (name, launch_dir, focus, tools, want) in rows {

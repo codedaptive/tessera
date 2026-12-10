@@ -6,8 +6,8 @@ fn zut_render_parse_check_text() {
     let rows = [
         (json!({"parses": true}), "parses\n"),
         (
-            json!({"parses": false, "errors": [], "unsupported": "Tessera does not parse this kind of file."}),
-            "no check: Tessera does not parse this kind of file.\n",
+            json!({"parses": false, "errors": [], "unsupported": "Ting does not parse this kind of file."}),
+            "no check: Ting does not parse this kind of file.\n",
         ),
         (
             json!({"parses": false, "errors": [

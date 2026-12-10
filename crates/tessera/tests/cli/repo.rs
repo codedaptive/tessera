@@ -11,7 +11,7 @@ pub(crate) struct Repo {
 
 impl Repo {
     pub(crate) fn new(tag: &str) -> Repo {
-        let raw = std::env::temp_dir().join(format!("tessera-cli-{tag}-{}", std::process::id()));
+        let raw = std::env::temp_dir().join(format!("ccting-cli-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&raw);
         std::fs::create_dir_all(raw.join("repo/src/app")).unwrap();
         let dir = std::fs::canonicalize(&raw).unwrap();

@@ -12,8 +12,8 @@ use std::time::Duration;
 /// lock, which a wedged thread may hold.
 pub fn kill_wedged_process(pid: u32, stalled: Duration) {
     let note = format!(
-        "[CodeGraph] Unresponsive for ~{}s; killing the wedged process so a fresh one can start. Disable with \
-         CODEGRAPH_NO_WATCHDOG=1.\n",
+        "[Ting] Unresponsive for ~{}s; killing the wedged process so a fresh one can start. Disable with \
+         CCTING_NO_WATCHDOG=1.\n",
         stalled.as_secs()
     );
     #[cfg(unix)]

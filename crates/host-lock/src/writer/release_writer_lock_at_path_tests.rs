@@ -1,4 +1,5 @@
 use super::release_writer_lock_at_path;
+use ::store::location::DEFAULT_CODEGRAPH_DIR;
 use super::test_project::project;
 
 fn ours() -> String {
@@ -36,7 +37,7 @@ fn selected_db_keeps_a_record_that_is_not_ours_and_ignores_a_missing_path() {
 #[test]
 fn selected_db_never_removes_the_default_lock_of_the_same_project() {
     let (_tmp, root) = project("selected-release-default", "p");
-    let default_path = root.join(".codegraph/writer.pid");
+    let default_path = root.join(DEFAULT_CODEGRAPH_DIR).join("writer.pid");
     let pid_path = root.join("data/writer.pid");
     std::fs::create_dir_all(pid_path.parent().unwrap()).unwrap();
     std::fs::write(&default_path, ours()).unwrap();

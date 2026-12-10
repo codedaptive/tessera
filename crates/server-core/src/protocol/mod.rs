@@ -27,6 +27,7 @@ mod session_call_new;
 mod session_call_with_cli_folder;
 mod session_call_with_cli_index_root;
 mod session_call_with_fresh_sync;
+mod session_call_with_savings;
 mod tool;
 mod tool_call;
 mod tool_content;
@@ -38,6 +39,7 @@ mod tool_registry_cli_command_names;
 mod tool_registry_cli_index_gate;
 mod tool_registry_get;
 mod tool_registry_listed_definitions;
+mod tool_registry_resolve;
 mod tool_registry_new;
 mod tool_registry_register;
 mod tool_registry_register_cli_command;
@@ -102,6 +104,8 @@ mod session_call_with_cli_index_root_tests;
 #[cfg(test)]
 mod session_call_with_fresh_sync_tests;
 #[cfg(test)]
+mod session_call_with_savings_tests;
+#[cfg(test)]
 mod insert_bounded_tests;
 #[cfg(test)]
 mod tool_call_tests;
@@ -119,6 +123,8 @@ mod tool_registry_cli_command_names_tests;
 mod tool_registry_cli_index_gate_tests;
 #[cfg(test)]
 mod tool_registry_get_tests;
+#[cfg(test)]
+mod tool_registry_resolve_tests;
 #[cfg(test)]
 mod tool_registry_listed_definitions_tests;
 #[cfg(test)]

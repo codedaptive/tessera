@@ -45,11 +45,11 @@ pub struct FailingTool;
 
 impl Tool for FailingTool {
     fn name(&self) -> &str {
-        "codegraph_fail"
+        "fail"
     }
 
     fn definition(&self) -> Value {
-        json!({"name": "codegraph_fail", "description": "Fails.", "inputSchema": {"type": "object", "properties": {}}})
+        json!({"name": "fail", "description": "Fails.", "inputSchema": {"type": "object", "properties": {}}})
     }
 
     fn call(&self, _call: &ToolCall) -> Result<ToolResult, String> {

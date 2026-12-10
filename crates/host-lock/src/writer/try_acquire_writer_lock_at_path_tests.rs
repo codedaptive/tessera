@@ -1,4 +1,5 @@
 use super::test_project::project;
+use ::store::location::DEFAULT_CODEGRAPH_DIR;
 use super::try_acquire_writer_lock_at_path;
 #[cfg(unix)]
 use super::read_index_identity_at_database;
@@ -57,7 +58,7 @@ fn selected_db_takes_the_given_pid_path_and_stamps_the_supplied_identity() {
     let on_disk: WriterLockInfo =
         serde_json::from_str(&std::fs::read_to_string(&pid_path).unwrap()).unwrap();
     assert_eq!(on_disk, info);
-    assert!(!root.join(".codegraph/writer.pid").exists());
+    assert!(!root.join(DEFAULT_CODEGRAPH_DIR).join("writer.pid").exists());
     assert!(matches!(
         try_acquire_writer_lock_at_path(&root, &pid_path, "builder", || None).unwrap(),
         WriterAcquire::Acquired { .. }
@@ -141,7 +142,7 @@ fn fork_delta_selected_acquisition_keeps_a_live_alias_holder_but_replaces_an_ind
     assert_ne!(current.db_id, "9:8");
     let alias = tmp.join("alias");
     std::fs::create_dir(&alias).unwrap();
-    symlink(root.join("sel"), alias.join(".codegraph")).unwrap();
+    symlink(root.join("sel"), alias.join(DEFAULT_CODEGRAPH_DIR)).unwrap();
     let pid = parent_id();
     assert_ne!(pid, std::process::id());
     let mut holder = WriterLockInfo {

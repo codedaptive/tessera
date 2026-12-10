@@ -10,7 +10,7 @@ use ::shared::PROGRAM_NAME;
 #[test]
 fn executable_hints_use_program_name_in_the_initialize_result() {
     let result = result_of(&session(), "initialize", json!({}));
-    assert_eq!(result["serverInfo"]["name"], json!("codegraph"));
+    assert_eq!(result["serverInfo"]["name"], json!("ccting"));
     let instructions = result["instructions"].as_str().unwrap();
     let hint = format!("mention that the user can index it with `{PROGRAM_NAME} init` in that project.");
     assert!(instructions.contains(&hint), "{instructions}");
@@ -18,7 +18,7 @@ fn executable_hints_use_program_name_in_the_initialize_result() {
 
 fn session() -> Session {
     let mut registry = ToolRegistry::new();
-    registry.register(echo("codegraph_explore"));
+    registry.register(echo("explore"));
     Session::new(None, &[], registry)
 }
 
@@ -35,7 +35,7 @@ fn initialize_answers_the_handshake_without_opening_anything() {
     let result = result_of(&session(), "initialize", params);
     assert_eq!(result["protocolVersion"], json!(PROTOCOL_VERSION));
     assert_eq!(result["capabilities"], json!({"tools": {}}));
-    assert_eq!(result["serverInfo"]["name"], json!("codegraph"));
+    assert_eq!(result["serverInfo"]["name"], json!("ccting"));
     assert_eq!(result["instructions"], json!(SERVER_INSTRUCTIONS.as_str()));
     assert!(result["instructions"]
         .as_str()
@@ -65,7 +65,7 @@ fn the_probes_get_empty_answers_not_method_not_found() {
 fn tools_list_shows_the_registry_with_project_path_required() {
     let tools = result_of(&session(), "tools/list", json!({}))["tools"].clone();
     assert_eq!(tools.as_array().unwrap().len(), 1);
-    assert_eq!(tools[0]["name"], json!("codegraph_explore"));
+    assert_eq!(tools[0]["name"], json!("explore"));
     assert_eq!(
         tools[0]["inputSchema"]["required"],
         json!(["query", "projectPath"])

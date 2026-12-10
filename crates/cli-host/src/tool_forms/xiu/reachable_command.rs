@@ -1,4 +1,4 @@
-//! `<program> reachable <symbol>`: whether anything reaches one symbol, and from where (`codegraph_reachable`).
+//! `<program> reachable <symbol>`: whether anything reaches one symbol, and from where (`reachable`).
 
 use super::render_reachable_text::render_reachable_text;
 use super::xiu_command::xiu_command;
@@ -10,7 +10,7 @@ use std::path::Path;
 
 const FORM: XiuForm = XiuForm {
     command: "reachable",
-    tool: "codegraph_reachable",
+    tool: "reachable",
     operands: &["symbol"],
     variadic: false,
     tool_args,

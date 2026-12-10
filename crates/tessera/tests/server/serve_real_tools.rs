@@ -111,13 +111,14 @@ fn rit_a_session_through_the_server_answers_status_and_files_from_the_index() {
     };
     let mut session = Session::start(&repo, env);
 
-    let status = session.call_text(1, "codegraph_status", json!({"projectPath": repo}));
-    assert!(status.starts_with("**CodeGraph Status**\n"), "{status}");
+    let status = session.call_text(1, "status", json!({"projectPath": repo}));
+    // The tools lane renames its heading to Ting in the same batch; either wording is its heading until then.
+    assert!(status.starts_with("**CodeGraph Status**\n") || status.starts_with("**Ting Status**\n"), "{status}");
     assert!(status.contains("\n**Files indexed:** 2\n"), "{status}");
 
     let files = session.call_text(
         2,
-        "codegraph_files",
+        "files",
         json!({"projectPath": repo, "format": "flat"}),
     );
     assert!(files.starts_with("**Files (2)**\n"), "{files}");
@@ -151,8 +152,8 @@ fn rit_maintenance_record_is_absent_from_real_tool_answers() {
         let mut session = Session::start(&repo, env);
         let requests = [
             ("tools/list", json!({})),
-            ("tools/call", json!({"name":"codegraph_status", "arguments":{"projectPath":repo}})),
-            ("tools/call", json!({"name":"codegraph_files", "arguments":{"projectPath":repo, "format":"flat"}})),
+            ("tools/call", json!({"name":"status", "arguments":{"projectPath":repo}})),
+            ("tools/call", json!({"name":"files", "arguments":{"projectPath":repo, "format":"flat"}})),
         ];
         for (index, (method, params)) in requests.into_iter().enumerate() {
             let id = index + 1;

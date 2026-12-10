@@ -1,5 +1,5 @@
-//! The tessera crate's validation group (rule 11): tests that measure performance or accuracy, or run the shipped binary, built in release
-//! (`scripts/test_one.sh`, GROUP=validation). `store_perf` times store-backed resolution over copies of the
+//! The ccting package's (folder crates/tessera) validation group (rule 11): tests that measure performance or accuracy, or run the
+//! shipped binary, built in release (GROUP=validation). `store_perf` times store-backed resolution over copies of the
 //! workspace's crates; its tests are ignored and run by hand. `install_check` runs the shipped binary's install check
 //! with a wall-clock wait. `resolve` holds the resolve lane's validation tests, all ignored and run by hand.
 //! `server` holds the server lane's tests that run the built binary or read the real process table (its three procargs2 tests run neither).

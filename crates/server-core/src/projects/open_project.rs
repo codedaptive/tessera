@@ -10,7 +10,7 @@ use std::time::Instant;
 pub(super) struct OpenProject {
     pub(super) root: PathBuf,
     /// The data folder the index was opened from: None for the server's own (`code_graph_dir(root)`, from the
-    /// process's `CODEGRAPH_DIR`), Some(name) for another folder name (`folder_key`).
+    /// process's `CCTING_DIR`), Some(name) for another folder name (`folder_key`).
     pub(super) folder: Option<String>,
     pub(super) handle: Arc<dyn ProjectHandle>,
     pub(super) used_at: Instant,

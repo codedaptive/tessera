@@ -5,8 +5,8 @@ use ::store::location::{code_graph_dir_in, database_path_in};
 use std::path::Path;
 
 /// Whether another live process holds `rebuild.pid` in the data folder `folder` names at `project_root`
-/// (a raw `CODEGRAPH_DIR` as a request carries it; None is the store's default folder), judged against that
-/// folder's database identity. The process's own `CODEGRAPH_DIR` plays no part.
+/// (a raw `CCTING_DIR` as a request carries it; None is the store's default folder), judged against that
+/// folder's database identity. The process's own `CCTING_DIR` plays no part.
 pub fn is_rebuild_in_progress_in(project_root: &Path, folder: Option<&str>) -> bool {
     // Resolvable spellings of a root share one lock, as `writer_pid_path` resolves it.
     let root = std::fs::canonicalize(project_root).unwrap_or_else(|_| project_root.to_path_buf());

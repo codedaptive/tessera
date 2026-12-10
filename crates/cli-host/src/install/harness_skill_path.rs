@@ -1,4 +1,4 @@
-//! `Harness::skill_path`: where install writes Tessera's skill file for a harness.
+//! `Harness::skill_path`: where install writes Ting's skill file for a harness.
 
 use super::{harness::Harness, install_location::InstallLocation};
 use std::path::{Path, PathBuf};
@@ -13,6 +13,6 @@ impl Harness {
             (Harness::Codex, _) => home.join(".agents"),
             (Harness::Cursor, _) => home.join(".cursor"),
         };
-        root.join("skills/tessera/SKILL.md")
+        root.join("skills/ccting/SKILL.md")
     }
 }

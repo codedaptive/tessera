@@ -87,8 +87,8 @@ fn zit_cli_command_first_open_queues_one_catch_up() {
     }).unwrap())).unwrap();
 
     let launcher = temp.path.join("builder-launcher");
-    symlink(Path::new(env!("CARGO_BIN_EXE_ccting")), temp.path.join("tessera-real")).unwrap();
-    std::fs::write(&launcher, "#!/bin/sh\nexport CODEGRAPH_NO_WATCH=1\nexec \"$(dirname \"$0\")/tessera-real\" \"$@\"\n").unwrap();
+    symlink(Path::new(env!("CARGO_BIN_EXE_ccting")), temp.path.join("ccting-real")).unwrap();
+    std::fs::write(&launcher, "#!/bin/sh\nexport CODEGRAPH_NO_WATCH=1 CCTING_NO_WATCH=1\nexec \"$(dirname \"$0\")/ccting-real\" \"$@\"\n").unwrap();
     std::fs::set_permissions(&launcher, std::fs::Permissions::from_mode(0o755)).unwrap();
     let builder = Arc::new(BuilderOnDemand::new(&launcher, &state));
     let releaser = builder.clone();

@@ -39,7 +39,7 @@ fn releases_a_held_project_whatever_the_sessions_anchor() {
 #[test]
 fn a_missing_or_blank_root_is_invalid_params() {
     let mut registry = ToolRegistry::new();
-    registry.register(echo("codegraph_explore"));
+    registry.register(echo("explore"));
     let session = Session::new(None, &[], registry);
     for params in [
         json!({}),

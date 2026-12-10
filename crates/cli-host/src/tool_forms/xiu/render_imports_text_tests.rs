@@ -30,9 +30,9 @@ Index: r1 write 2\n",
             "src/c.rs\nhash h3\nNo import statements found in src/c.rs\n",
         ),
         (
-            json!({"file": "notes.txt", "hash": "h4", "stale": false, "not_indexed": "Tessera does not index this kind of file.",
+            json!({"file": "notes.txt", "hash": "h4", "stale": false, "not_indexed": "Ting does not index this kind of file.",
                    "imports": []}),
-            "notes.txt\nhash h4\nTessera does not index this kind of file.\n",
+            "notes.txt\nhash h4\nTing does not index this kind of file.\n",
         ),
         (
             json!({"file": "gone.rs", "imports": [], "not_found": "No file \"gone.rs\" in /r."}),

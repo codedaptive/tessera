@@ -20,9 +20,9 @@ pub(super) fn gate_says(registry: &ToolRegistry, tool: &str) -> Option<bool> {
 #[test]
 fn zut_set_cli_index_gate_sets_and_replaces_the_gate() {
     let mut registry = ToolRegistry::new();
-    registry.set_cli_index_gate(Box::new(UncoveredFor("codegraph_blast")));
-    assert_eq!(gate_says(&registry, "codegraph_blast"), Some(true));
-    registry.set_cli_index_gate(Box::new(UncoveredFor("codegraph_orphans")));
-    assert_eq!(gate_says(&registry, "codegraph_blast"), Some(false));
-    assert_eq!(gate_says(&registry, "codegraph_orphans"), Some(true));
+    registry.set_cli_index_gate(Box::new(UncoveredFor("blast")));
+    assert_eq!(gate_says(&registry, "blast"), Some(true));
+    registry.set_cli_index_gate(Box::new(UncoveredFor("orphans")));
+    assert_eq!(gate_says(&registry, "blast"), Some(false));
+    assert_eq!(gate_says(&registry, "orphans"), Some(true));
 }

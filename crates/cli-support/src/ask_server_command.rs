@@ -10,7 +10,7 @@ use ::server_host::control::{ask_cli_command, ControlFailure};
 use std::io::Write;
 
 /// Has the machine server answer `request` and prints its answer: the state dir from `env` (`command_state_dir`,
-/// which also writes the ignored-`CODEGRAPH_NO_DAEMON` line on `err`), then `ask_cli_command`, which reaches or
+/// which also writes the ignored-`CCTING_NO_DAEMON` line on `err`), then `ask_cli_command`, which reaches or
 /// starts the server, sent with its `folder` set to the data folder `env` names (`cli_data_folder`, rule 39) whatever
 /// `request` carried; the answer's `stdout` is written to `out` and its `stderr` to `err`, as they are. Ok is the
 /// answer's exit code. Err is `NotInitialized` when the server finds no initialized index in that folder for the

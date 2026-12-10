@@ -20,7 +20,7 @@ impl ProxyLink {
         let (reader, writer) = match (stream.try_clone(), stream.try_clone()) {
             (Ok(reader), Ok(writer)) => (reader, writer),
             (Err(e), _) | (_, Err(e)) => {
-                self.fail(&format!("cannot use the connection to the CodeGraph server ({e})."));
+                self.fail(&format!("cannot use the connection to the Ting server ({e})."));
                 return;
             }
         };
@@ -49,7 +49,7 @@ impl ProxyLink {
                 }
                 link.write_line(&line);
             }
-            link.fail("the connection to the CodeGraph server closed (it stopped or crashed).");
+            link.fail("the connection to the Ting server closed (it stopped or crashed).");
         });
     }
 

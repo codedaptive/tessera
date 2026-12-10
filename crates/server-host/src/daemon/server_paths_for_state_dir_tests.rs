@@ -13,9 +13,9 @@ fn the_state_dir_socket_comes_first_then_the_tmp_fallback_keyed_on_identity() {
     let fallback_path = p.sockets.last().unwrap();
     assert_eq!(fallback_path.parent().unwrap(), std::env::temp_dir());
     let fallback = fallback_path.file_name().unwrap().to_str().unwrap();
-    assert!(fallback.starts_with("codegraph-server-") && fallback.ends_with(".sock"));
+    assert!(fallback.starts_with("ccting-server-") && fallback.ends_with(".sock"));
     // The identity hash uses eight digest bytes encoded as sixteen hex characters.
-    assert_eq!(fallback.len(), "codegraph-server-.sock".len() + 16);
+    assert_eq!(fallback.len(), "ccting-server-.sock".len() + 16);
     // Another spelling of the same directory reaches the same fallback socket.
     std::fs::create_dir(tmp.join("x")).unwrap();
     let again_dir = tmp.join("x/..");
@@ -70,7 +70,7 @@ fn on_windows_the_one_socket_is_the_named_pipe_of_the_identity() {
         let p = ServerPaths::for_state_dir(&dir).unwrap();
         assert_eq!(p.sockets.len(), 1, "{case}");
         let name = p.sockets[0].to_str().unwrap();
-        let hash = name.strip_prefix(r"\\.\pipe\codegraph-server-").unwrap();
+        let hash = name.strip_prefix(r"\\.\pipe\ccting-server-").unwrap();
         assert_eq!(hash.len(), 16, "{case}");
         assert!(
             hash.bytes()

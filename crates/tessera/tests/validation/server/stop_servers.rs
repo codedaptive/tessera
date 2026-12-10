@@ -95,9 +95,9 @@ fn inspect_server(pid: i32, state: &Path) -> io::Result<Option<ServerIdentity>> 
     let Some(environment) = read_environment_for_identity(pid, &info)? else {
         return Ok(None);
     };
-    let mut state_entry = b"CODEGRAPH_STATE_DIR=".to_vec();
+    let mut state_entry = b"CCTING_STATE_DIR=".to_vec();
     state_entry.extend_from_slice(state.as_os_str().as_bytes());
-    if !environment.iter().any(|entry| entry == b"CODEGRAPH_DAEMON_INTERNAL=1")
+    if !environment.iter().any(|entry| entry == b"CCTING_DAEMON_INTERNAL=1")
         || !environment.iter().any(|entry| entry == &state_entry)
     {
         return Ok(None);

@@ -39,7 +39,7 @@ mod integration {
         assert_eq!(
             err,
             format!(
-                "cannot reach or start the CodeGraph server: a server of version 999999.0.0 answers on {}, and this \
+                "cannot reach or start the Ting server: a server of version 999999.0.0 answers on {}, and this \
                  is version {VERSION}.",
                 daemon.socket_path.display()
             )
@@ -52,7 +52,7 @@ mod integration {
         };
         let err = reach_bot_server(&relative, &bot_client_hello(&relative, &tmp.path)).unwrap_err();
         assert!(
-            err.starts_with(r#"CODEGRAPH_STATE_DIR must be an absolute path (it is "relative/state")"#),
+            err.starts_with(r#"CCTING_STATE_DIR must be an absolute path (it is "relative/state")"#),
             "{err}"
         );
     }

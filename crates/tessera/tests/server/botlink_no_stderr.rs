@@ -2,7 +2,7 @@
 //! `{"ok":false,"error":"<why>"}` (or, for an `rpc` reply carrying a JSON-RPC `error`, that reply whole), and a
 //! given socket or URL is never started. Each failure here exits 1: an older server that cannot be proven, a
 //! given socket running another version, a state dir that cannot be made or is relative, and a given socket or
-//! URL with nothing behind it. The `CODEGRAPH_NO_DAEMON` case is a ping that succeeds, since botlink ignores
+//! URL with nothing behind it. The `CCTING_NO_DAEMON` case is a ping that succeeds, since botlink ignores
 //! the variable and starts the server.
 
 use super::botlink_starts_server::StopServer;
@@ -19,7 +19,8 @@ fn botlink(repo: &Path, state: &str, args: &[&str], envs: &[(&str, &str)]) -> (O
         .args(args)
         .current_dir(repo)
         .env("CODEGRAPH_STATE_DIR", state)
-        .env_remove("CODEGRAPH_MCP_TOOLS")
+        .env("CCTING_STATE_DIR", state)
+        .env_remove("CCTING_MCP_TOOLS")
         .envs(envs.iter().copied())
         .stdin(Stdio::null())
         .output()
@@ -99,7 +100,7 @@ fn zit_botlink_no_stderr_with_no_daemon_set() {
         state: tmp.path.join("state"),
     };
     let state = server.state.to_str().unwrap();
-    let (code, out, stderr) = botlink(&server.repo, state, &["ping"], &[("CODEGRAPH_NO_DAEMON", "1")]);
+    let (code, out, stderr) = botlink(&server.repo, state, &["ping"], &[("CCTING_NO_DAEMON", "1")]);
     assert_eq!(stderr, "");
     assert_eq!(out["ok"], json!(true), "{out}");
     assert_eq!(out["transport"], json!("socket"), "{out}");

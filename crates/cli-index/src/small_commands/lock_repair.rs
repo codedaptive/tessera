@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-/// The outcome of repairing `.codegraph/codegraph.lock`: `None` (no lock, or it was released before the removal),
+/// The outcome of repairing `.ccting/ccting.lock`: `None` (no lock, or it was released before the removal),
 /// `Removed` (a stale lock was taken out), `Held` (a live process `pid` holds it) or `Contended` (another process
 /// changed or is taking over the lock meanwhile). `message` is the text `unlock` prints for a refusal (exit 1).
 /// `unlock` prints only `message`; `lock_path` and `pid` are kept, as the fork's type keeps them, so the outcome

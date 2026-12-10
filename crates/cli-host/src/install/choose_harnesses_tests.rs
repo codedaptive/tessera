@@ -1,5 +1,5 @@
 mod integration {
-    use super::super::{choose_harnesses::choose_harnesses, harness::Harness, install_env::InstallEnv, parse_install_args::parse_install_args};
+    use super::super::{choose_harnesses::choose_harnesses, harness::Harness, parse_install_args::parse_install_args, test_support::test_env};
     use shared::test_support::TempDir;
 
     fn ids(harnesses: Vec<Harness>) -> Vec<&'static str> { harnesses.into_iter().map(Harness::id).collect() }
@@ -8,7 +8,7 @@ mod integration {
     fn zit_targets_filter_to_detected_and_the_picker_runs_only_on_a_terminal() {
         let t = TempDir::new("choose-harnesses");
         for dir in [".codex", ".cursor"] { std::fs::create_dir_all(t.join("home").join(dir)).unwrap(); }
-        let mut env = InstallEnv { home: t.join("home"), path: None, xdg_state_home: None, current_exe: t.join("exe"), cwd: t.join("home"), interactive: false };
+        let mut env = test_env(t.join("home"), t.join("home"), t.join("exe"));
         let opts = |args: &[&str]| parse_install_args(&args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>()).ok().unwrap();
         let mut out = Vec::new();
         assert_eq!(ids(choose_harnesses(&env, &opts(&["--target", "claude,cursor"]), &mut "".as_bytes(), &mut out)), ["cursor"]);

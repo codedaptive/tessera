@@ -3,6 +3,7 @@ use crate::initialized;
 use ::cli_support::ASCII_GLYPHS;
 use ::cli_support::ServeEnv;
 use ::shared::test_support::TempDir;
+use ::store::location::DEFAULT_CODEGRAPH_DIR;
 use ::store::location::is_initialized;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
@@ -57,7 +58,7 @@ fn parser_and_help_run_before_admission_or_any_write() {
             &mut Cursor::new(""), &mut out, &mut err);
         assert_eq!(status, expected);
         assert_eq!(err.is_empty(), expected == 0);
-        assert!(!tmp.join(".codegraph").exists());
+        assert!(!tmp.join(DEFAULT_CODEGRAPH_DIR).exists());
     }
 }
 
@@ -88,7 +89,7 @@ fn rit_a_failed_command_names_itself_and_a_quiet_sync_stays_silent() {
     let broken = ServeEnv { home: Some(home.path.clone()), state_dir: Some("relative".into()), ..ServeEnv::default() };
     let (status, _, err) = maintenance("index", &[], &tmp.path, &broken);
     assert_eq!(status, 1);
-    assert!(err.starts_with("[ERR] Failed to index: CODEGRAPH_STATE_DIR must be an absolute path"), "{err}");
+    assert!(err.starts_with("[ERR] Failed to index: CCTING_STATE_DIR must be an absolute path"), "{err}");
     assert_eq!(maintenance("sync", &["-q"], &tmp.path, &broken), (1, String::new(), String::new()));
     let (status, _, err) = maintenance("sync", &[], &tmp.path, &broken);
     assert_eq!(status, 1);
@@ -103,7 +104,7 @@ fn rit_an_init_state_dir_refusal_prints_the_clack_error_line_on_the_rail() {
     let (status, out, err) = maintenance("init", &["-y"], &tmp.path, &env);
     assert_eq!(status, 1, "stdout: {out}; stderr: {err}");
     assert!(out.contains("\n|\nx  Failed: "), "stdout: {out}; stderr: {err}");
-    assert!(out.contains("CODEGRAPH_STATE_DIR must be an absolute path"), "stdout: {out}; stderr: {err}");
+    assert!(out.contains("CCTING_STATE_DIR must be an absolute path"), "stdout: {out}; stderr: {err}");
 }
 
 mod integration {

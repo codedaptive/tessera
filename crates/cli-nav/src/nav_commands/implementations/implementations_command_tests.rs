@@ -96,7 +96,7 @@ mod integration {
         ROOT.get_or_init(|| {
             let mut hasher = DefaultHasher::new();
             env!("CARGO_MANIFEST_DIR").hash(&mut hasher);
-            let raw = std::env::temp_dir().join(format!("tessera-nav-implementations-{:x}", hasher.finish()));
+            let raw = std::env::temp_dir().join(format!("ccting-nav-implementations-{:x}", hasher.finish()));
             let _ = std::fs::remove_dir_all(&raw);
             std::fs::create_dir_all(&raw).unwrap();
             let root = std::fs::canonicalize(&raw).unwrap();

@@ -8,11 +8,12 @@ use serde_json::Value;
 /// tools lane implements it and registers its tools in a `ToolRegistry`; the server needs no change for a new
 /// tool. `Send + Sync` because a session is served on whichever thread reads its client.
 pub trait Tool: Send + Sync {
-    /// The tool's MCP name (`codegraph_explore`), the key `tools/call` names it by.
+    /// The tool's MCP name (`explore`), the key `tools/call` names it by.
     fn name(&self) -> &str;
 
     /// The MCP tool definition object: `name`, `description`, `inputSchema`, and `annotations` or `_meta` as
-    /// the tool wants. `tools/list` shows it with `projectPath` marked required when the schema has one.
+    /// the tool wants. `tools/list` shows it under `name()` (whatever `name` says here) and with `projectPath`
+    /// marked required when the schema has one.
     fn definition(&self) -> Value;
 
     /// Answers one call. `Ok` is the answer, success-shaped or with `is_error` set as the tool decides; `Err`

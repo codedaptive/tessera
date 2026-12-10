@@ -19,7 +19,7 @@ pub struct NavCliCommand;
 
 impl CliCommand for NavCliCommand {
     /// Parses the request's words as the CLI did (a parse error is its message on stderr, exit 1), opens the index
-    /// root in the request's data folder (`folder`, its raw `CODEGRAPH_DIR`) through the server's open-project table
+    /// root in the request's data folder (`folder`, its raw `CCTING_DIR`) through the server's open-project table
     /// (`open_in`; never closed here: the table holds it), writes
     /// `warn_rebuild_in_progress`'s warning (read in the request's data folder) on stderr while another process
     /// rebuilds the root, then answers: `files` with

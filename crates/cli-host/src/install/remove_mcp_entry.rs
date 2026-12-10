@@ -1,26 +1,26 @@
-//! `remove_mcp_entry`: take a recorded `codegraph` MCP entry out of its config file.
+//! `remove_mcp_entry`: take a recorded `ccting` MCP entry out of its config file.
 
 use super::{
-    harness::Harness, json_mcp_entry::remove_json_mcp_entry, manifest_item::ManifestItem,
+    harness::Harness, json_mcp_entry::remove_json_mcp_entry, manifest_item::ManifestItem, mcp_wiring::McpWiring,
     toml_mcp_entry::remove_toml_mcp_entry,
 };
 use serde_json::{json, Value};
 use std::io::Write;
 
-/// Removes the entry only while its command is still the recorded one; otherwise it is left and said on `out`. In a
-/// JSON file, an `mcpServers` object install added (`created_servers`) is removed too once the entry was its last,
-/// the other keys keeping their order. A config file install created is then deleted when nothing else is left in
-/// it; any other is written back with the entry gone. Codex's TOML is edited as text, so every other line stays as
+/// Removes the entry only while its command (a stdio record) or url (an HTTP record) is still the recorded one;
+/// otherwise it is left and said on `out`. In a JSON file, an `mcpServers` object install added (`created_servers`)
+/// is removed too once the entry was its last, the other keys keeping their order. A config file install created is
+/// then deleted when nothing else is left in it; any other is written back with the entry gone. Codex's TOML is edited as text, so every other line stays as
 /// it was; a JSON file is re-printed (2-space pretty) from its parsed value without the entry.
 pub(super) fn remove_mcp_entry(item: &ManifestItem, out: &mut dyn Write) -> Result<(), String> {
     let path = &item.path;
     let text = std::fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
-    let command = item.command.as_deref().unwrap_or("");
+    let ours = McpWiring::of_item(item);
     let rest = if item.harness == Some(Harness::Codex) {
-        remove_toml_mcp_entry(&text, command).map(|rest| (rest.trim().is_empty(), rest))
+        remove_toml_mcp_entry(&text, &ours).map(|rest| (rest.trim().is_empty(), rest))
     } else {
         let mut config: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
-        remove_json_mcp_entry(&mut config, command).then(|| {
+        remove_json_mcp_entry(&mut config, &ours).then(|| {
             if item.created_servers {
                 drop_empty_servers(&mut config);
             }
@@ -39,7 +39,7 @@ pub(super) fn remove_mcp_entry(item: &ManifestItem, out: &mut dyn Write) -> Resu
         }
         Some((_, rest)) => {
             std::fs::write(path, rest).map_err(fail)?;
-            let _ = writeln!(out, "removed the codegraph entry from {}", path.display());
+            let _ = writeln!(out, "removed the ccting entry from {}", path.display());
         }
     }
     Ok(())

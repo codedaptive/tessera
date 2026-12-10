@@ -1,4 +1,5 @@
 use super::test_lock_records::{identity, put, record};
+use ::store::location::DEFAULT_CODEGRAPH_DIR;
 // Only the unix symlink-alias test reads the module's alias helpers.
 #[cfg(unix)]
 use super::test_lock_records;
@@ -44,7 +45,7 @@ fn reads_the_record_at_the_given_path_judged_by_the_given_identity() {
         let got = read_writer_lock_at_path(&root, &pid_path, None, || selected);
         assert_eq!(got.as_ref(), expected, "{case}");
     }
-    assert!(!root.join(".codegraph/writer.pid").exists());
+    assert!(!root.join(DEFAULT_CODEGRAPH_DIR).join("writer.pid").exists());
 }
 
 #[cfg(unix)]

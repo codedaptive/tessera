@@ -25,6 +25,6 @@ pub struct Glyphs {
     pub tree_last: &'static str,
     pub tree_pipe: &'static str,
     /// clack's symbol set for the `clack_*` printers, chosen apart from the glyphs above: clack decides with
-    /// `is-unicode-supported`, which reads neither `CODEGRAPH_ASCII` nor `CODEGRAPH_UNICODE`.
+    /// `is-unicode-supported`, which reads neither `CCTING_ASCII` nor `CCTING_UNICODE`.
     pub clack: ClackSymbols,
 }

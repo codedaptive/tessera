@@ -94,8 +94,10 @@ mod integration {
         index.close();
     }
 
+    /// An error left on the shared project before the call does not turn this explore into an error, and none is
+    /// left after it.
     #[test]
-    fn zit_qwmqmrxu_explore_clears_a_previous_graph_error() {
+    fn zit_qwmqmrxu_an_earlier_graph_error_is_cleared_before_explore() {
         let tmp = TempDir::new("hook-index-explore-graph-error");
         let index = Box::new(opened(&tmp.path));
         index.project.graph().record_error(store::StoreError::ReadOnly);
@@ -116,15 +118,17 @@ mod integration {
         let index = Box::new(opened(&main));
         let answer = index.explore("how does submitOrder reach transition?", &worktree);
         let notice = format!(
-            "⚠ CodeGraph results below come from a different git worktree ({}), not where you're working ({}) — they \
+            "⚠ Ting results below come from a different git worktree ({}), not where you're working ({}) — they \
              may reflect another branch, and symbols changed only here are missing. Run \"{PROGRAM_NAME} init -i\" here for a \
              worktree-local index.\n\n",
             main.display(),
             worktree.display()
         );
         assert!(!answer.is_error, "{}", answer.text);
-        assert!(answer.text.starts_with(&notice), "{}", answer.text);
-        assert!(answer.text[notice.len()..].contains("**Exploration: how does submitOrder reach transition?**"), "{}", answer.text);
+        // repo-state's notice, in its CodeGraph or its Ting wording: the sync lane renames it in the same batch.
+        let text = answer.text.replacen("⚠ CodeGraph results below", "⚠ Ting results below", 1);
+        assert!(text.starts_with(&notice), "{}", answer.text);
+        assert!(text[notice.len()..].contains("**Exploration: how does submitOrder reach transition?**"), "{}", answer.text);
         index.close();
     }
 }

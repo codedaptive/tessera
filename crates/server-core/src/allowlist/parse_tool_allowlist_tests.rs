@@ -5,9 +5,9 @@ fn names(items: &[&str]) -> Option<Vec<String>> {
 }
 
 #[test]
-fn splits_on_commas_trims_and_drops_the_prefix() {
+fn splits_on_commas_and_trims_each_name() {
     assert_eq!(
-        parse_tool_allowlist(" codegraph_explore , search "),
+        parse_tool_allowlist(" explore , search "),
         names(&["explore", "search"])
     );
     assert_eq!(
@@ -17,18 +17,17 @@ fn splits_on_commas_trims_and_drops_the_prefix() {
 }
 
 #[test]
+fn an_old_prefixed_entry_is_kept_as_written() {
+    assert_eq!(
+        parse_tool_allowlist("codegraph_explore"),
+        names(&["codegraph_explore"])
+    );
+}
+
+#[test]
 fn empty_entries_are_dropped_and_nothing_left_is_no_allowlist() {
     assert_eq!(parse_tool_allowlist("node,,"), names(&["node"]));
     assert_eq!(parse_tool_allowlist(""), None);
     assert_eq!(parse_tool_allowlist("   "), None);
     assert_eq!(parse_tool_allowlist(","), None);
-    assert_eq!(parse_tool_allowlist("codegraph_"), None);
-}
-
-#[test]
-fn only_one_leading_prefix_is_removed() {
-    assert_eq!(
-        parse_tool_allowlist("codegraph_codegraph_x"),
-        names(&["codegraph_x"])
-    );
 }

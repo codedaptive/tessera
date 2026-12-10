@@ -4,7 +4,7 @@ use super::{bot_failure, bot_frame, bot_reply_result, BotExit, BotOutcome, BotTr
 use serde_json::{json, Value};
 
 /// The most `tools/list` pages followed: a server that hands out cursors forever must not hang a one-shot
-/// process, and 64 pages is far beyond any real tool list (Tessera's server sends one page).
+/// process, and 64 pages is far beyond any real tool list (Ting's server sends one page).
 const MAX_LIST_PAGES: u64 = 64;
 
 /// The server's `tools/list` result object, `{"tools":[...]}`, as the server lists it to this session (its

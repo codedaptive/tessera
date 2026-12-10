@@ -31,9 +31,9 @@ fn a_sync_result_is_the_routed_answer_or_the_failure_to_print() {
         ("routed with sync", json!({"routed": true, "result": {"filesChanged": 2, "sync": sync}}), Ok(answer())),
         ("not routed", json!({"routed": false, "reason": "no builder"}), failed("no builder")),
         ("routed without sync", json!({"routed": true, "result": {"filesChanged": 0}}),
-            failed("the CodeGraph server's sync reply is not a sync answer")),
+            failed("the Ting server's sync reply is not a sync answer")),
         ("malformed sync", json!({"routed": true, "result": {"filesChanged": 1, "sync": {"success": true}}}),
-            failed("the CodeGraph server's sync reply is not a sync answer")),
+            failed("the Ting server's sync reply is not a sync answer")),
     ];
     for (name, result, expected) in rows {
         assert_eq!(sync_reply_answer(result), expected, "{name}");

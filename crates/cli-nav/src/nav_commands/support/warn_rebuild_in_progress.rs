@@ -6,8 +6,8 @@ use ::shared::PROGRAM_NAME;
 use std::io::Write;
 use std::path::Path;
 
-/// While another live process rebuilds `root`'s index in the data folder `folder` names (a raw `CODEGRAPH_DIR`;
-/// None is the default folder, never the process's own `CODEGRAPH_DIR`), writes the warning line on `err`,
+/// While another live process rebuilds `root`'s index in the data folder `folder` names (a raw `CCTING_DIR`;
+/// None is the default folder, never the process's own `CCTING_DIR`), writes the warning line on `err`,
 /// painting only its glyph; otherwise writes nothing. Stderr keeps a `--json` answer on stdout parseable.
 pub(crate) fn warn_rebuild_in_progress(
     root: &Path,

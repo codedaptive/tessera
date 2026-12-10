@@ -1,4 +1,4 @@
-//! `render_module_path_text`: `codegraph_module_path`'s JSON answer (server spec rule 62) as the lines
+//! `render_module_path_text`: `module_path`'s JSON answer (server spec rule 62) as the lines
 //! `<program> module-path` prints.
 
 use super::answer_word::answer_word;

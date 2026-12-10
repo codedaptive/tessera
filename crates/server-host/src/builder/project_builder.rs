@@ -72,7 +72,7 @@ pub trait ProjectBuilder: Send + Sync {
         None
     }
 
-    /// Build a new index for `root` in the index folder `folder` (the CLI's raw `CODEGRAPH_DIR`, passed through
+    /// Build a new index for `root` in the index folder `folder` (the CLI's raw `CCTING_DIR`, passed through
     /// untouched; None: the default folder) now and return when done, with the builder's init answer or its failure.
     /// `None` means this builder cannot help.
     fn init(

@@ -13,12 +13,12 @@ pub struct EchoTool {
 
 impl Tool for EchoTool {
     fn name(&self) -> &str {
-        "codegraph_explore"
+        "explore"
     }
 
     fn definition(&self) -> Value {
         json!({
-            "name": "codegraph_explore",
+            "name": "explore",
             "description": "Echoes the call.",
             "inputSchema": {
                 "type": "object",

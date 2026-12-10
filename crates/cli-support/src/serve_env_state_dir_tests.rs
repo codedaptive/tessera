@@ -6,7 +6,7 @@ use std::path::PathBuf;
 fn zut_state_dir_for_serve_says_no_daemon_is_ignored_and_takes_the_state_dir_set() {
     let env = ServeEnv {
         no_daemon: Some(String::new()),
-        state_dir: Some("/nx-codegraph/state".into()),
+        state_dir: Some("/nx-ccting/state".into()),
         home: Some(PathBuf::from("/h")),
         ..ServeEnv::default()
     };
@@ -14,7 +14,7 @@ fn zut_state_dir_for_serve_says_no_daemon_is_ignored_and_takes_the_state_dir_set
     let got = env.state_dir_for_serve(&mut err);
     assert_eq!(
         String::from_utf8(err).unwrap(),
-        "CODEGRAPH_NO_DAEMON is ignored: this command answers through the CodeGraph server.\n"
+        "CCTING_NO_DAEMON is ignored: this command answers through the Ting server.\n"
     );
-    assert_eq!(got, Ok(PathBuf::from("/nx-codegraph/state")));
+    assert_eq!(got, Ok(PathBuf::from("/nx-ccting/state")));
 }

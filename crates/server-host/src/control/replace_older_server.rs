@@ -24,24 +24,24 @@ pub fn replace_older_server(
 ) -> OlderServer {
     let report = stop_server(paths, Some(version), OLDER_SERVER_SHUTDOWN_GRACE);
     let server = match (&report.pid, &report.version) {
-        (Some(pid), Some(old)) => format!("the CodeGraph {old} server (pid {pid})"),
-        _ => "an older CodeGraph server".to_string(),
+        (Some(pid), Some(old)) => format!("the Ting {old} server (pid {pid})"),
+        _ => "an older Ting server".to_string(),
     };
     match report.outcome {
         StopOutcome::NotRunning => return OlderServer::NoServer,
         StopOutcome::Stopped => {
             notice(&format!(
-                "[CodeGraph MCP] Stopped {server}; starting one from this install ({version})."
+                "[Ting MCP] Stopped {server}; starting one from this install ({version})."
             ));
             return OlderServer::Stopped;
         }
         StopOutcome::StillRunning => {
             notice(&format!(
-                "[CodeGraph MCP] Asked {server} to stop, but it has not exited yet."
+                "[Ting MCP] Asked {server} to stop, but it has not exited yet."
             ));
         }
         StopOutcome::Kept | StopOutcome::Unverified if answered => notice(&format!(
-            "[CodeGraph MCP] Found {server} but could not verify it, so left it running; this session cannot use \
+            "[Ting MCP] Found {server} but could not verify it, so left it running; this session cannot use \
              it until it stops."
         )),
         StopOutcome::Kept | StopOutcome::Unverified => {}

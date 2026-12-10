@@ -1,4 +1,4 @@
-//! `write_skill`: write Tessera's skill file for one harness.
+//! `write_skill`: write Ting's skill file for one harness.
 
 use super::{
     content_digest::content_digest, create_dirs::create_dirs, file_has_digest::file_has_digest, harness::Harness, install_manifest::InstallManifest,

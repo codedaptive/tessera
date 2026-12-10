@@ -1,4 +1,4 @@
-//! The `impact` command, answered by the `codegraph_impact` tool's handler.
+//! The `impact` command, answered by the `impact` tool's handler.
 
 use super::super::support::NavArgs;
 use super::{

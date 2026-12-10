@@ -1,4 +1,4 @@
-use super::session_builder_support_tests::assert_no_codegraph_dir;
+use super::session_builder_support_tests::assert_no_data_dir_env;
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{BuildAnswer, BuildProgress, InitAnswer, SeedOutcome, SyncAnswer};
@@ -181,7 +181,7 @@ mod integration {
         let session = Session::shared(None, &[], Arc::new(engine));
         assert_eq!(
             reply(&session, json!({"root":"/r", "op":"sync"}))["error"],
-            json!({"code":-32600,"message":"codegraph/indexWrite is only for the codegraph CLI"})
+            json!({"code":-32600,"message":"codegraph/indexWrite is only for the ccting CLI"})
         );
         assert!(builder.roots.lock().unwrap().is_empty());
     }
@@ -271,7 +271,7 @@ mod integration {
         let error = &reply(&session(Some(builder.clone())), json!({"root":"/r","op":"sync"}))["error"];
         assert_eq!((&error["code"], &error["data"]), (&json!(-32603), &json!({"errorName":"LockUnavailableError"})));
         let message = error["message"].as_str().unwrap();
-        assert!(message.starts_with("CodeGraph writer lock held by another process."), "{message}");
+        assert!(message.starts_with("Ting writer lock held by another process."), "{message}");
         assert_eq!(*builder.roots.lock().unwrap(), vec![PathBuf::from("/r")]);
     }
 
@@ -333,7 +333,7 @@ mod integration {
 
     #[test]
     fn zit_sync_and_seed_ask_the_builder_in_the_requests_folder() {
-        assert_no_codegraph_dir();
+        assert_no_data_dir_env();
         let some = |folder: &str| Some(folder.to_string());
         // (case, params, the folder-form call asked)
         let rows = [

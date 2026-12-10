@@ -65,7 +65,7 @@ fn fixture(tag: &str) -> Fixture {
 }
 
 #[test]
-fn a_codegraph_call_in_a_checkout_gets_project_path_pinned_to_the_root() {
+fn a_ccting_call_in_a_checkout_gets_project_path_pinned_to_the_root() {
     let f = fixture("hook-pin");
     let root = f.repo.to_str().unwrap();
     let input = json!({"query": "Foo bar", "projectPath": "/wrong/place", "limit": 5, "nested": {"a": [1, 2]}, "flag": true});
@@ -74,7 +74,7 @@ fn a_codegraph_call_in_a_checkout_gets_project_path_pinned_to_the_root() {
     expect_allow(
         decide_hook_output(&payload(
             at(&f.repo),
-            "mcp__codegraph__codegraph_explore",
+            "mcp__ccting__explore",
             input,
         )),
         want,
@@ -82,7 +82,7 @@ fn a_codegraph_call_in_a_checkout_gets_project_path_pinned_to_the_root() {
     expect_allow(
         decide_hook_output(&payload(
             at(&f.repo.join("src/deep/sub")),
-            "mcp__codegraph__codegraph_explore",
+            "mcp__ccting__explore",
             json!({"query": "Leaf"}),
         )),
         json!({"query": "Leaf", "projectPath": root}),
@@ -90,7 +90,7 @@ fn a_codegraph_call_in_a_checkout_gets_project_path_pinned_to_the_root() {
     expect_allow(
         decide_hook_output(&payload(
             at(&f.link.join("src/deep/sub")),
-            "mcp__codegraph__codegraph_explore",
+            "mcp__ccting__explore",
             json!({"query": "Leaf"}),
         )),
         json!({"query": "Leaf", "projectPath": root}),
@@ -98,7 +98,7 @@ fn a_codegraph_call_in_a_checkout_gets_project_path_pinned_to_the_root() {
     expect_allow(
         decide_hook_output(&payload(
             at(&f.repo),
-            "mcp__codegraph__codegraph_node",
+            "mcp__ccting__node",
             json!({"symbol": "leaf"}),
         )),
         json!({"symbol": "leaf", "projectPath": root}),
@@ -111,7 +111,7 @@ fn a_linked_worktree_resolves_to_its_own_root() {
     expect_allow(
         decide_hook_output(&payload(
             at(&f.wt.join("src/deep/sub")),
-            "mcp__codegraph__codegraph_explore",
+            "mcp__ccting__explore",
             json!({"query": "Leaf"}),
         )),
         json!({"query": "Leaf", "projectPath": f.wt.to_str().unwrap()}),
@@ -121,7 +121,7 @@ fn a_linked_worktree_resolves_to_its_own_root() {
 #[test]
 fn anything_else_passes_through_with_no_answer() {
     let f = fixture("hook-pass");
-    let explore = "mcp__codegraph__codegraph_explore";
+    let explore = "mcp__ccting__explore";
     let q = json!({"query": "Foo bar"});
     assert_eq!(
         decide_hook_output(&payload(at(&f.plain), explore, q.clone())),
@@ -134,7 +134,7 @@ fn anything_else_passes_through_with_no_answer() {
     assert_eq!(
         decide_hook_output(&payload(
             at(&f.repo),
-            "mcp__other__codegraph_explore",
+            "mcp__other__explore",
             q.clone()
         )),
         None

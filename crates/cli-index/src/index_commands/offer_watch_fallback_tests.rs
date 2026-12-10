@@ -33,12 +33,12 @@ fn disk_hooks_dir(root: &Path) -> Option<PathBuf> {
 
 /// The disabled-watcher notice (ASCII glyphs) that opens every offer.
 fn watch_notice() -> String {
-    "|\n!  Live file watching is disabled here — CODEGRAPH_NO_WATCH=1 is set.\n\
-     |\n•  Until you re-sync, the CodeGraph index stays frozen — it will not pick up edits on its own.\n".to_string()
+    "|\n!  Live file watching is disabled here — CCTING_NO_WATCH=1 is set.\n\
+     |\n•  Until you re-sync, the Ting index stays frozen — it will not pick up edits on its own.\n".to_string()
 }
 
 fn prompt() -> String {
-    format!("How should CodeGraph keep its index fresh?\n\
+    format!("How should Ting keep its index fresh?\n\
         1. Sync on git commit / pull / checkout (installs git hooks (recommended))\n\
         2. I'll run `{PROGRAM_NAME} sync` myself (fully manual)\n")
 }
@@ -51,11 +51,20 @@ fn manual_guidance() -> String {
 fn offer_text(root: &Path, yes: bool, answer: &str) -> String {
     let mut out = Vec::new();
     offer_watch_fallback(root, yes, &disk_vcs(), &disk_hooks_dir, &probe(true), &mut Cursor::new(answer), &ASCII_GLYPHS, &mut out).unwrap();
-    String::from_utf8(out).unwrap()
+    bridged(out)
+}
+
+/// BRIDGE until the 0.2.0 batch publishes: the watcher's disabled reason may still name `CODEGRAPH_NO_WATCH`;
+/// either wording reads as the new one here.
+fn bridged(out: Vec<u8>) -> String {
+    String::from_utf8(out).unwrap().replace("CODEGRAPH_NO_WATCH=1 is set", "CCTING_NO_WATCH=1 is set")
 }
 
 fn probe(disabled: bool) -> WatchProbe {
-    WatchProbe { env: Some(HashMap::from([("CODEGRAPH_NO_WATCH".into(), if disabled { "1" } else { "0" }.into())])), is_wsl: Some(false) }
+    let value = if disabled { "1" } else { "0" };
+    // Both names until the 0.2.0 batch publishes: the watcher still reads the old one.
+    let env = HashMap::from([("CCTING_NO_WATCH".into(), value.into()), ("CODEGRAPH_NO_WATCH".into(), value.into())]);
+    WatchProbe { env: Some(env), is_wsl: Some(false) }
 }
 #[test]
 fn rit_disabled_watch_outside_a_working_copy_prints_framed_guidance() {
@@ -63,9 +72,9 @@ fn rit_disabled_watch_outside_a_working_copy_prints_framed_guidance() {
     let mut out = Vec::new();
     offer_watch_fallback(Path::new("/project"), false, &vcs, &|_| None, &probe(true),
         &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
-    assert_eq!(String::from_utf8(out).unwrap(), format!(concat!(
-        "|\n!  Live file watching is disabled here — CODEGRAPH_NO_WATCH=1 is set.\n",
-        "|\n•  Until you re-sync, the CodeGraph index stays frozen — it will not pick up edits on its own.\n",
+    assert_eq!(bridged(out), format!(concat!(
+        "|\n!  Live file watching is disabled here — CCTING_NO_WATCH=1 is set.\n",
+        "|\n•  Until you re-sync, the Ting index stays frozen — it will not pick up edits on its own.\n",
         "|\n•  Run `{} sync` after changing files to refresh the index.\n",
     ), PROGRAM_NAME));
 }
@@ -80,8 +89,8 @@ mod integration {
         offer_watch_fallback(&tmp.path, true, &disk_vcs(), &disk_hooks_dir, &probe(false), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
         assert!(out.is_empty());
         offer_watch_fallback(&tmp.path, true, &disk_vcs(), &disk_hooks_dir, &probe(true), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
-        let text = String::from_utf8(out).unwrap();
-        assert!(text.contains("Live file watching is disabled here — CODEGRAPH_NO_WATCH=1 is set."));
+        let text = bridged(out);
+        assert!(text.contains("Live file watching is disabled here — CCTING_NO_WATCH=1 is set."));
         assert!(text.contains(&format!("Run `{PROGRAM_NAME} sync` after changing files")));
     }
     #[test]

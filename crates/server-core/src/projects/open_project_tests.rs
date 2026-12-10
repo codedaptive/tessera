@@ -6,11 +6,11 @@ use std::time::Instant;
 fn a_row_holds_its_root_folder_and_handle() {
     let row = OpenProject {
         root: "/r".into(),
-        folder: Some(".codegraph-x".into()),
+        folder: Some(".ccting-x".into()),
         handle: Arc::new(FakeProject { root: "/r".into() }),
         used_at: Instant::now(),
         pinned: false,
     };
     assert_eq!(row.handle.root(), row.root.as_path());
-    assert_eq!(row.folder.as_deref(), Some(".codegraph-x"));
+    assert_eq!(row.folder.as_deref(), Some(".ccting-x"));
 }

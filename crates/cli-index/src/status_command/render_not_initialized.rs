@@ -24,7 +24,7 @@ pub(crate) fn render_not_initialized(
         });
         return writeln!(out, "{value}");
     }
-    writeln!(out, "\n{}\n", c.paint(c.bold, "CodeGraph Status"))?;
+    writeln!(out, "\n{}\n", c.paint(c.bold, "Ting Status"))?;
     log_message(out, g, c.blue, g.info, &format!("Project: {}", project.display()))?;
     log_message(out, g, c.yellow, g.warn, "Not initialized")?;
     log_message(out, g, c.blue, g.info, &format!("Run \"{PROGRAM_NAME} init\" to initialize"))

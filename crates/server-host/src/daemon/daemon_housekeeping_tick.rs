@@ -4,7 +4,7 @@ use super::Daemon;
 use std::sync::atomic::Ordering;
 
 impl Daemon {
-    /// One housekeeping pass now, whatever CODEGRAPH_HOUSEKEEPING_INTERVAL_MS says: the same pass the timer runs
+    /// One housekeeping pass now, whatever CCTING_HOUSEKEEPING_INTERVAL_MS says: the same pass the timer runs
     /// (`DaemonHousekeeping::start`), returning once it is done; the opener pass it ends with, with a builder, is
     /// started and not waited for. A no-op once `stop` has begun.
     pub fn housekeeping_tick(&self) {

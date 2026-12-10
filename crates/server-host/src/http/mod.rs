@@ -1,8 +1,8 @@
 //! The machine server's MCP streamable HTTP transport on 127.0.0.1 (spec items 20 and 21): the listener on the
-//! port recorded in the state dir, started and stopped with the server, HTTP/1.1 read and written with
-//! std alone, `POST /mcp` answered by the same `Session` a socket line is, the session an `initialize` POST's
-//! `Codegraph-*` headers give, scoped as a socket client's hello would scope it, and the client side botlink
-//! and `<program> daemon` use.
+//! port recorded in the state dir (picked by install or the server, whichever needs it first), started and
+//! stopped with the server, HTTP/1.1 read and written with std alone, `POST /mcp` answered by the same
+//! `Session` a socket line is, the session an `initialize` POST's `Ccting-*` headers give, scoped as a
+//! socket client's hello would scope it, and the client side botlink and `<program> daemon` use.
 
 mod accept_http_connections;
 mod answer_http_request;
@@ -30,6 +30,7 @@ mod max_http_body_bytes;
 mod max_http_sessions;
 mod new_session_id;
 mod peers_from_headers;
+mod pick_free_port;
 mod probe_http_server;
 mod push_header_lines;
 mod read_http_message;
@@ -59,6 +60,7 @@ pub use is_local_origin::is_local_origin;
 pub use max_http_body_bytes::MAX_HTTP_BODY_BYTES;
 pub use new_session_id::new_session_id;
 pub use peers_from_headers::peers_from_headers;
+pub use pick_free_port::pick_free_port;
 pub use probe_http_server::probe_http_server;
 pub use read_http_port::read_http_port;
 pub use read_http_request::read_http_request;

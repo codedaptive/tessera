@@ -1,4 +1,5 @@
 use super::test_lock_records::{identity, put, record};
+use ::store::location::DEFAULT_CODEGRAPH_DIR;
 // Only the unix symlink-alias test reads the module's alias helpers.
 #[cfg(unix)]
 use super::test_lock_records;
@@ -39,7 +40,7 @@ fn only_another_live_holder_at_the_given_path_is_a_rebuild() {
         let got = is_rebuild_in_progress_at_path(&root, &pid_path, None, || identity("11:12", "11:13"));
         assert_eq!(got, expected, "{case}");
     }
-    assert!(!root.join(".codegraph/rebuild.pid").exists());
+    assert!(!root.join(DEFAULT_CODEGRAPH_DIR).join("rebuild.pid").exists());
 }
 
 #[cfg(unix)]

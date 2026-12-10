@@ -1,4 +1,4 @@
-//! `implementations_command`: `codegraph implementations <symbol>` (fork 4fdda779 src/bin/codegraph.ts:2905-3006).
+//! `implementations_command`: `<program> implementations <symbol>` (fork 4fdda779 src/bin/codegraph.ts:2905-3006).
 
 use super::super::ask_nav_server;
 use super::super::support::{nav_error, nav_start, parse_nav_args};

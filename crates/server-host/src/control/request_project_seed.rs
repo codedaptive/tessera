@@ -11,12 +11,12 @@ use std::time::Duration;
 
 /// The answer when the connection ends, or sends what is not JSON, before the seed's reply: the seed may have run
 /// or still be running, so it is a failure, never a reason to seed again in process.
-const CLOSED_EARLY: &str = "the CodeGraph server closed the connection before the seed finished";
+const CLOSED_EARLY: &str = "the Ting server closed the connection before the seed finished";
 
 /// The answer when the server routed the seed but its result is not a `SeedOutcome`.
-const NOT_AN_OUTCOME: &str = "the CodeGraph server's seed reply is not a seed outcome";
+const NOT_AN_OUTCOME: &str = "the Ting server's seed reply is not a seed outcome";
 
-/// Asks the server of `paths`' state dir to seed `root` in its data folder `folder` (the CLI's raw `CODEGRAPH_DIR`,
+/// Asks the server of `paths`' state dir to seed `root` in its data folder `folder` (the CLI's raw `CCTING_DIR`,
 /// the key left out when None) through its builder: the first candidate socket whose protocol-1 hello comes within
 /// `hello_timeout` (`first_server_connection`) carries one `codegraph/indexWrite` `{op: "seed", root, folder}`
 /// request (`index_write_reply`); the seed itself has no timeout. None when no candidate answered or the server did not route the seed (`routed: false`): the caller

@@ -5,7 +5,7 @@ use std::fmt;
 
 impl fmt::Display for ReachFailure {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("cannot reach or start the CodeGraph server: ")?;
+        f.write_str("cannot reach or start the Ting server: ")?;
         match self {
             ReachFailure::NoSocketPath { state_dir } => write!(
                 f,

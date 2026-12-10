@@ -11,7 +11,7 @@ use ::builder::{BuildProgress, InitAnswer};
 use serde_json::json;
 use std::path::Path;
 
-/// The builder's `InitAnswer` for `root` in the data folder `folder` (the CLI's raw `CODEGRAPH_DIR`, the key left
+/// The builder's `InitAnswer` for `root` in the data folder `folder` (the CLI's raw `CCTING_DIR`, the key left
 /// out when None) from the machine server of `state_dir` (`control_request_with_progress`, which reaches or starts
 /// it, its notices on stderr when `print_notices`): one `codegraph/indexWrite` `{op: "init", root, folder}` request,
 /// answered when the build is done; each progress report the server sends for the build reaches `progress`, in
@@ -34,9 +34,9 @@ pub fn request_project_init(
     control_request_with_progress(state_dir, "codegraph/indexWrite", "init", params, print_notices, progress)
         .and_then(|reply| routed_write_result(reply, "init"))
         .and_then(|result| serde_json::from_value(result)
-            .map_err(|_| ControlFailure::Failed("the CodeGraph server's init reply is not an init answer".to_string())))
+            .map_err(|_| ControlFailure::Failed("the Ting server's init reply is not an init answer".to_string())))
         .map_err(|failure| match failure {
             ControlFailure::Failed(message) => message,
-            ControlFailure::NotInitialized => format!("the CodeGraph server answered that {} is not initialized", root.display()),
+            ControlFailure::NotInitialized => format!("the Ting server answered that {} is not initialized", root.display()),
         })
 }

@@ -23,10 +23,10 @@ struct OpensProject;
 
 impl Tool for OpensProject {
     fn name(&self) -> &str {
-        "codegraph_explore"
+        "explore"
     }
     fn definition(&self) -> Value {
-        json!({"name": "codegraph_explore", "inputSchema": {"type": "object", "properties": {"projectPath": {"type": "string"}}}})
+        json!({"name": "explore", "inputSchema": {"type": "object", "properties": {"projectPath": {"type": "string"}}}})
     }
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
         let project = call.projects.open(&call.project_path)?;
@@ -50,7 +50,7 @@ fn sessions_of_one_engine_share_its_projects_and_keep_their_own_scope() {
         .with_allowlist(ToolAllowlist::told("node"));
     assert_eq!(first.focus, ["src"]);
     assert!(second.focus.is_empty());
-    let call = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "codegraph_explore", "arguments": {"projectPath": repo}}});
+    let call = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "explore", "arguments": {"projectPath": repo}}});
     let answer: Value =
         serde_json::from_str(&first.handle_line(&call.to_string()).unwrap()).unwrap();
     assert_eq!(
@@ -80,7 +80,7 @@ struct SessionProbe {
 
 impl Tool for SessionProbe {
     fn name(&self) -> &str {
-        "codegraph_explore"
+        "explore"
     }
 
     fn definition(&self) -> Value {
@@ -116,7 +116,7 @@ fn probe_engine(drops: Arc<AtomicUsize>) -> Engine {
 fn dispatch(session: &Session, repo: &Path) -> Value {
     let request = json!({
         "jsonrpc": "2.0", "id": 1, "method": "tools/call",
-        "params": {"name": "codegraph_explore", "arguments": {
+        "params": {"name": "explore", "arguments": {
             "projectPath": repo, "has_builder": "forged",
             "_cgExploreSession": {"calls": 999}
         }}
@@ -168,7 +168,7 @@ fn dropping_the_session_drops_its_value_while_the_engine_and_tool_stay_alive() {
     assert_eq!(drops.load(Ordering::SeqCst), 0);
     drop(session);
     assert_eq!(drops.load(Ordering::SeqCst), 1);
-    assert!(engine.registry.get("codegraph_explore").is_some());
+    assert!(engine.registry.get("explore").is_some());
 }
 
 #[test]
@@ -192,7 +192,7 @@ fn a_tool_without_a_session_override_is_dispatched_through_its_original_call() {
     let tmp = TempDir::new("session-default-call");
     let repo = init_repo(&tmp.join("repo"));
     let mut registry = ToolRegistry::new();
-    registry.register(::server_core::protocol::fake_tool::echo("codegraph_explore"));
+    registry.register(::server_core::protocol::fake_tool::echo("explore"));
     let session = Session::new(Some(resolve_repo_anchor(&repo)), &[], registry);
     let echoed = dispatch(&session, &repo);
     assert_eq!(echoed, json!({

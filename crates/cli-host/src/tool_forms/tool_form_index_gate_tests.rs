@@ -21,12 +21,12 @@ mod integration {
     #[test]
     fn rit_uncovered_only_for_a_nested_repository_the_index_holds_nothing_under() {
         let rows = [
-            ("codegraph_blast", false, "vendor/child", true),
-            ("codegraph_orphans", false, "vendor/child", true),
-            ("codegraph_explore", false, "vendor/child", false),
-            ("codegraph_blast", true, "vendor/child", false),
-            ("codegraph_orphans", true, "vendor/child", false),
-            ("codegraph_blast", false, "src", false),
+            ("blast", false, "vendor/child", true),
+            ("orphans", false, "vendor/child", true),
+            ("explore", false, "vendor/child", false),
+            ("blast", true, "vendor/child", false),
+            ("orphans", true, "vendor/child", false),
+            ("blast", false, "src", false),
         ];
         for (tool, covered, start, expected) in rows {
             let p = nested(covered);

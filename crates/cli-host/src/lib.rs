@@ -26,7 +26,7 @@ mod stop_within;
 pub mod worktree_hook_command;
 pub use builder_command::builder_command;
 pub use daemon_command::daemon_command;
-pub use install::{install_command, uninstall_command, InstallEnv};
+pub use install::{install_command, uninstall_command, InstallEnv, InstallSystem};
 pub use install_liveness_watchdog::install_liveness_watchdog;
 pub use install_ppid_watchdog::install_ppid_watchdog;
 pub use parse_serve_args::parse_serve_args;

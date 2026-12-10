@@ -23,7 +23,7 @@ pub fn socket_exchange(
     let sent = stream
         .write_all(format!("{frame}\n").as_bytes())
         .and_then(|()| stream.flush());
-    sent.map_err(|e| format!("cannot send to the Tessera server: {e}"))?;
+    sent.map_err(|e| format!("cannot send to the Ting server: {e}"))?;
     if last {
         // A peer that has already closed refuses the shutdown; the read below then ends at once anyway.
         let _ = stream.shutdown(Shutdown::Write);
@@ -37,11 +37,11 @@ pub fn socket_exchange(
     let read = BufReader::new(&mut *stream).read_line(&mut line);
     match read {
         Ok(0) if last => Ok(None),
-        Ok(0) => Err("the Tessera server closed the connection without a reply".to_string()),
+        Ok(0) => Err("the Ting server closed the connection without a reply".to_string()),
         Ok(_) => serde_json::from_str(line.trim())
             .map(Some)
-            .map_err(|_| "the Tessera server's reply is not JSON".to_string()),
-        Err(e) => Err(format!("cannot read the Tessera server's reply: {e}")),
+            .map_err(|_| "the Ting server's reply is not JSON".to_string()),
+        Err(e) => Err(format!("cannot read the Ting server's reply: {e}")),
     }
 }
 

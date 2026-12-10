@@ -1,4 +1,4 @@
-//! `render_imports_text`: `codegraph_imports`' JSON answer (server spec rule 63) as the lines `<program> imports`
+//! `render_imports_text`: `imports`' JSON answer (server spec rule 63) as the lines `<program> imports`
 //! prints.
 
 use super::answer_word::answer_word;

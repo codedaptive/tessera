@@ -9,11 +9,11 @@ use std::sync::Arc;
 
 #[test]
 fn a_tool_is_usable_as_a_shared_trait_object() {
-    let tool: Box<dyn Tool> = echo("codegraph_echo");
+    let tool: Box<dyn Tool> = echo("echo");
     fn assert_send_sync<T: Send + Sync + ?Sized>(_: &T) {}
     assert_send_sync(tool.as_ref());
-    assert_eq!(tool.name(), "codegraph_echo");
-    assert_eq!(tool.definition()["name"], json!("codegraph_echo"));
+    assert_eq!(tool.name(), "echo");
+    assert_eq!(tool.definition()["name"], json!("echo"));
     let call = ToolCall {
         project_path: PathBuf::from("/r/src"),
         focus: vec!["src".into()],

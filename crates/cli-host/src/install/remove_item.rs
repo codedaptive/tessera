@@ -6,8 +6,8 @@ use super::{
 };
 use std::io::{ErrorKind, Write};
 
-/// An MCP entry goes through `remove_mcp_entry`; a skill or binary is removed while it is a regular file with the
-/// recorded digest (no digest recorded counts as changed); a link while it still points at its recorded target; a
+/// An MCP entry goes through `remove_mcp_entry`; a skill, binary or login service file is removed while it is a
+/// regular file with the recorded digest (no digest recorded counts as changed); a link while it still points at its recorded target; a
 /// directory once it is empty. Anything else is left and said on `out`. Returns true when the path is now absent
 /// (removed, or already gone; for an MCP entry, once its config file is gone), false when it is still there (changed
 /// since install, a directory not empty, or a config file kept after its entry was taken out). Only a path that does
@@ -25,7 +25,7 @@ pub(super) fn remove_item(item: &ManifestItem, out: &mut dyn Write) -> Result<bo
     };
     let ours = match item.kind {
         ItemKind::Mcp => return remove_mcp_entry(item, out).map(|()| std::fs::symlink_metadata(path).is_err()),
-        ItemKind::Skill | ItemKind::Binary => file_has_digest(path, item.digest.as_deref())?,
+        ItemKind::Skill | ItemKind::Binary | ItemKind::Service => file_has_digest(path, item.digest.as_deref())?,
         ItemKind::Link => is_link_to(path, item.target.as_deref()),
         ItemKind::Dir => meta.is_dir(),
     };

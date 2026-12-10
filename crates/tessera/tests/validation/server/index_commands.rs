@@ -6,14 +6,14 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use ::shared::PROGRAM_NAME;
 use ::shared::UNATTENDED_PROGRAM_NAME;
-use ::store::location::database_path;
+use ::store::location::{database_path, DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
 use ::store::Store;
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 struct Project(PathBuf);
 impl Project {
     fn new() -> Self {
-        let raw = std::env::temp_dir().join(format!("tessera-cli-index-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let raw = std::env::temp_dir().join(format!("ccting-cli-index-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&raw).unwrap();
         Self(std::fs::canonicalize(raw).unwrap())
     }
@@ -43,17 +43,18 @@ fn run_env(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> (i3
 }
 fn run_output(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(cwd)
-        .stdin(Stdio::null()).env("CODEGRAPH_STATE_DIR", state).env_remove("CODEGRAPH_NO_DAEMON")
-        .env("CODEGRAPH_NO_WATCHDOG", "1").env("CODEGRAPH_PPID_POLL_MS", "0")
-        .env("CODEGRAPH_NO_WATCH", "0").env("NO_COLOR", "1").env_remove("CODEGRAPH_DIR")
+        .stdin(Stdio::null()).env("CODEGRAPH_STATE_DIR", state).env("CCTING_STATE_DIR", state).env_remove("CCTING_NO_DAEMON")
+        .env("CCTING_NO_WATCHDOG", "1").env("CCTING_PPID_POLL_MS", "0")
+        .env("CODEGRAPH_NO_WATCH", "0").env("CCTING_NO_WATCH", "0").env("NO_COLOR", "1")
+        .env_remove("CODEGRAPH_DIR").env_remove("CCTING_DIR")
         .envs(env.iter().copied()).output().unwrap()
 }
 
 fn color_output(p: &Project, args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_ccting")).args(args).current_dir(&p.0)
-        .stdin(Stdio::null()).env("CODEGRAPH_STATE_DIR", p.0.join("state"))
-        .env_remove("CODEGRAPH_NO_DAEMON").env("CODEGRAPH_UNICODE", "1").env_remove("CODEGRAPH_ASCII")
-        .env_remove("CODEGRAPH_DIR").env_remove("CI").env_remove("FORCE_COLOR").env_remove("NO_COLOR")
+        .stdin(Stdio::null()).env("CODEGRAPH_STATE_DIR", p.0.join("state")).env("CCTING_STATE_DIR", p.0.join("state"))
+        .env_remove("CCTING_NO_DAEMON").env("CCTING_UNICODE", "1").env_remove("CCTING_ASCII")
+        .env_remove("CODEGRAPH_DIR").env_remove("CCTING_DIR").env_remove("CI").env_remove("FORCE_COLOR").env_remove("NO_COLOR")
         .output().unwrap()
 }
 
@@ -63,10 +64,10 @@ fn validation_ansi_uninit_warning_and_no_color_override() {
     let p = Project::new();
     let plain = color_output(&p, &["--no-color", "uninit"]);
     assert!(plain.status.success());
-    assert_eq!(String::from_utf8(plain.stdout).unwrap(), format!("⚠ CodeGraph is not initialized in {}\n", p.0.display()));
+    assert_eq!(String::from_utf8(plain.stdout).unwrap(), format!("⚠ Ting is not initialized in {}\n", p.0.display()));
     let colored = color_output(&p, &["--color", "uninit"]);
     assert!(colored.status.success());
-    assert_eq!(String::from_utf8(colored.stdout).unwrap(), format!("\x1b[33m⚠\x1b[0m CodeGraph is not initialized in {}\n", p.0.display()));
+    assert_eq!(String::from_utf8(colored.stdout).unwrap(), format!("\x1b[33m⚠\x1b[0m Ting is not initialized in {}\n", p.0.display()));
 }
 
 #[test]
@@ -75,10 +76,10 @@ fn validation_ansi_index_error_and_default_pipe() {
     let p = Project::new();
     let plain = color_output(&p, &["index"]);
     assert_eq!(plain.status.code(), Some(1));
-    assert_eq!(String::from_utf8(plain.stderr).unwrap(), format!("✗ CodeGraph not initialized in {}\n", p.0.display()));
+    assert_eq!(String::from_utf8(plain.stderr).unwrap(), format!("✗ Ting not initialized in {}\n", p.0.display()));
     let colored = color_output(&p, &["--color", "index"]);
     assert_eq!(colored.status.code(), Some(1));
-    assert_eq!(String::from_utf8(colored.stderr).unwrap(), format!("\x1b[31m✗\x1b[0m CodeGraph not initialized in {}\n", p.0.display()));
+    assert_eq!(String::from_utf8(colored.stderr).unwrap(), format!("\x1b[31m✗\x1b[0m Ting not initialized in {}\n", p.0.display()));
 }
 
 #[test]
@@ -87,10 +88,10 @@ fn validation_ansi_daemon_info_and_no_color_override() {
     let p = Project::new();
     let plain = color_output(&p, &["--no-color", "daemon"]);
     assert!(plain.status.success());
-    assert_eq!(String::from_utf8(plain.stdout).unwrap(), "ℹ No CodeGraph server running.\n");
+    assert_eq!(String::from_utf8(plain.stdout).unwrap(), "ℹ No Ting server running.\n");
     let colored = color_output(&p, &["--color", "daemon"]);
     assert!(colored.status.success());
-    assert_eq!(String::from_utf8(colored.stdout).unwrap(), "\x1b[34mℹ\x1b[0m No CodeGraph server running.\n");
+    assert_eq!(String::from_utf8(colored.stdout).unwrap(), "\x1b[34mℹ\x1b[0m No Ting server running.\n");
 }
 
 #[test]
@@ -118,7 +119,7 @@ fn validation_explicit_uninitialized_index_path_never_rebuilds_its_initialized_p
     assert!(r.1.contains(&format!("not initialized in {}", child.display())), "{}", r.1);
     assert!(r.1.contains(p.0.to_str().unwrap()));
     assert_eq!(std::fs::metadata(db).unwrap().modified().unwrap(), before);
-    assert!(!child.join(".codegraph").exists());
+    assert!(!child.join(DEFAULT_CODEGRAPH_DIR).exists());
 }
 
 #[test]
@@ -132,8 +133,8 @@ fn validation_explicit_initialized_and_bare_index_rebuild_the_selected_project()
     let child = p.0.join("child"); std::fs::create_dir_all(&child).unwrap();
     let r = run(&child, &p.0.join("state"), &["index", "--quiet"]);
     assert_eq!(r, (0, String::new()));
-    assert!(!p.0.join(".codegraph/rebuild.pid").exists());
-    assert!(!p.0.join(".codegraph/writer.pid").exists());
+    assert!(!p.0.join(DEFAULT_CODEGRAPH_DIR).join("rebuild.pid").exists());
+    assert!(!p.0.join(DEFAULT_CODEGRAPH_DIR).join("writer.pid").exists());
 }
 
 #[test]
@@ -148,7 +149,7 @@ fn validation_schema_less_ancestor_never_hijacks_cli_guidance_and_init_repairs_e
     assert!(r.1.contains(&format!("{PROGRAM_NAME} init")));
     assert!(!r.1.contains("no such table"));
     let r = p.run(&["init", "--yes"]); assert_eq!(r.0, 0, "{}", r.1);
-    assert!(r.1.contains("without the codegraph schema"), "{}", r.1);
+    assert!(r.1.contains("without the Ting schema"), "{}", r.1);
     assert!(!r.1.contains("Already initialized"));
     assert!(p.names().iter().any(|n| n == "alpha"));
 }
@@ -173,7 +174,7 @@ fn validation_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
     let p = Project::new();
     #[cfg(unix)]
     let _server = ServerGuard::new(&p);
-    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let env = [("CODEGRAPH_NO_WATCH", "1"), ("CCTING_NO_WATCH", "1")];
     let state = p.0.join("state");
     p.init_env(&env);
     let warm = run_env(&p.0, &state, &env, &["sync"]); assert_eq!(warm.0, 0, "{}", warm.1);
@@ -186,8 +187,8 @@ fn validation_sync_updates_ancestor_and_uninit_cancels_or_removes_it() {
     let cancelled = run_env(&p.0, &state, &env, &["uninit"]); assert_eq!(cancelled.0, 0); assert!(cancelled.1.contains("Cancelled"));
     assert!(database_path(&p.0).is_file());
     let removed = run_env(&child, &state, &env, &["uninit", "--force"]);
-    assert_eq!(removed.0, 0, "{}", removed.1); assert!(removed.1.contains("Removed CodeGraph from"));
-    assert!(!p.0.join(".codegraph").exists());
+    assert_eq!(removed.0, 0, "{}", removed.1); assert!(removed.1.contains("Removed Ting from"));
+    assert!(!p.0.join(DEFAULT_CODEGRAPH_DIR).exists());
     assert_eq!(run_env(&p.0, &state, &env, &["sync", "-q"]), (1, String::new()));
     assert_eq!(run_env(&p.0, &state, &env, &["uninit", "-f"]).0, 0);
 }
@@ -200,7 +201,7 @@ fn validation_a_tableless_sqlite_file_is_repaired_by_init_without_an_already_ini
     rusqlite::Connection::open(&db).unwrap().execute_batch("CREATE TABLE fixture(x); DROP TABLE fixture;").unwrap();
     let r = p.run(&["init", "--yes"]);
     assert_eq!(r.0, 0, "{}", r.1);
-    assert!(r.1.contains("without the codegraph schema"), "{}", r.1);
+    assert!(r.1.contains("without the Ting schema"), "{}", r.1);
     assert!(!r.1.contains("Already initialized"));
     assert!(p.names().iter().any(|n| n == "alpha"));
 }
@@ -215,8 +216,9 @@ fn validation_init_offers_disabled_watch_hooks_on_both_paths_and_uninit_removes_
         std::fs::write(&hook, "#!/bin/sh\n# user hook\necho user\n").unwrap();
         if already_initialized { p.init(); }
         let output = Command::new(env!("CARGO_BIN_EXE_ccting")).args(["init", "--yes"]).current_dir(&p.0)
-            .env("CODEGRAPH_STATE_DIR", p.0.join("state")).env("CODEGRAPH_NO_WATCH", "1")
-            .env("CODEGRAPH_NO_WATCHDOG", "1").env("CODEGRAPH_PPID_POLL_MS", "0").stdin(Stdio::null()).output().unwrap();
+            .env("CODEGRAPH_STATE_DIR", p.0.join("state")).env("CCTING_STATE_DIR", p.0.join("state"))
+            .env("CODEGRAPH_NO_WATCH", "1").env("CCTING_NO_WATCH", "1")
+            .env("CCTING_NO_WATCHDOG", "1").env("CCTING_PPID_POLL_MS", "0").stdin(Stdio::null()).output().unwrap();
         let text = format!("{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
         assert!(output.status.success(), "{text}");
         assert!(text.contains("Installed git post-commit, post-merge, post-checkout hooks"), "{text}");
@@ -264,7 +266,7 @@ fn validation_recovery_cli_sync_prints_the_summary_of_an_edit() {
     let _slot = process_slot(false);
     let p = Project::new();
     let server = ServerGuard::new(&p);
-    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let env = [("CODEGRAPH_NO_WATCH", "1"), ("CCTING_NO_WATCH", "1")];
     p.init_env(&env);
     let warm = run_output(&p.0, &server.state, &env, &["sync"]);
     assert_eq!(warm.status.code(), Some(0), "{}", String::from_utf8_lossy(&warm.stderr));
@@ -283,7 +285,7 @@ fn validation_recovery_cli_sync_refuses_a_live_foreign_writer_through_a_started_
     let p = Project::new();
     let server = ServerGuard::new(&p);
     p.init();
-    let writer = p.0.join(".codegraph/writer.pid");
+    let writer = p.0.join(DEFAULT_CODEGRAPH_DIR).join("writer.pid");
     let record = "{\"pid\":1,\"mode\":\"builder\",\"startedAt\":1}\n";
     std::fs::write(&writer, record).unwrap();
     let r = run_output(&p.0, &server.state, &[], &["sync"]);
@@ -298,7 +300,7 @@ fn validation_recovery_cli_sync_refuses_a_live_foreign_writer_through_a_started_
 fn resolution_failing_project() -> Project {
     let p = Project::new();
     std::fs::write(p.0.join("a.py"), "def helper():\n    return 1\n\ndef run():\n    return helper()\n").unwrap();
-    let r = run_env(&p.0, &p.0.join("state"), &[("CODEGRAPH_NO_WATCH", "1")], &["init", "--yes"]);
+    let r = run_env(&p.0, &p.0.join("state"), &[("CODEGRAPH_NO_WATCH", "1"), ("CCTING_NO_WATCH", "1")], &["init", "--yes"]);
     assert_eq!(r.0, 0, "{}", r.1);
     p
 }
@@ -321,7 +323,7 @@ fn validation_recovery_cli_sync_exits_one_when_the_owner_resolution_fails() {
     let _slot = process_slot(false);
     let p = resolution_failing_project();
     let server = ServerGuard::new(&p);
-    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let env = [("CODEGRAPH_NO_WATCH", "1"), ("CCTING_NO_WATCH", "1")];
     let warm = run_output(&p.0, &server.state, &env, &["sync"]);
     assert_eq!(warm.status.code(), Some(0), "{}", String::from_utf8_lossy(&warm.stderr));
     fail_next_resolution(&p);
@@ -340,7 +342,7 @@ fn validation_recovery_cli_sync_exits_one_when_the_owner_resolution_fails_quiet(
     let _slot = process_slot(false);
     let p = resolution_failing_project();
     let server = ServerGuard::new(&p);
-    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let env = [("CODEGRAPH_NO_WATCH", "1"), ("CCTING_NO_WATCH", "1")];
     let warm = run_output(&p.0, &server.state, &env, &["sync"]);
     assert_eq!(warm.status.code(), Some(0), "{}", String::from_utf8_lossy(&warm.stderr));
     fail_next_resolution(&p);
@@ -357,7 +359,7 @@ fn validation_recovery_cli_sync_refuses_a_live_writer_in_the_owner_data_director
     let _slot = process_slot(false);
     let p = Project::new(); p.source("alpha");
     let server = ServerGuard::new(&p);
-    let custom = [("CODEGRAPH_DIR", ".custom")];
+    let custom = [("CODEGRAPH_DIR", ".custom"), ("CCTING_DIR", ".custom")];
     let r = run_env(&p.0, &server.state, &custom, &["init", "--yes"]);
     assert_eq!(r.0, 0, "{}", r.1);
     let writer = p.0.join(".custom").join("writer.pid");
@@ -380,15 +382,15 @@ fn validation_selected_target_rebuild_from_a_child_writes_the_custom_target() {
     // not the child folder the command ran from.
     let p = Project::new(); p.source("alpha");
     let state = p.0.join("state");
-    let custom = [("CODEGRAPH_DIR", ".custom")];
+    let custom = [("CODEGRAPH_DIR", ".custom"), ("CCTING_DIR", ".custom")];
     let r = run_env(&p.0, &state, &custom, &["init", "--yes"]);
     assert_eq!(r.0, 0, "{}", r.1);
     p.source("replacement");
     let child = p.0.join("child"); std::fs::create_dir_all(&child).unwrap();
     let r = run_env(&child, &state, &custom, &["index", "--quiet"]);
     assert_eq!(r, (0, String::new()));
-    assert!(!p.0.join(".codegraph").exists());
-    let names = names_at(&p.0.join(".custom").join("tessera.db"));
+    assert!(!p.0.join(DEFAULT_CODEGRAPH_DIR).exists());
+    let names = names_at(&p.0.join(".custom").join(DATABASE_FILENAME));
     assert!(names.iter().any(|n| n == "replacement"), "{names:?}");
     assert!(!names.iter().any(|n| n == "alpha"), "{names:?}");
 }
@@ -400,7 +402,7 @@ fn validation_selected_target_rebuild_then_sync_reuses_the_database_file() {
     use std::os::unix::fs::MetadataExt;
     let p = Project::new();
     let _server = ServerGuard::new(&p);
-    let env = [("CODEGRAPH_NO_WATCH", "1")];
+    let env = [("CODEGRAPH_NO_WATCH", "1"), ("CCTING_NO_WATCH", "1")];
     let state = p.0.join("state");
     p.init_env(&env); p.source("replacement");
     let r = run_env(&p.0, &state, &env, &["index", "--quiet"]);
@@ -411,5 +413,5 @@ fn validation_selected_target_rebuild_then_sync_reuses_the_database_file() {
     assert_eq!(r.0, 0, "{}", r.1);
     assert_eq!(std::fs::metadata(database_path(&p.0)).unwrap().ino(), rebuilt, "sync must reuse the file the rebuild wrote");
     assert!(p.names().iter().any(|n| n == "updated"));
-    assert!(!p.0.join(".codegraph/rebuild.pid").exists());
+    assert!(!p.0.join(DEFAULT_CODEGRAPH_DIR).join("rebuild.pid").exists());
 }

@@ -13,8 +13,8 @@ pub(crate) fn settle_fresh_sync(settled: Receiver<Result<usize, FreshSyncError>>
         // The checkpoint is already written; a failed stderr write changes nothing about it.
         let _ = writeln!(
             err,
-            "The sync started by --fresh is still running after CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS ({cap_ms} ms); \
-             exiting; the sync keeps running in the CodeGraph server's index builder."
+            "The sync started by --fresh is still running after CCTING_FRESH_SETTLE_TIMEOUT_MS ({cap_ms} ms); \
+             exiting; the sync keeps running in the Ting server's index builder."
         );
     }
 }
