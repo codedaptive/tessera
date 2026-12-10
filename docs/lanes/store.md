@@ -5,7 +5,7 @@
 - the format: tables and indexes as a Kit `SchemaDeclaration`, its kit id and version;
 - `Store`: opening the index as the one writer (the builder) or as a reader (the server), batched writes in one
   transaction, the lookups other lanes need, deleting a file's rows for a sync, parking failed references, counts;
-- where the index file is (`<project>/.codegraph/tessera.db`, `CODEGRAPH_DIR`, the WSL rule) and how it is
+- where the index file is (`<project>/.ccting/tessera.db`, `CCTING_DIR`, the WSL rule) and how it is
   discarded;
 - the mapping between `crate::shared` types and column values, and the tails failed references are parked under.
 
@@ -390,15 +390,15 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `has_key_refused_db_file(project_root) -> bool` (store-foreign-db-key-refused, S-635): whether the index file is a
   readable nonempty file the Kit refuses to open over an estate key; on the EE Kit a non-SQLite file and an encrypted
   index whose `db.key` is lost answer the same,
-  `create_directory(project_root) -> io::Result<()>` (with the fork's ensureGitignore),
+  `create_directory(project_root) -> io::Result<()>` (with the data folder's standard `.gitignore`: a Ting comment line and a bare `*`, no `!.gitignore`),
   `remove_directory(project_root) -> io::Result<()>`. Each of `database_path`, `code_graph_dir`, `is_initialized`,
   `has_schemaless_db`, `has_foreign_db_file`, `has_key_refused_db_file`, `create_directory` and `remove_directory` has
   an `_in(project_root, folder: Option<&str>)` form (spec rule 39: a CLI request's own index folder) that takes the
-  data-folder name as `CODEGRAPH_DIR` would carry it. None or blank gives the default folder (`.codegraph`, or
-  `.codegraph-wsl` for a fresh project on a Windows drive under WSL); an invalid name falls back to `.codegraph` with the
-  one warning. The plain form is its `_in` form called with `CODEGRAPH_DIR`; and (store-dir-name-public) `code_graph_dir_name() -> String`,
-  the fork's `codeGraphDirName()`: `CODEGRAPH_DIR` read on every call and validated as `database_path` validates it,
-  without the per-project WSL choice, and `DEFAULT_CODEGRAPH_DIR` (`.codegraph`).
+  data-folder name as `CCTING_DIR` would carry it. None or blank gives the default folder (`.ccting`, or
+  `.ccting-wsl` for a fresh project on a Windows drive under WSL); an invalid name falls back to `.ccting` with the
+  one warning. The plain form is its `_in` form called with `CCTING_DIR`; and (store-dir-name-public) `code_graph_dir_name() -> String`,
+  the fork's `codeGraphDirName()`: `CCTING_DIR` read on every call and validated as `database_path` validates it,
+  without the per-project WSL choice, and `DEFAULT_CODEGRAPH_DIR` (`.ccting`).
   And (store-subproject-roots, ordered in S-150 item 2) `find_indexed_subproject_roots(root, home, SubprojectScanOptions) -> Vec<PathBuf>`,
   the fork's `findIndexedSubprojectRoots`: the indexed sub-project roots beneath a workspace root. It returns nothing
   when `shared::sensitive_path::unsafe_index_root_reason(root, home)` refuses the root. Otherwise it walks depth-first
@@ -407,8 +407,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   the first indexed directory. `find_indexed_subproject_roots_in(root, home, SubprojectScanOptions, folder:
   Option<&str>) -> Vec<PathBuf>` is the scan itself: it tests each child in the data folder `folder` names
   (`is_initialized_in`), and at every level also skips any child named as that data folder (`folder` trimmed and
-  validated, else `.codegraph`), so a project whose own directory has that name is not returned.
-  `find_indexed_subproject_roots` is that form called with `CODEGRAPH_DIR`. `looks_like_project_root(dir) -> bool`: whether any of the fork's workspace manifests
+  validated, else `.ccting`), so a project whose own directory has that name is not returned.
+  `find_indexed_subproject_roots` is that form called with `CCTING_DIR`. `looks_like_project_root(dir) -> bool`: whether any of the fork's workspace manifests
   exists in `dir`. It is the caller's gate, as in the fork's planFrontload; the scan does not apply it.
 - `store::wsl`: `WslSharedIndexError`.
 - `store::reference_tail`: `reference_name_tail(name, kind)`, `module_tail(path)`, `member_tail(name)`;
@@ -422,7 +422,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `catalog_node_from_row`, the catalog's projected `nodes` row (with the declared `row_id`, never SQLite's `rowid`,
     which the EE Kit refuses to project, S-190) as a `CatalogNode`;
   - `storage_values` / `sql_row`, the converters to and from the Kit's `TypedValue`.
-- `store::WAL_HEAL_THRESHOLD_BYTES` (`LazyLock<u64>`): 64 MiB, or `CODEGRAPH_WAL_HEAL_MB` read once per process. `store::resolve_wal_heal_bytes(Option<&str>) -> u64` follows the fork's `Number()` rules: trimmed, decimal/exponent and `0x`/`0o`/`0b` forms accepted; a finite value > 0 gives floor(n x 1 MiB) bytes, saturating at the top of `u64`; anything else gives 64 MiB.
+- `store::WAL_HEAL_THRESHOLD_BYTES` (`LazyLock<u64>`): 64 MiB, or `CCTING_WAL_HEAL_MB` read once per process. `store::resolve_wal_heal_bytes(Option<&str>) -> u64` follows the fork's `Number()` rules: trimmed, decimal/exponent and `0x`/`0o`/`0b` forms accepted; a finite value > 0 gives floor(n x 1 MiB) bytes, saturating at the top of `u64`; anything else gives 64 MiB.
 - `Store::wal_size_bytes() -> u64`: the WAL's size as PersistenceKit reports it (`StorageIntrospection::stats`): 32 + frames x (page_size + 24), 0 with no frames or when stats fail. `GraphCounts` is unchanged.
 - `Store::truncate_wal(&self) -> TruncateOutcome` (writer only): one TRUNCATE checkpoint through PersistenceKit, stopped
   before VACUUM. `store::TruncateOutcome::Checkpointed` means the TRUNCATE ran; it may have been busy, so it does not
