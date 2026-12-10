@@ -26,7 +26,7 @@ USE_START = re.compile(r'^(pub(\([^)]*\))?\s+)?use\s')
 
 
 def code_lines(text):
-    """The R-10 count of one file's text."""
+    """The charter's line count of one file's text."""
     frames = [0]
     in_string = None  # None, '"' for a normal string, or the closing run ('"' + '#' * n) of a raw string
     comment_depth = 0

@@ -1,6 +1,4 @@
-# Tessera workspace targets called by codeteam's zone.mk and by agents.
-# MAKEFILES=<codeteam>/zone/zone.mk supplies zone-test, zone-test-one, zone-test-status and warm.
-# zone-test-one runs test-one below through zone-tool (record, cache, slots).
+# Tessera workspace targets: tests by group, the type-check, the binary, formatting and the file-size check.
 CARGO ?= cargo
 .PHONY: test-one test-group check fmt fmt-one lines bin bin-release windows-run
 
@@ -10,7 +8,7 @@ COMMIT ?= develop
 windows-run:
 	@sh "$(CURDIR)/scripts/windows_run.sh" "$(COMMIT)"
 
-# Three kinds of test (D281): GROUP=unit (default), integration or validation; scripts/test_one.sh says what each runs.
+# Three kinds of test: GROUP=unit (default), integration or validation; scripts/test_one.sh says what each runs.
 # DIR=crates/<crate> runs the crate's tests in GROUP; /src/<a>/<b> runs unit tests filtered to a::b::.
 # DIR=crates/<crate>/tests runs the integration targets (GROUP=validation: the validation target); /tests/<target> selects one.
 # A bare CARGO_TEST_ARGS name replaces the module filter; dash arguments are appended.
@@ -24,11 +22,11 @@ test-group:
 	  CARGO="$(CARGO)" CARGO_TEST_ARGS="$(CARGO_TEST_ARGS)" sh "$(CURDIR)/scripts/test_one.sh" "$${d%/}" "$(GROUP)" || rc=1; \
 	done; exit $$rc
 
-# The type-check zone-tool runs before a test (DIR comes through the environment, zone/docs/INTERFACE.md:359-371).
+# The type-check (DIR may come through the environment).
 # No DIR, or DIR=.: the whole workspace. DIR=crates/<crate>[/...]: that crate with its targets, so a lead can check
-# its own crates while another zone's caller still uses an old signature (Orc-Codeteam #11325). Any crates/<name>
+# its own crates while another zone's caller still uses an old signature. Any crates/<name>
 # that does not exist is clean with nothing to check, a typo included: the recipe cannot tell a crate a lane owns but
-# has not made yet from a wrong name, and zone-tool treats owned paths that match nothing as clean.
+# has not made yet from a wrong name.
 check:
 	@d="$(DIR)"; case "$$d" in \
 	  ""|.|./) $(CARGO) check --workspace --all-targets ;; \
@@ -49,7 +47,7 @@ bin-release:
 	$(CARGO) build --release -p tessera --bin ccting
 
 # Kernel mounts carry rustfmt::skip so the kernel subtree stays as taken. No --all: it also formats path
-# dependencies, and the kernel-grammars pin is one and stays read-only (R-20). The root is a virtual workspace, so
+# dependencies, and the kernel-grammars pin is one and stays read-only. The root is a virtual workspace, so
 # plain `cargo fmt` formats every member.
 fmt:
 	$(CARGO) fmt
@@ -62,7 +60,7 @@ fmt-one:
 	  *) echo "fmt-one: DIR must be a folder under crates/"; exit 2 ;; \
 	esac
 
-# Charter rule 3 as R-10 measures it: print over-limit production files under DIR.
+# The small-files charter's rule 3: print over-limit production files under DIR.
 # code_lines.py counts formatted statements; comments and blank lines do not count.
 LINES_LIMIT ?= 150
 lines:

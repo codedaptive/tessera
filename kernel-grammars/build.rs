@@ -1,7 +1,7 @@
 // Build script: compiles the seven grammars the kernel vendors as C (../kernel/grammars/<name>/parser.c and
 // scanner.c, or, kept in upstream's layout, ../kernel/grammars/typescript/<name>/src/ for typescript and tsx), and
 // the grammars of the languages the kernel lacks, vendored in this crate (grammars/<name>/, or, kept in upstream's
-// layout, grammars/cfml/<name>/src/ for the cfml family and grammars/arkts/src/ for arkts; S-113, S-163 and S-190).
+// layout, grammars/cfml/<name>/src/ for the cfml family and grammars/arkts/src/ for arkts).
 // Those for cobol and vbnet are generated from upstream with the fork's patch applied (grammars/<name>/); cobol's
 // scanner.c also carries Tessera's build-only MSVC patch (grammars/SOURCES). For the
 // kernel's seven it is kernel/build.rs without its napi line (the Node layer), with the paths moved to this crate
@@ -31,7 +31,7 @@ const GRAMMARS: [Grammar; 16] = [
     Grammar { name: "swift", dir: "../kernel/grammars/swift", scanner: true, c11: true, quiet_unused_function: false },
     Grammar { name: "typescript", dir: "../kernel/grammars/typescript/typescript/src", scanner: true, c11: true, quiet_unused_function: false },
     Grammar { name: "tsx", dir: "../kernel/grammars/typescript/tsx/src", scanner: true, c11: true, quiet_unused_function: false },
-    // The languages the kernel lacks (S-113, S-163 and S-190; pins in grammars/SOURCES). Solidity and objc have no
+    // The languages the kernel lacks (pins in grammars/SOURCES). Solidity and objc have no
     // scanner at their pins; the cfml family and arkts are compiled as C11, as upstream does, and vbnet as C11, as the
     // binding tree-sitter-cli 0.25 generates does. Cobol and vbnet are built from upstream with the fork's patch
     // applied and parser.c generated; cobol's scanner.c also carries Tessera's build-only MSVC patch (fixed-size

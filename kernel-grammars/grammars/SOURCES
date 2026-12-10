@@ -1,4 +1,4 @@
-# Grammars of languages the kernel lacks, vendored for S-113, S-163 and S-190 (R-8, S-5 (2)). Each file is copied
+# Grammars of languages the kernel lacks, vendored here. Each file is copied
 # unchanged from the named repository at the named commit, or from the named npm package version where an entry names
 # one instead, except where an entry says it was generated. sha256 and size in bytes.
 

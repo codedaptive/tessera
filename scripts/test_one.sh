@@ -1,5 +1,5 @@
 #!/bin/sh
-# test_one.sh DIR GROUP: the tests of one crate, source module or test target in one group (D281, three kinds of
+# test_one.sh DIR GROUP: the tests of one crate, source module or test target in one group (three kinds of
 # test). Groups differ only in which test targets run and which name filter libtest gets, so switching groups
 # never rebuilds anything.
 #   unit         the library's tests (--lib), minus any `integration` module inside them, plus the `unit::` module of
@@ -7,7 +7,7 @@
 #   integration  the library's `integration::` modules, then every test target in tests/ except `validation`, minus
 #                its `unit::` module.
 #   validation   the crate's `validation` test target (tests/validation/main.rs), in release.
-# A test target in tests/ is the integration group (S-118): only a module named `unit` inside it is unit, and its
+# A test target in tests/ is the integration group: only a module named `unit` inside it is unit, and its
 # deterministic tests go there.
 # DIR=crates/<crate>/src/<a>/<b> filters library tests to a::b:: (unit only: libtest ORs its name filters, so one
 # call cannot select a module's `integration::` tests; run those with DIR=crates/<crate> GROUP=integration).
@@ -43,7 +43,7 @@ integration_targets() {
 
 has_lib() { [ -f "$root/src/lib.rs" ]; }
 
-# Whether test target $1 declares a module named `unit` (S-118): tests/<t>.rs, or any file under tests/<t>/.
+# Whether test target $1 declares a module named `unit`: tests/<t>.rs, or any file under tests/<t>/.
 has_unit_module() {
     if [ -d "$root/tests/$1" ]; then grep -rqsE '^[[:space:]]*(pub[^ ]* )?mod unit([^[:alnum:]_]|$)' "$root/tests/$1"
     else grep -qsE '^[[:space:]]*(pub[^ ]* )?mod unit([^[:alnum:]_]|$)' "$root/tests/$1.rs"; fi

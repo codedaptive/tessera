@@ -1,6 +1,6 @@
 # Vendored grammars, compiled as C by this crate's build script: the seven the kernel vendors (kotlin, lua, scala,
-# swift, dart, typescript, tsx) from ../kernel/grammars, and terraform, solidity (S-113), objc, cfml, cfscript,
-# cfquery, cobol, vbnet (S-163) and arkts (S-190) from grammars/. The root Cargo.toml takes this crate by path from
+# swift, dart, typescript, tsx) from ../kernel/grammars, and terraform, solidity, objc, cfml, cfscript,
+# cfquery, cobol, vbnet and arkts from grammars/. The root Cargo.toml takes this crate by path from
 # each checkout's own kernel-grammars/, so each worktree compiles the grammars its own kernel/ carries.
 [package]
 name = "kernel-grammars"
