@@ -75,3 +75,27 @@ fn contains_is_not_a_caller() {
     let g = graph_fixture();
     assert!(GraphTraverser::new(&g).get_callers("fn:main", 1).is_empty());
 }
+
+#[test]
+fn a_reference_is_a_caller_only_of_a_called_kind() {
+    let g = InMemoryGraph::new(
+        vec![
+            t_node("A", K::Function),
+            t_node("F", K::Function),
+            t_node("LIMIT", K::Constant),
+        ],
+        vec![
+            edge("A", "LIMIT", E::References, Some(1)),
+            edge("A", "F", E::References, Some(2)),
+        ],
+        vec![],
+    );
+    let traverser = GraphTraverser::new(&g);
+    assert!(traverser.get_callers("LIMIT", 1).is_empty());
+    let ids: Vec<String> = traverser
+        .get_callers("F", 1)
+        .into_iter()
+        .map(|c| c.node.id)
+        .collect();
+    assert_eq!(ids, ["A"]);
+}

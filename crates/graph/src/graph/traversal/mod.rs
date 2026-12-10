@@ -6,6 +6,7 @@ mod adjacent_edges;
 mod call_site_direction;
 mod call_site_row;
 mod caller_edge_kinds;
+mod counts_as_call;
 mod depth_visits;
 mod find_path;
 mod find_usages;
@@ -44,6 +45,8 @@ pub use traversal_options::TraversalOptions;
 mod call_site_direction_tests;
 #[cfg(test)]
 mod call_site_row_tests;
+#[cfg(test)]
+mod counts_as_call_tests;
 #[cfg(test)]
 mod find_path_tests;
 #[cfg(test)]

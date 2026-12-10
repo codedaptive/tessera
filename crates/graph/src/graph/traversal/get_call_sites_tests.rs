@@ -175,3 +175,18 @@ fn call_site_missing_neighbours_are_skipped_in_both_directions() {
     assert!(traverser.get_call_sites("isolated", D::Callers).is_empty());
     assert!(traverser.get_call_sites("isolated", D::Callees).is_empty());
 }
+
+#[test]
+fn call_site_references_into_a_constant_are_dropped_in_both_directions() {
+    let g = InMemoryGraph::new(
+        vec![t_node("X", K::Function), t_node("Y", K::Function), t_node("C", K::Constant)],
+        vec![edge("X", "C", E::References, Some(1)), edge("X", "Y", E::Calls, Some(2))],
+        vec![],
+    );
+    let traverser = GraphTraverser::new(&g);
+    let callees = traverser.get_call_sites("X", D::Callees);
+    assert_eq!(callees.iter().map(|r| r.node.id.as_str()).collect::<Vec<_>>(), ["Y"]);
+    assert!(traverser.get_call_sites("C", D::Callers).is_empty());
+    let callers = traverser.get_call_sites("Y", D::Callers);
+    assert_eq!(callers.iter().map(|r| r.node.id.as_str()).collect::<Vec<_>>(), ["X"]);
+}

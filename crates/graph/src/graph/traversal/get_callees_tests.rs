@@ -81,3 +81,30 @@ fn every_callee_within_n_hops_each_once_1974() {
     ids.sort();
     assert_eq!(ids, ["a", "b", "c"]);
 }
+
+#[test]
+fn references_into_types_and_constants_are_not_callees() {
+    let g = InMemoryGraph::new(
+        vec![
+            t_node("X", K::Function),
+            t_node("Y", K::Function),
+            t_node("MARKUP", K::Constant),
+            t_node("Row", K::Interface),
+            t_node("normalize", K::Function),
+        ],
+        vec![
+            edge("X", "MARKUP", E::References, Some(1)),
+            edge("X", "Row", E::References, Some(2)),
+            edge("X", "normalize", E::References, Some(3)),
+            edge("X", "Y", E::Calls, Some(4)),
+        ],
+        vec![],
+    );
+    let ids: Vec<String> = GraphTraverser::new(&g)
+        .get_callees("X", 1)
+        .into_iter()
+        .map(|c| c.node.id)
+        .collect();
+    // calls before references; MARKUP and Row are dropped.
+    assert_eq!(ids, ["Y", "normalize"]);
+}

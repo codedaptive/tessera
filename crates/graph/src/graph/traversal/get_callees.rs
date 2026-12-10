@@ -3,6 +3,7 @@
 use std::collections::{HashMap, HashSet};
 
 use super::caller_edge_kinds::CALLER_EDGE_KINDS;
+use super::counts_as_call::counts_as_call;
 use super::depth_visits::{enter_at_depth, nearer_than_before};
 use super::graph_traverser::GraphTraverser;
 use super::node_edge::NodeEdge;
@@ -18,7 +19,7 @@ impl GraphTraverser<'_> {
     /// Callees of `node_id` within `max_depth` hops (the fork's default is 1), each reported once with the edge it
     /// was first found by, in walk order. A node is marked visited before the depth check, so a callee reached by
     /// two edges is not repeated at the boundary (fork #1086), and a node reached again by a shorter path is
-    /// expanded again (fork #1974).
+    /// expanded again (fork #1974). A `references` edge counts only when `counts_as_call` says so.
     pub fn get_callees(&self, node_id: &str, max_depth: u32) -> Vec<NodeEdge> {
         let mut walk = Walk {
             max_depth,
@@ -44,6 +45,9 @@ impl GraphTraverser<'_> {
             let Some(callee) = callees.get(&edge.target) else {
                 continue;
             };
+            if !counts_as_call(&edge, callee.kind) {
+                continue;
+            }
             if !nearer_than_before(&walk.visited, &callee.id, depth + 1) {
                 continue;
             }
