@@ -16,10 +16,11 @@ calls it, what a change would reach or which tests cover a file, and it answers 
 the call paths, from an index it keeps current as the code changes.
 
 **One server per machine, not one per agent.** Run 80 agents and you run one Ting server: every agent, every project
-and every git worktree talks to it over MCP on HTTP. Other code-graph tools run one server per agent: 80 agents means
-80 servers, one Node process each, every one holding its own copy of the index. Ting's single, optimized server
-gives that memory and CPU back to your machine, so everything else runs cleaner and builds faster.
-<!-- measured figure from the 80-session run goes here -->
+and every git worktree talks to it over MCP on HTTP. Other code-graph tools start Node processes for every agent:
+with 80 agents on one Mac, the CodeGraph fork ran 160 and upstream CodeGraph 1.6.7 ran 240, using 16-17 GB of memory
+in all, against 4.1 GB for Ting with no Node at all ([scorecard](docs/SCORECARD.md#processes-at-scale)). Ting's
+single, optimized server gives that memory and CPU back to your machine, so everything else runs cleaner and builds
+faster.
 
 - **Fast.** A cold index of mootx01-ce (2,852 files, commit `4e076e80`) in 32-35 s, against 57-70 s for CodeGraph,
   two runs each on one Apple Silicon Mac. The CodeGraph measured is CodeGraph 1.6.2-sm.12, Codedaptive's own fork of
@@ -29,9 +30,9 @@ gives that memory and CPU back to your machine, so everything else runs cleaner 
 - **For people and scripts:** the same answers as commands (`ccting callers`, `ccting impact`, `ccting affected`),
   in a terminal or as JSON.
 - **One native program.** No Node, no runtime to install. macOS, Linux and Windows.
-- **Honest answers.** When an answer may be incomplete, Ting says so and says why.
+- **Gaps are marked.** When an answer may be missing something, Ting says so and says why.
 
-Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents. Ting works beside [MOOT](https://mootx01.ai), the memory layer for coding agents: Code Chi keeps each run honest, and MOOT keeps what your agents learn from one session to the next. A MOOT-aware mode, in which Ting files the questions agents ask and what they read instead in MOOT so a team can see its trends, is coming.
+Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents. Ting works beside [MOOT](https://mootx01.ai), the memory layer for coding agents: MOOT keeps what your agents learn from one session to the next. A MOOT-aware mode, in which Ting files the questions agents ask and what they read instead in MOOT so a team can see its trends, is coming.
 
 ## Why try it
 
@@ -53,7 +54,14 @@ of CodeGraph (codedaptive/codegraph, commit `4fdda779`), not the upstream releas
   cases; CodeGraph in 0.
 - **One native program.** No Node, no runtime to install. One server per machine answers every project and every
   git worktree, and a new worktree gets its index copied from a sibling on its first question.
-<!-- upstream CodeGraph 1.6.7 on sharkdp/fd, 5+ runs: figures from the parity run -->
+- **A quarter of the memory with 80 agents.** 80 sessions on mootx01-ce, one run each on one Apple M5 Max: Ting
+  peaked at 4.1 GB in all with no Node process, the CodeGraph fork at 16.1 GB with 160 Node processes, and upstream
+  CodeGraph 1.6.7 at 17.3 GB with 240. Once the index was built, Ting answered those 80 questions more slowly than
+  either (its last answer 51 s after its build ended, the fork's 11 s), and upstream built that index faster (13.7 s
+  against 15.3 s); both are in the [scorecard](docs/SCORECARD.md#processes-at-scale).
+- **Against upstream CodeGraph 1.6.7 on a small repo.** sharkdp/fd at v10.5.2 (30 files), 10 alternating cold runs
+  each: Ting indexed in 0.33 s against 0.585 s, with 0.31 s of CPU against 0.90 s and a peak of 98 MB of memory
+  against 295 MB.
 
 ## Get it
 

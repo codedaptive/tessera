@@ -21,7 +21,7 @@ Its own results, the case the README makes in "Why try it":
 - **Fresh.** A background builder keeps the index in sync; `fresh: true` on a tool call, or
   `ccting checkpoint --fresh`, waits until it matches the working tree, and every answer ends with an `Index:` line.
 - **New worktrees start indexed.** `ccting project seed` copies a sibling worktree's index instead of rebuilding.
-- **Honest completeness.** Every answer says `Complete.` or `May be missing edges:` with the reason.
+- **Gaps are marked.** Every answer says `Complete.` or `May be missing edges:` with the reason.
 - **Fast.** A cold index of mootx01-ce (2,852 files, commit `4e076e80`) in 35.1 s and 32.5 s, peak memory 1.89 GB
   and 1.75 GB, two runs on one Apple Silicon Mac ([`docs/SCORECARD.md`](docs/SCORECARD.md#speed)); sharkdp/fd
   (30 files, 732 nodes, 2,478 edges) in 1.6 s, one run.
@@ -122,7 +122,8 @@ release. The speed rows are mootx01-ce at commit `4e076e80`, release builds, two
 |---|---|---|
 | Cold index of mootx01-ce (2,852 files), two runs | 35.1 s, 32.5 s | 57.2 s, 70.3 s |
 | Peak memory, the same two runs | 1.89 GB, 1.75 GB | 2.49 GB, 2.28 GB |
-| Processes at scale | one server per machine | measuring: see the 80-session run |
+| 80 sessions on mootx01-ce, one run each: Node processes, peak memory in all | 0, 4.1 GB | fork 160, 16.1 GB; upstream 1.6.7 240, 17.3 GB |
+| 80 sessions: last full answer after the index was built | 51.0 s (slower; being fixed) | fork 11 s |
 | Parity: core answers compared | 68: 0 different, 3 known differences, 25 reported but not judged (output text not compared) | (the reference) |
 | Definitions found, 12 hand-labelled repos | 76 of 78 | 75 |
 | Callers found | 88 of 110 | 81 |
@@ -130,7 +131,11 @@ release. The speed rows are mootx01-ce at commit `4e076e80`, release builds, two
 | Reach entries found | 161 of 225 | 144 |
 | Reason named when an answer may be incomplete | 56 of 56 | 0 |
 | Labelled edges right where the other is wrong (definitions, callers, callees and reach entries together) | 32 | 3 |
-<!-- upstream CodeGraph 1.6.7 on sharkdp/fd, 5+ runs: figures from the parity run -->
+
+Against upstream CodeGraph 1.6.7, a cold index of sharkdp/fd at v10.5.2 (30 files), 10 alternating runs each,
+medians: Ting 0.33 s, 0.31 s of CPU, 98 MB peak; upstream 0.585 s, 0.90 s, 295 MB. On mootx01-ce upstream built its
+index faster than Ting (13.7 s against 15.3 s, one run each). The 80-session rows and their caveats are in
+[`docs/SCORECARD.md`](docs/SCORECARD.md#processes-at-scale).
 
 ## What not to promise
 
