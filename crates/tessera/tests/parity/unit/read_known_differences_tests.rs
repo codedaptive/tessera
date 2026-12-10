@@ -19,6 +19,7 @@ fn zut_an_answers_row_is_read_with_its_patterns() {
             id: "7".into(),
             normalise: None,
             answers: vec!["search/type@swift".into(), "*/*@rust".into()],
+            json_key: None,
             where_shown: "where".into(),
             difference: "what".into(),
             reason: "why".into(),
@@ -42,6 +43,25 @@ fn zut_a_normalise_row_reads_its_mapping_with_spaces_spelled_out() {
         assert_eq!(got[0].normalise, Some((from.into(), to.into())), "{handling}");
         assert!(got[0].answers.is_empty(), "{handling}");
     }
+}
+
+#[test]
+fn zut_a_json_key_row_reads_its_one_key_or_is_an_error_naming_its_line() {
+    let bad = "known differences line 1: json-key wants one non-empty key, no comma or space";
+    let mut wrong = Vec::new();
+    for (handling, want) in [
+        ("json-key:saved", Ok((None, Vec::new(), Some("saved".to_string())))),
+        ("json-key:", Err(bad.to_string())),
+        ("json-key:saved,other", Err(bad.to_string())),
+        ("json-key:saved other", Err(bad.to_string())),
+    ] {
+        let got = read_known_differences(&row(handling))
+            .map(|rows| (rows[0].normalise.clone(), rows[0].answers.clone(), rows[0].json_key.clone()));
+        if got != want {
+            wrong.push(format!("{handling}: got {got:?}, want {want:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 #[test]

@@ -44,13 +44,17 @@ const NO_DOWNLOAD_LOG: &str = "require('fs').appendFileSync(process.env.FAKE_LOG
 const INIT_LAUNCHER: &str = "if (process.argv[2] === 'init') setTimeout(() => {}, Number(process.env.FAKE_INIT_MS));\n\
     else require('./fake_fork.js');\n";
 
-// Upstream's launcher for the deadline test, shaped like npm-shim.js: `init` runs a grandchild that inherits stdout and
-// stderr, writes its pid to FAKE_PID and sleeps 60 s.
-const HOLDING_LAUNCHER: &str = "const { spawnSync } = require('child_process');\n\
-    if (process.argv[2] === 'init') spawnSync(process.execPath, ['-e', \
-    `require('fs').writeFileSync(process.env.FAKE_PID, String(process.pid)); setTimeout(() => {}, 60000)`], \
-    { stdio: 'inherit' });\n\
-    else require('./fake_fork.js');\n";
+// Upstream's launcher for the deadline test, shaped like npm-shim.js: on `init` the node launcher runs a grandchild
+// that inherits stdout and stderr. The grandchild is sh, quick to start, so it writes "<launcher pid> <its own pid>"
+// to FAKE_PID well inside the deadline, then holds as `sleep 60` under the same pid. The launcher holds too after its
+// grandchild ends, so only the deadline kill can end it and the test's launcher-dead check proves that kill.
+const HOLDING_LAUNCHER: &str = r#"const { spawnSync } = require('child_process');
+if (process.argv[2] === 'init') {
+  spawnSync('sh', ['-c', 'echo "$PPID $$" > "$FAKE_PID"; exec sleep 60'], { stdio: 'inherit' });
+  setTimeout(() => {}, 60000);
+}
+else require('./fake_fork.js');
+"#;
 
 struct Run {
     code: i32,
@@ -316,13 +320,20 @@ fn an_init_past_the_deadline_exits_1_and_kills_the_launchers_descendants() {
     let dir = new_dir("ms-d");
     let [upstream, log, _] = upstream_with_init(&dir, HOLDING_LAUNCHER, "0");
     // The real ps, so the driver sees the launcher's grandchild.
-    let env = [upstream, log, ("FAKE_PID", path_of(&dir, "grandchild.pid")), ("PARITY_PS", "/bin/ps".to_string())];
-    let began = Instant::now();
-    let run = drive(&dir, "upstream", "1", &["--init", "--deadline-s", "1"], &env);
-    let took = began.elapsed();
+    let env = [upstream, log, ("FAKE_PID", path_of(&dir, "pids")), ("PARITY_PS", "/bin/ps".to_string())];
+    let run = drive(&dir, "upstream", "1", &["--init", "--deadline-s", "5"], &env);
     assert_eq!(run.code, 1, "{}", run.stderr);
-    assert!(run.stderr.contains("init did not finish within 1 s"), "{}", run.stderr);
-    assert!(took < Duration::from_secs(10), "the driver took {took:?}");
-    let pid: u32 = dir.read("grandchild.pid").parse().unwrap();
-    assert!(!alive(pid), "the launcher's grandchild {pid} is still running");
+    assert!(run.stderr.contains("init did not finish within 5 s"), "{}", run.stderr);
+    let pids = fs::read_to_string(dir.path.join("pids"))
+        .expect("the launcher had not started its grandchild before the deadline");
+    let pids: Vec<u32> = pids.split_whitespace().map(|p| p.parse().unwrap()).collect();
+    let [launcher, grandchild] = pids[..] else { panic!("FAKE_PID holds two pids: {pids:?}") };
+    for (who, pid) in [("launcher", launcher), ("launcher's grandchild", grandchild)] {
+        // SIGKILL lands a moment after kill() returns: wait for the death, bounded.
+        let end = Instant::now() + Duration::from_secs(10);
+        while alive(pid) {
+            assert!(Instant::now() < end, "the {who} {pid} is still running 10 s after the deadline kill");
+            thread::sleep(Duration::from_millis(20));
+        }
+    }
 }

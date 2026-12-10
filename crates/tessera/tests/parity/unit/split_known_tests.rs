@@ -9,6 +9,7 @@ fn row(id: &str, answers: &[&str], normalise: Option<(&str, &str)>) -> KnownDiff
         id: id.into(),
         normalise: normalise.map(|(a, b)| (a.into(), b.into())),
         answers: answers.iter().map(|a| a.to_string()).collect(),
+        json_key: None,
         where_shown: "w".into(),
         difference: "d".into(),
         reason: "kernel".into(),

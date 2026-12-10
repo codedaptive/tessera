@@ -10,10 +10,12 @@
 # 100-byte limit (crates/server-host/src/daemon/server_paths_for_state_dir.rs).
 #
 # Environment: TESSERA_BIN, a built release binary (require_release_bin, bin/lib.sh: anything else is refused, exit 3,
-# before anything is made; this script never builds Tessera). Every ccting call runs with HOME=DIR/home and
-# CCTING_STATE_DIR=DIR/state, so the run's server, registry and indexes are its own; CCTING_BUILDER_EXIT_GRACE_MS=0
-# lets the builder exit when the server stops. Until Ting 0.2.0 each CCTING_ setting is also set under its CODEGRAPH_
-# name (ct below).
+# before anything is made; this script never builds Tessera). Every ccting call runs with HOME=DIR/home,
+# XDG_CONFIG_HOME=DIR/home/.config and CCTING_STATE_DIR=DIR/state, so the run's server, registry, indexes and config
+# are its own, and without CODETEAM_SESSION or CCTING_TOKENS_SAVED, which would turn the tokens-saved line on;
+# DIR/home/.config/ccting/config.toml turns the line off (ccting_config, bin/ccting_config.sh);
+# CCTING_BUILDER_EXIT_GRACE_MS=0 lets the builder exit when the server stops.
+# Each CCTING_ setting is also set under its CODEGRAPH_ name (ct below), which Ting no longer reads.
 #
 # Steps (the evidence, EV = DIR/evidence, is what done/overlay/run_done_6.rs judges):
 #   1. DIR/repos/base: 200 Rust files src/m<i>.rs (f<i>, and g<i> calling it), one commit, `ccting init -y`; then
@@ -84,13 +86,12 @@ base="$dir/repos/base"
 wt="$dir/repos/wt"
 fresh="$dir/repos/fresh"
 
-# ct <args...>: ccting in this run's own environment. The CODEGRAPH_ names on the third and fourth lines are the
-# pre-0.2.0 bridge: ccting on this tree still reads the ones for settings it has
-# (not telemetry or the update check).
+# ct <args...>: ccting in this run's own environment. The CODEGRAPH_ names on the third and fourth lines are a
+# leftover bridge: ccting reads only the CCTING_ names.
 ct() {
-  env HOME="$dir/home" CCTING_STATE_DIR="$dir/state" NO_COLOR=1 CCTING_TELEMETRY=0 DO_NOT_TRACK=1 \
-    CCTING_NO_UPDATE_CHECK=1 CCTING_BUILDER_EXIT_GRACE_MS=0 \
-    CODEGRAPH_STATE_DIR="$dir/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 \
+  env -u CODETEAM_SESSION -u CCTING_TOKENS_SAVED HOME="$dir/home" XDG_CONFIG_HOME="$dir/home/.config" \
+    CCTING_STATE_DIR="$dir/state" NO_COLOR=1 CCTING_TELEMETRY=0 DO_NOT_TRACK=1 CCTING_NO_UPDATE_CHECK=1 \
+    CCTING_BUILDER_EXIT_GRACE_MS=0 CODEGRAPH_STATE_DIR="$dir/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 \
     CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 "$TESSERA_BIN" "$@"
 }
 # status_call <root>: `botlink call status` for <root>. The pre-0.2.0 bridge: a ccting that refuses the bare name
@@ -123,7 +124,8 @@ trap 'finish $?' 0
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
-mkdir "$ev" "$dir/home" "$dir/state" "$dir/repos" "$base" "$base/src" || fail "cannot make $dir"
+mkdir "$ev" "$dir/home" "$dir/state" "$dir/repos" "$base" "$base/src" && ccting_config "$dir/home" ||
+  fail "cannot make $dir"
 
 # live_meta <db> <key>: one project_metadata value of a db the server has open, read only (empty when the db or the
 # key is absent).

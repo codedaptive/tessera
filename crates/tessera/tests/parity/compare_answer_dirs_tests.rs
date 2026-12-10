@@ -140,6 +140,7 @@ fn compare_answer_dirs_uses_known_differences_and_language() {
         id: "1".into(),
         normalise: None,
         answers: vec!["search/known@corpus".into()],
+        json_key: None,
         where_shown: "".into(),
         difference: "".into(),
         reason: "kernel".into(),

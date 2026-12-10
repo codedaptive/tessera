@@ -29,9 +29,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 # The builder reads its exit grace once at its start, from the env of the call that starts the server
 # (crates/builder-process/src/builder_process/builder_process_options_new.rs:73): 0 lets it exit at stop instead of
 # after its 30 s grace. It matters to the server-driven runs whose server starts a builder; `init` starts none, so it
-# is inert there. Pre-0.2.0 bridge: every CCTING_ variable is also set under its CODEGRAPH_ name, which Tessera on
-# this tree still reads for the settings it has (not telemetry or the update check).
-exec env HOME="$PARITY_HOME" NO_COLOR=1 DO_NOT_TRACK=1 \
+# is inert there. Every CCTING_ variable is also set under its CODEGRAPH_ name, a leftover bridge: Tessera reads
+# only the CCTING_ names.
+# XDG_CONFIG_HOME puts Ting's config, the tokens-saved off switch in it included, under the sandbox HOME.
+# CODETEAM_SESSION is removed: it would turn the tokens-saved line on and name the session in Ting's savings record
+# (server spec rules 24, 27, 28 and 30). So is CCTING_TOKENS_SAVED, which would turn the line on (rule 27).
+exec env -u CODETEAM_SESSION -u CCTING_TOKENS_SAVED HOME="$PARITY_HOME" XDG_CONFIG_HOME="$PARITY_HOME/.config" NO_COLOR=1 DO_NOT_TRACK=1 \
   CCTING_STATE_DIR="$PARITY_STATE" CCTING_TELEMETRY=0 CCTING_NO_UPDATE_CHECK=1 CCTING_BUILDER_EXIT_GRACE_MS=0 \
   CODEGRAPH_STATE_DIR="$PARITY_STATE" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 \
   CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 node "$here/tessera_run.mjs" "$@"

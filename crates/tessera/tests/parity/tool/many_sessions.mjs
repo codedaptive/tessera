@@ -72,21 +72,38 @@ function summaryLine(opts, results, summary) {
     + ` settled ${mb(summary.settled)}\n`;
 }
 
-// SIGKILLs `rootPid` and every descendant ps shows under it, listed before any is killed so the parent links still
-// hold; a process already gone is skipped.
-async function killTree(rootPid) {
-  const rows = await ps_rows(process.env.PARITY_PS);
-  const doomed = [rootPid];
-  for (let i = 0; i < doomed.length; i += 1) {
-    doomed.push(...rows.filter((row) => row.ppid === doomed[i]).map((row) => row.pid));
+// Sends `signal` to `pid`; a process already gone is skipped.
+function signalPid(pid, signal) {
+  try {
+    process.kill(pid, signal);
+  } catch (error) {
+    if (error.code !== 'ESRCH') throw error;
   }
-  for (const pid of doomed) {
-    try {
-      process.kill(pid, 'SIGKILL');
-    } catch (error) {
-      if (error.code !== 'ESRCH') throw error;
+}
+
+// The pids ps shows under `rootPid` (itself included), walked by parent link.
+function descendants(rows, rootPid) {
+  const tree = [rootPid];
+  for (let i = 0; i < tree.length; i += 1) {
+    tree.push(...rows.filter((row) => row.ppid === tree[i]).map((row) => row.pid));
+  }
+  return tree;
+}
+
+// SIGKILLs `rootPid` and every descendant. It first SIGSTOPs the tree, snapshot after snapshot, until a snapshot shows
+// no pid it has not stopped: a stopped process cannot fork, so the set stops growing and no child forked between a
+// snapshot and the kill escapes. A stopped process does not exit, so the parent links the next walk follows still hold.
+async function killTree(rootPid) {
+  const stopped = new Set();
+  for (;;) {
+    const fresh = descendants(await ps_rows(process.env.PARITY_PS), rootPid).filter((pid) => !stopped.has(pid));
+    if (!fresh.length) break;
+    for (const pid of fresh) {
+      signalPid(pid, 'SIGSTOP');
+      stopped.add(pid);
     }
   }
+  for (const pid of stopped) signalPid(pid, 'SIGKILL');
 }
 
 // Runs `init -y .` in the corpus and returns how long it took. It settles on the launcher's exit, not on its pipes
