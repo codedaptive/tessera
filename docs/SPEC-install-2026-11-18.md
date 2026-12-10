@@ -45,6 +45,11 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
        so the service's server is the one server and is not relaunched in a loop beside it.
      - Windows has no service in 0.2.0: install writes the `serve --mcp` entry there and says so.
      - A harness whose config cannot fill the headers from the session's environment (`${PWD}`) gets `serve --mcp`.
+     - Every HTTP entry carries the `Ccting-Session` header (server spec rule 21).
+     - Claude Code: `type` `http`, `url`, `headers` with `${PWD}`, `${CCTING_MCP_TOOLS:-}`, `${CODETEAM_SESSION:-}`.
+       Codex: `url` with `env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_TOOLS",
+       "Ccting-Session" = "CODETEAM_SESSION" }`. Cursor keeps `serve --mcp` in 0.2.0: its config cannot be shown to
+       fill the launch folder.
 10. **Install never replaces what it did not place.** If a harness already has a `ccting` MCP entry, or a
     `ccting` skill file, that install did not write, install leaves it, skips that
     step and says so. The model does the same with a foreign entry (InstallCommand.swift:252-253).
