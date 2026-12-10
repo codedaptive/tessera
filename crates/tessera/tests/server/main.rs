@@ -12,6 +12,7 @@
 //! `prompt_hook_first_open` compares prompt-hook answers before and after the server holds a project.
 //! `cli_codegraph_dir` checks CLI index-folder selection and the machine server's MCP folder.
 //! `cut_short_callers` checks MCP callers answers from an incomplete index while a build is reported.
+//! `stop_signal_at_publish` checks shutdown when SIGTERM arrives as the server lock appears.
 
 // These CLI fixtures are shared with this binary; some of their other helpers are unused here.
 #[allow(dead_code)]
@@ -49,6 +50,7 @@ mod prompt_hook_first_open;
 mod serve_mcp_ping_without_server;
 mod serve_real_tools;
 mod server_core_nearest_index_root;
+mod stop_signal_at_publish;
 
 use fake_tool::EchoTool;
 use fixture::{git, init_repo, TempDir};

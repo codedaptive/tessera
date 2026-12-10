@@ -27,7 +27,8 @@ fn zut_version_prints_the_workspace_version_and_build_commit() {
         Some(0)
     );
     let out = String::from_utf8(out).unwrap();
-    assert!(out.starts_with("0.1.0 (") && out.ends_with(")\n") && out.len() > "0.1.0 ()\n".len(), "{out:?}");
+    let version = env!("CARGO_PKG_VERSION");
+    assert!(out.starts_with(&format!("{version} (")) && out.ends_with(")\n") && out.len() > format!("{version} ()\n").len(), "{out:?}");
     assert!(err.is_empty());
 }
 
@@ -41,6 +42,7 @@ fn zut_version_flag_discards_following_arguments() {
         Some(0)
     );
     let out = String::from_utf8(out).unwrap();
-    assert!(out.starts_with("0.1.0 (") && out.ends_with(")\n") && out.len() > "0.1.0 ()\n".len(), "{out:?}");
+    let version = env!("CARGO_PKG_VERSION");
+    assert!(out.starts_with(&format!("{version} (")) && out.ends_with(")\n") && out.len() > format!("{version} ()\n").len(), "{out:?}");
     assert!(err.is_empty());
 }
