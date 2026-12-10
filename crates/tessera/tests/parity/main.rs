@@ -80,6 +80,7 @@ mod done;
 mod scorecard;
 mod side_substitutions;
 mod skipped_from;
+mod split_json_key;
 mod split_known;
 mod split_unchecked_correct;
 mod status_text_facts;

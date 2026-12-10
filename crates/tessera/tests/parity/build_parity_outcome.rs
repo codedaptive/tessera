@@ -1,4 +1,4 @@
-//! Assemble a parity outcome with known-difference classification (ADR 0001), both skip lists, the core-answer verdict
+//! Assemble a parity outcome with known-difference classification (answer patterns, then json-key rows; ADR 0001), both skip lists, the core-answer verdict
 //! and unresolved tags. Its CLI key list starts empty; `compare_answer_dirs` fills it when the reference was completed
 //! from the fork's CLI goldens. Its better list starts empty: split_better needs the correctness facts, which the step
 //! that has them applies.
@@ -12,6 +12,7 @@ use crate::known_difference::KnownDifference;
 use crate::parity_outcome::ParityOutcome;
 use crate::skipped_absent::skipped_absent;
 use crate::split_core::split_core;
+use crate::split_json_key::split_json_key;
 use crate::split_known::split_known;
 use crate::split_left_skipped::split_left_skipped;
 use crate::split_skipped::split_skipped;
@@ -24,7 +25,9 @@ pub fn build_parity_outcome(
     left_skips: &BTreeMap<AnswerKey, String>,
     right_skips: &BTreeMap<AnswerKey, String>,
 ) -> ParityOutcome {
-    let (diffs, known) = split_known(compare_answer_sets(&left, &right), known, language);
+    let (diffs, mut excused) = split_known(compare_answer_sets(&left, &right), known, language);
+    let (diffs, json_keyed) = split_json_key(diffs, known, &left, &right);
+    excused.extend(json_keyed);
     let (diffs, mut skipped) = split_skipped(diffs, right_skips);
     let (diffs, left_skipped) = split_left_skipped(diffs, left_skips);
     skipped.extend(left_skipped);
@@ -34,5 +37,5 @@ pub fn build_parity_outcome(
         let tag = k28_tag(&diff, &left, &right);
         (diff, tag)
     }).collect();
-    ParityOutcome { left, right, differences, known, better: Vec::new(), reported, cli: Vec::new(), skipped }
+    ParityOutcome { left, right, differences, known: excused, better: Vec::new(), reported, cli: Vec::new(), skipped }
 }

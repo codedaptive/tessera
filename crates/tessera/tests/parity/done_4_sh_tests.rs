@@ -5,7 +5,8 @@
 //! The fork is a fake codegraph.js that prints both summary lines and records its environment;
 //! Tessera is an ad-hoc signed copy of the stripped /usr/bin/env (macOS kills an unsigned copy of a platform binary
 //! that execs), so `TESSERA_BIN init -y .` runs FAKE_INIT from PATH, which records its environment, prints nothing and
-//! starts no server, so its CPU and peak are recorded as `not measured`.
+//! starts no server, so its CPU and peak are recorded as `not measured`. The caller sets CODETEAM_SESSION, which
+//! Tessera must not see; each fake also records the ccting off switch its HOME holds, which only Tessera's runs get.
 //! The drive runs only on macOS, so the whole file is macOS only; a `uname` shim stands in for another system.
 #![cfg(target_os = "macos")]
 use std::fs;
@@ -16,14 +17,15 @@ use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, FORK_COMMIT};
 use crate::done::cold_index::{read_run_records, ColdIndexRuns, CpuPeak, Side};
 use crate::test_dir::TestDir;
 
-/// The fake fork: writes HOME and its CODEGRAPH_*, CCTING_* and TESSERA_* variables to `$FAKE_DIR/fork-env-<pid>`, then
-/// prints the two summary lines, or with FAKE_FORK_SIGNAL set dies of SIGKILL first. With FAKE_FORK_CHILD set it
+/// The fake fork: writes HOME and its CODEGRAPH_*, CCTING_* and TESSERA_* variables to `$FAKE_DIR/fork-env-<pid>`, and
+/// `$FAKE_DIR/fork-config-<pid>` when its HOME holds a .config, then prints the two summary lines, or with FAKE_FORK_SIGNAL set dies of SIGKILL first. With FAKE_FORK_CHILD set it
 /// first starts a detached `sleep 30` holding its stdout and stderr, which outlives it, and names its pid in
 /// `$FAKE_DIR/child-<pid>`.
 const FAKE_FORK: &str = r#"const fs = require('fs');
 const names = Object.keys(process.env).filter((k) => /^(CODEGRAPH|CCTING|TESSERA)_/.test(k)).sort();
 const lines = [`HOME=${process.env.HOME}`, ...names.map((k) => `${k}=${process.env[k]}`)];
 fs.writeFileSync(`${process.env.FAKE_DIR}/fork-env-${process.pid}`, lines.join('\n') + '\n');
+if (fs.existsSync(`${process.env.HOME}/.config`)) fs.writeFileSync(`${process.env.FAKE_DIR}/fork-config-${process.pid}`, '');
 if (process.env.FAKE_FORK_SIGNAL) process.kill(process.pid, 'SIGKILL');
 if (process.env.FAKE_FORK_CHILD) {
   const c = require('child_process').spawn('sleep', ['30'], {detached: true, stdio: 'inherit'});
@@ -34,10 +36,13 @@ console.log('◆  Indexed 3 files');
 console.log('●  1,234 nodes, 56 edges in 1s');
 "#;
 
-/// Tessera's `init`, run by the /usr/bin/env copy: writes HOME and its CODEGRAPH_*, CCTING_* and TESSERA_*
-/// variables to `$FAKE_DIR/tessera-env-<pid>`, in the fake fork's format.
-const FAKE_INIT: &str = "#!/bin/sh\n{ echo \"HOME=$HOME\"; env | grep -E '^(CODEGRAPH|CCTING|TESSERA)_' | LC_ALL=C sort; } \
-                         >\"$FAKE_DIR/tessera-env-$$\"\n";
+/// Tessera's `init`, run by the /usr/bin/env copy: writes HOME and its CODEGRAPH_*, CCTING_*, TESSERA_*,
+/// XDG_CONFIG_HOME and CODETEAM_SESSION variables to `$FAKE_DIR/tessera-env-<pid>`, in the fake fork's format, and
+/// copies its HOME's ccting config.toml, when there is one, to `$FAKE_DIR/tessera-config-<pid>`.
+const FAKE_INIT: &str = "#!/bin/sh\n{ echo \"HOME=$HOME\"; env | grep -E '^(CODEGRAPH|CCTING|TESSERA)_|^(XDG_CONFIG_HOME|CODETEAM_SESSION)=' \
+                         | LC_ALL=C sort; } >\"$FAKE_DIR/tessera-env-$$\"\n\
+                         [ ! -f \"$HOME/.config/ccting/config.toml\" ] || cp \"$HOME/.config/ccting/config.toml\" \
+                         \"$FAKE_DIR/tessera-config-$$\"\n";
 
 /// The detached child's lifetime in the fake fork, in milliseconds: a fork run's wall must stay below it.
 const CHILD_MS: u64 = 30_000;
@@ -165,6 +170,7 @@ fn check_row(row: &Row) {
     let base = if row.relative { fs::canonicalize(&work).unwrap() } else { work.clone() };
     assert_side_env(name, &root.path, &base, Side::Fork);
     assert_side_env(name, &root.path, &base, Side::Tessera);
+    assert_off_switch(name, &root.path);
     if row.vars.contains(&"FAKE_FORK_CHILD") {
         assert_eq!(children, 2, "{name}: one child per fork run");
         assert!(walls.iter().all(|&wall| wall < CHILD_MS), "{name}: fork walls {walls:?}");
@@ -184,6 +190,7 @@ fn drive_env(row: &Row, root: &Path, corpus: &str) -> Vec<(String, String)> {
     set_var(&mut env, "CCTING_BUILDER_EXIT_GRACE_MS", "0");
     set_var(&mut env, "CODEGRAPH_BUILDER_EXIT_GRACE_MS", "0");
     set_var(&mut env, "TESSERA_PROBE", "1");
+    set_var(&mut env, "CODETEAM_SESSION", "leak");
     for var in row.vars {
         set_var(&mut env, var, "1");
     }
@@ -258,7 +265,7 @@ fn time_measures(time: &str) -> (String, String, u64) {
 
 /// The side's two runs saw only that side's settings among CODEGRAPH_*, CCTING_* and TESSERA_* variables, each run
 /// its own HOME and state dir under `work`: the fork's runs 1 and 4 under CODEGRAPH_ names, Tessera's runs 2 and 3
-/// under CCTING_ names.
+/// under CCTING_ names, with XDG_CONFIG_HOME at their HOME's .config and no CODETEAM_SESSION.
 fn assert_side_env(row: &str, root: &Path, work: &Path, side: Side) {
     let (prefix, expected, state_keys, runs): (_, &[&str], &[&str], _) = match side {
         Side::Fork => (
@@ -278,6 +285,7 @@ fn assert_side_env(row: &str, root: &Path, work: &Path, side: Side) {
                 "CODEGRAPH_NO_UPDATE_CHECK",
                 "CODEGRAPH_STATE_DIR",
                 "CODEGRAPH_TELEMETRY",
+                "XDG_CONFIG_HOME",
             ],
             &["CCTING_STATE_DIR=", "CODEGRAPH_STATE_DIR="],
             ["run-2", "run-3"],
@@ -295,6 +303,9 @@ fn assert_side_env(row: &str, root: &Path, work: &Path, side: Side) {
         assert_eq!(names, expected, "{row}: {text}");
         let value = |key: &str| text.lines().find_map(|l| l.strip_prefix(key)).unwrap().to_string();
         homes.push(value("HOME="));
+        if side == Side::Tessera {
+            assert_eq!(value("XDG_CONFIG_HOME="), format!("{}/.config", value("HOME=")), "{row}: {text}");
+        }
         states.extend(state_keys.iter().map(|key| value(key)));
     }
     homes.sort();
@@ -305,6 +316,18 @@ fn assert_side_env(row: &str, root: &Path, work: &Path, side: Side) {
     expected_states.sort();
     assert_eq!(homes, runs.map(|run| at(run, "home")), "{row}");
     assert_eq!(states, expected_states, "{row}");
+}
+
+/// Each Tessera run's HOME held .config/ccting/config.toml with exactly `savings_line = false` (server spec rules 27
+/// and 30); no fork run's HOME held a .config.
+fn assert_off_switch(row: &str, root: &Path) {
+    let named = |prefix: &str| -> Vec<String> {
+        let mut files: Vec<_> = fs::read_dir(root).unwrap().map(|e| e.unwrap().path()).collect();
+        files.retain(|path| path.file_name().unwrap().to_string_lossy().starts_with(prefix));
+        files.iter().map(|path| fs::read_to_string(path).unwrap()).collect()
+    };
+    assert_eq!(named("tessera-config-"), ["savings_line = false\n"; 2], "{row}: Tessera's off switch");
+    assert_eq!(named("fork-config-").len(), 0, "{row}: a fork HOME held a .config");
 }
 
 // Reap test processes even if an assertion fails.
@@ -427,7 +450,8 @@ fn check_measured(name: &str, text: &str, expected: &MeasureExpected) {
 
 #[test]
 fn done_4_sh_tessera_rusage_measure_and_watch() {
-    use std::process::Command;
+    use std::io::Read;
+    use std::process::{Command, Stdio};
     use std::time::{Duration, Instant};
 
     let root = TestDir::new("done-4-rusage");
@@ -435,14 +459,22 @@ fn done_4_sh_tessera_rusage_measure_and_watch() {
     let script = root.path.join("crates/tessera/tests/parity/bin/tessera_rusage.py");
     let server = std::process::id();
     let ready = root.path.join("builder-ready");
+    // The sleep is the builder's lifetime, not a wait: it must outlive the measure rows and the watch section under
+    // load. TestChild's Drop and the kill at the end of the test end it.
     let mut builder = TestChild(Command::new("python3").arg("-I").arg("-c").arg(
-        "import resource, sys, time\na = bytearray(200 * 1024 * 1024)\nfor i in range(0, len(a), 4096): a[i] = 1\nwhile resource.getrusage(resource.RUSAGE_SELF).ru_utime < 0.60: pass\nopen(sys.argv[1], 'w').close()\ntime.sleep(30)",
-    ).arg(&ready).spawn().unwrap());
+        "import resource, sys, time\na = bytearray(200 * 1024 * 1024)\nfor i in range(0, len(a), 4096): a[i] = 1\nwhile resource.getrusage(resource.RUSAGE_SELF).ru_utime < 0.60: pass\nopen(sys.argv[1], 'w').close()\ntime.sleep(600)",
+    ).arg(&ready).stderr(Stdio::piped()).spawn().unwrap());
     let deadline = Instant::now() + Duration::from_secs(30);
-    while !ready.exists() && Instant::now() < deadline {
+    while !ready.exists() {
+        // A builder that died (killed, failed allocation, python error) would otherwise look like a slow one.
+        if let Some(status) = builder.0.try_wait().unwrap() {
+            let mut stderr = String::new();
+            builder.0.stderr.take().unwrap().read_to_string(&mut stderr).unwrap();
+            panic!("builder exited before it became ready: {status}: {stderr}");
+        }
+        assert!(Instant::now() < deadline, "builder did not become ready within the 30 s guard");
         std::thread::sleep(Duration::from_millis(20));
     }
-    assert!(ready.exists(), "builder did not become ready");
     let builder_pid = builder.0.id();
     let mut dead = Command::new("sleep").arg("30").spawn().unwrap();
     let dead_pid = dead.id();
@@ -461,7 +493,8 @@ fn done_4_sh_tessera_rusage_measure_and_watch() {
     let pid_file = state.join("builder.pid");
     let watch_file = state.join("pids.txt");
     fs::write(&pid_file, format!("{{\"pid\":{server}}}")).unwrap();
-    let mut until = TestChild(Command::new("sleep").arg("30").spawn().unwrap());
+    // Like the builder's sleep, a lifetime: killed below once both pids are watched.
+    let mut until = TestChild(Command::new("sleep").arg("600").spawn().unwrap());
     let mut watcher = TestChild(Command::new("python3").arg("-I").arg(&script).arg("watch").arg(&state).arg(&watch_file).arg(until.0.id().to_string()).spawn().unwrap());
     let first = format!("{server}\n");
     let both = format!("{server}\n{builder_pid}\n");

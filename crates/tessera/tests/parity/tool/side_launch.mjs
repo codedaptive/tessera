@@ -2,7 +2,10 @@
 // environment every process of the side gets, the paths the RSS sampler matches the side's processes by, and the
 // index folders whose presence in the corpus means it is not cold. Each side gets the sandbox HOME, its own state dir
 // (so it never joins a live server on this machine), no telemetry, no update check and no colour, as tool/fork.sh
-// runs the fork. Throws an Error naming a missing or unusable variable; the CLI turns it into exit 2.
+// runs the fork. Ting also gets XDG_CONFIG_HOME under the sandbox HOME (where its config, the tokens-saved off switch
+// in it, is read), no CODETEAM_SESSION (it would turn the tokens-saved line on and name the session in Ting's savings
+// record) and no CCTING_TOKENS_SAVED (it would turn the line on; server spec rules 27, 28 and 30).
+// Throws an Error naming a missing or unusable variable; the CLI turns it into exit 2.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -23,18 +26,20 @@ function codegraphEnv(env) {
 
 function ting(env) {
   const bin = env.TESSERA_BIN;
+  const { CODETEAM_SESSION, CCTING_TOKENS_SAVED, ...rest } = env;
   return {
     program: bin,
     prefix: [],
     env: {
-      ...env,
+      ...rest,
       HOME: env.PARITY_HOME,
+      XDG_CONFIG_HOME: `${env.PARITY_HOME}/.config`,
       CCTING_STATE_DIR: env.PARITY_STATE,
-      CODEGRAPH_STATE_DIR: env.PARITY_STATE, // 0.2.0 bridge: Ting on this tree still reads CODEGRAPH_STATE_DIR
+      CODEGRAPH_STATE_DIR: env.PARITY_STATE, // leftover bridge: Ting reads only CCTING_STATE_DIR
       CCTING_TELEMETRY: '0',
-      CODEGRAPH_TELEMETRY: '0', // 0.2.0 bridge: Ting on this tree has no telemetry setting
+      CODEGRAPH_TELEMETRY: '0', // leftover bridge: Ting reads no telemetry setting
       CCTING_NO_UPDATE_CHECK: '1',
-      CODEGRAPH_NO_UPDATE_CHECK: '1', // 0.2.0 bridge: Ting on this tree has no update check
+      CODEGRAPH_NO_UPDATE_CHECK: '1', // leftover bridge: Ting reads no update-check setting
       DO_NOT_TRACK: '1',
       NO_COLOR: '1',
     },

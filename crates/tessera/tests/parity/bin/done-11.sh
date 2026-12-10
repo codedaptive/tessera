@@ -65,19 +65,22 @@ mkdir -p "$answers/calls" "$answers/cli" "$answers/manifest" "$(dirname "$out")"
 # Every Xiu tool by its MCP name, so tools/list shows each one Tessera registers (the default surface lists
 # explore alone).
 export CCTING_MCP_TOOLS=symbol,symbols_in,parse_check,changed,references,reachable,orphaned_by,module_path,imports,inline_check
-# The pre-0.2.0 bridge: a Ting before 0.2.0 reads the allowlist from CODEGRAPH_MCP_TOOLS (it compares names without
-# the codegraph_ prefix, so the bare list names the same tools).
+# A leftover bridge: Ting reads the allowlist from CCTING_MCP_TOOLS only, not from CODEGRAPH_MCP_TOOLS (it compares
+# names without the codegraph_ prefix, so the bare list names the same tools).
 export CODEGRAPH_MCP_TOOLS="$CCTING_MCP_TOOLS"
 
 fact() { printf '%s\t%s\n' "$1" "$2" >>"$answers/facts.tsv"; }
 
-# ting <args...>: the release binary in the repo, under tool/tessera.sh's sandbox environment (the run's HOME and
-# state dir, so `tool stop` stops the server it starts). Not `tool cli`: the adapter unwraps botlink's MCP result to
-# its text and gives its child no stdin, and this check judges the raw result and feeds parse-check its stdin. Each
-# CCTING_ variable is also set as CODEGRAPH_ with the same value: the pre-0.2.0 bridge, for a Ting that reads the old
-# names.
+# ting <args...>: the release binary in the repo, under tool/tessera.sh's sandbox environment (the run's HOME, with
+# XDG_CONFIG_HOME under it, and state dir, so `tool stop` stops the server it starts; without CODETEAM_SESSION or
+# CCTING_TOKENS_SAVED, which would turn the tokens-saved line on). Not `tool cli`: the adapter unwraps botlink's MCP
+# result to its text and gives its child no stdin, and this check judges the raw result and feeds parse-check its
+# stdin. Each CCTING_ variable is also set as CODEGRAPH_ with the same value: a leftover bridge: Ting
+# reads only the CCTING_ names.
 ting() {
-  (cd "$repo" && env HOME="$PARITY_HOME" CCTING_STATE_DIR="$PARITY_STATE" CODEGRAPH_STATE_DIR="$PARITY_STATE" \
+  (cd "$repo" && env -u CODETEAM_SESSION -u CCTING_TOKENS_SAVED HOME="$PARITY_HOME" \
+    XDG_CONFIG_HOME="$PARITY_HOME/.config" \
+    CCTING_STATE_DIR="$PARITY_STATE" CODEGRAPH_STATE_DIR="$PARITY_STATE" \
     NO_COLOR=1 CCTING_TELEMETRY=0 CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 CCTING_NO_UPDATE_CHECK=1 \
     CODEGRAPH_NO_UPDATE_CHECK=1 CCTING_BUILDER_EXIT_GRACE_MS=0 CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 "$TESSERA_BIN" "$@")
 }
