@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/sync/jin.toml",
+      "file": "crates/tessera/tests/server/jin.toml",
       "fresh": null,
-      "id": "tessera-sync",
+      "id": "tessera-server",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,7 +26,7 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "sync",
+        "server",
         "--",
         "--skip",
         "unit::"
@@ -35,16 +35,16 @@
       "starts": null,
       "tools": []
     },
-    "definition_hash": "f71781f1fa49ecb0bb61a88a35e79876c1d64a3d442b7d066eb79223633fa22e",
-    "id": "tessera-sync",
+    "definition_hash": "a74d6e77ebb0f6946d49104d0b67740ace77af7b558ef53c5eae2c927ec7c9a9",
+    "id": "tessera-server",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "8dac4b00f4b2f69455760b01c417c103ed5fbba2d915f6fb67f1a8ba2daa96f1",
-    "before": "8dac4b00f4b2f69455760b01c417c103ed5fbba2d915f6fb67f1a8ba2daa96f1",
+    "after": "18bee1cb7894918840379e6978a406900b37fa3d4cfbc469c0832cfb011f8a40",
+    "before": "18bee1cb7894918840379e6978a406900b37fa3d4cfbc469c0832cfb011f8a40",
     "clean": true,
-    "commit": "4a3f507da178d200f5602ff15e8131ea56c006e5",
+    "commit": "c30d96d921319c3c1da597360877f2f41e70cedb",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -14183,7 +14183,7 @@
       "crates/tessera/tests/sync/overlay_changes.rs": "b22a3d79478d6a627b2e74ac0e463500df4feb13990d9b8b072bcb24acd6c536",
       "crates/tessera/tests/sync/overlay_engine.rs": "08339f9c66cecc89e7dedc5ffc8d61d7de1346ab7ad0c17b92aa9d4a1d8a4629",
       "crates/tessera/tests/sync/overlay_stack.rs": "a4432122d46aa440cce49332152cc950f04610b5f1b3a8497f0b074978365c75",
-      "crates/tessera/tests/sync/overlay_wire.rs": "899414a72b19008934b34b26ad94b9b22cec17fff75b2a4e97c927525f63dcc3",
+      "crates/tessera/tests/sync/overlay_wire.rs": "d887fe08baaecca296f6763719a4d2164f6fab4f8941a53d545803ea66918518",
       "crates/tessera/tests/sync/pascal_includes.rs": "2ead6c89b80338d0adf708dd94100d6a18d22deffc875c0b6526532c99ccadbb",
       "crates/tessera/tests/sync/repo_state_whole_tree_candidates.rs": "5192d7c4b3d247963465b0a83ba376ec2f4e60a1e3d639c0cf35eaa4fbbc5b88",
       "crates/tessera/tests/sync/scope_digest_catch_up.rs": "e7010555a8346be471391759871f6bead515ff61a5ce7cdbe65a8e6f82ea797b",
@@ -16546,10 +16546,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "77b1529298342a9c",
+  "id": "ffb44ec82369b30d",
   "log": {
-    "chars": 59938,
-    "hash": "62f423441670a9b8460b6e1fc5ad9f0c4ed6f6fdafd3ef50a01b286b4919e78c"
+    "chars": 12921,
+    "hash": "df478c060ad63d198d0158aa1c8ea4d802927c2520302d4b20c4ae376d730051"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16559,27 +16559,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "bbf5bc55985050a53be0f2848b0a673a7cbc46a7e2f65a654356cc4f18f6b557",
+  "signature": "25fd10b121d8ea1654b0862edc1e86fb5d623cfaae35418d049793db86240b2d",
   "tests": {
-    "earlier_list": "058029ffbc748e95",
+    "earlier_list": "4302c03e4e3eed8a",
     "failed": 0,
     "failures": [],
-    "list": "058029ffbc748e95",
+    "list": "4302c03e4e3eed8a",
     "missing": [],
-    "passed": 454,
-    "skipped": 3,
-    "skipped_names": [
-      "builder_process::rit_builder_child",
-      "builder_service::rit_second_process",
-      "freshness_killed_jobs::child_index_job"
-    ]
+    "passed": 75,
+    "skipped": 0
   },
   "time": {
-    "build_seconds": 5.05,
-    "cpu_seconds": 57.67,
+    "build_seconds": 2.09,
+    "cpu_seconds": 10.47,
     "load": null,
-    "started_ms": 1796883019539,
-    "wall_seconds": 69.894321208
+    "started_ms": 1796883562057,
+    "wall_seconds": 59.705683
   },
   "tools": {
     "cargo": "1.100.1",
