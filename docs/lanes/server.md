@@ -631,16 +631,19 @@ These are responsibility mappings, not claims that every fork feature is registe
 - **Unsupported-extension breakdown pending:** unsupported-only counts and the inactive guidance are
   printed. Sync's `IndexResult` now carries `files_skipped_unsupported` and `top_unsupported_extensions`
   (sync-unsupported-summary), but the CLI does not print that detail yet: `server-cli-index-summary` does.
-- **Ignored-repository offer pending:** `offerIndexIgnoredRepos`, its config-writing prompt and re-index
-  are deferred to `server-cli-index-summary`, which uses extract's config writer
-  (`crate::extract::add_include_ignored_patterns`). No local config writer or second repository scan
-  substitutes for it.
+- **Ignored-repository offer:** after a build that created no nodes, init and index name the nested git
+  repositories the project `.gitignore` keeps out (`source_files::find_unindexed_ignored_repos`), show up to six
+  and `(+N more)`, and print the `includeIgnored` hint. On a terminal (init also only without `--yes`) they ask
+  `Index {it | these N} now?`, defaulting to yes. Yes adds the patterns through extract's
+  `add_include_ignored_patterns` and re-indexes through `request_project_index`. `index --quiet` makes no offer.
 - **Pending-reference-only sync output pending:** this phase treats `pendingRefsProcessed` as zero.
   Sync's orphan-sweep/recovery counts and their CLI lines await the owner implementation and
   `server-cli-index-summary`; ordinary changed-file sync is not a claim of pending-only recovery parity.
-- **Project config:** the CLI builds nothing, so it has no loader of its own (S-23): init, index and sync are the
-  builder's builds, which load the project root's `codegraph.json` (sync-scan-config) as the watcher's syncs do.
-  cli-index's own `IndexOptions` (`index_support/index_options.rs`) holds only the command's flags.
+- **Project config:** init, index and sync are the builder's builds, which load the project root's
+  `codegraph.json` (sync-scan-config) as the watcher's syncs do. The CLI reads it only for the ignored-repository
+  offer (`source_files::load_scan_config`, read-only) and writes it only through extract's
+  `add_include_ignored_patterns` when the user accepts. cli-index's own `IndexOptions`
+  (`index_support/index_options.rs`) holds only the command's flags.
 - **Selected database, process folder identity:** index maintenance names its data folder (the CLI's
   `CODEGRAPH_DIR`) to the builder, which discards, builds, takes the locks and checks identity on that folder's
   database. `read_index_identity` reads `database_path_in(root, process_index_folder())`, the
