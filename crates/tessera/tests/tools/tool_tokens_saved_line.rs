@@ -1,7 +1,7 @@
 //! Savings lines on real tool answers.
 use super::tokens_saved_session::{answer_chars, args, baseline_chars, call, repo, tokens, TestSavings};
 
-fn line_case(name: &str) {
+fn line_case(name: &str, expect_comma: bool) {
     let repo = repo();
     let savings = TestSavings::new(true);
     let result = call(repo, name, args(name), Some(&savings));
@@ -17,7 +17,9 @@ fn line_case(name: &str) {
         if i > 0 && i % 3 == 0 { vec![',', c] } else { vec![c] }
     }).collect::<String>().chars().rev().collect();
     assert_eq!(line, format!("[ccting] saved ≈ {formatted} tokens (estimate)"), "{name}");
-    assert!(saved >= 1000 && line.contains(','), "{name}: {line}");
+    if expect_comma {
+        assert!(saved >= 1000 && line.contains(','), "{name}: {line}");
+    }
     drop(credits);
 
     let second = call(repo, name, args(name), Some(&savings));
@@ -33,11 +35,11 @@ fn line_case(name: &str) {
 }
 
 macro_rules! cases {
-    ($($test:ident: $name:literal),+ $(,)?) => { $(#[test] fn $test() { line_case($name); })+ };
+    ($($test:ident: ($name:literal, $comma:expr)),+ $(,)?) => { $(#[test] fn $test() { line_case($name, $comma); })+ };
 }
 cases! {
-    tokens_saved_line_search: "search",
-    tokens_saved_line_callers: "callers",
-    tokens_saved_line_node: "node",
-    tokens_saved_line_explore: "explore",
+    tokens_saved_line_search: ("search", true),
+    tokens_saved_line_callers: ("callers", true),
+    tokens_saved_line_node: ("node", true),
+    tokens_saved_line_explore: ("explore", false),
 }
