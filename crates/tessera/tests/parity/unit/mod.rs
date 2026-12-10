@@ -59,4 +59,5 @@ mod scorecard_sum_scores_tests;
 mod scorecard_text_returned_entries_tests;
 mod split_better_tests;
 mod split_core_tests;
+mod split_json_key_tests;
 mod split_known_tests;

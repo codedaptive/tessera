@@ -6,7 +6,8 @@ use crate::known_difference::KnownDifference;
 /// editors; a leading `\<`, the word-start mark normalise_text reads, is passed through unchanged, and so is a
 /// leading `\R`, normalise_text's regex mark, whose rest must compile as a regex; a leading `\X`, the expanding
 /// regex only output_text_strips uses, is refused) or
-/// `answers:<pattern>,<pattern>...` (`answers:-` for none). Blank lines and `#` comments are skipped.
+/// `answers:<pattern>,<pattern>...` (`answers:-` for none) or `json-key:<key>` (one non-empty top-level JSON key,
+/// no comma or space). Blank lines and `#` comments are skipped.
 /// A malformed row is an error naming its line number: a half-written row must never excuse a difference.
 pub fn read_known_differences(text: &str) -> Result<Vec<KnownDifference>, String> {
     let mut known = Vec::new();
@@ -19,41 +20,12 @@ pub fn read_known_differences(text: &str) -> Result<Vec<KnownDifference>, String
         if f.len() != 6 || f.iter().any(|x| x.trim().is_empty()) {
             return Err(bad("want id, handling, where, difference, reason, source"));
         }
-        let (normalise, answers) = if let Some(map) = f[1].strip_prefix("normalise:") {
-            let (from, to) = map
-                .split_once("=>")
-                .ok_or_else(|| bad("normalise wants <from>=><to>"))?;
-            if from.is_empty() {
-                return Err(bad("normalise wants a non-empty <from>"));
-            }
-            let from = from.replace("\\s", " ");
-            // Checked as normalise_text will compile it, after `\s` becomes a space.
-            if let Some(pattern) = from.strip_prefix("\\R") {
-                regex::Regex::new(pattern).map_err(|_| bad("normalise \\R wants a valid regex"))?;
-            }
-            if from.starts_with("\\X") {
-                return Err(bad(
-                    "normalise \\X is not a row form (output_text_strips' expanding regex)",
-                ));
-            }
-            (Some((from, to.replace("\\s", " "))), Vec::new())
-        } else if let Some(list) = f[1].strip_prefix("answers:") {
-            let patterns: Vec<String> = list
-                .split(',')
-                .filter(|p| *p != "-")
-                .map(String::from)
-                .collect();
-            if patterns.iter().any(|p| !well_formed(p)) {
-                return Err(bad("an answer pattern is not tool/query@language"));
-            }
-            (None, patterns)
-        } else {
-            return Err(bad("handling is normalise:... or answers:..."));
-        };
+        let (normalise, answers, json_key) = handling(f[1]).map_err(bad)?;
         known.push(KnownDifference {
             id: f[0].into(),
             normalise,
             answers,
+            json_key,
             where_shown: f[2].into(),
             difference: f[3].into(),
             reason: f[4].into(),
@@ -61,6 +33,50 @@ pub fn read_known_differences(text: &str) -> Result<Vec<KnownDifference>, String
         });
     }
     Ok(known)
+}
+
+/// A row's handling field as its normalise mapping, answer patterns and JSON key, or what is wrong with it.
+fn handling(field: &str) -> Result<Handling, &'static str> {
+    if let Some(map) = field.strip_prefix("normalise:") {
+        return Ok((Some(normalise(map)?), Vec::new(), None));
+    }
+    if let Some(list) = field.strip_prefix("answers:") {
+        let patterns: Vec<String> = list
+            .split(',')
+            .filter(|p| *p != "-")
+            .map(String::from)
+            .collect();
+        if patterns.iter().any(|p| !well_formed(p)) {
+            return Err("an answer pattern is not tool/query@language");
+        }
+        return Ok((None, patterns, None));
+    }
+    match field.strip_prefix("json-key:") {
+        Some(key) if key.is_empty() || key.contains([',', ' ']) => {
+            Err("json-key wants one non-empty key, no comma or space")
+        }
+        Some(key) => Ok((None, Vec::new(), Some(key.to_string()))),
+        None => Err("handling is normalise:..., answers:... or json-key:..."),
+    }
+}
+
+type Handling = (Option<(String, String)>, Vec<String>, Option<String>);
+
+/// A `normalise:` mapping `<from>=><to>` with `\s` spelled out as a space.
+fn normalise(map: &str) -> Result<(String, String), &'static str> {
+    let (from, to) = map.split_once("=>").ok_or("normalise wants <from>=><to>")?;
+    if from.is_empty() {
+        return Err("normalise wants a non-empty <from>");
+    }
+    let from = from.replace("\\s", " ");
+    // Checked as normalise_text will compile it, after `\s` becomes a space.
+    if let Some(pattern) = from.strip_prefix("\\R") {
+        regex::Regex::new(pattern).map_err(|_| "normalise \\R wants a valid regex")?;
+    }
+    if from.starts_with("\\X") {
+        return Err("normalise \\X is not a row form (output_text_strips' expanding regex)");
+    }
+    Ok((from, to.replace("\\s", " ")))
 }
 
 /// `tool/query@language`, each part non-empty.

@@ -51,7 +51,7 @@ fn zit_known_row_covers_core_difference_before_judging() {
     left.write("callers/x.txt", CALLERS_LEFT);
     right.write("callers/x.txt", CALLERS_RIGHT);
     let known = [KnownDifference {
-        id: "1".into(), normalise: None, answers: vec!["callers/x@corpus".into()],
+        id: "1".into(), normalise: None, answers: vec!["callers/x@corpus".into()], json_key: None,
         where_shown: "".into(), difference: "".into(), reason: "kernel".into(), source: "".into(),
     }];
     let outcome = compare_answer_dirs(&left.path, &right.path, &known, "corpus", None).unwrap();
@@ -77,7 +77,7 @@ fn zit_better_requires_a_fact_for_this_key_shown_only_on_the_right() {
         right.write("callers/x.txt", CALLERS_RIGHT);
         if fact_key == "other" { right.write("callers/other.txt", CALLERS_RIGHT); }
         let known = [KnownDifference {
-            id: "2".into(), normalise: None, answers: vec!["callers/other@corpus".into()],
+            id: "2".into(), normalise: None, answers: vec!["callers/other@corpus".into()], json_key: None,
             where_shown: "".into(), difference: "".into(), reason: "kernel".into(), source: "".into(),
         }];
         let outcome = compare_answer_dirs(&left.path, &right.path, &known, "corpus", None).unwrap();
