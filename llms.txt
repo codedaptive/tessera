@@ -7,7 +7,7 @@ it never edits code. This file routes humans and AI agents to the maintained sou
 
 ## Status
 
-Released, version 0.1.0, for macOS, Linux and Windows: Homebrew (`brew install codedaptive/codechi/ccting`),
+Released, version 0.2.0, for macOS, Linux and Windows: Homebrew (`brew install codedaptive/codechi/ccting`),
 the curl and Windows installers, and release zips and tarballs with minisign-signed checksums. A fresh clone
 builds with `cargo build --release --locked -p tessera --bin ccting`. Measured (docs/SCORECARD.md): a cold index
 of 2,852 files in 67.6 s against CodeGraph's 127.4 s over two runs each; 0 of 68 core answers different from
@@ -43,14 +43,12 @@ README.md and CHANGELOG.md, or the code.
 - Build from a fresh clone: `cargo build --release --locked -p tessera --bin ccting` (stable Rust, a C compiler,
   git, network for the public git dependencies). Tests: `cargo test --locked -p <crate>`.
 - Index a project: `ccting init -y .` then `ccting status`. Exit codes a newcomer meets: README.md "When it fails".
-- Index location: `<project>/.codegraph/tessera.db`, git-ignored by a `.gitignore` inside the folder.
-- MCP: command `ccting`, args `["serve", "--mcp"]`, registered under the name `codegraph`.
-- MCP tools: codegraph_explore, codegraph_search, codegraph_callers, codegraph_callees, codegraph_impact,
-  codegraph_node, codegraph_status, codegraph_files, codegraph_grep, codegraph_blast, codegraph_orphans,
-  codegraph_suspects, and for editing tools codegraph_symbol, codegraph_symbols_in, codegraph_parse_check,
-  codegraph_changed, codegraph_references, codegraph_reachable, codegraph_orphaned_by, codegraph_module_path,
-  codegraph_imports, codegraph_inline_check. Only codegraph_explore is listed by default; CODEGRAPH_MCP_TOOLS
-  lists others.
+- Index location: `<project>/.ccting/tessera.db`, git-ignored by a `.gitignore` inside the folder. Ting never
+  reads, writes or removes `.codegraph/`; a 0.1 index there is not read, and 0.2 builds `.ccting/` fresh.
+- MCP: command `ccting`, args `["serve", "--mcp"]`, registered under the name `ccting`; a client shows the tools as `mcp__ccting__<tool>`.
+- MCP tools: explore, search, callers, callees, impact, node, status, files, grep, blast, orphans, suspects, and
+  for editing tools symbol, symbols_in, parse_check, changed, references, reachable, orphaned_by, module_path,
+  imports, inline_check. Only explore is listed by default; CCTING_MCP_TOOLS lists others.
 - Every tool call needs `projectPath`. Without it the answer is exactly:
   `missing argument: root path to the code you wish to query`
 - A session answers only for the repository it was launched in and that repository's git worktrees.
@@ -58,11 +56,11 @@ README.md and CHANGELOG.md, or the code.
 - No MCP connection: `ccting botlink ping | list | call <tool> --<key> <value>... | rpc`. One JSON value on
   stdout. Exit 0 result, 2 tool error, 1 transport failure, 64 bad arguments.
 - Server state: `~/.local/state/tessera` ($XDG_STATE_HOME/tessera when set), or the absolute path in
-  CODEGRAPH_STATE_DIR. CodeGraph's default is `~/.codegraph`; both read CODEGRAPH_STATE_DIR, so keep them apart.
+  CCTING_STATE_DIR. Ting reads no CODEGRAPH_* variable; every server variable is CCTING_*.
 - `ccting init --yes` can write git hooks (post-commit, post-merge, post-checkout) where live watching is
-  unavailable. `ccting uninit` deletes `.codegraph/`.
+  unavailable. `ccting uninit` deletes `.ccting/`.
 - `ccting grep` uses its own regular-expression engine; it needs no other program.
-- Output text is CodeGraph's, so messages say "CodeGraph".
+- Output text names Ting, never CodeGraph.
 
 ## Source files that settle a question
 

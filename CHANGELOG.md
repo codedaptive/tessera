@@ -2,6 +2,28 @@
 
 All notable changes to Ting (`ccting`) are recorded here, newest first.
 
+## 0.2.0 (2026-12-10)
+
+Ting now runs under its own name. It no longer presents itself as CodeGraph to agents or on disk.
+
+### What changed
+
+- **The index folder is `.ccting/`.** The project config is `ccting.json` and the ignore file is `.cctingignore`.
+- **Environment variables are `CCTING_*`.** Every `CODEGRAPH_*` variable is now `CCTING_*` with the same suffix and
+  meaning (`CCTING_STATE_DIR`, `CCTING_MCP_TOOLS`, `CCTING_NO_DAEMON`, `CCTING_DIR` and the rest). The old names
+  are not read.
+- **The MCP server is named `ccting`,** and `ccting install` registers it as `ccting`.
+- **MCP tool names drop the `codegraph_` prefix:** `explore`, `search`, `callers`, `callees`, `impact`, `node`,
+  `files`, `status`, `grep`, `blast`, `orphans`, `suspects`, `symbol`, `symbols_in`, `references`, `reachable`,
+  `orphaned_by`, `module_path`, `imports`, `inline_check`, `parse_check`, `changed`. A client sees them as
+  `mcp__ccting__explore` and so on.
+- **Messages say Ting,** including the error for a project that is not initialized.
+
+### Upgrading from 0.1
+
+A `.codegraph/` index made by 0.1 is not read; 0.2 builds `.ccting/` fresh. Remove the old folder by hand if you no
+longer use CodeGraph.
+
 ## 0.1.0 (2026-12-10)
 
 The first release, as `ccting`: builds for macOS and Linux (`.tar.gz`) and Windows (`.zip`), with `checksums.txt`
