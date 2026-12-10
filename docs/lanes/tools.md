@@ -3,7 +3,7 @@
 ## Purpose
 
 The tools lane holds each MCP tool's logic and its output text. The agent reads these answers when it calls a
-`codegraph_*` tool. Tessera is one Rust crate, a rewrite of CodeGraph; the target is the same tools and output
+`codegraph_*` tool. Ting is one Rust crate, a rewrite of CodeGraph; the target is the same tools and output
 text as the pinned TypeScript fork at commit 4fdda779, codegraph-hub 1.6.2-sm.12 (`docs/MISSION-tessera-2026-10-30.md:39`; every
 language, `:46`; a difference due only to the pinned kernel is a known difference, `:100`).
 
@@ -96,7 +96,7 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 - `SymbolId { file, qualified_name }`: `SymbolId::parse(&str) -> Option<SymbolId>` splits at the first `::`; `Display`
   writes `file::qualified_name`.
 - `SymbolAnswer` (start/end line and byte are `None` when absent; a stale answer has no lines, bytes or source) and
-  `SymbolsInAnswer` (`not_indexed`: plain words for a file Tessera does not index): `to_json`;
+  `SymbolsInAnswer` (`not_indexed`: plain words for a file Ting does not index): `to_json`;
   `candidates_json(&[SymbolAnswer])` for the several-matches answer.
 
 **Xiu answers** (`crates/tool-symbol/src/handlers/xiu_symbol/`, A1 `codegraph_symbol` and A2 `codegraph_symbols_in`;
@@ -106,7 +106,7 @@ server spec rules 33-36)
 - `symbol_definition()`, `symbols_in_definition()`: the MCP definitions.
 - `handle_symbol`, `handle_symbols_in`: the `ProjectAnswer` form, with no catch-up.
 - `answer_symbol(project, args, fresh_sync)`, `answer_symbols_in(project, args, fresh_sync)`: the answers; a stale
-  or unrecorded file is caught up within the fresh bound first, and an id in a file Tessera does not index answers
+  or unrecorded file is caught up within the fresh bound first, and an id in a file Ting does not index answers
   `not_indexed` (rule 35).
 
 **Xiu changed** (`crates/tool-changed/src/handlers/xiu_changed/`, A4 `codegraph_changed`; server spec rule 38)
@@ -129,7 +129,7 @@ server spec rules 33-36)
 **Xiu module path and imports** (`crates/tool-parse-check/src/handlers/xiu_module_path/` and `xiu_imports/`, C1 and C2)
 
 - `codegraph_module_path` (`handlers::xiu_module_path`, rule 62): `::resolve::module_path` over a `StoreContext` of the project's index, answered in one index state; `hash` null for a path not yet on disk; `not_found` for no module path or a file indexed as another language; `unsupported` for languages other than Rust and Python; `unsupported` answers carry `indexState`.
-- `codegraph_imports` (`handlers::xiu_imports`, rules 57 and 63): a path that leaves the root, or is on disk but no readable file, is the `not_found` miss. A file Tessera does not index answers `not_indexed`; otherwise the language, from the file's index record or its name, is checked before any catch-up: any but Rust or Python answers `{"unsupported", "indexState"}` with no catch-up. A file on disk answers `::extract::imports` over its disk bytes; a stale file is caught up once, and still stale answers `stale: true` with no imports. A path inside the root that is not on disk answers `hash: null` and `imports: []`: `not_indexed` or `unsupported` as above, else `stale: true` while the index still holds a record for it, after one catch-up when a sync is lent.
+- `codegraph_imports` (`handlers::xiu_imports`, rules 57 and 63): a path that leaves the root, or is on disk but no readable file, is the `not_found` miss. A file Ting does not index answers `not_indexed`; otherwise the language, from the file's index record or its name, is checked before any catch-up: any but Rust or Python answers `{"unsupported", "indexState"}` with no catch-up. A file on disk answers `::extract::imports` over its disk bytes; a stale file is caught up once, and still stale answers `stale: true` with no imports. A path inside the root that is not on disk answers `hash: null` and `imports: []`: `not_indexed` or `unsupported` as above, else `stale: true` while the index still holds a record for it, after one catch-up when a sync is lent.
 
 **Graph** (`graph/`)
 
@@ -146,7 +146,7 @@ server spec rules 33-36)
   `codegraph_node` trail lists callers at their call sites (up to 3) and shows a recursive symbol once among its callers
   with `, calls itself`. `get_callers` and `get_callees` are unchanged, so explore, blast and impact read as before. The
   CLI half is server's (`--json` rows carry `lines` and `recursive`; the edges are `definitions[].edges`, K-40).
-- Unlinked callers (tools-callers-unlinked, Tessera's own, a known difference from the fork): a `codegraph_callers`
+- Unlinked callers (tools-callers-unlinked, Ting's own, a known difference from the fork): a `codegraph_callers`
   answer that prints no callers for a definition (`No callers found in the index for "X"`, or a section's `- (no callers found in the index)`) ends,
   after a blank line, with `unlinked_callers_note(name, sites)`: `> 1 reference named "X" was not linked to any
   definition; it may be a caller:` or `> N references named "X" were not linked to any definition; callers may be
@@ -359,7 +359,7 @@ server spec rules 33-36)
   closes a stat of `<base>.tmp-wal` refuses a nonempty WAL or a failed stat before the rename (K-23, S-49 rule 2). A
   refused build tries to remove its shard and temporary store.
   `SearchWriter::open` keeps the sidecar path and opens no connection; it creates no file and refuses a sidecar a newer
-  Tessera wrote. The first call that writes (`begin`, `rebuild`, `stamp` outside a batch) opens the sidecar,
+  Ting wrote. The first call that writes (`begin`, `rebuild`, `stamp` outside a batch) opens the sidecar,
   creating it and migrating an older format. The first `commit` creates the delta tier's file; a rebuild empties the
   delta only when one exists. `stamped` and `needs_compact` read the sidecar read-only while no connection is open.
   The writer takes both write locks, the sidecar's and the delta tier's, at `commit` (S-180; CorpusKit EE has no open
@@ -545,7 +545,7 @@ Each item says where the difference is recorded.
    project's codegraph.json scan (`load_scan_config(root)`, read for each measurement; S-130) and that function's
    default bound and clock (tools-status-scan-config). Zero counts print as counts; only a measurement that is unavailable or fails prints the
    fork's unknown text. Auto-sync and Pending sync come with `tools-fresh`. Status prints the fork's `Running CodeGraph` line
-   with Tessera's own workspace version (`v<CARGO_PKG_VERSION> (extraction N)`, S-132; parity maps the version,
+   with Ting's own workspace version (`v<CARGO_PKG_VERSION> (extraction N)`, S-132; parity maps the version,
    known-differences row 18, and compares the extraction number as is), and each language line carries the fork's
    `(N with symbols)` when its files with symbols differ from its files. The fork's `Index built with` and `Re-index
    recommended` lines print from the light index-status read (`index::read_index_build_facts`); its `No symbols from`
@@ -622,10 +622,10 @@ unit test: the lib test binary would race sync's two 8 s default assertions.
   - The 160-unit cut on an astral character gives U+FFFD in MCP text (S-69, known difference 15).
   - The search runs in process, not through rg; three shapes answer differently from rg 15.2.0:
     - A class that negation or a set operation reduces to only `\n` (`[^\x00-\x09\x0B-\x{10FFFF}]`, `[\n&&\n]`): rg
-      refuses with its literal-newline error; Tessera answers zero hits, no error.
+      refuses with its literal-newline error; Ting answers zero hits, no error.
     - An alternation of single characters including `\n` (`a|\n`, `(?:\n|a)b`): rg searches it, matching the other
-      branch; Tessera refuses with the literal-newline error.
-    - A line feed under a zero-count repeat (`\n{0}`, `[\n]{0}`): rg searches every line; Tessera refuses.
+      branch; Ting refuses with the literal-newline error.
+    - A line feed under a zero-count repeat (`\n{0}`, `[\n]{0}`): rg searches every line; Ting refuses.
   - The fork's win32 path branch is not ported.
 - **Sensitive paths.** The fork's sensitive-directory refusal at grep's two checks (grep-mcp.ts:45, 50) landed with
   tools-sensitive-path (7e310da1). The checks live in `shared::sensitive_path` (S-71 step 2): `validate_project_path`,

@@ -1,6 +1,6 @@
-# Install: spec for Tessera (2026-11-18, Designer-Tessera)
+# Install: spec for Ting (2026-11-18, Designer-Tessera)
 
-Each tool installs itself the same way, modelled on `mootx01 install`. The same contract holds in Tessera
+Each tool installs itself the same way, modelled on `mootx01 install`. The same contract holds in Ting
 (`ccting`), Mortar (`mr`) and Temperare (`tm`), and each repo writes its own code in its cli lane. The model is
 `mootx01 install` (mootx01-ce `apps/mootx01/Sources/mootx01/Commands/InstallCommand.swift`). Where a line below
 does not settle a detail, the model does. `docs/adr/` records when this spec changed and why.
@@ -27,10 +27,10 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
 7. **`--target`** is a comma list of detected harnesses (`claude`, `codex`, `cursor`). The default is an
    interactive picker. **`-y`** installs everything detected, with no prompts: every detected harness, and
    `--mode both` unless `--mode` is given.
-8. **`--mode skill`** writes Tessera's skill file. For Claude Code that is `~/.claude/skills/tessera/SKILL.md`;
+8. **`--mode skill`** writes Ting's skill file. For Claude Code that is `~/.claude/skills/tessera/SKILL.md`;
    with `--location local`, the project's `.claude/skills/tessera/SKILL.md`. The skill text ships inside the
    binary, so it matches the installed version.
-9. **`--mode mcp`** wires Tessera's MCP server, as the model wires its own; **`--mode both`** does both. The entry
+9. **`--mode mcp`** wires Ting's MCP server, as the model wires its own; **`--mode both`** does both. The entry
    is named `codegraph`, so the tools keep the names `mcp__codegraph__codegraph_*` (MISSION, "Names") and the
    worktree hook's matcher still matches (`SPEC-codegraph-server-2026-10-30.md` item 7). **HTTP first:** a harness
    whose MCP config takes a URL gets the HTTP entry (`SPEC-codegraph-server-2026-10-30.md` items 20-21), and one

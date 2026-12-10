@@ -34,18 +34,18 @@ Measured against 12 labelled example repos covering four kinds of hard case: amb
 generated code, and incomplete repos (a missing dependency, a file that does not parse, a sparse folder with no
 base). The correct-answers number has no pass mark.
 
-In short: Tessera finds 76 of 78 definitions, 88 of 110 callers, 60 of 77 callees and 161 of 225 reach entries; the
-fork finds 75, 81, 54 and 144. Tessera names the expected completeness reason in 56 of 56 cases, the fork in 0.
-Tessera is right where the fork is wrong in 88 cases, and wrong where the fork is right in 3.
+In short: Ting finds 76 of 78 definitions, 88 of 110 callers, 60 of 77 callees and 161 of 225 reach entries; the
+fork finds 75, 81, 54 and 144. Ting names the expected completeness reason in 56 of 56 cases, the fork in 0.
+Ting is right where the fork is wrong in 88 cases, and wrong where the fork is right in 3.
 
 ## What changed since the v0.1.0 scorecard
 
 - **The scorer.** A reach answer used to leave out every definition of the queried name. It now keeps another
   definition of that name when the answer shows an edge from it, and the one asked about only when it calls itself. On both tools that
-  finds 12 reach entries the labels list (Tessera reach 139 to 151, the fork 132 to 144) and counts 5 that the labels
+  finds 12 reach entries the labels list (Ting reach 139 to 151, the fork 132 to 144) and counts 5 that the labels
   do not list as wrong. The labels did not change.
 - **Resolution.** Three fixes: Swift overloads, TypeScript functions passed as values, and Rust `include!`. They
-  move 17 answers from wrong on both tools to right for Tessera only (callers 85 to 88, callees 57 to 60, reach 151
+  move 17 answers from wrong on both tools to right for Ting only (callers 85 to 88, callees 57 to 60, reach 151
   to 161). No fork answer changed.
 - **Three new misses.** Now that `checksum`'s reach in the generated Rust example follows the whole chain, it also
   lists the trait declarations `visit_ping`, `visit_data` and `visit_close` (`src/generated/schema.rs:57-61`), as the
@@ -55,7 +55,7 @@ Tessera is right where the fork is wrong in 88 cases, and wrong where the fork i
 ## Where each wrong answer went
 
 Every one of the 161 edges both tools get wrong is listed below the tables. Each is kept as a known limit with its
-cause, or open in the part of Tessera that owns it.
+cause, or open in the part of Ting that owns it.
 
 | Kind of case | Rows | Where it went |
 |---|---|---|
@@ -65,7 +65,7 @@ cause, or open in the part of Tessera that owns it.
 
 ### Correct answers at 4ebb4ff4f9ac
 
-| Kind | Answer | Tessera recall | Tessera precision | Tessera line differs | Fork recall | Fork precision | Fork line differs |
+| Kind | Answer | Ting recall | Ting precision | Ting line differs | Fork recall | Fork precision | Fork line differs |
 |---|---|---|---|---|---|---|---|
 | ambiguous | def | 28/28 (100%) | 28/28 (100%) | 0 | 28/28 (100%) | 28/28 (100%) | 0 |
 | ambiguous | callers | 32/32 (100%) | 32/32 (100%) | 1 | 31/32 (97%) | 31/31 (100%) | 1 |
@@ -88,7 +88,7 @@ cause, or open in the part of Tessera that owns it.
 | all | callees | 60/77 (78%) | 60/98 (61%) | 4 | 54/77 (70%) | 54/93 (58%) | 3 |
 | all | reach | 161/225 (72%) | 161/175 (92%) | 1 | 144/225 (64%) | 144/155 (93%) | 1 |
 
-| Band | Name only | Tessera right | Tessera wrong | Fork right | Fork wrong |
+| Band | Name only | Ting right | Ting wrong | Fork right | Fork wrong |
 |---|---|---|---|---|---|
 | high | no | 241 | 23 | 227 | 23 |
 | high | yes | 28 | 0 | 15 | 0 |
@@ -100,11 +100,11 @@ cause, or open in the part of Tessera that owns it.
 
 The confidence score is a ranking of how an edge was bound, not a probability (server spec rule 51).
 Recall per band is not counted: a missed edge has no band.
-Expected completeness reasons named: Tessera 56/56, fork 0/56.
+Expected completeness reasons named: Ting 56/56, fork 0/56.
 
-#### Tessera misses against the fork's
+#### Ting misses against the fork's
 
-##### Tessera wrong where the fork is right (3)
+##### Ting wrong where the fork is right (3)
 - generated-rust reach/checksum: wrong visit_close src/generated/schema.rs:61
 - generated-rust reach/checksum: wrong visit_data src/generated/schema.rs:59
 - generated-rust reach/checksum: wrong visit_ping src/generated/schema.rs:57
@@ -275,7 +275,7 @@ None.
 - incomplete-unparsable-python reach/reorder_list: missing main inventory/cli.py:15
 - incomplete-unparsable-python reach/reorder_list: missing reorder_report inventory/reports.py:15
 
-##### Fork wrong where Tessera is right (88)
+##### Fork wrong where Ting is right (88)
 - ambiguous-swift callees/describe: missing describe Sources/Notifier/Outbox.swift:26
 - ambiguous-swift callees/describe: wrong describe Sources/Notifier/Rendering.swift:28
 - ambiguous-typescript callers/format: missing alerts src/main.ts:22

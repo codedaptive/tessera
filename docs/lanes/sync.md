@@ -15,7 +15,7 @@ The sync lane keeps a code index in step with its worktree. It owns:
 - git sync hooks (`crates/index/src/hooks/`) and the watch policy (`crates/watcher/src/policy/`).
 
 Fork areas it ports: the fork's `src/sync/` at 4fdda779 (R-18; the same five files: `git-hooks.ts`, `index.ts`, `watch-policy.ts`,
-`watcher.ts`, `worktree.ts`) and Tessera's host additions under `src/extensions/host/builder/` and
+`watcher.ts`, `worktree.ts`) and Ting's host additions under `src/extensions/host/builder/` and
 `src/extensions/host/worktree-lifecycle/` (`workcrews/sync/ledger/reports/sync-breakdown.md`).
 The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned at 4fdda779 (codegraph-hub 1.6.2-sm.12, R-18).
 Citations naming `f2b04c92` lines stay true for that commit; the changes are in `workcrews/sync/ledger/reports/sync-r18-catchup.md`.
@@ -28,7 +28,7 @@ worktree with no index from its nearest indexed sibling whose index is not an ov
 root's cold build after the fork's admission (`builder/cold_build_root.rs`, `admit_cold_build.rs`), and replaces a
 worktree's own abandoned index. Worktree teardown and the builder's housekeeping pass run as the maintenance window's remove-gone step
 (`registry/sweep_worktrees.rs`, `tear_down_root.rs`); the fork's
-`cold-build.ts` subprocess runner is not ported, since Tessera builds in process (`builder/cold_build_job.rs`). The
+`cold-build.ts` subprocess runner is not ported, since Ting builds in process (`builder/cold_build_job.rs`). The
 lifecycle CLI (`ccting project`) is the server lane's (`crates/cli-host/src/project_command/`), and the fresh check is
 tools' (tool-support `checkpoint/`).
 Checked against integration 6601d02 (sync-scan-config integrated), 2026-11-03; ensure, seed, cold build and the list of
@@ -368,7 +368,7 @@ The builder's shutdown follows the fork (S-64, sync-builder-ends-with-server; fo
 - **Signals.** On unix, SIGTERM and SIGINT handlers are installed before `builder.pid` and give grace 0; off unix none are installed, so the builder stops through its stop request or a closed stdin, with the `exit_grace`. `builder.pid` keeps `serverPid`: the parent pid on unix, `null` elsewhere. A closed pipe gives the 30 s `exit_grace`, unless a signal was already recorded. The first shutdown wins, so a SIGTERM after the pipe closed is ignored and the grace runs: the parity adapter signals the builder after the server, as the fork's harness does.
 - **Every path.** Shutdown is idempotent: stop, remove `builder.pid`, exit 0.
 - **The queue.** It closes at once and refuses enqueue, retry and lease (`BuilderQueue::close`, `BuilderQueueError::Stopping`). Waiting rows stay in the durable QueueKit file (R-13), where the fork's in-memory queue drops them; their waiters still fail with the stopping error.
-- **Holds.** Hold teardown is bounded at 2 s (`builder_service_stop.rs:13`). A root still busy is left held, with one "left held" line, which is Tessera's own text.
+- **Holds.** Hold teardown is bounded at 2 s (`builder_service_stop.rs:13`). A root still busy is left held, with one "left held" line, which is Ting's own text.
 - **API.** `BuilderService::stop(&self, Duration) -> Instant` and `BuilderProcessOptions.stop_signal`.
 - **Fences.** None: the fork's rebuild fences (`fence`, `drain`, `unfence`, `fences.releaseAll()`) are not ported. A rebuild by another live process is seen through `is_rebuild_in_progress` (host-lock; for a named folder, builder `is_rebuild_in_progress_in` calls host-lock `is_rebuild_in_progress_at_path` on that folder's `rebuild.pid`, judged against that folder's database identity) wherever the fork checked `rebuild_held`.
 
@@ -380,7 +380,7 @@ file in one process is `Busy`.
 Finished jobs stay in the queue file (S-53, R-14): QueueKit's `purge_completed` exists (v1.1.8) but is
 not wired in, and the clean-up seam stays a no-op.
 `BuilderClient::clean_up_queue(&self) -> Result<usize, WatchSyncError>` asks the builder to run its queue clean-up
-(op `cleanUpQueue`, Tessera's own, answered `{ "removed": n }`). It is a no-op that returns 0. Sync does
+(op `cleanUpQueue`, Ting's own, answered `{ "removed": n }`). It is a no-op that returns 0. Sync does
 not schedule it: the server's maintenance window does (R-15).
 
 `BuilderClient::sync_paths(&self, root: &str, paths: &[String]) -> Result<PathsSync, WatchSyncError>` sends
@@ -391,7 +391,7 @@ is `PathsSync { accepted, refused: [{path, reason}], changed }`. No accepted pat
 `changed: 0`. A root another process owns fails with `LockUnavailable`, with nothing accepted; one the builder doesn't
 hold fails with `NotHeld`. A refused path that was indexed keeps its rows.
 
-`register` (`root`, `base`, `kind`), Tessera's own op: the builder runs the registration with the base checked
+`register` (`root`, `base`, `kind`), Ting's own op: the builder runs the registration with the base checked
 (`register_root`). When the root has an index and no layer yet, it closes that index while keeping its `writer.pid`,
 drops it without taking a lock and opens the root again: an overlay builds through catch-up, and an index layer
 cold-builds. The reply is the `RegisteredProject`, or `Failed` with the registry's reason unchanged.
@@ -404,7 +404,7 @@ builder does not hold, `LockUnavailableError` for a root another process owns wh
 release, a stop (contention included), a queue refusal, a contended job the queue did not retry, or the job's own failure.
 `BuilderClient::catch_up_layer(root, timeout)` sends it with no client-side timeout.
 
-`init`, `index` and `removeIndex` (`root`), Tessera's own ops, and `sync`, answer when their work is done, with no timeout. `init`
+`init`, `index` and `removeIndex` (`root`), Ting's own ops, and `sync`, answer when their work is done, with no timeout. `init`
 (`init_root.rs`) answers an `InitAnswer`, `{"outcome":"alreadyInitialized","root"}` or `{"outcome":"built","build":<BuildAnswer>}`;
 `index` (`index_root.rs`) rebuilds an initialized root from nothing and answers the `BuildAnswer`; `removeIndex`
 (`remove_index_root.rs`) lets go of the root, deletes its data folder and answers `{"removed":bool}`; `sync` answers
@@ -581,7 +581,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
    `[worktree_real trace]` lines are in HEAD and stay until final review. Do not fix by retry, timeout raise, ignore
    or environment change (`issues.md`, "Disposition").
 4. **Fork difference on the live holder.** The fork's `codegraph sync` runs beside a live server without a release.
-   Tessera's sync asks for the release and fails closed (S-26).
+   Ting's sync asks for the release and fails closed (S-26).
 5. **Teardown and housekeeping.** Worktree-teardown (breakdown item 9) and the builder's housekeeping pass (breakdown item 6) run as the maintenance window's remove-gone step (`builder/maintenance/remove_gone_step.rs`); `fresh` is
    tools' (tool-support `checkpoint/`, tools-fresh), and the lifecycle CLI is the server lane's (`crates/cli-host/src/project_command/`).
    The worktree registry (`crates/builder/src/registry/`) and
@@ -629,7 +629,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
    their parked references and leaves the snapshot alone (a successful sync stamps it in its finish, after the sweep, with the
    configs resolution read, nested ones included: `module_config_stamp_step`, fork :1027-1033, :1875), so a sync
    whose only change is a `tsconfig.json` still resolves and does not return `NotRun` "nothing changed". With
-   resolution off it does nothing (a Tessera choice: the next resolving sync still sees the move). It then resolves
+   resolution off it does nothing (a Ting choice: the next resolving sync still sees the move). It then resolves
    in three steps, `resolve_scoped_step` over
    the changed files, `rebind_step` and `sweep_step` (`crates/index/src/engine/run_sync.rs`); it marks synthesis
    pending and reruns it after the sweep (`check_synthesis`, `refresh_step`), only when the sync was not cancelled
@@ -683,7 +683,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
     (`crates/resolve/src/synthesis/synth_passes.rs`). The fork's total is `SYNTH_PASSES.length + FIXED_SYNTH_STEPS` (4 fixed
     steps: goMethodContains, goImplements, dedupe-merge, insertMergedEdges; 4fdda779
     `src/resolution/callback-synthesizer.ts:5458-5460`). It also reports each pass, and fractions within a pass, in
-    between (`:5503-5518`, last step `:5718`). Tessera counts none of the fixed steps: it has no Go pre-passes, and its
+    between (`:5503-5518`, last step `:5718`). Ting counts none of the fixed steps: it has no Go pre-passes, and its
     dedupe and insert happen inside `synthesize` with no report of their own. With no per-pass hook from resolve, it
     sends only the two reports. A sync reports no Linking; the fork's does (`src/index.ts:1831`).
 

@@ -1,7 +1,7 @@
 # docs/lanes/store.md (draft for the orchestrator to place; replaces the store-schema draft)
 
 ## Purpose
-`crates/store/src` is Tessera's index database, its own format on PersistenceKit (MISSION, "What it must match" item 3 and "What it's built from" item 2). It holds:
+`crates/store/src` is Ting's index database, its own format on PersistenceKit (MISSION, "What it must match" item 3 and "What it's built from" item 2). It holds:
 - the format: tables and indexes as a Kit `SchemaDeclaration`, its kit id and version;
 - `Store`: opening the index as the one writer (the builder) or as a reader (the server), batched writes in one
   transaction, the lookups other lanes need, deleting a file's rows for a sync, parking failed references, counts;
@@ -551,7 +551,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `has_schemaless_db` and `has_foreign_db_file` run themselves are not memoized. `has_key_refused_db_file` does not go
   through the probe and is not memoized: it skips a missing or empty file, opens the same Kit connection, and answers
   true only when `kit_refused_foreign_file` matches the open error; classification is unchanged.
-- **Known differences (S-49):** a stray rollback-mode or non-Tessera SQLite file at Tessera's own index path is
+- **Known differences (S-49):** a stray rollback-mode or non-Ting SQLite file at Ting's own index path is
   switched to WAL when a probe or reader opens it (its header bytes and mtime change; SQLite may create `-wal`/`-shm`);
   a SQLite file with a `nodes` table but no store version is schemaless, not initialized; a corrupt file whose Kit
   connection fails is `Unreadable` to a reader, not `SchemaVersion { found: 0 }`; the Kit refuses a symlinked index
@@ -563,7 +563,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   the store's schema (`has_schemaless_db`) and builds a new index (`ready_root`, `crates/builder/src/builder/init_root.rs`),
   where the fork adds its schema in place. The Kit's open creates each table with `CREATE TABLE IF NOT EXISTS` and
   checks no existing table's layout (persistence_kit `sqlite.rs:660-661`, `2090-2104`), so a file that already holds a
-  table with one of Tessera's names, such as another tool's `nodes`, would keep that layout and the build would then
+  table with one of Ting's names, such as another tool's `nodes`, would keep that layout and the build would then
   fail. The CLI's `init` (cli-index `run_init.rs`) prints the fork's warning line and builds over the file in place,
   so it can still meet that failure (`docs/MOOT-KIT-ISSUES.md`, item 29).
 - **One writer.** Each `write_batch` / `write_batch_with_metadata` / `delete_file_rows` / `replace_file_rows` / `park_references` /

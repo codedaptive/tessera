@@ -1,6 +1,6 @@
-# Tessera documentation map
+# Ting documentation map
 
-Tessera reads a codebase, builds an index of its symbols and the calls, imports and inheritance between them, and
+Ting reads a codebase, builds an index of its symbols and the calls, imports and inheritance between them, and
 answers questions from that index on the command line and as MCP tools. It is a Rust rewrite of CodeGraph
 (https://github.com/colbymchenry/codegraph), shipped as one binary, built for coding agents. It reads and reports;
 it never edits code. This file routes humans and AI agents to the maintained sources.
@@ -15,7 +15,7 @@ dependency is public: Moot's Kits come from Moot's public SDK release (moot-syst
 
 - Product overview, install, first run, every command: README.md
 - AI-assisted explanation, build and safe use: AI_START_HERE.md
-- What Tessera reads, writes and runs; reporting a vulnerability: SECURITY.md
+- What Ting reads, writes and runs; reporting a vulnerability: SECURITY.md
 - Building, testing, where a fix belongs, how code is written: CONTRIBUTING.md
 - What is built and what is not: CHANGELOG.md
 - The MIT license and third-party notices: LICENSE
@@ -28,7 +28,7 @@ dependency is public: Moot's Kits come from Moot's public SDK release (moot-syst
 - The parsing kernel's provenance and license: docs/KERNEL.md
 - The small-files rule the code follows: docs/CHARTER-small-code-files-2026-10-30.md
 
-A specification says what Tessera must do. It does not say the code already does it. For what is built, read
+A specification says what Ting must do. It does not say the code already does it. For what is built, read
 README.md and CHANGELOG.md, or the code.
 
 ## The facts an agent needs
@@ -93,6 +93,6 @@ its rules need the code graph for.
 ## What not to infer
 
 - Do not run `ccting install` without the user's approval. It edits their AI clients' configuration.
-- Do not present Tessera's answers as identical to CodeGraph's. The comparison is not finished.
+- Do not present Ting's answers as identical to CodeGraph's. The comparison is not finished.
 - Do not treat a name-matched call edge as proof. `ccting suspects` lists the edges bound by name only.
 - Do not quote speed or size figures. None is published.

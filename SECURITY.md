@@ -1,9 +1,9 @@
 # Security Policy
 
-Tessera runs on your machine, as you, and reads the code you point it at. It is a pre-release. This document says
+Ting runs on your machine, as you, and reads the code you point it at. It is a pre-release. This document says
 what it touches, what it does not defend against, and how to report a problem.
 
-## What Tessera does on your machine
+## What Ting does on your machine
 
 ### Reads
 
@@ -51,31 +51,31 @@ what it touches, what it does not defend against, and how to report a problem.
 - **One step can reach a remote.** The server's daily maintenance asks git for the release tags of the Moot kit
   repositories recorded when the binary was built (`git ls-remote --tags origin`, run in those checkouts). On a
   machine that does not have those checkouts the step reports a failure and the rest of maintenance carries on.
-- **Compiled in, not configured.** Tessera stores its index through PersistenceKit's SQLite backend.
+- **Compiled in, not configured.** Ting stores its index through PersistenceKit's SQLite backend.
   PersistenceKit also contains a PostgreSQL backend with TLS support, and that code is part of the binary.
-  Tessera configures no PostgreSQL connection.
+  Ting configures no PostgreSQL connection.
 
 ## What this does not defend against
 
 **Your machine is the boundary.** The index and the server's socket belong to your user account. Any process
-running as you can read the index files and talk to the server. Tessera has no accounts, no tokens and no access
+running as you can read the index files and talk to the server. Ting has no accounts, no tokens and no access
 control beyond the repository a session was launched in.
 
 **The index is as sensitive as the source.** It holds symbol names, signatures, doc comments, file paths and
 search text derived from the code. Protect `.codegraph/` as you protect the code it was built from, and do not
 commit it.
 
-**Source reaches the agent as written.** The tools return file content verbatim. Tessera does not sanitise it. An
+**Source reaches the agent as written.** The tools return file content verbatim. Ting does not sanitise it. An
 agent that indexes a repository it does not trust should treat the returned source as untrusted text, as it would
 if it had read the file itself.
 
 **Answers are not proof.** Call edges across files may be bound by name, and one can be wrong. Do not use a
-Tessera answer as the only evidence that code is unreachable or that a change is safe.
+Ting answer as the only evidence that code is unreachable or that a change is safe.
 
-**Hooks run with your privileges.** A git hook Tessera installs runs `ccting sync` as you after a commit, merge
+**Hooks run with your privileges.** A git hook Ting installs runs `ccting sync` as you after a commit, merge
 or checkout. It runs whichever `ccting` comes first on `PATH`.
 
-**Two tools, two folders.** Tessera's server keeps its state in `~/.local/state/tessera`, CodeGraph's in
+**Two tools, two folders.** Ting's server keeps its state in `~/.local/state/tessera`, CodeGraph's in
 `~/.codegraph`. Both read `CODEGRAPH_STATE_DIR`, so when it is set for one, give the other a different absolute path.
 
 ## Verifying your binary
@@ -95,15 +95,15 @@ and enough detail to reproduce what you saw.
 
 ## What counts
 
-- Tessera reading or returning files outside the project or the session's repository.
+- Ting reading or returning files outside the project or the session's repository.
 - A write outside `.codegraph/`, the state folder and the git hooks described above.
 - A way for another user or a remote party to reach the server.
-- A crafted source file, repository layout or ignore file that makes Tessera run a command, crash the server or
+- A crafted source file, repository layout or ignore file that makes Ting run a command, crash the server or
   corrupt an index.
 
 ## What to expect
 
-Tessera is a pre-release maintained on a best-effort basis. We read security reports, work confirmed problems
+Ting is a pre-release maintained on a best-effort basis. We read security reports, work confirmed problems
 privately, and disclose once a fix has shipped. There is no bug bounty and no response-time guarantee.
 
 ## Supported versions

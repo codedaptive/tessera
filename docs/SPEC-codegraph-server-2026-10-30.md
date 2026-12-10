@@ -24,7 +24,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - **When deployed, it always wins.**
    - **When not deployed,** callers pass the path themselves.
    - **Either way, a call on a registered folder is answered over its base.** The folder's own rows answer where it has them, its base's rows answer the rest, and the two are merged into one answer that covers the whole repo (rule 11).
-8. **No security or access control of Tessera's own** beyond the repo anchor. The fork's own refusals stay, since Tessera answers as the fork does (MISSION): a call whose path, or the index root it resolves to, is a sensitive system directory is refused in the fork's words, on every tool call that opens an index (fork 4fdda779 `src/mcp/tools.ts:2696-2705`, `:2736`, `:2955`). The fork's private state stays too, and it is not access control in this rule's sense, which is about the calls that are answered. The state folder, the lock and record files written in it, and the socket or pipe belong to the user who runs the server alone: on Unix by the fork's modes (0700 and 0600; fork 4fdda779 `src/extensions/host/server/state-dir.ts:109`, `src/mcp/daemon.ts:282`), and on Windows, where those modes do nothing, by owner-only access, their Windows form (MISSION, Done 10).
+8. **No security or access control of Ting's own** beyond the repo anchor. The fork's own refusals stay, since Ting answers as the fork does (MISSION): a call whose path, or the index root it resolves to, is a sensitive system directory is refused in the fork's words, on every tool call that opens an index (fork 4fdda779 `src/mcp/tools.ts:2696-2705`, `:2736`, `:2955`). The fork's private state stays too, and it is not access control in this rule's sense, which is about the calls that are answered. The state folder, the lock and record files written in it, and the socket or pipe belong to the user who runs the server alone: on Unix by the fork's modes (0700 and 0600; fork 4fdda779 `src/extensions/host/server/state-dir.ts:109`, `src/mcp/daemon.ts:282`), and on Windows, where those modes do nothing, by owner-only access, their Windows form (MISSION, Done 10).
 
 ## Index building
 
@@ -81,9 +81,9 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
 
 ## Version control
 
-19. **Tessera reads version control and never writes it.** It makes no commit, no ref move, no checkout and no staging write in a user's repo.
+19. **Ting reads version control and never writes it.** It makes no commit, no ref move, no checkout and no staging write in a user's repo.
    - **One seam.** Every version-control read in shipped code goes through one trait that names no version-control concept. Git is one implementation of it. Another can be added without touching the code that calls it.
-   - **The seam is ccvcslib's trait** (MISSION, Done, item 9), and Tessera asks it whatever it needs from version control. The questions include which revision a folder is at; which paths changed between two revisions (added, changed or deleted); which files are tracked; where the working copy's root is; and which shared store a working copy belongs to.
+   - **The seam is ccvcslib's trait** (MISSION, Done, item 9), and Ting asks it whatever it needs from version control. The questions include which revision a folder is at; which paths changed between two revisions (added, changed or deleted); which files are tracked; where the working copy's root is; and which shared store a working copy belongs to.
    - **Exempt:** test helpers that build real repos.
    - **The one write** into a repo's version-control folder is installing the fork's sync hook, which a user asks for. It lives on the git implementation only, outside the trait, and changes no history.
 
@@ -107,7 +107,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - It has four operations: `ping`, `list`, `call` and `rpc`.
    - It runs one process per MCP operation, and writes JSON on stdout only.
    - It writes nothing on stderr, even where rules 42 to 44 give other commands a stderr line. A failure, including a state directory that cannot be named and a server it can neither reach nor start, is `{"ok":false,"error":"<why>"}` on stdout, with exit 1.
-   - It is local only: it talks to the one Tessera server on the machine.
+   - It is local only: it talks to the one Ting server on the machine.
    - Given no socket and no URL, it finds or starts the machine server as every command does (rule 39). A socket or URL given to it is only reached, never started.
    - The binary invoked by the name `ccting-botLink` runs `botlink`, as `mootx01-botLink` runs mootx01's. The name is the command's, so it follows `ccting`, and it runs nothing else, so it is not a second name for the command. Install places no such link (`SPEC-install-2026-11-18.md`, item 4). The name is there for a caller that copies or links the binary under it.
    - It behaves as mootx01's botLink does (mootx01-ee `docs/specs/MOOTX01_BOTLINK_SPEC.md`, `apps/mootx01/rust/src/commands/botlink.rs`).
@@ -119,14 +119,14 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
     `[tessera] tokens saved ≈ N (P%) — this output ≈ X tok vs <baseline> ≈ B tok (estimate)`
 
    - Tokens are characters divided by 4.
-   - The line ends with an ask: at the end of its reply, the agent tells the user the total saved this turn, summed across Tessera's calls.
-   - The line, the ask and the `saved` object (rule 26) follow graft 0.16's (`/Volumes/llm_models/archive/replay-bench/cases/gs002/wt/fleet/golden/graft-0.16/grep/`, the `.txt` and `.json` files). The baseline is Tessera's own (rule 25).
+   - The line ends with an ask: at the end of its reply, the agent tells the user the total saved this turn, summed across Ting's calls.
+   - The line, the ask and the `saved` object (rule 26) follow graft 0.16's (`/Volumes/llm_models/archive/replay-bench/cases/gs002/wt/fleet/golden/graft-0.16/grep/`, the `.txt` and `.json` files). The baseline is Ting's own (rule 25).
 25. **The baseline is the reading the answer replaced:** the files the agent would have read to get the answer.
    - They are the files that hold the answer's symbols, taken in the answer's rank order, at most 8 per call.
    - A file is credited once per session.
 26. **JSON output carries the same numbers in a `saved` object:** what was counted and its character total, as `"saved": {"files": <count>, "baselineChars": <characters>}`.
-27. **An off switch** in Tessera's user configuration (`~/.config/tessera`), documented in its help, turns the line and the ask off. The JSON field stays.
-28. **Each answer appends one line to `savings.jsonl`** in Tessera's state folder (`~/.local/state/tessera`; `SPEC-install-2026-11-18.md`, item 2): the time, the folder, the verb, the output tokens, the baseline tokens and the session key, so savings can be totalled per team and day.
+27. **An off switch** in Ting's user configuration (`~/.config/tessera`), documented in its help, turns the line and the ask off. The JSON field stays.
+28. **Each answer appends one line to `savings.jsonl`** in Ting's state folder (`~/.local/state/tessera`; `SPEC-install-2026-11-18.md`, item 2): the time, the folder, the verb, the output tokens, the baseline tokens and the session key, so savings can be totalled per team and day.
    - The session key is the value of the environment variable `CODETEAM_SESSION`.
    - When `CODETEAM_SESSION` is unset, no line is written.
 29. **The help text says what the number is:** an estimate of the reading the answer replaced.
@@ -139,17 +139,17 @@ The contract is `~/dev_docs/forge-design/charters/xiu/SPEC-ting-xiu.md` (MISSION
 
 32. **The command is `ccting`** (MISSION, "Names"), as the contract names it. Each answer the contract names is an MCP tool and a `ccting` command with `--json`.
    - **A file operand** (`symbols-in`, `parse-check`, `changed`, `module-path`, `imports`) is either a path relative to the index root, in the form ids (rule 34) and answers give paths, or an absolute path. Relative paths are read the same way from the command line and over MCP, whatever the command's working directory, so a path taken from an answer can always be passed back. The asker's working folder (rule 38) is its working copy, not its working directory.
-33. **A file's `hash` is the SHA-256, lowercase hex, of its bytes on disk** when Tessera read it for this answer.
+33. **A file's `hash` is the SHA-256, lowercase hex, of its bytes on disk** when Ting read it for this answer.
    - `stale: true` means the index's copy of the file differs from the disk: the hash of the indexed content does not match the disk's, or the index holds the file and it is gone from disk. A file gone from disk has no bytes, so its hash is `null` (rule 63's path not on disk). `symbol` still answers a symbol in such a file as not found (rule 36).
    - A stale answer gives the disk hash, never the indexed one.
    - `start_byte` and `end_byte` are 0-based offsets into those same bytes, and `end_byte` is exclusive: the symbol's text is the bytes from `start_byte` up to, not including, `end_byte`. `start_line` and `end_line` are 1-based and both included.
-34. **A symbol id is `<repo-relative path>::<qualified name>`, with the qualified name exactly as the index stores it.** For Python that is `pkg/mod.py::Class::method`. Xiu treats an id as opaque: it gets ids from Tessera's answers and passes them back unchanged.
+34. **A symbol id is `<repo-relative path>::<qualified name>`, with the qualified name exactly as the index stores it.** For Python that is `pkg/mod.py::Class::method`. Xiu treats an id as opaque: it gets ids from Ting's answers and passes them back unchanged.
 35. **A file the asker names that the index does not hold:**
-   - if Tessera indexes that kind of file, the answer is `stale: true` with the disk hash and no symbols;
-   - if Tessera does not index it (an ignored path, or a language it does not parse), the answer says so in plain words, with the disk hash and no symbols, and is not `stale`.
+   - if Ting indexes that kind of file, the answer is `stale: true` with the disk hash and no symbols;
+   - if Ting does not index it (an ignored path, or a language it does not parse), the answer says so in plain words, with the disk hash and no symbols, and is not `stale`.
 36. **`symbol` on a stale file catches the file up first,** as `changed` would (rule 38), and then answers from the new index. If the catch-up does not finish within the call's time bound, the answer is `stale: true` with the disk hash and no `source`: old lines are never returned as current. A symbol whose file is no longer on disk is not found, whether or not the catch-up has finished: no file holds it now.
 37. **`parse-check` reports the grammar's own errors.** `parses: false` when the parse tree holds an error or a missing node, each given as `{line, col, message}`. `line` is 1-based and `col` is 0-based in UTF-16 units, as every position the index stores. A file the index still reads by its fallback walker can answer `parses: false`.
-38. **`changed` answers `{accepted: [...], refused: [{path, reason}]}`.** A path outside the asker's working folder, or one Tessera does not index, is refused with its reason in plain words. Every accepted path is re-read before Tessera's next answer about it.
+38. **`changed` answers `{accepted: [...], refused: [{path, reason}]}`.** A path outside the asker's working folder, or one Ting does not index, is refused with its reason in plain words. Every accepted path is re-read before Ting's next answer about it.
 
 ## The command line through the server
 
@@ -186,8 +186,8 @@ MISSION, Done, item 13. These rules add lines and fields to answers; they change
    - `unresolved`: the index holds references that the resolver left unresolved under a name the answer asked about or passed through.
    - `name-only`: an edge in the answer was bound by name only (rule 50), so a same-named symbol elsewhere may own the call.
    - `dynamic`: the answer asked about or passed through a method that dynamic dispatch can reach (a member of an interface, trait or protocol, a method a subclass can override, or any method in a dynamically typed language), and the index binds such a call only where it can see the receiver's type.
-   - `not-indexed`: files that could hold a caller are not in the index: files that failed to parse or were read only by the fallback walker, files stored with their symbols missing that the fork's index health lists as needing a reindex (a grammar that did not load, a row left with no symbols; `getIndexHealth`'s `needsReindex`), paths the index ignores, files in a language Tessera does not parse, and paths a sparse folder with no base does not hold (rule 3). The detail gives their count.
-     - Files in a language Tessera does not parse are both kinds: those discovery passed over for their extension, which are never stored, and those stored with no symbols because no extractor reads them. A file is counted once, whichever clause it falls under. A name with no extension (`Makefile`) or only a leading dot (`.env`) has no extension to pass over and is not counted, as the fork's tally leaves it out.
+   - `not-indexed`: files that could hold a caller are not in the index: files that failed to parse or were read only by the fallback walker, files stored with their symbols missing that the fork's index health lists as needing a reindex (a grammar that did not load, a row left with no symbols; `getIndexHealth`'s `needsReindex`), paths the index ignores, files in a language Ting does not parse, and paths a sparse folder with no base does not hold (rule 3). The detail gives their count.
+     - Files in a language Ting does not parse are both kinds: those discovery passed over for their extension, which are never stored, and those stored with no symbols because no extractor reads them. A file is counted once, whichever clause it falls under. A name with no extension (`Makefile`) or only a leading dot (`.env`) has no extension to pass over and is not counted, as the fork's tally leaves it out.
      - The counts of ignored paths and of files discovery passed over are those the last walk of the whole tree found: a cold build's, a whole-tree sync's, or a fold that walks the whole tree again (rule 11, Scope files). That pass writes them in its closing write, and writes `0` when it found none. A pass over some paths leaves them as they were.
      - In a layered index (rule 11), a layer's walk of its whole folder is such a walk when the folder holds the whole tree, and the layer writes its own counts. A sparse folder's walk covers only the paths it holds, so its layer writes none and removes any it wrote before, leaving them absent rather than `0`. A layer emptied for a rebuild loses its counts with its rows. A folder made sparse without a walk (a sparse-checkout change syncs as deletions) keeps its last counts until its next walk, as any pass over some paths does. An answer takes the counts from the topmost layer that holds them, or else from the base, whose walk also covers the paths a sparse folder leaves to it (rule 3). Files stored with failed parses or no symbols are counted from the index's own rows when the answer is given.
    - `stale`: a file the answer used differs on disk from the index (rule 53).
@@ -254,7 +254,7 @@ MISSION, Done, item 15.
 
 ## Answers for Xiu: Parts B and C
 
-MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`) leaves open for Parts B and C. Where the contract says what to answer, these rules say how Tessera decides it, from rules the code already keeps: the fork's `orphans` (`crates/tool-orphans/src/orphans/`), rule 50's name-only test, and the resolver's own reading of modules and imports.
+MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`) leaves open for Parts B and C. Where the contract says what to answer, these rules say how Ting decides it, from rules the code already keeps: the fork's `orphans` (`crates/tool-orphans/src/orphans/`), rule 50's name-only test, and the resolver's own reading of modules and imports.
 
 57. **What every Part B and C answer shares.**
    - **Names.** Each answer is a `ccting` command named as the contract names it (`references`, `reachable`, `orphaned-by`, `module-path`, `imports`, `inline-check`) and an MCP tool named `codegraph_` and the same word with `_` for `-` (`codegraph_references`, `codegraph_orphaned_by`, ...). Part A's tools are named the same way: `codegraph_symbol`, `codegraph_symbols_in`, `codegraph_parse_check`, `codegraph_changed`. These ten tools are the one addition to the fork's tool list that rule 39 otherwise keeps unchanged.
@@ -266,7 +266,7 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
      - `references` leaves out a stale file's places, because their lines may no longer be right, and `inline-check` leaves out its call sites. `reachable` and `orphaned-by` keep their entries.
    - **Completeness.** `references`, `reachable` and `orphaned-by` say whether they are complete when they answer their symbol, as rule 45 says and with rule 46's reasons, and so does `inline-check` when it lists call sites. A place, a caller, an orphan or a call site the index cannot see is what they may be missing. Every other Part A, B or C answer carries a completeness only from an incomplete index (rule 56).
    - **State.** Every answer names its index state (rule 53).
-   - **Languages.** `module-path`, `imports` and `inline-check` answer for Rust and Python. For any other language they answer `{"unsupported": "not supported for <language> yet"}`, so that Xiu can pass the words on. Part B's three answers work for every language Tessera indexes.
+   - **Languages.** `module-path`, `imports` and `inline-check` answer for Rust and Python. For any other language they answer `{"unsupported": "not supported for <language> yet"}`, so that Xiu can pass the words on. Part B's three answers work for every language Ting indexes.
 58. **Which functions are tests.** A function or method is a test when `orphans`' test rule says so (fork `orphans.ts` `isTest`; `crates/tool-orphans/src/orphans/is_test.rs`):
    - its file is a test file;
    - its name or its attribute marks it as a test (`test_foo`, `testFoo`, `TestFoo`; Rust `#[test]` and its kin; Swift `@Test`);
@@ -300,9 +300,9 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - **`from_outside`** is true when one of these holds:
      - a use sits in a path the asker's folder does not hold and its base answers for (rule 11). That is outside the asker's working folder.
      - the asker's folder is sparse with no base (rule 3). A caller in a path it does not hold cannot be ruled out.
-     - a use crosses a workspace boundary Tessera knows: it sits in another Cargo crate of the crate graph the Rust resolver reads, or in another package of the workspace the JavaScript resolver reads (`workspaces`, `pnpm-workspace.yaml`, ohpm). Tessera knows no other boundary. A file's unit is the deepest folder holding it that is a crate's folder or a package's folder, whatever the file's language; a file in none is in no unit, and a use from no unit into one, or the other way, crosses.
+     - a use crosses a workspace boundary Ting knows: it sits in another Cargo crate of the crate graph the Rust resolver reads, or in another package of the workspace the JavaScript resolver reads (`workspaces`, `pnpm-workspace.yaml`, ohpm). Ting knows no other boundary. A file's unit is the deepest folder holding it that is a crate's folder or a package's folder, whatever the file's language; a file in none is in no unit, and a use from no unit into one, or the other way, crosses.
      - the symbol is an entry point, or an implementation of a member outside the index, as above.
-   - **Visibility alone is not reach.** A `pub` or exported symbol with no use in the index is not reached, and not reached from outside. Tessera has no record of callers outside the repository.
+   - **Visibility alone is not reach.** A `pub` or exported symbol with no use in the index is not reached, and not reached from outside. Ting has no record of callers outside the repository.
 61. **`orphaned-by <id>...` (B3) answers which further symbols the set would leave unreached:** `{"ids": [...], "orphaned": [{id, name, kind, file, start_line, end_line}], "files", "completeness"}`.
    - The set, and every symbol inside a set member's lines, counts as deleted. A symbol is orphaned by the set when all of these hold:
      - it is not in the set and not inside it;
@@ -318,12 +318,12 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - **Python.** `module_path` is the file's path made dotted below the longest root that holds it, out of the roots the resolver's module index reads (`resolve_base::import_path::PythonModuleIndex`, its project and local roots), such as `pkg.mod`. A package's `__init__.py` gives the package's name.
    - **A path not yet on disk** is answered as the module it would be once created, with `"hash": null`, by the same rules. For Rust, `parent` names the file where its `mod` declaration goes. In the crate root's own folder that is the crate root (`src/lib.rs`, or the root the resolver gives the file, such as `src/main.rs`). Below it, it is `<dir>/mod.rs` or `<dir>.rs`, whichever exists, and `<dir>.rs` when neither does. Xiu creates new files this way (its acceptance item A20).
    - **No module path.** A file with no module path, such as a Rust file no `mod` declaration reaches, answers `"module_path": null` and `not_found` in plain words.
-   - `<language>` is Tessera's name for the language (`rust`, `python`). A file that is on disk and that the index reads as another language answers `not_found` in plain words.
+   - `<language>` is Ting's name for the language (`rust`, `python`). A file that is on disk and that the index reads as another language answers `not_found` in plain words.
 63. **`imports <file>` (C2) answers each import statement in the file, at any depth:** `{"file", "hash", "stale", "imports": [{line, text, names, from}]}`. A stale file past the time bound answers as rule 36 does, with no imports.
    - `line` is the statement's first line, and `text` is the whole statement as written, across lines.
-   - `from` and `names` are as written: Tessera does not resolve them. Spaces and line breaks inside a path or name are dropped, except the spaces around `as`.
+   - `from` and `names` are as written: Ting does not resolve them. Spaces and line breaks inside a path or name are dropped, except the spaces around `as`.
    - **A path not on disk** inside the index root has no bytes, so it answers `"hash": null` and `"imports": []`.
-     - Its language is the one the index would give it from its path. A language other than Rust and Python answers rule 57's `unsupported`, and a path Tessera does not index answers rule 35's plain words with `"hash": null`.
+     - Its language is the one the index would give it from its path. A language other than Rust and Python answers rule 57's `unsupported`, and a path Ting does not index answers rule 35's plain words with `"hash": null`.
      - A path the index held when the call began is caught up first (rule 57): `stale: false` once the catch-up removes its record, `stale: true` if the record outlasts the time bound (rule 33).
    - **Rust** (`use` and `extern crate`, `pub` or not):
      - `from` is the path before the last segment or the brace group, and is empty when there is none.

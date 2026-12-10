@@ -455,7 +455,7 @@ to both products, it brings its guards.
   gives no edge; an unknown type, an attribute no class mentions, or a hierarchy with a base the reader cannot find
   leaves the call to `match_class_method`, then the receiver-name guesses. An edge read from other files carries them,
   sorted, as
-  `metadata.typeFrom`; nothing in Tessera reads it yet. In this typed-receiver lookup, a class a package `__init__.py`
+  `metadata.typeFrom`; nothing in Ting reads it yet. In this typed-receiver lookup, a class a package `__init__.py`
   only re-exports is not found (fork-bug row 15); the import chase does find it (`from pkg import Job` through the
   barrel). `import_text/` reads a `.py` barrel's `from X import` lines as its re-exports (fork
   import-resolver.ts:2635); a Python importer follows them (`import_resolver`: `from .impl import foo`, and
@@ -903,7 +903,7 @@ make a compilation database's include directories project-relative); the
 pre-filter asks `get_nodes_by_name` instead of holding a name set (the store context behind it holds one and answers an absent name without a store read); Go's export and package check is ported
 (`is_go_name_visible`, on the settled target, fork :4251, and in the exact-name candidate pick, fork :14667-14670); Rust's private-item
 clause is ported (`is_visible_target_with_rust`, fork :4252-4260; `rust_file_under` follows `#[path]` claims, :4259),
-except that its trait-method typed-receiver condition (:4256-4258) is answered by Tessera's own typed-mark check; the
+except that its trait-method typed-receiver condition (:4256-4258) is answered by Ting's own typed-mark check; the
 other per-language scope rules (`isVisibleAcrossFiles`' Dart, C/C++, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
 fuzzy matching for languages other than Swift, Objective-C and Rust (`has_fuzzy_match`; `match_fuzzy` already reads PHP,
 Pascal, CFML, COBOL and VB.NET names case aside and carries the CFML bare-call filter, but nothing reaches it until the
@@ -943,7 +943,7 @@ Go and Dart branches are not ported (its Objective-C and Pascal branches are, in
 factory receivers inside the method-call matcher (name-matcher.ts:21025), is not ported; the Swift site readers keep one per-run memo, `swift_decl_of` (the fork's `SWIFT_DECLS`);
 `SWIFT_HIERARCHIES` and `OBJC_SUPERS` are not kept and are re-read per reference; `swiftExtensionOnlyNames` is not
 needed (the trait's `get_unresolved_supertype_names` lists every name). The fork refuses a call written on another
-receiver that matched its own caller in every language (name-matcher.ts:32275), and so does Tessera, with the
+receiver that matched its own caller in every language (name-matcher.ts:32275), and so does Ting, with the
 fork's JS-only parts (the `this` links, `isJsGlobalSelf`) ported. Known fork-wrong pin: a receiver typed as a project
 type that lacks the method falls to the guesses by name (`zit_fork_a_typed_receiver_whose_type_lacks_the_method_falls_to_the_guesses`).
 `list_match_end` (`earlier_parameter_ends`, synthesis/js_code_binds_name/list_match_end.rs:117-118) takes an earlier

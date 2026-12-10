@@ -1,19 +1,19 @@
 <div align="center">
 
-# Tessera
+# Ting
 
 ### Code intelligence for coding agents, in one binary.
 
 </div>
 
-Tessera reads a codebase and answers questions about it: where a symbol is defined, what calls it, what a change
+Ting reads a codebase and answers questions about it: where a symbol is defined, what calls it, what a change
 would reach, and which tests cover a file. It builds an index of the code once, keeps it in a `.codegraph/` folder
 inside the project, and answers from that index on the command line and as MCP tools.
 
 It is a Rust rewrite of [CodeGraph](https://github.com/colbymchenry/codegraph), built for coding agents: an agent
-asks Tessera where it would otherwise search text and read files.
+asks Ting where it would otherwise search text and read files.
 
-> **Pre-release.** Tessera is still being compared with CodeGraph, answer for answer. Until that is finished, treat
+> **Pre-release.** Ting is still being compared with CodeGraph, answer for answer. Until that is finished, treat
 > it as a preview and keep using CodeGraph for daily work. There is no packaged release: build it from source, then
 > `ccting install` places it; see [Install](#install).
 
@@ -29,7 +29,7 @@ asks Tessera where it would otherwise search text and read files.
 
 ## What it is not
 
-- **Not a writer.** Tessera reads and reports. It never changes your code and never commits, stages, checks out or
+- **Not a writer.** Ting reads and reports. It never changes your code and never commits, stages, checks out or
   moves a ref. Inside a project it writes only its own `.codegraph/` folder, with one exception you choose:
   `ccting init` can add a sync block to the repository's git hooks (see [The index](#the-index)).
 - **Not a compiler, linter or test runner.** It reports structure. Whether the code is correct is still the job
@@ -40,7 +40,7 @@ asks Tessera where it would otherwise search text and read files.
 - **Not a hosted service.** Everything runs on your machine. The server listens on a local Unix socket, not on a
   network port, and has no access control beyond the repository a session was launched in
   ([`SECURITY.md`](SECURITY.md)).
-- **Not all of CodeGraph.** Tessera has no web UI, and no `telemetry` or `upgrade` command.
+- **Not all of CodeGraph.** Ting has no web UI, and no `telemetry` or `upgrade` command.
 
 ## Install
 
@@ -98,7 +98,7 @@ make bin-release
 This builds `ccting` in cargo's release folder (`target/release/` unless you have set another). Put that folder on
 your `PATH`.
 
-At run time Tessera calls `git` for projects that are git repositories, and `ccting grep` and the
+At run time Ting calls `git` for projects that are git repositories, and `ccting grep` and the
 `codegraph_grep` tool call ripgrep: install `rg`, or set `CODEGRAPH_RG` to its path.
 
 > **The build fetches git dependencies.** The workspace manifest (`Cargo.toml`) takes Moot's PersistenceKit and
@@ -109,7 +109,7 @@ At run time Tessera calls `git` for projects that are git repositories, and `cct
 
 ### The name
 
-The program is `ccting`, its one name. Tessera writes `ccting` in every command line it prints or installs.
+The program is `ccting`, its one name. Ting writes `ccting` in every command line it prints or installs.
 
 ### `ccting install`
 
@@ -124,7 +124,7 @@ target/release/ccting install -y   # the binary make bin-release built; -y takes
 |---|---|
 | `ccting install` | Copies the binary to `~/.local/bin/ccting` and offers to wire the agent harnesses it finds |
 | `--target <list>` | The harnesses to wire (`claude`, `codex`, `cursor`) instead of the interactive picker |
-| `--mode skill\|mcp\|both` | Write Tessera's skill file, wire its MCP server, or both |
+| `--mode skill\|mcp\|both` | Write Ting's skill file, wire its MCP server, or both |
 | `--location local` | Write the skill file into this project instead of the home folder (Claude) |
 | `-y` | No prompts: every detected harness, mode both. A run with no terminal does the same |
 | `--no-place` | Use the binary where it is instead of copying it; implied when it runs from `/opt/homebrew` or `/usr/local` |
@@ -152,8 +152,8 @@ Replace `greet` and `src/app.py` with a symbol and a file of your own. `init` re
 of it, and the filesystem root unless you pass `--force`. It may ask one question, about git hooks; `--yes` skips the question
 and takes the default (see [The index](#the-index)).
 
-Tessera prints CodeGraph's messages as CodeGraph wrote them, so its output says "CodeGraph" in places
-("Initializing CodeGraph", "CodeGraph Status"). That is Tessera speaking.
+Ting prints CodeGraph's messages as CodeGraph wrote them, so its output says "CodeGraph" in places
+("Initializing CodeGraph", "CodeGraph Status"). That is Ting speaking.
 
 ## Languages
 
@@ -222,7 +222,7 @@ The global options `--color` and `--no-color` force or disable ANSI colours; `NO
 
 ### MCP
 
-Tessera's MCP server speaks JSON-RPC on stdio. Register it in your client under the name `codegraph`:
+Ting's MCP server speaks JSON-RPC on stdio. Register it in your client under the name `codegraph`:
 
 ```json
 {
@@ -281,7 +281,7 @@ code structure. Nothing installs them for you today.
 
 - **Where.** `<project>/.codegraph/`. The main file is `tessera.db`, with its search files beside it. The folder
   carries its own `.gitignore`, so git leaves it out. Storage is built on Moot's PersistenceKit, over SQLite.
-- **Beside CodeGraph.** Tessera's index format is its own, and it neither reads nor writes CodeGraph's index.
+- **Beside CodeGraph.** Ting's index format is its own, and it neither reads nor writes CodeGraph's index.
   Both tools can index the same project; each keeps its own file in `.codegraph/`.
 - **Staying current.** While the server has a project open, a background builder watches its files and syncs
   the index as they change. From the command line, `ccting sync` brings it up to date, and
@@ -296,9 +296,9 @@ code structure. Nothing installs them for you today.
   names. CodeGraph's default is `~/.codegraph`, so the two stay apart unless `CODEGRAPH_STATE_DIR` points both at
   one folder.
 
-## Tessera and CodeGraph
+## Ting and CodeGraph
 
-Tessera is built to serve the same MCP tools and CLI commands as CodeGraph, with the same output text. It adds:
+Ting is built to serve the same MCP tools and CLI commands as CodeGraph, with the same output text. It adds:
 
 | Addition | What it is |
 |---|---|
@@ -313,7 +313,7 @@ Tessera is built to serve the same MCP tools and CLI commands as CodeGraph, with
 It leaves out CodeGraph's UI, installer, upgrade and telemetry.
 
 The parsing kernel under `kernel/` is CodeGraph's `codegraph-kernel/`, under its MIT license, at the commit
-[`docs/KERNEL.md`](docs/KERNEL.md) records, unchanged. A parser fix goes to team-codegraph, and Tessera moves its pin.
+[`docs/KERNEL.md`](docs/KERNEL.md) records, unchanged. A parser fix goes to team-codegraph, and Ting moves its pin.
 
 ### Scorecards
 
@@ -321,9 +321,9 @@ Two scorecards, kept apart and never added together:
 
 - **Parity with CodeGraph.** On the core answers (where a name is defined, what calls it, what it calls, what a
   change reaches), 68 answers compared: 0 different, 3 known differences.
-- **Correct answers,** against 12 labelled example repos of hard cases. Tessera finds 76 of 78 definitions, 88 of
-  110 callers, 60 of 77 callees and 161 of 225 reach entries; CodeGraph finds 75, 81, 54 and 144. Tessera names the
-  reason an answer may be incomplete in 56 of 56 cases, CodeGraph in 0. Tessera is right where CodeGraph is wrong in
+- **Correct answers,** against 12 labelled example repos of hard cases. Ting finds 76 of 78 definitions, 88 of
+  110 callers, 60 of 77 callees and 161 of 225 reach entries; CodeGraph finds 75, 81, 54 and 144. Ting names the
+  reason an answer may be incomplete in 56 of 56 cases, CodeGraph in 0. Ting is right where CodeGraph is wrong in
   88 cases, and wrong where CodeGraph is right in 3.
 
 [`docs/SCORECARD.md`](docs/SCORECARD.md) has both in full, the commit they were measured at, and where each wrong
@@ -355,7 +355,7 @@ questions its rules need the code graph for.
 
 ## Security
 
-Tessera runs locally and reads the code you point it at. What it reads, writes and runs, and how to report a
+Ting runs locally and reads the code you point it at. What it reads, writes and runs, and how to report a
 problem, are in [`SECURITY.md`](SECURITY.md).
 
 ## Contributing
@@ -364,7 +364,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 
-Tessera is licensed under the MIT License, the same license as upstream CodeGraph. The third-party code in this
+Ting is licensed under the MIT License, the same license as upstream CodeGraph. The third-party code in this
 repository keeps its own licenses: the parsing kernel is MIT, Copyright (c) 2026 Colby Mchenry, and the vendored
 grammars under `kernel/grammars/` and `kernel-grammars/grammars/` carry their own `LICENSE` files.
 [`LICENSE`](LICENSE) lists each one.

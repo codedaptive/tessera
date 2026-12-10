@@ -1,6 +1,6 @@
 # Charter: small code files
 
-Bob, 2026-10-30. For Tessera and all new code written alongside it.
+Bob, 2026-10-30. For Ting and all new code written alongside it.
 
 ## Why
 
@@ -66,4 +66,4 @@ We avoid Large Code Files (Problematic):
   - tokens per task;
   - merge conflicts between lanes;
   - how much review sends back.
-- Judged after Tessera's first version.
+- Judged after Ting's first version.

@@ -1,22 +1,22 @@
-# Contributing to Tessera
+# Contributing to Ting
 
-Thank you for your interest in Tessera. This document says how to report a problem, where a fix belongs, and how
+Thank you for your interest in Ting. This document says how to report a problem, where a fix belongs, and how
 the code is built, tested and written.
 
-The short version: **issues are welcome now.** Tessera is a pre-release under the MIT License
+The short version: **issues are welcome now.** Ting is a pre-release under the MIT License
 ([`LICENSE`](LICENSE)). Open an issue before you write code for a pull request.
 
 ---
 
 ## Issues: tell us what you saw
 
-The most useful report today is a wrong answer. Tessera is being compared with CodeGraph, answer for answer, and a
-case where the two differ, or where Tessera is simply wrong about your code, is exactly what that work needs.
+The most useful report today is a wrong answer. Ting is being compared with CodeGraph, answer for answer, and a
+case where the two differ, or where Ting is simply wrong about your code, is exactly what that work needs.
 
 A good issue includes:
 
 - the command or MCP tool and its arguments;
-- what Tessera answered and what you expected;
+- what Ting answered and what you expected;
 - the smallest piece of code that shows it, and its language;
 - `ccting --version`, or the commit you built, and your platform.
 
@@ -74,7 +74,7 @@ A test proves that the code produces an outcome. It never measures how fast.
 
 ## How the code is written
 
-Tessera's own code, everything under `crates/`, follows a small-files rule
+Ting's own code, everything under `crates/`, follows a small-files rule
 ([`docs/CHARTER-small-code-files-2026-10-30.md`](docs/CHARTER-small-code-files-2026-10-30.md)):
 
 - **One public symbol per file.** A file holds one public function, type or trait and the private helpers only it
@@ -91,11 +91,11 @@ Two more things reviewers look for:
 
 - **Comments say what the code does now** and why a non-obvious choice was made. No history, and no promise the
   code does not keep.
-- **Output text is behaviour.** Tessera prints the same messages as CodeGraph so that the two can be compared.
+- **Output text is behaviour.** Ting prints the same messages as CodeGraph so that the two can be compared.
   Changing the wording of a message, a help text or a tool answer is a behaviour change; say so in the pull
   request.
 
-The kernel under `kernel/` and the vendored grammars are not Tessera's code and are not edited here.
+The kernel under `kernel/` and the vendored grammars are not Ting's code and are not edited here.
 
 ---
 

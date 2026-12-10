@@ -1,15 +1,15 @@
-# AI Start Here: Explain, Build and Use Tessera
+# AI Start Here: Explain, Build and Use Ting
 
-You are an AI assistant reading the Tessera repository for the first time. A user has asked something like:
+You are an AI assistant reading the Ting repository for the first time. A user has asked something like:
 
 > Would this help you work in my codebase? Can you set it up?
 
-Your job is to decide whether Tessera helps with the work in front of you, explain it plainly, build it if the
+Your job is to decide whether Ting helps with the work in front of you, explain it plainly, build it if the
 user wants it, verify it, and leave the user knowing what changed. Use this document before improvising.
 
 ## Status you must carry into every answer
 
-Tessera is **pre-release**, version `0.1.0`. It is still being compared with CodeGraph, answer for answer.
+Ting is **pre-release**, version `0.1.0`. It is still being compared with CodeGraph, answer for answer.
 
 - There is no packaged release. The only way to get it is to build this repository.
 - Once built, `ccting install` sets the binary up for the user without root, and `ccting uninstall` removes
@@ -20,10 +20,10 @@ Tessera is **pre-release**, version `0.1.0`. It is still being compared with Cod
 
 ## What to read, in this order
 
-1. [`README.md`](README.md): what Tessera is, who it is for, what it is not, every command and its options.
+1. [`README.md`](README.md): what Ting is, who it is for, what it is not, every command and its options.
 2. This file: how to decide, build, verify and use it safely.
 3. [`llms.txt`](llms.txt): the index of the documents and of the source files that settle a question.
-4. [`SECURITY.md`](SECURITY.md): what Tessera reads, writes and runs on the user's machine.
+4. [`SECURITY.md`](SECURITY.md): what Ting reads, writes and runs on the user's machine.
 5. [`docs/README.md`](docs/README.md): the documents under `docs/` and what each is for.
 
 When a document and the code disagree, the code is right. The fastest checks are the program's own help
@@ -41,9 +41,9 @@ When a document and the code disagree, the code is right. The fastest checks are
 
 ## Plain explanation
 
-Use this when the user asks what Tessera is:
+Use this when the user asks what Ting is:
 
-Tessera reads a codebase and builds an index of its symbols and of the calls, imports and inheritance between
+Ting reads a codebase and builds an index of its symbols and of the calls, imports and inheritance between
 them. It then answers questions from that index: where something is defined, what calls it, what a change would
 reach, which tests cover a file. An AI agent asks it through MCP instead of searching text and reading files one
 by one. It is a Rust rewrite of CodeGraph that ships as one binary, and it only reads: it never edits code.
@@ -57,7 +57,7 @@ The short version:
 
 ## Does it help with this task?
 
-| The work | Tessera's part |
+| The work | Ting's part |
 |---|---|
 | Understand how an area works before changing it | `codegraph_explore` returns the source of the relevant symbols and the call paths between them in one call |
 | Find every caller of a function before changing its signature | `codegraph_callers`, `ccting callers` |
@@ -66,19 +66,19 @@ The short version:
 | Find code a change added with no callers found | `ccting orphans --base <ref>` |
 | Search text but see which symbol each hit sits in | `ccting grep <pattern>` |
 | Check whether the index matches the working tree | `ccting checkpoint`, or `fresh: true` on a tool call |
-| Edit code, run tests, commit | Not Tessera. It reads and reports |
+| Edit code, run tests, commit | Not Ting. It reads and reports |
 | Search by meaning ("code that handles retries") | Not reliably. It matches names and indexed code words |
 | Prove a call graph edge is exact | Not always. Cross-file calls may be bound by name; `ccting suspects` lists them |
 | Configs, docs and other files that are not code | Use your own file tools |
 
-If the task is a small edit in a file you already have open, Tessera adds little. It earns its place when the
+If the task is a small edit in a file you already have open, Ting adds little. It earns its place when the
 question spans files.
 
 ## What not to promise
 
 - That a harness is wired before `ccting install` has run for it, or that install replaced an existing `codegraph`
   MCP entry: it leaves one it did not write, and says so.
-- That Tessera's answers equal CodeGraph's in every case. That comparison is not finished.
+- That Ting's answers equal CodeGraph's in every case. That comparison is not finished.
 - That every call edge is correct. Name-matched edges can be wrong.
 - That it builds or runs on a platform you have not tried. Check before you say so.
 - That it searches by meaning.
@@ -94,9 +94,9 @@ question spans files.
 - Do not pass `--force` to `init` or `index` to get past the refusal of a home folder or filesystem root.
 - Do not run `ccting uninit`: it deletes the project's `.codegraph/` folder. Only on the user's request.
 - Do not run `ccting daemon --stop` on a machine where other sessions may be using the server, without asking.
-- If CodeGraph is installed on the same machine, do not let Tessera share its server state folder. They are apart
-  by default (Tessera `~/.local/state/tessera`, CodeGraph `~/.codegraph`), but both read `CODEGRAPH_STATE_DIR`:
-  if it is set for CodeGraph, give Tessera a different absolute path.
+- If CodeGraph is installed on the same machine, do not let Ting share its server state folder. They are apart
+  by default (Ting `~/.local/state/tessera`, CodeGraph `~/.codegraph`), but both read `CODEGRAPH_STATE_DIR`:
+  if it is set for CodeGraph, give Ting a different absolute path.
 - Do not claim the build or the wiring succeeded until you have verified it.
 
 ## Flow
@@ -206,12 +206,12 @@ After a successful setup, tell the user:
 | Indexing is blocked by a lock left by a dead process | `ccting unlock` |
 | `No CodeGraph server running.` from `ccting daemon` | Nothing is wrong: the next MCP session or `botlink` call starts one |
 | `--help` is an unknown option for `grep`, `blast`, `orphans`, `suspects`, `daemon` or `botlink` | Their options are in the README |
-| The output says "CodeGraph" | Tessera prints CodeGraph's messages unchanged |
+| The output says "CodeGraph" | Ting prints CodeGraph's messages unchanged |
 | A document and the code disagree | Trust the code, and tell the user which you used |
 
 ## Completion checklist
 
-Before you say Tessera is set up:
+Before you say Ting is set up:
 
 - `ccting --version` ran and printed a version.
 - `ccting status` ran in the project and reported an index.
