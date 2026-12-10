@@ -22,9 +22,11 @@ use serde_json::{json, Map, Value};
 /// answers `not_found` with the file as asked. Otherwise
 /// the answer names the file by its index key, with the hash of its disk bytes (null when it is not on disk), read in
 /// one state of the index: a file on disk that the index reads, or that Tessera would index, as another language
-/// answers `not_found`; any other file answers `module_path_json` of `module_path` over the index and the disk. An
-/// answer for a file on disk ends with `files`, `files_json` of the file in the same state; the others carry no
-/// `files`, having read no bytes. The answer reads `mod` declarations from disk, the indexed files and an indexed
+/// answers `not_found`; any other file answers `module_path_json` of `module_path` over the index and the disk. A
+/// rust or python answer for a file on disk, its `not_found` for another language included, carries `files`,
+/// `files_json` of the file in the same state, as the last of its own keys (before `completeness`, `indexState` and
+/// `staleFiles`); `unsupported`, the miss outside the root and the answer for a file not on disk carry none.
+/// The answer reads `mod` declarations from disk, the indexed files and an indexed
 /// file's language from the store (an unindexed file's language from its name and, for a Shopify theme's JSON, the
 /// theme's files on disk), and does not catch a stale file up.
 pub fn answer_module_path(project: &IndexedProject, args: &Map<String, Value>) -> ToolResult {
