@@ -44,3 +44,11 @@ mod offer_watch_fallback;
 use offer_watch_fallback::offer_watch_fallback;
 #[cfg(test)]
 mod offer_watch_fallback_tests;
+mod offer_index_ignored_repos;
+use offer_index_ignored_repos::offer_index_ignored_repos;
+mod offer_for_repos;
+use offer_for_repos::offer_for_repos;
+#[cfg(test)]
+mod offer_for_repos_tests;
+mod request_index_build;
+use request_index_build::request_index_build;

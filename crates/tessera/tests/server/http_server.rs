@@ -20,8 +20,9 @@ use ::server_host::daemon::{Daemon, ServerPaths};
 use ::server_host::engine::Engine;
 
 // Below the default ephemeral ranges, so bind(0) and outgoing connections do not take these ports unless the
-// machine's range is changed; no test in this zone binds a fixed port here, so the post-stop rebind tests the
-// server alone (another program on the port makes the test try the next port, up to 32 times).
+// machine's range is changed. Two tests here draw from it, half the range apart, so they never pick the same port;
+// the loopback test tries up to 32 ports when another program holds one, and the post-stop rebind tests the server
+// alone. The port-record test makes one attempt, since the server binds the recorded port or none.
 const HTTP_TEST_PORTS: std::ops::Range<u32> = 20000..32768;
 
 struct StatusTool;
@@ -179,22 +180,17 @@ fn zit_http_binds_the_recorded_port_loopback_only_and_releases_it_on_stop() {
 
 #[test]
 fn zit_http_uses_an_existing_port_record() {
-    // If another socket takes the recorded port before the server binds, retry with a fresh state dir.
-    let (tmp, server, port) = (0..5).find_map(|_| {
-        let tmp = TempDir::new("http-record");
-        let reserved = TcpListener::bind(("127.0.0.1", 0)).unwrap();
-        let port = reserved.local_addr().unwrap().port();
-        std::fs::write(tmp.path.join("http-port"), format!("{port}\n")).unwrap();
-        drop(reserved);
-        let server = Server::start(&tmp.path);
-        if server.0.http_port.is_none() {
-            return None;
-        }
-        Some((tmp, server, port))
-    }).expect("HTTP server could not bind a recorded port after 5 attempts");
+    // The server binds exactly the recorded port, with no fallback (spec :93), so this test cannot hold the port
+    // for it and makes one attempt: a port lost to another program fails here, naming the port. The port sits half
+    // of HTTP_TEST_PORTS past the loopback test's first try, out of reach of its 32 tries.
+    let width = HTTP_TEST_PORTS.end - HTTP_TEST_PORTS.start;
+    let port = u16::try_from(HTTP_TEST_PORTS.start + (std::process::id() % width + width / 2) % width).unwrap();
+    let tmp = TempDir::new("http-record");
+    std::fs::write(tmp.path.join("http-port"), format!("{port}\n")).unwrap();
+    let server = Server::start(&tmp.path);
+    assert_eq!(server.0.http_port, Some(port), "HTTP server did not bind the recorded port {port}");
     assert_eq!(server.port(&tmp.path), port);
-    assert_eq!(server.0.http_port, Some(port));
-    assert!(TcpStream::connect(("127.0.0.1", port)).is_ok());
+    assert!(TcpStream::connect(("127.0.0.1", port)).is_ok(), "nothing answers on the recorded port {port}");
 }
 
 #[test]

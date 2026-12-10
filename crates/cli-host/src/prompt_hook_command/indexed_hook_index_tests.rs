@@ -1,5 +1,5 @@
 // `IndexedHookIndex` is the tools lane's symbol lookup, segment matching and explore over the store, so its tests run them for real
-// on an index in a temp folder (the rit_ tests).
+// on an index in a temp folder (the rit_ and zit_ tests).
 mod integration {
     use super::super::hook_index::HookIndex;
     use super::super::indexed_hook_index::IndexedHookIndex;
@@ -91,6 +91,18 @@ mod integration {
         assert!(!answer.is_error, "{}", answer.text);
         assert!(answer.text.contains("**Exploration: how does submitOrder reach transition?**"), "{}", answer.text);
         assert!(answer.text.contains("transition"), "{}", answer.text);
+        index.close();
+    }
+
+    #[test]
+    fn zit_qwmqmrxu_explore_clears_a_previous_graph_error() {
+        let tmp = TempDir::new("hook-index-explore-graph-error");
+        let index = Box::new(opened(&tmp.path));
+        index.project.graph().record_error(store::StoreError::ReadOnly);
+        let answer = index.explore("how does submitOrder reach transition?", &tmp.path);
+        assert!(!answer.is_error, "{}", answer.text);
+        assert!(answer.text.contains("**Exploration: how does submitOrder reach transition?**"), "{}", answer.text);
+        assert!(index.project.graph().take_error().is_none());
         index.close();
     }
 

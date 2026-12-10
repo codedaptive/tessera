@@ -32,7 +32,8 @@ impl Drop for TempDir {
     }
 }
 
-/// Runs the binary with `args`, its state dir inside `dir`, no daemon and no colour.
+/// Runs the binary with `args`, its state dir inside `dir`, `CODEGRAPH_NO_DAEMON` unset (set, it adds a stderr
+/// line, server spec rule 42) and no colour.
 fn run(dir: &TempDir, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_ccting"))
         .args(args)
@@ -45,7 +46,7 @@ fn run(dir: &TempDir, args: &[&str]) -> Output {
         .env("XDG_DATA_HOME", dir.0.join("xdg-data"))
         .env("XDG_RUNTIME_DIR", dir.0.join("xdg-runtime"))
         .env("CODEGRAPH_STATE_DIR", dir.0.join("state"))
-        .env("CODEGRAPH_NO_DAEMON", "1")
+        .env_remove("CODEGRAPH_NO_DAEMON")
         .env("NO_COLOR", "1")
         .env_remove("CODEGRAPH_DIR")
         .output()

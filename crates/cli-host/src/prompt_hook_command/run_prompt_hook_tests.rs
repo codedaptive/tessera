@@ -54,7 +54,7 @@ fn setup() -> (Probes, Engine) {
 }
 fn run(raw: &str, probes: &Probes, engine: &Engine) -> (i32, String, String) {
     let (mut out, mut err) = (Vec::new(), Vec::new());
-    let code = run_prompt_hook(Path::new("/work"), &mut Cursor::new(raw), probes, engine, &ASCII_GLYPHS, &mut out, &mut err);
+    let code = run_prompt_hook(Path::new("/work"), &mut Cursor::new(raw), None, probes, engine, &ASCII_GLYPHS, &mut out, &mut err);
     (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
 }
 fn high(body: &str, more: &str, others: &str) -> String {
@@ -206,7 +206,7 @@ fn zut_input_read_error_keeps_the_bytes_already_read() {
         }
     }
     let (p, e) = setup(); let (mut out, mut err) = (Vec::new(), Vec::new());
-    assert_eq!(run_prompt_hook(Path::new("/work"), &mut Partial { sent: 0 }, &p, &e, &ASCII_GLYPHS, &mut out, &mut err), 0);
+    assert_eq!(run_prompt_hook(Path::new("/work"), &mut Partial { sent: 0 }, None, &p, &e, &ASCII_GLYPHS, &mut out, &mut err), 0);
     assert_eq!(String::from_utf8(out).unwrap(), high("result", "call codegraph_explore for more", ""));
     assert!(err.is_empty()); assert_eq!(e.state.closes.get(), 1);
 }
@@ -226,7 +226,7 @@ fn zut_panic_in_engine_is_swallowed() {
         fn open(&self, _: &Path) -> Option<Box<dyn HookIndex>> { panic!("engine failure") }
     }
     let (p, _) = setup(); let (mut out, mut err) = (Vec::new(), Vec::new());
-    assert_eq!(run_prompt_hook(Path::new("/work"), &mut Cursor::new(r#"{"prompt":"how does login work?"}"#), &p, &PanicEngine, &ASCII_GLYPHS, &mut out, &mut err), 0);
+    assert_eq!(run_prompt_hook(Path::new("/work"), &mut Cursor::new(r#"{"prompt":"how does login work?"}"#), None, &p, &PanicEngine, &ASCII_GLYPHS, &mut out, &mut err), 0);
     assert!(out.is_empty() && err.is_empty());
 }
 

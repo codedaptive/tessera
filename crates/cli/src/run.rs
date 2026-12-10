@@ -174,8 +174,10 @@ fn run_maintenance(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         Ok(cwd) => cwd,
         Err(error) => { eprintln!("cannot read the working directory: {error}"); return 1; }
     };
+    let stdin = std::io::stdin();
+    let terminal = stdin.is_terminal();
     ::cli_index::index_maintenance_command(command, args, &cwd, env,
-        &glyphs_for_terminal(), &mut std::io::stdin().lock(),
+        &glyphs_for_terminal(), terminal, &mut stdin.lock(),
         &mut std::io::stdout(), &mut std::io::stderr())
 }
 

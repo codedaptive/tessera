@@ -7,15 +7,14 @@ use crate::index_support::{index_result_from_build_answer, print_index_result, v
 use crate::index_support::{IndexOptions, LogStyle};
 use ::cli_support::{cli_data_folder, Glyphs};
 use ::cli_support::ServeEnv;
-use ::server_host::control::request_project_index;
+use super::{offer_index_ignored_repos, request_index_build};
 use ::shared::unsafe_index_root_reason;
 use ::shared::git::resolve_path;
 use ::shared::PROGRAM_NAME;
 use ::store::location::is_initialized;
 use ::index::IndexProgress;
-use std::io::{self, Write};
+use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
-use std::time::Instant;
 
 /// Applies the explicit-path refusal and the not-initialized check, then asks the machine server's builder to
 /// rebuild the root (`request_project_index`); the builder holds the writer, discards, rebuilds and, unless quiet,
@@ -25,9 +24,12 @@ use std::time::Instant;
 /// unsuccessful build (the warnings still go to `err`), but never hides admission diagnostics; a failed request is
 /// the returned failure, which the dispatcher prints. The state dir's `CODEGRAPH_NO_DAEMON` notice goes to `err`, quiet or not (spec rule 42).
 /// Admission lines colour their glyph as the fork's `error`/`info` helpers do (codegraph.ts:1008-1018).
+/// A build that created no nodes gets the gitignored-repositories offer (fork `codegraph.ts:972`), interactive
+/// when `terminal` and answered from `input`; an accepted offer's re-index, run as this build was, is the build
+/// whose success decides the exit code.
 pub(crate) fn run_index(
-    cwd: &Path, options: &IndexOptions, env: &ServeEnv, g: &Glyphs,
-    out: &mut dyn Write, err: &mut dyn Write,
+    cwd: &Path, options: &IndexOptions, terminal: bool, env: &ServeEnv, g: &Glyphs,
+    input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
     let c = &g.colors;
     let root: PathBuf = match options.path.as_deref().filter(|p| !p.is_empty()) {
@@ -45,26 +47,25 @@ pub(crate) fn run_index(
     if !options.quiet { writeln!(out, "Indexing project")?; }
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
     let verbose = options.verbose && !options.quiet;
-    let start = Instant::now();
-    let mut progress_state = (None, -1);
-    let mut output_error = None;
-    let build = request_project_index(&state, &root, folder.as_deref(), options.quiet, !options.quiet, &mut |report| {
-        if verbose && output_error.is_none() {
-            let elapsed = start.elapsed().as_secs_f64();
-            output_error = verbose_progress(&mut progress_state, elapsed, &IndexProgress::from(report), g, out).err();
-        }
-    }).map_err(io::Error::other)?;
-    if let Some(error) = output_error {
-        return Err(error);
-    }
-    for warning in &build.warnings {
-        writeln!(err, "{} {warning}", g.warn)?;
-    }
+    let build = request_index_build(&state, &root, folder.as_deref(), options.quiet, &mut printer(verbose, g), g, out, err)?;
     if options.quiet { return Ok(i32::from(!build.success)); }
     print_index_result(&index_result_from_build_answer(&build), true, LogStyle::Plain, g, out)?;
+    let build = if build.nodes_created == 0 {
+        let mut reindex =
+            |out: &mut dyn Write| request_index_build(&state, &root, folder.as_deref(), false, &mut printer(verbose, g), g, out, err);
+        offer_index_ignored_repos(&root, terminal, LogStyle::Plain, &mut reindex, input, g, out)?.unwrap_or(build)
+    } else {
+        build
+    };
     if !build.success { return Ok(1); }
     writeln!(out, "Done")?;
     Ok(0)
+}
+
+/// One build's progress printer: under `verbose`, timestamped lines in seconds from the request; otherwise nothing.
+fn printer(verbose: bool, g: &Glyphs) -> impl FnMut(&IndexProgress, f64, &mut dyn Write) -> io::Result<()> + '_ {
+    let mut state = (None, -1);
+    move |report, elapsed, out| if verbose { verbose_progress(&mut state, elapsed, report, g, out) } else { Ok(()) }
 }
 
 /// The not-initialized line, the nearest initialized ancestor or how to initialize `root`, and exit 1.

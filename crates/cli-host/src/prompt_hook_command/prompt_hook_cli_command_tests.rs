@@ -4,6 +4,7 @@
 // real index the index lane builds and the tools lane explores, opened through a server table (rit_). The payload is
 // shaped as Claude Code sends it.
 mod integration {
+    use super::super::frontload::{FrontloadProbes, StoreProbes};
     use super::super::prompt_hook_cli_command::PromptHookCliCommand;
     use cli_support::{GlyphChoice, ASCII_GLYPHS};
     use index::{build_project_index, IndexOptions};
@@ -11,7 +12,8 @@ mod integration {
     use server_core::projects::OpenProjects;
     use server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest};
     use shared::test_support::TempDir;
-    use std::path::Path;
+    use std::cell::Cell;
+    use std::path::{Path, PathBuf};
     use std::sync::Arc;
     use std::time::Duration;
     use store::location::database_path;
@@ -52,11 +54,44 @@ mod integration {
         }
     }
 
+    /// The server's call for `request`, rooted at its launch dir, with a fresh server table.
+    fn call(request: &CliCommandRequest) -> CliCommandCall<'_> {
+        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
+        CliCommandCall { request, index_root: request.launch_dir.clone(), projects, fresh_sync: None }
+    }
+
     /// The server's answer to `prompt-hook` launched in `dir` with `stdin` and `glyphs`, from a fresh server table.
     fn answer(dir: &Path, stdin: String, glyphs: Value) -> CliCommandAnswer {
-        let request = request(dir, stdin, glyphs);
-        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None));
-        PromptHookCliCommand.answer(&CliCommandCall { request: &request, index_root: dir.to_path_buf(), projects, fresh_sync: None })
+        PromptHookCliCommand::default().answer(&call(&request(dir, stdin, glyphs)))
+    }
+
+    /// The real store's probes, counting every probe asked of them.
+    struct CountingProbes {
+        inner: StoreProbes,
+        calls: Cell<usize>,
+    }
+
+    impl CountingProbes {
+        fn count(&self) {
+            self.calls.set(self.calls.get() + 1);
+        }
+    }
+
+    impl FrontloadProbes for CountingProbes {
+        fn is_initialized(&self, dir: &Path) -> bool {
+            self.count();
+            self.inner.is_initialized(dir)
+        }
+
+        fn looks_like_project_root(&self, dir: &Path) -> bool {
+            self.count();
+            self.inner.looks_like_project_root(dir)
+        }
+
+        fn find_indexed_subproject_roots(&self, root: &Path) -> Vec<PathBuf> {
+            self.count();
+            self.inner.find_indexed_subproject_roots(root)
+        }
     }
 
     /// Claude Code's `UserPromptSubmit` payload for `prompt` sent from `dir`.
@@ -220,7 +255,7 @@ mod integration {
             ("gated-out prompt", "yes", None),
         ] {
             let request = request(&tmp.path, payload(&tmp.path, prompt), json!(GlyphChoice::of(&ASCII_GLYPHS)));
-            assert_eq!(PromptHookCliCommand.own_index_root(&request), expected, "{case}");
+            assert_eq!(PromptHookCliCommand::default().own_index_root(&request), expected, "{case}");
         }
     }
 
@@ -245,7 +280,34 @@ mod integration {
                 folder: folder.map(String::from),
                 ..request(dir, stdin, json!(GlyphChoice::of(&ASCII_GLYPHS)))
             };
-            assert_eq!(PromptHookCliCommand.own_index_root(&request), expected, "{case}");
+            assert_eq!(PromptHookCliCommand::default().own_index_root(&request), expected, "{case}");
+        }
+    }
+
+    #[test]
+    fn rit_answer_reuses_the_plan_own_index_root_made_for_the_same_request_once() {
+        let tmp = indexed("hook-plan-once", ORDERS_AMBIGUOUS);
+        let glyphs = json!(GlyphChoice::of(&ASCII_GLYPHS));
+        let first = request(&tmp.path, payload(&tmp.path, "how does OrderStateMachine work?"), glyphs.clone());
+        let other = request(&tmp.path, payload(&tmp.path, "how does submitOrder work?"), glyphs);
+        let probes = CountingProbes { inner: StoreProbes { home: None, folder: None }, calls: Cell::new(0) };
+
+        let command = PromptHookCliCommand::default();
+        assert_eq!(command.own_index_root_with(&first, &probes), Some(tmp.path.clone()));
+        let planned = probes.calls.get();
+        assert!(planned > 0, "own_index_root probed nothing");
+        let served = command.answer_with(&call(&first), &probes);
+        assert_eq!(probes.calls.get(), planned, "answer planned the same request again");
+        assert_eq!(served, PromptHookCliCommand::default().answer(&call(&first)));
+        assert!(served.stdout.contains(HIGH), "{}", served.stdout);
+
+        // (case, the request answered after own_index_root planned `first`): each plans afresh.
+        let command = PromptHookCliCommand::default();
+        command.own_index_root_with(&first, &probes);
+        for (case, request) in [("another prompt", &other), ("the same request once the plan was taken", &first)] {
+            let before = probes.calls.get();
+            command.answer_with(&call(request), &probes);
+            assert!(probes.calls.get() > before, "{case}: answer planned nothing");
         }
     }
 

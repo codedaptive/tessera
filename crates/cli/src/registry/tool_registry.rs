@@ -217,6 +217,6 @@ pub fn tool_registry() -> ToolRegistry {
     registry.register_cli_command("context", Box::new(::cli_nav::explore_commands::ContextCliCommand));
     registry.register_cli_command("affected", Box::new(::cli_nav::explore_commands::AffectedCliCommand));
     registry.register_cli_command("grep", Box::new(::cli_host::tool_forms::grep::GrepCliCommand));
-    registry.register_cli_command("prompt-hook", Box::new(::cli_host::prompt_hook_command::PromptHookCliCommand));
+    registry.register_cli_command("prompt-hook", Box::new(::cli_host::prompt_hook_command::PromptHookCliCommand::default()));
     registry
 }

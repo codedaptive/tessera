@@ -1,7 +1,7 @@
 //! `NavCliCommand` as the server runs it: a `codegraph/cliCommand` request answered from an open-project table that
 //! opens indexes as the server's does (`open_indexed_project`, and `open_indexed_project_in` for a request naming
-//! another data folder). `serve` is the harness the commands' own tests use
-//! for their answers over a real index.
+//! another data folder). `serve` is the harness the commands' own tests use for answers over a real index;
+//! `request_with_projects` lets consecutive requests share a table.
 
 pub(in crate::nav_commands) mod integration {
     use super::super::NavCliCommand;
@@ -16,9 +16,21 @@ pub(in crate::nav_commands) mod integration {
     use std::path::Path;
     use std::sync::Arc;
 
+    fn projects() -> Arc<OpenProjects> {
+        Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None).with_opener_in(Arc::new(
+            |root: &Path, name: &str| open_indexed_project_in(root, Some(name)),
+        )))
+    }
+
     /// `command args` answered from the index at `root` in the data folder `folder` (the request's raw
     /// `CODEGRAPH_DIR`), in `glyphs`: status, stdout, stderr.
     fn request(command: &str, args: &[&str], root: &Path, folder: Option<&str>, glyphs: Value) -> (i32, String, String) {
+        request_with_projects(command, args, root, folder, glyphs, projects())
+    }
+
+    fn request_with_projects(
+        command: &str, args: &[&str], root: &Path, folder: Option<&str>, glyphs: Value, projects: Arc<OpenProjects>,
+    ) -> (i32, String, String) {
         let request = CliCommandRequest {
             command: command.to_string(),
             args: args.iter().map(|arg| (*arg).to_string()).collect(),
@@ -30,9 +42,6 @@ pub(in crate::nav_commands) mod integration {
             env: Default::default(),
             stdin: None,
         };
-        let projects = Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None).with_opener_in(Arc::new(
-            |root: &Path, name: &str| open_indexed_project_in(root, Some(name)),
-        )));
         let answer = NavCliCommand.answer(&CliCommandCall { request: &request, index_root: root.to_path_buf(), projects, fresh_sync: None });
         (answer.exit_code, answer.stdout, answer.stderr)
     }
@@ -64,6 +73,27 @@ pub(in crate::nav_commands) mod integration {
             assert!(stdout.starts_with(out) && (out.is_empty() == stdout.is_empty()), "{command} {args:?}: {stdout}");
             assert!(stderr.starts_with(err) && (err.is_empty() == stderr.is_empty()), "{command} {args:?}: {stderr}");
         }
+    }
+
+    #[test]
+    fn zit_qwmqmrxu_node_does_not_leave_a_graph_error_for_callers() {
+        let project = TestProject::new("nav-cli-graph-error", &[("src/a.ts", Language::Typescript, 2)], false);
+        let projects = projects();
+        let handle = projects.open_in(project.root(), None).unwrap();
+        ::tool_support::project::with_indexed_project(handle.as_ref(), |p| {
+            p.graph().record_error(::store::StoreError::ReadOnly);
+        }).unwrap();
+        let glyphs = serde_json::to_value(GlyphChoice::of(&UNICODE_GLYPHS)).unwrap();
+        let (status, _, stderr) = request_with_projects(
+            "node", &["--file", "src/a.ts", "--symbols-only", "--json"], project.root(), None, glyphs.clone(), projects.clone(),
+        );
+        assert_eq!(status, 0, "{stderr}");
+        assert!(::tool_support::project::with_indexed_project(handle.as_ref(), |p| p.graph().take_error().is_none()).unwrap());
+        let (status, _, stderr) = request_with_projects(
+            "callers", &["src/a.ts#1"], project.root(), None, glyphs, projects,
+        );
+        assert_eq!(status, 0, "{stderr}");
+        assert!(stderr.is_empty(), "{stderr}");
     }
 
     /// With the project's only index in `.custom`, a request naming `.custom` (spec rule 39) answers from it, and

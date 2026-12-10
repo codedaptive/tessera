@@ -8,7 +8,8 @@ use ::cli_support::Glyphs;
 
 use super::context_nudge::context_nudge;
 use super::front_load::front_load;
-use super::frontload::FrontloadProbes;
+use super::frontload::{FrontloadPlan, FrontloadProbes};
+use super::gate::Gate;
 use super::hook_engine::HookEngine;
 use super::hook_plan::hook_plan;
 
@@ -19,24 +20,29 @@ use super::hook_plan::hook_plan;
 /// nothing the index verifies, no index, an index that cannot be opened, an explore error, a panic) ends with nothing
 /// written on `out` and 0. A caught panic's message, which the fork's silent `catch` never prints, goes to the stderr
 /// of the process that ran the hook (the machine server, through Rust's panic hook), not to `err` and so not into the
-/// hook's answer. `cwd` is the directory the hook was launched in.
-#[allow(clippy::too_many_arguments)] // The fixed entry: the payload, its probes and its outputs.
+/// hook's answer. `cwd` is the directory the hook was launched in. `planned` is the plan already made for this
+/// payload (`hook_plan`'s result, `None` inside included), used as it is; with none, the hook plans the payload it
+/// reads through `probes`.
+#[allow(clippy::too_many_arguments)] // The fixed entry: the payload, its plan, its probes and its outputs.
 pub(super) fn run_prompt_hook(
     cwd: &Path,
     input: &mut dyn Read,
+    planned: Option<Option<(Gate, FrontloadPlan)>>,
     probes: &dyn FrontloadProbes,
     engine: &dyn HookEngine,
     glyphs: &Glyphs,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
-    let _ = catch_unwind(AssertUnwindSafe(|| hook(cwd, input, probes, engine, glyphs, out, err)));
+    let _ = catch_unwind(AssertUnwindSafe(|| hook(cwd, input, planned, probes, engine, glyphs, out, err)));
     0
 }
 
+#[allow(clippy::too_many_arguments)] // `run_prompt_hook`'s arguments, passed on.
 fn hook(
     cwd: &Path,
     input: &mut dyn Read,
+    planned: Option<Option<(Gate, FrontloadPlan)>>,
     probes: &dyn FrontloadProbes,
     engine: &dyn HookEngine,
     glyphs: &Glyphs,
@@ -46,7 +52,7 @@ fn hook(
     // A read error keeps what arrived before it, as the fork's stream `error` handler does.
     let mut raw = Vec::new();
     let _ = input.read_to_end(&mut raw);
-    let Some((gate, plan)) = hook_plan(cwd, &raw, probes) else {
+    let Some((gate, plan)) = planned.unwrap_or_else(|| hook_plan(cwd, &raw, probes)) else {
         return;
     };
     let text = match &plan.explore_root {
