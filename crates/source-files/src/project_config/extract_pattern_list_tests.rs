@@ -14,7 +14,7 @@ fn each_non_array_field_has_the_forks_exact_warning() {
         let mut warnings = Vec::new();
         assert!(extract_pattern_list(&arena(&json!({key: null})), key, &mut warnings).is_empty());
         assert_eq!(warnings, [format!(
-            "Ignoring \"{key}\" in codegraph.json: must be an array of gitignore-style patterns"
+            "Ignoring \"{key}\" in ccting.json: must be an array of gitignore-style patterns"
         )]);
     }
 }
@@ -25,7 +25,7 @@ fn each_invalid_entry_warns_with_an_except_for_deprioritize() {
         let mut warnings = Vec::new();
         assert_eq!(extract_pattern_list(&arena(&json!({key: [42, "\u{feff}", "  x/  ", "x/"]})), key, &mut warnings), ["x/", "x/"]);
         assert_eq!(warnings, vec![format!(
-            "Ignoring {article} \"{key}\" entry in codegraph.json: every pattern must be a non-empty string"
+            "Ignoring {article} \"{key}\" entry in ccting.json: every pattern must be a non-empty string"
         ); 2]);
     }
 }

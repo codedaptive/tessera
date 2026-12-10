@@ -1,4 +1,4 @@
-//! Same-file value references use the pinned language gate and the caller-supplied `CODEGRAPH_VALUE_REFS` switch.
+//! Same-file value references use the pinned language gate and the caller-supplied `CCTING_VALUE_REFS` switch.
 
 use ::shared::Language;
 

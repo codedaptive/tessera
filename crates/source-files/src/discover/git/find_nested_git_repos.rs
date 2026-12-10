@@ -18,8 +18,8 @@ const EMBEDDED_REPO_SEARCH_ENTRIES: usize = 2000;
 /// The fork's `findNestedGitRepos`: the repos at or below `abs_dir`, as `rel_prefix` plus their path and a trailing
 /// slash, each folder classified by `vcs`. The search stops at each repo root found (its own enumeration covers what
 /// is below), skips worktrees, default-ignored folders (`node_modules` can hold `.git` from npm git dependencies) and
-/// the index folders (`.codegraph`, every `.codegraph-*`, and `folder`), and is capped in depth and in folders
-/// examined.
+/// the index folders (`.ccting`, every `.ccting-*`, `.codegraph`, every `.codegraph-*`, and `folder`), and is capped
+/// in depth and in folders examined.
 pub(in crate::discover) fn find_nested_git_repos(
     vcs: &dyn Vcs,
     abs_dir: &Path,

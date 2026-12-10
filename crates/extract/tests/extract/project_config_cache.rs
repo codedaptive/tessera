@@ -157,7 +157,7 @@ fn a_reader_during_rewrites_sees_one_whole_config_never_a_mix() {
         ..Default::default()
     };
     let base = UNIX_EPOCH + Duration::from_secs(1_700_000_000);
-    let temp = root.join("codegraph-rewrite.tmp");
+    let temp = root.join("ccting-rewrite.tmp");
     std::thread::scope(|scope| {
         let readers: Vec<_> = (0..4)
             .map(|_| scope.spawn(|| (0..300).map(|_| load_scan_config(root)).collect::<Vec<ScanConfig>>()))

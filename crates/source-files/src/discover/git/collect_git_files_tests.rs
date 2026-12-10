@@ -13,13 +13,15 @@ impl Vcs for ListsGitParts {
         // Nested clones only at the root: `files` ignores `dir` otherwise, so a clone that is entered would list
         // itself again without end.
         let nested = if dir == self.root {
-            vec![".idx/clone".into(), ".codegraph-wsl/clone".into()]
+            vec![".idx/clone".into(), ".ccting-wsl/clone".into(), ".codegraph-wsl/clone".into()]
         } else {
             Vec::new()
         };
         Ok(WorkingCopyFiles {
             tracked: vec![
                 "a/.git/tracked.ts".into(),
+                ".ccting/tracked.ts".into(),
+                ".ccting-wsl/tracked.ts".into(),
                 ".codegraph/tracked.ts".into(),
                 ".codegraph-wsl/tracked.ts".into(),
                 ".idx/tracked.ts".into(),
@@ -27,6 +29,8 @@ impl Vcs for ListsGitParts {
             ],
             untracked: vec![
                 "a/.git/new.ts".into(),
+                ".ccting/new.ts".into(),
+                ".ccting-wsl/new.ts".into(),
                 ".codegraph/new.ts".into(),
                 ".codegraph-wsl/new.ts".into(),
                 ".idx/new.ts".into(),
@@ -37,7 +41,8 @@ impl Vcs for ListsGitParts {
         })
     }
     fn own_repository(&self, dir: &Path) -> Result<OwnRepository, VcsError> {
-        if dir == self.root.join(".idx/clone") || dir == self.root.join(".codegraph-wsl/clone") {
+        let clones = [".idx/clone", ".ccting-wsl/clone", ".codegraph-wsl/clone"];
+        if clones.iter().any(|clone| dir == self.root.join(clone)) {
             Ok(OwnRepository::Embedded)
         } else {
             Ok(OwnRepository::None)

@@ -1,15 +1,21 @@
 use crate::discover::is_index_folder;
 
 #[test]
-fn skips_the_given_folder_and_always_the_codegraph_folders() {
+fn skips_the_given_folder_and_always_the_ccting_and_codegraph_folders() {
     let rows = [
-        (".codegraph", ".codegraph", true),
-        (".codegraph-wsl", ".codegraph", true),
+        (".ccting", ".ccting", true),
+        (".ccting-wsl", ".ccting", true),
+        (".ccting", ".idx", true),
+        (".ccting-wsl", ".idx", true),
+        (".cctingx", ".ccting", false),
+        ("ccting", ".ccting", false),
+        (".codegraph", ".ccting", true),
+        (".codegraph-wsl", ".ccting", true),
         (".idx", ".idx", true),
-        (".idx", ".codegraph", false),
+        (".idx", ".ccting", false),
         (".codegraph", ".idx", true),
-        ("codegraph", ".codegraph", false),
-        (".codegraphx", ".codegraph", false),
+        ("codegraph", ".ccting", false),
+        (".codegraphx", ".ccting", false),
         ("a/b", "a/b", false),
         ("a\\b", "a\\b", false),
         (".", ".", false),
@@ -24,5 +30,5 @@ fn skips_the_given_folder_and_always_the_codegraph_folders() {
 #[test]
 fn is_reachable_as_a_public_extract_item() {
     assert!(crate::is_index_folder(".idx", ".idx"));
-    assert!(!crate::is_index_folder("src", ".codegraph"));
+    assert!(!crate::is_index_folder("src", ".ccting"));
 }
