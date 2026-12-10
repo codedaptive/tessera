@@ -1,4 +1,4 @@
-//! Tests of `own_file_read`: unit cases.
+//! Tests of `own_file_read`: unit cases, and the off-unix case in the integration group.
 
 #[cfg(unix)]
 use std::os::unix::fs::MetadataExt;
@@ -24,12 +24,16 @@ fn s124_own_file_missing_is_none() {
     assert_eq!(OwnFile::read(&root.join("missing")), None);
 }
 
-/// Off unix a file that exists still gives no identity, so a failed seed's cleanup takes nothing.
 #[cfg(not(unix))]
-#[test]
-fn own_file_off_unix_has_no_identity() {
-    let root = temp_dir("own-file-off-unix");
-    let path = root.join("file");
-    std::fs::write(&path, b"owned").unwrap();
-    assert_eq!(OwnFile::read(&path), None);
+mod integration {
+    use super::*;
+
+    /// Off unix a file that exists still gives no identity, so a failed seed's cleanup takes nothing.
+    #[test]
+    fn own_file_off_unix_has_no_identity() {
+        let root = temp_dir("own-file-off-unix");
+        let path = root.join("file");
+        std::fs::write(&path, b"owned").unwrap();
+        assert_eq!(OwnFile::read(&path), None);
+    }
 }

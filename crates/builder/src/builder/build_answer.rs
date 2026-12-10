@@ -4,9 +4,9 @@ use serde::{Deserialize, Serialize};
 
 use ::shared::ExtractionError;
 
-/// What a build did, on the wire: `IndexResult`'s counts, errors and warnings field for field, its resolution
-/// reduced to the error that stopped it (`resolution_error`, set only for `ResolutionOutcome::Failed`) and its
-/// timings to `total_ms`. Built only by `From<&IndexResult>`, so the index types need no serde.
+/// What a build did, on the wire: `IndexResult`'s counts, errors and warnings field for field (but for
+/// `files_skipped_unsupported`, which it does not carry), its resolution reduced to the error that stopped it
+/// (`resolution_error`, set only for `ResolutionOutcome::Failed`) and its timings to `total_ms`. Built only by `From<&IndexResult>`, so the index types need no serde.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BuildAnswer {

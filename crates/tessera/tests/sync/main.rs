@@ -4,8 +4,8 @@
 //! a cold build and a sync, resolution of a Swift and TypeScript one in a cold build and a sync,
 //! determinism), and the
 //! incremental sync (a synced store against a cold build of the same tree, a wiped row healed by a whole-tree
-//! sync, named paths, git state), and the watch-driven sync of an edit, an add and a delete
-//! against a cold build, and
+//! sync, named paths, git state, const aliases a sync links as a cold build does), and the watch-driven sync of an
+//! edit, an add and a delete against a cold build, and
 //! the builder queue on a real queue file (order, coalescing, recovery after a dropped builder, restart), and the
 //! builder service over JSON lines (a second builder in another process that holds nothing until the first lets go,
 //! and a maintenance window queued before a sync), the abandoned-index judgement on a killed build, the builder's
@@ -96,6 +96,7 @@ mod seed_stamp_nonce;
 mod sidecar_catch_up;
 mod support;
 mod support_tests;
+mod sync_const_alias;
 mod sync_engine;
 mod sync_freshness;
 mod sync_heal;

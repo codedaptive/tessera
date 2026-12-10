@@ -121,8 +121,9 @@ fn untracked_folders_list_an_untracked_clone_as_one_entry() {
 const CHILD_RULES_DIR: &str = "TESSERA_VCS_RULE_FILES_CHILD_DIR";
 
 /// The child's half: runs only inside the child process the test below spawns, with the user's global and system
-/// git config switched off, so `core.excludesFile` is unset whatever this machine's config says. A folder with no
-/// `.git` has no rule file at all; a repository has only its own `info/exclude`.
+/// git config switched off and the repository's own `core.excludesFile` unset by the parent (`init_repo` may set one
+/// in the repository's config), so the key is unset whatever this machine's or the fixture's config says. A folder
+/// with no `.git` has no rule file at all; a repository has only its own `info/exclude`.
 #[test]
 fn child_sees_only_info_exclude_when_core_excludes_file_is_unset() {
     let Ok(dir) = std::env::var(CHILD_RULES_DIR) else {
@@ -136,7 +137,12 @@ fn child_sees_only_info_exclude_when_core_excludes_file_is_unset() {
 #[test]
 fn ignore_rule_files_with_core_excludes_file_unset() {
     let tmp = TempDir::new("vcs-rule-files-unset");
-    init_repo(&tmp.join("repo"));
+    let repo = init_repo(&tmp.join("repo"));
+    // Not `git()`, which asserts success: git exits 5 when the key is already absent, and either way it is unset.
+    let _ = std::process::Command::new("git")
+        .args(["config", "--unset", "core.excludesFile"])
+        .current_dir(&repo)
+        .status();
     let out = std::process::Command::new(std::env::current_exe().expect("test binary"))
         .args(["--exact", "git_vcs_listing::child_sees_only_info_exclude_when_core_excludes_file_is_unset", "--test-threads=1"])
         .env(CHILD_RULES_DIR, &tmp.path)

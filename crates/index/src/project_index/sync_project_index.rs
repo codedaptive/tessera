@@ -18,8 +18,8 @@ use crate::SyncResult;
 /// empty. Other options, progress and cancellation reach the engine unchanged. Default options keep sync
 /// transactions to one file.
 /// The caller selects `db_path` once through `database_path` (or `database_path_in` for an index kept in a named
-/// folder, with `options.scan`'s `index_folder` set to that folder so the walk skips it); the store and search use that database file
-/// unchanged, without selecting a location. `root` remains the project scan root, not the database's parent.
+/// folder, with `index_folder` of `options.scan` (when it is `Some`) set to that folder so the walk skips it); the store
+/// and search use that database file unchanged, without selecting a location. `root` remains the project scan root, not the database's parent.
 ///
 /// Lock policy belongs to the caller: no writer or rebuild lock is acquired, checked or released here. A builder
 /// with an already-held store uses the shared borrowed-store composition rather than closing its hold per sync.

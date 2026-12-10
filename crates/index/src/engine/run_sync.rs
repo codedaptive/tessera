@@ -3,7 +3,8 @@
 use std::collections::HashSet;
 
 use super::{
-    definition_delta::definition_delta, definition_pairs::definition_pairs, finish_sync::finish_sync,
+    definition_delta::definition_delta, definition_pairs::definition_pairs,
+    delta_opens_synthesis::delta_opens_synthesis, finish_sync::finish_sync,
     follow_sync_frameworks::follow_sync_frameworks, job_mark::JobMark, module_config_step::module_config_step,
     open_synthesis::open_synthesis, rebind_step::rebind_step, reconcile::reconcile, reextract::reextract,
     refresh_stats::refresh_stats, refresh_step::refresh_step, remove_files::remove_files, sweep_step::sweep_step,
@@ -48,11 +49,14 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// resolution read (`module_config_stamp_step`, :1027-1033, :1875).
 ///
 /// Synthesis is marked pending (`SYNTHESIS_PENDING_KEY` = `"1"`, `open_synthesis`) before `run_sync` writes anything
-/// but an incomplete mark, git state included, when `sync_synthesis_due` (always on an overlay, whose synthesis
-/// checks err toward due; else a flag left set, or references pending; :1226-1228), else before the
-/// first removed, re-extracted or reopened file that makes it due (:1240-1245, :1723-1726), or on a moved module
-/// config. After the sweep, a sync that resolved reruns synthesis when the flag is set (`refresh_step` with
-/// `refresh_synthesis`, :1824-1834); its store error is returned and leaves the flag set.
+/// but an incomplete mark, git state included, when `sync_synthesis_due` (always on an overlay, whose synthesis checks
+/// err toward due; else a flag left set, or references pending; :1226-1228), else before the first removed,
+/// re-extracted or reopened file that makes it due (:1240-1245, :1723-1726), after extraction when a definition a
+/// changed file now holds under a name in `definition_delta` is a JSX child candidate or a name a const alias may name
+/// (`delta_opens_synthesis`, :1259-1266; checked on a cancelled sync too, since the files it wrote stand and the flag
+/// left set makes the next sync that resolves run the refresh), or on a moved module config. After the sweep, a sync
+/// that resolved reruns synthesis when the flag is set (`refresh_step` with `refresh_synthesis`, :1824-1834); its store
+/// error is returned and leaves the flag set.
 ///
 /// A sync that owns its job (`IndexOptions::job_step` off) sets the incomplete mark once (`JobMark`, server spec rule
 /// 56). Its caller opens the mark (`sync_repo_counted`, `sync_paths_counted`), which sets it at once on an index that
@@ -72,11 +76,10 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// failed paths as retries) and, with resolution on, the module-config snapshot, in one `Store::finish_index_job` that
 /// raises the write count and clears the mark. A sync that is a step of its caller's job writes the git state and the
 /// snapshot as advisory metadata and leaves the index-state repair and the counts to its caller's finish
-/// (`fold_stamp`, on a fold that reconciled the whole tree). A successful
-/// owned sync that set no mark wrote no row on a complete index: of the same pairs, with a git clear still owed, it
-/// writes those whose stored value differs in one write that sets no mark and leaves the count, and moves
-/// `Store::revision` only when any pair differs. A failed or cancelled sync finishes
-/// nothing and its mark stays. Last, after every store commit, `search` gets the batch: a replace per file written, a
+/// (`fold_stamp`, on a fold that reconciled the whole tree). A successful owned sync that set no mark wrote no row
+/// on a complete index: of the same pairs, with a git clear still owed, it writes those whose stored value differs in
+/// one write that sets no mark and leaves the count, and moves `Store::revision` only when any pair differs or the
+/// copied-in mark is set (it clears that mark alone). A failed or cancelled sync finishes nothing and its mark stays. Last, after every store commit, `search` gets the batch: a replace per file written, a
 /// remove per file removed, and the stamp of the revision the finish left, sent even with no file when the finish
 /// moved it (`notify_search`). A refresh-only sync that is a step of its caller's job advances `Store::revision` but
 /// sends no batch; the caller stamps the sidecar after its own finish (`fold_in` does), else `check_search` rebuilds
@@ -136,6 +139,9 @@ pub(super) fn run_sync(
     };
     follow_sync_frameworks(run.store, frameworks.as_deref(), run.indexed_at); // fork `src/index.ts`:1250
     let delta = definition_delta(&before, &definition_pairs(run.store, &sampled)?);
+    open_synthesis(&mut pending, || delta_opens_synthesis(run.store, &changed, &delta), || {
+        run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at)
+    })?;
     result.cancelled = run.cancelled();
     result.extraction.cancelled = result.cancelled;
     let configs_still = !result.cancelled && !module_config_step(run, &mut pending, &mut || mark.mark(true))?;

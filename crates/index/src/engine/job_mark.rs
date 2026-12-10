@@ -5,8 +5,7 @@ use ::store::{IndexCompletion, Store, StoreError};
 /// The incomplete mark of a sync that owns its job (server spec rule 56), and whether this sync set it: an owned
 /// sync finishes its job exactly when it is set (`finish_sync`). The sync's entry point opens it (`sync_repo` before
 /// healing the segment vocabulary and zero-node rows, `sync_paths` after routing, before its vocabulary heal) and
-/// hands it to `run_sync`. It is set
-/// (`Store::begin_index_job`, stamped `at`) at most once, by the first of:
+/// hands it to `run_sync`. It is set (`Store::begin_index_job`, stamped `at`) at most once, by the first of:
 /// - `open`, when the index's own completion (`Store::own_completion`) is not `IndexCompletion::Complete` (cut short,
 ///   or never finished): the sync finishes that work, so it owns the mark even when it writes no row, and `resumes`
 ///   says so;

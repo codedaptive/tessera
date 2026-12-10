@@ -2,12 +2,13 @@
 
 use super::event_filter::EventFilter;
 use super::is_always_ignored::is_always_ignored;
+use super::is_scope_file::{CONFIG_FILE, GITIGNORE, GIT_INFO_EXCLUDE, NESTED_GITIGNORE_SUFFIX};
 use super::path_verdict::PathVerdict;
 use ::source_files::is_source_file;
 
 impl EventFilter {
-    /// The fork's `handleChange` filters, in its order, for a root-relative file path. The names `is_scope_file` gives are
-    /// the scope files; this order counts a nested `.gitignore` only inside the scope:
+    /// The fork's `handleChange` filters, in its order, for a root-relative file path. The scope files are the names
+    /// `is_scope_file` gives, from the same constants; this order counts a nested `.gitignore` only inside the scope:
     /// - `.git/info/exclude` feeds the scope, so it is a scope file although `.git/` is otherwise always ignored;
     /// - `.git/` and the data folders of the index kept in the settings' `index_folder` are always ignored;
     /// - the root `codegraph.json` and `.gitignore` are scope files before the scope is asked, so an `exclude`
@@ -16,19 +17,19 @@ impl EventFilter {
     ///   an ignored `node_modules/` cause no rebuild;
     /// - then the source-file test, with the project's extension overrides.
     pub(super) fn classify(&self, rel: &str) -> PathVerdict {
-        if rel == ".git/info/exclude" {
+        if rel == GIT_INFO_EXCLUDE {
             return PathVerdict::ScopeFile;
         }
         if is_always_ignored(rel, &self.config.index_folder) {
             return PathVerdict::Ignored;
         }
-        if rel == "codegraph.json" || rel == ".gitignore" {
+        if rel == CONFIG_FILE || rel == GITIGNORE {
             return PathVerdict::ScopeFile;
         }
         if self.scope.ignores(rel) {
             return PathVerdict::Ignored;
         }
-        if rel.ends_with("/.gitignore") {
+        if rel.ends_with(NESTED_GITIGNORE_SUFFIX) {
             return PathVerdict::ScopeFile;
         }
         if is_source_file(rel, Some(&self.config.overrides), Some(&self.root)) {

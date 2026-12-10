@@ -10,51 +10,60 @@ use ::repo_state::{Revision, Vcs};
 use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
 use ::store::{IndexCompletion, Store};
 
-#[test]
-fn finish_index_build_writes_every_closing_pair_in_one_finish() {
-    let git = FakeVcs {
-        revision: Box::new(|_| Ok(Revision("head1".into()))),
-        dirty_paths: Box::new(|_| Ok(vec!["z.rs".into()])),
-        ..FakeVcs::default()
-    };
-    let snapshot = GitIndexSnapshot { head: "head1".into(), stamp: "old".into(), dirty: Some(vec!["a.rs".into()]), clear: false };
-    let vcs: &dyn Vcs = &git;
-    let dirty = r#"{"commit":"head1","paths":["a.rs","z.rs"]}"#;
-    let not_indexed = [(NOT_INDEXED_IGNORED_PATHS_KEY, "4".to_string()), (NOT_INDEXED_PASSED_OVER_KEY, "7".to_string())];
-    let mut result = empty_result();
-    (result.success, result.files_discovered, result.files_indexed) = (true, 1, 1);
-    // (row, the git state, the scope digest given, the commit and dirty set recorded); the digest given is the one
-    // recorded, and none given records none.
-    #[rustfmt::skip]
-    let rows: [(&str, Option<(&dyn Vcs, &GitIndexSnapshot)>, Option<&str>, Option<&str>, Option<&str>); 2] = [
-        ("with git and a digest: the git state as a full write, the digest recorded",
-            Some((vcs, &snapshot)), Some("digest1"), Some("head1"), Some(dirty)),
-        ("without git or a digest: no git state, no digest", None, None, None, None),
-    ];
-    for (i, (row, git, digest, commit, dirty)) in rows.into_iter().enumerate() {
-        let (dir, store) = store_in(&format!("finish-index-build-{i}"));
-        store.begin_index_job(1).unwrap();
-        let revision = store.revision().unwrap();
-        finish_index_build(&store, &dir.join("project"), git, digest, &[], &["vapor".into()], &[], &result, &not_indexed, 9)
-            .unwrap();
-        assert_eq!((store.completion().unwrap(), store.write_count().unwrap()), (IndexCompletion::Complete, 1), "{row}");
-        assert_ne!(store.revision().unwrap(), revision, "{row}: the finish is a write transaction");
-        let read = |key| store.metadata(key).unwrap();
-        assert!(read(MODULE_CONFIG_METADATA_KEY).is_some(), "{row}");
-        assert_eq!(read(FRAMEWORKS_AT_INDEX_KEY).as_deref(), Some(r#"["vapor"]"#), "{row}");
-        assert_eq!((read(INDEXED_AT_COMMIT_KEY).as_deref(), read(INDEXED_DIRTY_PATHS_KEY).as_deref()), (commit, dirty));
-        assert!(read(INDEXED_WITH_VERSION_KEY).is_some() && read(INDEXED_WITH_EXTRACTION_VERSION_KEY).is_some());
-        assert_eq!(read(INDEX_STATE_KEY).as_deref(), Some("complete"), "{row}");
-        assert_eq!(read(SCOPE_DIGEST_KEY).as_deref(), digest, "{row}");
-        let counts = (read(NOT_INDEXED_IGNORED_PATHS_KEY), read(NOT_INDEXED_PASSED_OVER_KEY));
-        assert_eq!(counts, (Some("4".into()), Some("7".into())), "{row}: the not-indexed pairs land in the finish");
-    }
+mod integration {
+    use super::*;
 
-    let (dir, writer) = store_in("finish-index-build-refused");
-    let path = writer.path().to_path_buf();
-    drop(writer);
-    let reader = Store::open_reader(&path).unwrap();
-    let refused = finish_index_build(&reader, &dir.join("project"), None, None, &[], &[], &[], &result, &not_indexed, 9);
-    assert!(refused.is_err(), "a reader cannot finish: {refused:?}");
-    assert_eq!(reader.metadata(INDEX_STATE_KEY).unwrap(), None, "a refused finish writes none of the pairs");
+    #[test]
+    fn finish_index_build_writes_every_closing_pair_in_one_finish() {
+        // The module-config stamp for a root with no config file and no stored snapshot: every pre-resolution key `absent`.
+        const NO_MODULE_CONFIG: &str = r#"{"Cargo.toml":"absent","build/compile_commands.json":"absent","cmake-build-debug/compile_commands.json":"absent","cmake-build-release/compile_commands.json":"absent","compile_commands.json":"absent","go.mod":"absent","jsconfig.json":"absent","out/compile_commands.json":"absent","tsconfig.base.json":"absent","tsconfig.json":"absent"}"#;
+        let git = FakeVcs {
+            revision: Box::new(|_| Ok(Revision("head1".into()))),
+            dirty_paths: Box::new(|_| Ok(vec!["z.rs".into()])),
+            ..FakeVcs::default()
+        };
+        let snapshot = GitIndexSnapshot { head: "head1".into(), stamp: "old".into(), dirty: Some(vec!["a.rs".into()]), clear: false };
+        let vcs: &dyn Vcs = &git;
+        let dirty = r#"{"commit":"head1","paths":["a.rs","z.rs"]}"#;
+        let not_indexed = [(NOT_INDEXED_IGNORED_PATHS_KEY, "4".to_string()), (NOT_INDEXED_PASSED_OVER_KEY, "7".to_string())];
+        let mut result = empty_result();
+        (result.success, result.files_discovered, result.files_indexed) = (true, 1, 1);
+        // (row, the git state, the scope digest given, the commit and dirty set recorded); the digest given is the one
+        // recorded, and none given records none.
+        #[rustfmt::skip]
+        let rows: [(&str, Option<(&dyn Vcs, &GitIndexSnapshot)>, Option<&str>, Option<&str>, Option<&str>); 2] = [
+            ("with git and a digest: the git state as a full write, the digest recorded",
+                Some((vcs, &snapshot)), Some("digest1"), Some("head1"), Some(dirty)),
+            ("without git or a digest: no git state, no digest", None, None, None, None),
+        ];
+        for (i, (row, git, digest, commit, dirty)) in rows.into_iter().enumerate() {
+            let (dir, store) = store_in(&format!("finish-index-build-{i}"));
+            store.begin_index_job(1).unwrap();
+            let revision = store.revision().unwrap();
+            finish_index_build(&store, &dir.join("project"), git, digest, &[], &["vapor".into()], &[], &result, &not_indexed, 9)
+                .unwrap();
+            assert_eq!((store.completion().unwrap(), store.write_count().unwrap()), (IndexCompletion::Complete, 1), "{row}");
+            assert_ne!(store.revision().unwrap(), revision, "{row}: the finish is a write transaction");
+            let read = |key| store.metadata(key).unwrap();
+            assert_eq!(read(MODULE_CONFIG_METADATA_KEY).as_deref(), Some(NO_MODULE_CONFIG), "{row}");
+            assert_eq!(read(FRAMEWORKS_AT_INDEX_KEY).as_deref(), Some(r#"["vapor"]"#), "{row}");
+            assert_eq!((read(INDEXED_AT_COMMIT_KEY).as_deref(), read(INDEXED_DIRTY_PATHS_KEY).as_deref()), (commit, dirty));
+            // The package version is set by Cargo from the manifest and moves with every release, so it is compared
+            // by name rather than as a literal.
+            assert_eq!(read(INDEXED_WITH_VERSION_KEY).as_deref(), Some(env!("CARGO_PKG_VERSION")), "{row}");
+            assert_eq!(read(INDEXED_WITH_EXTRACTION_VERSION_KEY).as_deref(), Some("28"), "{row}");
+            assert_eq!(read(INDEX_STATE_KEY).as_deref(), Some("complete"), "{row}");
+            assert_eq!(read(SCOPE_DIGEST_KEY).as_deref(), digest, "{row}");
+            let counts = (read(NOT_INDEXED_IGNORED_PATHS_KEY), read(NOT_INDEXED_PASSED_OVER_KEY));
+            assert_eq!(counts, (Some("4".into()), Some("7".into())), "{row}: the not-indexed pairs land in the finish");
+        }
+
+        let (dir, writer) = store_in("finish-index-build-refused");
+        let path = writer.path().to_path_buf();
+        drop(writer);
+        let reader = Store::open_reader(&path).unwrap();
+        let refused = finish_index_build(&reader, &dir.join("project"), None, None, &[], &[], &[], &result, &not_indexed, 9);
+        assert!(refused.is_err(), "a reader cannot finish: {refused:?}");
+        assert_eq!(reader.metadata(INDEX_STATE_KEY).unwrap(), None, "a refused finish writes none of the pairs");
+    }
 }

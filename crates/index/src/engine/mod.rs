@@ -22,6 +22,7 @@ mod close_index_state;
 mod classify_path;
 mod definition_delta;
 mod definition_pairs;
+mod delta_opens_synthesis;
 mod distinct_files;
 mod finish_sync;
 mod follow_detected_frameworks;
@@ -91,6 +92,8 @@ mod close_index_state_tests;
 mod definition_delta_tests;
 #[cfg(test)]
 mod definition_pairs_tests;
+#[cfg(test)]
+mod delta_opens_synthesis_tests;
 #[cfg(test)]
 mod distinct_files_tests;
 #[cfg(test)]
