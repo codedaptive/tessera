@@ -1,8 +1,11 @@
 //! `tally_skip`: add one rejected file to an optional caller-owned extension tally.
 
 use crate::discover::ScanSkipStats;
+use crate::is_code_file;
 
-/// Uses Node's `path.extname` rules, not the language lookup's whole-path last-dot rule.
+/// Keys the file by Node's `path.extname` rules, not the language lookup's whole-path last-dot rule, and adds it to
+/// `passed_over_code` or `passed_over_data` by `is_code_file`. A name with no extension, or only a leading dot,
+/// counts nothing anywhere.
 pub(in crate::discover) fn tally_skip(stats: Option<&mut ScanSkipStats>, rel: &str) {
     let Some(stats) = stats else {
         return;
@@ -15,4 +18,9 @@ pub(in crate::discover) fn tally_skip(stats: Option<&mut ScanSkipStats>, rel: &s
         return;
     }
     *stats.unsupported_by_extension.entry(name[dot..].to_lowercase()).or_default() += 1;
+    if is_code_file(rel) {
+        stats.passed_over_code += 1;
+    } else {
+        stats.passed_over_data += 1;
+    }
 }

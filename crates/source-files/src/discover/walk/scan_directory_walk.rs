@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use crate::discover::collect_included_files;
 use crate::discover::count_unheld_ignored;
+use crate::discover::defaults_only_ignore;
 use ::shared::GitignoreRules;
 use crate::discover::is_index_folder;
 use crate::discover::optional_rules;
@@ -49,7 +50,8 @@ struct Walk<'a, 'progress, 'stats> {
 /// such a repo's files by its own rules. The final `include` union adds no progress events, accepted-count
 /// increments or extension tallies: the fork performs this union outside its walk loop, unlike the git-side
 /// includes. The ignored tally is taken after the union (`count_unheld_ignored`), so a path the union re-admits is
-/// not counted as ignored.
+/// not counted as ignored; a pruned folder's code or data side comes from `defaults_only_ignore`, since the root's
+/// matcher bundles the defaults with the root's own rules.
 pub(in crate::discover) fn scan_directory_walk(
     vcs: &dyn Vcs,
     root: &Path,
@@ -76,7 +78,15 @@ pub(in crate::discover) fn scan_directory_walk(
         state.files.insert(file);
     }
     if let Some(stats) = state.stats {
-        stats.ignored_paths += count_unheld_ignored(root, &state.pruned, &state.files.seen, &config.index_folder);
+        let defaults = defaults_only_ignore();
+        count_unheld_ignored(
+            root,
+            &state.pruned,
+            &state.files.seen,
+            &config.index_folder,
+            &|rel| defaults.ignores(rel),
+            stats,
+        );
     }
     state.files.order
 }

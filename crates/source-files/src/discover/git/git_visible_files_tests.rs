@@ -71,6 +71,20 @@ mod integration {
     use super::*;
 
     #[test]
+    fn git_visible_files_splits_default_and_user_ignored_paths() {
+        let tree = shared::test_repo::TempDir::new("git-ignored-split");
+        for rel in ["node_modules/x.js", "gen/a.ts", "vendor/b.go", "app.log", "secret.py", "src/main.rs"] {
+            fs::create_dir_all(tree.path.join(rel).parent().unwrap()).unwrap();
+            fs::write(tree.path.join(rel), "x").unwrap();
+        }
+        fs::write(tree.path.join(".gitignore"), "gen/\nvendor/\n*.log\nsecret.py\n").unwrap();
+        shared::test_repo::git(&tree.path, &["init", "-q"]);
+        let mut stats = crate::discover::ScanSkipStats::default();
+        git_visible_files(&GitVcs::default(), &tree.path, &ScanConfig::default(), Some(&mut stats)).unwrap();
+        assert_eq!((stats.ignored_paths, stats.ignored_code, stats.ignored_data), (5, 2, 3));
+    }
+
+    #[test]
     fn git_visible_files_asks_the_vcs_it_is_given() {
         let root = std::env::temp_dir().join(format!("tessera-visible-fake-{}", std::process::id()));
         fs::create_dir_all(&root).unwrap();
