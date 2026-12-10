@@ -70,7 +70,7 @@ fn zit_overlay_build_writes_only_the_changed_files() {
     assert!(handle.file_by_path("delete.rs").unwrap().is_none());
     assert_eq!(handle.file_by_path("keep.rs").unwrap(), keep);
     assert_ne!(base.metadata(SYNTHESIS_PENDING_KEY).unwrap().as_deref(), Some("1"), "the resolved base owes no synthesis");
-    assert_eq!(handle.metadata(SYNTHESIS_PENDING_KEY).unwrap().as_deref(), Some("1"), "a sync on an overlay calls synthesis due");
+    assert_eq!(handle.metadata(SYNTHESIS_PENDING_KEY).unwrap().as_deref(), Some("0"), "a resolving sync on an overlay runs the synthesis it owes");
     assert!(handle.metadata(OVERLAY_BUILD_KEY).unwrap().unwrap_or_default().is_empty());
     let overlay_revision = handle.revision().unwrap();
     assert!(finish_overlay(&handle, &vcs, &worktree, &base_commit, &options(&vcs), &mut |_| {}, None).unwrap().is_none());

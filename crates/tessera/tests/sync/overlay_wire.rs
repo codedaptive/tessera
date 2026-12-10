@@ -10,6 +10,7 @@ use ::builder_process::LayerReadiness;
 use ::index::overlay::{build_overlay, catch_up_overlay, sync_base, OverlayCurrency, OverlayError, FOLD_IN_KEY, LAYER_SCOPE_DIGEST_KEY, OVERLAY_BUILD_KEY};
 use ::index::{index_repo, read_index_build_facts, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{GitVcs, Revision};
+use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
 use ::store::location::database_path;
 use ::store::{LayeredStore, Store, StoreBatch};
 
@@ -37,11 +38,19 @@ impl Fixture {
     }
 
     fn with_index(name: &str, record_git: bool, indexed: bool) -> Self {
+        Self::with_calls(name, record_git, indexed, false)
+    }
+
+    fn with_calls(name: &str, record_git: bool, indexed: bool, calls: bool) -> Self {
         let tree = temp_tree(name);
         let base_root = tree.root.join("base");
         for (path, body) in [("edit.rs", "pub fn edit() {}\n"), ("delete.rs", "pub fn delete() {}\n"),
             ("dirty.rs", "pub fn dirty() {}\n"), ("keep.rs", "pub fn keep() {}\n")] {
             write(&base_root, path, body);
+        }
+        if calls {
+            write(&base_root, "src/lib.rs", "#[path = \"../dirty.rs\"] mod dirty;\n#[path = \"../edit.rs\"] mod edit;\n#[path = \"../keep.rs\"] mod keep;\n");
+            write(&base_root, "keep.rs", "use crate::dirty::dirty;\npub fn keep() { dirty(); }\n");
         }
         git(&base_root, &["init", "-q"]);
         write(&base_root, ".git/info/exclude", ".codegraph/\n");
@@ -50,7 +59,7 @@ impl Fixture {
         let commit = git(&base_root, &["rev-parse", "HEAD"]);
         let vcs = GitVcs::default();
         let base = Store::open_writer(&database_path(&base_root)).unwrap();
-        let opts = IndexOptions { git: if record_git { Some(&vcs) } else { None }, ..options(&vcs) };
+        let opts = IndexOptions { git: if record_git { Some(&vcs) } else { None }, resolve: calls, ..options(&vcs) };
         if indexed {
             assert!(index_repo(&base_root, &base, &opts, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
         } else {
@@ -483,17 +492,50 @@ fn zit_sync_paths_cancel_keeps_own_mark_until_full_walk() {
     assert_eq!(handle.own_completion().unwrap(), ::store::IndexCompletion::Complete);
 }
 
+fn graph_rows(store: &Store) -> (Vec<String>, Vec<String>, Vec<String>) {
+    let kinds: Vec<_> = EdgeKind::ALL.iter().map(|kind| ReferenceKind::Edge(*kind))
+        .chain([ReferenceKind::FunctionRef]).collect();
+    let (mut nodes, mut edges, mut references) = (Vec::new(), Vec::new(), Vec::new());
+    for file in store.all_files().unwrap() {
+        let file_nodes = store.nodes_by_file(&file.path).unwrap();
+        let ids: Vec<_> = file_nodes.iter().map(|node| node.id.as_str()).collect();
+        edges.extend(store.edges_out_of(&ids, &[]).unwrap().iter().map(|edge| format!("{edge:?}")));
+        for id in ids {
+            references.extend(store.references_from(id, &kinds).unwrap().into_iter()
+                .map(|r| format!("{:?}", UnresolvedReference { row_id: None, ..r })));
+        }
+        nodes.extend(file_nodes.iter().map(|node| format!("{node:?}")));
+    }
+    nodes.sort();
+    edges.sort();
+    references.sort();
+    (nodes, edges, references)
+}
+
 #[test]
 fn zit_overlay_plus_base_equals_one_index_synced_with_the_same_changes() {
-    let f = Fixture::new("wire-equivalence", true);
+    let f = Fixture::with_calls("wire-equivalence", true, true, true);
     f.change_worktree();
+    write(&f.worktree, "edit.rs", "use crate::keep::keep;\npub fn edited() { keep(); }\n");
     let vcs = GitVcs::default();
+    let opts = IndexOptions { resolve: true, ..options(&vcs) };
     let (layer, result) = catch_up_overlay(&database_path(&f.worktree), f.base_reader(), &vcs, &f.worktree,
-        false, &options(&vcs), &mut |_| {}, None).unwrap();
+        false, &opts, &mut |_| {}, None).unwrap();
     assert!(result.unwrap().success);
     let full = Store::open_writer(&f._tree.root.join("full.db")).unwrap();
-    assert!(index_repo(&f.worktree, &full, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
-    assert_eq!(files(&layer).iter().map(|f| f.0.as_str()).collect::<Vec<_>>(), ["add.rs", "dirty.rs", "edit.rs", "keep.rs"]);
+    assert!(index_repo(&f.worktree, &full, &opts, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
+    let edited = full.nodes_by_file("edit.rs").unwrap().into_iter().find(|n| n.name == "edited").unwrap();
+    let keep = full.nodes_by_file("keep.rs").unwrap().into_iter().find(|n| n.name == "keep").unwrap();
+    assert!(full.edges_out_of(&[&edited.id], &[]).unwrap().iter()
+        .any(|edge| edge.kind == EdgeKind::Calls && edge.target == keep.id));
+    assert!(full.references_from(&keep.id, &[ReferenceKind::Edge(EdgeKind::Calls)]).unwrap().iter()
+        .any(|reference| reference.reference_name == "dirty"));
+    assert_eq!(files(&layer).iter().map(|f| f.0.as_str()).collect::<Vec<_>>(), ["add.rs", "dirty.rs", "edit.rs", "keep.rs", "src/lib.rs"]);
     assert_eq!(files(&layer), files(&full));
+    let (layer_nodes, layer_edges, layer_references) = graph_rows(&layer);
+    let (full_nodes, full_edges, full_references) = graph_rows(&full);
+    assert_eq!(layer_nodes, full_nodes);
+    assert_eq!(layer_edges, full_edges);
+    assert_eq!(layer_references, full_references);
     assert_eq!(read_index_build_facts(&layer).unwrap(), read_index_build_facts(&full).unwrap());
 }
