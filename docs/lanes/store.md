@@ -117,7 +117,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     revision moves once; the content revision moves only when the batch changes index content (metadata is not
     content). On the overlay write handle it is `LayeredStore::write_batch_with_metadata`.
   - `clear_name_segment_vocab()` and `prune_name_segment_vocab()` (writer only; a reader gives `ReadOnly`), and
-    `heal_segment_vocab_if_empty() -> Result<bool, StoreError>` (the caller holds the index lock; `Ok(true)` when the
+    `heal_segment_vocab_if_empty_before(before_write)` (the caller holds the index lock; `Ok(true)` when the
     table has rows or was empty and is rebuilt here, in pages of 2000 node rows; `Ok(false)` when the graph has no
     nodes; on a reader it opens its own writer at `path()`,
     fork index.ts:2835-2840; an overlay heals through a writable store). Every node write also fills
@@ -128,8 +128,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     StoreError>`: the heal above, with `before_write` called once, immediately before the first vocabulary row is
     written (single store, reader, overlay handle). It is never called when no row is written: the vocabulary has
     rows, there are no nodes, or no segmentable name gives a segment, the first emptiness read errs, or an overlay layer is
-    read-only. Its error stops the heal with no row written and is returned. `heal_segment_vocab_if_empty()` is the
-    same with no step.
+    read-only. Its error stops the heal with no row written and is returned.
   - `replace_synthesized_edges(&[Edge], input_files: &[&str]) -> SynthesisReplaceReport { removed_edges,
     inserted_edges, duplicate_edges, inputs }`: the fork's synthesis publish (`src/db/synthesis-stage.ts`) in one
     transaction: deletes every edge with a top-level `synthesizedBy`, inserts the new set in chunks of 2,000 (stored
@@ -509,7 +508,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     and `SearchTotals`;
   - `segment_vocab/`: the `name_segment_vocab` rows, written with each segmentable node (`insert_name_segments`, from
     `insert_nodes`, with `name-segments`' `split_identifier_segments`; `is_segmentable_kind`); `clear_name_segment_vocab`,
-    `prune_name_segment_vocab`, `is_name_segment_vocab_empty`, `name_segment_vocab_after` and `heal_segment_vocab_if_empty`
+    `prune_name_segment_vocab`, `is_name_segment_vocab_empty`, `name_segment_vocab_after` and `heal_segment_vocab_if_empty_before`
     (`segmentable_names_after` pages its rebuild);
   - `layered/`: the read and write APIs' traits (one file each, `index_read.rs` and `index_write.rs` for the two
     composites) and `Store`'s single-layer impl of each (`store_*_reads.rs`, `store_*_writes.rs`,
@@ -787,7 +786,7 @@ index (EXPLAIN).
   reference_kind, line, col), each keyed by those columns with no rowid; existing rows are untouched, and a reader
   refuses a version 3 file until a writer has opened it once. Version 5 (store-segment-vocab, S-162) adds the
   `name_segment_vocab` table (a normal table, same columns and key as the fork's: the Kit has no WITHOUT ROWID);
-  a writer open adds it empty with no backfill (`heal_segment_vocab_if_empty` fills it), and a reader refuses a
+  a writer open adds it empty with no backfill (`heal_segment_vocab_if_empty_before` fills it), and a reader refuses a
   version 4 file until a writer has opened it once. Version 6 (store-search-terms-bulk) drops `idx_search_terms_file`:
   its one reader was `delete_rows_of_file`, which now deletes a file's `search_terms` rows by its node ids through
   the `(node_id, term)` key; rows are untouched, and a reader refuses a version 5 file until a writer has opened it
