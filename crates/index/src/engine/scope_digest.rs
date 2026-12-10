@@ -7,7 +7,7 @@ use ::repo_state::{IgnoreRole, IgnoreRuleFile, Vcs};
 use ::source_files::{hash_content, PROJECT_CONFIG_FILENAME};
 
 /// The lowercase hex SHA-256 (`hash_content`) of the scope files under `root`, in this order: `root`'s
-/// `codegraph.json`, `root`'s `.gitignore`, each file `vcs.ignore_rule_files(root)` names, in its order, as `rule`;
+/// `ccting.json`, `root`'s `.gitignore`, each file `vcs.ignore_rule_files(root)` names, in its order, as `rule`;
 /// then the repository's shared exclude file as `common-exclude`, when no rule names that file and its bytes differ
 /// from the working copy's own exclude file (absent differs from present). So a linked worktree whose own exclude file
 /// matches its main checkout's has the main checkout's digest, and a plain repository, whose rules already name its
@@ -20,7 +20,7 @@ use ::source_files::{hash_content, PROJECT_CONFIG_FILENAME};
 /// `RepositoryExclude` entry of the working copy root `vcs.working_copy_root(root)` names, when that differs from
 /// `root`.
 ///
-/// Each piece is framed as its label (the fixed strings `codegraph.json`, `.gitignore`, `rule` and `common-exclude`
+/// Each piece is framed as its label (the fixed strings `ccting.json`, `.gitignore`, `rule` and `common-exclude`
 /// above), then the byte length of its content and the content when the bytes are valid UTF-8, else `hex` and the
 /// lowercase hex of the bytes (`hex` is never a length, so no two lists of contents give the same text). A file's path
 /// is never hashed: a linked worktree's exclude file sits at another path from its main checkout's and sets the same
@@ -29,7 +29,7 @@ use ::source_files::{hash_content, PROJECT_CONFIG_FILENAME};
 /// their changes as paths (rule 11).
 pub(crate) fn scope_digest(vcs: &dyn Vcs, root: &Path) -> String {
     let mut framed = String::new();
-    frame(&mut framed, "codegraph.json", &root.join(PROJECT_CONFIG_FILENAME));
+    frame(&mut framed, PROJECT_CONFIG_FILENAME, &root.join(PROJECT_CONFIG_FILENAME));
     frame(&mut framed, ".gitignore", &root.join(".gitignore"));
     match vcs.ignore_rule_files(root) {
         Ok(rules) => {

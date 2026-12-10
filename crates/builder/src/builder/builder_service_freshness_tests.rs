@@ -15,7 +15,7 @@ mod integration {
         let root = indexed_repo("service-freshness-repo");
         let (service, _recorded) = service_with("service-freshness", |options| {
             options.watch_options = Arc::new(|| {
-                let env = HashMap::from([("CODEGRAPH_NO_WATCH".to_string(), "1".to_string())]);
+                let env = HashMap::from([("CCTING_NO_WATCH".to_string(), "1".to_string())]);
                 let probe = WatchProbe { env: Some(env), is_wsl: Some(false) };
                 WatchSyncOptions { watch: WatchOptions { probe, ..WatchOptions::default() }, ..WatchSyncOptions::default() }
             });

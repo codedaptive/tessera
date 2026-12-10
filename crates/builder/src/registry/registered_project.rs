@@ -16,7 +16,7 @@ pub struct RegisteredProject {
     pub flags: u32,
     /// ISO 8601 time of first registration; re-registering keeps it.
     pub registered_at: String,
-    /// The nonce the last seed or cold build at this root wrote into its database. None when CodeGraph never made
+    /// The nonce the last seed or cold build at this root wrote into its database. None when Ting never made
     /// an index here; teardown then never deletes the index, it only unregisters the root.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seed_nonce: Option<String>,

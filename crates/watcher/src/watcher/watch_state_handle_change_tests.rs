@@ -21,7 +21,7 @@ fn ignored_and_existing_non_source_paths_schedule_nothing() {
     std::fs::write(root.join("notes.txt"), "").unwrap();
     let (mut state, _) = state_for(&root, Duration::from_millis(2000));
     let now = Instant::now();
-    for rel in ["notes.txt", "node_modules/x/index.js", ".codegraph/tessera.db-journal", ".git/index"] {
+    for rel in ["notes.txt", "node_modules/x/index.js", ".codegraph/codegraph.db-journal", ".git/index"] {
         state.handle_change(rel, false, now);
     }
     assert!(state.pending.paths.is_empty());

@@ -2,6 +2,7 @@ use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use ::shared::test_support::TempDir;
+use ::source_files::PROJECT_CONFIG_FILENAME;
 use ::store::location::database_path;
 use ::store::location::DATABASE_FILENAME;
 use ::store::Store;
@@ -65,7 +66,7 @@ fn rit_scan_config_build_uses_one_snapshot_then_loads_again_for_the_next_build()
     use std::fs::{self, FileTimes};
 
     let root = TempDir::new("scan-config-build-snapshot");
-    let config = root.join("codegraph.json");
+    let config = root.join(PROJECT_CONFIG_FILENAME);
     fs::write(&config, r#"{"extensions":{".tmpl":"typescript"}}"#).unwrap();
     fs::write(root.join("a.tmpl"), "export function alpha(): void {}\n").unwrap();
     fs::write(root.join("b.tmpl"), "export function bravo(): void {}\n").unwrap();

@@ -244,7 +244,7 @@ macro_rules! nested_index_layer_case {
                 options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
                 options.envs.push(("TESSERA_BUILDER_PROCESS_TEST_COLD_BUILD_GATE".into(), gate.clone().into()));
                 if !$auto_seed {
-                    options.envs.push(("CODEGRAPH_NO_AUTO_SEED".into(), "1".into()));
+                    options.envs.push(("CCTING_NO_AUTO_SEED".into(), "1".into()));
                 }
                 let guard = TestClient::start(options);
                 let client = guard.client.as_ref().unwrap();
@@ -286,7 +286,7 @@ fn zit_index_registration_with_auto_seed_disabled_leaves_no_build_or_locks() {
     let f = Fixture::new("register-request-index-no-seed");
     let mut options = client_options(&f.state, Duration::from_secs(20));
     options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
-    options.envs.push(("CODEGRAPH_NO_AUTO_SEED".into(), "1".into()));
+    options.envs.push(("CCTING_NO_AUTO_SEED".into(), "1".into()));
     let guard = TestClient::start(options);
     let client = guard.client.as_ref().unwrap();
     let _hang = held(client, &f);

@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use ::index::project_index::{open_hold_search, sync_project_with_store};
 use ::shared::test_support::TempDir;
+use ::source_files::PROJECT_CONFIG_FILENAME;
 use ::store::location::database_path;
 use ::store::location::DATABASE_FILENAME;
 use ::store::Store;
@@ -95,9 +96,9 @@ fn rit_scan_config_borrowed_sync_reloads_each_operation_and_preserves_explicit_a
     let root = TempDir::new("scan-config-borrowed");
     let home = TempDir::new("scan-config-borrowed-db");
     let db = home.join(DATABASE_FILENAME);
-    let config = root.join("codegraph.json");
+    let config = root.join(PROJECT_CONFIG_FILENAME);
     fs::write(&config, r#"{"exclude":["a.rs"],"extensions":{".tmpl":"typescript"}}"#).unwrap();
-    fs::write(home.join("codegraph.json"), r#"{"exclude":["page.tmpl"]}"#).unwrap();
+    fs::write(home.join(PROJECT_CONFIG_FILENAME), r#"{"exclude":["page.tmpl"]}"#).unwrap();
     fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
     fs::write(root.join("page.tmpl"), "export function page(): void {}\n").unwrap();
     let store = Store::open_writer(&db).unwrap();

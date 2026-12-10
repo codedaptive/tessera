@@ -12,7 +12,7 @@ fn a_job_is_its_id_the_builder_stream_the_stamp_and_its_json() {
     let stamp = HLC { physical_time: 7, logical_count: 3, node_id: 1 };
     let row = kit_job(&watch, stamp).unwrap();
     assert_eq!(row.id.0, "0123");
-    assert_eq!(row.stream_id.0, "tessera-builder");
+    assert_eq!(row.stream_id.0, "ccting-builder");
     assert_eq!((row.submitted_at.physical_time, row.submitted_at.logical_count), (7, 3));
     let payload: serde_json::Value = serde_json::from_slice(&row.payload).unwrap();
     assert_eq!(

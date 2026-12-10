@@ -26,7 +26,7 @@ impl WatchState {
         if self.watched.len() >= cap {
             if !self.cap_warned {
                 self.cap_warned = true;
-                eprintln!("[CodeGraph] File watcher hit its folder-watch cap ({cap}); the rest of the tree relies on `{PROGRAM_NAME} sync`.");
+                eprintln!("[Ting] File watcher hit its folder-watch cap ({cap}); the rest of the tree relies on `{PROGRAM_NAME} sync`.");
             }
             return;
         }
@@ -40,7 +40,7 @@ impl WatchState {
                 WatchErrorKind::Exhausted => self.degrade(&exhaustion_reason()),
                 WatchErrorKind::InotifyLimit => {
                     self.inotify_limit_warned = true;
-                    eprintln!("[CodeGraph] {}", inotify_limit_reason());
+                    eprintln!("[Ting] {}", inotify_limit_reason());
                 }
                 WatchErrorKind::Other => {}
             },

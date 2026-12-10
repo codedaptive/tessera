@@ -42,7 +42,7 @@ fn settle_again(vcs: &dyn Vcs, rec: &RegisteredProject) -> io::Result<RecordSett
         TeardownVerdict::Live { common_dir: None } | TeardownVerdict::Indeterminate => Ok(RecordSettlement::Keep),
         TeardownVerdict::Gone => {
             let root = Path::new(&rec.root);
-            // Only CodeGraph's own seeded index, still the database it made: one the user built here since stays.
+            // Only Ting's own seeded index, still the database it made: one the user built here since stays.
             if is_directory(root) && rec.flags & PROJECT_FLAG_SEEDED != 0 && is_recorded_seed(rec, root) {
                 remove_directory_in(root, index_folder(None).as_deref())?;
             }

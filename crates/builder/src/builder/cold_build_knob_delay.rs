@@ -7,7 +7,7 @@ use super::cold_build_delay::cold_build_delay;
 /// Test knob, read here only as in the fork (4fdda779 cold-build.ts:145-157): milliseconds a cold build waits with
 /// `rebuild.pid` taken, before it builds, so gates can sample its locks or queue work behind it. Production never
 /// sets it.
-const COLD_BUILD_DELAY_ENV: &str = "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS";
+const COLD_BUILD_DELAY_ENV: &str = "CCTING_BUILDER_COLD_BUILD_DELAY_MS";
 
 /// The knob's delay: `lookup`'s value for its name (the job's via `cold_build_knob_wait`), read by `cold_build_delay`.
 /// `None` when the knob gives no wait (unset, or not a finite positive number).

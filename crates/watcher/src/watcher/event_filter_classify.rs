@@ -11,7 +11,7 @@ impl EventFilter {
     /// `is_scope_file` gives, from the same constants; this order counts a nested `.gitignore` only inside the scope:
     /// - `.git/info/exclude` feeds the scope, so it is a scope file although `.git/` is otherwise always ignored;
     /// - `.git/` and the data folders of the index kept in the settings' `index_folder` are always ignored;
-    /// - the root `codegraph.json` and `.gitignore` are scope files before the scope is asked, so an `exclude`
+    /// - the root `ccting.json` and `.gitignore` are scope files before the scope is asked, so an `exclude`
     ///   pattern that covers them (`*.json`, `.*`) cannot hide their own edits;
     /// - a nested `.gitignore` is a scope file only inside the scope, so the thousands an `npm install` writes under
     ///   an ignored `node_modules/` cause no rebuild;

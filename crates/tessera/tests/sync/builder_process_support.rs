@@ -63,13 +63,13 @@ pub fn process_options(state_dir: &Path) -> BuilderProcessOptions {
 }
 
 /// The builder process started directly, its stdin and stdout piped, its exit grace `exit_grace_ms`
-/// (`CODEGRAPH_BUILDER_EXIT_GRACE_MS`; the default 30 s when `None`), with `envs` added (a test's gate paths). Killed
+/// (`CCTING_BUILDER_EXIT_GRACE_MS`; the default 30 s when `None`), with `envs` added (a test's gate paths). Killed
 /// and reaped on drop, even on panic.
 pub fn spawn_builder(state_dir: &Path, exit_grace_ms: Option<&str>, envs: &[(&str, &Path)]) -> TestChild {
     let mut command = Command::new(std::env::current_exe().unwrap());
     match exit_grace_ms {
-        Some(ms) => command.env("CODEGRAPH_BUILDER_EXIT_GRACE_MS", ms),
-        None => command.env_remove("CODEGRAPH_BUILDER_EXIT_GRACE_MS"),
+        Some(ms) => command.env("CCTING_BUILDER_EXIT_GRACE_MS", ms),
+        None => command.env_remove("CCTING_BUILDER_EXIT_GRACE_MS"),
     };
     TestChild(command
         .args(child_args())
@@ -120,10 +120,10 @@ pub fn force_kill(pid: u32) {
 }
 
 // The builder's QueueKit drain lease: QueueKit names it `<stream>.drain.lease`, and the builder's stream is
-// `tessera-builder` (crates/builder/src/queue/builder_stream.rs).
-const QUEUE_LEASE_FILE: &str = "tessera-builder.drain.lease";
+// `ccting-builder` (crates/builder/src/queue/builder_stream.rs).
+const QUEUE_LEASE_FILE: &str = "ccting-builder.drain.lease";
 
-/// Whether a builder may take the queue of `state_dir`: `<state_dir>/tessera-builder.drain.lease` is absent,
+/// Whether a builder may take the queue of `state_dir`: `<state_dir>/ccting-builder.drain.lease` is absent,
 /// unreadable or unparseable, or its heartbeat is more than `BUILDER_LEASE_TTL` old. It mirrors `BuilderLease::take`
 /// on QueueKit's `DrainLease`: the same file (`<owner>\n<epoch seconds>`) and its rule for a foreign owner.
 pub fn queue_lease_free(state_dir: &Path) -> bool {

@@ -74,9 +74,9 @@ mod integration {
     }
 
     #[test]
-    fn rit_scan_config_low_level_reextract_default_reads_no_codegraph_json() {
+    fn rit_scan_config_low_level_reextract_default_reads_no_ccting_json() {
         let (root, store) = built("reextract-scan-config", &[("a.rs", "pub fn a() {}\n"), ("b.rs", "pub fn b() {}\n")]);
-        std::fs::write(root.join("codegraph.json"), r#"{"exclude":["b.rs"],"extensions":{".rs":"python"}}"#).unwrap();
+        std::fs::write(root.join(::source_files::PROJECT_CONFIG_FILENAME), r#"{"exclude":["b.rs"],"extensions":{".rs":"python"}}"#).unwrap();
         put(&root, "b.rs", "pub fn b() {}\npub fn b2() {}\n");
         let options = IndexOptions::default();
         let run =

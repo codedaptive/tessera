@@ -194,9 +194,9 @@ mod integration {
     }
 
     #[test]
-    fn rit_scan_config_low_level_index_repo_default_reads_no_codegraph_json() {
+    fn rit_scan_config_low_level_index_repo_default_reads_no_ccting_json() {
         let (root, writer) = project("index-repo-scan-config");
-        write(&root, "codegraph.json", r#"{"exclude":["src/b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#);
+        write(&root, ::source_files::PROJECT_CONFIG_FILENAME, r#"{"exclude":["src/b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#);
         write(&root, "page.tmpl", "export function page(): void {}\n");
         index_repo(&root, &writer, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
         assert!(writer.file_by_path("src/b.rs").unwrap().is_some(), "the low-level default is the zero-config build");

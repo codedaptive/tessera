@@ -24,7 +24,7 @@ use ::store::location::database_path_in;
 /// Everything below is of that root's index in that folder: its hold, its seed or cold build, its lock files. The
 /// builder writes each root's index, and keeps its hold of it, per folder (SPEC rule 39).
 ///
-/// With `CODEGRAPH_NO_AUTO_SEED` set to `1` in the service's `env` (read per call, so an operator can flip it live;
+/// With `CCTING_NO_AUTO_SEED` set to `1` in the service's `env` (read per call, so an operator can flip it live;
 /// the fork's `seedingDisabled`), nothing is seeded, cold-built or discarded: a root whose index is not abandoned is
 /// held as below, anything else answers `none` (`4fdda779 seed.ts:945`, then `builder/service.ts:161-163`).
 ///
@@ -69,7 +69,7 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str, folder: Op
     let folder = folder.as_deref();
     // The abandoned judgement reads lock files and opens the database: no lock is held across it.
     let abandoned = |root: &Path| is_abandoned_index(root, &|p| is_rebuild_in_progress_in(p, folder), folder);
-    if (shared.options.env)("CODEGRAPH_NO_AUTO_SEED").as_deref() == Some("1") {
+    if (shared.options.env)("CCTING_NO_AUTO_SEED").as_deref() == Some("1") {
         return match indexed {
             Some(root) if !abandoned(&root) => hold_indexed(shared, &root, key),
             _ => EnsureOutcome::NoIndex { worktree: None, unbuilt: None },

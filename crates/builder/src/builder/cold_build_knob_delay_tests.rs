@@ -7,7 +7,7 @@ fn the_knobs_name_with_a_small_value_gives_that_delay() {
     let calls = Cell::new(0);
     let delay = cold_build_knob_delay(|name| {
         calls.set(calls.get() + 1);
-        (name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string())
+        (name == "CCTING_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string())
     });
     assert_eq!(delay, Some(std::time::Duration::from_millis(25)));
     assert_eq!(calls.get(), 1);
@@ -21,7 +21,7 @@ fn an_unset_knob_gives_no_delay() {
 #[test]
 fn a_misspelt_name_is_not_read() {
     let delay = cold_build_knob_delay(|name| {
-        (name != "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string())
+        (name != "CCTING_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string())
     });
     assert_eq!(delay, None);
 }

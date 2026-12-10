@@ -1,4 +1,4 @@
-//! `admit_cold_build`: whether a cold build may write `.codegraph/` into a root, a worktree root or a plain
+//! `admit_cold_build`: whether a cold build may write the index folder into a root, a worktree root or a plain
 //! directory (the fork's `admitColdBuild`, 4fdda779 worktree-lifecycle/seed.ts:781-811).
 
 use std::path::Path;
@@ -7,7 +7,7 @@ use super::cold_build_refusal::ColdBuildRefusal;
 use ::shared::git::{canonical_path, git_root_by_stat};
 use ::shared::sensitive_path::{unsafe_index_root_reason, validate_project_path_with_home};
 
-/// `Ok(())` when a cold build may write `.codegraph/` into `root`, else why it may not (`ColdBuildRefusal`, its `git`
+/// `Ok(())` when a cold build may write the index folder into `root`, else why it may not (`ColdBuildRefusal`, its `git`
 /// set only for a plain root now inside git), checked in the fork's order: `root` must still resolve to itself (a key
 /// is canonical when it is queued, so a root swapped for a link since then names another directory); a `plain` root
 /// (a directory with no git at or above it when queued) must still have none; it must not be an unsafe index root

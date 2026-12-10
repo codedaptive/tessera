@@ -4,6 +4,7 @@ use std::{collections::BTreeMap, path::{Path, PathBuf}, process::Command, sync::
 use repo_state::git::temp_dir;
 use serde_json::json;
 use store::{location::{code_graph_dir, database_path, is_initialized}, schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION}, LayeredStore, Store, StoreError};
+use ::source_files::PROJECT_CONFIG_FILENAME;
 use ::builder::{BuilderService, SeedOutcome};
 use ::builder::registry::{registered_project_of, PROJECT_FLAG_SEEDED};
 use ::builder::seed::{seed_from_sibling, SeedError};
@@ -175,7 +176,7 @@ fn zit_no_auto_seed_preserves_worktrees() {
         let (mut wire, jobs, serving) = in_process_with(&tree.root.join("state"), |options| {
             options.home = Some(home.clone());
             options.env = Arc::new(move |key| match key {
-                "CODEGRAPH_NO_AUTO_SEED" => Some(knob.to_owned()),
+                "CCTING_NO_AUTO_SEED" => Some(knob.to_owned()),
                 _ => None,
             });
         });
@@ -313,7 +314,7 @@ fn zit_a_copy_names_the_siblings_revision_until_its_catch_up_finishes() {
                 git(&target, &["commit", "-q", "-m", "target edit"]);
             } else {
                 // A changed scope selects the owned whole-tree path rather than a fold of the dirty file.
-                write(&target, "codegraph.json", "{}\n");
+                write(&target, PROJECT_CONFIG_FILENAME, "{}\n");
             }
             let target_head = git(&target, &["rev-parse", "HEAD"]);
             assert_eq!(target_head == source_head, name == "whole-tree", "{name}");
@@ -610,11 +611,11 @@ fn zit_seed_worktree_no_indexed_sibling() {
 fn zit_seed_worktree_failed_over_wire() {
     let (tree, source, target) = worktrees("seed-failed");
     index(&source);
-    let ignore = code_graph_dir(&source).join(".gitignore");
-    if ignore.exists() {
-        std::fs::remove_file(&ignore).unwrap();
-    }
-    std::fs::create_dir(&ignore).unwrap();
+    std::fs::create_dir(code_graph_dir(&target)).unwrap();
+    let mut wal = database_path(&target).into_os_string();
+    wal.push("-wal");
+    let wal = PathBuf::from(wal);
+    std::fs::create_dir(&wal).unwrap();
     assert!(is_initialized(&source));
     let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
     let reply = wire.request("seedWorktree", json!({ "projectPath": target.to_str().unwrap() }));
@@ -624,6 +625,7 @@ fn zit_seed_worktree_failed_over_wire() {
     assert!(jobs.all().iter().any(|line| line.contains(" job start seed ")));
     assert!(!jobs.all().iter().any(|line| line.contains(" job start cold-build ")));
     assert!(!is_initialized(&target));
+    assert!(wal.is_dir());
     wire.close();
     serving.join().unwrap();
 }

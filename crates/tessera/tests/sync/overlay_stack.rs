@@ -3,7 +3,7 @@
 use ::builder::registry::{register_project_over, ProjectKind, RegisterOptions};
 use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{GitVcs, Revision};
-use ::store::location::database_path;
+use ::store::location::{database_path, DEFAULT_CODEGRAPH_DIR};
 use ::store::{LayeredStore, Store, SyncReads};
 use serde_json::json;
 
@@ -29,7 +29,7 @@ fn zit_request_layer_over_a_zone_layer_holds_only_the_request_changes() {
         write(&integration, path, body);
     }
     git(&integration, &["init", "-q"]);
-    write(&integration, ".git/info/exclude", ".codegraph/\n");
+    write(&integration, ".git/info/exclude", &format!("{DEFAULT_CODEGRAPH_DIR}/\n"));
     git(&integration, &["add", "."]);
     git(&integration, &["commit", "-q", "-m", "integration"]);
     let vcs = GitVcs::default();

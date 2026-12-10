@@ -44,7 +44,7 @@ use ::watcher::{is_in_data_folder, is_scope_file, ChangeSet};
 /// caller's whole-tree sync finishes it (rule 56); so are no commit and a mark that does not read back. The paths are
 /// those `changed_between` that commit and HEAD, the mark's paths, the uncommitted paths the index held at that commit
 /// (`indexed_dirty_paths`; without a mark only, since the mark's paths already hold them, and an untrusted set is
-/// `NoRevision`), the paths dirty now, and the paths of the healed rows (below). A path inside a CodeGraph data folder
+/// `NoRevision`), the paths dirty now, and the paths of the healed rows (below). A path inside an index data folder
 /// (`is_in_data_folder` for `folder`, the folder the base is kept in) is in no index's tree: it is dropped from each
 /// set as it is read, so it neither keeps a fold from being idle nor is ever a scope file.
 ///
@@ -118,7 +118,7 @@ pub(super) fn fold_start(
     Ok(Some(FoldPlan { head, changes, dirty, scope_digest, from, begun }))
 }
 
-/// `paths` without those inside a CodeGraph data folder of the index kept in `folder` (`is_in_data_folder`).
+/// `paths` without those inside an index data folder of the index kept in `folder` (`is_in_data_folder`).
 pub(super) fn outside_data_folder(paths: Vec<String>, folder: &str) -> Vec<String> {
     paths.into_iter().filter(|path| !is_in_data_folder(path, folder)).collect()
 }

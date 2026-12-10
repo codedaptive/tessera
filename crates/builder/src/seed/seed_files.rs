@@ -6,8 +6,6 @@ use std::path::PathBuf;
 pub(super) struct SeedFiles {
     /// The target worktree's root.
     pub(super) target: PathBuf,
-    /// The source worktree's data directory, where its `.gitignore` is read from.
-    pub(super) source_dir: PathBuf,
     /// The target's data directory.
     pub(super) dir: PathBuf,
     /// The target's database path.

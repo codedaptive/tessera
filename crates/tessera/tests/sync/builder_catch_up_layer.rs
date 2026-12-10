@@ -10,7 +10,7 @@ use ::builder::{read_layer_currency, CatchUpOutcome, EnsureOutcome};
 use ::index::overlay::{build_overlay, OverlayCurrency, OVERLAY_BUILD_KEY};
 use ::index::{index_repo, IndexOptions, NoSearchSink};
 use ::repo_state::{GitVcs, Revision};
-use ::store::location::database_path;
+use ::store::location::{database_path, DEFAULT_CODEGRAPH_DIR};
 use ::store::{LayeredStore, Store};
 use serde_json::json;
 
@@ -32,7 +32,7 @@ impl Fixture {
         let base_root = tree.root.join("base");
         write(&base_root, "a.rs", "pub fn a() {}\n");
         git(&base_root, &["init", "-q"]);
-        write(&base_root, ".git/info/exclude", ".codegraph/\n");
+        write(&base_root, ".git/info/exclude", &format!("{DEFAULT_CODEGRAPH_DIR}/\n"));
         git(&base_root, &["add", "."]);
         git(&base_root, &["commit", "-q", "-m", "base"]);
         let commit = git(&base_root, &["rev-parse", "HEAD"]);
@@ -97,11 +97,11 @@ fn zit_catch_up_layer_times_out_behind_a_running_job_and_a_later_call_answers_ca
         let watch_options = options.watch_options.clone();
         options.watch_options = Arc::new(move || {
             let mut options = watch_options();
-            options.watch.probe.env.get_or_insert_with(Default::default).insert("CODEGRAPH_NO_WATCH".into(), "1".into());
+            options.watch.probe.env.get_or_insert_with(Default::default).insert("CCTING_NO_WATCH".into(), "1".into());
             options
         });
         options.env = Arc::new(move |name| {
-            if name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS" {
+            if name == "CCTING_BUILDER_COLD_BUILD_DELAY_MS" {
                 let _ = entered_tx.send(());
                 let _ = release_rx.lock().unwrap().recv();
                 None
@@ -169,11 +169,11 @@ fn zit_catch_up_layer_fails_when_the_hold_is_released_while_it_waits() {
         let watch_options = options.watch_options.clone();
         options.watch_options = Arc::new(move || {
             let mut options = watch_options();
-            options.watch.probe.env.get_or_insert_with(Default::default).insert("CODEGRAPH_NO_WATCH".into(), "1".into());
+            options.watch.probe.env.get_or_insert_with(Default::default).insert("CCTING_NO_WATCH".into(), "1".into());
             options
         });
         options.env = Arc::new(move |name| {
-            if name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS" {
+            if name == "CCTING_BUILDER_COLD_BUILD_DELAY_MS" {
                 let _ = entered_tx.send(());
                 let _ = release_rx.lock().unwrap().recv();
                 None
@@ -223,14 +223,14 @@ fn zit_catch_up_layer_fails_when_the_service_stops_while_it_waits() {
     let watch_options = options.watch_options.clone();
     options.watch_options = Arc::new(move || {
         let mut options = watch_options();
-        options.watch.probe.env.get_or_insert_with(Default::default).insert("CODEGRAPH_NO_WATCH".into(), "1".into());
+        options.watch.probe.env.get_or_insert_with(Default::default).insert("CCTING_NO_WATCH".into(), "1".into());
         options
     });
     let (entered_tx, entered_rx) = mpsc::channel();
     let (release_sender, release_rx) = mpsc::channel::<()>();
     let release_rx = Mutex::new(release_rx);
     options.env = Arc::new(move |name| {
-        if name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS" {
+        if name == "CCTING_BUILDER_COLD_BUILD_DELAY_MS" {
             let _ = entered_tx.send(());
             let _ = release_rx.lock().unwrap().recv();
             None
@@ -283,7 +283,7 @@ fn zit_catch_up_layer_fails_with_the_jobs_own_failure() {
         let watch_options = options.watch_options.clone();
         options.watch_options = Arc::new(move || {
             let mut options = watch_options();
-            options.watch.probe.env.get_or_insert_with(Default::default).insert("CODEGRAPH_NO_WATCH".into(), "1".into());
+            options.watch.probe.env.get_or_insert_with(Default::default).insert("CCTING_NO_WATCH".into(), "1".into());
             options
         });
     });
@@ -319,7 +319,7 @@ fn zit_catch_up_layer_outlasts_a_held_writer_lock_with_timed_out_and_a_later_cal
         let watch_options = options.watch_options.clone();
         options.watch_options = Arc::new(move || {
             let mut options = watch_options();
-            options.watch.probe.env.get_or_insert_with(Default::default).insert("CODEGRAPH_NO_WATCH".into(), "1".into());
+            options.watch.probe.env.get_or_insert_with(Default::default).insert("CCTING_NO_WATCH".into(), "1".into());
             options
         });
     });

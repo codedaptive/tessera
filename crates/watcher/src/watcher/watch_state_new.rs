@@ -13,7 +13,7 @@ use super::{ChangeSet, WatchOptions};
 
 impl WatchState {
     /// `root` must be canonical. Builds the scope (the same rules as discovery) and publishes it to `shared`, and
-    /// reads `CODEGRAPH_MAX_DIR_WATCHES`; the strategy follows the platform, where `notify` has a native recursive
+    /// reads `CCTING_MAX_DIR_WATCHES`; the strategy follows the platform, where `notify` has a native recursive
     /// stream.
     pub(super) fn new(
         root: &Path,
@@ -37,7 +37,7 @@ impl WatchState {
             watcher: None,
             known_dirs: HashMap::new(),
             watched: HashMap::new(),
-            max_watches: max_dir_watches(std::env::var("CODEGRAPH_MAX_DIR_WATCHES").ok().as_deref()),
+            max_watches: max_dir_watches(std::env::var("CCTING_MAX_DIR_WATCHES").ok().as_deref()),
             cap_warned: false,
             inotify_limit_warned: false,
             debounce: options.debounce,

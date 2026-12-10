@@ -26,7 +26,7 @@ const RECHECK: Duration = Duration::from_secs(1);
 /// the lock to take the root out of `building` and announce it, so no caller sees the root out of `building` while
 /// this process's `rebuild.pid` stands.
 ///
-/// A root with no index file that is an index layer, or an overlay layer while `CODEGRAPH_NO_AUTO_SEED` is `1` in the
+/// A root with no index file that is an index layer, or an overlay layer while `CCTING_NO_AUTO_SEED` is `1` in the
 /// service's `env` (read once, with no service lock held), keeps `building` and `writer.pid` while
 /// `cold_build_dropped_root` runs, so no hold of it can start in between. When that answers `building` and, under the
 /// lock, a cold build of the root is waiting or running, only `writer.pid` is freed: that job owns `building` and
@@ -45,7 +45,7 @@ pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&s
     let key = HoldKey::of(root, folder);
     let folder = key.folder.as_deref();
     let overlay = project_layer_of(&shared.options.state_dir, root).is_some_and(|l| l.kind == ProjectKind::Overlay);
-    let no_seed = (shared.options.env)("CODEGRAPH_NO_AUTO_SEED").as_deref() == Some("1");
+    let no_seed = (shared.options.env)("CCTING_NO_AUTO_SEED").as_deref() == Some("1");
     if (!overlay || no_seed) && !database_path_in(root, index_folder(folder).as_deref()).is_file() {
         let building =
             matches!(cold_build_dropped_root(shared, root, key.clone(), no_seed), EnsureOutcome::Building { .. });
@@ -94,7 +94,7 @@ fn leave_building(shared: &ServiceShared, key: &HoldKey) {
 }
 
 /// The cold build of `root` (its key `key`) with no index file, an index layer or (only with `no_seed`) an overlay
-/// layer, while the caller holds `key` in `building`: with `no_seed` (`CODEGRAPH_NO_AUTO_SEED` set to `1` in the
+/// layer, while the caller holds `key` in `building`: with `no_seed` (`CCTING_NO_AUTO_SEED` set to `1` in the
 /// service's `env`) nothing is built and it answers `none`, and like `ensure_root` it never holds an indexed ancestor
 /// (`rehold_root` then frees both pid files and takes the root out of `building`, unheld); else `cold_build_root` for
 /// the root's own key, never an indexed ancestor's. No seed: the root has a layer file, so a copy from a sibling never

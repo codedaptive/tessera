@@ -8,6 +8,7 @@ use ::index::project_index::open_hold_search;
 use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::GitVcs;
 use ::search::search::corpus::{search_sidecar_path, SearchWriter};
+use ::store::location::DEFAULT_CODEGRAPH_DIR;
 use ::store::{location::database_path, Store};
 use serde_json::json;
 
@@ -24,7 +25,7 @@ fn indexed_repo(root: &Path) {
         write(root, path, body);
     }
     git(root, &["init", "-q"]);
-    write(root, ".git/info/exclude", ".codegraph/\n");
+    write(root, ".git/info/exclude", &format!("{DEFAULT_CODEGRAPH_DIR}/\n"));
     git(root, &["add", "."]);
     git(root, &["commit", "-q", "-m", "fixture"]);
     let head = git(root, &["rev-parse", "HEAD"]);
@@ -41,9 +42,11 @@ fn indexed_repo(root: &Path) {
 
 fn base_files(root: &Path) -> Vec<String> {
     let db = database_path(root);
+    let stem = search_sidecar_path(&db).file_stem().unwrap().to_string_lossy().into_owned();
+    let prefix = format!("{stem}-base-");
     let mut files: Vec<_> = std::fs::read_dir(db.parent().unwrap()).unwrap().map(|entry| {
         entry.unwrap().file_name().to_string_lossy().into_owned()
-    }).filter(|name| name.starts_with("tessera-search-base-") && name.ends_with(".db")).collect();
+    }).filter(|name| name.starts_with(&prefix) && name.ends_with(".db")).collect();
     files.sort();
     files
 }

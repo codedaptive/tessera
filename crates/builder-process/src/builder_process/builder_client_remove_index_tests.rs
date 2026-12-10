@@ -37,8 +37,8 @@ mod integration {
             (r#"{"id":1,"ok":true}"#, not_a_flag.clone()),
             (r#"{"id":1,"ok":true,"result":{"removed":1}}"#, not_a_flag),
             (
-                r#"{"id":1,"ok":false,"error":"cannot delete /x/r/.codegraph","errorName":"Error"}"#,
-                Err(WatchSyncError::Failed("cannot delete /x/r/.codegraph".into())),
+                r#"{"id":1,"ok":false,"error":"cannot delete /x/r/.ccting","errorName":"Error"}"#,
+                Err(WatchSyncError::Failed("cannot delete /x/r/.ccting".into())),
             ),
             (
                 r#"{"id":1,"ok":false,"error":"/x/r is being written","errorName":"LockUnavailableError"}"#,

@@ -5,7 +5,7 @@
 pub(super) enum PathVerdict {
     /// Out of scope (always ignored, or ignored by the scope rules): dropped.
     Ignored,
-    /// A file the scope is built from (`codegraph.json`, a `.gitignore` in scope, `.git/info/exclude`): the scope is
+    /// A file the scope is built from (`ccting.json`, a `.gitignore` in scope, `.git/info/exclude`): the scope is
     /// rebuilt and the tree rescanned.
     ScopeFile,
     /// In scope but not a source file: dropped, unless it is gone (it may have been a folder).

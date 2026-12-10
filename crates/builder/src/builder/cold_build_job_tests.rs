@@ -87,6 +87,7 @@ fn rit_scan_config_cold_build_skips_what_the_root_config_excludes() {
     let root = repo("cold-build-scan-config-repo");
     write(&root, "src/skip.rs", "pub fn skip() {}\n");
     write(&root, "codegraph.json", r#"{"exclude":["src/skip.rs"]}"#);
+    write(&root, "ccting.json", r#"{"exclude":["src/skip.rs"]}"#);
     let (shared, _) = idle_shared("cold-build-scan-config");
     let key = root.to_string_lossy().into_owned();
     shared.lock().building.insert(default_key(&key));
@@ -172,7 +173,7 @@ fn rit_the_delay_waits_after_rebuild_pid_is_taken_and_before_the_database_is_bui
         &shared,
         JOB,
         &key,
-        |name| (name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string()),
+        |name| (name == "CCTING_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string()),
         |delay| {
             waits.set(waits.get() + 1);
             seen_delay.set(Some(delay));
@@ -288,7 +289,7 @@ mod integration {
             &key,
             |name| {
                 looked_up.set(true);
-                (name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string())
+                (name == "CCTING_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string())
             },
             |_| waited.set(true),
             |_, _, _, _, _, _| {
