@@ -2,7 +2,7 @@
 CARGO ?= cargo
 .PHONY: test-one test-group check fmt fmt-one lines bin bin-release windows-run
 
-# Build and run the unit and integration tests on the Windows machine (gammaAI) at COMMIT (default develop), over
+# Build and run the unit and integration tests on a Windows machine (WINDOWS_HOST) at COMMIT (default develop), over
 # ssh (MISSION "Done" item 10). A convenience run when that machine is free: never a gate, not in the build queue.
 COMMIT ?= develop
 windows-run:
@@ -67,7 +67,7 @@ lines:
 	@case "$(DIR)" in crates/?*) ;; *) echo "lines: DIR must be under crates/"; exit 2 ;; esac
 	@find "$(DIR)" -name '*.rs' ! -name '*_tests.rs' | sort | xargs python3 "$(CURDIR)/scripts/code_lines.py" $(LINES_LIMIT)
 
-# The whole workspace in GROUP, for the merge gate (zone.mk runs it as sh -c '...', so no single quotes here).
+# The whole workspace in GROUP, for the merge gate (it is run as sh -c '...', so no single quotes here).
 # unit is one cargo call over every library; integration and validation go crate by crate through test-group.
 ifeq ($(GROUP),unit)
 ZONE_TEST = $(CARGO) test --workspace --lib -- --skip integration::
