@@ -14,8 +14,9 @@ Ting's own results:
   matches the working tree; every answer ends with an `Index:` line.
 - A new git worktree gets its index copied from a sibling: `ccting project seed`.
 - Honest completeness: every answer says `Complete.` or `May be missing edges:` with the reason.
-- Speed (docs/SCORECARD.md): a cold index of mootx01-ce (2,852 files) in 35.1 s and 32.5 s, peak memory 1.89 GB
-  and 1.75 GB; sharkdp/fd (30 files, 732 nodes, 2,478 edges) in 1.6 s.
+- Speed (docs/SCORECARD.md): a cold index of mootx01-ce (2,852 files, commit 4e076e80) in 35.1 s and 32.5 s, peak
+  memory 1.89 GB and 1.75 GB, two runs on one Apple Silicon Mac; sharkdp/fd (30 files, 732 nodes, 2,478 edges) in
+  1.6 s, one run.
 
 Released, version 0.2.0, for macOS, Linux and Windows: Homebrew (`brew install codedaptive/codechi/ccting`),
 the curl and Windows installers, and release zips and tarballs with minisign-signed checksums. A fresh clone
@@ -27,16 +28,20 @@ dependency is public: Moot's Kits come from Moot's public SDK release (moot-syst
 
 ## How it compares
 
-Ting against CodeGraph (the fork, 1.6.2-sm.12), from docs/SCORECARD.md:
+Ting against CodeGraph, from docs/SCORECARD.md. The CodeGraph measured is CodeGraph 1.6.2-sm.12, Codedaptive's own
+fork of CodeGraph (codedaptive/codegraph, commit 4fdda779), not the upstream release.
 
-- Cold index of mootx01-ce (2,852 files): Ting 35.1 s and 32.5 s, CodeGraph 57.2 s and 70.3 s.
+- Cold index of mootx01-ce (2,852 files, commit 4e076e80), release builds, two runs each on one Apple Silicon Mac:
+  Ting 35.1 s and 32.5 s, CodeGraph 57.2 s and 70.3 s.
 - Peak memory, the same runs: Ting 1.89 GB and 1.75 GB, CodeGraph 2.49 GB and 2.28 GB.
 - Processes at scale: Ting runs one server per machine; CodeGraph is being measured in the 80-session run, no
   figure yet.
-- Parity: 68 core answers compared, 0 different, 3 known differences.
+- Parity: 68 core answers compared, 0 different, 3 known differences, 25 reported but not judged (output text not
+  compared).
 - Correct answers on 12 hand-labelled repos: definitions 76 of 78 (CodeGraph 75), callers 88 of 110 (81), callees
-  60 of 77 (54), reach 161 of 225 (144); reason named when an answer may be incomplete 56 of 56 (0); right where
-  the other is wrong 88 (3).
+  60 of 77 (54), reach 161 of 225 (144); reason named when an answer may be incomplete 56 of 56 (0); labelled edges
+  (definitions, callers, callees and reach entries together) right where the other is wrong 32 (3).
+<!-- upstream CodeGraph 1.6.7 on sharkdp/fd, 5+ runs: figures from the parity run -->
 
 ## Start here
 
@@ -129,8 +134,8 @@ The `ccting` program calls none of the other tools and reads version control onl
 ## What not to infer
 
 - Do not run `ccting install` without the user's approval. It edits their AI clients' configuration.
-- Do not present Ting's answers as identical to CodeGraph's in every case. On the core answers 0 of 68 differ
-  and 3 are known differences (docs/SCORECARD.md).
+- Do not present Ting's answers as identical to CodeGraph's in every case. On the core answers 0 of 68 differ,
+  3 are known differences and 25 are reported but not judged (docs/SCORECARD.md).
 - Do not treat a name-matched call edge as proof. `ccting suspects` lists the edges bound by name only.
 - Quote only the speed, memory and process figures in docs/SCORECARD.md.
 

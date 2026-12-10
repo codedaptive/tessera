@@ -21,8 +21,9 @@ and every git worktree talks to it over MCP on HTTP. Other code-graph tools run 
 gives that memory and CPU back to your machine, so everything else runs cleaner and builds faster.
 <!-- measured figure from the 80-session run goes here -->
 
-- **Fast.** A cold index of a 2,852-file repository in 32-35 s, against 57-70 s for CodeGraph on the same machine
-  ([scorecard](docs/SCORECARD.md#speed)). A new worktree copies its index from a sibling instead of rebuilding.
+- **Fast.** A cold index of mootx01-ce (2,852 files, commit `4e076e80`) in 32-35 s, against 57-70 s for CodeGraph,
+  two runs each on one Apple Silicon Mac. The CodeGraph measured is CodeGraph 1.6.2-sm.12, Codedaptive's own fork of
+  CodeGraph, not the upstream release ([scorecard](docs/SCORECARD.md#speed)). A new worktree copies its index from a sibling instead of rebuilding.
 - **For agents:** MCP tools (`mcp__ccting__*`) over HTTP. The stdio relay is there only for clients that cannot speak
   HTTP, such as Claude Desktop.
 - **For people and scripts:** the same answers as commands (`ccting callers`, `ccting impact`, `ccting affected`),
@@ -34,21 +35,25 @@ Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding
 
 ## Why try it
 
-Measured, with the record for each number:
+Measured, with the record for each number. The CodeGraph measured is CodeGraph 1.6.2-sm.12, Codedaptive's own fork
+of CodeGraph (codedaptive/codegraph, commit `4fdda779`), not the upstream release.
 
-- **Nearly twice as fast to index.** A cold index of mootx01-ce (2,852 files), release builds back to back on one machine:
+- **Nearly twice as fast to index.** A cold index of mootx01-ce (2,852 files, commit `4e076e80`), release builds,
+  default settings, two runs each, back to back on the same clone on one Apple Silicon Mac:
   Ting took 35.1 s and 32.5 s, CodeGraph 57.2 s and 70.3 s. That is 67.6 s against 127.4 s, at a peak of
   1.9 GB of memory against 2.5 GB ([`docs/SCORECARD.md`](docs/SCORECARD.md#speed)).
-- **The same answers as CodeGraph.** Where a name is defined, what calls it, what it calls and what a change
-  reaches: 68 answers compared, 0 different ([`docs/SCORECARD.md`](docs/SCORECARD.md#parity)).
+- **Matching answers on the core questions.** Where a name is defined, what calls it, what it calls and what a change
+  reaches: 68 answers compared, 0 different, 3 known differences. 25 more are reported but not judged, because their
+  output text is not compared ([`docs/SCORECARD.md`](docs/SCORECARD.md#parity)).
 - **More right answers on hard code.** On 12 example repos of ambiguous names, dynamic dispatch, generated code and
   incomplete checkouts, labelled by hand before either tool ran: Ting finds 88 of 110 callers, 60 of 77 callees and
   161 of 225 reach entries; CodeGraph finds 81, 54 and 144. Counting definitions, callers, callees and reach entries
-  together, 88 labelled entries are right in Ting and wrong in CodeGraph, and 3 the other way round ([`docs/SCORECARD.md`](docs/SCORECARD.md#correct-answers)).
+  together, 32 labelled edges are right in Ting and wrong in CodeGraph, and 3 the other way round ([`docs/SCORECARD.md`](docs/SCORECARD.md#correct-answers)).
 - **It tells you when an answer may be incomplete, and why.** In those repos Ting names the reason in 56 of 56
   cases; CodeGraph in 0.
 - **One native program.** No Node, no runtime to install. One server per machine answers every project and every
   git worktree, and a new worktree gets its index copied from a sibling on its first question.
+<!-- upstream CodeGraph 1.6.7 on sharkdp/fd, 5+ runs: figures from the parity run -->
 
 ## Get it
 
@@ -134,7 +139,7 @@ ccting impact <function>      # what changing it would reach
 ccting affected <file>        # the test files that reach a changed file
 ```
 
-This is what it looks like on [sharkdp/fd](https://github.com/sharkdp/fd) at `5c8c805`, 30 files, on a Mac:
+This is what it looks like on [sharkdp/fd](https://github.com/sharkdp/fd) at `5c8c805`, 30 files, one run on an Apple Silicon Mac:
 
 ```text
 $ ccting init -y .
@@ -166,7 +171,7 @@ Index: 5c8c8050820e7d52294023dacbf1b93b8be119ca write 1
 
 Every answer ends with two lines. `Complete.` or `May be missing edges:` says whether anything could be missing
 from this answer, and why. Here the 24 are files Ting has no parser for (README, LICENSE, configuration files),
-which server spec rule 46 counts as not indexed, so the line means "may be missing edges from those files", not a failed index.
+which the [server spec](docs/SPEC-codegraph-server-2026-10-30.md) counts as not indexed, so the line means "may be missing edges from those files", not a failed index.
 `Index:` names the commit and write the answer was read from.
 
 To give the same answers to an AI agent, see [Wire it into your agents](#wire-it-into-your-agents).
@@ -198,7 +203,7 @@ cargo build --release --locked -p ccting --bin ccting    # the binary is target/
 cargo test --locked -p name-segments                     # one crate's tests
 ```
 
-A fresh clone of `main` at `8527ec1b` built this way in 6 min 53 s on a Mac, and `name-segments` passed its
+A fresh clone of `main` at `8527ec1b` built this way in 6 min 53 s on an Apple Silicon Mac, and `name-segments` passed its
 7 tests. Every crate is a folder under `crates/` with its own tests; `cargo test -p <crate>` runs them.
 
 To send a change: open an issue saying what you saw, then a pull request with the tests that prove the fix.
@@ -459,14 +464,16 @@ Codedaptive's fork of CodeGraph ([codedaptive/codegraph](https://github.com/code
 
 ### Scorecards
 
-Two scorecards, kept apart and never added together:
+Two scorecards, kept apart and never added together. The CodeGraph compared is CodeGraph 1.6.2-sm.12, Codedaptive's
+own fork of CodeGraph, not the upstream release.
 
 - **Parity with CodeGraph.** On the core answers (where a name is defined, what calls it, what it calls, what a
-  change reaches), 68 answers compared: 0 different, 3 known differences.
+  change reaches), 68 answers compared: 0 different, 3 known differences, 25 reported but not judged (their output
+  text is not compared).
 - **Correct answers,** against 12 labelled example repos of hard cases. Ting finds 76 of 78 definitions, 88 of
   110 callers, 60 of 77 callees and 161 of 225 reach entries; CodeGraph finds 75, 81, 54 and 144. Ting names the
   reason an answer may be incomplete in 56 of 56 cases, CodeGraph in 0. Counting definitions, callers, callees and
-  reach entries together, 88 labelled entries are right in Ting and wrong in CodeGraph, and 3 the other way round.
+  reach entries together, 32 labelled edges are right in Ting and wrong in CodeGraph, and 3 the other way round.
 
 [`docs/SCORECARD.md`](docs/SCORECARD.md) has both in full, the commit they were measured at, and where each wrong
 answer went.

@@ -22,11 +22,14 @@ Its own results, the case the README makes in "Why try it":
   `ccting checkpoint --fresh`, waits until it matches the working tree, and every answer ends with an `Index:` line.
 - **New worktrees start indexed.** `ccting project seed` copies a sibling worktree's index instead of rebuilding.
 - **Honest completeness.** Every answer says `Complete.` or `May be missing edges:` with the reason.
-- **Fast.** A cold index of mootx01-ce (2,852 files) in 35.1 s and 32.5 s, peak memory 1.89 GB and 1.75 GB
-  ([`docs/SCORECARD.md`](docs/SCORECARD.md#speed)); sharkdp/fd (30 files, 732 nodes, 2,478 edges) in 1.6 s.
-- **Checked.** 68 core answers compared with CodeGraph, 0 different, 3 known differences
-  ([`docs/SCORECARD.md`](docs/SCORECARD.md#parity)); on 12 hand-labelled repos it names the reason an answer may
-  be incomplete in 56 of 56 cases ([`docs/SCORECARD.md`](docs/SCORECARD.md#correct-answers)).
+- **Fast.** A cold index of mootx01-ce (2,852 files, commit `4e076e80`) in 35.1 s and 32.5 s, peak memory 1.89 GB
+  and 1.75 GB, two runs on one Apple Silicon Mac ([`docs/SCORECARD.md`](docs/SCORECARD.md#speed)); sharkdp/fd
+  (30 files, 732 nodes, 2,478 edges) in 1.6 s, one run.
+- **Checked.** 68 core answers compared with CodeGraph, 0 different, 3 known differences, 25 more reported but not
+  judged because their output text is not compared ([`docs/SCORECARD.md`](docs/SCORECARD.md#parity)); on 12
+  hand-labelled repos it names the reason an answer may be incomplete in 56 of 56 cases
+  ([`docs/SCORECARD.md`](docs/SCORECARD.md#correct-answers)). The CodeGraph compared is CodeGraph 1.6.2-sm.12,
+  Codedaptive's own fork of CodeGraph, not the upstream release.
 
 How it compares with CodeGraph is its own section below ([How it compares](#how-it-compares)).
 
@@ -111,31 +114,35 @@ question spans files.
 
 ## How it compares
 
-Ting against CodeGraph (the fork, 1.6.2-sm.12), from [`docs/SCORECARD.md`](docs/SCORECARD.md):
+Ting against CodeGraph, from [`docs/SCORECARD.md`](docs/SCORECARD.md). The CodeGraph measured is CodeGraph
+1.6.2-sm.12, Codedaptive's own fork of CodeGraph (codedaptive/codegraph, commit `4fdda779`), not the upstream
+release. The speed rows are mootx01-ce at commit `4e076e80`, release builds, two runs each, on one Apple Silicon Mac.
 
 | | Ting | CodeGraph |
 |---|---|---|
 | Cold index of mootx01-ce (2,852 files), two runs | 35.1 s, 32.5 s | 57.2 s, 70.3 s |
 | Peak memory, the same two runs | 1.89 GB, 1.75 GB | 2.49 GB, 2.28 GB |
 | Processes at scale | one server per machine | measuring: see the 80-session run |
-| Parity: core answers compared | 68: 0 different, 3 known differences | (the reference) |
+| Parity: core answers compared | 68: 0 different, 3 known differences, 25 reported but not judged (output text not compared) | (the reference) |
 | Definitions found, 12 hand-labelled repos | 76 of 78 | 75 |
 | Callers found | 88 of 110 | 81 |
 | Callees found | 60 of 77 | 54 |
 | Reach entries found | 161 of 225 | 144 |
 | Reason named when an answer may be incomplete | 56 of 56 | 0 |
-| Right where the other is wrong | 88 | 3 |
+| Labelled edges right where the other is wrong (definitions, callers, callees and reach entries together) | 32 | 3 |
+<!-- upstream CodeGraph 1.6.7 on sharkdp/fd, 5+ runs: figures from the parity run -->
 
 ## What not to promise
 
 - That a harness is wired before `ccting install` has run for it, or that install replaced an existing `ccting`
   MCP entry: it leaves one it did not write, and says so.
 - That Ting's answers equal CodeGraph's in every case. On the core answers 0 of 68 differ and 3 are known
-  differences; other answers and output text are not all compared ([`docs/SCORECARD.md`](docs/SCORECARD.md)).
+  differences, and 25 more are reported but not judged; output text is not all compared ([`docs/SCORECARD.md`](docs/SCORECARD.md)).
 - That every call edge is correct. Name-matched edges can be wrong.
 - That it builds or runs on a platform you have not tried. Check before you say so.
 - That it searches by meaning.
-- A speed, memory or process-count figure beyond those [`docs/SCORECARD.md`](docs/SCORECARD.md) publishes.
+- A speed, memory or process-count figure other than those in [`docs/SCORECARD.md`](docs/SCORECARD.md), with the
+  machine and repository it was measured on.
 - That the HTTP entry works on Windows in 0.2.0. There the client uses the stdio relay, `ccting serve --mcp`.
 
 ## Safety rules
@@ -169,7 +176,7 @@ step 3. To build instead, from a fresh clone, you need a stable Rust toolchain, 
     git clone https://github.com/codedaptive/ting && cd ting
     cargo build --release --locked -p ccting --bin ccting
 
-The result is `target/release/ccting`. A fresh clone of `main` built this way in under 7 minutes on a Mac.
+The result is `target/release/ccting`. A fresh clone of `main` built this way in under 7 minutes on an Apple Silicon Mac.
 
 The build fetches the Moot Kits in `[workspace.dependencies]` of the root `Cargo.toml` from the public
 `https://github.com/codedaptive/moot-system` and `https://github.com/codedaptive/moot-memory`, so it needs network
@@ -294,7 +301,7 @@ After a successful setup, tell the user:
 | `ccting checkpoint` exits 3 (`fresh=no`) | The index is behind the working tree. Run `ccting sync`, or `ccting checkpoint --fresh` |
 | Indexing is blocked by a lock left by a dead process | `ccting unlock` |
 | `No Ting server running.` from `ccting daemon` | Where install registered the login service, it keeps the server running: check that service. Otherwise nothing is wrong: the next `serve --mcp` session or `botlink` call starts one |
-| `--help` is an unknown option for `grep`, `blast`, `orphans`, `suspects`, `daemon` or `botlink` | Their options are in the README |
+| `--help` is an unknown option for `grep`, `blast`, `orphans`, `daemon` or `botlink` | Their options are in the README |
 | A document and the code disagree | Trust the code, and tell the user which you used |
 
 ## Completion checklist
