@@ -41,7 +41,7 @@ fn zut_xiu_owner_display() {
         ),
         (
             IndexWrites,
-            "sync (crates/index/src/engine/sync_repo_tests.rs:180 rit_an_unchanged_tree_does_no_work; the first served \
+            "sync (crates/index/src/engine/sync_repo_tests.rs:183 rit_an_unchanged_tree_does_no_work; the first served \
              call on an unedited, current project)",
         ),
         (Nobody, ""),

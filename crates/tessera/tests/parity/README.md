@@ -340,9 +340,7 @@ handled one of two ways (`known_difference.rs`):
   `"builtWithVersion":"1.6.2"`; both `<from>` values follow the workspace version, which
   `read_known_differences_tests` checks; they are normalise rows, not an `answers:` row, so the answer's node, edge
   and per-kind counts are still compared; the language samples compare no `status -j` answer today), and row 21, the
-  Rust sample's status edge total (`**Total edges:** 1060` to `**Total edges:** 951`, Tessera better: we improve and fix only Swift, Rust and the Apple languages (Objective-C). It keeps the calls inside macro bodies, which the kernel reads in the arguments of expression macros
-  (kernel/src/rustlang.rs:1063-1080) and extract's Tessera-side reader adds for the other macros
-  (crates/extract/src/rust_macro_calls/), and which the fork's kernel skips, and it links the two function-value references `.map(Prerelease::new)` and `.map(BuildMetadata::new)` in `three_versions` (fuzz/sort_version.rs), which the kernel pin reads and the fork's kernel does not, a known difference because it comes only from the kernel pin), and row 22, the unlinked-callers note Tessera appends after a blank line to a
+  Rust sample's status edge total (`**Total edges:** 1060` to `**Total edges:** 951`, Tessera better: we improve and fix only Swift, Rust and the Apple languages (Objective-C). It keeps 107 edges from calls inside macro bodies, 104 calls and 3 instantiates: the kernel reads the 99 calls in the arguments of expression macros (assert!, assert_ne!, assert_eq!) and the 3 `QuotedChar(*ch)` calls in `write!` arguments in extract_rust_macro_refs (kernel/src/rustlang.rs:1063-1081), and resolution makes those 3 `instantiates` edges because their target is a struct (crates/resolve/src/driver/promote_edge_kind.rs:57-62); extract's Tessera-side reader (crates/extract/src/rust_macro_calls/) adds the 5 calls in `fuzz_target!` bodies, which the kernel does not hold; the fork's kernel skips them all, and it links the two function-value references `.map(Prerelease::new)` and `.map(BuildMetadata::new)` in `three_versions` (fuzz/sort_version.rs), which the kernel pin reads and the fork's kernel does not, a known difference because it comes only from the kernel pin), and row 22, the unlinked-callers note Tessera appends after a blank line to a
   `callers` answer with no callers. Row 22 is a `\R` regex mapped to nothing and run on every Tessera answer, any
   tool and any language sample; it drops only a block of the note's shape, which shows in `codegraph_callers`
   answers (MCP text, and the CLI `callers` text once server's cli-nav prints it) that print
@@ -377,11 +375,8 @@ handled one of two ways (`known_difference.rs`):
   answer, so a later difference in it also reads KNOWN until the row is narrowed.
   Row 35 excuses the blast changed-area hub label, `p` in Tessera against `remove_redundant_codex_direct_entry_from`
   in the fork, in blast/base, blast/base-depth1, blast/base-strict and blast/base-markdown at corpus 4e076e80.
-  blast/near-base-json has no `p` header and keeps its judged verdict. Both tools rank the hub by the same rule: the
-  area's seeds ordered behavioural first, then by in-degree descending, then by name
-  (crates/tool-blast/src/blast/area_signal.rs:58-63, the label taken at :83). Tessera counts 8 more callers of `p`,
-  the calls inside the assert!/assert_eq! arguments of codex_memory.rs's own test functions, which its kernel reads
-  (kernel/src/rustlang.rs:1063-1080) and the fork's kernel does not. The row excuses each whole answer, so a second
+  blast/near-base-json has no `p` header and keeps its judged verdict. Both tools rank the hub by the same rule: the area's seeds ordered behavioural first, then by in-degree (incoming edges of every kind, crates/tool-support/src/queries_shared/blast_store.rs:39-40) descending, then by name (crates/tool-blast/src/blast/area_signal.rs:58-63, the label taken at :83). `p` has in-degree 9 in Tessera, its file's contains edge and 8 calls, and 1 in the fork, the contains edge alone; `remove_redundant_codex_direct_entry_from` has 6 on both, so it labels the fork's area and `p` labels Tessera's. The 8 calls are inside the assert!/assert_eq! arguments of codex_memory.rs's own test functions, which the kernel pin reads (kernel/src/rustlang.rs:1063-1081) and the fork's kernel does not: a difference that comes only from the kernel pin, a known difference (MISSION :100).
+  The row excuses each whole answer, so a second
   difference in those four answers also reads KNOWN until the row is narrowed.
   No row covers the Rust impact/type-depth1 answer, which row 21's macro-body edges change: its core entries are the
   same on both sides, only impact's section order differs, and that is not an entry, so the judge gives Same.

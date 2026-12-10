@@ -27,7 +27,7 @@ fn zut_render_done_11() {
          crates/cli/src/registry/tool_registry.rs:138-210); sync if a builder write |\n\
          | A2-hash | :5 | FAIL | {} | tools, crates/tool-symbol/src/handlers/xiu_symbol/answer_symbols_in.rs:24 |\n\
          | D-index-writes | diagnostic | diagnostic | index unchanged by the read calls | sync \
-         (crates/index/src/engine/sync_repo_tests.rs:180 rit_an_unchanged_tree_does_no_work; the first served call on \
+         (crates/index/src/engine/sync_repo_tests.rs:183 rit_an_unchanged_tree_does_no_work; the first served call on \
          an unedited, current project) |\n\
          \ndone-11: judged 5 requirements plus 1 diagnostic: 1 PASS, 3 FAIL, 1 by review\n",
         "y".repeat(199),

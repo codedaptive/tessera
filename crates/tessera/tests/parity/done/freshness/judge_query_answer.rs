@@ -4,7 +4,7 @@ use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Where an index's write count is raised, in the write that finishes a job (rule 52). Rule 52 also reads the
 /// revision: a full write (cold build or full sync) makes it at
-/// crates/index/src/git_state/finish_git_index_state.rs:40, and the caller writes it
+/// crates/index/src/git_state/finish_git_index_state.rs:39, and the caller writes it
 /// (crates/index/src/index/finish_index_build.rs:53 or crates/index/src/engine/finish_sync.rs:78).
 const STATE_OWNER: &str = "store crates/store/src/database/index_state/record_finished_job.rs:24";
 
