@@ -5,7 +5,7 @@
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use crate::cli_server::Server;
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::process::Stdio;
 
 /// Two chains a test file reaches: src/util.ts <- src/helper.ts <- src/helper.test.ts, and
@@ -46,8 +46,10 @@ fn zit_affected_reads_the_piped_stdin_only_under_the_stdin_flag() {
     for (args, expected) in rows {
         let mut child = server.command(&root).args(args).stdin(Stdio::piped()).stdout(Stdio::piped())
             .stderr(Stdio::piped()).spawn().unwrap();
-        // A command that never reads stdin may exit first and close it, so a failed write is no failure here.
-        let _ = child.stdin.take().unwrap().write_all(b"src/util.ts\n");
+        // A command that never reads stdin may exit before this write, which then fails with BrokenPipe; its exit and output are checked below.
+        if let Err(e) = child.stdin.take().unwrap().write_all(b"src/util.ts\n") {
+            assert_eq!(e.kind(), ErrorKind::BrokenPipe, "{args:?}: stdin write: {e}");
+        }
         let output = child.wait_with_output().unwrap();
         let stdout = String::from_utf8(output.stdout).unwrap();
         let stderr = String::from_utf8(output.stderr).unwrap();

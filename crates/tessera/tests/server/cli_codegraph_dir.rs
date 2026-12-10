@@ -4,7 +4,7 @@
 use std::io::{BufRead, BufReader, ErrorKind, Write};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use ::host_lock::writer::{read_index_identity_at_database, release_writer_lock_at_path, try_acquire_writer_lock_at_path_in};
 use ::host_lock::writer::{WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
@@ -15,6 +15,10 @@ use serde_json::{json, Value};
 use crate::cli_server::Server;
 use crate::fixture::{git, init_repo, TempDir};
 use crate::process_slot::process_slot;
+
+/// How long `cli_builder_folder_case` polls for the builder's lock or answer before it fails the test. It only stops a
+/// builder that never produces the outcome from hanging the run, and it measures no speed.
+const HANG_GUARD: Duration = Duration::from_secs(300);
 
 struct Fixture {
     temp: TempDir,
@@ -306,21 +310,28 @@ fn cli_builder_folder_case(operation: &str) {
         if operation == "tool_ensure" {
             cli(&server, &fixture.root, &["explore", "x"]);
         }
-        // The builder takes the lock in the background once the command has asked it to hold the root, so this waits
-        // for the lock itself, with no clock: a builder that never takes it leaves the test to the runner's timeout.
+        // The builder's open job takes the lock (`crates/builder/src/builder/open_job.rs`); the hold the command asked
+        // for waits for that open only up to its open wait, so the lock may come after the answer. This polls for the
+        // lock itself and fails past `HANG_GUARD`.
         let lock = fixture.root.join(".custom").join(WRITER_LOCK_FILE);
+        let deadline = Instant::now() + HANG_GUARD;
         while !lock.exists() {
+            assert!(Instant::now() < deadline, "{operation}: no builder took {} within {HANG_GUARD:?}", lock.display());
             std::thread::sleep(Duration::from_millis(25));
         }
         assert!(!fixture.root.join(".codegraph").exists(), "the default folder must remain untouched");
     } else {
-        // A first-open or fresh sync runs in the background after the command that started it has answered, so the
-        // answer is read again until it names the changed symbol's file, with no clock: a sync that never indexes it
-        // leaves the test to the runner's timeout. `status -j`'s completeness cannot stand in for that answer: on a
-        // complete index the sync sets no incomplete mark until its reconcile has found a change (server spec rule 56),
-        // so a status read before then looks caught up.
+        // The first command in `.custom` has the builder hold the root, and the hold's open queues a catch-up sync
+        // (`crates/builder/src/builder/open_job.rs`) that a worker runs, in no order against the hold's
+        // answer; explore catches up by itself only when its answer uses a stale file or the folder's revision moved,
+        // and this case moves none. So the answer is read again until it names the changed symbol's file, failing past
+        // `HANG_GUARD` with the last answer. `status -j`'s completeness cannot stand in for that answer: a sync that
+        // writes no row to a complete index sets no incomplete mark, and one that writes sets it only in its first
+        // write (server spec rules 52 and 56), so a status read before then looks caught up.
         let mut answer = cli(&server, &fixture.root, &["explore", "changedB1b"]);
+        let deadline = Instant::now() + HANG_GUARD;
         while !answer.contains("src/app/main.ts") && (operation == "first_open_sync" || operation == "tool_fresh_sync") {
+            assert!(Instant::now() < deadline, "{operation}: explore did not name src/app/main.ts within {HANG_GUARD:?}; last answer: {answer}");
             std::thread::sleep(Duration::from_millis(50));
             answer = cli(&server, &fixture.root, &["explore", "changedB1b"]);
         }
