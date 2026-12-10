@@ -2,19 +2,34 @@
 
 <div align="center">
 
-# Ting
+# Code Chi Ting
 
-### Code intelligence for coding agents, in one binary.
+### Ask your codebase anything. Get the answer in one call.
+
+[code-chi.ai/ting](https://code-chi.ai/ting) · [Get it](#get-it) · [First success](#first-success-in-five-minutes) · [Commands](#commands) · [For agents](#for-agents) · [Contribute](#contribute)
 
 </div>
 
-Ting reads a codebase and answers questions about it: where a symbol is defined, what calls it, what a change
-would reach, and which tests cover a file. It builds an index of the code once, keeps it in a `.codegraph/` folder
-inside the project, and answers from that index on the command line and as MCP tools. An agent asks Ting where it
-would otherwise search text and open file after file.
+Coding agents waste most of their effort finding their way around code: searching text, opening file after file,
+and guessing at what calls what. Code Chi Ting has already read the code. Ask it where a symbol is defined, what
+calls it, what a change would reach or which tests cover a file, and it answers in one call, with the source and
+the call paths, from an index it keeps current as the code changes.
 
-Ting is a Rust rewrite of [CodeGraph](https://github.com/colbymchenry/codegraph), checked against it answer for
-answer. Version 0.1.0 is released for macOS, Linux and Windows.
+**One server per machine, not one per agent.** Run 80 agents and you run one Ting server: every agent, every project
+and every git worktree talks to it over MCP on HTTP. Other code-graph tools run one server per agent: 80 agents means
+80 servers, one Node process each, every one holding its own copy of the index. Ting's single, optimized server
+gives that memory and CPU back to your machine, so everything else runs cleaner and builds faster.
+
+- **Fast.** A cold index of a 2,852-file repository in 32-35 s, against 57-70 s for CodeGraph on the same machine
+  ([scorecard](docs/SCORECARD.md#speed)). A new worktree copies its index from a sibling instead of rebuilding.
+- **For agents:** MCP tools (`mcp__ccting__*`) over HTTP. The stdio relay is there only for clients that cannot speak
+  HTTP, such as Claude Desktop.
+- **For people and scripts:** the same answers as commands (`ccting callers`, `ccting impact`, `ccting affected`),
+  in a terminal or as JSON.
+- **One native program.** No Node, no runtime to install. macOS, Linux and Windows.
+- **Honest answers.** When an answer may be incomplete, Ting says so and says why.
+
+Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents. Ting works beside [MOOT](https://mootx01.ai), the memory layer for coding agents: Code Chi keeps each run honest, and MOOT keeps what your agents learn from one session to the next. A MOOT-aware mode, in which Ting files the questions agents ask and what they read instead in MOOT so a team can see its trends, is coming.
 
 ## Why try it
 
