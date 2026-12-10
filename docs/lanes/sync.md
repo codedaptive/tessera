@@ -119,7 +119,7 @@ Test-only items are not listed.
 - **overlay/:** `overlay_changes` (`overlay_changes.rs`), an overlay's change set from version control (diff since the
   base's revision plus uncommitted paths). `build_overlay` (`build_overlay.rs`): builds an overlay of a working copy's
   changed files over its base through the overlay write handle. The pin and the build-under-way mark are written in
-  one write before any row; resolution is off and there is no search sink. `finish_overlay` (`finish_overlay.rs`):
+  one write before any row; resolution follows the caller's `resolve` (the builder's resolves), on the handle over the merged view, and there is no search sink. `finish_overlay` (`finish_overlay.rs`):
   finishes a build its mark shows stopped, by syncing again; `None` when no build is under way. `OVERLAY_BUILD_KEY`
   (`overlay_build_key.rs`): the overlay's mark of a build under way. A sync of an overlay layer that is cancelled
   partway leaves its marks. A catch-up leaves both the layer's incomplete mark and `OVERLAY_BUILD_KEY`; a direct

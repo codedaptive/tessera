@@ -216,7 +216,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     whose `reference_name` is exactly one of `names`, any kind, each paired with its stored from-node (one without a
     stored from-node is left out), by reference name, row id; no names read nothing. It finds what a tail cannot
     single out: an ObjC selector such as `doThing:with:` is parked under the empty tail, and a dotted path shares its
-    tail with every path ending the same way. Served by `idx_unresolved_name` (callers-unlinked);
+    tail with every path ending the same way. Served by `idx_unresolved_name` (callers-unlinked). On an overlay write
+    handle (`LayeredStore::into_store`) it answers the stack's merged view in layered row ids, the same ids
+    `failed_references_named` answers there;
   - `failed_references_from_nodes(ids, kinds)`: the failed references of `kinds` held by `ids`, by node id, row id
     (the fork's `externalConformances`, which fixes the kinds to implements and extends); no ids or no kinds read
     nothing;
@@ -333,7 +335,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `LayeredStore::into_store` turns a stack into the overlay write handle, a `Store` whose methods with a layered-trait
   counterpart answer the merged view or write the overlay only, never the base; its connection is the overlay's. The
   row-id writes (above) and the resolution-edge reads (`resolution_edges_by_source_language`,
-  `resolution_edges_by_target_name`, `resolution_edges_through`) take and hand out layered row ids.
+  `resolution_edges_by_target_name`, `resolution_edges_through`) and the failed-reference reads
+  (`failed_references_named`, `failed_references_with_full_name`) take and hand out layered row ids.
   `write_batch_with_metadata` writes a batch and metadata in one overlay transaction; `write_batch_pinned` writes a
   batch and the pin in one.
   An overlay's copy of a base reference carries `unresolved_refs.copy_ordinal`, the base row's index among the base's
@@ -343,8 +346,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   Where it answers differently from one full store (server spec rule 11, named limits): a synthetic node id written at
   two paths, then deleted at the old one, hides that node's base edges; `nodes_by_name_substring` ties of equal length
   put a re-homed node at the overlay's scan position; the requeue scan misses references whose `from_node_id` is not a
-  node; and `failed_references_named` leaves out a base failed reference whose from-node only the overlay holds
-  (store-read-defaults-removal).
+  node; and `failed_references_named` and `failed_references_with_full_name` leave out a base failed reference whose
+  from-node only the overlay holds (store-read-defaults-removal). The designer ruled that last one a defect against
+  rule 11, and store's fix is ordered (store-layered-failed-base-pairing).
   A `files` row whose `content_hash` equals the base's record at its path, with no nodes of the batch at that path, is a
   stat record: it replaces the base's file record and leaves the base's nodes, edges and references there visible
   (`content_paths`, `stat_paths`). Any other row content-shadows its path. A path deleted first (`delete_file_rows`, or

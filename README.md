@@ -314,6 +314,20 @@ It leaves out CodeGraph's UI, installer, upgrade and telemetry.
 The parsing kernel under `kernel/` is CodeGraph's `codegraph-kernel/`, under its MIT license, at the commit
 [`docs/KERNEL.md`](docs/KERNEL.md) records, unchanged. A parser fix goes to team-codegraph, and Tessera moves its pin.
 
+### Scorecards
+
+Two scorecards, kept apart and never added together:
+
+- **Parity with CodeGraph.** On the core answers (where a name is defined, what calls it, what it calls, what a
+  change reaches), 68 answers compared: 0 different, 3 known differences.
+- **Correct answers,** against 12 labelled example repos of hard cases. Tessera finds 76 of 78 definitions, 85 of
+  110 callers, 57 of 77 callees and 139 of 225 reach entries; CodeGraph finds 75, 81, 54 and 132. Tessera names the
+  reason an answer may be incomplete in 56 of 56 cases, CodeGraph in 0. Tessera is wrong where CodeGraph is right in
+  no case, and right where CodeGraph is wrong in 71.
+
+[`docs/SCORECARD.md`](docs/SCORECARD.md) has both in full, the commit they were measured at, and where each wrong
+answer went.
+
 ## How it fits Code Chi
 
 Code Chi is a family of small tools for people and coding agents, each with one job. Each one works alone, and

@@ -1,0 +1,355 @@
+# Scorecards
+
+MISSION, Done item 12: two scorecards, kept apart. One is for parity with CodeGraph, the other for correct answers.
+Both are published at the commit Done is judged on, side by side. They are never added together or averaged.
+
+## The commit
+
+- Done is judged at `75eaba55f1e920a1fe8d4da2f7adbee12282325b`. The correct-answers scorecard below was run there:
+  `ccting 0.1.0 (75eaba55f1e9)`, a release build from that tree, scored with that tree's own scorer.
+- The fork is CodeGraph 1.6.2-sm.12, commit `4fdda779`.
+- The labels are in `crates/tessera/tests/parity/scorecard/labels/`. They came in commit `33bb22f867` (2026-12-03),
+  committed on their own, before either tool was run on the set. They were written blind, by someone who had seen no
+  answer from either tool for these repos. Label corrections: none.
+
+## Parity
+
+Parity is Done item 1's count over the core answers (where a name is defined, what calls it, what it calls, what a
+change reaches) on mootx01-ce at a pinned commit. It was measured at `7a685228`. The only product change between
+then and `75eaba55` is to the overlay index, which item 1's plain index of the corpus does not use.
+
+| Answers compared | Different | Known difference | Better | Reported, not judged |
+|---|---|---|---|---|
+| 68 | 0 | 3 | 0 | 25 |
+
+Answers reported and not judged are those whose output text is not compared (MISSION, Done item 1). Item 1's
+burndown counts 64 of 64 core answers matched.
+
+## Correct answers
+
+Measured against 12 labelled example repos covering four kinds of hard case: ambiguous names, dynamic dispatch,
+generated code, and incomplete repos (a missing dependency, a file that does not parse, a sparse folder with no
+base). The correct-answers number has no pass mark.
+
+In short: Tessera finds 76 of 78 definitions, 85 of 110 callers, 57 of 77 callees and 139 of 225 reach entries; the
+fork finds 75, 81, 54 and 132. Tessera names the expected completeness reason in 56 of 56 cases, the fork in 0.
+Tessera is wrong where the fork is right in no case, and right where the fork is wrong in 71.
+
+## Where each wrong answer went
+
+Every one of the 185 edges both tools get wrong is listed below the tables. Each is fixed, kept as a known limit with
+its cause, or open as an order in the part of Tessera that owns it.
+
+| Kind of case | Rows | Where it went |
+|---|---|---|
+| ambiguous names, dynamic dispatch, generated code, missing ObjC dependency | 159 | resolution: 17 fixed in a change that lands after this release; 70 known limits (untyped receivers, generated or absent nodes, a closure parameter, parameter data flow); 12 are the scorer's, not the answer's (fixed in the scorer after this release); 22 are type or constant references counted as callees, and 38 more turn on how the labels treat member-to-implementation, instantiation and ObjC protocol edges (both open, on a design question) |
+| a file that does not parse (`inventory/stock.py`) | 11 | 10 are a known limit: tree-sitter-python's error recovery folds the unclosed `[` at `stock.py:30` into `low_stock`, so `reorder_list` and `find_item` are never definitions (the fork's parser gives the same tree). 1 (`MARKUP`) is a reference counted as a callee, with the 22 above |
+| a sparse folder with no base | 15 | edges into files the sparse folder does not hold. An index covers only the paths its folder holds (server spec, rule 3), so these cannot be found; every such answer names the not-indexed reason |
+
+### Correct answers at 75eaba55f1e9
+
+| Kind | Answer | Tessera recall | Tessera precision | Tessera line differs | Fork recall | Fork precision | Fork line differs |
+|---|---|---|---|---|---|---|---|
+| ambiguous | def | 28/28 (100%) | 28/28 (100%) | 0 | 28/28 (100%) | 28/28 (100%) | 0 |
+| ambiguous | callers | 31/32 (97%) | 31/31 (100%) | 1 | 31/32 (97%) | 31/31 (100%) | 1 |
+| ambiguous | callees | 25/30 (83%) | 25/36 (69%) | 1 | 25/30 (83%) | 25/36 (69%) | 1 |
+| ambiguous | reach | 31/40 (78%) | 31/31 (100%) | 0 | 31/40 (78%) | 31/31 (100%) | 0 |
+| dynamic | def | 24/24 (100%) | 24/24 (100%) | 0 | 23/24 (96%) | 23/23 (100%) | 0 |
+| dynamic | callers | 25/28 (89%) | 25/32 (78%) | 0 | 21/28 (75%) | 21/28 (75%) | 0 |
+| dynamic | callees | 17/28 (61%) | 17/30 (57%) | 3 | 14/28 (50%) | 14/27 (52%) | 2 |
+| dynamic | reach | 42/62 (68%) | 42/42 (100%) | 0 | 35/62 (56%) | 35/35 (100%) | 0 |
+| generated | def | 15/15 (100%) | 15/15 (100%) | 0 | 15/15 (100%) | 15/15 (100%) | 0 |
+| generated | callers | 20/25 (80%) | 20/20 (100%) | 0 | 20/25 (80%) | 20/20 (100%) | 0 |
+| generated | callees | 11/14 (79%) | 11/23 (48%) | 0 | 11/14 (79%) | 11/23 (48%) | 0 |
+| generated | reach | 43/71 (61%) | 43/49 (88%) | 0 | 43/71 (61%) | 43/49 (88%) | 0 |
+| incomplete | def | 9/11 (82%) | 9/9 (100%) | 0 | 9/11 (82%) | 9/9 (100%) | 0 |
+| incomplete | callers | 9/25 (36%) | 9/9 (100%) | 0 | 9/25 (36%) | 9/9 (100%) | 0 |
+| incomplete | callees | 4/5 (80%) | 4/7 (57%) | 0 | 4/5 (80%) | 4/7 (57%) | 0 |
+| incomplete | reach | 23/52 (44%) | 23/23 (100%) | 0 | 23/52 (44%) | 23/23 (100%) | 0 |
+| all | def | 76/78 (97%) | 76/76 (100%) | 0 | 75/78 (96%) | 75/75 (100%) | 0 |
+| all | callers | 85/110 (77%) | 85/92 (92%) | 1 | 81/110 (74%) | 81/88 (92%) | 1 |
+| all | callees | 57/77 (74%) | 57/96 (59%) | 4 | 54/77 (70%) | 54/93 (58%) | 3 |
+| all | reach | 139/225 (62%) | 139/145 (96%) | 0 | 132/225 (59%) | 132/138 (96%) | 0 |
+
+| Band | Name only | Tessera right | Tessera wrong | Fork right | Fork wrong |
+|---|---|---|---|---|---|
+| high | no | 228 | 23 | 221 | 23 |
+| high | yes | 20 | 0 | 15 | 0 |
+| mid | no | 6 | 0 | 6 | 0 |
+| low | no | 5 | 1 | 5 | 1 |
+| low | yes | 17 | 0 | 15 | 0 |
+| weak | no | 3 | 0 | 3 | 0 |
+| none | no | 2 | 28 | 2 | 28 |
+
+The confidence score is a ranking of how an edge was bound, not a probability (server spec rule 51).
+Recall per band is not counted: a missed edge has no band.
+Expected completeness reasons named: Tessera 56/56, fork 0/56.
+
+#### Tessera misses against the fork's
+
+##### Tessera wrong where the fork is right (0)
+None.
+
+##### Both wrong: reason not named (0)
+None.
+
+##### Both wrong: edges (185)
+- ambiguous-python callees/normalize: wrong ALIASES logtool/filters.py:2
+- ambiguous-python callees/parse: missing __init__ logtool/filters.py:11
+- ambiguous-python callees/parse: wrong Filter logtool/filters.py:10
+- ambiguous-python callees/parse: wrong LINE logtool/readers/text.py:4
+- ambiguous-python callees/render: missing __init__ logtool/summary.py:12
+- ambiguous-python callees/render: wrong Summary logtool/summary.py:11
+- ambiguous-python reach/render: missing render logtool/summary.py:4
+- ambiguous-swift callees/describe: missing describe Sources/Notifier/Message.swift:17
+- ambiguous-swift callees/describe: missing describe Sources/Notifier/Outbox.swift:26
+- ambiguous-swift callees/describe: wrong describe Sources/Notifier/Rendering.swift:28
+- ambiguous-swift reach/describe: missing describe Sources/Notifier/Message.swift:17
+- ambiguous-swift reach/describe: missing describe Sources/Notifier/Rendering.swift:28
+- ambiguous-swift reach/render: missing render Sources/Notifier/Rendering.swift:5
+- ambiguous-swift reach/send: missing send Sources/Notifier/Outbox.swift:13
+- ambiguous-swift reach/validate: missing validate Sources/Notifier/Message.swift:13
+- ambiguous-typescript callees/format: wrong Row src/csv.ts:1
+- ambiguous-typescript callees/load: missing read src/main.ts:7
+- ambiguous-typescript callees/load: wrong Reader src/source.ts:5
+- ambiguous-typescript callees/load: wrong Row src/csv.ts:1
+- ambiguous-typescript callees/lowStock: wrong Row src/csv.ts:1
+- ambiguous-typescript callees/parse: wrong Inventory src/json.ts:3
+- ambiguous-typescript callees/parse: wrong Row src/csv.ts:1
+- ambiguous-typescript callers/format: missing alerts src/main.ts:22
+- ambiguous-typescript reach/format: missing alerts src/main.ts:22
+- ambiguous-typescript reach/load: missing load src/source.ts:7
+- ambiguous-typescript reach/parse: missing parse src/source.ts:14
+- dynamic-javascript callees/body: missing render src/nodes.js:8
+- dynamic-javascript callees/body: wrong body src/nodes.js:74
+- dynamic-javascript callees/close: wrong close src/nodes.js:64
+- dynamic-javascript callees/open: wrong open src/nodes.js:60
+- dynamic-javascript callees/output: missing render src/nodes.js:8
+- dynamic-javascript callees/output: missing toText src/nodes.js:24
+- dynamic-javascript callees/render: wrong render src/nodes.js:35
+- dynamic-javascript callers/body: wrong body src/nodes.js:16
+- dynamic-javascript callers/close: wrong close src/nodes.js:20
+- dynamic-javascript callers/open: wrong open src/nodes.js:12
+- dynamic-javascript callers/render: missing body src/nodes.js:16
+- dynamic-javascript callers/render: missing output src/main.js:10
+- dynamic-javascript callers/render: wrong render src/nodes.js:8
+- dynamic-javascript callers/toText: missing output src/main.js:10
+- dynamic-javascript reach/body: missing body src/nodes.js:16
+- dynamic-javascript reach/body: missing output src/main.js:10
+- dynamic-javascript reach/body: missing run src/main.js:15
+- dynamic-javascript reach/close: missing body src/nodes.js:16
+- dynamic-javascript reach/close: missing output src/main.js:10
+- dynamic-javascript reach/close: missing run src/main.js:15
+- dynamic-javascript reach/escape: missing body src/nodes.js:16
+- dynamic-javascript reach/escape: missing output src/main.js:10
+- dynamic-javascript reach/escape: missing run src/main.js:15
+- dynamic-javascript reach/open: missing body src/nodes.js:16
+- dynamic-javascript reach/open: missing output src/main.js:10
+- dynamic-javascript reach/open: missing run src/main.js:15
+- dynamic-javascript reach/render: missing body src/nodes.js:16
+- dynamic-javascript reach/render: missing output src/main.js:10
+- dynamic-javascript reach/render: missing render src/nodes.js:8
+- dynamic-javascript reach/render: missing run src/main.js:15
+- dynamic-javascript reach/toText: missing output src/main.js:10
+- dynamic-javascript reach/toText: missing run src/main.js:15
+- dynamic-javascript reach/toText: missing toText src/nodes.js:24
+- dynamic-objc callees/runWithRecords:: missing reportJob:didFinishWithPath: main.m:10
+- dynamic-objc callees/runWithRecords:: missing reportJob:didSkipRecords: main.m:14
+- dynamic-objc reach/selectRecords:: missing selectRecords: ReportJob.m:55
+- dynamic-rust callees/deliver: missing format src/channel/email.rs:20
+- dynamic-rust callees/deliver: missing send src/channel/email.rs:12
+- dynamic-rust callees/deliver: missing send src/channel/sms.rs:12
+- dynamic-rust callees/deliver: wrong Channel src/channel/mod.rs:7
+- dynamic-rust callees/format: wrong format src/channel/email.rs:20
+- dynamic-rust callees/name: wrong name src/channel/email.rs:8
+- dynamic-rust callees/name: wrong name src/channel/mod.rs:20
+- dynamic-rust callees/name: wrong name src/channel/sms.rs:8
+- dynamic-rust callees/preview: missing format src/channel/email.rs:20
+- dynamic-rust callees/preview: missing name src/channel/email.rs:8
+- dynamic-rust callees/preview: missing name src/channel/sms.rs:8
+- dynamic-rust callees/send: wrong LIMIT src/channel/sms.rs:3
+- dynamic-rust callees/send: wrong send src/channel/email.rs:12
+- dynamic-rust callees/send: wrong send src/channel/mod.rs:24
+- dynamic-rust callees/send: wrong send src/channel/sms.rs:12
+- dynamic-rust callers/format: wrong format src/channel/mod.rs:12
+- dynamic-rust callers/name: wrong name src/channel/mod.rs:8
+- dynamic-rust callers/send: wrong send src/channel/mod.rs:10
+- generated-python callers/OrderLookup: missing fetch_order order_client.py:13
+- generated-python callers/OrderReply: missing PlaceOrder order_service.py:16
+- generated-python callers/OrderRequest: missing place_order order_client.py:8
+- generated-python reach/OrderLookup: missing GetOrder orders_pb2_grpc.py:74
+- generated-python reach/OrderLookup: missing __init__ orders_pb2_grpc.py:10
+- generated-python reach/OrderLookup: missing add_OrderServiceServicer_to_server orders_pb2_grpc.py:36
+- generated-python reach/OrderLookup: missing fetch_order order_client.py:13
+- generated-python reach/OrderLookup: missing run order_client.py:23
+- generated-python reach/OrderLookup: missing serve order_service.py:37
+- generated-python reach/OrderReply: missing GetOrder orders_pb2_grpc.py:74
+- generated-python reach/OrderReply: missing PlaceOrder order_service.py:16
+- generated-python reach/OrderReply: missing PlaceOrder orders_pb2_grpc.py:57
+- generated-python reach/OrderReply: missing __init__ orders_pb2_grpc.py:10
+- generated-python reach/OrderReply: missing add_OrderServiceServicer_to_server orders_pb2_grpc.py:36
+- generated-python reach/OrderReply: missing serve order_service.py:37
+- generated-python reach/OrderRequest: missing PlaceOrder orders_pb2_grpc.py:57
+- generated-python reach/OrderRequest: missing __init__ orders_pb2_grpc.py:10
+- generated-python reach/OrderRequest: missing add_OrderServiceServicer_to_server orders_pb2_grpc.py:36
+- generated-python reach/OrderRequest: missing place_order order_client.py:8
+- generated-python reach/OrderRequest: missing quote_and_place order_client.py:17
+- generated-python reach/OrderRequest: missing run order_client.py:23
+- generated-python reach/OrderRequest: missing serve order_service.py:37
+- generated-rust callees/decode: missing checksum src/generated/frame_consts.rs:6
+- generated-rust callees/decode: wrong MessageKind src/generated/schema.rs:4
+- generated-rust callees/encode: missing checksum src/generated/frame_consts.rs:6
+- generated-rust callees/encode: wrong MessageKind src/generated/schema.rs:4
+- generated-rust callees/from_name: wrong MessageKind src/generated/schema.rs:4
+- generated-rust callees/from_u8: wrong MessageKind src/generated/schema.rs:4
+- generated-rust callees/to_u8: wrong MessageKind src/generated/schema.rs:4
+- generated-rust callers/checksum: missing decode src/codec.rs:15
+- generated-rust callers/checksum: missing encode src/codec.rs:5
+- generated-rust reach/checksum: missing decode src/codec.rs:15
+- generated-rust reach/checksum: missing dispatch src/generated/schema.rs:64
+- generated-rust reach/checksum: missing encode src/codec.rs:5
+- generated-rust reach/checksum: missing handle_frame src/main.rs:9
+- generated-rust reach/checksum: missing main src/main.rs:19
+- generated-rust reach/checksum: missing reply src/handlers.rs:19
+- generated-rust reach/checksum: missing visit_close src/handlers.rs:38
+- generated-rust reach/checksum: missing visit_data src/handlers.rs:31
+- generated-rust reach/checksum: missing visit_ping src/handlers.rs:25
+- generated-rust reach/encode: wrong visit_close src/generated/schema.rs:61
+- generated-rust reach/encode: wrong visit_data src/generated/schema.rs:59
+- generated-rust reach/encode: wrong visit_ping src/generated/schema.rs:57
+- generated-rust reach/to_u8: wrong visit_close src/generated/schema.rs:61
+- generated-rust reach/to_u8: wrong visit_data src/generated/schema.rs:59
+- generated-rust reach/to_u8: wrong visit_ping src/generated/schema.rs:57
+- generated-typescript callees/CreateUserRequestFromJSON: wrong CreateUserRequest src/generated/models.ts:9
+- generated-typescript callees/UserFromJSON: wrong User src/generated/models.ts:3
+- generated-typescript callees/UserToJSON: wrong User src/generated/models.ts:3
+- generated-typescript callees/dispatch: wrong RouteResult src/generated/router.ts:17
+- generated-typescript callees/main: missing constructor src/generated/api.ts:22
+- generated-typescript callees/main: wrong DefaultApi src/generated/api.ts:33
+- generated-typescript callees/syncFromRemote: wrong DefaultApi src/generated/api.ts:33
+- generated-typescript callees/syncFromRemote: wrong UsersRouter src/generated/router.ts:22
+- incomplete-missing-objc callees/itemsFromArray:: wrong FeedItem FeedItem.m:3
+- incomplete-missing-objc callers/GET:parameters:completion:: missing reloadWithCompletion: FeedController.m:21
+- incomplete-missing-objc callers/POST:parameters:completion:: missing markReadItem: FeedController.m:32
+- incomplete-missing-objc callers/cancelAllRequests: missing applicationWillResignActive: AppDelegate.m:40
+- incomplete-missing-objc callers/cancelAllRequests: missing logError: AppDelegate.m:35
+- incomplete-missing-objc callers/sharedClient: missing applicationWillResignActive: AppDelegate.m:40
+- incomplete-missing-objc callers/sharedClient: missing logError: AppDelegate.m:35
+- incomplete-missing-objc callers/sharedClient: missing markReadItem: FeedController.m:32
+- incomplete-missing-objc callers/sharedClient: missing reloadWithCompletion: FeedController.m:21
+- incomplete-missing-objc reach/GET:parameters:completion:: missing application:didFinishLaunchingWithOptions: AppDelegate.m:8
+- incomplete-missing-objc reach/GET:parameters:completion:: missing refreshFeed AppDelegate.m:15
+- incomplete-missing-objc reach/GET:parameters:completion:: missing reloadWithCompletion: FeedController.m:21
+- incomplete-missing-objc reach/POST:parameters:completion:: missing application:didFinishLaunchingWithOptions: AppDelegate.m:8
+- incomplete-missing-objc reach/POST:parameters:completion:: missing markReadItem: FeedController.m:32
+- incomplete-missing-objc reach/POST:parameters:completion:: missing refreshFeed AppDelegate.m:15
+- incomplete-missing-objc reach/cancelAllRequests: missing application:didFinishLaunchingWithOptions: AppDelegate.m:8
+- incomplete-missing-objc reach/cancelAllRequests: missing applicationWillResignActive: AppDelegate.m:40
+- incomplete-missing-objc reach/cancelAllRequests: missing logError: AppDelegate.m:35
+- incomplete-missing-objc reach/cancelAllRequests: missing refreshFeed AppDelegate.m:15
+- incomplete-missing-objc reach/sharedClient: missing application:didFinishLaunchingWithOptions: AppDelegate.m:8
+- incomplete-missing-objc reach/sharedClient: missing applicationWillResignActive: AppDelegate.m:40
+- incomplete-missing-objc reach/sharedClient: missing logError: AppDelegate.m:35
+- incomplete-missing-objc reach/sharedClient: missing markReadItem: FeedController.m:32
+- incomplete-missing-objc reach/sharedClient: missing refreshFeed AppDelegate.m:15
+- incomplete-missing-objc reach/sharedClient: missing reloadWithCompletion: FeedController.m:21
+- incomplete-sparse-swift callees/complete: wrong items Sources/Core/TodoList.swift:4
+- incomplete-sparse-swift callers/clear: missing reset Sources/Core/TodoList.swift:33
+- incomplete-sparse-swift callers/isOverdue: missing overdue Sources/Core/TodoList.swift:29
+- incomplete-sparse-swift callers/loadAll: missing init Sources/Core/TodoList.swift:7
+- incomplete-sparse-swift callers/save: missing add Sources/Core/TodoList.swift:12
+- incomplete-sparse-swift callers/save: missing complete Sources/Core/TodoList.swift:19
+- incomplete-sparse-swift reach/clear: missing didTapClear Sources/UI/TodoListView.swift:32
+- incomplete-sparse-swift reach/clear: missing reset Sources/Core/TodoList.swift:33
+- incomplete-sparse-swift reach/isOverdue: missing overdue Sources/Core/TodoList.swift:29
+- incomplete-sparse-swift reach/loadAll: missing init Sources/Core/TodoList.swift:7
+- incomplete-sparse-swift reach/loadAll: missing init Sources/UI/TodoListView.swift:12
+- incomplete-sparse-swift reach/save: missing add Sources/Core/TodoList.swift:12
+- incomplete-sparse-swift reach/save: missing complete Sources/Core/TodoList.swift:19
+- incomplete-sparse-swift reach/save: missing didSubmit Sources/UI/TodoListView.swift:22
+- incomplete-sparse-swift reach/save: missing didTapDone Sources/UI/TodoListView.swift:27
+- incomplete-unparsable-python callees/apply_markup: wrong MARKUP inventory/pricing.py:1
+- incomplete-unparsable-python callees/reorder_list: missing low_stock inventory/stock.py:29
+- incomplete-unparsable-python callers/find_item: missing main inventory/cli.py:15
+- incomplete-unparsable-python callers/low_stock: missing reorder_list inventory/stock.py:33
+- incomplete-unparsable-python callers/reorder_list: missing reorder_report inventory/reports.py:15
+- incomplete-unparsable-python def/find_item: missing find_item inventory/stock.py:37
+- incomplete-unparsable-python def/reorder_list: missing reorder_list inventory/stock.py:33
+- incomplete-unparsable-python reach/find_item: missing main inventory/cli.py:15
+- incomplete-unparsable-python reach/low_stock: missing reorder_list inventory/stock.py:33
+- incomplete-unparsable-python reach/reorder_list: missing main inventory/cli.py:15
+- incomplete-unparsable-python reach/reorder_list: missing reorder_report inventory/reports.py:15
+
+##### Fork wrong where Tessera is right (71)
+- dynamic-javascript callers/escape: missing escapeHtml src/escape.js:14
+- dynamic-javascript def/escape: missing escape src/escape.js:8
+- dynamic-javascript reach/escape: missing escapeHtml src/escape.js:14
+- dynamic-javascript reach/escape: missing render src/nodes.js:35
+- dynamic-javascript reasons:callers/body: reason not named dynamic
+- dynamic-javascript reasons:callers/close: reason not named dynamic
+- dynamic-javascript reasons:callers/open: reason not named dynamic
+- dynamic-javascript reasons:callers/render: reason not named dynamic
+- dynamic-javascript reasons:callers/toText: reason not named dynamic
+- dynamic-javascript reasons:reach/body: reason not named dynamic
+- dynamic-javascript reasons:reach/close: reason not named dynamic
+- dynamic-javascript reasons:reach/open: reason not named dynamic
+- dynamic-javascript reasons:reach/render: reason not named dynamic
+- dynamic-javascript reasons:reach/toText: reason not named dynamic
+- dynamic-objc reasons:callers/exportRecords:: reason not named dynamic
+- dynamic-objc reasons:callers/fileExtension: reason not named dynamic
+- dynamic-objc reasons:callers/selectRecords:: reason not named dynamic
+- dynamic-objc reasons:callers/title: reason not named dynamic
+- dynamic-objc reasons:reach/exportRecords:: reason not named dynamic
+- dynamic-objc reasons:reach/fileExtension: reason not named dynamic
+- dynamic-objc reasons:reach/selectRecords:: reason not named dynamic
+- dynamic-objc reasons:reach/title: reason not named dynamic
+- dynamic-rust callees/dry_run: missing preview src/dispatch.rs:61
+- dynamic-rust callees/preview: missing format src/channel/mod.rs:12
+- dynamic-rust callees/preview: missing name src/channel/mod.rs:20
+- dynamic-rust callers/format: missing preview src/dispatch.rs:61
+- dynamic-rust callers/name: missing preview src/dispatch.rs:61
+- dynamic-rust callers/preview: missing dry_run src/alerts.rs:33
+- dynamic-rust reach/format: missing dry_run src/alerts.rs:33
+- dynamic-rust reach/format: missing preview src/dispatch.rs:61
+- dynamic-rust reach/name: missing dry_run src/alerts.rs:33
+- dynamic-rust reach/name: missing preview src/dispatch.rs:61
+- dynamic-rust reach/preview: missing dry_run src/alerts.rs:33
+- dynamic-rust reasons:callers/format: reason not named dynamic
+- dynamic-rust reasons:callers/name: reason not named dynamic
+- dynamic-rust reasons:callers/send: reason not named dynamic
+- dynamic-rust reasons:reach/format: reason not named dynamic
+- dynamic-rust reasons:reach/name: reason not named dynamic
+- dynamic-rust reasons:reach/send: reason not named dynamic
+- incomplete-missing-objc reasons:callers/GET:parameters:completion:: reason not named unresolved
+- incomplete-missing-objc reasons:callers/POST:parameters:completion:: reason not named unresolved
+- incomplete-missing-objc reasons:callers/cancelAllRequests: reason not named unresolved
+- incomplete-missing-objc reasons:callers/sharedClient: reason not named unresolved
+- incomplete-missing-objc reasons:reach/GET:parameters:completion:: reason not named unresolved
+- incomplete-missing-objc reasons:reach/POST:parameters:completion:: reason not named unresolved
+- incomplete-missing-objc reasons:reach/cancelAllRequests: reason not named unresolved
+- incomplete-missing-objc reasons:reach/sharedClient: reason not named unresolved
+- incomplete-sparse-swift reasons:callers/clear: reason not named not-indexed
+- incomplete-sparse-swift reasons:callers/complete: reason not named not-indexed
+- incomplete-sparse-swift reasons:callers/isOverdue: reason not named not-indexed
+- incomplete-sparse-swift reasons:callers/loadAll: reason not named not-indexed
+- incomplete-sparse-swift reasons:callers/markDone: reason not named not-indexed
+- incomplete-sparse-swift reasons:callers/save: reason not named not-indexed
+- incomplete-sparse-swift reasons:reach/clear: reason not named not-indexed
+- incomplete-sparse-swift reasons:reach/complete: reason not named not-indexed
+- incomplete-sparse-swift reasons:reach/isOverdue: reason not named not-indexed
+- incomplete-sparse-swift reasons:reach/loadAll: reason not named not-indexed
+- incomplete-sparse-swift reasons:reach/markDone: reason not named not-indexed
+- incomplete-sparse-swift reasons:reach/save: reason not named not-indexed
+- incomplete-unparsable-python reasons:callers/apply_markup: reason not named not-indexed
+- incomplete-unparsable-python reasons:callers/find_item: reason not named not-indexed
+- incomplete-unparsable-python reasons:callers/load_items: reason not named not-indexed
+- incomplete-unparsable-python reasons:callers/low_stock: reason not named not-indexed
+- incomplete-unparsable-python reasons:callers/reorder_list: reason not named not-indexed
+- incomplete-unparsable-python reasons:callers/unit_cost: reason not named not-indexed
+- incomplete-unparsable-python reasons:reach/apply_markup: reason not named not-indexed
+- incomplete-unparsable-python reasons:reach/find_item: reason not named not-indexed
+- incomplete-unparsable-python reasons:reach/load_items: reason not named not-indexed
+- incomplete-unparsable-python reasons:reach/low_stock: reason not named not-indexed
+- incomplete-unparsable-python reasons:reach/reorder_list: reason not named not-indexed
+- incomplete-unparsable-python reasons:reach/unit_cost: reason not named not-indexed
+
