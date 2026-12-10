@@ -18,6 +18,10 @@ Ting now runs under its own name. It no longer presents itself as CodeGraph to a
   `orphaned_by`, `module_path`, `imports`, `inline_check`, `parse_check`, `changed`. A client sees them as
   `mcp__ccting__explore` and so on.
 - **Messages say Ting,** including the error for a project that is not initialized.
+- **The files are named `ccting`.** The index file is `ccting.db` (in `.ccting/`), its search files are
+  `ccting-search.db`, and the server's state folder is `~/.local/state/ccting`.
+- **`--help`:** of the six commands 0.1.0 left without it, `suspects` now answers `-h, --help`; `grep`, `blast`,
+  `orphans`, `daemon` and `botlink` still do not (their options are in the README).
 
 ### Upgrading from 0.1
 

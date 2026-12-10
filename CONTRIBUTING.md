@@ -51,7 +51,7 @@ cargo check --workspace --all-targets
 cargo fmt
 ```
 
-A fresh clone of `main` at `8527ec1b` built this way in 6 min 53 s on a Mac.
+A fresh clone of `main` at `8527ec1b` built this way in 6 min 53 s on an Apple Silicon Mac.
 
 The maintainers use these `make` targets, which also need `make` and `python3`:
 
