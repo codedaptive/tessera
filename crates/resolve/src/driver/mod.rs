@@ -54,7 +54,9 @@ mod via_rust_path;
 mod visible_name_match;
 mod with_frameworks;
 pub use reference_resolver::ReferenceResolver;
-pub(crate) use run_scope::{next_run_id, remembered_in_run, RunLruMemo, RunScope};
+#[cfg(test)]
+pub(crate) use run_scope::{next_run_id, RunScope};
+pub(crate) use run_scope::{remembered_in_run, RunLruMemo};
 #[cfg(test)]
 mod cfml_component_path_tests;
 #[cfg(test)]

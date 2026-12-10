@@ -9,6 +9,7 @@ use super::resolve_static_member::resolve_static_member;
 use super::resolve_via_import::CONFIDENCE;
 use crate::context::ResolutionContext;
 use crate::import_path::is_esm_language;
+use crate::object_literal::resolve_object_literal_member;
 use crate::types::ImportMapping;
 use crate::types::ResolvedBy;
 use crate::types::ResolvedRef;
@@ -23,13 +24,15 @@ impl JsImportResolver {
     ///   under that name, `require('./m')` being the whole module. Where the default found is only the guess at the
     ///   module's first export (not `is_stated_default_export`), that export wins, even where no default is found
     ///   at all (:3433-3438).
-    /// - Otherwise the member of a named class import (`Foo.bar()`) resolves to the member; else the module's export
-    ///   of that name (`module.exports = main; module.exports.extra = ...`, :3488); else, under a guessed default,
-    ///   nothing, since the receiver is unknown (:3499); else the binding's own target.
+    /// - Otherwise the member of a named class import (`Foo.bar()`) resolves to the member; else, where the binding
+    ///   is a constant or variable holding an object literal (`d.f()` after `import { d }`), the literal's member found
+    ///   by containment (:3458-3469); else the module's export of that name (`module.exports = main;
+    ///   module.exports.extra = ...`, :3488); else, under a guessed default, nothing, since the receiver is unknown
+    ///   (:3499); else the binding's own target.
     ///
-    /// The fork's object-literal and imported-instance member steps between them (:3458-3485) are not taken here: a
-    /// member read through an imported object or instance (`d.f()` after `import { d }`) links the binding's own
-    /// target, the constant `d` (`member_target`).
+    /// The fork's steps for a member whose property aliases another binding (:3470-3471) and for an imported instance
+    /// (:3474-3485) are not taken here: such a member read goes on to the module's export of that name
+    /// (`member_target`).
     pub(super) fn resolve_import_binding(
         &self,
         imp: &ImportMapping,
@@ -63,17 +66,20 @@ impl JsImportResolver {
             && !target
                 .as_ref()
                 .is_some_and(|t| is_stated_default_export(t, ctx));
-        let link = |node: &Node| Some(ResolvedRef::new(r, &node.id, CONFIDENCE, ResolvedBy::Import));
         if let (true, Some(exported)) = (guessed, &exported) {
-            return link(exported);
+            return Some(link(r, exported));
         }
         let target = target?;
-        let node = match member_read {
-            Some(_) => member_target(target, r, &imp.local_name, exported, guessed, ctx)?,
-            None => target,
-        };
-        link(&node)
+        match member_read {
+            Some(member) => member_target(&target, r, &imp.local_name, member, exported, guessed, ctx),
+            None => Some(link(r, &target)),
+        }
     }
+}
+
+/// `r` linked to `node` by its import.
+fn link(r: &UnresolvedRef, node: &Node) -> ResolvedRef {
+    ResolvedRef::new(r, &node.id, CONFIDENCE, ResolvedBy::Import)
 }
 
 /// The export `imp` names, as `find_exported_symbol` looks for it (:3419-3423).
@@ -94,22 +100,27 @@ fn export_want(imp: &ImportMapping, r: &UnresolvedRef) -> ExportWant {
     }
 }
 
-/// What a member read through the non-namespace binding `local_name` links to, once the binding's `target` is found:
-/// the member of a named class import, else the module's `exported` member, else nothing under a `guessed` default,
-/// else `target` itself (:3448-3505).
+/// What `r`, reading `member` (the text after `local_name.`) through the non-namespace binding `local_name`, links to
+/// once the binding's `target` is found: the member of a named class import, else the first name of `member` in the
+/// object literal a constant or variable `target` holds, else the module's `exported` member, else nothing under a
+/// `guessed` default, else `target` itself (:3448-3505).
 fn member_target(
-    target: Node,
+    target: &Node,
     r: &UnresolvedRef,
     local_name: &str,
+    member: &str,
     exported: Option<Node>,
     guessed: bool,
     ctx: &dyn ResolutionContext,
-) -> Option<Node> {
+) -> Option<ResolvedRef> {
     // `Foo.bar()` on a NAMED class import: `Foo` resolved to the class; descend to the member, or the call would link
     // to the class and be promoted to an `instantiates` edge.
-    match resolve_static_member(&target, r, local_name, ctx).or(exported) {
-        Some(found) => Some(found),
-        None if guessed => None,
-        None => Some(target),
-    }
+    resolve_static_member(target, r, local_name, ctx)
+        .map(|found| link(r, &found))
+        .or_else(|| {
+            let head = member.split('.').next().filter(|head| !head.is_empty())?;
+            resolve_object_literal_member(target, head, r, ctx, CONFIDENCE, ResolvedBy::Import)
+        })
+        .or_else(|| exported.map(|exported| link(r, &exported)))
+        .or_else(|| (!guessed).then(|| link(r, target)))
 }

@@ -13,7 +13,7 @@ fn zit_confidence_imports() {
         },
         Row {
             method: "Import", case: "named class import member", value: 0.9, by: "import",
-            fork: "IR:3454", rust: "rb/resolve_import_binding.rs:66,72-75",
+            fork: "IR:3454", rust: "rb/resolve_import_binding.rs:74,118-119",
             files: &[("src/lib.ts", "export class Service { static work() {} }\n"), ("src/main.ts", "import { Service } from './lib';\nfunction run() { Service.work(); }\n")],
             from: "src/main.ts", target: "Service::work", imports: true,
         },
@@ -97,7 +97,7 @@ fn zit_confidence_imports() {
         },
         Row {
             method: "Import", case: "named import's exported symbol", value: 0.9, by: "import",
-            fork: "IR:3505", rust: "rb/resolve_import_binding.rs:66",
+            fork: "IR:3505", rust: "rb/resolve_import_binding.rs:75",
             files: &[("src/a.ts", "export function aFn(): void {}\n"), ("src/b.ts", "import { aFn } from './a';\nexport function bFn(): void { aFn(); }\n")],
             from: "src/b.ts", target: "aFn", imports: true,
         },

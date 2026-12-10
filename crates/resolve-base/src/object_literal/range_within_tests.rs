@@ -1,7 +1,7 @@
 //! `range_within`: lines first, then columns on a shared first or last line.
 
 use super::range_within::range_within;
-use ::resolve_base::test_support::node;
+use crate::test_support::node;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;

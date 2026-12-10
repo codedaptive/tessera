@@ -24,9 +24,15 @@ fn owner(n: &Node) -> &str {
 /// reference's file or of `own`'s (a file outside the `Sources/<T>/`, `Tests/<T>/` layout has none, so it matches
 /// nothing), and the reference can see it (`is_visible_across_files`: a Swift `private` or `fileprivate` member is
 /// file-local). An `extension Cache` in another module extends that module's `Cache`, not this one. A module the
-/// reference only imports is not admitted: an overload declared there is missed, never wrongly taken. Swift targets
-/// never read the Go memo, so a fresh one is passed.
-fn reaches(sibling: &Node, own: &Node, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
+/// reference only imports is not admitted: an overload declared there is missed, never wrongly taken. `memo` is the
+/// Go memo `is_visible_across_files` takes; Swift targets never read it, so one call's siblings share one.
+fn reaches(
+    sibling: &Node,
+    own: &Node,
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    memo: &GoMemo,
+) -> bool {
     if sibling.file_path == own.file_path {
         return true;
     }
@@ -36,7 +42,7 @@ fn reaches(sibling: &Node, own: &Node, r: &UnresolvedRef, ctx: &dyn ResolutionCo
     [&r.file_path, &own.file_path]
         .iter()
         .any(|p| swift_module(p).is_some_and(|m| m.id == module.id))
-        && is_visible_across_files(sibling, r, ctx, &GoMemo::default())
+        && is_visible_across_files(sibling, r, ctx, memo)
 }
 
 /// A Swift call's answer moved to the overload its argument labels fit (the Swift branch of the fork's
@@ -62,12 +68,13 @@ pub(crate) fn retarget_swift_overload(
     if !matches!(own.kind, NodeKind::Method | NodeKind::Function) {
         return found;
     }
+    let memo = GoMemo::default();
     let siblings: Vec<Node> = ctx
         .shared_nodes_by_name(&own.name)
         .iter()
         .filter(|n| n.id != own.id && owner(n) == owner(&own) && n.language == Language::Swift)
         .filter(|n| matches!(n.kind, NodeKind::Method | NodeKind::Function))
-        .filter(|n| reaches(n, &own, r, ctx))
+        .filter(|n| reaches(n, &own, r, ctx, &memo))
         .cloned()
         .collect();
     let params = |n: &Node| paren_list_after(&n.file_path, n.start_line, 0, &own.name, ctx);

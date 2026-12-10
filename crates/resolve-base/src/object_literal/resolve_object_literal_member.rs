@@ -4,8 +4,8 @@
 use super::is_object_literal_language::is_object_literal_language;
 use super::object_literal_property::object_literal_property;
 use super::range_within::range_within;
-use ::resolve_base::context::ResolutionContext;
-use ::resolve_base::types::{same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef};
+use crate::context::ResolutionContext;
+use crate::types::{same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
 
 /// Whether two nodes span the same source range (fork `sameRange`, name-matcher.ts:15408-15415).
@@ -23,12 +23,12 @@ fn is_callable(n: &Node) -> bool {
 /// container's, in the container's file. A call takes a function or method; another reference also a property,
 /// variable or constant. When the container's text names `member`'s own property, the node must start inside that
 /// property's text; a property whose value is another binding's name (`{ getUser }`, `{ getUser: fetchUser }`), or
-/// no such property at all, answers `None` (`resolve_object_literal_binding` follows a binding). A candidate inside
-/// another callable's body is that callable's local and is dropped, unless that callable spans the same range (a
-/// property over its arrow function). A callable wins over a value, then the earliest in source order. `None` for a
-/// container that is no constant or variable, outside the object-literal languages, or of another language family
-/// than the reference.
-pub(crate) fn resolve_object_literal_member(
+/// no such property at all, answers `None` (`::resolve`'s `resolve_object_literal_binding` follows a binding). A
+/// candidate inside another callable's body is that callable's local and is dropped, unless that callable spans the
+/// same range (a property over its arrow function). A callable wins over a value, then the earliest in source order.
+/// `None` for a container that is no constant or variable, outside the object-literal languages, or of another
+/// language family than the reference.
+pub fn resolve_object_literal_member(
     container: &Node,
     member: &str,
     r: &UnresolvedRef,

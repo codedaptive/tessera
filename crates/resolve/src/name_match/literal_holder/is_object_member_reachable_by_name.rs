@@ -3,7 +3,7 @@
 
 use super::destructures_member::destructures_member;
 use super::holder_path::holder_path;
-use super::line_at::line_at;
+use super::line_at;
 use super::object_literal_owner_of::object_literal_owner_of;
 use super::this_object_of::this_object_of;
 use crate::js::is_js_word_char;

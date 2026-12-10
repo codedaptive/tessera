@@ -7,7 +7,6 @@ pub mod driver;
 pub mod frameworks;
 pub(crate) mod import_scope;
 mod is_js_space;
-mod is_plain_identifier;
 pub(crate) mod js;
 mod module_path;
 mod module_path_type;
@@ -29,8 +28,6 @@ pub use workspace_unit::workspace_unit;
 mod cached_bytes_regex_tests;
 #[cfg(test)]
 mod is_js_space_tests;
-#[cfg(test)]
-mod is_plain_identifier_tests;
 #[cfg(test)]
 mod module_path_tests;
 #[cfg(test)]

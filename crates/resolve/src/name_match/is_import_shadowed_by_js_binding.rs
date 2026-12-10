@@ -4,7 +4,7 @@
 use super::bare_call_receiver::bare_call_receiver;
 use super::exact_name_filters::is_js_locally_bound;
 use super::ExactNameMemo;
-use crate::is_plain_identifier::is_plain_identifier;
+use ::resolve_base::source_text::is_plain_identifier;
 use crate::js::is_js_family;
 use crate::synthesis::js_code_binds_name::js_binding_encloses_reference;
 use ::resolve_base::context::ResolutionContext;

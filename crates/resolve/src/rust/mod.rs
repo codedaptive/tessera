@@ -29,18 +29,15 @@ pub(crate) mod scopes;
 pub(crate) mod types;
 pub(crate) mod uses;
 pub(crate) mod values;
-mod rust_byte_column;
 mod rust_cx;
 mod rust_lines_of;
 mod rust_memo;
 mod rust_memo_clear;
-pub(crate) use rust_byte_column::rust_byte_column;
+pub(crate) use ::resolve_base::source_text::rust_byte_column;
 pub(crate) use rust_cx::RustCx;
 pub(crate) use rust_lines_of::rust_lines_of;
 pub use cargo::workspace_crate_map;
 pub use rust_memo::RustMemo;
-#[cfg(test)]
-mod rust_byte_column_tests;
 #[cfg(test)]
 mod rust_lines_of_tests;
 #[cfg(test)]

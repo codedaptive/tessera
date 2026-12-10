@@ -50,7 +50,6 @@ mod walked;
 pub(crate) use is_rust_item_visible_from::is_rust_item_visible_from;
 pub(crate) use is_rust_module_item_kind::is_rust_module_item_kind;
 pub(crate) use rust_crate_root_module::rust_crate_root_module;
-pub(crate) use rust_declaring_parent::rust_declaring_parent;
 pub(crate) use rust_enum_variants::rust_enum_variants;
 pub(crate) use rust_file_under::rust_file_under;
 pub(crate) use rust_glob_covers::rust_glob_covers;

@@ -2,7 +2,7 @@
 //! `js-super-calls.ts:36-43`).
 
 use super::is_js_super_call_language::is_js_super_call_language;
-use crate::is_plain_identifier::is_plain_identifier;
+use ::resolve_base::source_text::is_plain_identifier;
 use crate::js::is_js_word_char;
 use crate::rust::rust_byte_column;
 use ::resolve_base::cached_regex::cached_regex;

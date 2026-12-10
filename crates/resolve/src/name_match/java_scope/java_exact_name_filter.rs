@@ -5,7 +5,7 @@ use super::java_scope_names::java_scope_names;
 use super::java_static_import_owners::java_static_import_owners;
 use super::java_supertypes_of::java_supertypes_of;
 use crate::name_match::ExactNameMemo;
-use crate::is_plain_identifier::is_plain_identifier;
+use ::resolve_base::source_text::is_plain_identifier;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;

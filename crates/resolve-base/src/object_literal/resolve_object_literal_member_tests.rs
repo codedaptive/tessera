@@ -1,9 +1,9 @@
 //! `resolve_object_literal_member`: a member found by containment (fork name-matcher.ts:15431-15479).
 
 use super::resolve_object_literal_member::resolve_object_literal_member;
-use ::resolve_base::context::MemoryContext;
-use ::resolve_base::test_support::{context_of, node, uref};
-use ::resolve_base::types::ResolvedBy;
+use crate::context::MemoryContext;
+use crate::test_support::{context_of, node, uref};
+use crate::types::ResolvedBy;
 use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 
 const SOURCE: &str = "const api = {\n  call() { const helper = () => 1; },\n  get: () => 2,\n  value: 3,\n  alias,\n};\nfunction alias() {}\n";

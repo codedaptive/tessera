@@ -3,9 +3,9 @@
 
 use super::has_parameter_binding::has_parameter_binding;
 use super::js_block_index::JsBlockIndex;
-use super::line_at::line_at;
-use super::object_literal_property::object_literal_property;
-use super::range_within::range_within;
+use super::line_at;
+use super::object_literal_property;
+use super::range_within;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::driver::ImportStrategy;

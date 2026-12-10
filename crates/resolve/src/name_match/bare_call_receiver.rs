@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use super::is_js_global_self::is_js_global_self;
 use crate::js::is_js_word_char;
-use crate::is_plain_identifier::is_plain_identifier;
+use ::resolve_base::source_text::is_plain_identifier;
 use super::written_receiver::WrittenReceiver;
 use crate::rust::rust_byte_column;
 use ::resolve_base::cached_regex::cached_regex;

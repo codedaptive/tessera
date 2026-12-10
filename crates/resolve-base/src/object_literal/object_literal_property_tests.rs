@@ -1,7 +1,7 @@
 //! `object_literal_property`: the fork's undefined / null / property answers (name-matcher.ts:15511-15560).
 
 use super::object_literal_property::object_literal_property;
-use ::resolve_base::test_support::{context_of, node};
+use crate::test_support::{context_of, node};
 use ::shared::{Language, Node, NodeKind};
 
 fn at(kind: NodeKind, name: &str, (sl, sc): (u32, u32), (el, ec): (u32, u32)) -> Node {

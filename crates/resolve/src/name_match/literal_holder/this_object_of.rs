@@ -4,9 +4,9 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 use super::is_object_literal_owner::is_object_literal_owner;
-use super::line_at::line_at;
+use super::line_at;
 use super::object_literal_owner_of::object_literal_owner_of;
-use super::range_within::range_within;
+use super::range_within;
 use crate::js::is_js_family;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;

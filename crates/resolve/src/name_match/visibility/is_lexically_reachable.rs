@@ -2,7 +2,7 @@
 
 use super::lexical_scope_of::lexical_scope_of;
 use super::local_declaration_scope::local_declaration_scope;
-use crate::is_plain_identifier::is_plain_identifier;
+use ::resolve_base::source_text::is_plain_identifier;
 use crate::name_match::literal_holder::{
     is_object_literal_owner, is_object_member_reachable_by_name, is_path_holder, HOST_GLOBAL_PREFIXES,
 };

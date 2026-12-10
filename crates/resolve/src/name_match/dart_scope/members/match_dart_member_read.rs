@@ -3,7 +3,7 @@
 use super::super::dart_type_kinds::DART_TYPE_KINDS;
 use super::dart_member_of::dart_member_of;
 use super::is_dart_getter::is_dart_getter;
-use crate::is_plain_identifier::is_plain_identifier;
+use ::resolve_base::source_text::is_plain_identifier;
 use crate::name_match::receiver_type::infer_local_receiver_type;
 use crate::name_match::receiver_type::infer_member_receiver_type;
 use crate::name_match::ExactNameMemo;

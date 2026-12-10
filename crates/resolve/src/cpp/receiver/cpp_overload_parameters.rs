@@ -11,6 +11,7 @@ use super::cpp_parameter_type::cpp_parameter_type;
 use super::cpp_without_comments::cpp_without_comments;
 use super::non_type_tokens::NON_TYPE_TOKENS;
 use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::object_literal::range_within;
 use ::shared::{Node, NodeKind};
 use regex::Regex;
 use std::sync::LazyLock;
@@ -47,15 +48,6 @@ fn parameter_types(list: &str) -> Vec<String> {
         .filter(|p| p != "void")
         .map(|p| normalize_cpp_type_name(&cpp_parameter_type(&p)).unwrap_or(p))
         .collect()
-}
-
-/// Whether `inner`'s source range lies within `outer`'s: by lines, then by columns on a shared line (fork
-/// `rangeWithin`, name-matcher.ts:15399-15406).
-fn range_within(inner: &Node, outer: &Node) -> bool {
-    !(inner.start_line < outer.start_line
-        || inner.end_line > outer.end_line
-        || (inner.start_line == outer.start_line && inner.start_column < outer.start_column)
-        || (inner.end_line == outer.end_line && inner.end_column > outer.end_column))
 }
 
 /// The first list, in `class`'s lines, that declares `name` with a default (a `=`) and the parameter types `want`.

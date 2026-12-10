@@ -4,7 +4,7 @@ use super::file_scopes::file_scopes;
 use super::name_column::name_column;
 use super::scope::Scope;
 use crate::is_js_space::is_js_space;
-use crate::is_plain_identifier::is_plain_identifier;
+use ::resolve_base::source_text::is_plain_identifier;
 use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::{ResolvedRef, UnresolvedRef};

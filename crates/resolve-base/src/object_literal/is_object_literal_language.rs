@@ -6,7 +6,7 @@ use ::shared::Language;
 /// TypeScript, TSX, JavaScript, JSX, ArkTS and the script blocks of Vue, Svelte and Astro components (fork
 /// `OBJECT_LITERAL_LANGUAGES`, name-matcher.ts:15391-15396): their object literals declare callable members used as a
 /// namespace (`export const api = { call() {…} }`).
-pub(crate) fn is_object_literal_language(language: Language) -> bool {
+pub fn is_object_literal_language(language: Language) -> bool {
     matches!(
         language,
         Language::Typescript

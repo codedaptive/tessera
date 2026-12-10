@@ -6,9 +6,9 @@ use std::sync::LazyLock;
 
 use super::holder_extent::holder_extent;
 use super::line_at::line_at;
-use crate::is_plain_identifier::is_plain_identifier;
-use crate::rust::rust_byte_column;
-use ::resolve_base::context::ResolutionContext;
+use crate::context::ResolutionContext;
+use crate::source_text::is_plain_identifier;
+use crate::source_text::rust_byte_column;
 use ::shared::Node;
 
 /// The holder's own declarator up to its literal's `{`, through `Object.freeze(` or `Object.seal(` and any `(` (fork
@@ -69,7 +69,7 @@ fn member_spans(code: &str, mut start: usize) -> Vec<(usize, usize)> {
 /// property's value is, for a shorthand `{ getUser }` (the member itself) or a pair `{ getUser: fetchUser }`; `None`
 /// for any other value. The last such property wins; a spread or a computed key after it drops it. Offsets are
 /// bytes into the holder's text, node columns read as UTF-16 units.
-pub(crate) fn object_literal_property(
+pub fn object_literal_property(
     container: &Node,
     member: &str,
     ctx: &dyn ResolutionContext,

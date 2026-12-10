@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use crate::rust::rust_byte_column;
-use ::resolve_base::context::ResolutionContext;
+use crate::context::ResolutionContext;
+use crate::source_text::rust_byte_column;
 use ::shared::Node;
 use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for_regex, CommentLang};
 
@@ -11,7 +11,7 @@ use ::strip_comments::strip_comments::{blank_string_contents, strip_comments_for
 /// lines (`read_lines`), the holder's text from its start column on its first line to its end column on its last
 /// with comments blanked as TypeScript's, and that text with string contents blanked too. Columns are read as UTF-16
 /// units, as the fork's string slices do. `None` when the file cannot be read or the holder's lines lie past its end.
-pub(crate) fn holder_extent(
+pub fn holder_extent(
     container: &Node,
     ctx: &dyn ResolutionContext,
 ) -> Option<(Arc<[String]>, String, String)> {
