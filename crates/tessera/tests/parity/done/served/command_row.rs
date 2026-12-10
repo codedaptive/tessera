@@ -15,8 +15,8 @@ pub struct CommandRow {
     pub args: Vec<String>,
     /// The file fed as stdin, relative to done/served/; `None` is /dev/null.
     pub stdin: Option<String>,
-    /// A text the unsandboxed stdout must hold, whitespace ignored on both sides, proving the command reached the
-    /// index.
+    /// Texts separated by `|`, one of which the unsandboxed stdout must hold, whitespace ignored on both sides,
+    /// proving the command reached the index.
     pub expect: Option<String>,
     /// `<repo-relative path>:<line>` of the dispatch arm that routes the word.
     pub site: String,

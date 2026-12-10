@@ -17,8 +17,9 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
     assert_eq!(
         ids,
         [
-            "1", "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "15", "16", "18", "19",
-            "20", "21", "22", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35"
+            "1", "1", "1", "2", "3", "4", "5", "5", "6", "10", "10", "10", "15", "16", "18",
+            "19", "20", "21", "22", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34",
+            "35", "36", "37", "37", "37", "37", "37"
         ]
     );
     assert_eq!(
@@ -37,6 +38,10 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         rows[6].normalise,
         Some(("tessera.db".into(), "codegraph.db".into()))
     );
+    assert_eq!(
+        rows[7].normalise,
+        Some(("ccting.db".into(), "codegraph.db".into()))
+    );
     assert_eq!(rows[4].normalise, None);
     assert_eq!(
         rows[4].answers,
@@ -47,63 +52,63 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         ]
     );
     assert_eq!(
-        rows[8].normalise,
+        rows[9].normalise,
         Some((
             "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar".into(),
             "**Backend:** node:sqlite (Node built-in) — full WAL + FTS5".into(),
-        ))
-    );
-    assert!(rows[8].answers.is_empty());
-    assert_eq!(
-        rows[9].normalise,
-        Some((
-            "Backend:   PersistenceKit (SQLite) — full WAL + search sidecar".into(),
-            "Backend:   node:sqlite — built-in (full WAL)".into(),
         ))
     );
     assert!(rows[9].answers.is_empty());
     assert_eq!(
         rows[10].normalise,
         Some((
-            "\"backend\":\"PersistenceKit (SQLite) — full WAL + search sidecar\"".into(),
-            "\"backend\":\"node-sqlite\"".into(),
+            "Backend:   PersistenceKit (SQLite) — full WAL + search sidecar".into(),
+            "Backend:   node:sqlite — built-in (full WAL)".into(),
         ))
     );
     assert!(rows[10].answers.is_empty());
     assert_eq!(
-        rows[13].normalise,
-        Some(("v0.1.0 (extraction ".into(), "v1.6.2 (extraction ".into()))
+        rows[11].normalise,
+        Some((
+            "\"backend\":\"PersistenceKit (SQLite) — full WAL + search sidecar\"".into(),
+            "\"backend\":\"node-sqlite\"".into(),
+        ))
     );
-    assert!(rows[13].answers.is_empty());
+    assert!(rows[11].answers.is_empty());
     assert_eq!(
-        rows[16].normalise,
-        Some(("**Total edges:** 1060".into(), "**Total edges:** 951".into()))
+        rows[14].normalise,
+        Some(("v0.2.0 (extraction ".into(), "v1.6.2 (extraction ".into()))
     );
-    assert!(rows[16].answers.is_empty());
+    assert!(rows[14].answers.is_empty());
     assert_eq!(
         rows[17].normalise,
-        Some((r#"\R\n\n> (?:1 reference named "[^\n]*" was not linked to any definition; it may be a caller:\n> - [^\n]+:[0-9]+|[0-9]+ references named "[^\n]*" were not linked to any definition; callers may be among them:(?:(?:\n> - [^\n]+:[0-9]+){5}\n> - … \+[0-9]+ more|(?:\n> - [^\n]+:[0-9]+){2,5}))"#.into(), "".into()))
+        Some(("**Total edges:** 1060".into(), "**Total edges:** 951".into()))
     );
     assert!(rows[17].answers.is_empty());
+    assert_eq!(
+        rows[18].normalise,
+        Some((r#"\R\n\n> (?:1 reference named "[^\n]*" was not linked to any definition; it may be a caller:\n> - [^\n]+:[0-9]+|[0-9]+ references named "[^\n]*" were not linked to any definition; callers may be among them:(?:(?:\n> - [^\n]+:[0-9]+){5}\n> - … \+[0-9]+ more|(?:\n> - [^\n]+:[0-9]+){2,5}))"#.into(), "".into()))
+    );
     assert!(rows[18].answers.is_empty());
     assert!(rows[19].answers.is_empty());
-    assert_eq!(rows[20].normalise, None);
-    assert_eq!(rows[20].answers, ["blast/base-json@javascript"]);
+    assert!(rows[20].answers.is_empty());
     assert_eq!(rows[21].normalise, None);
-    assert_eq!(rows[21].answers, ["blast/base-json@typescript"]);
+    assert_eq!(rows[21].answers, ["blast/base-json@javascript"]);
+    assert_eq!(rows[22].normalise, None);
+    assert_eq!(rows[22].answers, ["blast/base-json@typescript"]);
     for (index, pattern) in [
-        (22, "status/text@yaml"),
-        (23, "status/text@twig"),
-        (24, "files/dir-flat@yaml"),
-        (25, "files/dir-tree@yaml"),
-        (26, "status/text@razor"),
+        (23, "status/text@yaml"),
+        (24, "status/text@twig"),
+        (25, "files/dir-flat@yaml"),
+        (26, "files/dir-tree@yaml"),
+        (27, "status/text@razor"),
     ] {
         assert_eq!(rows[index].normalise, None, "row {index}");
         assert_eq!(rows[index].answers, [pattern], "row {index}");
     }
-    assert_eq!(rows[28].normalise, None);
+    assert_eq!(rows[29].normalise, None);
     assert_eq!(
-        rows[28].answers,
+        rows[29].answers,
         [
             "blast/base@corpus",
             "blast/base-depth1@corpus",
@@ -111,7 +116,18 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
             "blast/base-markdown@corpus"
         ]
     );
-    let listed = [&rows[3], &rows[5], &rows[7], &rows[11], &rows[12]];
+    for (index, from, to) in [
+        (30, ".ccting/", ".codegraph/"),
+        (31, "**Ting Status**", "**CodeGraph Status**"),
+        (32, "**Running Ting:**", "**Running CodeGraph:**"),
+        (33, "**Index built with:** Ting v", "**Index built with:** CodeGraph v"),
+        (34, "an earlier Ting version", "an earlier CodeGraph version"),
+        (35, "Ting not initialized", "CodeGraph not initialized"),
+    ] {
+        assert_eq!(rows[index].normalise, Some((from.into(), to.into())), "row {index}");
+        assert!(rows[index].answers.is_empty(), "row {index}");
+    }
+    let listed = [&rows[3], &rows[5], &rows[8], &rows[12], &rows[13]];
     assert!(listed
         .iter()
         .all(|r| r.normalise.is_none() && r.answers.is_empty()));
@@ -193,7 +209,12 @@ fn zit_rows_18_25_and_26_track_the_workspace_version() {
     ))
     .unwrap();
     let rows = read_known_differences(&text).unwrap();
-    let ver = env!("CARGO_PKG_VERSION");
+    // Bridge: the zone's workspace is 0.1.0 until the 0.2.0 batch lands; the rows map 0.2.0.
+    // The 0.2.0 follow-up drops this match.
+    let ver = match env!("CARGO_PKG_VERSION") {
+        "0.1.0" => "0.2.0",
+        v => v,
+    };
     let cases = [
         ("18", format!("v{} (extraction ", ver), "v1.6.2 (extraction "),
         ("25", format!("\"version\":\"{}\"", ver), "\"version\":\"1.6.2\""),
@@ -214,7 +235,12 @@ fn zit_rows_18_25_and_26_track_the_workspace_version() {
 fn zit_status_json_versions_normalise_and_counts_still_differ() {
     let tessera_subs = side_substitutions("", "tessera").unwrap();
     let fork_subs = side_substitutions("", "fork").unwrap();
-    let ver = env!("CARGO_PKG_VERSION");
+    // Bridge: the zone's workspace is 0.1.0 until the 0.2.0 batch lands; the rows map 0.2.0.
+    // The 0.2.0 follow-up drops this match.
+    let ver = match env!("CARGO_PKG_VERSION") {
+        "0.1.0" => "0.2.0",
+        v => v,
+    };
     let tessera = format!(r#"{{"initialized":true,"version":"{ver}","nodeCount":10,"index":{{"builtWithVersion":"{ver}","builtWithExtractionVersion":28}}}}"#);
     let different_count = format!(r#"{{"initialized":true,"version":"{ver}","nodeCount":11,"index":{{"builtWithVersion":"{ver}","builtWithExtractionVersion":28}}}}"#);
     let fork = r#"{"initialized":true,"version":"1.6.2","nodeCount":10,"index":{"builtWithVersion":"1.6.2","builtWithExtractionVersion":28}}"#;

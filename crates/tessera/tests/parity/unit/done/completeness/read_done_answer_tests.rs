@@ -12,7 +12,7 @@ fn zut_read_done_answer() {
     let lines = ["Complete.", "Index: abc write 1"];
     for (case, row, text, expected) in [
         ("a cli row, stdout alone", "cli\tcallers/q.cli-text\tcallers\tq", plain, Ok(done("callers/q.cli-text", "callers", true, false, &lines, &[]))),
-        ("a call row is the MCP tool", "call\tcallers/q.mcp-text\tcodegraph_callers\t{}", plain, Ok(done("callers/q.mcp-text", "callers", false, false, &lines, &[]))),
+        ("a call row is the MCP tool", "call\tcallers/q.mcp-text\tcallers\t{}", plain, Ok(done("callers/q.mcp-text", "callers", false, false, &lines, &[]))),
         ("a query row of callers -j goes to the CLI", "query\tcallers/q\tcallers\tq\t-j", plain, Ok(done("callers/q", "callers", true, false, &lines, &[]))),
         ("a query row of impact without -j goes to MCP", "query\timpact/q\timpact\tq", plain, Ok(done("impact/q", "impact", false, false, &lines, &[]))),
         ("a query row of orphans --json goes to MCP", "query\torphans/q\torphans\t-b\tx\t--json", plain, Ok(done("orphans/q", "orphans", false, false, &lines, &[]))),

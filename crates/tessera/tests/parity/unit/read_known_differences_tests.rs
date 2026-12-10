@@ -29,12 +29,19 @@ fn zut_an_answers_row_is_read_with_its_patterns() {
 
 #[test]
 fn zut_a_normalise_row_reads_its_mapping_with_spaces_spelled_out() {
-    let got = read_known_differences(&row("normalise:tessera\\s=>codegraph\\s")).unwrap();
-    assert_eq!(
-        got[0].normalise,
-        Some(("tessera ".into(), "codegraph ".into()))
-    );
-    assert!(got[0].answers.is_empty());
+    for (handling, from, to) in [
+        ("normalise:tessera\\s=>codegraph\\s", "tessera ", "codegraph "),
+        ("normalise:.ccting/=>.codegraph/", ".ccting/", ".codegraph/"),
+        (
+            "normalise:**Index built with:** Ting v=>**Index built with:** CodeGraph v",
+            "**Index built with:** Ting v",
+            "**Index built with:** CodeGraph v",
+        ),
+    ] {
+        let got = read_known_differences(&row(handling)).unwrap();
+        assert_eq!(got[0].normalise, Some((from.into(), to.into())), "{handling}");
+        assert!(got[0].answers.is_empty(), "{handling}");
+    }
 }
 
 #[test]

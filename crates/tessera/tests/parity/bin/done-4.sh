@@ -19,11 +19,14 @@
 #   2. Runs 1 to 4 (fork, tessera, tessera, fork). Each run gets its own copy of the clone, HOME and state dir under
 #      run-root/run-<n>, made before its clock starts, and indexes the copy from nothing: the fork with
 #      `node PARITY_WORK/fork/dist/bin/codegraph.js init -y .`, Tessera with `TESSERA_BIN init -y .`. Each side gets
-#      the same settings and no others: HOME, CODEGRAPH_STATE_DIR, NO_COLOR=1, CODEGRAPH_TELEMETRY=0, DO_NOT_TRACK=1
-#      and CODEGRAPH_NO_UPDATE_CHECK=1 (tool/fork.sh's and tool/tessera.sh's sandbox, without their
-#      CODEGRAPH_ALLOW_UNSAFE_NODE and CODEGRAPH_BUILDER_EXIT_GRACE_MS: the fork at 4fdda779 refuses only a Node below
-#      20, and the exit grace tunes the server's builder, left at its default here); every other CODEGRAPH_* and
-#      TESSERA_* variable is removed. The last three are the fork's one non-default; Tessera reads none of them.
+#      the same settings, under its own names, and no others: HOME, NO_COLOR=1 and DO_NOT_TRACK=1; the fork
+#      CODEGRAPH_STATE_DIR, CODEGRAPH_TELEMETRY=0 and CODEGRAPH_NO_UPDATE_CHECK=1, Tessera CCTING_STATE_DIR,
+#      CCTING_TELEMETRY=0 and CCTING_NO_UPDATE_CHECK=1 and, until Ting 0.2.0 (the pre-0.2.0 bridge: Tessera on this
+#      tree reads CODEGRAPH_STATE_DIR), the same three CODEGRAPH_ ones (tool/fork.sh's and tool/tessera.sh's
+#      sandbox, without their ALLOW_UNSAFE_NODE and BUILDER_EXIT_GRACE_MS: the fork at 4fdda779 refuses only a Node
+#      below 20, and the exit grace tunes the server's builder, left at its default here); every other CODEGRAPH_*,
+#      CCTING_* and TESSERA_* variable is removed. Telemetry, Do Not Track and the update check off are the fork's one
+#      non-default; Tessera reads none of them.
 #      Measured: wall (node's millisecond clock around the command; macOS `date` has whole seconds), user and sys
 #      CPU and peak memory, load before and after (sysctl -n vm.loadavg), and files, nodes and edges from the
 #      summary lines both tools print (`Indexed <n> files`, `<n> nodes, <n> edges`; `-` when absent). The fork's CPU
@@ -41,8 +44,8 @@
 # in the schema of done/cold_index/read_run_records.rs, after `#` lines naming the corpus commit, the fork commit,
 # TESSERA_BIN, the settings, which of them are the fork's non-default and how each side's CPU and peak are measured;
 # run-<n>-<side>/ per run: stdout.txt, stderr.txt, time.txt, exit, the state dir's logs and the index's errors.log
-# when there is one, and for Tessera builder-pids.txt (the builder pids seen during the run); done-4.log (the Rust
-# step's output); VERDICT-done-4.txt.
+# (.codegraph/ for the fork, .ccting/ for Tessera) when there is one, and for Tessera builder-pids.txt (the builder
+# pids seen during the run); done-4.log (the Rust step's output); VERDICT-done-4.txt.
 #
 # Exit codes (rust-step.sh's rule): 0 PASS; 1 a step failed (preparing, cloning, a fork run's user, sys or peak RSS
 # unreadable, tessera_rusage.py failing to run, a stop unproven, or a Rust step that broke or printed no summary
@@ -106,10 +109,16 @@ cold_run() {
   # signal, while sh's $? is 128+signal.
   (
     cd "$r/repo" || exit 1
-    for v in $(env | awk -F= '/^(CODEGRAPH|TESSERA)_[A-Za-z0-9_]*=/ { print $1 }'); do unset "$v"; done
+    for v in $(env | awk -F= '/^(CODEGRAPH|CCTING|TESSERA)_[A-Za-z0-9_]*=/ { print $1 }'); do unset "$v"; done
+    if [ "$side" = fork ]; then
+      set -- CODEGRAPH_STATE_DIR="$r/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 "$@"
+    else
+      # The three CODEGRAPH_ names are the pre-0.2.0 bridge: Tessera on this tree still reads CODEGRAPH_STATE_DIR.
+      set -- CCTING_STATE_DIR="$r/state" CCTING_TELEMETRY=0 CCTING_NO_UPDATE_CHECK=1 \
+        CODEGRAPH_STATE_DIR="$r/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 "$@"
+    fi
     exec /usr/bin/time -l -o "$e/time.txt" sh -c '"$@"; echo $? >"$0"' "$e/exit" \
-      env HOME="$r/home" CODEGRAPH_STATE_DIR="$r/state" NO_COLOR=1 CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 \
-      CODEGRAPH_NO_UPDATE_CHECK=1 "$@"
+      env HOME="$r/home" NO_COLOR=1 DO_NOT_TRACK=1 "$@"
   ) >"$e/stdout.txt" 2>"$e/stderr.txt"
   timer_rc=$?
   t1=$(now_ms)
@@ -137,7 +146,9 @@ cold_run() {
     "$(printf '%s\n' "$measures" | cut -f 4)" >>"$records"
   tool stop
   stop_rc=$?
-  for f in "$r"/state/*.log "$r/repo/.codegraph/errors.log"; do
+  index=.ccting
+  [ "$side" != fork ] || index=.codegraph
+  for f in "$r"/state/*.log "$r/repo/$index/errors.log"; do
     [ ! -f "$f" ] || cp "$f" "$e/"
   done
   [ "$stop_rc" -eq 0 ] || { echo "done-4: run $order: the $side stop is unproven" >&2; exit 1; }
@@ -164,14 +175,18 @@ else
   own_run "$run" clone run-1 run-2 run-3 run-4
   mkdir "$dir" || exit 1
   clone_corpus "$run/clone" || { echo "done-4: cannot clone the corpus into $run/clone" >&2; exit 1; }
-  [ ! -e "$run/clone/.codegraph" ] || { echo "done-4: the clone already holds an index" >&2; exit 1; }
+  [ ! -e "$run/clone/.codegraph" ] && [ ! -e "$run/clone/.ccting" ] ||
+    { echo "done-4: the clone already holds an index" >&2; exit 1; }
   {
     echo "# corpus $CORPUS_COMMIT"
     echo "# fork $FORK_COMMIT"
     echo "# tessera $TESSERA_BIN"
-    echo "# settings, both sides: a fresh HOME and CODEGRAPH_STATE_DIR per run, NO_COLOR=1 CODEGRAPH_TELEMETRY=0" \
-      "DO_NOT_TRACK=1 CODEGRAPH_NO_UPDATE_CHECK=1; no other CODEGRAPH_* or TESSERA_* variable"
-    echo "# the last three are the fork's one non-default (telemetry, Do Not Track and the update check off);" \
+    # The settings line's "and the same three CODEGRAPH_ ones" is the pre-0.2.0 bridge (cold_run's env).
+    echo "# settings, both sides: a fresh HOME and state dir per run, NO_COLOR=1 DO_NOT_TRACK=1; fork:" \
+      "CODEGRAPH_STATE_DIR CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1; tessera: CCTING_STATE_DIR" \
+      "CCTING_TELEMETRY=0 CCTING_NO_UPDATE_CHECK=1 and the same three CODEGRAPH_ ones;" \
+      "no other CODEGRAPH_*, CCTING_* or TESSERA_* variable"
+    echo "# telemetry, Do Not Track and the update check off are the fork's one non-default;" \
       "Tessera reads none of them"
     echo "# CPU and peak: fork: user and sys CPU and ru_maxrss of the init tree (/usr/bin/time -l); tessera: user" \
       "and sys CPU of client, server and builder with their reaped children, peak the max lifetime footprint of" \

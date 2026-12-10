@@ -1,7 +1,7 @@
 #!/bin/sh
 # The Done 7 check, the CLI through the server (done/served/; MISSION Done 7, server spec rule 39): every ccting
 # command asks the one server and none opens an index itself. Each command runs twice on the same fixture, plainly
-# and then under macOS sandbox-exec with done/served/deny-codegraph.sb denying the fixture's .codegraph to the CLI
+# and then under macOS sandbox-exec with done/served/deny-codegraph.sb denying the fixture's .ccting to the CLI
 # process; the plain run starts the machine server outside the sandbox, so a command the server answers answers the
 # same, and one that opens the index itself fails to read it.
 #
@@ -13,9 +13,10 @@
 #
 # Environment: TESSERA_BIN, a built release binary (require_release_bin, bin/lib.sh: anything else is refused, exit 3,
 # before anything is made; this script never builds Tessera). Every ccting call runs under `env -i` with only PATH,
-# HOME=DIR/home, CODEGRAPH_STATE_DIR=DIR/state (the state socket's folder), TMPDIR=DIR/tmp, NO_COLOR=1,
-# CODEGRAPH_TELEMETRY=0, DO_NOT_TRACK=1, CODEGRAPH_NO_UPDATE_CHECK=1 and CODEGRAPH_BUILDER_EXIT_GRACE_MS=0, so the
-# run's server, registry and indexes are its own and the real home is never touched; its cwd is the row's fixture root.
+# HOME=DIR/home, CCTING_STATE_DIR=DIR/state (the state socket's folder), TMPDIR=DIR/tmp, NO_COLOR=1,
+# CCTING_TELEMETRY=0, DO_NOT_TRACK=1, CCTING_NO_UPDATE_CHECK=1 and CCTING_BUILDER_EXIT_GRACE_MS=0 (until Ting 0.2.0,
+# each CCTING_ one also under its CODEGRAPH_ name: side below), so the run's server, registry and indexes are its own
+# and the real home is never touched; its cwd is the row's fixture root.
 #
 # Off macOS (no Darwin or no /usr/bin/sandbox-exec) nothing is driven: with --drive-only the reason is printed (exit
 # 6); else the Rust step runs with PARITY_DONE_7_NOT_RUN set to the reason, so it judges every answer NOT RUN and
@@ -25,7 +26,7 @@
 #   1. DIR/repos/fixture: a git repo on main; commit 1 adds src/app/a.ts and src/a.rs (alpha calls beta, the trait
 #      Shape with Square, the cycle ping/pong), commit 2 appends gamma (calls beta) to src/a.rs. It is copied, before
 #      any index, to DIR/repos/template, then `ccting init -y` builds its index (EV/init.txt, which the judge ignores).
-#   2. The control: `/bin/cat` of the fixture's first .codegraph/*.db, plainly (EV/control/plain.code) and under the
+#   2. The control: `/bin/cat` of the fixture's first .ccting/*.db, plainly (EV/control/plain.code) and under the
 #      profile (EV/control/sandboxed.code and sandboxed.err): the profile must deny it.
 #   3. Each row of done/served/commands.tsv, in file order (its header gives the columns): class not-run is skipped;
 #      same and exit run on the fixture; fresh runs each side on its own copy of the template, DIR/repos/<id>-plain
@@ -98,21 +99,24 @@ fi
 
 g() { git -c user.name=parity -c user.email=parity@localhost -c commit.gpgsign=false "$@"; }
 fail() { echo "done-7: $*" >&2; exit 1; }
-# confine <root> <command...>: the command under the profile, with <root>'s .codegraph denied by both its paths.
+# confine <root> <command...>: the command under the profile, with <root>'s .ccting denied by both its paths.
 confine() {
   _croot=$1; shift
   _phys=$(cd "$_croot" && pwd -P) || return 1
-  "$sandbox_exec" -D INDEX="$_croot/.codegraph" -D INDEX_PHYSICAL="$_phys/.codegraph" \
-    -D GITIGNORE="$_croot/.codegraph/.gitignore" -D GITIGNORE_PHYSICAL="$_phys/.codegraph/.gitignore" \
+  "$sandbox_exec" -D INDEX="$_croot/.ccting" -D INDEX_PHYSICAL="$_phys/.ccting" \
+    -D GITIGNORE="$_croot/.ccting/.gitignore" -D GITIGNORE_PHYSICAL="$_phys/.ccting/.gitignore" \
     -f "$served/deny-codegraph.sb" "$@"
 }
 # side <plain|sandboxed> <root> <args...>: ccting with <args> in this run's own environment, cwd <root>; sandboxed
-# runs it under the profile for <root>.
+# runs it under the profile for <root>. The CODEGRAPH_ names on the third and fourth lines are the pre-0.2.0
+# bridge: ccting on this tree still reads the ones for settings it has
+# (not telemetry or the update check).
 side() {
   _side=$1 _root=$2; shift 2
-  set -- env -i PATH="$PATH" HOME="$dir/home" CODEGRAPH_STATE_DIR="$dir/state" TMPDIR="$dir/tmp" NO_COLOR=1 \
-    CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 CODEGRAPH_NO_UPDATE_CHECK=1 CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 \
-    "$TESSERA_BIN" "$@"
+  set -- env -i PATH="$PATH" HOME="$dir/home" CCTING_STATE_DIR="$dir/state" TMPDIR="$dir/tmp" NO_COLOR=1 \
+    CCTING_TELEMETRY=0 DO_NOT_TRACK=1 CCTING_NO_UPDATE_CHECK=1 CCTING_BUILDER_EXIT_GRACE_MS=0 \
+    CODEGRAPH_STATE_DIR="$dir/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 \
+    CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 "$TESSERA_BIN" "$@"
   [ "$_side" = plain ] || set -- confine "$_root" "$@"
   (cd "$_root" && "$@")
 }
@@ -176,8 +180,8 @@ capture "$ev/init.txt" side plain "$fixture" init -y "$fixture" || fail "the fix
 
 # 2. The control: the profile must deny the index's data, or a passing row would prove nothing.
 db=""
-for _f in "$fixture/.codegraph"/*.db; do [ -f "$_f" ] && { db=$_f; break; }; done
-[ -n "$db" ] || fail "no .db under $fixture/.codegraph after init"
+for _f in "$fixture/.ccting"/*.db; do [ -f "$_f" ] && { db=$_f; break; }; done
+[ -n "$db" ] || fail "no .db under $fixture/.ccting after init"
 /bin/cat "$db" </dev/null >/dev/null 2>&1
 echo "$?" >"$ev/control/plain.code"
 confine "$fixture" /bin/cat "$db" </dev/null >/dev/null 2>"$ev/control/sandboxed.err"

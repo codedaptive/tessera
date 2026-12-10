@@ -24,7 +24,7 @@ capture "$out/main.txt" tool query "$repo" callers insertEntry -l 10
 wt="$1/wt"
 mkdir "$wt" && git -C "$repo" worktree add --quiet --detach "$wt" "$b" || exit 1
 wt=$(cd "$wt" && pwd -P)
-fact wt-indexed-before "$(yes_no test -e "$wt/.codegraph/$(tool db-name)")"
+fact wt-indexed-before "$(yes_no test -e "$wt/$(tool index-folder)/$(tool db-name)")"
 capture "$out/first.txt" tool query "$wt" callers insertEntry -l 10
 capture "$out/fresh.txt" tool query "$wt" callers insertEntry -l 10 --fresh
 exit 0

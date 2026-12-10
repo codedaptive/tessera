@@ -13,11 +13,35 @@ function index(dir) {
   return tesseraProcess(dir, ['init', '-y', '.'], Number(process.env.PARITY_READY_TIMEOUT_S ?? 1200) * 1000);
 }
 
+// Pre-0.2.0 bridge: the line tesseraProcess writes when botlink exits 1 with `{"ok":false,"error":...}`, and the
+// server's JSON-RPC refusal of a tool it does not know (crates/server-host/src/protocol/session_tools_call.rs:53),
+// which botlink carries in that error (crates/cli-botlink/src/botlink/bot_reply_result.rs).
+const BOTLINK_FAILED = 'tessera: botlink exited 1: ';
+const UNKNOWN_TOOL = 'Unknown tool: ';
+
+function unknownTool(result) {
+  const [first] = result.stderr.split('\n');
+  if (result.code !== 2 || !first.startsWith(BOTLINK_FAILED)) return false;
+  try {
+    return String(JSON.parse(first.slice(BOTLINK_FAILED.length)).error).includes(UNKNOWN_TOOL);
+  } catch {
+    return false;
+  }
+}
+
+// One botlink call of the neutral tool `name`. Pre-0.2.0 bridge: a Tessera that refuses `name` as an unknown tool is
+// asked once more as `codegraph_<name>`; any other answer or failure stands.
+async function botlinkCall(dir, name, json) {
+  const result = await tesseraProcess(dir, ['botlink', 'call', name, json]);
+  if (!unknownTool(result)) return result;
+  return tesseraProcess(dir, ['botlink', 'call', `codegraph_${name}`, json]);
+}
+
 function query(dir, tool, tokens) {
   const mapped = tesseraArgs(tool, tokens, dir);
   if (mapped.skip) return { code: 4, stdout: '', stderr: `tessera: skipped: ${mapped.skip}\n` };
   if (mapped.cli) return tesseraProcess(dir, mapped.cli);
-  return tesseraProcess(dir, ['botlink', 'call', tool, JSON.stringify(mapped.arguments)]);
+  return botlinkCall(dir, tool, JSON.stringify(mapped.arguments));
 }
 
 async function run([verb, ...args]) {
@@ -28,7 +52,7 @@ async function run([verb, ...args]) {
     case 'query':
       return query(args[0], args[1], args.slice(2));
     case 'call':
-      return tesseraProcess(args[0], ['botlink', 'call', args[1], args[2]]);
+      return botlinkCall(args[0], args[1], args[2]);
     case 'index':
       return index(args[0]);
     case 'sync':

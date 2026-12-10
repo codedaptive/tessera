@@ -5,20 +5,20 @@ use crate::done::xiu::XiuOwner::IndexWrites;
 
 #[test]
 fn zut_judge_index_writes() {
-    let list = "d1  .codegraph/codegraph.db\nw1  .codegraph/codegraph.db-wal\n";
+    let list = "d1  .ccting/tessera.db\nw1  .ccting/tessera.db-wal\n";
     for (case, facts, after, answer) in [
         ("unchanged", [("index.after_list", "I1"), ("index.after_reads", "I1")], list, "index unchanged by the read calls"),
         (
             "wal written and lock added",
             [("index.after_list", "I1"), ("index.after_reads", "I2")],
-            "d1  .codegraph/codegraph.db\nw2  .codegraph/codegraph.db-wal\nl1  .codegraph/lock\n",
-            "the read calls wrote the index: added .codegraph/lock, changed .codegraph/codegraph.db-wal",
+            "d1  .ccting/tessera.db\nw2  .ccting/tessera.db-wal\nl1  .ccting/lock\n",
+            "the read calls wrote the index: added .ccting/lock, changed .ccting/tessera.db-wal",
         ),
         (
             "wal gone",
             [("index.after_list", "I1"), ("index.after_reads", "I2")],
-            "d1  .codegraph/codegraph.db\n",
-            "the read calls wrote the index: added none, changed none, removed .codegraph/codegraph.db-wal",
+            "d1  .ccting/tessera.db\n",
+            "the read calls wrote the index: added none, changed none, removed .ccting/tessera.db-wal",
         ),
         (
             "no digest",

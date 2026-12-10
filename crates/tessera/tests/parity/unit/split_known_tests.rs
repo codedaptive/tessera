@@ -70,6 +70,7 @@ fn zut_rows_naming_no_answer_and_normalised_rows_excuse_nothing() {
     let known = [
         row("2", &[], None),
         row("5", &[], Some(("tessera.db", "codegraph.db"))),
+        row("36", &[], Some((".ccting/", ".codegraph/"))),
     ];
     let diffs = vec![missing("a", "1"), missing("b", "2")];
     let (failures, excused) = split_known(diffs.clone(), &known, "swift");

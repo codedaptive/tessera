@@ -1,5 +1,5 @@
 //! Done 11's index diagnostic: whether the read calls wrote the index. An index write is reported, not failed, since
-//! SPEC-ting-xiu.md:43 covers the project's own files, not the index folder `.codegraph/`.
+//! SPEC-ting-xiu.md:43 covers the project's own files, not the index folder `.ccting/`.
 use super::{manifest_changes, XiuAnswers, XiuOutcome, XiuOwner, XiuVerdict};
 
 const BEFORE: &str = "index.after_list";

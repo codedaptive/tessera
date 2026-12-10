@@ -1,4 +1,5 @@
-//! Tests of the Tessera side of the tool adapter (tool/tessera.sh and its helpers), driven with a fake TESSERA_BIN.
+//! Tests of the Tessera side of the tool adapter (tool/tessera.sh and its helpers) and of the
+//! 80-session measure's driver, sampler and installer, each driven with fakes in place of the real programs.
 mod adapter_run;
 mod alive;
 mod botlink_json;
@@ -34,8 +35,11 @@ pub use side_path::side_path;
 mod bin_validation_tests;
 mod exit_grace_tests;
 mod index_init_tests;
+mod many_sessions_tests;
 mod passthrough_tests;
+mod prepare_upstream_tests;
 mod query_mapping_tests;
+mod rss_sample_tests;
 mod scenario_verbs_tests;
 mod signal_stderr_tests;
 mod skipped_tests;

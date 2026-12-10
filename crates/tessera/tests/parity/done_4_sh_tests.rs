@@ -1,10 +1,11 @@
 //! bin/done-4.sh, the Done 4 drive, on macOS: four interleaved cold indexes (fork, tessera, tessera, fork), each
-//! written as one run record (done/cold_index/read_run_records.rs has the schema), with the caller's other
-//! CODEGRAPH_* and TESSERA_* variables kept out of the indexing command, then
+//! written as one run record (done/cold_index/read_run_records.rs has the schema), each side with its own settings
+//! and the caller's other CODEGRAPH_*, CCTING_* and TESSERA_* variables kept out of the indexing command, then
 //! the Rust step as its own ccjin check; an argument or an existing run root is refused (exit 2) before anything runs.
 //! The fork is a fake codegraph.js that prints both summary lines and records its environment;
-//! Tessera is a copy of the stripped /usr/bin/true, which prints nothing and starts no server, so
-//! its CPU and peak are recorded as `not measured`.
+//! Tessera is an ad-hoc signed copy of the stripped /usr/bin/env (macOS kills an unsigned copy of a platform binary
+//! that execs), so `TESSERA_BIN init -y .` runs FAKE_INIT from PATH, which records its environment, prints nothing and
+//! starts no server, so its CPU and peak are recorded as `not measured`.
 //! The drive runs only on macOS, so the whole file is macOS only; a `uname` shim stands in for another system.
 #![cfg(target_os = "macos")]
 use std::fs;
@@ -15,12 +16,12 @@ use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, FORK_COMMIT};
 use crate::done::cold_index::{read_run_records, ColdIndexRuns, CpuPeak, Side};
 use crate::test_dir::TestDir;
 
-/// The fake fork: writes HOME and its CODEGRAPH_* and TESSERA_* variables to `$FAKE_DIR/fork-env-<pid>`, then
+/// The fake fork: writes HOME and its CODEGRAPH_*, CCTING_* and TESSERA_* variables to `$FAKE_DIR/fork-env-<pid>`, then
 /// prints the two summary lines, or with FAKE_FORK_SIGNAL set dies of SIGKILL first. With FAKE_FORK_CHILD set it
 /// first starts a detached `sleep 30` holding its stdout and stderr, which outlives it, and names its pid in
 /// `$FAKE_DIR/child-<pid>`.
 const FAKE_FORK: &str = r#"const fs = require('fs');
-const names = Object.keys(process.env).filter((k) => /^(CODEGRAPH|TESSERA)_/.test(k)).sort();
+const names = Object.keys(process.env).filter((k) => /^(CODEGRAPH|CCTING|TESSERA)_/.test(k)).sort();
 const lines = [`HOME=${process.env.HOME}`, ...names.map((k) => `${k}=${process.env[k]}`)];
 fs.writeFileSync(`${process.env.FAKE_DIR}/fork-env-${process.pid}`, lines.join('\n') + '\n');
 if (process.env.FAKE_FORK_SIGNAL) process.kill(process.pid, 'SIGKILL');
@@ -32,6 +33,11 @@ if (process.env.FAKE_FORK_CHILD) {
 console.log('◆  Indexed 3 files');
 console.log('●  1,234 nodes, 56 edges in 1s');
 "#;
+
+/// Tessera's `init`, run by the /usr/bin/env copy: writes HOME and its CODEGRAPH_*, CCTING_* and TESSERA_*
+/// variables to `$FAKE_DIR/tessera-env-<pid>`, in the fake fork's format.
+const FAKE_INIT: &str = "#!/bin/sh\n{ echo \"HOME=$HOME\"; env | grep -E '^(CODEGRAPH|CCTING|TESSERA)_' | LC_ALL=C sort; } \
+                         >\"$FAKE_DIR/tessera-env-$$\"\n";
 
 /// The detached child's lifetime in the fake fork, in milliseconds: a fork run's wall must stay below it.
 const CHILD_MS: u64 = 30_000;
@@ -120,7 +126,9 @@ fn check_row(row: &Row) {
     fs::create_dir_all(work.join("fork/dist/bin")).unwrap();
     fs::write(work.join("fork/.parity-built"), FORK_COMMIT).unwrap();
     fs::write(work.join("fork/dist/bin/codegraph.js"), FAKE_FORK).unwrap();
-    fs::copy("/usr/bin/true", root.path.join("tessera-true")).unwrap();
+    fs::copy("/usr/bin/env", root.path.join("tessera-env")).unwrap();
+    let signed = std::process::Command::new("codesign").args(["-f", "-s", "-"]).arg(root.path.join("tessera-env")).output().unwrap();
+    assert!(signed.status.success(), "{name}: codesign: {}", String::from_utf8_lossy(&signed.stderr));
     if row.root_exists {
         fs::create_dir_all(work.join("runs/done-4")).unwrap();
     }
@@ -155,36 +163,39 @@ fn check_row(row: &Row) {
     let walls = assert_records(name, &work, fork_exit);
     // A relative PARITY_WORK is made absolute from the drive's working directory, its physical path.
     let base = if row.relative { fs::canonicalize(&work).unwrap() } else { work.clone() };
-    assert_fork_env(name, &root.path, &base);
+    assert_side_env(name, &root.path, &base, Side::Fork);
+    assert_side_env(name, &root.path, &base, Side::Tessera);
     if row.vars.contains(&"FAKE_FORK_CHILD") {
         assert_eq!(children, 2, "{name}: one child per fork run");
         assert!(walls.iter().all(|&wall| wall < CHILD_MS), "{name}: fork walls {walls:?}");
     }
 }
 
-/// The drive's environment for `row`: the sandbox's, TESSERA_BIN and two variables the drive must keep out, then the
-/// row's own.
+/// The drive's environment for `row`: the sandbox's, TESSERA_BIN, FAKE_INIT first on PATH and three variables the
+/// drive must keep out, then the row's own.
 fn drive_env(row: &Row, root: &Path, corpus: &str) -> Vec<(String, String)> {
     let mut env = base_env(root, corpus);
-    let bin = if row.relative { "tessera-true".to_string() } else { root.join("tessera-true").display().to_string() };
+    let bin = if row.relative { "tessera-env".to_string() } else { root.join("tessera-env").display().to_string() };
     set_var(&mut env, "TESSERA_BIN", &bin);
     if row.relative {
         set_var(&mut env, "PARITY_WORK", "work");
     }
+    // The pre-0.2.0 bridge: Tessera's own sandbox sets both names, so the drive must keep both out.
+    set_var(&mut env, "CCTING_BUILDER_EXIT_GRACE_MS", "0");
     set_var(&mut env, "CODEGRAPH_BUILDER_EXIT_GRACE_MS", "0");
     set_var(&mut env, "TESSERA_PROBE", "1");
     for var in row.vars {
         set_var(&mut env, var, "1");
     }
     env.retain(|(k, _)| !row.unset.contains(&k.as_str()));
-    if let Some((shim, body)) = row.shim {
-        let dir = root.join("shim-bin");
-        fs::create_dir_all(&dir).unwrap();
+    let dir = root.join("shim-bin");
+    fs::create_dir_all(&dir).unwrap();
+    for (shim, body) in row.shim.into_iter().chain([("init", FAKE_INIT)]) {
         fs::write(dir.join(shim), body).unwrap();
         fs::set_permissions(dir.join(shim), fs::Permissions::from_mode(0o755)).unwrap();
-        let path = env.iter().find(|(k, _)| k == "PATH").map(|(_, v)| v.clone()).unwrap_or_default();
-        set_var(&mut env, "PATH", &format!("{}:{path}", dir.display()));
     }
+    let path = env.iter().find(|(k, _)| k == "PATH").map(|(_, v)| v.clone()).unwrap_or_default();
+    set_var(&mut env, "PATH", &format!("{}:{path}", dir.display()));
     env
 }
 
@@ -245,32 +256,55 @@ fn time_measures(time: &str) -> (String, String, u64) {
     (cpu[2].to_string(), cpu[4].to_string(), rss.split_whitespace().next().unwrap().parse().unwrap())
 }
 
-/// The fork's two runs saw only the drive's settings among CODEGRAPH_* and TESSERA_* variables, each run its own
-/// HOME and state dir under `work`.
-fn assert_fork_env(row: &str, root: &Path, work: &Path) {
+/// The side's two runs saw only that side's settings among CODEGRAPH_*, CCTING_* and TESSERA_* variables, each run
+/// its own HOME and state dir under `work`: the fork's runs 1 and 4 under CODEGRAPH_ names, Tessera's runs 2 and 3
+/// under CCTING_ names.
+fn assert_side_env(row: &str, root: &Path, work: &Path, side: Side) {
+    let (prefix, expected, state_keys, runs): (_, &[&str], &[&str], _) = match side {
+        Side::Fork => (
+            "fork-env-",
+            &["HOME", "CODEGRAPH_NO_UPDATE_CHECK", "CODEGRAPH_STATE_DIR", "CODEGRAPH_TELEMETRY"],
+            &["CODEGRAPH_STATE_DIR="],
+            ["run-1", "run-4"],
+        ),
+        // The three CODEGRAPH_ names are the pre-0.2.0 bridge: Tessera on this tree still reads CODEGRAPH_STATE_DIR.
+        Side::Tessera => (
+            "tessera-env-",
+            &[
+                "HOME",
+                "CCTING_NO_UPDATE_CHECK",
+                "CCTING_STATE_DIR",
+                "CCTING_TELEMETRY",
+                "CODEGRAPH_NO_UPDATE_CHECK",
+                "CODEGRAPH_STATE_DIR",
+                "CODEGRAPH_TELEMETRY",
+            ],
+            &["CCTING_STATE_DIR=", "CODEGRAPH_STATE_DIR="],
+            ["run-2", "run-3"],
+        ),
+    };
     let mut homes = Vec::new();
     let mut states = Vec::new();
     for entry in fs::read_dir(root).unwrap() {
         let path = entry.unwrap().path();
-        if !path.file_name().unwrap().to_string_lossy().starts_with("fork-env-") {
+        if !path.file_name().unwrap().to_string_lossy().starts_with(prefix) {
             continue;
         }
         let text = fs::read_to_string(&path).unwrap();
         let names: Vec<&str> = text.lines().filter_map(|l| l.split_once('=')).map(|(k, _)| k).collect();
-        assert_eq!(
-            names,
-            ["HOME", "CODEGRAPH_NO_UPDATE_CHECK", "CODEGRAPH_STATE_DIR", "CODEGRAPH_TELEMETRY"],
-            "{row}: {text}"
-        );
+        assert_eq!(names, expected, "{row}: {text}");
         let value = |key: &str| text.lines().find_map(|l| l.strip_prefix(key)).unwrap().to_string();
         homes.push(value("HOME="));
-        states.push(value("CODEGRAPH_STATE_DIR="));
+        states.extend(state_keys.iter().map(|key| value(key)));
     }
     homes.sort();
     states.sort();
-    let at = |rel: &str| work.join(rel).display().to_string();
-    assert_eq!(homes, [at("runs/done-4/run-1/home"), at("runs/done-4/run-4/home")], "{row}");
-    assert_eq!(states, [at("runs/done-4/run-1/state"), at("runs/done-4/run-4/state")], "{row}");
+    let at = |run: &str, leaf: &str| work.join(format!("runs/done-4/{run}/{leaf}")).display().to_string();
+    let mut expected_states: Vec<String> =
+        runs.iter().flat_map(|run| state_keys.iter().map(move |_| at(run, "state"))).collect();
+    expected_states.sort();
+    assert_eq!(homes, runs.map(|run| at(run, "home")), "{row}");
+    assert_eq!(states, expected_states, "{row}");
 }
 
 // Reap test processes even if an assertion fails.

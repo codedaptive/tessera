@@ -7,9 +7,13 @@
 # telemetry, no update check and no colour, as the fork's own gates run it.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
-# The index database's file name (the db-name verb), a fact of the fork that needs no build or environment.
+# The index database's file name and its folder (the db-name and index-folder verbs), facts of the fork that need no
+# build or environment.
 db_name=codegraph.db
-[ "${1:-}" = db-name ] && { echo "$db_name"; exit 0; }
+case "${1:-}" in
+  db-name) echo "$db_name"; exit 0 ;;
+  index-folder) echo .codegraph; exit 0 ;;
+esac
 : "${PARITY_FORK:?set PARITY_FORK to the built fork checkout}"
 : "${PARITY_STATE:?set PARITY_STATE to an absolute state dir}"
 : "${PARITY_HOME:?set PARITY_HOME to a sandbox HOME}"
@@ -52,7 +56,8 @@ case "$verb" in
   mcp-query)
     fork_env node "$here/fork_mcp_query.mjs" "$@" ;;
   call)
-    fork_env node "$here/mcp-call.mjs" "$1" "$2" "$3" node "$bin" ;;
+    # The neutral name is the fork's MCP tool codegraph_<name>, as fork_mcp_query.mjs names it.
+    fork_env node "$here/mcp-call.mjs" "$1" "codegraph_$2" "$3" node "$bin" ;;
   jobs)
     # builder.log job lines without their timestamp: "<start|end> <kind> <root>[ ok|failed[: msg]]".
     log="$PARITY_STATE/builder.log"

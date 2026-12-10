@@ -22,7 +22,7 @@ fn assert_init_and_count_following_calls(dir: &TestDir) -> usize {
 fn index_runs_init_alone_and_returns_its_output() {
     let dir = side_dir("index-init-alone");
     dir.write("fake/reply.1", "init complete\n");
-    dir.write("fake/reply", &mcp_result("**CodeGraph Status**\n\nFiles: 3", false));
+    dir.write("fake/reply", &mcp_result("**Ting Status**\n\nFiles: 3", false));
     let run = index(&dir, "30");
     assert_eq!(run.code, 0, "{run:?}");
     assert_eq!(run.stdout, "init complete\n");

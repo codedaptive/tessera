@@ -8,9 +8,9 @@ use crate::answer_set::AnswerSet;
 use crate::difference::Difference;
 use crate::k28_tag::k28_tag;
 
-const UNRESOLVED: &str = "**CodeGraph Status**\n**Pending resolution:** ⚠ 12 references are waiting\n";
-const NO_SIDECAR: &str = "**CodeGraph Status**\nSearch: no search sidecar (LIKE and fuzzy search only)\n";
-const HEALTHY: &str = "**CodeGraph Status**\nSearch: FTS5 sidecar ready\n";
+const UNRESOLVED: &str = "**Ting Status**\n**Pending resolution:** ⚠ 12 references are waiting\n";
+const NO_SIDECAR: &str = "**Ting Status**\nSearch: no search sidecar (LIKE and fuzzy search only)\n";
+const HEALTHY: &str = "**Ting Status**\nSearch: FTS5 sidecar ready\n";
 const REFS: &str = "unresolved (unresolved references)";
 const SEARCH: &str = "unresolved (search missing results)";
 
