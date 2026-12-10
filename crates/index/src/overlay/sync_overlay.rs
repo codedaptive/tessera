@@ -8,7 +8,9 @@
 //! (crates/tessera/tests/sync/layer_scope_catch_up.rs), and `zit_full_tree_layer_rebuild_writes_both_counts` and
 //! `zit_layer_walked_full_then_sparse_drops_its_counts_and_reads_the_base`
 //! (crates/tessera/tests/sync/layer_not_indexed_counts.rs), and
-//! `zit_catch_up_overlay_cancel_keeps_marks_until_completed` (crates/tessera/tests/sync/overlay_wire.rs).
+//! `zit_catch_up_overlay_cancel_keeps_marks_until_completed` (crates/tessera/tests/sync/overlay_wire.rs); its
+//! resolution on the handle by `zit_overlay_plus_base_equals_one_index_synced_with_the_same_changes`
+//! (crates/tessera/tests/sync/overlay_wire.rs).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -49,10 +51,12 @@ use ::watcher::ChangeSet;
 /// paths than it needs, never fewer.
 ///
 /// The sync runs with the project's scan config (`project_scan_config` of `folder`, or `options.scan` when set), as
-/// the base's syncs do, and `scope_changes` walks under the same config; with resolution off, since the handle refuses
-/// row-id resolution writes (`StoreError::RowIdOnOverlay`); with git off, since this function writes the layer's
-/// commit itself; as a job step (`job_step`), since `build_overlay` begins the job and this function finishes it; and
-/// with no search sink, since the sidecar opens beside the store path and would sit beside the overlay file.
+/// the base's syncs do, and `scope_changes` walks under the same config; with resolution as the caller's
+/// `options.resolve` says, which on the handle resolves against the merged view (base plus overlay), so the changed
+/// files' references become edges or unresolved references as a full index of the same tree makes them; with git off,
+/// since this function writes the layer's commit itself; as a job step (`job_step`), since `build_overlay` begins the
+/// job and this function finishes it; and with no search sink, since the sidecar opens beside the store path and would
+/// sit beside the overlay file.
 pub(super) fn sync_overlay(
     handle: &Store,
     vcs: &dyn Vcs,
@@ -80,8 +84,7 @@ pub(super) fn sync_overlay(
             .collect(),
         ..changes
     };
-    let sync_options =
-        IndexOptions { scan: Some(scan), resolve: false, git: None, job_step: true, ..options.clone() };
+    let sync_options = IndexOptions { scan: Some(scan), git: None, job_step: true, ..options.clone() };
     let result = sync_paths(folder, handle, &changes, &sync_options, None, &mut NoSearchSink, progress, cancel)
         .map_err(OverlayError::Store)?;
     if result.success && !result.cancelled {
