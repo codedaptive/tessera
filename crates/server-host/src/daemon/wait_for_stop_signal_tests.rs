@@ -113,15 +113,17 @@ mod integration {
     /// in a child rather than in the parent process shared by the tests.
     const CHILD: &str = "CCTING_STOP_SIGNAL_CHILD";
 
+    /// Raises SIGTERM after arming and before any wait runs: the handler must hold it for the next wait, and
+    /// the child must survive it.
     #[test]
     fn child_returns_the_signal_it_receives() {
         if std::env::var(CHILD).is_err() {
             return;
         }
-        let raiser = raise_sigterm_after_arming();
         arm_stop_signal();
+        // SAFETY: this signal is intentionally directed at the child, armed, with no wait running.
+        unsafe { libc::raise(libc::SIGTERM) };
         assert_eq!(wait_for_stop_signal(&|| None), "SIGTERM");
-        raiser.join().unwrap();
     }
 
     #[test]
@@ -145,6 +147,7 @@ mod integration {
         assert!(out.contains("1 passed"), "{out}");
     }
 
+    /// A child killed by the SIGTERM it raised before its wait fails both checks.
     #[test]
     fn sigterm_ends_the_wait_instead_of_the_process() {
         let (status, out) = run_child(

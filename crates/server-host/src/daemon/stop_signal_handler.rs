@@ -1,5 +1,7 @@
 //! The SIGTERM and SIGINT handler shared by `arm_stop_signal` (which installs it) and `wait_for_stop_signal`
 //! (which reads what it recorded and restores the defaults).
+//! Tested in `wait_for_stop_signal_tests.rs`, by child-process tests: the handler only shows through a signal
+//! to a process, together with the wait.
 //!
 //! Uses `unsafe` for libc's `signal`: std cannot install handlers or restore default signal actions.
 

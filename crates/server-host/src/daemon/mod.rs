@@ -117,8 +117,6 @@ mod accepting_tests;
 #[cfg(test)]
 mod acquire_server_lock_tests;
 #[cfg(test)]
-mod arm_stop_signal_tests;
-#[cfg(test)]
 mod bind_first_usable_socket_tests;
 #[cfg(test)]
 mod clear_stale_server_lock_tests;

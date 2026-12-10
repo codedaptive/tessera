@@ -1,4 +1,6 @@
 //! Arms the detached server's stop signals before it publishes anything a stop must remove.
+//! Tested in `wait_for_stop_signal_tests.rs`, by child-process tests: arming only shows through a signal to a
+//! process, together with the wait.
 
 /// Installs the SIGTERM and SIGINT handlers. Call it before anything a stop must remove is published (the lock,
 /// the socket): from then on a SIGTERM or SIGINT is recorded instead of terminating the process, and the next

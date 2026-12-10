@@ -30,8 +30,10 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 /// launcher answers each call with why. The stop handlers are armed (`arm_stop_signal`) once the state dir is
 /// named and created, before the lock is taken: the first SIGTERM or SIGINT from then on is recorded instead of
 /// killing the process, and once serving the wait returns it at once and the stop removes the lock and socket.
-/// On an early return (the lock held by another server, a start that fails) a signal already recorded is not
-/// acted on: the function returns its code as it would without the signal, and `serve` exits with it. Once
+/// The early returns after arming (the lock held by another server, the takeover attempts exhausted, a start
+/// that fails) leave the handlers armed and do not restore the defaults: a signal is recorded and not acted on,
+/// and `serve` exits with the returned code. In a process that keeps running after it returns (only its unit
+/// tests), the first SIGTERM or SIGINT is absorbed and restores the defaults. Once
 /// serving, it sweeps for dead clients and runs the liveness watchdog (its heartbeat goes through the shared
 /// open-project table). Its engine opens projects from their indexes and runs the index builder of the state
 /// dir (`serve_builder`: started by the first tool call, stopped once the server has stopped). The server never
