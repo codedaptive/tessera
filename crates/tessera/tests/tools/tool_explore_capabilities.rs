@@ -14,7 +14,6 @@ use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolRegistry;
 use ::tool_explore::explore::session::ExploreSessionState;
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_calls::{answer_text, explore};
@@ -63,7 +62,7 @@ fn call_in_session(
     };
     let session = SessionCall::new(slot, false, allowlist);
     let tool = registry
-        .get(&served_name("explore"))
+        .get("explore")
         .expect("explore must be a real registered Tool");
     answer_text(tool.call_in_session(&call, &session).unwrap())
 }

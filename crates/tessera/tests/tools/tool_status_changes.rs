@@ -16,7 +16,6 @@ use ::server_core::protocol::ToolResult;
 use ::shared::test_support::TempDir;
 use ::store::location::database_path;
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 use ::tool_status::handlers::status::handle_status_with_measure::handle_status_with_measure;
 
 use super::indexed_repo::IndexedRepo;
@@ -51,7 +50,7 @@ fn status_from(repo: &IndexedRepo, project_path: &Path, args: Value) -> ToolResu
         },
         projects: repo.projects.clone(),
     };
-    tool_registry().get(&served_name("status")).unwrap().call(&call).unwrap()
+    tool_registry().get("status").unwrap().call(&call).unwrap()
 }
 
 /// The status answer for `repo` with its changes counted inline from the project's root, reader and scan.

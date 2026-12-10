@@ -35,9 +35,7 @@ enum Form<'a> {
 
 #[test]
 fn zit_answer_call_opens_the_root_in_the_calls_data_folder() {
-    for name in ["CODEGRAPH_DIR", "CCTING_DIR"] {
-        assert!(std::env::var_os(name).is_none(), "run with {name} unset: the server's own data folder is read from it");
-    }
+    assert!(std::env::var_os("CCTING_DIR").is_none(), "run with CCTING_DIR unset: the server's own data folder is read from it");
     let tmp = TempDir::new("answer-call-folder");
     let root = tmp.path.clone();
     index_at(&root, &["server.rs"]);

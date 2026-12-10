@@ -6,7 +6,6 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::json;
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 use ::index::{index_repo, sync_repo, IndexOptions, NoSearchSink};
 use ::repo_state::{GitVcs, Vcs};
 use ::search::search::corpus::SearchWriter;
@@ -99,7 +98,7 @@ fn zit_explore_copied_in_revision_until_catch_up() {
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
     let registry = tool_registry();
-    let tool = registry.get(&served_name("explore")).unwrap();
+    let tool = registry.get("explore").unwrap();
     let result = tool.call_in_session(&call, &session).unwrap();
     assert!(!result.is_error, "{:?}", result.content);
     let text = &result.content[0].text;

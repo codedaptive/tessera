@@ -18,7 +18,6 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::json;
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 use ::index::{index_repo, sync_repo, IndexOptions, NoSearchSink};
 use ::repo_state::GitVcs;
 use ::search::search::corpus::SearchWriter;
@@ -106,7 +105,7 @@ fn run_case(case: &str) {
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
     let registry = tool_registry();
-    let result = registry.get(&served_name("explore")).unwrap().call_in_session(&call, &session).unwrap();
+    let result = registry.get("explore").unwrap().call_in_session(&call, &session).unwrap();
     let text = &result.content[0].text;
     assert!(!result.is_error, "{case}: {text}");
     let calls = sync.calls.lock().unwrap();
@@ -159,7 +158,7 @@ mod zit_explore_branch_switch {
         let allowlist = ToolAllowlist::default();
         let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
         let registry = tool_registry();
-        let result = registry.get(&served_name("explore")).unwrap().call_in_session(&call, &session).unwrap();
+        let result = registry.get("explore").unwrap().call_in_session(&call, &session).unwrap();
         assert!(!result.is_error, "{:?}", result.content);
         let text = &result.content[0].text;
         assert!(!text.lines().any(|line| line.contains("z_only_disk")), "{text}");

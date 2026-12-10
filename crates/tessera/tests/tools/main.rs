@@ -42,7 +42,6 @@ mod search_index;
 mod search_rank;
 mod search_rank_timing;
 mod search_sidecar;
-mod served_name;
 mod store_parity;
 mod tool_answer_call_folder;
 mod tool_blast;

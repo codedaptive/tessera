@@ -4,7 +4,6 @@ use std::process::Command;
 use std::sync::Arc;
 
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::server_core::protocol::{ToolCall, ToolResult};
@@ -318,7 +317,7 @@ fn partial_folder_answer_leaves_no_pending_error() {
     ::tool_support::project::with_indexed_project(handle.as_ref(), |p| {
         p.graph().record_error(::store::StoreError::ReadOnly);
         let registry = tool_registry();
-        let result = registry.get(&served_name("reachable")).unwrap().call(&call).unwrap();
+        let result = registry.get("reachable").unwrap().call(&call).unwrap();
         assert!(result.is_error, "{:?}", result.content);
         assert!(p.graph().take_error().is_none());
     }).unwrap();

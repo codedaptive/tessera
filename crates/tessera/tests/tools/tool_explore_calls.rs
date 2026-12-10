@@ -6,7 +6,6 @@ use ::server_core::anchor::RepoAnchor;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
 use ::cli::registry::tool_registry;
-use super::served_name::served_name;
 
 use super::indexed_repo::IndexedRepo;
 
@@ -29,7 +28,7 @@ pub fn focused_call(repo: &IndexedRepo, focus: &[&str], args: Value) -> ToolResu
     };
     let registry = tool_registry();
     let tool = registry
-        .get(&served_name("explore"))
+        .get("explore")
         .expect("explore must be a real registered Tool");
     tool.call(&call).unwrap()
 }

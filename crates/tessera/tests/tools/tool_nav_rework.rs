@@ -8,7 +8,6 @@ use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
 use ::store::location::database_path;
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 
 use super::tool_status_changes::status_calls::status_calls;
 use crate::indexed_repo::IndexedRepo;
@@ -37,7 +36,7 @@ fn call(repo: &IndexedRepo, tool: &str, args: Value, focus: &[&str]) -> ToolResu
         },
         projects: repo.projects.clone(),
     };
-    tool_registry().get(&served_name(tool)).unwrap().call(&call).unwrap()
+    tool_registry().get(tool).unwrap().call(&call).unwrap()
 }
 
 fn text(repo: &IndexedRepo, tool: &str, args: Value, focus: &[&str]) -> String {
@@ -49,7 +48,7 @@ fn text(repo: &IndexedRepo, tool: &str, args: Value, focus: &[&str]) -> String {
 #[test]
 fn search_schema_advertises_only_the_public_scope_override() {
     let registry = tool_registry();
-    let definition = registry.get(&served_name("search")).unwrap().definition();
+    let definition = registry.get("search").unwrap().definition();
     let properties = &definition["inputSchema"]["properties"];
     assert_eq!(properties["scope"]["enum"], json!(["focus", "repo"]));
     assert_eq!(properties["scope"]["type"], "string");

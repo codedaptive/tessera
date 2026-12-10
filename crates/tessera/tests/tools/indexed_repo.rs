@@ -21,12 +21,6 @@ use ::tool_support::project::open_indexed_project;
 use ::tool_support::project::IndexedProject;
 use ::cli::registry::tool_registry;
 use ::search::search::corpus::SearchWriter;
-use served_name::served_name;
-
-// Its own module over the sibling `served_name.rs` (the path is relative to this file), so this file compiles in every
-// target that includes it by path, whether or not the parent module declares a `served_name`.
-#[path = "served_name.rs"]
-mod served_name;
 
 /// A repository root, indexed, and the server's table over it. Dropping it removes the folder.
 pub struct IndexedRepo {
@@ -102,7 +96,7 @@ impl IndexedRepo {
             },
             projects: self.projects.clone(),
         };
-        let result = tool_registry().get(&served_name(tool)).unwrap().call(&call).unwrap();
+        let result = tool_registry().get(tool).unwrap().call(&call).unwrap();
         assert_eq!(result.content.len(), 1);
         result
     }

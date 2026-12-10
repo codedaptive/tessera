@@ -1,11 +1,12 @@
 //! The repositories the `deprioritize_config` tests rank. The product and the helper hold the same function,
 //! `usageMeter`, so the path is the only thing that tells them apart. The project config
-//! (`codegraph.json` and `ccting.json`) is written with an mtime the test sets, so a reload is seen without a sleep.
+//! (`PROJECT_CONFIG_FILENAME`) is written with an mtime the test sets, so a reload is seen without a sleep.
 
 use std::time::{Duration, SystemTime};
 
 use serde_json::json;
 use ::shared::NodeKind;
+use ::source_files::PROJECT_CONFIG_FILENAME;
 use ::tool_explore::explore::context::find_relevant_context;
 use ::tool_explore::explore::context::FindRelevantContextOptions;
 use ::tool_support::project::IndexedProject;
@@ -33,26 +34,20 @@ pub fn repo_with(label: &str, extra: &[(&str, &str)]) -> IndexedRepo {
     IndexedRepo::new(label, &files)
 }
 
-/// Write the project config (`codegraph.json` and `ccting.json`) as `body` in the repository root, each with its
-/// mtime set to `secs` after the epoch.
+/// Write the project config (`PROJECT_CONFIG_FILENAME`) as `body` in the repository root, with its mtime set to
+/// `secs` after the epoch.
 pub fn write_config(repo: &IndexedRepo, body: &str, secs: u64) {
-    // Both names until 0.2.0 publishes: the loader reads ccting.json once extract's slice is in, codegraph.json before.
-    for name in ["codegraph.json", "ccting.json"] {
-        let path = repo.root().join(name);
-        std::fs::write(&path, body).unwrap();
-        let file = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
-        let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
-        file.set_times(std::fs::FileTimes::new().set_modified(mtime))
-            .unwrap();
-    }
+    let path = repo.root().join(PROJECT_CONFIG_FILENAME);
+    std::fs::write(&path, body).unwrap();
+    let file = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
+    let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
+    file.set_times(std::fs::FileTimes::new().set_modified(mtime))
+        .unwrap();
 }
 
-/// Remove the project config (`codegraph.json` and `ccting.json`) from the repository root.
+/// Remove the project config (`PROJECT_CONFIG_FILENAME`) from the repository root.
 pub fn remove_config(repo: &IndexedRepo) {
-    // Both names until 0.2.0 publishes: the loader reads ccting.json once extract's slice is in, codegraph.json before.
-    for name in ["codegraph.json", "ccting.json"] {
-        std::fs::remove_file(repo.root().join(name)).unwrap();
-    }
+    std::fs::remove_file(repo.root().join(PROJECT_CONFIG_FILENAME)).unwrap();
 }
 
 /// The text `search` answers for `query`, over functions, with a ten-hit limit, through the server's table.

@@ -12,7 +12,6 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 use ::index::index_repo;
 use ::index::IndexOptions;
 use ::index::INDEXED_WITH_EXTRACTION_VERSION_KEY;
@@ -95,7 +94,7 @@ impl Indexed {
             },
             projects: self.projects.clone(),
         };
-        let result = tool_registry().get(&served_name(tool)).unwrap().call(&call).unwrap();
+        let result = tool_registry().get(tool).unwrap().call(&call).unwrap();
         assert!(!result.is_error, "{}", result.content[0].text);
         assert_eq!(result.content.len(), 1);
         result
