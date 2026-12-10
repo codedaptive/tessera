@@ -88,7 +88,7 @@ mod integration {
         let base_path = base.path().to_path_buf();
         let overlay_path = dir.join("overlay.db");
         let handle = LayeredStore::create(&overlay_path, Box::new(base)).unwrap().into_store();
-        assert!(handle.heal_segment_vocab_if_empty().unwrap());
+        assert!(handle.heal_segment_vocab_if_empty_before(|| Ok(())).unwrap());
         let healed = [("alpha".to_string(), "alpha".to_string()), ("beta".to_string(), "beta".to_string())];
         assert_eq!(handle.name_segment_vocab_after(None, 10).unwrap(), healed);
         handle.write_batch(&StoreBatch { nodes: &[node("b1", "gamma", "b.ts", 1)], files: &[file("b.ts", "hb")], ..Default::default() }).unwrap();
@@ -115,7 +115,7 @@ mod integration {
         let (dir, base) = base("handle-prune");
         base.clear_name_segment_vocab().unwrap();
         let handle = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap().into_store();
-        assert!(handle.heal_segment_vocab_if_empty().unwrap());
+        assert!(handle.heal_segment_vocab_if_empty_before(|| Ok(())).unwrap());
         handle.write_batch(&StoreBatch { nodes: &[node("b1", "gamma", "b.ts", 1)], files: &[file("b.ts", "hb")], ..Default::default() }).unwrap();
         handle.delete_file_rows("b.ts").unwrap();
         handle.prune_name_segment_vocab().unwrap();

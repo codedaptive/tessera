@@ -8,7 +8,7 @@ use super::name_segment_vocab_table::name_segment_vocab_table;
 /// (`CREATE TABLE IF NOT EXISTS`) before it replays migrations, so on a Kit open this create finds the table
 /// present. The step names what version 5 adds and records the version. It fills nothing, as the fork's migration 7
 /// is DDL only: a migrated index starts with the table empty until node writes or
-/// `Store::heal_segment_vocab_if_empty` fill it.
+/// `Store::heal_segment_vocab_if_empty_before` fill it.
 pub(super) fn segment_vocab_migration() -> Migration {
     Migration {
         from_version: 4,
