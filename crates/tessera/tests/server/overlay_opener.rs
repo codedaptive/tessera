@@ -6,8 +6,7 @@ use ::index::overlay::{build_overlay, overlay_currency_of, OverlayCurrency};
 use std::path::PathBuf;
 use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{GitVcs, Revision};
-use ::shared::{Edge, EdgeKind};
-use ::store::{location::database_path, LayeredStore, Store, StoreBatch};
+use ::store::{location::database_path, LayeredStore, Store};
 use serde_json::Value;
 
 use crate::cli_server::Server;
@@ -49,14 +48,6 @@ fn zit_registered_overlay_answers_callers_with_merged_rows() {
     let (layer, built) = build_overlay(layer, base.content_revision().unwrap(), &vcs, &overlay,
         &Revision(commit), &options, &mut |_| {}, None).unwrap();
     assert!(built.success, "{built:?}");
-
-    // Overlay builds defer cross-file resolution, so seed this fixture's known call edge.
-    let edge = Edge {
-        source: layer.nodes_by_name("overlayCaller").unwrap()[0].id.clone(),
-        target: layer.nodes_by_name("target").unwrap()[0].id.clone(),
-        kind: EdgeKind::Calls, metadata: None, line: Some(2), column: None, provenance: None,
-    };
-    layer.write_batch(&StoreBatch { edges: &[edge], ..StoreBatch::default() }).unwrap();
     drop(layer);
     drop(base);
 
