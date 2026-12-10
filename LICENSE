@@ -20,8 +20,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This license covers Tessera's own code (everything under crates/, the Makefile, scripts/ and the documents). The
-third-party code named below is not Tessera's and keeps its own license.
+This license covers Ting's own code (everything under crates/, the Makefile, scripts/ and the documents). The
+third-party code named below is not Ting's and keeps its own license.
 
 
 ================================================================================
@@ -121,7 +121,7 @@ Under kernel-grammars/grammars/ (vendored for the languages the kernel lacks):
 3. Moot kits
 --------------------------------------------------------------------------------
 
-Tessera links PersistenceKit and QueueKit (moot-system) and CorpusKit
+Ting links PersistenceKit and QueueKit (moot-system) and CorpusKit
 (moot-memory), and through them other Moot libraries. They are not vendored in
 this repository. They are licensed under the Apache License, Version 2.0; see
 the LICENSE file of each repository:
@@ -133,6 +133,6 @@ the LICENSE file of each repository:
 4. Rust crates
 --------------------------------------------------------------------------------
 
-Tessera builds against crates from crates.io, among them tree-sitter and the
+Ting builds against crates from crates.io, among them tree-sitter and the
 tree-sitter grammar crates for the languages not vendored above. Each is used
 under its own license. Cargo.lock names every crate and version.

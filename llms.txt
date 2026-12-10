@@ -52,7 +52,7 @@ README.md and CHANGELOG.md, or the code.
   CODEGRAPH_STATE_DIR. CodeGraph's default is `~/.codegraph`; both read CODEGRAPH_STATE_DIR, so keep them apart.
 - `ccting init --yes` can write git hooks (post-commit, post-merge, post-checkout) where live watching is
   unavailable. `ccting uninit` deletes `.codegraph/`.
-- `ccting grep` needs ripgrep (`rg`), or CODEGRAPH_RG set to its path.
+- `ccting grep` uses its own regular-expression engine; it needs no other program.
 - Output text is CodeGraph's, so messages say "CodeGraph".
 
 ## Source files that settle a question
@@ -80,8 +80,7 @@ Ting (`ccting`) is one of the Code Chi tools, each with one job: Code Chi Tao (`
 checks code against a repository's rules, Code Chi Jin (`ccjin`, https://github.com/codedaptive/jin) runs tests and keeps
 receipts, Code Chi Wuji (`ccwuji`, https://github.com/codedaptive/wuji) writes version-control history, and `ccvcslib`
 (https://github.com/codedaptive/ccvcslib) is the Rust library through which they read and write version control.
-The `ccting` program calls none of the other tools and reads version control only through `ccvcslib`. Tao can ask Ting the questions
-its rules need the code graph for.
+The `ccting` program calls none of the other tools and reads version control only through `ccvcslib`.
 
 ## Third-party code
 

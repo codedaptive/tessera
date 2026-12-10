@@ -38,7 +38,6 @@ what it touches, what it does not defend against, and how to report a problem.
 ### Runs
 
 - **`git`,** for the reads above.
-- **`rg` (ripgrep),** for `ccting grep` and the `codegraph_grep` tool.
 - **Itself,** as the background server and as the index builder.
 - **On macOS, `ps`, `/usr/bin/vm_stat` and `/bin/cp`,** to tell a lock's holder from a later process with the same
   pid, to size the indexing work, and to copy an index between worktrees.
@@ -48,7 +47,7 @@ what it touches, what it does not defend against, and how to report a problem.
 - **The server listens on this machine only.** It listens on a Unix socket in its state folder, which it makes
   readable and writable by its owner only, and serves MCP over HTTP on `127.0.0.1`, never on another interface, at
   the port recorded in `<state>/http-port`. It refuses (403) a request whose `Host` or `Origin` names another host, so a
-  web page cannot call it; beyond that it has no authentication, and any process on this machine can call the tools. `ccting botlink --http` accepts only a URL on this machine's loopback
+  web page cannot call it; beyond that it has no authentication, and any process on this machine, under any account, can call the tools. `ccting botlink --http` accepts only a URL on this machine's loopback
   (`127.0.0.1` or `localhost`) and refuses any other address.
 - **One step can reach a remote.** The server's daily maintenance asks git for the release tags of the Moot kit
   repositories recorded when the binary was built (`git ls-remote --tags origin`, run in those checkouts). On a

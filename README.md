@@ -103,8 +103,8 @@ make bin-release
 This builds `ccting` in cargo's release folder (`target/release/` unless you have set another). Put that folder on
 your `PATH`.
 
-At run time Ting calls `git` for projects that are git repositories, and `ccting grep` and the
-`codegraph_grep` tool call ripgrep: install `rg`, or set `CODEGRAPH_RG` to its path.
+At run time Ting calls `git` for projects that are git repositories. `ccting grep` searches with its own
+regular-expression engine and needs no other program.
 
 > **The build fetches git dependencies.** The workspace manifest (`Cargo.toml`) takes Moot's PersistenceKit and
 > QueueKit from `https://github.com/codedaptive/moot-system` and CorpusKit from `https://github.com/codedaptive/moot-memory`,
@@ -119,7 +119,9 @@ The program is `ccting`, its one name. Ting writes `ccting` in every command lin
 ### `ccting install`
 
 Once `ccting` is installed, from a package or a build, `ccting install` sets it up for your user, without root.
-After a package install it leaves the binary where the package put it and wires your agent harnesses. The full contract is
+A binary under `/opt/homebrew` or `/usr/local` (Homebrew on macOS) stays where it is. One anywhere else is copied to
+`~/.local/bin/ccting`, unless a file install did not place is already there, such as the curl installer's link; then
+install uses the binary where it is and says so. `--no-place` always leaves it. The full contract is
 [`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md).
 
 ```bash
@@ -166,8 +168,7 @@ Ting prints CodeGraph's messages as CodeGraph wrote them, so its output says "Co
 The index recognises TypeScript, JavaScript, TSX, JSX, ArkTS, Python, Go, Rust, Java, C, C++, C#, Razor, PHP,
 Ruby, Swift, Kotlin, Dart, Svelte, Vue, Astro, Liquid, Pascal, Scala, Lua, Luau, Objective-C, R, Solidity, Nix,
 YAML, Twig, XML, `.properties` files, CFML (with CFScript and CFQuery), COBOL, VB.NET, Erlang and Terraform. The
-list is CodeGraph's (`crates/shared/src/language.rs`). How completely each one is covered is part of the
-comparison with CodeGraph that is still under way.
+list is CodeGraph's (`crates/shared/src/language.rs`).
 
 ## Commands
 
@@ -213,12 +214,38 @@ working directory. Most accept `-j, --json`.
 | `ccting orphans` | The symbols added since the merge base of a base ref and HEAD with no callers found. `-b, --base <ref>` (required), `--json` |
 | `ccting suspects` | List call edges the resolver bound by name only (std-collision (Rust and Swift), missing-import, several-definitions, low-confidence). Edge confidence is a ranking of how the edge was bound, not a probability. `-l, --limit <n\|all>`, `-e, --edges <n>`, `--json` |
 
+### Answers for editing tools
+
+These answer what Code Chi Xiu, the editing tool, needs before it changes code; an agent can use them directly too.
+Each takes `-p, --path <path>` and `--json`; the JSON is the contract (`docs/SPEC-codegraph-server-2026-10-30.md`,
+"Answers for Xiu"), and the text form prints the same facts as lines. A symbol is an id,
+`<path>::<qualified name>` as answers give it (`src/app.rs::Server::start`), or a name; a name that matches several
+symbols answers with the candidates. Every file an answer names carries the SHA-256 of its bytes on disk, and
+`stale: true` when the index is behind the disk. Each is also an MCP tool, `codegraph_` and the command with `_` for
+`-` (`codegraph_symbols_in`).
+
+| Command | What it answers |
+|---|---|
+| `ccting symbol <symbol>` | One symbol's source, with its lines, byte range and kind |
+| `ccting symbols-in <file>` | Every symbol in a file, with its lines |
+| `ccting parse-check <file>` | Whether the content on stdin parses as that file's language, with each error's line and column. Writes nothing |
+| `ccting changed <paths...>` | Tells Ting these files changed on disk; it re-reads them before its next answer about them |
+| `ccting references <symbol>` | Every place the symbol is named (definition, use, import or test name), each marked verified or matched by name only |
+| `ccting reachable <symbol>` | What reaches the symbol (calls, references, tests), and whether a caller is outside the repository |
+| `ccting orphaned-by <symbols...>` | Which further symbols nothing would reach once these are deleted |
+| `ccting module-path <file> <language>` | How other files name that file's items (`crate::a::b` in Rust, `pkg.mod` in Python) |
+| `ccting imports <file>` | Each import in the file: its line, text, the names it brings in and where from |
+| `ccting inline-check <symbol>` | Whether a function can be inlined: its one-statement body and parameters, or the reason not, with its call sites |
+
+`module-path`, `imports` and `inline-check` answer for Rust and Python; for any other language they say it is not
+supported yet.
+
 ### The server and the rest
 
 | Command | What it does |
 |---|---|
 | `ccting daemon` | Show the running server: pid, version, uptime, socket and state folder. `--stop` stops it. Also `ccting daemons` |
-| `ccting project list\|pin\|unpin\|remove` | The projects the server knows. A pinned project stays open instead of closing when idle; `remove` unregisters one and deletes nothing |
+| `ccting project list\|seed\|register\|pin\|unpin\|remove` | The projects the server knows. `seed <path>` gives a worktree an index now, copied from a sibling; `register <folder>` registers a folder over a base; a pinned project stays open instead of closing when idle; `remove` unregisters one and deletes nothing |
 | `ccting version` | Print the version. Also `-V`, `--version` |
 | `ccting help [command]` | Help |
 
@@ -318,8 +345,9 @@ Ting is built to serve the same MCP tools and CLI commands as CodeGraph, with th
 
 It leaves out CodeGraph's UI, installer, upgrade and telemetry.
 
-The parsing kernel under `kernel/` is CodeGraph's `codegraph-kernel/`, under its MIT license, at the commit
-[`docs/KERNEL.md`](docs/KERNEL.md) records, unchanged. A parser fix goes to team-codegraph, and Ting moves its pin.
+The parsing kernel under `kernel/` is CodeGraph's `codegraph-kernel/`, under its MIT license, taken unchanged from
+Codedaptive's fork of CodeGraph ([codedaptive/codegraph](https://github.com/codedaptive/codegraph)) at the commit
+[`docs/KERNEL.md`](docs/KERNEL.md) records. A parser fix goes to that fork, and Ting moves its pin.
 
 ### Scorecards
 
@@ -350,8 +378,7 @@ they are built to be used together.
 | Code Chi Xiu | `ccxiu` | Changes source code by name |
 | [`ccvcslib`](https://github.com/codedaptive/ccvcslib) | a library | The one Rust library through which Code Chi tools read and write version control |
 
-The `ccting` program calls none of the other tools. It reads version control only through `ccvcslib`. Tao can ask Ting the
-questions its rules need the code graph for.
+The `ccting` program calls none of the other tools. It reads version control only through `ccvcslib`.
 
 ## Where to go next
 

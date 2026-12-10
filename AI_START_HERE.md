@@ -12,9 +12,10 @@ user wants it, verify it, and leave the user knowing what changed. Use this docu
 Ting is **released**, version `0.1.0`. It is a Rust rewrite of CodeGraph, checked against it answer for answer
 ([`docs/SCORECARD.md`](docs/SCORECARD.md): on the core answers, 0 of 68 differ).
 
-- Packages: Homebrew (`brew install codedaptive/codechi/ccting`), the curl installer and the Windows installer or
-  zip, each checked against `checksums.txt` and its minisign signature (README, Install). Building this
-  repository is the second way.
+- Packages (README, Install): Homebrew (`brew install codedaptive/codechi/ccting`), which checks each build against
+  the SHA-256 the formula pins; the curl and Windows installers, which check `checksums.txt` and its minisign
+  signature; or a release zip by hand, which the user checks against `checksums.txt`. Building this repository is
+  the second way.
 - Once installed, `ccting install` sets the binary up for the user without root, and `ccting uninstall` removes
   exactly what it placed ([`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md); options in the
   README). It edits the user's AI client configuration, so run it only with the user's approval.
@@ -206,7 +207,6 @@ After a successful setup, tell the user:
 | `ccting: command not found` | The release folder is not on `PATH` |
 | `error: unknown command 'install'` | The binary is older than install. Rebuild from source |
 | `missing argument: root path to the code you wish to query` | Add `projectPath` to the tool call |
-| `ripgrep not found ... install rg or set CODEGRAPH_RG to its path` | `grep` needs ripgrep |
 | `ccting checkpoint` exits 3 | The index is behind the working tree. Run `ccting sync`, or `ccting checkpoint --fresh` |
 | Indexing is blocked by a lock left by a dead process | `ccting unlock` |
 | `No CodeGraph server running.` from `ccting daemon` | Nothing is wrong: the next MCP session or `botlink` call starts one |

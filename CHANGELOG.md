@@ -1,12 +1,13 @@
 # Changelog
 
-All notable changes to Tessera are recorded here, newest first. Tessera has not published a release; the first
-entry describes what the source holds at version `0.1.0`.
+All notable changes to Ting (`ccting`) are recorded here, newest first.
 
-## Unreleased: 0.1.0 (pre-release)
+## 0.1.0 (2026-12-10)
 
-No release has been published. Tessera is still being compared with CodeGraph, answer for answer; until that is
-finished, treat it as a preview.
+The first release, as `ccting`: builds for macOS and Linux (`.tar.gz`) and Windows (`.zip`), with `checksums.txt`
+signed with minisign, the curl and Windows installers, and the Homebrew formula `codedaptive/codechi/ccting`.
+Checked against CodeGraph answer for answer ([`docs/SCORECARD.md`](docs/SCORECARD.md)). The product was called
+Tessera while it was built; the index file keeps that name.
 
 ### What is in the source
 
@@ -17,6 +18,8 @@ finished, treat it as a preview.
 - **Change commands:** `grep`, `blast`, `orphans`, `suspects`.
 - **Server commands:** `serve --mcp` (with `--focus` and `-p, --path`), `daemon` (with `--stop`), `project`
   (`list`, `pin`, `unpin`, `remove`), `botlink` (`ping`, `list`, `call`, `rpc`).
+- **Answers for editing tools (Code Chi Xiu):** `symbol`, `symbols-in`, `parse-check`, `changed`, `references`,
+  `reachable`, `orphaned-by`, `module-path`, `imports`, `inline-check`, each a command and a `codegraph_` MCP tool.
 - **Hook commands:** `worktree-hook` and `prompt-hook`, for Claude Code.
 - **Setup commands:** `install` places the built binary at `~/.local/bin/ccting` without root, with no link, and wires Claude, Codex or Cursor (skill file, MCP entry or both); `uninstall` removes exactly
   what install recorded. `--version` prints the version and the build's commit.
@@ -24,11 +27,11 @@ finished, treat it as a preview.
   `codegraph_callees`, `codegraph_impact`, `codegraph_node`, `codegraph_status`, `codegraph_files`,
   `codegraph_grep`, `codegraph_blast`, `codegraph_orphans`, `codegraph_suspects`. `codegraph_explore` is the one
   listed by default; `CODEGRAPH_MCP_TOOLS` lists others.
-- **The index:** `.codegraph/tessera.db` in each project, in Tessera's own format, built on Moot's PersistenceKit
+- **The index:** `.codegraph/tessera.db` in each project, in Ting's own format, built on Moot's PersistenceKit
   over SQLite. It does not read or write CodeGraph's index.
 - **Worktree indexes:** a git worktree with no index gets one copied from an indexed worktree of the same
   repository on its first call.
-- **One server per machine,** on a local Unix socket, with a separate builder process that builds and syncs
+- **One server per machine,** on a local Unix socket and MCP over HTTP on `127.0.0.1`, with a separate builder process that builds and syncs
   indexes for the server and watches the files of open projects.
 - **The parsing kernel:** CodeGraph's `codegraph-kernel/`, used unchanged under its MIT license, with vendored
   grammars for the languages it lacks.
@@ -36,7 +39,6 @@ finished, treat it as a preview.
 ### Not built yet
 
 - `--help` on `grep`, `blast`, `orphans`, `suspects`, `daemon` and `botlink`.
-- A packaged or signed release.
 
 ### Known gaps
 
