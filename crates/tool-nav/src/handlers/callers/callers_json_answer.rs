@@ -26,13 +26,19 @@ use super::caller_rows::CallerRows;
 /// index` with its did-you-mean note, the completeness `not_found_completeness` judges, and no used files. A found
 /// symbol's completeness is
 /// `callers_completeness` over every definition, the callers listed anywhere in the answer and every collected edge,
-/// cut at `limit` when a list was cut; its used files are the definitions' files then the listed callers' files. A
+/// cut at `limit` when a list was cut; its used files, for the stale test, are the definitions' files then the files of the callers
+/// listed anywhere in the answer. A
 /// failed store read is `Failed` (`tool_failure`).
+///
+/// `shown_files` gets the distinct files in the order the object shows them, first seen first, for the tokens-saved
+/// baseline (server spec rule 25): every definition's file, then the files of the top-level `callers` list. A symbol
+/// not found and a failed read add none.
 pub(crate) fn callers_json_answer(
     project: &IndexedProject,
     args: &Map<String, Value>,
     symbol: &str,
     limit: f64,
+    shown_files: &mut Vec<String>,
 ) -> OneStateAnswer {
     let file = args.get("file").and_then(Value::as_str);
     let matches = find_all_symbols(project, symbol);
@@ -68,6 +74,12 @@ pub(crate) fn callers_json_answer(
     let used = used_records(project, definitions.iter().chain(&shown).map(|node| node.file_path.as_str()));
     if let Some(err) = project.graph().take_error() {
         return OneStateAnswer::Failed(tool_failure(&err.to_string()));
+    }
+    let listed = union.nodes.iter().take(take);
+    for path in definitions.iter().copied().chain(listed).map(|node| &node.file_path) {
+        if !shown_files.contains(path) {
+            shown_files.push(path.clone());
+        }
     }
     let body = callers_json(symbol, file, grouped.filtered_out, note.as_deref(), &collected, &union, limit);
     answer(body, completeness, used)

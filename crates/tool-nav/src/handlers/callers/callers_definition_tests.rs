@@ -15,4 +15,8 @@ fn is_the_forks_definition() {
         serde_json::json!(["symbol"])
     );
     assert_eq!(definition["annotations"]["readOnlyHint"], true);
+    let description = definition["description"].as_str().unwrap();
+    for token in ["[ccting] saved ≈ N tokens (estimate)", "savings_line", "CCTING_TOKENS_SAVED", "savings.jsonl"] {
+        assert!(description.contains(token), "description lacks {token}");
+    }
 }
