@@ -19,10 +19,10 @@
 #   2. Runs 1 to 4 (fork, tessera, tessera, fork). Each run gets its own copy of the clone, HOME and state dir under
 #      run-root/run-<n>, made before its clock starts, and indexes the copy from nothing: the fork with
 #      `node PARITY_WORK/fork/dist/bin/codegraph.js init -y .`, Tessera with `TESSERA_BIN init -y .`. Each side gets
-#      the same settings, under its own names, and no others: HOME, NO_COLOR=1 and DO_NOT_TRACK=1; the fork
-#      CODEGRAPH_STATE_DIR, CODEGRAPH_TELEMETRY=0 and CODEGRAPH_NO_UPDATE_CHECK=1, Tessera CCTING_STATE_DIR,
-#      CCTING_TELEMETRY=0 and CCTING_NO_UPDATE_CHECK=1 and, until Ting 0.2.0 (the pre-0.2.0 bridge: Tessera on this
-#      tree reads CODEGRAPH_STATE_DIR), the same three CODEGRAPH_ ones (tool/fork.sh's and tool/tessera.sh's
+#      the same settings, under its own names, and no others but Tessera's XDG_CONFIG_HOME below: HOME, NO_COLOR=1
+#      and DO_NOT_TRACK=1; the fork CODEGRAPH_STATE_DIR, CODEGRAPH_TELEMETRY=0 and CODEGRAPH_NO_UPDATE_CHECK=1,
+#      Tessera CCTING_STATE_DIR, CCTING_TELEMETRY=0 and CCTING_NO_UPDATE_CHECK=1 and, until Ting 0.2.0 (the
+#      pre-0.2.0 bridge: Tessera on this tree reads CODEGRAPH_STATE_DIR), the same three CODEGRAPH_ ones (tool/fork.sh's and tool/tessera.sh's
 #      sandbox, without their ALLOW_UNSAFE_NODE and BUILDER_EXIT_GRACE_MS: the fork at 4fdda779 refuses only a Node
 #      below 20, and the exit grace tunes the server's builder, left at its default here); every other CODEGRAPH_*,
 #      CCTING_* and TESSERA_* variable, and CODETEAM_SESSION, is removed. Telemetry, Do Not Track and the update check

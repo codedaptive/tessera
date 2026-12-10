@@ -10,7 +10,7 @@
 ///   `corpus` for the mootx01-ce set) naming the answers the difference shows in. The comparer reports a
 ///   difference in a matching answer as KNOWN with the row's reason. No pattern: the row names a known cause but
 ///   excuses nothing yet;
-/// - `json_key`: a top-level key Tessera's JSON answers carry and the fork's lack (the tokens-saved `saved`
+/// - `json-key`: a top-level key Tessera's JSON answers carry and the fork's lack (the tokens-saved `saved`
 ///   object). split_json_key reports a difference as KNOWN with the row's reason when setting that key aside from
 ///   Tessera's answer leaves it equal to the fork's, and the rest of the answer (its stderr and exit lines) is equal.
 ///

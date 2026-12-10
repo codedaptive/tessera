@@ -66,8 +66,9 @@ make_side_dirs() {
 }
 
 # ccting_config <home>: writes <home>/.config/ccting/config.toml holding `savings_line = false`, Ting's off switch for
-# its tokens-saved line (server spec rule 27); parity runs set it (rule 30), so no answer carries the line. Ting reads
-# it under XDG_CONFIG_HOME when that is set, and every Ting launch sets XDG_CONFIG_HOME=<home>/.config beside HOME.
+# its tokens-saved line (server spec rule 27); parity runs set it (rule 30), so no answer carries the line. It sits at
+# ~/.config/ccting/config.toml of the run's HOME, and every Ting launch also sets XDG_CONFIG_HOME=<home>/.config beside
+# HOME, the same folder.
 # For Ting's side only. Fails when the folder or the file cannot be made.
 ccting_config() {
   mkdir -p "$1/.config/ccting" && printf 'savings_line = false\n' >"$1/.config/ccting/config.toml"
