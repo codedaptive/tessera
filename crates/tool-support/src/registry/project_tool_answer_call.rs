@@ -37,7 +37,8 @@ impl ProjectTool {
     /// (`cli_index_root`) replaces root selection and skips only the worktree notice: mismatch detection
     /// still runs on that root and the answer still receives the mismatch. The root is picked in the server's own
     /// data folder (`admit_call_root`) and opened in the call's data folder (`call_data_folder`): `cli_folder` on a
-    /// CLI call, the server's own folder otherwise.
+    /// CLI call, the server's own folder otherwise. Every `answer_call` leaves the open project's graph error slot empty, so
+    /// a store error one `answer_call` met is never reported by a later `answer_call` on the same cached project.
     pub(super) fn answer_call(
         &self,
         call: &ToolCall,
@@ -86,6 +87,9 @@ impl ProjectTool {
                 },
             );
             let partial = !result.is_error && is_partial_index(project);
+            // The open project is cached across calls: emptying its error slot here, failed answers included,
+            // keeps a later call from reporting a store error it did not meet.
+            let _ = project.graph().take_error();
             (result, partial)
         });
         let Some((mut result, partial)) = answered else {

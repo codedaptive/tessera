@@ -12,9 +12,8 @@ impl IndexedProject {
     /// base above it with `LayeredStore::open_reader` over the one below, and the overlay database
     /// (`database_path(overlay_root)`) with `LayeredStore::open_reader` over the top base, as the graph's store. Every
     /// layer's database is at `database_path` of its root (`open_overlay_in` takes a named data folder instead). Its
-    /// reads answer the merged view (except the unlinked-references full-name read,
-    /// `Store::failed_references_with_full_name`, which answers the overlay file alone; status answers on an overlay
-    /// with merged counts, the bottom index's sidecar flag, the overlay file's size and no pending-changes figure).
+    /// reads answer the merged view; status answers on an overlay
+    /// with merged counts, the bottom index's sidecar flag, the overlay file's size and no pending-changes figure.
     /// A second reader on the bottom index serves `layer_ids`, and search reads the bottom index's sidecar, since no
     /// layer has one of its own (search offers the ids of the nodes the layers hold over the bottom index beside its
     /// hits). The search settings take the overlay root's name tokens. The overlay's stat is taken first, as `open`

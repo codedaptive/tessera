@@ -3,6 +3,7 @@ use std::path::Path;
 use std::process::Command;
 use std::sync::Arc;
 
+use ::cli::registry::tool_registry;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::{OpenProjects, ProjectOpener};
 use ::server_core::protocol::{ToolCall, ToolResult};
@@ -285,6 +286,41 @@ fn partial_folder_index_answer_follows_state() {
     writer.finish_index_job(&StoreBatch::default(), &[], 1000).unwrap();
     assert_eq!(writer.write_count().unwrap(), writes + 1);
     assert!(is_partial_index(&p));
+}
+
+#[test]
+fn partial_folder_is_partial_index_leaves_a_pending_error() {
+    let fixture = project(false);
+    let p = fixture.open();
+    p.graph().record_error(::store::StoreError::ReadOnly);
+    is_partial_index(&p);
+    assert!(matches!(p.graph().take_error(), Some(::store::StoreError::ReadOnly)));
+}
+
+#[test]
+fn partial_folder_answer_leaves_no_pending_error() {
+    let fixture = project(false);
+    let opener: ProjectOpener = Arc::new(open_indexed_project);
+    let projects = Arc::new(OpenProjects::new(opener, None));
+    let handle = projects.open_in(fixture.root(), None).unwrap();
+    let call = ToolCall {
+        project_path: fixture.root().to_path_buf(),
+        focus: vec![],
+        args: json!({"symbol": ""}).as_object().unwrap().clone(),
+        anchor: RepoAnchor {
+            launch_dir: fixture.root().to_path_buf(),
+            root: fixture.root().to_path_buf(),
+            common_dir: None,
+        },
+        projects,
+    };
+    ::tool_support::project::with_indexed_project(handle.as_ref(), |p| {
+        p.graph().record_error(::store::StoreError::ReadOnly);
+        let registry = tool_registry();
+        let result = registry.get("codegraph_reachable").unwrap().call(&call).unwrap();
+        assert!(result.is_error, "{:?}", result.content);
+        assert!(p.graph().take_error().is_none());
+    }).unwrap();
 }
 
 fn outside_path(case: &str) {

@@ -52,13 +52,7 @@ pub fn answer_reachable(
         }
     };
     answer_json_in_one_state_caught_up(project, fresh_sync, |project| {
-        let graph = project.graph();
-        let pending = graph.take_error();
-        let sparse = is_partial_index(project);
-        if let Some(error) = pending {
-            graph.record_error(error);
-        }
-        let shape = FolderShape { sparse, has_base: project.has_base() };
+        let shape = FolderShape { sparse: is_partial_index(project), has_base: project.has_base() };
         read_reachable(project, &target, &shape)
     })
 }
