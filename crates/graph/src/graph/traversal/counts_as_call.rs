@@ -1,4 +1,5 @@
-//! `counts_as_call`: whether an edge the caller and callee walks follow makes its source a caller of its target.
+//! `counts_as_call`: whether an edge the caller, callee and call-site walks follow makes its source a caller of
+//! its target.
 
 use ::shared::{Edge, EdgeKind, NodeKind};
 use serde_json::Value;
