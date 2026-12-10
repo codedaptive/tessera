@@ -396,7 +396,7 @@ Source: `crates/cli/src/registry/tool_registry.rs`. It registers sixteen MCP too
 | `files` | `handlers/files/handle_files.rs` | On main. |
 | `status` | `handlers/status/handle_status.rs` | On main. |
 | `grep` | `handlers/grep/grep_tool.rs`, `grep/` | On main (tools-grep). Explore-only surface, listed after `files`. |
-| `blast` | `crates/tool-blast`: `handlers/blast/handle_blast.rs`, `blast_tool.rs`; `blast/`, `focus/`, `render/` | On main (tools-blast). Registered after `grep`, as the fork registers its blast extension after the core tools; listed only when `CODEGRAPH_MCP_TOOLS` names it. |
+| `blast` | `crates/tool-blast`: `handlers/blast/handle_blast.rs`, `blast_tool.rs`; `blast/`, `focus/`, `render/` | On main (tools-blast). Registered after `grep`, as the fork registers its blast extension after the core tools; listed only when `CCTING_MCP_TOOLS` names it. |
 | `orphans` | `crates/tool-orphans`: `handlers/orphans/handle_orphans.rs`, `orphans_tool.rs`; `orphans/`, `parse/`, `io/`, `store/`, `freshness/`, `report/`, `render/` | On main (tools-orphans). Registered after `blast` and before `suspects`, as the third of the `queries` extension's tools. |
 | `suspects` | `crates/tool-suspects`: `handlers/suspects/handle_suspects.rs`, `suspects_tool.rs`; `suspects/` | On main (tools-suspects). Registered after `blast`: the fork loads its extension folders in name order, and suspects is the `resolution` extension's, after `queries`' grep, blast and orphans. |
 | `symbol` | `crates/tool-symbol`: `handlers/xiu_symbol/handle_symbol.rs`, `answer_symbol.rs`, `symbol_tool.rs` | Registered after `suspects`, with no worktree notice (its answer is JSON). |
@@ -544,7 +544,7 @@ Each item says where the difference is recorded.
    `::repo_state::changes_since_index` against the open project's own root and reader (tools-status-changes), with the
    project's ccting.json scan (`load_scan_config(root)`, read for each measurement; S-130) and that function's
    default bound and clock (tools-status-scan-config). Zero counts print as counts; only a measurement that is unavailable or fails prints the
-   fork's unknown text. Auto-sync and Pending sync come with `tools-fresh`. Status prints the fork's `Running CodeGraph` line
+   fork's unknown text. Auto-sync and Pending sync come with `tools-fresh`. Status prints the `Running Ting` line
    with Ting's own workspace version (`v<CARGO_PKG_VERSION> (extraction N)`, S-132; parity maps the version,
    known-differences row 18, and compares the extraction number as is), and each language line carries the fork's
    `(N with symbols)` when its files with symbols differ from its files. The fork's `Index built with` and `Re-index
