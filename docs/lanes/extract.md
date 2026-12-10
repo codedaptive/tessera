@@ -269,6 +269,13 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
   (S-77). A Rust file the walker recovers still gets its macro-body calls (above). Sync reaches it through
   `extract_language_source_with`, and records a deferral the walker fallback does not
   take as a file with no nodes and a `kernel_defer` error (`crates/index/src/index/kernel_error_entry.rs`).
+- **Python recovery cannot restore definitions after an unclosed bracket:** tree-sitter-python recovers an unclosed
+  `[`, `(` or `{` by letting the enclosing `function_definition` absorb the rest of the file. The following `def` lines
+  become loose `identifier` and `call` nodes inside an `ERROR` child, so the walker fallback indexes the definitions
+  before the error and none after it. The enclosing function's span runs to the last line it absorbed. Example:
+  scorecard `incomplete-unparsable-python`, `inventory/stock.py` :30. `low_stock` spans :29-40, and `reorder_list`
+  (:33) and `find_item` (:37) are not indexed, with their edges. The fork's wasm parse gives the same tree. Tessera
+  does not scan the text for them.
 - **A script block deferred inside a component:** for Svelte, Vue and Astro, `sfc/extract_script_block.rs` turns the
   refusal into a warning (no code) naming the language and the kernel's message, and the block gives no nodes. Razor
   calls `extract_file` itself (`sfc/razor/razor_block_refs.rs`): a declined C# block gives no references and a warning
