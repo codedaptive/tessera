@@ -13,7 +13,9 @@ use ::server_core::protocol::{FreshSync, ToolResult};
 use ::shared::{FileRecord, Language};
 use ::source_files::detect_language;
 use ::tool_support::handlers::required_string;
-use ::tool_support::handlers::xiu::{bytes_hash, catch_up, indexes_path, is_stale, root_relative, NOT_INDEXED};
+use ::tool_support::handlers::xiu::{
+    bytes_hash, catch_up, files_json, indexes_path, is_stale, root_relative, NOT_INDEXED,
+};
 use ::tool_support::project::IndexedProject;
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
@@ -29,8 +31,9 @@ type OnDisk = (PathBuf, String, Vec<u8>);
 /// content) is other than Rust or Python answers `unsupported` with no catch-up (rule 57). Otherwise a stale file is
 /// caught up once when `fresh_sync` is lent (rule 36) and read again after it, answering as `answer_missing` when it
 /// is gone; still stale, it answers `stale: true` with its disk hash and no imports, and a fresh file answers each
-/// import statement of its content. The hash and the statements come from one read, the last one taken. Each answer
-/// but the miss carries the index state it is given in.
+/// import statement of its content. The hash and the statements come from one read, the last one taken. The
+/// `not_indexed`, stale and fresh answers, which read the file's bytes, end with `files` (`files_json` of the file);
+/// the misses and `unsupported` carry none. Each answer but the miss carries the index state it is given in.
 pub fn answer_imports(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -49,7 +52,8 @@ pub fn answer_imports(
     };
     let record = project.graph().store().file_by_path(&rel).ok().flatten();
     if record.is_none() && !indexes_path(root, &rel) {
-        return in_one_state(project, imports_json(&rel, Some(&bytes_hash(&bytes)), false, Some(NOT_INDEXED), &[]));
+        let value = imports_json(&rel, Some(&bytes_hash(&bytes)), false, Some(NOT_INDEXED), &[]);
+        return in_one_state(project, with_files(project, value, &rel));
     }
     let language = match &record {
         Some(record) => record.language,
@@ -88,7 +92,14 @@ fn read_imports(
         },
         None => Vec::new(),
     };
-    in_one_state(project, imports_json(&rel, Some(&bytes_hash(&bytes)), stale, None, &found))
+    let value = imports_json(&rel, Some(&bytes_hash(&bytes)), stale, None, &found);
+    in_one_state(project, with_files(project, value, &rel))
+}
+
+/// `value`, the answer for the on-disk file `rel`, ending with `files`: `files_json` of `rel` (rule 57).
+fn with_files(project: &IndexedProject, mut value: Value, rel: &str) -> Value {
+    value["files"] = files_json(project, &[rel]);
+    value
 }
 
 /// The real path of `file` inside `root`, its path relative to the canonical root in the index's `/`-separated

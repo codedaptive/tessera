@@ -10,7 +10,7 @@ use ::resolve_base::store_context::StoreContext;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolResult;
 use ::source_files::detect_language;
-use ::tool_support::handlers::xiu::{bytes_hash, indexes_path};
+use ::tool_support::handlers::xiu::{bytes_hash, files_json, indexes_path};
 use ::tool_support::handlers::{answer_json_in_one_state, required_string, OneStateAnswer};
 use ::tool_support::project::IndexedProject;
 use ::shared::Language;
@@ -22,8 +22,9 @@ use serde_json::{json, Map, Value};
 /// answers `not_found` with the file as asked. Otherwise
 /// the answer names the file by its index key, with the hash of its disk bytes (null when it is not on disk), read in
 /// one state of the index: a file on disk that the index reads, or that Tessera would index, as another language
-/// answers `not_found`; any other file answers `module_path_json` of `module_path` over the index and the disk. The
-/// answer reads `mod` declarations from disk, the indexed files and an indexed file's language from the store (an
+/// answers `not_found`; any other file answers `module_path_json` of `module_path` over the index and the disk. An
+/// answer for a file on disk ends with `files`, `files_json` of the file in the same state; the others carry no
+/// `files`, having read no bytes. The answer reads `mod` declarations from disk, the indexed files and an indexed file's language from the store (an
 /// unindexed file's language from its name and, for a Shopify theme's JSON, the theme's files on disk), and does
 /// not catch a stale file up.
 pub fn answer_module_path(project: &IndexedProject, args: &Map<String, Value>) -> ToolResult {
@@ -50,7 +51,7 @@ pub fn answer_module_path(project: &IndexedProject, args: &Map<String, Value>) -
         .and_then(|path| std::fs::read(path).ok())
         .map(|bytes| bytes_hash(&bytes));
     answer_json_in_one_state(project, |project| {
-        let value = match other_language(project, &rel, language, hash.is_some()) {
+        let mut value = match other_language(project, &rel, language, hash.is_some()) {
             Some(words) => {
                 let mut value = module_path_json(&rel, hash.as_deref(), language, None);
                 value["not_found"] = json!(words);
@@ -61,6 +62,9 @@ pub fn answer_module_path(project: &IndexedProject, args: &Map<String, Value>) -
                 module_path_json(&rel, hash.as_deref(), language, module_path(&context, &rel, language).as_ref())
             }
         };
+        if hash.is_some() {
+            value["files"] = files_json(project, &[&rel]);
+        }
         OneStateAnswer::Answer {
             body: serde_json::to_string_pretty(&value).unwrap_or_default(),
             tail: String::new(),
