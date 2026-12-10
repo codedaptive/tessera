@@ -42,9 +42,11 @@ struct Walk<'a, 'progress, 'stats> {
 
 /// The fork's `scanDirectoryWalk`: the source files below `root`, each folder's `.gitignore` applying to everything
 /// below it (the root's is in `build_default_ignore_with`, with the defaults and the rule files `vcs` names, so a
-/// negation there overrides one), plus the
-/// project's `exclude` from the root; `.git` and the index folders `config.index_folder` names are never entered;
-/// symlinks are followed, each real folder once. The final `include` union adds no progress events, accepted-count
+/// negation there overrides one), plus the project's `exclude` from the root; `.git` and the index folders
+/// `config.index_folder` names are never entered; symlinks are followed, each real folder once. Inside an embedded
+/// repo the walk applies the same rules as anywhere below the root (the root's matcher and every folder's
+/// `.gitignore` above it, plus `exclude`), as the fork's walk does (fork index.ts:2005-2135), while git's side judges
+/// such a repo's files by its own rules. The final `include` union adds no progress events, accepted-count
 /// increments or extension tallies: the fork performs this union outside its walk loop, unlike the git-side
 /// includes. The ignored tally is taken after the union (`count_unheld_ignored`), so a path the union re-admits is
 /// not counted as ignored.

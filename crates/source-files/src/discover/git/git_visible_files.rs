@@ -19,17 +19,20 @@ use ccvcslib::Vcs;
 
 /// The fork's `getGitVisibleFiles`: tracked files (git lists them whatever `.gitignore` says) and untracked-not-ignored
 /// ones (git applies every level's `.gitignore` to those; embedded repos entered), filtered by `ScopeIgnore` (whose
-/// root matcher reads only the root's `.gitignore`) so the built-in defaults apply to tracked files too and files
-/// inside an embedded repo answer to that repo's rules; then the files `include` forces in, every listing asked of
-/// `vcs`. Listed paths with a `.git` part or a part that is `.codegraph`, starts with `.codegraph-` or is the index
-/// folder `config.index_folder` names are left out (tracked ones too). `None` when `vcs` does not know `root`, when
-/// the repo above `root` ignores it, or when a listing fails: the caller walks the directory.
+/// root matcher reads the root's `.gitignore`, `info/exclude` and `core.excludesFile`) so the built-in defaults apply
+/// to tracked files too and files inside an embedded repo answer to that repo's rules; then the files `include` forces
+/// in, every listing asked of `vcs`. Listed paths with a `.git` part or a part that is `.codegraph`, starts with
+/// `.codegraph-` or is the index folder `config.index_folder` names are left out (tracked ones too). `None` when `vcs`
+/// does not know `root`, when the repo above `root` ignores it, or when a listing fails: the caller walks the
+/// directory.
 /// With `ignored`, adds the number of ignored paths the index does not hold, counted as the directory walk counts
 /// them, from the root repo's ignored listing (the one `build_scope_ignore_with` already took), each embedded repo's
 /// ignored listing (its entries prefixed with the repo's path) and the listed files `ScopeIgnore` drops, so ignored
-/// untracked paths inside an embedded repo or submodule count as the walk counts them, except that the walk also
-/// counts a path there that a root rule matches (here only the defaults and that repo's rules judge it), and git's
-/// listing for that repo applies its own `info/exclude` and `core.excludesFile`, which the walk does not read there.
+/// untracked paths inside an embedded repo or submodule count as the walk counts them, with one split, the fork's
+/// own: there the walk also counts a path a root rule matches, and git's listing applies that repo's own
+/// `info/exclude` and the `core.excludesFile` git resolves there, while the walk reads the root's (the same file
+/// unless that repo sets its own). The fork's walk keeps the root's rules inside a child (fork index.ts:2005-2135),
+/// and its git side judges the child by its own rules (fork :682-686, :1155-1158).
 pub(in crate::discover) fn git_visible_files(
     vcs: &dyn Vcs,
     root: &Path,

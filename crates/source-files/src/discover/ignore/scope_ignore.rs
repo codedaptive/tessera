@@ -9,7 +9,8 @@ use crate::discover::DefaultIgnore;
 /// git reports as ignored; paths inside an embedded repo get that repo's own matcher, since the parent's `.gitignore`
 /// hides a child repo from git, not from the index. Shared by the git scan and anything that prunes folders (a
 /// watcher), so they apply the same rules; the directory walk applies each folder's own `.gitignore`, which this
-/// matcher does not read, so on a walk root the scopes can differ.
+/// matcher does not read, and inside an embedded repo the root's rules rather than that repo's own (fork
+/// index.ts:2005-2135), so on a walk root the scopes can differ.
 pub struct ScopeIgnore {
     /// Built-in defaults, root `.gitignore`, `.git/info/exclude`, `core.excludesFile`.
     pub(in crate::discover) root_matcher: DefaultIgnore,

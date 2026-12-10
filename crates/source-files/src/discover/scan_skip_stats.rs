@@ -14,6 +14,8 @@ pub struct ScanSkipStats {
     /// `info/exclude` and `core.excludesFile`, or the project's `exclude`. A folder matched as a folder counts once,
     /// with nothing below it counted. `.git`, index folders and broken symlinks never count, nor does a path the
     /// index holds after all (`include`, `include_ignored`). On a root git lists, the root repo's and each
-    /// embedded repo's or submodule's ignored listing is read.
+    /// embedded repo's or submodule's ignored listing is read. Inside an embedded repo the walk also counts a path a
+    /// root rule matches, while git counts what that repo's own rules match: the fork's split (fork
+    /// index.ts:2005-2135 for the walk, :682-686 and :1155-1158 for git).
     pub ignored_paths: usize,
 }

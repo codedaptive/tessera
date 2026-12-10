@@ -17,8 +17,10 @@ use shared::git::default_vcs;
 /// `is_source_file` with a nonempty `path.extname` (ignored or excluded files do not contribute), and
 /// `ignored_paths`, the paths left out because something ignores or excludes them, a folder matched whole counting
 /// once. On a root git lists, the walk's count is matched, embedded repos and submodules included (each repo's ignored
-/// listing is read), except inside an embedded repo: the walk also counts a path a root rule matches, which git does
-/// not, and git also applies that repo's own `info/exclude` and `core.excludesFile`, which the walk does not.
+/// listing is read), except inside an embedded repo: the walk also counts a path a root rule matches, and git applies
+/// that repo's own `info/exclude` and the `core.excludesFile` git resolves there (the walk reads the root's, the same
+/// file unless that repo sets its own). This split is the fork's (fork index.ts:2005-2135 for the walk, :682-686 and
+/// :1155-1158 for git).
 /// To match the fork's loop boundary, the fallback's final `include` union adds no progress events or counts;
 /// a file accepted during the walk is still reported there. Git-side includes are part of the acceptance loop.
 pub fn scan_directory_with_options(
