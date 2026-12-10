@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/tools/jin.toml",
+      "file": "crates/tessera/tests/sync/jin.toml",
       "fresh": null,
-      "id": "tessera-tools",
+      "id": "tessera-sync",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,7 +26,7 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "tools",
+        "sync",
         "--",
         "--skip",
         "unit::"
@@ -35,16 +35,16 @@
       "starts": null,
       "tools": []
     },
-    "definition_hash": "c7182ba252a6e8ccef4d9f1f76f9b122f732e63b564ae2a9309abb63f71ea95e",
-    "id": "tessera-tools",
+    "definition_hash": "f71781f1fa49ecb0bb61a88a35e79876c1d64a3d442b7d066eb79223633fa22e",
+    "id": "tessera-sync",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "2e276e562f34f19b1bd71bdde02a1b2a0bd52a363ec3a63b65587d58f38f2f38",
-    "before": "2e276e562f34f19b1bd71bdde02a1b2a0bd52a363ec3a63b65587d58f38f2f38",
+    "after": "d304472ff4b3e7a8916a8758af0b4968c461f08b02b0263d267eb8b65f2585b9",
+    "before": "d304472ff4b3e7a8916a8758af0b4968c461f08b02b0263d267eb8b65f2585b9",
     "clean": true,
-    "commit": "ce7483279b3063d1238e1b9e1a7ff37400f4e00f",
+    "commit": "68f46c18f67e670489f5cc325a3c5e2a68ccc7fe",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -12913,24 +12913,24 @@
       "crates/tessera/tests/cli/masked_status_json.rs": "b732a08662c645c6e4914250280deaf882e3ac90004a6e09b83842724826bd41",
       "crates/tessera/tests/cli/masked_status_text.rs": "e3130051582c663315c1c53ea336e63a05007c194ef22283bb51a40fab1c8941",
       "crates/tessera/tests/cli/nav_through_server.rs": "21232da9480ad00f4504b0861a42ff2cc0e6f9d342c29fab507d87ed8d344224",
-      "crates/tessera/tests/cli/no_cli_index_open.rs": "bda348247ae8ce947419f1d4cc7334dc78f74ba266b3c6b4dead6efc1ee2bba2",
-      "crates/tessera/tests/cli/partial_answer_sign.rs": "bed6d433a950b257223224489bf1191a65657e699fc8d3c1733377e4aa61a1ac",
+      "crates/tessera/tests/cli/no_cli_index_open.rs": "0567b23f01365bee35220ca9d7b666ccff03b87a46dbe1cb5ac8a24f96b1613d",
+      "crates/tessera/tests/cli/partial_answer_sign.rs": "a8482feef7c29892a822b95d8dcf184fdb47e18167a62dd29cfbfae11f7377fb",
       "crates/tessera/tests/cli/process_slot.rs": "e21405b10ed1fa5c0f6c16aff729d88b7adb7adf4082e493e12ca17407e421f9",
       "crates/tessera/tests/cli/process_slot_tests.rs": "0ef25f3fd820fbd52837d7b41defe6fb5b02c3ae68baf4e4586ecde851aa4106",
       "crates/tessera/tests/cli/project_register.rs": "32b94a9d7fd5e863ddcc7f0605c4250046835d896d9ecef4478363053436eda0",
       "crates/tessera/tests/cli/project_register_base_check.rs": "2a164db2b133bde4713f50ea789fbf11667f56472f1bd62aadbf48d65dfbb4bd",
       "crates/tessera/tests/cli/project_register_command.rs": "fc7a900a2e8f3d64d36bcb3a57f3e41c36f84b12f065f2f4f1e787aeee5a6309",
       "crates/tessera/tests/cli/project_seed.rs": "2539e1d73d338964c4f42e3b2675142d6990e07ef2048e47751cf1a80d11737b",
-      "crates/tessera/tests/cli/prompt_hook_quiet.rs": "a0d4f2d632e7aea1d9aaa58a70f0ebe1ed4e4a7920f7599e21b2728712bc1fb4",
+      "crates/tessera/tests/cli/prompt_hook_quiet.rs": "2333f45706c753586252cc14e650d0a8e804ec5d210866602b377201acb0e333",
       "crates/tessera/tests/cli/repo.rs": "017a4dc3a98e4e1ef6a367aab14f0c9a5267c9b943397ffbd74565da3fc2366c",
       "crates/tessera/tests/cli/routed_tool_commands.rs": "44790313565a2daba49b732281308d7aef0c9526271777d0fb6296cd12346131",
-      "crates/tessera/tests/cli/server_answered_commands.rs": "537b8e5c894b79a39d59a1b1b4009defa58cda014fe055a57425294c2539c2af",
+      "crates/tessera/tests/cli/server_answered_commands.rs": "9f6ce95f639688e1097541ae83152fc996e8466ddd9fb799d30c4cbc3486bcc3",
       "crates/tessera/tests/cli/server_index_walk.rs": "49df40679190385fbaedc5f5dc958f63ffd4cb26d45c015eb8661f50708e34e0",
       "crates/tessera/tests/cli/settle_index.rs": "559d8b13785db7dece280d48d3e58638adafd15c4b34e46131fba6d6ed176cb3",
       "crates/tessera/tests/cli/symbol_folder_line.rs": "8ca854c62003ca4faa7898ec9365471f2c2c29f07a10cd2cb5060c402e1c45c9",
       "crates/tessera/tests/cli/tool_form_commands.rs": "2cfaa527740ed9ac5469e3b59761f7b0e881562d8473552705a6a1312f218124",
       "crates/tessera/tests/cli/wait_for_catch_up.rs": "3f8ef8db70d76cc19749c5b91d6063256bbecd984f2cc5faac2ef5ef28fd537b",
-      "crates/tessera/tests/cli/xiu_commands.rs": "e0cb9ad4b0a191471a1dd1da076d43ea7569fb8f142cc95ab454f8e486dc51b9",
+      "crates/tessera/tests/cli/xiu_commands.rs": "0b07ce29dcef5ce1c58bc49f77d5f56d30b3948bbf4267dbf81e8319aad2b4f8",
       "crates/tessera/tests/parity/README.md": "dacdb79c007ef51968d07afa99f41b52ba74594b192e3ec19f80a8ed41317477",
       "crates/tessera/tests/parity/answer_json.rs": "f10af8cbaf402fd62ec2715033a3404c5440517e41eca71afeff3e5bb5a4f1a1",
       "crates/tessera/tests/parity/answer_json_tests.rs": "8101d85acc517232d3cef4bde609bd5ebf6060f1c79e09ac0082e1b28e8a915d",
@@ -14092,7 +14092,7 @@
       "crates/tessera/tests/server/botlink_starts_server.rs": "6cbc11173f761ab4c5e92debddfd0ad8d83e471718f8d94692c3b42f34db5ec3",
       "crates/tessera/tests/server/builder_fresh_sync_paths.rs": "78aa1fc12322ce80f0ddfa6963566ec9ac7ea26380e0dd7eddcf4afef920d74b",
       "crates/tessera/tests/server/checkpoint_cli.rs": "f04b6cc5132b01725786d8594c83c7954eff0ba8d5ac57dcaddaf9e339d951ce",
-      "crates/tessera/tests/server/cli_codegraph_dir.rs": "dd807a10665170b1e0d35df7db6187f6b8df43c07b6721df315e4a290b9855cb",
+      "crates/tessera/tests/server/cli_codegraph_dir.rs": "cead5a8da35b0dd9e261b4f5dafcf30adeccc1c73f1e31b0070bee02d6dad8c8",
       "crates/tessera/tests/server/cli_command_first_open_sync.rs": "97a08bae1cd2ed456022ed99e509da7ce58f22f3ea1b7813edd0f49c199e23cb",
       "crates/tessera/tests/server/cut_short_callers.rs": "4d9b6b48b603459338591f179bf552c680c23edfbebff09056e0a10ef1c4e2b6",
       "crates/tessera/tests/server/daemon_start_hello.rs": "577c45bac1949efb6f70afb2b68a611f5e6268a7ea20ac38b8ecbde7bff708ed",
@@ -16536,10 +16536,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "c9659340222b91d1",
+  "id": "f1d01390376fb08b",
   "log": {
-    "chars": 62706,
-    "hash": "1c7de00bd4ed017c3a14251b7bb50a30eb79ec9dc69c75ea03e23fa4876310e1"
+    "chars": 61326,
+    "hash": "513e3fe76dfed9944dba8057c769a6c0614c577e46778aeeaaa2bfb291595013"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16549,26 +16549,27 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "14ed5654aaf06015e579b47d587f16d8efb0ffb57a82dae44621fd0cd27b3f60",
+  "signature": "47f946b3e9e3138cee1f0099876feb48469ce98eb624f853f2b0bb489c22dec3",
   "tests": {
-    "earlier_list": "7d0f19b736db8f4a",
+    "earlier_list": "136b24e6d58b2122",
     "failed": 0,
     "failures": [],
-    "list": "7d0f19b736db8f4a",
+    "list": "136b24e6d58b2122",
     "missing": [],
-    "passed": 643,
-    "skipped": 2,
+    "passed": 453,
+    "skipped": 3,
     "skipped_names": [
-      "search_rank_timing::rit_search_nodes_at_twenty_thousand_nodes",
-      "search_sidecar::measure_rebuild_and_replace_at_twenty_thousand_nodes"
+      "builder_process::rit_builder_child",
+      "builder_service::rit_second_process",
+      "freshness_killed_jobs::child_index_job"
     ]
   },
   "time": {
-    "build_seconds": 9.54,
-    "cpu_seconds": 58.9,
+    "build_seconds": 14.83,
+    "cpu_seconds": 70.09,
     "load": null,
-    "started_ms": 1796868462855,
-    "wall_seconds": 32.342817375
+    "started_ms": 1796871600809,
+    "wall_seconds": 50.299744333
   },
   "tools": {
     "cargo": "1.100.1",
