@@ -5,7 +5,7 @@ use ::repo_state::git::temp_dir;
 use crate::WatchProbe;
 
 fn no_watch() -> WatchOptions {
-    let env = HashMap::from([("CODEGRAPH_NO_WATCH".to_string(), "1".to_string())]);
+    let env = HashMap::from([("CCTING_NO_WATCH".to_string(), "1".to_string())]);
     WatchOptions { probe: WatchProbe { env: Some(env), is_wsl: Some(false) }, ..WatchOptions::default() }
 }
 
@@ -13,7 +13,7 @@ fn no_watch() -> WatchOptions {
 fn the_watch_policy_can_refuse_a_start() {
     let root = temp_dir("start-disabled");
     let started = FileWatcher::start(&root, no_watch(), |_| {});
-    assert_eq!(started.err(), Some(WatchStartError::Disabled("CODEGRAPH_NO_WATCH=1 is set".into())));
+    assert_eq!(started.err(), Some(WatchStartError::Disabled("CCTING_NO_WATCH=1 is set".into())));
 }
 
 #[test]

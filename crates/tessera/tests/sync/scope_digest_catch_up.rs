@@ -6,6 +6,7 @@ use std::path::Path;
 use ::index::overlay::sync_base;
 use ::index::{index_repo, IndexOptions, NoSearchSink, SCOPE_DIGEST_KEY};
 use ::repo_state::{GitVcs, Vcs};
+use ::source_files::PROJECT_CONFIG_FILENAME;
 use ::store::{location::database_path, Store};
 
 use crate::support::{git, snapshot, temp_tree, write};
@@ -95,34 +96,36 @@ fn zit_scope_digest_tracked_root_ignore_edit() {
 
 #[test]
 fn zit_scope_digest_bytes_are_pinned() {
+    // bridge until 0.2.0 publishes: source-files still names the old config file.
+    let label = if PROJECT_CONFIG_FILENAME == "codegraph.json" { "codegraph.json" } else { "ccting.json" };
     let cases = [
         (
             "plain root",
             false,
             false,
             "own\n",
-            "codegraph.json\0absent\0.gitignore\0absent\0rule\x004\0own\nrule\x007\0global\n",
+            format!("{label}\0absent\0.gitignore\0absent\0rule\x004\0own\nrule\x007\0global\n"),
         ),
         (
             "linked, different excludes",
             true,
             false,
             "own\n",
-            "codegraph.json\0absent\0.gitignore\0absent\0rule\x004\0own\nrule\x007\0global\ncommon-exclude\x005\0main\n",
+            format!("{label}\0absent\0.gitignore\0absent\0rule\x004\0own\nrule\x007\0global\ncommon-exclude\x005\0main\n"),
         ),
         (
             "linked, identical excludes",
             true,
             false,
             "main\n",
-            "codegraph.json\0absent\0.gitignore\0absent\0rule\x005\0main\nrule\x007\0global\n",
+            format!("{label}\0absent\0.gitignore\0absent\0rule\x005\0main\nrule\x007\0global\n"),
         ),
         (
             "subfolder root",
             false,
             true,
             "main\n",
-            "codegraph.json\0absent\0.gitignore\0absent\0rule\x007\0global\ncommon-exclude\x005\0main\n",
+            format!("{label}\0absent\0.gitignore\0absent\0rule\x007\0global\ncommon-exclude\x005\0main\n"),
         ),
     ];
     for (name, linked, subfolder, own, framed) in cases {
@@ -153,7 +156,7 @@ fn zit_scope_digest_bytes_are_pinned() {
         let result = index_repo(&root, &store, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None)
             .unwrap_or_else(|error| panic!("{name}: index_repo failed: {error}"));
         assert!(result.success, "{name}: {result:?}");
-        assert_eq!(store.metadata(SCOPE_DIGEST_KEY).unwrap().unwrap(), ::source_files::hash_content(framed), "{name}");
+        assert_eq!(store.metadata(SCOPE_DIGEST_KEY).unwrap().unwrap(), ::source_files::hash_content(&framed), "{name}");
     }
 }
 

@@ -121,7 +121,7 @@ fn ready_root(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool
             return already();
         }
         return Err(Err(WatchSyncError::Failed(format!(
-            "{} is not a CodeGraph index; init left it untouched",
+            "{} is not a Ting index; init left it untouched",
             db_path.display()
         ))));
     }

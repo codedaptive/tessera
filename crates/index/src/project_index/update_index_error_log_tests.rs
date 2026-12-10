@@ -27,7 +27,7 @@ fn groups_hard_errors_in_discovery_order_and_drops_stale_logs_on_clean_runs() {
         error(Some("c.py"), Severity::Warning, "parse_error", "warning")], 3);
     update_index_error_log(&tmp.path, &r, 0).unwrap();
     assert_eq!(std::fs::read_to_string(tmp.join("errors.log")).unwrap(),
-        "CodeGraph Error Log - 1970-01-01T00:00:00.000Z\n2 files with errors\n\nb.py: first\nb.py: third\na.py: second\nproject error\n");
+        "Ting Error Log - 1970-01-01T00:00:00.000Z\n2 files with errors\n\nb.py: first\nb.py: third\na.py: second\nproject error\n");
     update_index_error_log(&tmp.path, &result(vec![], 0), 0).unwrap();
     assert!(!tmp.join("errors.log").exists());
 }
@@ -54,7 +54,7 @@ fn a_failed_run_with_hard_errors_still_writes_its_log() {
     let r = IndexResult { success: false, files_indexed: 0, ..result(vec![error(Some("a.py"), Severity::Error, "read_error", "boom")], 1) };
     update_index_error_log(&tmp.path, &r, 0).unwrap();
     assert_eq!(std::fs::read_to_string(tmp.join("errors.log")).unwrap(),
-        "CodeGraph Error Log - 1970-01-01T00:00:00.000Z\n1 files with errors\n\na.py: boom\n");
+        "Ting Error Log - 1970-01-01T00:00:00.000Z\n1 files with errors\n\na.py: boom\n");
 }
 #[test]
 fn the_header_stamps_the_run_time_as_iso_utc_with_milliseconds() {
@@ -62,7 +62,7 @@ fn the_header_stamps_the_run_time_as_iso_utc_with_milliseconds() {
     let r = result(vec![error(Some("a.py"), Severity::Error, "read_error", "boom")], 1);
     update_index_error_log(&tmp.path, &r, 1_700_000_000_123).unwrap();
     assert!(std::fs::read_to_string(tmp.join("errors.log")).unwrap()
-        .starts_with("CodeGraph Error Log - 2023-11-14T22:13:20.123Z\n"));
+        .starts_with("Ting Error Log - 2023-11-14T22:13:20.123Z\n"));
 }
 #[test]
 fn an_empty_file_path_counts_as_no_file_and_its_message_follows_the_grouped_files() {
@@ -71,5 +71,5 @@ fn an_empty_file_path_counts_as_no_file_and_its_message_follows_the_grouped_file
         error(Some("a.py"), Severity::Error, "read_error", "x")], 2);
     update_index_error_log(&tmp.path, &r, 0).unwrap();
     assert_eq!(std::fs::read_to_string(tmp.join("errors.log")).unwrap(),
-        "CodeGraph Error Log - 1970-01-01T00:00:00.000Z\n1 files with errors\n\na.py: x\nempty path\n");
+        "Ting Error Log - 1970-01-01T00:00:00.000Z\n1 files with errors\n\na.py: x\nempty path\n");
 }

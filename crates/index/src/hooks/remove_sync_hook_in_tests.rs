@@ -26,17 +26,32 @@ fn keeps_user_content_when_the_hook_is_shared() {
     install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
     remove_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
     assert_eq!(read(&hooks.join("post-commit")), "#!/bin/sh\necho mine\n");
+
+    for (input, expected) in [
+        (
+            format!("#!/bin/sh\n# >>> ccting sync hook >>>\nccting sync\n# <<< ccting sync hook <<<\n\n# >>> codegraph sync hook >>>\n# codegraph-root: {}\ncodegraph sync\n# <<< codegraph sync hook <<<\n", root.display()),
+            format!("#!/bin/sh\n# >>> codegraph sync hook >>>\n# codegraph-root: {}\ncodegraph sync\n# <<< codegraph sync hook <<<\n", root.display()),
+        ),
+        (
+            "#!/bin/sh\n# >>> ccting sync hook >>>\nccting sync\n# <<< ccting sync hook <<<\n\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\n".to_string(),
+            "#!/bin/sh\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\n".to_string(),
+        ),
+    ] {
+        std::fs::write(hooks.join("post-commit"), input).unwrap();
+        remove_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
+        assert_eq!(read(&hooks.join("post-commit")), expected);
+    }
 }
 
 #[test]
-fn remove_takes_out_an_older_block_of_its_own_tree() {
-    let root = temp_dir("remove-older-block");
+fn remove_takes_out_a_rootless_block_of_its_own_tree() {
+    let root = temp_dir("remove-rootless-block");
     let vcs = repo_vcs(root.to_path_buf());
     let hooks = root.join(".git/hooks");
     std::fs::create_dir_all(&hooks).unwrap();
     std::fs::write(
         hooks.join("post-commit"),
-        "#!/bin/sh\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\necho mine\n",
+        "#!/bin/sh\n# >>> ccting sync hook >>>\nccting sync\n# <<< ccting sync hook <<<\necho mine\n",
     ).unwrap();
     let result = remove_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
     assert_eq!(result.installed, vec![GitHookName::PostCommit]);
@@ -53,13 +68,13 @@ fn removes_only_its_own_roots_block() {
     install_sync_hook_in(&vcs, &top, Some(hooks.clone()), &[GitHookName::PostCommit]);
     install_sync_hook_in(&vcs, &app, Some(hooks.clone()), &[GitHookName::PostCommit]);
     let file = hooks.join("post-commit");
-    assert_eq!(read(&file).matches("# >>> codegraph sync hook >>>").count(), 2);
+    assert_eq!(read(&file).matches("# >>> ccting sync hook >>>").count(), 2);
     let result = remove_sync_hook_in(&vcs, &app, Some(hooks), &[GitHookName::PostCommit]);
     assert_eq!(result.installed, vec![GitHookName::PostCommit]);
     let text = read(&file);
-    assert_eq!(text.matches("# >>> codegraph sync hook >>>").count(), 1);
-    assert!(text.contains(&format!("# codegraph-root: {}\n", top.display())));
-    assert!(!text.contains(&format!("# codegraph-root: {}\n", app.display())));
+    assert_eq!(text.matches("# >>> ccting sync hook >>>").count(), 1);
+    assert!(text.contains(&format!("# ccting-root: {}\n", top.display())));
+    assert!(!text.contains(&format!("# ccting-root: {}\n", app.display())));
 }
 
 #[test]

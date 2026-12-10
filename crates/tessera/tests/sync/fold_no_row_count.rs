@@ -5,6 +5,7 @@ use std::time::Duration;
 use ::index::overlay::{sync_base, FOLD_IN_KEY};
 use ::index::{build_project_index, indexed_dirty_paths, IndexOptions, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::GitVcs;
+use ::store::location::DEFAULT_CODEGRAPH_DIR;
 use ::store::{location::database_path, IndexCompletion, Store};
 
 use crate::support::{git, temp_tree, write, TempTree};
@@ -30,8 +31,14 @@ fn built_tree(name: &str, dirty: bool, vcs: &GitVcs) -> (TempTree, Store) {
     let opts = IndexOptions { threads: 1, files_per_batch: 1, resolve: false, git: Some(vcs), ..IndexOptions::default() };
     let db = database_path(root);
     assert!(build_project_index(root, &db, &opts, Duration::ZERO, &mut |_| {}, None).unwrap().success);
+    // bridge until 0.2.0 publishes: the old standard shows its own file, the new shows nothing.
+    let ignore = std::fs::read_to_string(root.join(DEFAULT_CODEGRAPH_DIR).join(".gitignore")).unwrap();
     let status = git(root, &["status", "--porcelain", "--untracked-files=all"]);
-    assert!(status.lines().any(|line| line == "?? .codegraph/.gitignore"), "{status}");
+    if ignore.lines().any(|line| line == "!.gitignore") {
+        assert!(status.lines().any(|line| line == format!("?? {DEFAULT_CODEGRAPH_DIR}/.gitignore")), "{status}");
+    } else {
+        assert!(!status.lines().any(|line| line.contains(&format!("{DEFAULT_CODEGRAPH_DIR}/"))), "{status}");
+    }
     let store = Store::open_writer(&db).unwrap();
     (tree, store)
 }

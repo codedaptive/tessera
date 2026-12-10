@@ -52,7 +52,7 @@ mod integration {
         let (shared, _) = idle_shared_with("rehold-racing-hold", |options| {
             options.timing.open_wait = Duration::ZERO;
             options.env = Arc::new(move |name| {
-                if name == "CODEGRAPH_NO_AUTO_SEED" && to_seen.get().is_none() {
+                if name == "CCTING_NO_AUTO_SEED" && to_seen.get().is_none() {
                     if let Some(shared) = to_shared.get().and_then(Weak::upgrade) {
                         let answer = hold_root(&shared, &to_root, None);
                         let open = shared.lock().queue.state().waiting.iter().any(|job| job.kind == JobKind::Open && job.root == to_key);
@@ -93,7 +93,7 @@ mod integration {
         let (entered, observed) = mpsc::channel();
         let (shared, _) = idle_shared_with("rehold-no-queue-order", |options| {
             options.env = Arc::new(move |name| {
-                if name == "CODEGRAPH_NO_AUTO_SEED" {
+                if name == "CCTING_NO_AUTO_SEED" {
                     entered.send(()).unwrap();
                     return Some("1".into());
                 }
@@ -136,7 +136,7 @@ mod integration {
         let key = root.to_string_lossy().into_owned();
         let (shared, _) = idle_shared_with("rehold-overlay-no-seed", |options| {
             options.timing.open_wait = Duration::ZERO;
-            options.env = Arc::new(|name| (name == "CODEGRAPH_NO_AUTO_SEED").then(|| "1".into()));
+            options.env = Arc::new(|name| (name == "CCTING_NO_AUTO_SEED").then(|| "1".into()));
         });
         close_index(&shared, &root);
         register_project(&shared.options.state_dir, &root, &RegisterOptions {

@@ -38,7 +38,7 @@ use ::store::StoreError;
 /// `cancel` stops after the file being handed over, and the files being extracted stop at their next check point
 /// (one handed over after that is recorded `Failed` with a `kernel_cancelled` error; results not handed over are
 /// dropped): what was written stays written, resolution does not run, and the result says `cancelled`. An absent scan uses
-/// zero-config settings here; only project entry points load `codegraph.json`.
+/// zero-config settings here; only project entry points load `ccting.json`.
 ///
 /// Around the writes: with `options.git`, the git state is begun before discovery; whether the store is fresh is read
 /// before the git state is begun. `INDEX_STATE_KEY` is set to "indexing" right after the git state is begun, and a

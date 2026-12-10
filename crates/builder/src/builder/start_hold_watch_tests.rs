@@ -14,7 +14,7 @@ fn a_policy_that_turns_watching_off_starts_none_and_says_why() {
     let root = indexed_repo("start-hold-watch-off-repo");
     let (shared, recorded) = idle_shared_with("start-hold-watch-off", |options| {
         options.watch_options = Arc::new(|| {
-            let env = HashMap::from([("CODEGRAPH_NO_WATCH".to_string(), "1".to_string())]);
+            let env = HashMap::from([("CCTING_NO_WATCH".to_string(), "1".to_string())]);
             let probe = WatchProbe { env: Some(env), is_wsl: Some(false) };
             WatchSyncOptions { watch: WatchOptions { probe, ..WatchOptions::default() }, ..WatchSyncOptions::default() }
         });

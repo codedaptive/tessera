@@ -6,7 +6,7 @@ use std::time::Duration;
 /// builder does not outlive its server for long.
 const DEFAULT_EXIT_GRACE: Duration = Duration::from_secs(30);
 
-/// The fork's `exitGraceMs` over the text of `CODEGRAPH_BUILDER_EXIT_GRACE_MS`: a non-negative whole number of
+/// The fork's `exitGraceMs` over the text of `CCTING_BUILDER_EXIT_GRACE_MS`: a non-negative whole number of
 /// milliseconds; absent, blank or anything else is the 30 s default.
 pub(super) fn exit_grace(raw: Option<&str>) -> Duration {
     match raw.map(str::trim) {

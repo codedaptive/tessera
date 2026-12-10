@@ -30,7 +30,7 @@ use crate::SyncResult;
 /// is resolved (`sweep_step`), and when synthesis is pending (marked before `run_sync`'s first write, or by a removed,
 /// changed or reopened file synthesis read or wrote) it is rerun (`refresh_step`); search receives changed files after
 /// the store's commits (see `run_sync`).
-/// An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
+/// An absent scan uses zero-config settings here; only project entry points load `ccting.json`.
 /// A sync that owns its job (`IndexOptions::job_step` off) with `options.git` and no `options.scope_digest` first reads
 /// the scope digest (`scope_digest`, server spec rule 11), before its walk reads scope, and its finish records it.
 ///

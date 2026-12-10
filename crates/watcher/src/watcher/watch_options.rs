@@ -10,10 +10,10 @@ use crate::WatchProbe;
 #[derive(Clone)]
 pub struct WatchOptions {
     /// Quiet time after the last event before a burst of more than two paths is emitted (smaller bursts use the
-    /// quick window). Default 2 s; `from_env` reads `CODEGRAPH_WATCH_DEBOUNCE_MS`.
+    /// quick window). Default 2 s; `from_env` reads `CCTING_WATCH_DEBOUNCE_MS`.
     pub debounce: Duration,
     /// Explicit scan source, authoritative even when it returns empty settings. `None` loads the watched root's
-    /// `codegraph.json`. The source is called at start and again whenever a scope file changes.
+    /// `ccting.json`. The source is called at start and again whenever a scope file changes.
     pub scan_config: Option<Arc<dyn Fn() -> ScanConfig + Send + Sync>>,
     /// Called once, with the fork's actionable text, when live watching degrades for good (watch resources
     /// exhausted, the project folder gone), so a host can tell the user the index no longer follows edits.

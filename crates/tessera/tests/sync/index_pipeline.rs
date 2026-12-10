@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use ::source_files::ScanConfig;
+use ::source_files::{ScanConfig, PROJECT_CONFIG_FILENAME};
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::NodeKind;
@@ -155,8 +155,8 @@ fn rit_scan_config_build_follows_the_root_config_not_the_database_parent() {
     let root = tree.root.join("repo");
     write(&root, "src/a.rs", "pub fn a() {}\n");
     write(&root, "exported/x.rs", "pub fn x() {}\n");
-    write(&root, "codegraph.json", r#"{"exclude":["exported/"]}"#);
-    write(&tree.root, "codegraph.json", r#"{"exclude":["src/a.rs"]}"#);
+    write(&root, PROJECT_CONFIG_FILENAME, r#"{"exclude":["exported/"]}"#);
+    write(&tree.root, PROJECT_CONFIG_FILENAME, r#"{"exclude":["src/a.rs"]}"#);
     let db = tree.root.join("index.db");
     let result = build_project_index(&root, &db, &IndexOptions::default(), Duration::ZERO, &mut |_| {}, None).unwrap();
     assert!(result.success && result.warnings.is_empty(), "{result:?}");
@@ -172,8 +172,8 @@ fn rit_scan_config_sync_removes_a_file_the_root_config_now_excludes() {
     write(&root, "src/skip.rs", "pub fn skip() {}\n");
     let db = tree.root.join("index.db");
     build_project_index(&root, &db, &IndexOptions::default(), Duration::ZERO, &mut |_| {}, None).unwrap();
-    write(&root, "codegraph.json", r#"{"exclude":["src/skip.rs"]}"#);
-    write(&tree.root, "codegraph.json", r#"{"exclude":["src/a.rs"]}"#);
+    write(&root, PROJECT_CONFIG_FILENAME, r#"{"exclude":["src/skip.rs"]}"#);
+    write(&tree.root, PROJECT_CONFIG_FILENAME, r#"{"exclude":["src/a.rs"]}"#);
     let result = sync_project_index(&root, &db, &IndexOptions::default(), Duration::ZERO, &mut |_| {}, None).unwrap();
     assert!(result.success && result.warnings.is_empty(), "{result:?}");
     assert_eq!(result.removed, ["src/skip.rs"], "{result:?}");
@@ -187,7 +187,7 @@ fn rit_scan_config_explicit_settings_replace_the_root_config() {
     let root = tree.root.join("repo");
     write(&root, "src/a.rs", "pub fn a() {}\n");
     write(&root, "src/b.rs", "pub fn b() {}\n");
-    write(&root, "codegraph.json", r#"{"exclude":["src/a.rs"]}"#);
+    write(&root, PROJECT_CONFIG_FILENAME, r#"{"exclude":["src/a.rs"]}"#);
     let db = tree.root.join("index.db");
     let options = IndexOptions {
         scan: Some(ScanConfig {
@@ -206,7 +206,7 @@ fn rit_scan_config_explicit_empty_settings_index_what_the_root_config_excludes()
     let tree = temp_tree("scan-config-explicit-empty");
     let root = tree.root.join("repo");
     write(&root, "src/a.rs", "pub fn a() {}\n");
-    write(&root, "codegraph.json", r#"{"exclude":["src/a.rs"]}"#);
+    write(&root, PROJECT_CONFIG_FILENAME, r#"{"exclude":["src/a.rs"]}"#);
     let db = tree.root.join("index.db");
     let options = IndexOptions {
         scan: Some(ScanConfig::default()),
@@ -222,7 +222,7 @@ fn rit_scan_config_explicit_settings_keep_the_other_build_options() {
     let root = tree.root.join("repo");
     write(&root, "src/a.rs", "pub fn a() {}\n");
     write(&root, "src/b.rs", "pub fn b() {}\n");
-    write(&root, "codegraph.json", r#"{"exclude":["src/b.rs"]}"#);
+    write(&root, PROJECT_CONFIG_FILENAME, r#"{"exclude":["src/b.rs"]}"#);
     let db = tree.root.join("index.db");
     let options = IndexOptions {
         scan: Some(ScanConfig {
@@ -248,7 +248,7 @@ fn rit_scan_config_build_indexes_the_root_extension_mappings() {
     let tree = temp_tree("scan-config-extensions");
     let root = tree.root.join("repo");
     write(&root, "views/page.tmpl", "export function page(): void {}\n");
-    write(&root, "codegraph.json", r#"{"extensions":{".tmpl":"typescript"}}"#);
+    write(&root, PROJECT_CONFIG_FILENAME, r#"{"extensions":{".tmpl":"typescript"}}"#);
     let db = tree.root.join("index.db");
     let result = build_project_index(&root, &db, &IndexOptions::default(), Duration::ZERO, &mut |_| {}, None).unwrap();
     assert!(result.success, "{result:?}");
@@ -263,7 +263,7 @@ fn rit_scan_config_build_indexes_the_root_include_over_gitignore() {
     write(&root, ".gitignore", "gen/\n");
     write(&root, "src/a.rs", "pub fn a() {}\n");
     write(&root, "gen/b.rs", "pub fn b() {}\n");
-    write(&root, "codegraph.json", r#"{"include":["gen/"]}"#);
+    write(&root, PROJECT_CONFIG_FILENAME, r#"{"include":["gen/"]}"#);
     let db = tree.root.join("index.db");
     let result = build_project_index(&root, &db, &IndexOptions::default(), Duration::ZERO, &mut |_| {}, None).unwrap();
     assert!(result.success, "{result:?}");
@@ -284,7 +284,7 @@ fn rit_scan_config_include_ignored_wires_embedded_repos_into_build_sync_and_watc
     git(&root, &["init", "-q"]);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "project"]);
-    write(&root, "codegraph.json", r#"{"includeIgnored":["packages/"]}"#);
+    write(&root, PROJECT_CONFIG_FILENAME, r#"{"includeIgnored":["packages/"]}"#);
     let zero_db = tree.root.join("zero.db");
     let zero = IndexOptions { scan: Some(ScanConfig::default()), ..IndexOptions::default() };
     build_project_index(&root, &zero_db, &zero, Duration::ZERO, &mut |_| {}, None).unwrap();

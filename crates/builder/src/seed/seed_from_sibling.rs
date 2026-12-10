@@ -24,10 +24,10 @@ use crate::folder::{index_folder, release_writer_lock_in};
 /// nonce stamped into it (the fork's `seedFromSibling`, seed.ts:632-770). `folder` None is the default folder
 /// (`index_folder`), and every lock the seed takes is that folder's. `source_store` is this builder's open writer on
 /// the source when it holds the source's `writer.pid`; without it the seed takes that lock itself
-/// (`fenced_snapshot`). `tessera.db` is copied, and the search sidecar's files with it from the same fenced snapshot
+/// (`fenced_snapshot`). `ccting.db` is copied, and the search sidecar's files with it from the same fenced snapshot
 /// when none of them may be torn (`stage_search_sidecar`); otherwise the target gets no sidecar and its first open
 /// rebuilds one. The target ends with those files, an empty WAL and a `.gitignore` (one already there, else the
-/// source's, else the standard one).
+/// standard one).
 ///
 /// The copy is staged under `staging_name`, and installed under the target's `writer.pid`, never over a database
 /// (`install_seed`). Staged copies a killed seeder left are removed first. Fails when the source has no database
@@ -68,7 +68,6 @@ pub fn seed_from_sibling(
     };
     let mut files = SeedFiles {
         target: target.to_path_buf(),
-        source_dir: code_graph_dir_in(source, data_folder),
         staged: dir.join(staging_name(std::process::id(), &tag)),
         db: database_path_in(target, data_folder),
         dir,
@@ -103,7 +102,7 @@ fn copy_and_install(
 ) -> Result<SeedResult, SeedError> {
     remove_dead_staging(&files.dir);
     // Before the copy is staged, so the worktree's git never lists it.
-    files.gitignore = write_target_gitignore(&files.source_dir, &files.dir)?;
+    files.gitignore = write_target_gitignore(&files.dir)?;
     let (method, staged_search) = fenced_snapshot(source, folder, source_db, &files.staged, source_store)?;
     files.staged_search = staged_search;
     let nonce = install_seed(files, folder)?;

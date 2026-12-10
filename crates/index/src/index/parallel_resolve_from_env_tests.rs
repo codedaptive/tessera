@@ -12,7 +12,7 @@ fn zut_from_env_only_exact_one_disables_parallel_resolution() {
         (Some("yes"), true),
     ] {
         let env = |name: &str| {
-            if name == "CODEGRAPH_NO_PARALLEL_RESOLVE" {
+            if name == "CCTING_NO_PARALLEL_RESOLVE" {
                 value.map(str::to_owned)
             } else {
                 None

@@ -206,9 +206,9 @@ mod integration {
     }
 
     #[test]
-    fn rit_scan_config_low_level_sync_repo_default_reads_no_codegraph_json() {
+    fn rit_scan_config_low_level_sync_repo_default_reads_no_ccting_json() {
         let (root, store) = built("sync-repo-scan-config", &FILES);
-        std::fs::write(root.join("codegraph.json"), r#"{"exclude":["b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#).unwrap();
+        std::fs::write(root.join(::source_files::PROJECT_CONFIG_FILENAME), r#"{"exclude":["b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#).unwrap();
         put(&root, "page.tmpl", "export function page(): void {}\n");
         put(&root, "b.rs", "pub fn helper() {}\npub fn added() {}\n");
         let result = sync_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();

@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use ::builder::{EnsureOutcome, PathsSync, RefusalReason, RefusedPath};
 use ::builder_process::{BuilderClient, BuilderClientOptions};
+use ::source_files::PROJECT_CONFIG_FILENAME;
 use ::store::{location::database_path, Store};
 use ::watch_sync::WatchSyncError;
 
@@ -124,7 +125,7 @@ fn zit_refused_paths_leave_the_store_unchanged() {
     let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
     write(&repo, "src/a.rs", "pub fn a() {}\n");
     write(&repo, "ignored/skip.rs", "pub fn skip() {}\n");
-    write(&repo, "codegraph.json", r#"{"exclude":["ignored/"]}"#);
+    write(&repo, PROJECT_CONFIG_FILENAME, r#"{"exclude":["ignored/"]}"#);
     write(&repo, "README.txt", "not source\n");
     write(&tree.root, "outside.rs", "pub fn outside() {}\n");
     std::os::unix::fs::symlink(tree.root.join("outside.rs"), repo.join("src/escape.rs")).unwrap();

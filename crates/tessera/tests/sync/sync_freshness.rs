@@ -9,8 +9,9 @@ use ::index::project_index::sync_project_with_store;
 use ::index::{build_project_index, sync_project_index, IndexOptions, IndexPhase, IndexProgress, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY, SCOPE_DIGEST_KEY};
 use ::repo_state::GitVcs;
 use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
-use ::search::search::corpus::SearchWriter;
+use ::search::search::corpus::{search_sidecar_path, SearchWriter};
 use ::shared::{FileRecord, Language};
+use ::store::location::{DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
 use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
 use ::watcher::ChangeSet;
 use serde_json::json;
@@ -23,7 +24,7 @@ fn repository(root: &Path) {
         write(root, path, body);
     }
     git(root, &["init", "-q"]);
-    write(root, ".git/info/exclude", ".codegraph/\n");
+    write(root, ".git/info/exclude", &format!("{DEFAULT_CODEGRAPH_DIR}/\n"));
     git(root, &["add", "."]);
     git(root, &["commit", "-q", "-m", "initial"]);
 }
@@ -544,12 +545,18 @@ fn zit_first_reads_on_a_current_index_leave_database_files_alone() {
             let vcs = GitVcs::default();
             let db = database_path(&root);
             let opts = IndexOptions { git: Some(&vcs), ..IndexOptions::default() };
-            // The data folder as the server makes it, with its own `.gitignore` (`*`, `!.gitignore`).
+            // The data folder as the server makes it, with its own `.gitignore`.
             ::store::location::create_directory(&root).unwrap();
             assert!(build_project_index(&root, &db, &opts, Duration::ZERO, &mut |_| {}, None).unwrap().success, "{name}");
+            // bridge until 0.2.0 publishes: the old standard shows its own file, the new shows nothing.
+            let ignore = std::fs::read_to_string(root.join(DEFAULT_CODEGRAPH_DIR).join(".gitignore")).unwrap();
             if name != "excluded" {
                 let status = git(&root, &["status", "--porcelain", "--untracked-files=all"]);
-                assert!(status.lines().any(|line| line == "?? .codegraph/.gitignore"), "{name}: {status}");
+                if ignore.lines().any(|line| line == "!.gitignore") {
+                    assert!(status.lines().any(|line| line == format!("?? {DEFAULT_CODEGRAPH_DIR}/.gitignore")), "{name}: {status}");
+                } else {
+                    assert!(!status.lines().any(|line| line.contains(&format!("{DEFAULT_CODEGRAPH_DIR}/"))), "{name}: {status}");
+                }
             }
             if name == "indexed-dirty-source" {
                 let status = git(&root, &["status", "--porcelain", "--untracked-files=all"]);
@@ -563,7 +570,7 @@ fn zit_first_reads_on_a_current_index_leave_database_files_alone() {
             assert_eq!(before.0, IndexCompletion::Complete, "{name}");
             assert!(before.3[5].is_some(), "{name}: cold build scope digest");
             let stamp = SearchWriter::open(&db).unwrap().stamped().unwrap();
-            let data = root.join(".codegraph");
+            let data = root.join(DEFAULT_CODEGRAPH_DIR);
             let snapshot = |path: &Path| {
                 let bytes = match std::fs::read(path) {
                     Ok(bytes) => bytes,
@@ -573,11 +580,15 @@ fn zit_first_reads_on_a_current_index_leave_database_files_alone() {
                 let mtime = if bytes.is_empty() { None } else { Some(std::fs::metadata(path).unwrap().modified().unwrap()) };
                 (bytes, mtime)
             };
-            let wal_paths = ["tessera.db-wal", "tessera-search.db-wal"].map(|file| data.join(file));
+            let db_paths = [data.join(DATABASE_FILENAME), search_sidecar_path(&data.join(DATABASE_FILENAME))];
+            let wal_paths = db_paths.each_ref().map(|path| {
+                let mut wal = path.clone().into_os_string();
+                wal.push("-wal");
+                std::path::PathBuf::from(wal)
+            });
             let wal_before = wal_paths.each_ref().map(|path| snapshot(path));
             let names = || std::fs::read_dir(&data).unwrap().map(|entry| entry.unwrap().file_name().into_string().unwrap()).collect::<std::collections::BTreeSet<_>>();
             let names_before = names();
-            let db_paths = ["tessera.db", "tessera-search.db"].map(|file| data.join(file));
             let db_before = db_paths.each_ref().map(|path| snapshot(path));
 
             let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));

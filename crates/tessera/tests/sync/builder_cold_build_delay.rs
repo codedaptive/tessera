@@ -1,4 +1,4 @@
-//! `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` end to end: a real builder process, started by `BuilderClient`
+//! `CCTING_BUILDER_COLD_BUILD_DELAY_MS` end to end: a real builder process, started by `BuilderClient`
 //! with the knob in its environment, reads it in its cold-build job. Set to an hour, the job parks holding
 //! `rebuild.pid` (mode `cold-build`, the builder's pid) before it completes, as the fork's cold-build.ts:107-117
 //! (4fdda779) orders it; the client's stop ends the wait, and the woken job completes before the builder exits.
@@ -22,7 +22,7 @@ fn rit_the_knob_parks_a_cold_build_holding_rebuild_pid_until_the_stop_ends_the_w
     write(&repo, "src/a.rs", "pub fn a() {}\n");
     let root = repo.to_string_lossy().into_owned();
     let mut options = client_options(&state, Duration::from_secs(20));
-    options.envs.push(("CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS".into(), HOUR_MS.into()));
+    options.envs.push(("CCTING_BUILDER_COLD_BUILD_DELAY_MS".into(), HOUR_MS.into()));
     let guard = TestClient::start(options);
     let client = guard.client.as_ref().unwrap();
 

@@ -23,7 +23,7 @@ pub struct BuilderServiceOptions {
     pub watch_options: Arc<dyn Fn() -> WatchSyncOptions + Send + Sync>,
     /// The maintenance Kit release check. Called without the service lock; tests supply a canned answer.
     pub kit_releases: Arc<dyn Fn() -> Result<String, String> + Send + Sync>,
-    /// The builder's environment lookup: the value of one variable (`CODEGRAPH_NO_AUTO_SEED`, the cold-build delay
+    /// The builder's environment lookup: the value of one variable (`CCTING_NO_AUTO_SEED`, the cold-build delay
     /// knob), `None` when it is unset. Called without the service lock; tests supply a fake.
     pub env: Arc<dyn Fn(&str) -> Option<String> + Send + Sync>,
     /// The home directory roots are judged against (the unsafe-index-root and sensitive-path checks): `real_home()`

@@ -303,7 +303,7 @@ fn rit_builder_child() {
         options.service.watch_options = Arc::new(move || {
             let mut options = watch_options();
             let env = options.watch.probe.env.get_or_insert_with(Default::default);
-            env.insert("CODEGRAPH_NO_WATCH".into(), "1".into());
+            env.insert("CCTING_NO_WATCH".into(), "1".into());
             options
         });
     }

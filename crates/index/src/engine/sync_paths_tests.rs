@@ -98,9 +98,9 @@ fn rit_a_given_scope_is_the_one_the_named_paths_are_judged_by() {
 }
 
 #[test]
-fn rit_scan_config_low_level_sync_paths_default_reads_no_codegraph_json() {
+fn rit_scan_config_low_level_sync_paths_default_reads_no_ccting_json() {
     let (root, store) = built("sync-paths-scan-config", &files());
-    std::fs::write(root.join("codegraph.json"), r#"{"exclude":["b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#).unwrap();
+    std::fs::write(root.join(::source_files::PROJECT_CONFIG_FILENAME), r#"{"exclude":["b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#).unwrap();
     put(&root, "b.rs", "pub fn b() {}\npub fn b2() {}\n");
     put(&root, "page.tmpl", "export function page(): void {}\n");
     let changes = ChangeSet {

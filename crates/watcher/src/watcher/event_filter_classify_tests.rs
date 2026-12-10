@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use super::event_filter::EventFilter;
 use super::path_verdict::PathVerdict;
-use ::source_files::ScanConfig;
+use ::source_files::{ScanConfig, PROJECT_CONFIG_FILENAME};
 use ::shared::Language;
 use ::repo_state::git::temp_dir;
 
@@ -22,7 +22,8 @@ fn source_files_in_scope_and_everything_else_by_its_rule() {
     assert_eq!(f.classify("gen/a.rs"), PathVerdict::Ignored);
     assert_eq!(f.classify("node_modules/x/index.js"), PathVerdict::Ignored);
     assert_eq!(f.classify(".git/HEAD"), PathVerdict::Ignored);
-    assert_eq!(f.classify(".codegraph/tessera.db"), PathVerdict::Ignored);
+    // CodeGraph's folder is skipped whatever folder the default settings name.
+    assert_eq!(f.classify(".codegraph/codegraph.db"), PathVerdict::Ignored);
     assert_eq!(f.classify("sub/.codegraph-win/x.rs"), PathVerdict::Ignored);
 }
 
@@ -37,7 +38,7 @@ fn the_settings_index_folder_is_ignored() {
 fn scope_files_win_over_an_exclude_that_covers_them() {
     let config = ScanConfig { exclude: vec!["*.json".into(), ".*".into()], ..ScanConfig::default() };
     let f = filter("", config);
-    assert_eq!(f.classify("codegraph.json"), PathVerdict::ScopeFile);
+    assert_eq!(f.classify(PROJECT_CONFIG_FILENAME), PathVerdict::ScopeFile);
     assert_eq!(f.classify(".gitignore"), PathVerdict::ScopeFile);
     assert_eq!(f.classify(".git/info/exclude"), PathVerdict::ScopeFile);
 }

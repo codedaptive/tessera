@@ -25,7 +25,7 @@ use ::repo_state::Vcs;
 use ::store::{Store, StoreBatch};
 
 /// Records the landed revision in one transaction: the dirty set under `plan.head` (the plan's dirty paths, those
-/// dirty now outside a CodeGraph data folder of the index kept in `folder` (`outside_data_folder`, as `fold_start`
+/// dirty now outside an index data folder of the index kept in `folder` (`outside_data_folder`, as `fold_start`
 /// reads them), and `failed`, sorted without repeats, in the `{"commit", "paths"}` shape `indexed_dirty_paths`
 /// reads), `plan.head` as the base's commit, an empty `FOLD_IN_KEY`, and, when the fold reconciled the whole tree
 /// (`plan.changes.full_rescan`), the repair of a killed full index's `indexing` state (`close_index_state`; its sync,

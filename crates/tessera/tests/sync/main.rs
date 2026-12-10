@@ -1,6 +1,6 @@
 //! Integration tests for `::index` over real temp folders: the git
 //! hooks and worktree helpers against real git repositories, the cold build of a repository into a store
-//! (a multi-language repository read back, `.inc` files read as Pascal or PHP by content or `codegraph.json` through
+//! (a multi-language repository read back, `.inc` files read as Pascal or PHP by content or `ccting.json` through
 //! a cold build and a sync, resolution of a Swift and TypeScript one in a cold build and a sync,
 //! determinism), and the
 //! incremental sync (a synced store against a cold build of the same tree, a wiped row healed by a whole-tree
@@ -12,7 +12,7 @@
 //! search sidecar
 //! (built beside the index, following a sync, a sidecar failure that stays a warning), and the builder as a process
 //! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes;
-//! a cold build parked by `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` until a stop ends the wait), and the build stamp a
+//! a cold build parked by `CCTING_BUILDER_COLD_BUILD_DELAY_MS` until a stop ends the wait), and the build stamp a
 //! full index writes into a real store (and a cancelled build, an empty one and a sync do not), light build facts
 //! read from a store with an undecodable file row, the module config snapshot a cold build stamps and a
 //! `tsconfig.json`-only sync reopening the callers its path aliases bind, the index status and framework metadata
@@ -92,6 +92,7 @@ mod scope_digest_revert;
 mod search_rebuild_beside_resolve;
 mod seed_catch_up_fold;
 mod seed_copied_in_mark;
+mod seed_gitignore_standard;
 mod seed_stamp_nonce;
 mod sidecar_catch_up;
 mod support;

@@ -6,7 +6,7 @@ use repo_state::git::temp_dir;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
-use store::location::{database_path, database_path_in};
+use store::location::{database_path, database_path_in, DATABASE_FILENAME};
 
 fn names(dir: &Path) -> BTreeSet<String> {
     fs::read_dir(dir).unwrap().map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned()).collect()
@@ -36,7 +36,7 @@ fn discard_index_files_keeps_the_locks_and_gitignore() {
         fs::write(data.join(REBUILD_LOCK_FILE), "rebuild record").unwrap();
         if row.indexed {
             fs::write(&db, "index").unwrap();
-            fs::write(data.join("tessera.db-wal"), "wal").unwrap();
+            fs::write(data.join(format!("{DATABASE_FILENAME}-wal")), "wal").unwrap();
         } else {
             fs::remove_dir_all(data.join("sidecar")).unwrap();
             fs::write(data.join("stray"), "x").unwrap();

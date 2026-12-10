@@ -41,7 +41,7 @@ use ::store::location::is_initialized_in;
 /// is `Seeded`; failed is `AlreadyIndexed` when the root has an index anyway (another process indexed it, the seed's
 /// `TargetTaken`), else `Failed` with the job's message.
 ///
-/// The request is explicit, so `CODEGRAPH_NO_AUTO_SEED` is not read and a cold build is never queued. A seeded root
+/// The request is explicit, so `CCTING_NO_AUTO_SEED` is not read and a cold build is never queued. A seeded root
 /// is then held (`hold_root`), as an `ensure`'s seed is, so its catch-up follows (spec rule 9); the answer is `Seeded`
 /// whatever the hold makes of it. It runs no cold-build admission: it never cold-builds, and the
 /// fork's seed half has none (`4fdda779 seed.ts:1044-1092`). No lock is held across the git calls. The fork at pin

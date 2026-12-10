@@ -83,7 +83,7 @@ fn run_due(shared: &DriverShared, inbox: &Receiver<DriverMessage>, runner: &mut 
 /// `on_degraded`. `finish` returns a reason once per degrade, so each degrade warns once.
 fn degrade(shared: &DriverShared, watcher: Option<FileWatcher>, reason: &str) {
     drop(watcher);
-    eprintln!("[CodeGraph] File watcher disabled ({}): {reason}", shared.root.display());
+    eprintln!("[Ting] File watcher disabled ({}): {reason}", shared.root.display());
     if let Some(on_degraded) = &shared.options.watch.on_degraded {
         on_degraded(reason);
     }

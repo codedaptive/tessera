@@ -91,6 +91,7 @@ fn rit_a_sidecar_that_cannot_open_leaves_the_sync_done_with_a_warning() {
 fn rit_scan_config_catch_up_sync_skips_what_the_root_config_excludes() {
     let (root, shared, key) = held("scan-config-catch-up");
     write(&root, "codegraph.json", r#"{"exclude":["src/skip.rs"]}"#);
+    write(&root, "ccting.json", r#"{"exclude":["src/skip.rs"]}"#);
     write(&root, "src/skip.rs", "pub fn skip() {}\n");
     sync_job(&shared, &job(JobKind::CatchUp, &key, &[])).unwrap();
     assert!(!has_node(&root, "src/skip.rs", "skip"), "the catch-up sync follows the root's exclude");
@@ -133,6 +134,7 @@ mod integration {
         for kind in [JobKind::Sync, JobKind::WatchSync] {
             let (root, shared, key) = held("scan-config-sync-kinds");
             write(&root, "codegraph.json", r#"{"exclude":["src/a.rs","gen/"]}"#);
+            write(&root, "ccting.json", r#"{"exclude":["src/a.rs","gen/"]}"#);
             write(&root, "gen/skip.rs", "pub fn skip() {}\n");
             write(&root, "src/keep.rs", "pub fn keep() {}\n");
             write(&root, "src/later.rs", "pub fn later() {}\n");

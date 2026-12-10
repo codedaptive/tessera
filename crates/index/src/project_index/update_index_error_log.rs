@@ -35,7 +35,7 @@ fn error_log_text(r: &IndexResult, now_ms: i64) -> String {
             else { by_file.push((file, vec![&e.message])); }
         } else { no_file.push(e.message.as_str()); }
     }
-    let mut text = format!("CodeGraph Error Log - {}\n{} files with errors\n\n", iso_utc(now_ms), by_file.len());
+    let mut text = format!("Ting Error Log - {}\n{} files with errors\n\n", iso_utc(now_ms), by_file.len());
     for (file, messages) in by_file {
         for message in messages { text.push_str(&format!("{file}: {message}\n")); }
     }

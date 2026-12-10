@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use ::index::overlay::catch_up_overlay;
 use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::GitVcs;
+use ::source_files::PROJECT_CONFIG_FILENAME;
 use ::store::{LayeredStore, Store, StoreBatch};
 
 use crate::support::{git, temp_tree, write, TempTree};
@@ -88,8 +89,8 @@ fn scope_file_edit_rebuilds_the_merged_view(name: &str, path: &str, contents: &s
 }
 
 #[test]
-fn zit_scope_layer_codegraph_json_edit_rebuilds_the_merged_view() {
-    scope_file_edit_rebuilds_the_merged_view("layer-scope-config", "codegraph.json", r#"{"exclude":["out.rs"]}"#);
+fn zit_scope_layer_ccting_json_edit_rebuilds_the_merged_view() {
+    scope_file_edit_rebuilds_the_merged_view("layer-scope-config", PROJECT_CONFIG_FILENAME, r#"{"exclude":["out.rs"]}"#);
 }
 
 #[test]

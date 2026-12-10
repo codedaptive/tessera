@@ -39,7 +39,7 @@ fn link_into_place(files: &mut SeedFiles) -> Result<String, SeedError> {
         return Err(SeedError::TargetTaken(files.target.clone()));
     }
     // Another seed's cleanup may have removed the `.gitignore` this one relied on.
-    if let Some(own) = write_target_gitignore(&files.source_dir, &files.dir)? {
+    if let Some(own) = write_target_gitignore(&files.dir)? {
         files.gitignore = Some(own);
     }
     let nonce = stamp_seed_nonce(&files.staged)?;
