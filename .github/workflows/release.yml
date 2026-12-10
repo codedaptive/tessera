@@ -42,10 +42,10 @@ jobs:
     name: Build macOS ${{ matrix.arch }}
     if: ${{ startsWith(github.ref, 'refs/tags/') || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'macos' }}
     runs-on: ${{ matrix.runner }}
-    # Secrets come only from a protected environment. A tag push uses `release` (deployment limited to v* tags:
-    # signing, notarizing, the Kit read token); a manual run uses `dispatch` (deployment limited to the default
-    # branch, holding only the Kit read token). A run from any other branch or tag is refused before a step starts.
-    environment: ${{ github.event_name == 'push' && 'release' || 'dispatch' }}
+    # The signing and notarizing secrets come only from the `release` environment (deployment limited to v*
+    # tags), and only on a tag push. A manual run takes no environment and reads no secret: its signing steps
+    # are gated on a tag push.
+    environment: ${{ github.event_name == 'push' && 'release' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -72,22 +72,11 @@ jobs:
           toolchain: stable
           targets: ${{ matrix.target }}
 
-      # The workspace takes Moot's Kits from the private codedaptive/mootx01-ee by git (Cargo.toml). The read
-      # secret below is used by this step only, so no build script or proc-macro ever sees it; the build that
-      # follows runs --offline. MOOTX01_EE_READ_TOKEN is the organization Actions secret name; Bob confirms it.
+      # The workspace takes Moot's Kits from the public codedaptive/moot-system and moot-memory by git tag
+      # (Cargo.toml), so fetching needs no secret. Everything is fetched here; the build that follows runs
+      # --offline.
       - name: Fetch dependencies
-        env:
-          MOOTX01_EE_READ_TOKEN: ${{ secrets.MOOTX01_EE_READ_TOKEN }}
-          CARGO_NET_GIT_FETCH_WITH_CLI: "true"
-        run: |
-          if [ -z "$MOOTX01_EE_READ_TOKEN" ]; then
-            echo "::error::MOOTX01_EE_READ_TOKEN not set; the build cannot fetch the private mootx01-ee Kits." >&2
-            exit 1
-          fi
-          export GIT_CONFIG_COUNT=1
-          export GIT_CONFIG_KEY_0="url.https://x-access-token:${MOOTX01_EE_READ_TOKEN}@github.com/codedaptive/mootx01-ee.insteadOf"
-          export GIT_CONFIG_VALUE_0="https://github.com/codedaptive/mootx01-ee"
-          cargo fetch --locked
+        run: cargo fetch --locked
 
       # xcode-27 is a macOS 27 host; the target is pinned so the binary declares a minimum of macOS 11.0, not
       # only the host's version.
@@ -233,8 +222,7 @@ jobs:
     if: ${{ startsWith(github.ref, 'refs/tags/') || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'linux' }}
     # The arm64 label is `ubuntu-22.04-arm`; the x86_64 build stays on 22.04 for broad glibc compatibility.
     runs-on: ${{ matrix.runner }}
-    # Protected environment, as in build-macos.
-    environment: ${{ github.event_name == 'push' && 'release' || 'dispatch' }}
+    # Reads no secret, so it takes no environment.
     strategy:
       fail-fast: false
       matrix:
@@ -253,21 +241,9 @@ jobs:
         with:
           toolchain: stable
 
-      # See the macOS job: the Kits come from the private mootx01-ee, fetched here with the read secret and
-      # built --offline.
+      # See the macOS job: everything is fetched here, with no secret, and built --offline.
       - name: Fetch dependencies
-        env:
-          MOOTX01_EE_READ_TOKEN: ${{ secrets.MOOTX01_EE_READ_TOKEN }}
-          CARGO_NET_GIT_FETCH_WITH_CLI: "true"
-        run: |
-          if [ -z "$MOOTX01_EE_READ_TOKEN" ]; then
-            echo "::error::MOOTX01_EE_READ_TOKEN not set; the build cannot fetch the private mootx01-ee Kits." >&2
-            exit 1
-          fi
-          export GIT_CONFIG_COUNT=1
-          export GIT_CONFIG_KEY_0="url.https://x-access-token:${MOOTX01_EE_READ_TOKEN}@github.com/codedaptive/mootx01-ee.insteadOf"
-          export GIT_CONFIG_VALUE_0="https://github.com/codedaptive/mootx01-ee"
-          cargo fetch --locked
+        run: cargo fetch --locked
 
       - name: Build release binary
         run: cargo build --release --locked --offline --bin ccting
@@ -304,8 +280,7 @@ jobs:
     name: Build Windows ${{ matrix.arch }}
     if: ${{ startsWith(github.ref, 'refs/tags/') || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'windows' }}
     runs-on: ${{ matrix.runner }}
-    # Protected environment, as in build-macos. It holds only the Kit read token; no Azure secret.
-    environment: ${{ github.event_name == 'push' && 'release' || 'dispatch' }}
+    # Reads no secret, so it takes no environment.
     permissions:
       contents: read
     strategy:
@@ -329,21 +304,10 @@ jobs:
           toolchain: stable
           targets: ${{ matrix.target }}
 
-      # See the macOS job: the Kits come from the private mootx01-ee, fetched here with the read secret and
-      # built --offline.
+      # See the macOS job: everything is fetched here, with no secret, and built --offline.
       - name: Fetch dependencies
         shell: pwsh
-        env:
-          MOOTX01_EE_READ_TOKEN: ${{ secrets.MOOTX01_EE_READ_TOKEN }}
-          CARGO_NET_GIT_FETCH_WITH_CLI: "true"
         run: |
-          if ([string]::IsNullOrEmpty($env:MOOTX01_EE_READ_TOKEN)) {
-            Write-Output "::error::MOOTX01_EE_READ_TOKEN not set; the build cannot fetch the private mootx01-ee Kits."
-            exit 1
-          }
-          $env:GIT_CONFIG_COUNT = "1"
-          $env:GIT_CONFIG_KEY_0 = "url.https://x-access-token:$($env:MOOTX01_EE_READ_TOKEN)@github.com/codedaptive/mootx01-ee.insteadOf"
-          $env:GIT_CONFIG_VALUE_0 = "https://github.com/codedaptive/mootx01-ee"
           cargo fetch --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

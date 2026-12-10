@@ -57,8 +57,8 @@ You need a recent stable Rust toolchain, a C compiler, `make` and `python3`. Eve
 | The release binary | `make bin-release` |
 | Files over the size guideline | `make lines DIR=crates/<crate>` |
 
-A fresh clone builds only with read access to `codedaptive/mootx01-ee`, where Moot's Kits come from until Moot
-publishes them; every other dependency is public. The README's [Install](README.md#install) section has the details.
+Every dependency is public; Moot's Kits come from Moot's public SDK release by git tag. The README's
+[Install](README.md#install) section has the details.
 
 ### Three kinds of test
 

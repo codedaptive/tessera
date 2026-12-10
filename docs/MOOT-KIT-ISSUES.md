@@ -4,9 +4,10 @@ Each entry: the Kit, what is wrong, the workaround in Tessera, and the release i
 At each new Moot release, recheck every open entry; a fixed one moves to Closed and its workaround is removed.
 A Kit problem is listed here and worked around inside the Kit's API, never patched (MISSION, "What it's built from").
 
-The Kits Tessera builds against today: PersistenceKit, QueueKit and CorpusKit, all from mootx01-ee develop/1.1.x at
-commit `1570c8caa70c10d04fb290d0fca34895c024ad84` (`Cargo.toml`). No published Moot release carries what Tessera uses yet; when one does, the Kits
-return to the published repos.
+The Kits Tessera builds against today: PersistenceKit and QueueKit from `moot-system`, CorpusKit from `moot-memory`,
+both at the public release tag `v1.1.8` (`Cargo.toml`; ADR 0072). Until 2026-12-09 they came from mootx01-ee
+develop/1.1.x at commit `1570c8caa70c10d04fb290d0fca34895c024ad84`. An entry below that names "the pin" or an "EE"
+commit was last checked there, not yet against v1.1.8.
 
 ## Open
 

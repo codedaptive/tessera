@@ -101,11 +101,11 @@ your `PATH`.
 At run time Tessera calls `git` for projects that are git repositories, and `ccting grep` and the
 `codegraph_grep` tool call ripgrep: install `rg`, or set `CODEGRAPH_RG` to its path.
 
-> **The build fetches git dependencies.** The workspace manifest (`Cargo.toml`) takes Moot's PersistenceKit, QueueKit
-> and CorpusKit from `https://github.com/codedaptive/mootx01-ee` at the pinned `rev`, and `ccvcslib` from
-> `https://github.com/codedaptive/ccvcslib` at its pinned `tag`. Cargo needs network access; `ccvcslib` is
-> public, and `mootx01-ee` is private until Moot publishes those Kits, so building needs read access to it. The grammar
-> crate (`kernel-grammars/`) is in this repository.
+> **The build fetches git dependencies.** The workspace manifest (`Cargo.toml`) takes Moot's PersistenceKit and
+> QueueKit from `https://github.com/codedaptive/moot-system` and CorpusKit from `https://github.com/codedaptive/moot-memory`,
+> both at Moot's SDK tag `v1.1.8`, and `ccvcslib` from `https://github.com/codedaptive/ccvcslib` at its pinned `tag`.
+> Cargo needs network access; every one of them is public. The grammar crate (`kernel-grammars/`) is in this
+> repository.
 
 ### The name
 

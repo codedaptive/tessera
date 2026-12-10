@@ -40,6 +40,4 @@ finished, treat it as a preview.
 
 ### Known gaps
 
-- A fresh clone builds only with read access to `codedaptive/mootx01-ee`, the pinned source of Moot's kits; every
-  other dependency is public. This ends when Moot publishes the kit calls Tessera uses.
 - CodeGraph's web UI, `telemetry` and `upgrade` are left out by design.

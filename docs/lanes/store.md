@@ -13,7 +13,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
 ## Boundary
 - **Owns:** `crates/store/src/`, `crates/store/tests/store/`, `crates/store/tests/validation/`.
-- **Uses:** `crate::shared` unchanged; `persistence-kit` (git dependency on `mootx01-ee`, rev `994cebada4`) for every database access (R-12,
+- **Uses:** `crate::shared` unchanged; `persistence-kit` (git dependency on the public `moot-system`, tag `v1.1.8`) for every database access (R-12,
   R-13). No production code reaches SQLite beside the Kit; `rusqlite` is used by tests only (oracles and fixtures).
   Deleting a closed, discarded index's files (`remove_database_files`, `remove_directory`) is not Kit access (S-49).
 - **Not here:** traversal algorithms and text search (tools lane; CorpusKit for search), the builder queue (sync).

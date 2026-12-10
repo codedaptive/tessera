@@ -8,9 +8,8 @@ it never edits code. This file routes humans and AI agents to the maintained sou
 ## Status
 
 Pre-release, version 0.1.0. No published release. Still being compared with CodeGraph, answer for answer.
-Built from source, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. A fresh
-clone builds only with read access to codedaptive/mootx01-ee, where Moot's Kits come from until Moot publishes them;
-every other dependency is public.
+Built from source, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. Every
+dependency is public: Moot's Kits come from Moot's public SDK release (moot-system, moot-memory) by git tag.
 
 ## Start here
 

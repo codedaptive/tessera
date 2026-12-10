@@ -15,8 +15,7 @@ Tessera is **pre-release**, version `0.1.0`. It is still being compared with Cod
 - Once built, `ccting install` sets the binary up for the user without root, and `ccting uninstall` removes
   exactly what it placed ([`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md); options in the
   README). It edits the user's AI client configuration, so run it only with the user's approval.
-- A fresh clone builds only with read access to `codedaptive/mootx01-ee`, where Moot's Kits come from until Moot
-  publishes them; every other dependency is public (see [Build](#2-build)).
+- Every dependency is public; the build fetches Moot's Kits and `ccvcslib` by git tag (see [Build](#2-build)).
 - The license is MIT ([`LICENSE`](LICENSE)); the third-party code it lists keeps its own licenses.
 
 ## What to read, in this order
@@ -116,9 +115,9 @@ Needs a recent stable Rust toolchain, a C compiler, `make`, `python3` and `git`.
 
 The result is `ccting` in cargo's release folder (`target/release/` by default).
 
-If the build stops while fetching `https://github.com/codedaptive/mootx01-ee` (git asks for a username), the machine
-has no read access to it: the Moot Kits in `[workspace.dependencies]` of the root `Cargo.toml` come from there until
-Moot publishes them. Tell the user; do not rewrite the manifest unless they ask.
+The build fetches the Moot Kits in `[workspace.dependencies]` of the root `Cargo.toml` from the public
+`https://github.com/codedaptive/moot-system` and `https://github.com/codedaptive/moot-memory`, so it needs network
+access. If that fetch fails, tell the user; do not rewrite the manifest unless they ask.
 
 ### 3. Verify the binary
 
