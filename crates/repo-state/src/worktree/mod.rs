@@ -26,6 +26,7 @@ mod located_repository;
 mod nested_repository;
 mod nested_repository_below;
 mod nested_verdict;
+mod path_identity;
 mod pick_nearest_indexed_sibling;
 mod same_directory;
 mod same_identity;
@@ -75,6 +76,8 @@ mod list_git_worktrees_tests;
 mod list_worktrees_of_common_dir_tests;
 #[cfg(test)]
 mod nested_repository_below_tests;
+#[cfg(test)]
+mod path_identity_tests;
 #[cfg(test)]
 mod pick_nearest_indexed_sibling_tests;
 #[cfg(test)]

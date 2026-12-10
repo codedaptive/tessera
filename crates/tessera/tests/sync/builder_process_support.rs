@@ -83,7 +83,8 @@ pub fn spawn_builder(state_dir: &Path, exit_grace_ms: Option<&str>, envs: &[(&st
 }
 
 /// Polls `check` every 25 ms until it holds, at most `LIMIT`; whether it did. For state only another process
-/// changes (its files), which announces nothing to wait on.
+/// changes (its files), which announces nothing to wait on, and for a flag the builder reports (`watching` in its
+/// freshness answer).
 pub fn wait_until(check: impl Fn() -> bool) -> bool {
     let deadline = Instant::now() + LIMIT;
     while !check() {
@@ -109,7 +110,8 @@ pub fn wait_for(check: impl Fn() -> bool) -> bool {
     true
 }
 
-/// Force-kills `pid` (`kill -9` on unix, `taskkill /F` on windows), the status ignored: a hang guard's best effort.
+/// Force-kills `pid` (`kill -9` on unix, `taskkill /F` on windows), the status ignored: a best effort, used by the
+/// hang guards and by the test client's teardown.
 pub fn force_kill(pid: u32) {
     #[cfg(unix)]
     let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();

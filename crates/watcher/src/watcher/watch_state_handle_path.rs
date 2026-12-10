@@ -3,6 +3,7 @@
 use std::path::Path;
 use std::time::Instant;
 
+use super::is_scope_file::GIT_INFO_EXCLUDE;
 use super::relative_path::relative_path;
 use super::watch_state::WatchState;
 
@@ -22,7 +23,7 @@ impl WatchState {
             return;
         }
         let parent = rel.rsplit_once('/').map_or("", |(dir, _)| dir);
-        if rel != ".git/info/exclude" && self.filter.ignores_dir(parent) {
+        if rel != GIT_INFO_EXCLUDE && self.filter.ignores_dir(parent) {
             return;
         }
         if full.is_dir() {

@@ -1,4 +1,6 @@
 //! `is_scope_file`: the files whose edit changes the index's scope.
+//! Lead allowance (small-files): the scope-file name constants sit beside `is_scope_file`, which defines the set, so
+//! it, `EventFilter::classify` and `WatchState::handle_path` (`GIT_INFO_EXCLUDE`) read the names from one declaration.
 
 use super::is_in_data_folder::is_in_data_folder;
 

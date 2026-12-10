@@ -79,7 +79,8 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// (`fold_stamp`, on a fold that reconciled the whole tree). A successful owned sync that set no mark wrote no row
 /// on a complete index: of the same pairs, with a git clear still owed, it writes those whose stored value differs in
 /// one write that sets no mark and leaves the count, and moves `Store::revision` only when any pair differs or the
-/// copied-in mark is set (it clears that mark alone). A failed or cancelled sync finishes nothing and its mark stays. Last, after every store commit, `search` gets the batch: a replace per file written, a
+/// copied-in mark is set (it clears that mark alone). A failed or cancelled sync finishes nothing and its mark stays.
+/// Last, after every store commit, `search` gets the batch: a replace per file written, a
 /// remove per file removed, and the stamp of the revision the finish left, sent even with no file when the finish
 /// moved it (`notify_search`). A refresh-only sync that is a step of its caller's job advances `Store::revision` but
 /// sends no batch; the caller stamps the sidecar after its own finish (`fold_in` does), else `check_search` rebuilds
