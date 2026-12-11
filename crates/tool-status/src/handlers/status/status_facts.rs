@@ -18,7 +18,7 @@ pub struct StatusFacts {
     pub last_indexed_ms: Option<i64>,
     /// The working tree's changes since the index; `None` when the measurement is unavailable or fails.
     pub changes: Option<ChangeCounts>,
-    /// Whether the project has a search sidecar to search with.
+    /// Whether the project has a current search sidecar to search with.
     pub search_sidecar: bool,
     /// References still pending resolution (an interrupted index run left them).
     pub pending_references: usize,

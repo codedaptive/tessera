@@ -1,4 +1,5 @@
-//! Search sidecars are used only alongside the index revision they describe.
+//! A search sidecar is opened only when its stamp is the index's `Store::content_revision`, on the plain open, the
+//! lazy reopen and the overlay open.
 
 use std::path::Path;
 

@@ -7,7 +7,7 @@ use super::read_status_facts_with_measure::read_status_facts_with_measure;
 use super::status_facts::StatusFacts;
 
 /// The facts of `project` now: the store's counts (four `COUNT(*)`s and two grouped counts), the database file's
-/// size, the latest indexing time, changes since the index, and whether a search sidecar answers. Kinds and
+/// size, the latest indexing time, changes since the index, and whether a current search sidecar answers. Kinds and
 /// languages are listed by name, as the fork's `GROUP BY` lists them.
 ///
 /// Errors from counts, grouped counts and the latest-time read propagate in the store's words. An unavailable or

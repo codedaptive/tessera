@@ -16,9 +16,9 @@ use super::stat_index::stat_index;
 impl IndexedProject {
     /// Open, for reading, the plain index at `db_path` of the project at the canonical `root`: the database through
     /// `StoreGraph::open`, then its search sidecar beside `db_path` when it is current for that store
-    /// (`SearchReader::open_current`), and the project's name tokens for the search (`derive_project_name_tokens`). The stat is taken first, so a write landing during the
-    /// open makes the recorded stat older than what was read, never newer. Search reads its own sidecar and offers no
-    /// layer ids; an overlay file is refused here (`StoreError::OverlayNeedsBase`).
+    /// (`SearchReader::open_current`), and the project's name tokens for the search (`derive_project_name_tokens`).
+    /// The stat is taken first, so a write landing during the open makes the recorded stat older than what was read,
+    /// never newer. Search reads its own sidecar and offers no layer ids; an overlay file is refused here (`StoreError::OverlayNeedsBase`).
     ///
     /// An error, in the form of the fork's `DatabaseOpenError` ("Could not open the Ting database at <path>:
     /// <reason>.", the store's reason in place of SQLite's message, without its result code and hint), when there is
