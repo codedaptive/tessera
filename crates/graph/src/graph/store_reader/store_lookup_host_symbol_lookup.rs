@@ -15,15 +15,23 @@ impl SymbolLookupHost for StoreLookupHost {
     }
 
     /// The fork's `cg.searchNodes(query, { limit })` with the project's settings, nodes only, opening the sidecar only
-    /// when it is current for the graph's store (`SearchReader::open_current`; a reader already held is not checked
-    /// again). A lock poisoned by a panic in another search is still used: the catalog and reader are brought up to
-    /// date by the next search.
+    /// while it is current for the graph's store: a reader already held is checked on each search
+    /// (`SearchReader::is_current`) and dropped when it reads but is stamped with another revision (one that cannot be
+    /// read is left to the search, which falls back), and a new one is opened only when current
+    /// (`SearchReader::open_current`). A lock poisoned by a panic in another search is still used: the catalog and reader are
+    /// brought up to date by the next search.
     fn search_nodes(&self, query: &str, limit: usize) -> Vec<Node> {
         let mut state = match self.search.lock() {
             Ok(state) => state,
             Err(poisoned) => poisoned.into_inner(),
         };
         let (catalog, reader) = &mut *state;
+        if reader
+            .as_mut()
+            .is_some_and(|held| matches!(held.is_current(&self.graph.store), Ok(false)))
+        {
+            *reader = None;
+        }
         if reader.is_none() {
             match SearchReader::open_current(&self.db_path, &self.graph.store) {
                 Ok(opened) => *reader = opened,

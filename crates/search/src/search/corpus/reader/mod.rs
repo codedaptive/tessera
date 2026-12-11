@@ -12,6 +12,7 @@ mod refresh_view;
 mod search_reader;
 mod search_reader_corpus_stats;
 mod search_reader_expand_prefix;
+mod search_reader_is_current;
 mod search_reader_open;
 mod search_reader_open_current;
 mod search_reader_phrase_matches;
@@ -27,6 +28,8 @@ mod admit_error_text_tests;
 #[cfg(test)]
 mod file_identity_tests;
 #[cfg(test)]
+mod integration;
+#[cfg(test)]
 mod load_tier_sets_tests;
 #[cfg(test)]
 mod open_tier_index_tests;
@@ -36,8 +39,6 @@ mod refresh_view_tests;
 mod search_reader_corpus_stats_tests;
 #[cfg(test)]
 mod search_reader_expand_prefix_tests;
-#[cfg(test)]
-mod search_reader_open_current_tests;
 #[cfg(test)]
 mod search_reader_open_tests;
 #[cfg(test)]

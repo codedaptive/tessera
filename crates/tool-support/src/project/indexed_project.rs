@@ -23,7 +23,8 @@ use super::index_stat::IndexStat;
 ///
 /// No sidecar (none written yet, a format this Tessera cannot read, no corpus yet, or one not stamped
 /// with the store's `Store::content_revision`) is the fork with FTS5 unavailable: search answers by LIKE and fuzzy
-/// only. `search` tries to open one again on each use while there is none; a reader already held is not checked again.
+/// only. `search` tries to open one again on each use while there is none, and checks a reader already held on each
+/// use: one that reads but is stamped with another revision is dropped; one that cannot be read is left to the search.
 pub struct IndexedProject {
     /// The canonical root the project was opened for.
     pub(super) root: PathBuf,

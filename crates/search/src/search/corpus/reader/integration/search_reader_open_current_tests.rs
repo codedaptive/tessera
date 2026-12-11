@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use super::search_reader::SearchReader;
+use super::super::search_reader::SearchReader;
 use ::shared::test_support::TempDir;
 use ::shared::FileRecord;
 use ::shared::Language;

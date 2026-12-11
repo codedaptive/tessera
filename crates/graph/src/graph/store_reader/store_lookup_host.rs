@@ -16,7 +16,8 @@ use super::store_graph::StoreGraph;
 /// through `&self` and both are brought up to date by each search. No sidecar (none written yet, it was discarded,
 /// or its stamp is not the store's `Store::content_revision`) is the fork with FTS5 unavailable: LIKE and fuzzy only;
 /// each search tries to open one again, which costs a file check while there is no file, and an open while the file
-/// has no corpus yet. Only that open checks the stamp: a reader already held is not checked again.
+/// has no corpus yet. Each search checks the stamp of a reader already held: one that reads but is stamped with another
+/// revision is dropped; one that cannot be read is left to the search, which falls back.
 ///
 /// **Errors.** Nothing panics. A sidecar that fails to open is kept as an error and the search goes on without it
 /// (LIKE and fuzzy can still answer); a sidecar or candidate read that fails during FTS is not kept: that search falls

@@ -75,11 +75,7 @@ mod search_writer_replace_file_tests;
 #[cfg(test)]
 mod search_writer_sink_tests;
 #[cfg(test)]
-mod search_writer_stamp_content_revision_tests;
-#[cfg(test)]
 mod search_writer_stamp_tests;
-#[cfg(test)]
-mod search_writer_stamped_content_revision_tests;
 #[cfg(test)]
 mod search_writer_stamped_tests;
 #[cfg(test)]
