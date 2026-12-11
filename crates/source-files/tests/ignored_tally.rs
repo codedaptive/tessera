@@ -26,7 +26,7 @@ fn ignored_tally_walk_counts_files_and_pruned_directories() {
         let mut stats = ScanSkipStats::default();
         scan_directory_with_options(&tree.path, &ScanConfig::default(), None, Some(&mut stats));
         assert_eq!(stats.ignored_paths, *expected, "walk: {name}");
-        assert_eq!(stats.ignored_code + stats.ignored_data, stats.ignored_paths, "walk: {name}");
+        assert_eq!(stats.ignored_data, stats.ignored_paths, "walk: {name}");
     }
 }
 
@@ -42,7 +42,7 @@ fn ignored_tally_git_counts_ignored_and_project_excluded_paths() {
     let mut stats = ScanSkipStats::default();
     scan_directory_with_options(root, &ScanConfig::default(), None, Some(&mut stats));
     assert_eq!(stats.ignored_paths, 2, "git ignore folder and file");
-    assert_eq!(stats.ignored_code + stats.ignored_data, stats.ignored_paths);
+    assert_eq!(stats.ignored_data, stats.ignored_paths);
 
     for path in ["gen/x.ts", "a.snap", "b.snap"] {
         write(root, path, "x");
@@ -54,7 +54,7 @@ fn ignored_tally_git_counts_ignored_and_project_excluded_paths() {
     let mut stats = ScanSkipStats::default();
     scan_directory_with_options(root, &config, None, Some(&mut stats));
     assert_eq!(stats.ignored_paths, 5, "git ignore plus project exclude");
-    assert_eq!(stats.ignored_code + stats.ignored_data, stats.ignored_paths);
+    assert_eq!(stats.ignored_data, stats.ignored_paths);
 }
 
 #[test]
@@ -83,8 +83,8 @@ fn ignored_tally_git_and_walk_count_the_same_tree_and_keep_included_files() {
     fs::rename(parked.path.join(".git"), root.join(".git")).unwrap();
     assert_eq!(git_stats.ignored_paths, 7, "git count for mixed tree");
     assert_eq!(walk_stats.ignored_paths, 7, "walk count for mixed tree");
-    assert_eq!(git_stats.ignored_code + git_stats.ignored_data, git_stats.ignored_paths);
-    assert_eq!(walk_stats.ignored_code + walk_stats.ignored_data, walk_stats.ignored_paths);
+    assert_eq!(git_stats.ignored_data, git_stats.ignored_paths);
+    assert_eq!(walk_stats.ignored_data, walk_stats.ignored_paths);
     assert!(git_files.iter().any(|p| p == "third/keep/k.ts"), "git re-admits included file");
     assert!(walk_files.iter().any(|p| p == "third/keep/k.ts"), "walk re-admits included file");
 }
@@ -111,8 +111,8 @@ fn ignored_tally_git_counts_ignored_paths_inside_an_embedded_repo_as_the_walk_do
     fs::rename(parked.path.join(".git"), root.join(".git")).unwrap();
     assert_eq!(walk_stats.ignored_paths, 3, "walk counts root and embedded ignored paths");
     assert_eq!(git_stats.ignored_paths, 3, "git counts root and embedded ignored paths");
-    assert_eq!(git_stats.ignored_code + git_stats.ignored_data, git_stats.ignored_paths);
-    assert_eq!(walk_stats.ignored_code + walk_stats.ignored_data, walk_stats.ignored_paths);
+    assert_eq!(git_stats.ignored_data, git_stats.ignored_paths);
+    assert_eq!(walk_stats.ignored_data, walk_stats.ignored_paths);
 }
 
 #[test]
@@ -132,7 +132,7 @@ fn ignored_tally_git_include_ignored_counts_only_the_unheld_sibling() {
     let files = scan_directory_with_options(root, &config, None, Some(&mut stats));
     assert!(files.iter().any(|p| p == "repos/a/a.ts"), "embedded repo is held");
     assert_eq!(stats.ignored_paths, 1, "only repos/junk.txt is ignored");
-    assert_eq!(stats.ignored_code + stats.ignored_data, stats.ignored_paths);
+    assert_eq!(stats.ignored_data, stats.ignored_paths);
 }
 
 #[test]
@@ -144,7 +144,7 @@ fn ignored_tally_walk_accumulates_across_scans() {
     for expected in [6, 7] {
         scan_directory_with_options(&tree.path, &ScanConfig::default(), None, Some(&mut stats));
         assert_eq!(stats.ignored_paths, expected, "walk accumulates to {expected}");
-        assert_eq!(stats.ignored_code + stats.ignored_data, stats.ignored_paths - 5);
+        assert_eq!(stats.ignored_data, stats.ignored_paths - 5);
     }
 }
 
@@ -163,5 +163,5 @@ fn ignored_tally_walk_excludes_index_directories_and_broken_symlinks() {
     let mut stats = ScanSkipStats::default();
     scan_directory_with_options(&tree.path, &ScanConfig::default(), None, Some(&mut stats));
     assert_eq!(stats.ignored_paths, 0, "index folders and broken symlink are not counted");
-    assert_eq!(stats.ignored_code + stats.ignored_data, stats.ignored_paths);
+    assert_eq!(stats.ignored_data, stats.ignored_paths);
 }

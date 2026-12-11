@@ -26,9 +26,8 @@ use ccvcslib::Vcs;
 /// starts with `.ccting-` or `.codegraph-`, or is the index folder `config.index_folder` names are left out (tracked
 /// ones too). `None` when `vcs` does not know `root`, when the repo above `root` ignores it, or when a listing fails:
 /// the caller walks the directory.
-/// With `ignored`, adds the ignored paths the index does not hold to `ignored_paths` and to `ignored_code` or
-/// `ignored_data` (a folder's side from `scope.defaults`, the built-in defaults alone, since git does not say which
-/// rule matched), counted as the directory walk counts them, from the root repo's ignored listing (the one
+/// With `ignored`, adds the ignored paths the index does not hold to `ignored_paths` and `ignored_data`, counted as
+/// the directory walk counts them, from the root repo's ignored listing (the one
 /// `build_scope_ignore_with` already took), each embedded repo's ignored listing (its entries prefixed with the repo's
 /// path) and the listed files `ScopeIgnore` drops, so ignored untracked paths inside an embedded repo or submodule
 /// count as the walk counts them, with one split, the fork's own: there the walk also counts a path a root rule
@@ -60,7 +59,7 @@ pub(in crate::discover) fn git_visible_files(
     }
     if let Some(stats) = ignored {
         let pruned = pruned_paths(vcs, root, &scope, &embedded_roots, &dropped, folder);
-        count_unheld_ignored(root, &pruned, &visible.seen, folder, &|rel| scope.defaults.ignores(rel), stats);
+        count_unheld_ignored(root, &pruned, &visible.seen, folder, stats);
     }
     Some(visible.order)
 }

@@ -13,11 +13,11 @@ use shared::git::default_vcs;
 /// The same discovery as `scan_directory`, with optional synchronous progress and caller-owned skip counts.
 /// Progress runs immediately on acceptance with a count starting at one for each invocation and a root-relative,
 /// `/`-separated path. It follows git's first-seen listing order or the fallback's unsorted `read_dir` walk order.
-/// `stats` gets two counts, each added to what it holds and each split into code and data (`ScanSkipStats` says how):
+/// `stats` gets two counts, each added to what it holds (`ScanSkipStats` says more):
 /// `unsupported_by_extension`, the visible files rejected by `is_source_file` with a nonempty `path.extname` (ignored
 /// or excluded files do not contribute), split into `passed_over_code` and `passed_over_data`, and `ignored_paths`, the
-/// paths left out because something ignores or excludes them, a folder matched whole counting once, split into
-/// `ignored_code` and `ignored_data`. On a root git lists, the walk's count is matched, embedded repos and submodules
+/// paths left out because something ignores or excludes them, a folder matched whole counting once, all of them
+/// counted in `ignored_data`. On a root git lists, the walk's count is matched, embedded repos and submodules
 /// included (each repo's ignored listing is read), except inside an embedded repo: the walk also counts a path a root
 /// rule matches, and git applies that repo's own `info/exclude` and the `core.excludesFile` git resolves there (the
 /// walk reads the root's, the same file unless that repo sets its own). This split is the fork's (fork

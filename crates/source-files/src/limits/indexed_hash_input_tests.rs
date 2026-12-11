@@ -9,5 +9,5 @@ fn is_the_content_within_the_limit() {
 fn is_the_stamp_over_the_limit_and_never_reads_the_content() {
     let size = MAX_SOURCE_FILE_SIZE_BYTES + 1;
     let text = indexed_hash_input(size, || panic!("content read for an oversize file"));
-    assert_eq!(text, format!("codegraph:oversize:{size}"));
+    assert_eq!(text, format!("ccting:oversize:{size}"));
 }

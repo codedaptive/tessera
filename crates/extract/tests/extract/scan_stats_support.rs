@@ -99,18 +99,18 @@ pub fn plain_tree(name: &str, files: &[(&str, &str)]) -> Tree {
 }
 
 /// Scans `root` with `stats` as the caller's map and a recorder for progress, both attached, and checks that the
-/// code and data counts sum to the old ones.
+/// passed-over code and data counts sum to the extension map's and that every ignored path counts as data.
 pub fn scan_with(root: &Path, config: &ScanConfig, mut stats: ScanSkipStats) -> Scan {
     let passed_before = stats.passed_over_code + stats.passed_over_data;
     let map_before: usize = stats.unsupported_by_extension.values().sum();
-    let ignored_before = stats.ignored_code + stats.ignored_data;
+    let ignored_before = stats.ignored_data;
     let paths_before = stats.ignored_paths;
     let mut events = Vec::new();
     let mut record = |count: usize, path: &str| events.push((count, path.to_string()));
     let files = scan_directory_with_options(root, config, Some(&mut record), Some(&mut stats));
     assert_eq!(stats.passed_over_code + stats.passed_over_data - passed_before,
         stats.unsupported_by_extension.values().sum::<usize>() - map_before);
-    assert_eq!(stats.ignored_code + stats.ignored_data - ignored_before, stats.ignored_paths - paths_before);
+    assert_eq!(stats.ignored_data - ignored_before, stats.ignored_paths - paths_before);
     Scan { files, stats, events }
 }
 

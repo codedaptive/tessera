@@ -38,7 +38,7 @@ fn records_the_path_hash_language_stat_and_node_count() {
 #[test]
 fn keeps_existing_errors_when_not_fallback_only() {
     let result = ExtractionResult { errors: vec![size_exceeded_error("big.go", 2_000_000)], ..Default::default() };
-    let record = build_file_record("big.go", "codegraph:oversize:2000000", Language::Go, &stat(), &result, 0);
+    let record = build_file_record("big.go", "ccting:oversize:2000000", Language::Go, &stat(), &result, 0);
     assert_eq!(record.errors, Some(result.errors.clone()));
     assert_eq!(record.node_count, 0);
 }
