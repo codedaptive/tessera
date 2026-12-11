@@ -1,7 +1,8 @@
 //! `answer_imports`: Xiu's C2 answer, each import statement in one file (server spec rules 54, 57 and 63).
 //!
-//! It opens the index and reads files on disk, so it has no unit test: the integration tests of
-//! crates/tool-parse-check/tests/parse_check/xiu_imports.rs prove it.
+//! The answer opens the index and reads files on disk: the integration tests of
+//! crates/tool-parse-check/tests/parse_check/xiu_imports.rs prove it. `answer_imports_tests` proves `on_disk`'s key
+//! under a symlinked root.
 
 use super::answer_missing::answer_missing;
 use super::imports_json;
@@ -125,12 +126,13 @@ fn with_files(project: &IndexedProject, mut value: Value, rel: &str) -> Value {
     value
 }
 
-/// The real path of `file` inside `root`, its path relative to the canonical root in the index's `/`-separated
+/// The real path of `file` inside `root`, its path relative to the canonical root (`root` canonicalized, the form
+/// `path_within_root` returns, so a symlinked or Windows verbatim root still matches) in the index's `/`-separated
 /// form, and its raw bytes from one read; None when it leaves the root, is not on disk, is no regular file or cannot
 /// be read.
-fn on_disk(root: &Path, file: &str) -> Option<OnDisk> {
+pub(super) fn on_disk(root: &Path, file: &str) -> Option<OnDisk> {
     let path = path_within_root(root, file).filter(|path| path.is_file())?;
-    let rel = root_relative(root, &path)?;
+    let rel = root_relative(&std::fs::canonicalize(root).ok()?, &path)?;
     let bytes = std::fs::read(&path).ok()?;
     Some((path, rel, bytes))
 }
