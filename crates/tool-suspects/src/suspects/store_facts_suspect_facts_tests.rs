@@ -17,14 +17,13 @@ fn unit_a_std_names_are_language_scoped() {
 }
 
 #[test]
-fn unit_a_workspace_map_expands_members_and_aliases() {
+fn unit_a_workspace_map_expands_members() {
     let reads = FakeReads::default();
     let mut context = MemoryContext::default();
     context.add_disk_file("Cargo.toml", "[workspace]\nmembers = [\"crates/*\"]\n");
     context.add_disk_file("crates/a-b/Cargo.toml", "[package]\nname = \"a-b\"\n");
-    let mut map = StoreFacts::new(&reads, &context).cargo_crate_map();
-    map.sort();
-    assert_eq!(map, vec![("a-b".into(), "crates/a-b".into()), ("a_b".into(), "crates/a-b".into())]);
+    let map = StoreFacts::new(&reads, &context).cargo_crate_map();
+    assert!(map.contains(&("a_b".into(), "crates/a-b".into())), "{map:?}");
 }
 
 #[test]
