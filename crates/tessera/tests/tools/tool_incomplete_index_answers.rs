@@ -29,10 +29,10 @@ fn text_answer(project: &IndexedProject, name: &str, args: &Value) -> ToolResult
     match name {
         "status" => handle_status(project, args, None),
         "files" => handle_files(project, args, None),
-        "search" | "search-miss" => handle_search(project, args, None),
+        "search" => handle_search(project, args, None),
         "grep" => handle_grep(project, args, None),
-        "explore" | "explore-miss" => handle_explore(project, args, None),
-        "node-symbol" | "node-file" | "node-miss" => handle_node(project, args, None),
+        "explore" => handle_explore(project, args, None),
+        "node-symbol" | "node-file" => handle_node(project, args, None),
         "callees" => handle_callees(project, args, None),
         _ => unreachable!(),
     }
@@ -42,7 +42,7 @@ fn text_answer(project: &IndexedProject, name: &str, args: &Value) -> ToolResult
 fn zit_incomplete_index_text_answers() {
     let repo = IndexedRepo::new("incomplete-text", &[("src/lib.rs", SOURCE)]);
     let project = repo.project();
-    // An empty prefix puts no check on how the answer starts.
+    // An empty prefix puts no check on how the answer starts. A miss row goes through the registry, named before its "-miss".
     let rows = [
         ("status", json!({}), ""),
         ("files", json!({"format":"flat"}), ""),
@@ -63,7 +63,11 @@ fn zit_incomplete_index_text_answers() {
             Store::open_writer(&database_path(repo.root())).unwrap().begin_index_job(1000).unwrap();
         }
         for (name, args, prefix) in &rows {
-            let result = if *name == "suspects" { repo.call("suspects", args.clone()) } else { text_answer(&project, name, args) };
+            let result = match name.strip_suffix("-miss") {
+                Some(tool) => repo.call(tool, args.clone()),
+                None if *name == "suspects" => repo.call("suspects", args.clone()),
+                None => text_answer(&project, name, args),
+            };
             let text = &result.content[0].text;
             let expected = format!("\n\nMay be missing edges: {DETAIL}\nIndex: no revision write 1");
             let ok = if incomplete { text.ends_with(&expected) } else {
