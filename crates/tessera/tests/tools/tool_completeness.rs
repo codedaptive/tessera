@@ -237,11 +237,12 @@ fn needs_reindex(tool: &str) {
     assert!(result.content[0].text.trim_end().ends_with("May be missing edges: 1 file not in the index\nIndex: no revision write 1"), "{tool}: {}", result.content[0].text);
 }
 
-fn no_extractor(tool: &str, parse_failed: bool, line: &str) {
-    let repo = BlastRepo::new(&format!("completeness-no-extractor-{tool}-{parse_failed}"));
+fn no_extractor(tool: &str, parse_failed: bool, source_unparsed: bool, line: &str) {
+    let repo = BlastRepo::new(&format!("completeness-no-extractor-{tool}-{parse_failed}-{source_unparsed}"));
     repo.write("src/lib.rs", "pub fn target() {}\n");
     repo.write("notes/todo.txt", "Remember this.\n");
     if parse_failed { repo.write("src/broken.rs", "}\n"); }
+    if source_unparsed { repo.write("src/legacy.abap", "REPORT legacy.\n"); }
     repo.commit("base");
     repo.git(&["tag", "base"]);
     repo.write("src/lib.rs", "pub fn target() {}\npub fn orphaned_function() {}\n");
@@ -251,7 +252,10 @@ fn no_extractor(tool: &str, parse_failed: bool, line: &str) {
     let mut search = ::search::search::corpus::SearchWriter::open(&db).unwrap();
     let options = ::index::IndexOptions {
         scan: Some(::source_files::ScanConfig {
-            overrides: std::collections::HashMap::from([(".txt".to_string(), ::shared::Language::Unknown)]),
+            overrides: std::collections::HashMap::from([
+                (".txt".to_string(), ::shared::Language::Unknown),
+                (".abap".to_string(), ::shared::Language::Unknown),
+            ]),
             ..Default::default()
         }),
         threads: 1,
@@ -261,6 +265,11 @@ fn no_extractor(tool: &str, parse_failed: bool, line: &str) {
     let file = store.file_by_path("notes/todo.txt").unwrap().unwrap();
     assert_eq!(file.node_count, 0);
     assert!(file.errors.unwrap().iter().any(|error| error.code.as_deref() == Some("no_extractor")));
+    if source_unparsed {
+        let file = store.file_by_path("src/legacy.abap").unwrap().unwrap();
+        assert_eq!(file.node_count, 0);
+        assert!(file.errors.unwrap().iter().any(|error| error.code.as_deref() == Some("no_extractor")));
+    }
     store.close().unwrap();
     let project = repo.project();
     let result = match tool {
@@ -315,15 +324,16 @@ fallback_read_rows!(
 );
 
 macro_rules! no_extractor_rows {
-    ($($name:ident: ($tool:expr, $parse_failed:expr, $line:expr)),+ $(,)?) => {
-        $(#[test] fn $name() { no_extractor($tool, $parse_failed, $line); })+
+    ($($name:ident: ($tool:expr, $parse_failed:expr, $source_unparsed:expr, $line:expr)),+ $(,)?) => {
+        $(#[test] fn $name() { no_extractor($tool, $parse_failed, $source_unparsed, $line); })+
     };
 }
 no_extractor_rows!(
-    zit_no_extractor_callers: ("callers", false, "Complete."),
-    zit_no_extractor_impact: ("impact", false, "Complete."),
-    zit_no_extractor_orphans: ("orphans", false, "Complete."),
-    zit_no_extractor_and_parse_failure: ("callers", true, "May be missing edges: 1 file not in the index"),
+    zit_no_extractor_callers: ("callers", false, false, "Complete."),
+    zit_no_extractor_impact: ("impact", false, false, "Complete."),
+    zit_no_extractor_orphans: ("orphans", false, false, "Complete."),
+    zit_no_extractor_and_parse_failure: ("callers", true, false, "May be missing edges: 1 file not in the index"),
+    zit_no_extractor_source: ("callers", false, true, "May be missing edges: 1 file not in the index"),
 );
 
 #[test]

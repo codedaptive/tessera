@@ -110,10 +110,13 @@ macro_rules! cases {
     };
 }
 
-fn unheld_count((case, expected): (&str, usize)) {
+fn unheld_count((case, expected): (&str, NotIndexedCounts)) {
     let dir = TempDir::new("unheld-paths");
     if case != "none" {
         init_git(&dir.path);
+        std::fs::write(dir.path.join("outside/notes.md"), "notes\n").unwrap();
+        git(&dir.path, &["add", "outside/notes.md"]);
+        git(&dir.path, &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "add notes"]);
     }
     match case {
         "git-sparse" => git(&dir.path, &["sparse-checkout", "set", "inside"]),
@@ -122,15 +125,15 @@ fn unheld_count((case, expected): (&str, usize)) {
         "jj-all" => tree_state(&dir.path, &jj_field(3, &jj_field(1, b""))),
         _ => {}
     }
-    assert_eq!(unheld_path_counts(&dir.path), NotIndexedCounts { code: expected, data: 0 }, "{case}");
+    assert_eq!(unheld_path_counts(&dir.path), expected, "{case}");
 }
 cases!(unheld_count;
-    zit_unheld_git_sparse: ("git-sparse", 1),
-    zit_unheld_git_all: ("git-all", 0),
-    zit_unheld_git_full: ("git-full", 0),
-    zit_unheld_jj_sparse: ("jj-sparse", 1),
-    zit_unheld_jj_all: ("jj-all", 0),
-    zit_unheld_no_repo: ("none", 0),
+    zit_unheld_git_sparse: ("git-sparse", NotIndexedCounts { code: 1, data: 1 }),
+    zit_unheld_git_all: ("git-all", NotIndexedCounts { code: 0, data: 0 }),
+    zit_unheld_git_full: ("git-full", NotIndexedCounts { code: 0, data: 0 }),
+    zit_unheld_jj_sparse: ("jj-sparse", NotIndexedCounts { code: 1, data: 1 }),
+    zit_unheld_jj_all: ("jj-all", NotIndexedCounts { code: 0, data: 0 }),
+    zit_unheld_no_repo: ("none", NotIndexedCounts { code: 0, data: 0 }),
 );
 
 fn callers_unheld(partial: bool) {

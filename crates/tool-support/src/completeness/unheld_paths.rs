@@ -12,7 +12,7 @@ use crate::folder::{is_partial_index, unheld_path_counts};
 use crate::project::IndexedProject;
 
 /// The paths of the repository the project's folder does not hold, by class (`unheld_path_counts`), which
-/// SPEC-ting-server rule 46 counts. None for an overlay, whose base answers for those paths (SPEC-ting-server rule 3), and
+/// SPEC-ting-server rule 46 counts. Zero counts for an overlay, whose base answers for those paths (SPEC-ting-server rule 3), and
 /// for a folder that is not partial (`is_partial_index`, cached per index state, so a full folder pays no listing).
 /// `is_partial_index` leaves the graph's pending store error in place, so the answer still reports an error an
 /// earlier read of it recorded.

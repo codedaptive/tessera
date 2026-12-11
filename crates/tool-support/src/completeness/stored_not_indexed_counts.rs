@@ -8,8 +8,8 @@ use ::store::{FileReads, StoreError, SyncReads};
 use super::{is_counted_source, NotIndexedCounts};
 
 /// The metadata keys holding the last whole-tree walk's counts: source files discovery passed over for their
-/// extension, data files it passed over, and ignored paths, all counted as data. Sync writes them; the strings are
-/// written out here because tools takes no dependency on the `index` crate.
+/// extension (counted as code), and the data files it passed over and ignored paths (counted as data). Sync writes
+/// them; the strings are written out here because tools takes no dependency on the `index` crate.
 const PASSED_OVER_KEY: &str = "not_indexed_passed_over";
 const PASSED_OVER_DATA_KEY: &str = "not_indexed_passed_over_data";
 const IGNORED_DATA_KEY: &str = "not_indexed_ignored_data";
