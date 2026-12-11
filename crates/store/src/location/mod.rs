@@ -20,6 +20,7 @@ pub mod database_path;
 pub mod database_path_in;
 pub mod db_file_kind;
 mod default_codegraph_dir;
+mod default_index_dir;
 mod ensure_gitignore;
 pub mod find_indexed_subproject_roots;
 pub mod find_indexed_subproject_roots_in;
@@ -56,6 +57,7 @@ pub use database_path::database_path;
 pub use database_path_in::database_path_in;
 pub use db_file_kind::DbFileKind;
 pub use default_codegraph_dir::DEFAULT_CODEGRAPH_DIR;
+pub use default_index_dir::DEFAULT_INDEX_DIR;
 pub use find_indexed_subproject_roots::find_indexed_subproject_roots;
 pub use find_indexed_subproject_roots_in::find_indexed_subproject_roots_in;
 pub use gitignore_content::GITIGNORE_CONTENT;
@@ -96,6 +98,8 @@ mod database_path_in_tests;
 mod database_path_tests;
 #[cfg(test)]
 mod default_codegraph_dir_tests;
+#[cfg(test)]
+mod default_index_dir_tests;
 #[cfg(test)]
 mod ensure_gitignore_tests;
 #[cfg(test)]

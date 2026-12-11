@@ -40,10 +40,10 @@
     "level": "unit"
   },
   "code": {
-    "after": "639266bb1a4b299738ceaa82202380dea69810a7731128d0df9f7469e84b0a89",
-    "before": "639266bb1a4b299738ceaa82202380dea69810a7731128d0df9f7469e84b0a89",
-    "clean": false,
-    "commit": "9004532d6bf0eab27fa0fde4b431de77c0159c10",
+    "after": "5e6197933b127f149f51d50acdc7f4d7245685c546bee5db6e96fe964f3d17ca",
+    "before": "5e6197933b127f149f51d50acdc7f4d7245685c546bee5db6e96fe964f3d17ca",
+    "clean": true,
+    "commit": "7e02339064ba6afeec52b6ff696ac937923452e0",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -244,7 +244,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "cc9f2e0e85f16fae24f6513dafc97f09b7be39899b7f8bab213f1ffb20ce5539",
-      "llms.txt": "96d366314c4d8b30b91e27769680ed4446bccb1b16ab753344870aad646aea31",
+      "llms.txt": "3779eaf849ae218cf454b86e772ceddbf115caaf22d145a42a570201ca1c0524",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -255,10 +255,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "2981183d1defe861",
+  "id": "241c53cffe7e76f0",
   "log": {
-    "chars": 14956,
-    "hash": "522e1bea17916cfceb28daf88c9afb55019ea9c10b89a1f8aeb7088c5cff3ad4"
+    "chars": 14988,
+    "hash": "20f4498615366bfa8394c20a7647adf63082f9f92f4746b86e54abcdba54d63b"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -268,7 +268,7 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "3eee7c670a001f6cf2ff418d73313378f0586802c75389f135f4ac3face03965",
+  "signature": "733c9de51ed68fa53378cfe5eeaa94b2c95da9804e829f579b4d4c390337668d",
   "tests": {
     "earlier_list": "815bd80f484cf31c",
     "failed": 0,
@@ -279,11 +279,11 @@
     "skipped": 0
   },
   "time": {
-    "build_seconds": 17.03,
-    "cpu_seconds": 2.37,
+    "build_seconds": 79.0,
+    "cpu_seconds": 3.15,
     "load": null,
-    "started_ms": 1796940024693,
-    "wall_seconds": 19.905007333
+    "started_ms": 1796947034013,
+    "wall_seconds": 85.497712666
   },
   "tools": {
     "cargo": "1.100.1",

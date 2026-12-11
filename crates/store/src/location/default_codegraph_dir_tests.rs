@@ -1,7 +1,9 @@
-//! The default directory name is available through the location bridge.
+//! The `DEFAULT_CODEGRAPH_DIR` alias equals `DEFAULT_INDEX_DIR` through the location bridge.
 
 #[test]
-fn the_public_default_is_ccting() {
-    let default: &str = crate::location::DEFAULT_CODEGRAPH_DIR;
-    assert_eq!(default, ".ccting");
+fn the_alias_equals_the_default_index_dir() {
+    assert_eq!(
+        crate::location::DEFAULT_CODEGRAPH_DIR,
+        crate::location::DEFAULT_INDEX_DIR
+    );
 }

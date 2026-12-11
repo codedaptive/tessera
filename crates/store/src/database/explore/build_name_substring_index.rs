@@ -6,6 +6,7 @@ use crate::Store;
 use crate::StoreError;
 use persistence_kit::{Column, OrderClause, StoragePredicate, TypedValue};
 use std::collections::HashMap;
+use std::sync::Mutex;
 
 /// None means a name or key cannot be indexed exactly; SQL remains the authority for that revision.
 /// A malformed candidate outside a query's hits must not introduce a new decoding error for that query.
@@ -39,7 +40,7 @@ pub(super) fn build_name_substring_index(
         starts: Vec::new(),
         groups: Vec::new(),
         entries: Vec::new(),
-        orders: HashMap::new(),
+        orders: Mutex::new(HashMap::new()),
     };
     let mut names = HashMap::new();
     for row in rows {

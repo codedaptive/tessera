@@ -1,5 +1,6 @@
 //! `Store::reconnect`: replace the writer's connection with a fresh one.
 
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use persistence_kit::Storage;
@@ -22,14 +23,17 @@ impl Store {
     /// would otherwise wait for the lock an open transaction on the old connection holds.
     pub(in crate::database) fn reconnect(&self) -> Result<(), StoreError> {
         // Memo ownership follows this Store's current connection, never a replacement.
-        *self
-            .dominant_file_memo
-            .lock()
-            .unwrap_or_else(|e| e.into_inner()) = None;
-        *self
-            .name_substring_memo
-            .lock()
-            .unwrap_or_else(|e| e.into_inner()) = None;
+        let drop_memos = || {
+            *self
+                .dominant_file_memo
+                .lock()
+                .unwrap_or_else(|e| e.into_inner()) = None;
+            *self
+                .name_substring_memo
+                .lock()
+                .unwrap_or_else(|e| e.into_inner()) = None;
+        };
+        drop_memos();
         let storage = kit_storage(&self.path, self.busy_timeout_secs)?;
         let fresh = Connection {
             rows: storage.row_store(),
@@ -37,6 +41,11 @@ impl Store {
         };
         let stale = std::mem::replace(&mut *self.lock_connection(), fresh);
         drop(stale);
+        // The generation moves only once the new connection is in place, and the memos clear again after it: a read
+        // that loaded the old generation either sees the new one and inserts nothing, or inserted before this clear
+        // drops it; a read that loads the new generation reads through the new connection.
+        self.memo_generation.fetch_add(1, Ordering::SeqCst);
+        drop_memos();
         self.lock_connection()
             .storage
             .open(&store_schema())

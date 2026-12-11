@@ -1,6 +1,7 @@
 //! `Store::open_layer_reader`: the reader open, for an index or for an overlay's own file.
 
 use std::path::Path;
+use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};
 
 use persistence_kit::{SqliteStorage, Storage};
@@ -75,6 +76,7 @@ impl Store {
             writable: false,
             dominant_file_memo: Mutex::new(None),
             name_substring_memo: Mutex::new(None),
+            memo_generation: AtomicU64::new(0),
             busy_timeout_secs: READER_BUSY_TIMEOUT_SECS,
             wal_heal: WalHealThread::idle(),
             layer: None,

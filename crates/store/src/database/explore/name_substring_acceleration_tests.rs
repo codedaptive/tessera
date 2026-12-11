@@ -123,7 +123,7 @@ mod integration {
                         .as_ref()
                         .expect("reader must retain its index");
                     assert_eq!(
-                        index.orders.get(&key),
+                        index.orders.lock().unwrap().get(&key),
                         Some(&Some(expected)),
                         "{key:?} {plan:?}"
                     );
@@ -160,6 +160,8 @@ mod integration {
                     .as_ref()
                     .unwrap()
                     .orders
+                    .lock()
+                    .unwrap()
                     .len(),
                 7
             );
