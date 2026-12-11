@@ -1,5 +1,5 @@
 {
-  "build": "28a79434b5cbfe3303ad7f932cd6a928ea5a3a58",
+  "build": "12d6572d30a1070f03a43509e77d7ee1145d8ea1",
   "check": {
     "definition": {
       "also": [],
@@ -8,12 +8,12 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/sync/jin.toml",
+      "file": "crates/tessera/tests/validation/jin.toml",
       "fresh": null,
-      "id": "tessera-sync",
+      "id": "tessera-validation",
       "ignore": [],
       "kind": "test",
-      "level": "integration",
+      "level": "validation",
       "limit_secs": null,
       "numbers": [],
       "outside": [],
@@ -25,26 +25,24 @@
         "test",
         "--manifest-path",
         "../../Cargo.toml",
+        "--release",
         "--test",
-        "sync",
-        "--",
-        "--skip",
-        "unit::"
+        "validation"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "f71781f1fa49ecb0bb61a88a35e79876c1d64a3d442b7d066eb79223633fa22e",
-    "id": "tessera-sync",
+    "definition_hash": "3bd698e98100905d9ae45a841005ca2254c832337650f29593ceec5cbade880d",
+    "id": "tessera-validation",
     "kind": "test",
-    "level": "integration"
+    "level": "validation"
   },
   "code": {
     "after": "0a2203befc7596ef312a02a169f841219ba7a55ffc578c68e087aeb33f18533d",
     "before": "0a2203befc7596ef312a02a169f841219ba7a55ffc578c68e087aeb33f18533d",
-    "clean": true,
-    "commit": "bbecd4c9f9be1b4c89a3b1598516e73f92d84afd",
+    "clean": false,
+    "commit": "abb6e6b93240e8a9c89e58ff265f8476af2aa267",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -16688,10 +16686,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "dceaaeac9d669d92",
+  "id": "7dafb662f632a285",
   "log": {
-    "chars": 59354,
-    "hash": "ee0d33deeb30c82aea52ffcec9e3d886b014520b77968b4cf99f6a85d8783836"
+    "chars": 21281,
+    "hash": "5a4576d7fbf41e64d9b2e419af7f9f563731e093dfb3176a8401957deafc7e6c"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16701,27 +16699,39 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "0eed2197b12996bb5214c6da3ed0783dfb2387d68acf36ca8fd890aad10a989b",
+  "signature": "6c04be6e66e6236533e304c3259399df52e0c051426e01a6d7e9a06555f3d920",
   "tests": {
-    "earlier_list": "9b194e9aa9e5c96d",
+    "earlier_list": "85fba3102174f842",
     "failed": 0,
     "failures": [],
-    "list": "9b194e9aa9e5c96d",
+    "list": "85fba3102174f842",
     "missing": [],
-    "passed": 466,
-    "skipped": 3,
+    "passed": 136,
+    "skipped": 15,
     "skipped_names": [
-      "builder_process::rit_builder_child",
-      "builder_service::rit_second_process",
-      "freshness_killed_jobs::child_index_job"
+      "resolve::frameworks_detection::the_default_detectors_on_the_pin_name_swiftui_then_uikit",
+      "resolve::frameworks_detection::the_rust_detector_is_false_at_the_pin_which_has_no_root_manifest",
+      "resolve::frameworks_detection::the_swift_objc_bridge_detector_is_false_at_the_pin_which_has_no_objc_implementation",
+      "resolve::frameworks_detection::the_swiftui_witness_at_the_pin_is_the_setup_app_import_on_line_seven",
+      "resolve::frameworks_detection::the_uikit_witness_at_the_pin_is_the_share_controller_import_on_line_five",
+      "resolve::frameworks_detection::the_vapor_detector_is_false_at_the_pin",
+      "resolve::three_min_js_census::rit_three_min_js_interface_impl_census",
+      "server::nav::graph::validation_a_definition_with_no_edges_is_listed_empty",
+      "server::nav::query::validation_unknown_kind_and_infinite_limit_report_the_forks_datatype_mismatch",
+      "server::nav::query::validation_unknown_kind_and_nan_limit_report_the_forks_datatype_mismatch",
+      "store_perf::store_perf_with_memos",
+      "store_perf::store_perf_without_memos",
+      "sync::index_measurement::rit_cold_build_of_src",
+      "sync::sync_measurement::rit_one_file_sync_of_src",
+      "sync::watch_sync_measurement::rit_edit_to_store_latency_on_src"
     ]
   },
   "time": {
-    "build_seconds": 31.48,
-    "cpu_seconds": 73.34,
+    "build_seconds": 18.37,
+    "cpu_seconds": 64.36,
     "load": null,
-    "started_ms": 1796989846781,
-    "wall_seconds": 82.455317208
+    "started_ms": 1796994188390,
+    "wall_seconds": 89.754930833
   },
   "tools": {
     "cargo": "1.100.1",
