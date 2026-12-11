@@ -12,7 +12,6 @@ use ::server_core::protocol::ToolResult;
 use ::tool_support::project::IndexedProject;
 use ::tool_support::registry::project_tool::ProjectTool;
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 
 use crate::indexed_repo::IndexedRepo;
 use crate::tool_status_changes::status_calls::status_calls;
@@ -89,7 +88,7 @@ fn rit_tools_checkpoint_the_served_files_tool_ends_with_the_measured_checkpoint(
     let repo = one_file_repo("checkpoint-served");
     std::fs::remove_file(repo.root().join("src/a.rs")).unwrap();
     let call = tool_call(&repo, json!({"checkpoint": true}));
-    let result = tool_registry().get(&served_name("files")).unwrap().call(&call).unwrap();
+    let result = tool_registry().get("files").unwrap().call(&call).unwrap();
     let text = &result.content[0].text;
     assert!(!result.is_error, "{text}");
     assert!(text.ends_with("\n\nCheckpoint: head=none dirty=none pending=1 fresh=no"), "{text}");

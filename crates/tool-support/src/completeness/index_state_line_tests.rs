@@ -4,7 +4,7 @@ use super::*;
 
 fn state(revision: Option<&str>, writes: u64) -> LayerState {
     LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: revision.map(str::to_string),
         writes,
         completion: IndexCompletion::Complete,

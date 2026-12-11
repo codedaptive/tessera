@@ -2,10 +2,11 @@
 
 use ::store::LayerState;
 
-use super::{completeness_line, index_state_line, unsettled_completeness};
+use super::{completeness_line, index_state_line, unsettled_state_completeness};
 
-/// `unsettled_completeness`'s line, a newline, then the `Index:` lines of `states` (the last states seen), with no
-/// closing newline (SPEC-codegraph-server rule 54).
+/// The completeness line of `unsettled_state_completeness(states)` (`cut-short`, and `incomplete-index` when a layer
+/// is not complete; SPEC-ting-server rules 46 and 56), a newline, then the `Index:` lines of `states` (the last states
+/// seen), with no closing newline.
 pub fn unsettled_text(states: &[LayerState]) -> String {
-    format!("{}\n{}", completeness_line(&unsettled_completeness()), index_state_line(states))
+    format!("{}\n{}", completeness_line(&unsettled_state_completeness(states)), index_state_line(states))
 }

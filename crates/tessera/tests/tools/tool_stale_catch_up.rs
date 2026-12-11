@@ -5,7 +5,6 @@ use std::sync::Mutex;
 
 use serde_json::{json, Value};
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, Tool, ToolCall};
@@ -45,7 +44,7 @@ fn answer(repo: &IndexedRepo, kind: &str, sync: &dyn FreshSync, bare: bool) -> S
     // catches a stale file up in a session (server spec rule 55).
     let registry = tool_registry();
     let name = if kind == "explore" { "explore" } else { "node" };
-    let tool: &dyn Tool = registry.get(&served_name(name)).unwrap();
+    let tool: &dyn Tool = registry.get(name).unwrap();
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(sync);

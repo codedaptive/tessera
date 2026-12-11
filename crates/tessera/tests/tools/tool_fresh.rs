@@ -8,7 +8,6 @@ use std::sync::Mutex;
 
 use serde_json::{json, Value};
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 use ::index::{sync_repo, IndexOptions, NoSearchSink};
 use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::RepoAnchor;
@@ -54,7 +53,7 @@ fn files_in_session(repo: &IndexedRepo, fresh: Value, sync: &SyncingFreshSync) -
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(sync);
-    let result = tool_registry().get(&served_name("files")).unwrap().call_in_session(&call, &session).unwrap();
+    let result = tool_registry().get("files").unwrap().call_in_session(&call, &session).unwrap();
     assert!(!result.is_error, "{}", result.content[0].text);
     result.content[0].text.clone()
 }

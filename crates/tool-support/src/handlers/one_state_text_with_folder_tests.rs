@@ -5,11 +5,15 @@ use crate::handlers::xiu::RevisionMove;
 
 fn state(revision: &str, writes: u64) -> LayerState {
     LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: Some(revision.to_string()),
         writes,
         completion: IndexCompletion::Complete,
     }
+}
+
+fn incomplete_state(revision: &str, writes: u64) -> LayerState {
+    LayerState { completion: IndexCompletion::Incomplete, ..state(revision, writes) }
 }
 
 fn answer(tail: &str) -> OneStateAnswer {
@@ -82,6 +86,13 @@ fn one_state_text_with_folder_names_the_folders_revision_before_the_index_lines(
             vec![],
             None,
             format!("{unsettled}\nIndex: second write 5"),
+        ),
+        (
+            "unsettled from an incomplete index adds incomplete-index",
+            StateRead::Unsettled { states: vec![incomplete_state("second", 5)] },
+            vec![],
+            moved(Some("first")),
+            format!("{unsettled}; the index's last build or sync did not finish\nFolder: first\nIndex: second write 5"),
         ),
     ];
     for (name, outcome, stale, moved, expected) in rows {

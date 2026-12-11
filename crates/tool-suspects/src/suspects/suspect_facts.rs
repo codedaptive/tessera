@@ -5,8 +5,8 @@
 pub trait SuspectFacts {
     /// Whether `name` is a standard-library method name in `language` (fork `options.isStdMethod`).
     fn is_std_method(&self, language: &str, name: &str) -> bool;
-    /// The Cargo workspace's `(alias, member directory)` entries (fork `getCargoWorkspaceCrateMap`); empty when the
-    /// project has no root workspace.
+    /// The Cargo workspace's `(crate or package name, member directory)` entries (fork `getCargoWorkspaceCrateMap`);
+    /// empty when the project has no root workspace.
     fn cargo_crate_map(&self) -> Vec<(String, String)>;
     /// How many function and method nodes have this name and language.
     fn definitions(&self, name: &str, language: &str) -> usize;

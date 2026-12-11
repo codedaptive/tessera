@@ -59,6 +59,39 @@ fn a_negative_store_revision_is_an_error_naming_the_column() {
     assert!(err.contains("search_meta.store_revision"), "{err}");
 }
 
+#[test]
+fn the_stamp_basis_is_set_only_by_a_one() {
+    let dir = TempDir::new("search-meta-basis-format-one");
+    let sidecar = dir.join("s.db");
+    format_one_sidecar(&sidecar);
+    let storage = sidecar_storage(&sidecar, 1.0).unwrap();
+    let meta = read_search_meta(storage.row_store().as_ref()).unwrap().unwrap();
+    assert!(!meta.content_basis, "no stamp_basis column");
+
+    let cases: [(&str, Option<TypedValue>, Result<bool, ()>); 4] = [
+        ("absent from the row", None, Ok(false)),
+        ("null", Some(TypedValue::Null), Ok(false)),
+        ("one", Some(TypedValue::Int(1)), Ok(true)),
+        ("two", Some(TypedValue::Int(2)), Err(())),
+    ];
+    for (label, stamp_basis, expected) in cases {
+        let dir = TempDir::new("search-meta-basis");
+        let storage = sidecar_storage(&dir.join("s.db"), 1.0).unwrap();
+        storage.open(&search_schema()).unwrap();
+        let rows = storage.row_store();
+        let mut values = meta_values();
+        if let Some(value) = stamp_basis {
+            values.insert("stamp_basis".to_string(), value);
+        }
+        rows.insert("search_meta", values).unwrap();
+        match (read_search_meta(rows.as_ref()), expected) {
+            (Ok(meta), Ok(basis)) => assert_eq!(meta.unwrap().content_basis, basis, "{label}"),
+            (Err(err), Err(())) => assert!(err.contains("search_meta.stamp_basis"), "{label}: {err}"),
+            (got, _) => panic!("{label}: {got:?}"),
+        }
+    }
+}
+
 /// A `search_meta` row of zeros but its id, without `store_revision`.
 fn meta_values() -> BTreeMap<String, TypedValue> {
     let int = TypedValue::Int;

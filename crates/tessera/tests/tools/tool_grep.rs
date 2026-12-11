@@ -5,7 +5,6 @@ use ::server_core::anchor::RepoAnchor;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 
 const FILES: &[(&str, &str)] = &[
     (
@@ -39,7 +38,7 @@ fn call(repo: &IndexedRepo, focus: &[&str], args: Value) -> ToolResult {
         projects: repo.projects.clone(),
     };
     tool_registry()
-        .get(&served_name("grep"))
+        .get("grep")
         .expect("grep registered")
         .call(&call)
         .unwrap()

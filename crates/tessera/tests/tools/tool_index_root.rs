@@ -22,7 +22,6 @@ use ::index::index_repo;
 use ::index::IndexOptions;
 use ::tool_support::project::open_indexed_project;
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 use ::search::search::corpus::SearchWriter;
 
 #[derive(Clone, Copy, Debug)]
@@ -102,7 +101,7 @@ fn answer(
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();
     let registry = tool_registry();
-    let tool = registry.get(&served_name(tool)).expect("the tool is registered");
+    let tool = registry.get(tool).expect("the tool is registered");
     let answered = match form {
         Form::Bare => tool.call(&call),
         Form::Session { has_builder } => tool.call_in_session(

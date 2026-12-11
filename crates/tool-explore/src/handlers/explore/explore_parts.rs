@@ -16,6 +16,7 @@ use ::tool_support::handlers::xiu::RevisionMove;
 use ::tool_support::handlers::OneStateAnswer;
 use ::tool_support::project::IndexedProject;
 use serde_json::Map;
+use std::cell::RefCell;
 use serde_json::Value;
 
 /// One read of explore's answer in one state of the index, with the records of its used files and whether the index's
@@ -32,7 +33,7 @@ pub(super) enum Settled {
 }
 
 /// Builds explore's answer to `query` in one state of `project`'s index (`IndexedProject::read_state`;
-/// SPEC-codegraph-server rule 54). The used files are those of the answer's file sections
+/// SPEC-ting-server rule 54). The used files are those of the answer's file sections
 /// (`ExploreAnswer::section_paths`), their records read in the same state (`used_records`). Every read but a failure
 /// gives the folder's checked-out revision move from the one its top layer records (`folder_move`: a branch switch or
 /// checkout, a folder that has no revision beside a recorded one, or an empty revision while a full write is in
@@ -50,15 +51,17 @@ pub(super) enum Settled {
 /// the read answered. A settled answer ends, after a blank line, with a `Stale: <path>` line for each stale used file,
 /// then, when the read answered still shows the revision moved, one `Folder: <revision>` line naming the folder's own
 /// revision (`Folder: no revision` when it has none), then the `Index:` lines of the state it was read from; an answer
-/// caught up has no `Folder:` line. The emission it returns has `response_bytes` counting the whole text returned. The
-/// explore text goes to `one_state_text_with_folder` as the `tail` it keeps whole, never as the `body` it cuts at the
+/// caught up has no `Folder:` line. The emission it returns has `response_bytes` counting the whole text this returns
+/// (a tokens-saved line the caller opens the answer with afterwards is not counted), and the paths of the answered
+/// read's file sections, in order, are noted into `files` for that estimate (`answer`). The explore text goes to `one_state_text_with_folder` as the `tail` it keeps whole, never as the `body` it cuts at the
 /// generic output cap: explore bounds its own text (`finish_explore`'s ceiling), and a cut would drop source the
 /// emission records as delivered. When, after either read whatever it gave, an index layer is not caught up over its
 /// base's new revision (`stale_layer_read`; rule 11), the answer is `stale_layer_answer`'s guidance with the stack's
 /// states, its `Folder:` line when the revision moved, no completeness of its own and no emission: never an answer
-/// from the layer as it stands or from the base alone. Otherwise a failed build or store error is the call's failure,
-/// with no `Index:` line and no emission. A read that never settled answers `one_state_text_with_folder`'s unsettled
-/// text, its `Folder:` line when the revision moved, with no rows and no emission.
+/// from the layer as it stands or from the base alone, and no files noted. Otherwise a failed build or store error is the call's failure,
+/// with no `Index:` line, no emission and no files noted. A read that never settled answers
+/// `one_state_text_with_folder`'s unsettled text (`cut-short`, and `incomplete-index` when a last state seen is not
+/// complete), its `Folder:` line when the revision moved, with no rows, no emission and no files noted.
 pub(crate) fn explore_parts(
     project: &IndexedProject,
     query: &str,
@@ -66,6 +69,7 @@ pub(crate) fn explore_parts(
     prior: Option<&ExploreProjectState>,
     node_listed: bool,
     fresh_sync: Option<&dyn FreshSync>,
+    files: &RefCell<Vec<String>>,
 ) -> (ToolResult, Option<ExploreEmission>) {
     let read = || settled(project, read_explore(project, query, args, prior, node_listed));
     let first = match read() {
@@ -77,11 +81,11 @@ pub(crate) fn explore_parts(
         Settled::Guidance(_, moved) => moved.is_some(),
     };
     let Some(fresh_sync) = fresh_sync.filter(|_| behind) else {
-        return answer(project.root(), first);
+        return answer(project.root(), first, files);
     };
     catch_up(project, fresh_sync);
     match read() {
-        Ok(second) => answer(project.root(), second),
+        Ok(second) => answer(project.root(), second, files),
         Err(done) => done,
     }
 }

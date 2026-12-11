@@ -6,7 +6,6 @@ use std::process::Command;
 use std::sync::{Arc, Mutex};
 
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 use ::index::{index_repo, IndexOptions};
 use ::search::search::corpus::SearchWriter;
 use ::server_core::allowlist::ToolAllowlist;
@@ -79,7 +78,7 @@ fn answer(
         projects: Arc::new(OpenProjects::new(opener, None)),
     };
     let registry = tool_registry();
-    let tool = registry.get(&served_name(tool)).unwrap();
+    let tool = registry.get(tool).unwrap();
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, false, &allowlist);

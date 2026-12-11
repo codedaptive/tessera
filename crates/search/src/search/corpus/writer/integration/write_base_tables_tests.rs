@@ -19,6 +19,7 @@ fn zit_the_tables_become_exactly_the_rebuilds_rows_and_totals() {
     let old = SearchMeta {
         delta_generation: 7,
         store_revision: Some(9),
+        content_basis: true,
         ..SearchMeta::default()
     };
     let docs = [
@@ -34,6 +35,7 @@ fn zit_the_tables_become_exactly_the_rebuilds_rows_and_totals() {
         base_generation: 4,
         delta_generation: 8,
         store_revision: None,
+        content_basis: false,
     };
     assert_eq!(meta, expected);
     assert_eq!(meta_of(&sidecar), Some(expected));

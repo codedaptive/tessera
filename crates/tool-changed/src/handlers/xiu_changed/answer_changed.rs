@@ -9,7 +9,7 @@ use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// Said when no builder can re-read the paths: a bare call lends no handle, or the handle has no builder.
-const NO_BUILDER: &str = "No builder runs for this session, so Tessera cannot re-read these paths; nothing was accepted. Ask again through the server.";
+const NO_BUILDER: &str = "No builder runs for this session, so Ting cannot re-read these paths; nothing was accepted. Ask again through the server.";
 
 /// Each named path's reason when another process holds the index's writer lock. The paths are refused, never
 /// accepted: accepting promises a re-read (server spec rule 38) that this call did not do.

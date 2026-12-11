@@ -20,8 +20,8 @@
 //! CLI-chosen roots replace tool index selection and skip the worktree notice, while `status` keeps its own
 //! worktree warning (`tool_cli_index_root`). A tool call opens its root in the call's data folder
 //! (`tool_answer_call_folder`).
-//! The `not-indexed` reason adds the last whole-tree walk's ignored and passed-over counts from metadata, the
-//! topmost layer that holds them winning over the base (`tool_not_indexed_walk_counts`).
+//! Walk metadata adds passed-over code to `not-indexed` and data counts to JSON only; the topmost layer
+//! holding each count wins (`tool_not_indexed_walk_counts`).
 //! Xiu Part B and C answers over indexed Rust and Python fixtures (`xiu_references`, `xiu_reachable`, `xiu_orphaned_by`, `xiu_inline_check`).
 
 mod blast_changed_files;
@@ -42,11 +42,11 @@ mod search_index;
 mod search_rank;
 mod search_rank_timing;
 mod search_sidecar;
-mod served_name;
 mod store_parity;
 mod tool_answer_call_folder;
 mod tool_blast;
 mod tool_blast_focus;
+mod tool_building_index_answers;
 mod tool_call_sites;
 mod tool_callers_json;
 mod tool_checkpoint;
@@ -109,6 +109,7 @@ mod tool_node_handle_node_js_offset;
 mod tool_node_is_file_stale_on_disk;
 mod tool_node_render_node_section;
 mod tool_node_stale_node_section;
+mod tool_not_indexed_source_only;
 mod tool_not_indexed_walk_counts;
 mod tool_orphans_check_index_currency;
 mod tool_orphans_completeness;
@@ -116,9 +117,16 @@ mod tool_orphans_decl;
 mod tool_orphans_line_span;
 mod tool_orphans_parse_rust;
 mod tool_orphans_parse_swift;
+mod tool_oversize_not_indexed;
 mod tool_sensitive_path;
 mod tool_source_branch_switch;
 mod tool_stale_catch_up;
+mod tokens_saved_session;
+mod tool_tokens_saved_baseline;
+mod tool_tokens_saved_json;
+mod tool_tokens_saved_line;
+mod tool_tokens_saved_noting;
+mod tool_tokens_saved_record;
 mod tool_status_changes;
 mod tool_status_files;
 mod tool_status_handle_status;

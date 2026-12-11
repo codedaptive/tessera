@@ -9,7 +9,7 @@ use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::projects::{OpenProjects, ProjectOpener, ProjectOpenerIn};
 use ::server_core::protocol::{SessionCall, ToolResult};
 use ::shared::test_support::TempDir;
-use ::store::location::{database_path_in, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{database_path_in, DEFAULT_INDEX_DIR};
 use ::store::Store;
 
 use ::tool_support::project::{open_indexed_project, open_indexed_project_in, IndexedProject};
@@ -35,9 +35,7 @@ enum Form<'a> {
 
 #[test]
 fn zit_answer_call_opens_the_root_in_the_calls_data_folder() {
-    for name in ["CODEGRAPH_DIR", "CCTING_DIR"] {
-        assert!(std::env::var_os(name).is_none(), "run with {name} unset: the server's own data folder is read from it");
-    }
+    assert!(std::env::var_os("CCTING_DIR").is_none(), "run with CCTING_DIR unset: the server's own data folder is read from it");
     let tmp = TempDir::new("answer-call-folder");
     let root = tmp.path.clone();
     index_at(&root, &["server.rs"]);
@@ -45,9 +43,9 @@ fn zit_answer_call_opens_the_root_in_the_calls_data_folder() {
     let tool = ProjectTool { name: "sample", definition: || json!({}), answer: unused, worktree_notice: false };
     let rows = [
         ("cli session, named folder", Form::Cli(Some("cli-data")), "cli-data"),
-        ("cli session, folder unset", Form::Cli(None), DEFAULT_CODEGRAPH_DIR),
-        ("mcp session with a folder and no cli root", Form::McpWithFolder("cli-data"), DEFAULT_CODEGRAPH_DIR),
-        ("bare call", Form::Bare, DEFAULT_CODEGRAPH_DIR),
+        ("cli session, folder unset", Form::Cli(None), DEFAULT_INDEX_DIR),
+        ("mcp session with a folder and no cli root", Form::McpWithFolder("cli-data"), DEFAULT_INDEX_DIR),
+        ("bare call", Form::Bare, DEFAULT_INDEX_DIR),
     ];
     let mut failures = Vec::new();
     for (row, form, expected) in rows {

@@ -1,6 +1,4 @@
 //! `read_caught_up`: a tool's read in one state of the index, caught up once first when the read used a stale file.
-//! No sibling test of its own: `answer_in_one_state_caught_up_tests.rs` drives it through
-//! `answer_in_one_state_caught_up`, which answers exactly what it reads.
 
 use ::server_core::protocol::{FreshSync, ToolResult};
 use ::store::StateRead;
@@ -16,7 +14,7 @@ use crate::project::IndexedProject;
 /// file the catch-up did not bring level is still listed stale. Otherwise the first read is given, with no sync. A
 /// layer not caught up over its base's new revision answers `read_one_state`'s guidance, its completeness only when
 /// `judged`; a store error is the `tool_failure` `read_one_state` gives.
-pub(crate) fn read_caught_up(
+pub fn read_caught_up(
     project: &IndexedProject,
     judged: bool,
     fresh_sync: Option<&dyn FreshSync>,

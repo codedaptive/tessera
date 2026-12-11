@@ -24,5 +24,6 @@ pub fn id_file(project: &IndexedProject, query: &str) -> Option<(SymbolId, Optio
         return Some((id, path));
     }
     let path = path?;
-    (root_relative(root, &path).as_deref() == Some(id.file.as_str())).then_some((id, Some(path)))
+    let real_root = std::fs::canonicalize(root).ok()?;
+    (root_relative(&real_root, &path).as_deref() == Some(id.file.as_str())).then_some((id, Some(path)))
 }

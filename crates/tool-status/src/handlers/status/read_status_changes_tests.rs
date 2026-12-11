@@ -127,10 +127,7 @@ mod integration {
     #[test]
     fn rit_tools_status_changes_excludes_configured_folder_from_added_count() {
         let project = TestProject::new("status-changes-scan-config", &[], false);
-        // Both names until 0.2.0 publishes: the loader reads ccting.json once extract's slice is in, codegraph.json before.
-        for name in ["codegraph.json", "ccting.json"] {
-            std::fs::write(project.root().join(name), r#"{"exclude":["generated/"]}"#).unwrap();
-        }
+        std::fs::write(project.root().join(::source_files::PROJECT_CONFIG_FILENAME), r#"{"exclude":["generated/"]}"#).unwrap();
         std::fs::create_dir_all(project.root().join("generated")).unwrap();
         std::fs::write(project.root().join("main.rs"), "fn main() {}\n").unwrap();
         std::fs::write(project.root().join("generated/output.rs"), "fn output() {}\n").unwrap();

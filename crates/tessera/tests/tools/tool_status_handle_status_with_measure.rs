@@ -95,13 +95,13 @@ fn rit_tools_status_handler_names_a_borrowed_index_through_the_mismatch() {
             Ok(None)
         });
     assert!(!result.is_error, "{}", text(&result));
-    // repo-state writes the warning; it names the product CodeGraph until the sync lane renames it to Ting.
-    let warned = |product: &str| {
-        text(&result).starts_with(&format!(
-            "**Ting Status**\n\n> ⚠ This {product} index belongs to a different git working tree.\n>   Running in: /repo/wt\n>   Index from: /repo/main\n"
-        ))
-    };
-    assert!(warned("Ting") || warned("CodeGraph"), "{}", text(&result));
+    assert!(
+        text(&result).starts_with(
+            "**Ting Status**\n\n> ⚠ This Ting index belongs to a different git working tree.\n>   Running in: /repo/wt\n>   Index from: /repo/main\n"
+        ),
+        "{}",
+        text(&result)
+    );
 }
 
 #[test]

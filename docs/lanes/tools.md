@@ -16,7 +16,7 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 
 Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast, orphans and suspects are on main. `symbol`, `symbols_in` (crate `tool-symbol`), `changed` (crate `tool-changed`) and `parse_check` (crate `tool-parse-check`) are registered by `tool_registry()` (`crates/cli/src/registry/tool_registry.rs`). "Tools served" has the table.
 
-`references`, `reachable` and `orphaned_by` are built in tool-orphans and proven by the `xiu_*` ZITs in `crates/tessera/tests/tools`. `inline_check` (tool-orphans) and `module_path` and `imports` (tool-parse-check) are built too. `tool_registry()` registers none of these six.
+`references`, `reachable`, `orphaned_by` and `inline_check` (tool-orphans; the first three are proven by the `xiu_*` ZITs in `crates/tessera/tests/tools`) and `module_path` and `imports` (tool-parse-check) are registered by `tool_registry()` after `parse_check`, in the order `references`, `reachable`, `orphaned_by`, `module_path`, `imports`, `inline_check`.
 
 ## Boundary
 
@@ -34,7 +34,7 @@ Status in one line: status, files, search, node, callers, callees, impact, explo
   the builder, every index write and the change measurement.
 - `ccvcslib` (a direct dependency): the `Vcs` trait, `OwnRepository`, `WorkTreeState` and the change and
   checkpoint types. `crates/tool-support/src/folder/is_partial_folder.rs` asks `Vcs::own_repository` and `Vcs::is_sparse`;
-  `is_outside_folder.rs` asks `Vcs::own_repository` and `Vcs::tracks_path`; `unheld_path_count.rs` asks `Vcs::own_repository` and
+  `is_outside_folder.rs` asks `Vcs::own_repository` and `Vcs::tracks_path`; `unheld_path_counts.rs` asks `Vcs::own_repository` and
   `Vcs::tracked_entries`. `queries_shared/` and `checkpoint/` take a `&dyn Vcs`.
 - `crate::shared`: `Node`, `Edge`, `NodeKind`, `EdgeKind`, `Language`, `FileRecord`, `is_test_path`,
   `is_generated_file`, `iso_utc`, `PROGRAM_NAME` and the git helpers, including `default_vcs`, the program's `Vcs` choice point
@@ -85,7 +85,7 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 
 **Xiu helpers** (`handlers/xiu/`, exported as `::tool_support::handlers::xiu`)
 
-- `handlers/xiu` holds the Xiu helpers and the symbol lookup the answers share: `id_file`, `root_relative`, `symbol_lookup`, `file_stale`, `indexes_path` (with `NOT_INDEXED`), `symbol_answer_of`, `not_found`, `behind`, `answer_of`, `lookup_target` (the one symbol a Part B argument names, or the `candidates`/`not_found` object) and `files_json` (the `files` array of a Part B answer), beside `is_stale`, `catch_up`, `byte_range`, `bytes_hash`, `candidates_json` and `SymbolId`. Explore's revision check uses `revision_moved(vcs, root, states) -> Option<RevisionMove>` (`RevisionMove { recorded: String, head: Option<String> }`; `head` is `None` when the folder has no revision) and `moved_files(vcs, root, recorded, used)`, asked of the program's `Vcs` by `folder_revision_moved` and `folder_moved_files`.
+- `handlers/xiu` holds the Xiu helpers and the symbol lookup the answers share: `id_file`, `root_relative`, `symbol_lookup`, `file_stale`, `indexes_path` (with `NOT_INDEXED`: for a file on disk, whether discovery's `would_index` accepts it over the project's scan config; for a path not on disk, whether it is a source file by name and the project's ignore rules and scan config do not drop it), `symbol_answer_of`, `not_found`, `behind`, `answer_of`, `lookup_target` (the one symbol a Part B argument names, or the `candidates`/`not_found` object) and `files_json` (the `files` array of a Part B and Part C answer, rule 57; a file on disk with no record that `indexes_path` rejects is never stale, rule 35), beside `is_stale`, `catch_up`, `byte_range`, `bytes_hash`, `candidates_json` and `SymbolId`. Explore's revision check uses `revision_moved(vcs, root, states) -> Option<RevisionMove>` (`RevisionMove { recorded: String, head: Option<String> }`; `head` is `None` when the folder has no revision) and `moved_files(vcs, root, recorded, used)`, asked of the program's `Vcs` by `folder_revision_moved` and `folder_moved_files`.
 - `bytes_hash(bytes: &[u8]) -> String`: the lowercase hex SHA-256 of a file's raw disk bytes, the answers' `hash`.
 - `is_stale(record: Option<&FileRecord>, path) -> bool`: the file is behind its index record, or, with a record, gone
   from disk (`NotFound`, or `NotADirectory` where a folder became a file; a dangling symlink is not gone); tool-node's
@@ -128,8 +128,8 @@ server spec rules 33-36)
 
 **Xiu module path and imports** (`crates/tool-parse-check/src/handlers/xiu_module_path/` and `xiu_imports/`, C1 and C2)
 
-- `module_path` (`handlers::xiu_module_path`, rule 62): `::resolve::module_path` over a `StoreContext` of the project's index, answered in one index state; `hash` null for a path not yet on disk; `not_found` for no module path or a file indexed as another language; `unsupported` for languages other than Rust and Python; `unsupported` answers carry `indexState`.
-- `imports` (`handlers::xiu_imports`, rules 57 and 63): a path that leaves the root, or is on disk but no readable file, is the `not_found` miss. A file Ting does not index answers `not_indexed`; otherwise the language, from the file's index record or its name, is checked before any catch-up: any but Rust or Python answers `{"unsupported", "indexState"}` with no catch-up. A file on disk answers `::extract::imports` over its disk bytes; a stale file is caught up once, and still stale answers `stale: true` with no imports. A path inside the root that is not on disk answers `hash: null` and `imports: []`: `not_indexed` or `unsupported` as above, else `stale: true` while the index still holds a record for it, after one catch-up when a sync is lent.
+- `module_path` (`handlers::xiu_module_path`, rules 35, 54, 57 and 62): `::resolve::module_path` over a `StoreContext` of the project's index, answered in one state; `hash` null for a path not yet on disk; `not_found` for a path outside the root, no module path, or a file read as another language; `unsupported` (built by `unsupported_json`, with `indexState` and no other key) for languages other than Rust and Python; a file with no record that Ting does not index also carries `not_indexed`, a path not on disk judged by the project's ignore rules and scan config. With a sync lent, a stale file is caught up once before the read (a record that differs from the disk or whose file is gone, or no record and a file on disk that Ting indexes). A file whose record is still stale after that gives completeness `stale` and `staleFiles`. An answer that read the file's bytes (a file on disk) carries `files: [{file, hash, stale}]`, one entry for the file, last among its own keys; the `unsupported`, outside-root and not-on-disk answers carry no `files`.
+- `imports` (`handlers::xiu_imports`, rules 35, 54, 57 and 63): a path that leaves the root, or is on disk but no readable file, is the `not_found` miss. A file Ting does not index answers `not_indexed`; otherwise the language, from the file's index record or its name, is checked before any catch-up: any but Rust or Python answers `{"unsupported", "indexState"}` with no catch-up and no `files`. A file on disk answers `::extract::imports` over its disk bytes; a stale file (an unrecorded file Ting indexes counts as stale) is caught up once when a sync is lent and read again, and still stale answers `stale: true` with no imports. The `not_indexed`, stale and fresh answers carry `files: [{file, hash, stale}]`, one entry for the file, last among its own keys. A path inside the root that is not on disk answers `hash: null` and `imports: []` with no `files`: `not_indexed` or `unsupported` as above (a path with no record judged by the project's ignore rules and scan config), else `stale: true` while the index still holds a record for it, after one catch-up when a sync is lent. Every store read is in one state of the index, after the catch-up; a file whose record is still stale then gives completeness `stale` and `staleFiles`.
 
 **Graph** (`graph/`)
 
@@ -170,12 +170,9 @@ server spec rules 33-36)
   uses no files, so it has no `Stale:` lines.
 - Completeness (SPEC-codegraph-server rules 45-47; `::tool_support::completeness`): `Completeness`, `CompletenessReason`,
   `ReasonKind`, `reason_details`, `completeness_line` and `completeness_json` (`{"complete", "reasons": [{"kind",
-  "detail"}]}`, in rule 46's order). `nodes_completeness(project, nodes, name_only, cut_short)` judges an answer over
+  "detail"}], "dataFiles"}`, in rule 46's order; `dataFiles` is carried as `ReasonKind::DataFiles`, never listed in `reasons`, and left out at 0). `nodes_completeness(project, nodes, name_only, cut_short)` judges an answer over
   a set of nodes: `unresolved`, `name-only`, `dynamic` (`dispatch_reachable`, rule 46's dispatch set), `not-indexed`
-  (`stored_not_indexed_count`: store's failed-parse and needs-reindex files, `FileReads::failed_parse_count`, the
-  files no extractor reads, `FileReads::no_extractor_count`, and the files read only by the fallback walker,
-  `FileReads::fallback_only_count`, each once; plus the last whole-tree walk's ignored paths and passed-over files, read from the metadata keys `not_indexed_ignored_paths` and `not_indexed_passed_over` (`SyncReads::metadata`, the topmost layer that holds a key, else the base; a key that is absent or not a whole number adds 0, a read error is a `StoreError`); plus `unheld_paths`, the paths a sparse folder
-  with no base does not hold)
+  (source files only: store's failed-parse and needs-reindex files (`FileReads::failed_parse_count`), the files no extractor reads (`FileReads::no_extractor_counts_by_extension`) and the files read only by the fallback walker (`FileReads::fallback_only_counts_by_extension`) whose extension is a source file's (`is_counted_source`; `stored_not_indexed_counts`), the last whole-tree walk's passed-over source files (the metadata key `not_indexed_passed_over`), the over-size source files (`size_exceeded_not_indexed_count`: `FileReads::size_exceeded_paths` classed by `is_counted_source` with the project's overrides and root), and `unheld_paths`, the source paths a sparse folder with no base does not hold. Data files and ignored paths (the other no-extractor and fallback-only files, the walk's keys `not_indexed_passed_over_data` and `not_indexed_ignored_data`, the unheld data paths) are in the JSON's `completeness.dataFiles` only. The walk's keys are read through `SyncReads::metadata` (the topmost layer that holds a key, else the base; a key that is absent or not a whole number adds 0, a read error is a `StoreError`); `stored_not_indexed_counts` and `unheld_paths` return `NotIndexedCounts { code, data }`)
   and, when given, `cut-short`. It does not judge `incomplete-index` (any layer whose last job did not finish) or
   `stale` (used files whose content hash differs from the index, rule 33): `Completeness::add_state` adds both when
   the answer finishes, so a shown answer has judged both. `not-run` (detail `query not run: <why>`; the index was
@@ -185,7 +182,7 @@ server spec rules 33-36)
   `::tool_nav::handlers::impact::impact_completeness(project, traverser, radii, depth)` are public for a CLI form;
   the MCP callers and impact answers call them. `not_found_completeness(project, symbol)` judges a symbol not found (callers and impact); `add_state` adds `incomplete-index`. An empty callers or impact answer names what was searched
   (`No callers found in the index for "X"`, `No impact found in the index for "X"`, rule 47) and still ends with the
-  completeness line. A callers or impact answer for a symbol not found says `No symbol "X" found in the index` (rule 47, node too) and carries `not_found_completeness`: `unresolved` (the failed references named the asked symbol or its name tail, `unlinked_reference_sites`), then `not-indexed` (`stored_not_indexed_count` plus `unheld_paths`); then its `Index:` lines. `orphans` ends its text with the line and its JSON carries a `completeness` key; its
+  completeness line. A callers or impact answer for a symbol not found says `No symbol "X" found in the index` (rule 47, node too) and carries `not_found_completeness`: `unresolved` (the failed references named the asked symbol or its name tail, `unlinked_reference_sites`), then `not-indexed` (`stored_not_indexed_counts`, `size_exceeded_not_indexed_count` and `unheld_paths`); then its `Index:` lines. `orphans` ends its text with the line and its JSON carries a `completeness` key; its
   headings read `symbols with no callers found (N)` and `symbols with no callers found unless the guess is right (N)`.
 - Index state (rules 53-56; `::tool_support::completeness`, `::tool_support::handlers`):
   `IndexedProject::read_state` runs a read in one state of the index. `answer_in_one_state` ends a text answer, after a blank line, with the
@@ -193,14 +190,14 @@ server spec rules 33-36)
   line alone, `state_completeness`, rule 56, and never `Complete.`), a `Stale: <path>` line for each used file that fails rule 33's hash test or is gone from disk
   (`stale_files`, `stale_file_lines`), then one `Index: <revision> write <count>` line per layer, top first, `no
   revision` when none is recorded (`index_state_line`). The callers, callees, impact, orphans, files, search, grep,
-  suspects, blast, node and explore text answers do this; callers and impact read through `answer_judged_in_one_state`. A refusal before any read (a missing query, symbol or pattern, a bad
+  suspects, blast, node and explore text answers do this; impact reads through `answer_judged_in_one_state`, and callers (judged), callees and search through `tokens_saved::answer_noting_in_one_state`, which also takes the files the settled answer shows for the tokens-saved estimate. A refusal before any read (a missing query, symbol or pattern, a bad
   `strict`, an invalid regex) carry no `Index:` line; not-found, no-match and outside-folder
-  answers come after a read and have them. A read that never settled has no rows: `unsettled_completeness`'s line
-  (`cut-short`) and the last states' `Index:` lines, after a `Folder:` line in explore and node text while the folder's revision moved. In JSON, `indexState` (`index_state_json`) is followed by
+  answers come after a read and have them. A read that never settled has no rows: `unsettled_state_completeness`'s line
+  (`cut-short`, and `incomplete-index` when a layer of the last states is not complete) and the last states' `Index:` lines, after a `Folder:` line in explore and node text while the folder's revision moved. In JSON, `indexState` (`index_state_json`) is followed by
   `staleFiles`, left out when no file is stale; orphans, callers (`format: json`), impact, grep (`json: true`), suspects
   (`format: json`) and blast (`format: json`) JSON have them. The answers other than orphans are read by
   `answer_json_in_one_state` (`read_state` + `one_state_json`), which splices the keys into the object as text and
-  never cuts it; callers and impact read through `answer_json_judged_in_one_state`, and references, reachable,
+  never cuts it; impact reads through `answer_json_judged_in_one_state`, callers through `tokens_saved::answer_noting_in_one_state`, and references, reachable,
   orphaned-by and inline-check through `answer_json_in_one_state_caught_up`; JSON answered with guidance, such as grep's `in` naming
   nothing indexed, is one object: `message`, then `indexState`, then `staleFiles` when a used file is stale. It has
   `completeness` only from an incomplete index (`incomplete-index` alone). The catch-up guidance (`stale_layer_answer`)
@@ -210,7 +207,7 @@ server spec rules 33-36)
   after the builder's write. `status` ends its text with its `Index:` lines, after the `incomplete-index` line when the index is incomplete. A checkpoint on an index that does not read
   complete (cut short, or never finished) prints `pending=unknown` and is never fresh.
   Explore answers through `explore_parts`, which reads in one state, catches up once when a used file is stale or the folder's revision moved and a
-  sync is lent, guidance and unsettled answers included, and re-reads (`catch_up`); it names the folder's revision on every answer while it is still moved (rule 55). Node with `includeCode` or on a file without `symbolsOnly`, and symbol, catch up and name the folder's revision the same way; a node request with `includeCode`, or on a file without `symbolsOnly`, goes through `read_moved_caught_up` and `one_state_text_with_folder`, even when the read shows no source; the others use `answer_in_one_state_caught_up` (its `handle_file_view` keeps
+  sync is lent, guidance and unsettled answers included, and re-reads (`catch_up`); it names the folder's revision on every answer while it is still moved (rule 55). Node with `includeCode` or on a file without `symbolsOnly`, and symbol, catch up and name the folder's revision the same way; a node request with `includeCode`, or on a file without `symbolsOnly`, goes through `read_moved_caught_up` and `one_state_text_with_folder`, even when the read shows no source; the others read through `read_caught_up` and `one_state_text` (its `handle_file_view` keeps
   `answer_in_one_state`, with no catch-up). Node and explore on the session route catch a stale used file up once
   (`catch_up`, bounded by the fresh wait) and re-read; a file still behind after that has its source left out and is
   listed stale (rule 55's fallback). A bare call (no sync lent) leaves it out and lists it stale at once.
@@ -236,6 +233,16 @@ server spec rules 33-36)
   suspects MCP tool descriptions say confidence ranks how an edge was bound and is not a probability (rule 51). So
   does the CLI's program help line for `suspects` (`crates/cli-support/src/program_help.rs`), after naming the suspect
   kinds: "Edge confidence is a ranking of how the edge was bound, not a probability."
+
+**Tokens saved** (`::tool_support::tokens_saved`; server spec rules 24-29)
+
+- `count_tokens_saved(root: &Path, files: &[String], output: &str, verb: &str, savings: Option<&dyn SavingsSession>) -> TokensSaved`: `tokens_saved/count_tokens_saved.rs`. The one public computation of an answer's estimate, called once per answer (server's CLI calls it too). `TokensSaved { line: Option<String>, saved: Value }`: `line` is `[ccting] saved ≈ N tokens (estimate)` when the session's switch is on and the baseline is at least one token, a text answer puts it first, joined by a newline; `saved` is rule 26's object. `files` are the answer's index-relative paths in rank order; the first 8 distinct ones are read from disk and offered to `SavingsSession::credit`, and the newly credited ones are the baseline (characters / 4). With `savings` `None` it reads, credits and records nothing and gives a `saved` of zeros.
+- `with_tokens_saved(result, root, files, verb, json, savings) -> ToolResult`: `tokens_saved/with_tokens_saved.rs`. Puts the line on a text result's first item, or `saved` as the last key of a JSON object result; an error result counts no files.
+- `answer_noting_in_one_state(project, judged, json, files: &RefCell<Vec<String>>, read)`: `tokens_saved/answer_noting_in_one_state.rs`. A one-state read (`read_one_state`) whose `read` notes the files its answer shows; `files` is replaced with them only when the read settled on an answer and no layer is behind its base (text: those whose path the body shows after the output cap), else with none. Search, callers and callees read through it (callees drop the files).
+- `settled_files(project, outcome, take) -> Vec<String>`: `tokens_saved/settled_files.rs`. The files `take` gives from a settled answer's body and used records, else none; node reads through it.
+- `TOKENS_SAVED_HELP`: `tokens_saved/tokens_saved_help.rs`. The sentences the search, callers, node and explore descriptions carry about the line.
+- `handlers::read_caught_up(project, judged, fresh_sync, read)`: public, the one-state read caught up once when a used file is stale (node, `answer_json_in_one_state_caught_up`).
+- `SearchTool` and `CallersTool` (`crates/tool-nav/src/handlers/{search,callers}/`) serve `search` and `callers` and carry the estimate on a session call (`ProjectTool::call_with_saved_answer`); `tool_registry()` registers `search` and `callers` as plain `ProjectTool`s.
 
 **Handlers** (`handlers/`)
 
@@ -290,11 +297,11 @@ server spec rules 33-36)
 - `one_state_json_with_folder(outcome, stale, moved)`: the JSON sibling, with `folderRevision` (`RevisionMove::head`, null when none) right after `indexState` when `moved` is given; `answer_json_in_one_state_with_folder(project, read)` reads through `read_one_state_moved` (no catch-up) and answers through it; symbol answers through it.
 - `folder_move(project, states, copied_in: Option<bool>) -> Option<RevisionMove>`: `::tool_support::handlers`. The folder's revision move from the states read, none while the index is copied in; with `None` it reads the mark itself, and a stale-layer error reads as not marked.
 - `stale_with_moved(root, stale, moved, used)`: `stale` plus the used files that differ since the revision `moved` records. `read_one_state_moved(project, judged, read)` (crate-visible): the one-state read with those stale files, and the folder's move on every read it answers (an answer, an unsettled read, or a layer's catch-up guidance) through `folder_move`. `read_moved_caught_up(project, judged, fresh_sync, read)`: reads through it, catches up once when a used file is stale or the folder's revision moved, whatever the read gave, and reads again; node (with source) and symbol's revision check use it.
-- `answer_json_in_one_state_caught_up(project, fresh_sync, read)`: `::tool_support::handlers`. A tool's JSON answer read in one state of the index, caught up once first when the read used a stale file and a fresh-sync handle is lent (rules 54, 55). It reads through `read_caught_up`, as `answer_in_one_state_caught_up` does for text.
+- `answer_json_in_one_state_caught_up(project, fresh_sync, read)`: `::tool_support::handlers`. A tool's JSON answer read in one state of the index, caught up once first when the read used a stale file and a fresh-sync handle is lent (rules 54, 55). It reads through `read_caught_up`, as node's answer without source does for text.
 - `answer_judged_in_one_state(project, read)`, `answer_json_judged_in_one_state(project, read)`: `::tool_support::handlers`. The text and JSON forms of `answer_in_one_state` and `answer_json_in_one_state` for the answers rule 45 names: over a layer not caught up they answer the catch-up guidance with its `not-run` completeness. `stale_layer_answer(behind: &LayerId, states: Vec<LayerState>, judged: bool) -> StateRead<OneStateAnswer>` builds it, rendered by `one_state_text` or `one_state_json`; `stale_layer_read(project, judged) -> Option<StateRead<OneStateAnswer>>` asks `IndexedProject::stale_layer_states() -> Option<(LayerId, Vec<LayerState>)>`, the layer that is behind (from `StoreError::StaleLayer.layer`) and the stack's states, top first, and gives the guidance when a layer is behind.
 - tool-support helpers of those answers: `format_refusal(got: Option<&str>) -> String` (`::tool_support::handlers`; the
   `format` refusal text, "Edge marks" above); `stale_block(stale)` (the `Stale:` lines with a closing newline, or
-  empty), `unsettled_text(states)` and `unsettled_json(states)` (the answers of a read that never settled), all three in
+  empty), `unsettled_text(states)` and `unsettled_json(states)` (the answers of a read that never settled, judged by `unsettled_state_completeness(states)`: `cut-short`, and `incomplete-index` when a layer of `states` is not complete; `unsettled_completeness()` is the `cut-short` reason alone), all three in
   `::tool_support::completeness`; `js_pattern_error(pattern, ignore_case) -> Option<String>`
   (`::tool_support::text_search`, public; grep's JS pattern check).
 - tool-nav's impact and callers parts (`crates/tool-nav/src/handlers/`): `impact/look_up_impact.rs` reads a
@@ -313,7 +320,7 @@ server spec rules 33-36)
 - `orphans` (`crates/tool-orphans`): the text ends with `completeness_line`, a `Stale: <path>` line for each
   listed file that differs on disk, then the `Index:` lines. The JSON carries `completeness` after `searchUnread`, then
   `indexState`, then `staleFiles`, the last two left out when empty. `orphans_completeness` judges `unresolved`,
-  `name-only`, `dynamic` and `not-indexed`, and takes `metadata: &dyn SyncReads` after `files`; `render_orphans_answer` adds `incomplete-index` and `stale` when the answer
+  `name-only`, `dynamic` and `not-indexed` (as under "Completeness" above, with the `dataFiles` count), and takes `metadata: &dyn SyncReads` after `files`, then `overrides` and `root`; `render_orphans_answer` adds `incomplete-index` and `stale` when the answer
   finishes; `cut-short` applies only to a read that never settled. Guidance given after the index was read
   (`OrphansAnswer::ReadGuidance`, with `why`, the reason its query did not run) is, as text, its text, a blank line, its
   completeness line (`May be missing edges: ... query not run: <why>`, with `add_state`'s reasons), the `Stale:` lines
@@ -321,14 +328,14 @@ server spec rules 33-36)
   its detail), `indexState`, and `staleFiles` when a file is stale; guidance
   given before any read (`Guidance`) has none, in either format.
 - tool-orphans also holds Xiu's B1 `references` (`handlers/references`, rules 57 and 59, rules in `orphans/references`), B2 `reachable` (`handlers/reachable`, rules 57 and 60, rules in `orphans/reach`) and B3 `orphaned_by` (`handlers/orphaned_by`, rules 57 and 61, rules in `orphans/orphaned_by`). `from_outside` includes rule 60's workspace boundary: a use in another `::resolve::workspace_unit` than the symbol's file (`orphans/reach/crosses_unit.rs`). They read through `ProjectIo`, which is `OrphansIo` with no diff. `orphans/exclusion.rs` holds the exclusion chain; `classify` runs the orphan rule after it.
-- tool-orphans also holds Xiu's C3 `inline_check` (`handlers/inline_check`, rule 64): extract's `inline_facts` gives reasons 1-4 and 6, and `inline_verdict` slots side-effect-arg between multi-return and not-single-statement. Call sites are B1's `use` places from `calls` edges (`Place.call`), stale files' left out, each with `side_effects` from `arg_side_effects` (no call found or unsupported counts as true). Both answers carry `call_sites`, `files` and completeness (`nodes_completeness` with the name-only call sites counted). A body-less function or method (a trait method declaration) answers `inlinable: false`, reason `not-single-statement` (`defer` when it applies), with its call sites and completeness (reason 6). A position where no function or method starts answers `unsupported` in plain words.
+- tool-orphans also holds Xiu's C3 `inline_check` (`handlers/inline_check`, rule 64): extract's `inline_facts` gives reasons 1-4 and 6, and `inline_verdict` slots side-effect-arg between multi-return and not-single-statement. Call sites are B1's `use` places from `calls` edges (`Place.call`), stale files' left out, each `{file, line, col, end_col, kind: "use", verified, side_effects}` (rule 59's place fields, then `side_effects` from `arg_side_effects`; no call found or unsupported counts as true). Both answers carry `call_sites`, `files` and completeness (`nodes_completeness` with the name-only call sites counted). A body-less function or method (a trait method declaration) answers `inlinable: false`, reason `not-single-statement` (`defer` when it applies), with its call sites and completeness (reason 6). A position where no function or method starts answers `unsupported` in plain words.
 - `tool_orphans::orphans::base_required(base: Option<&str>) -> Option<&'static str>`: `crates/tool-orphans`. The
   orphans CLI line `✗ --base <ref> is required: orphans lists the symbols added since the merge base of that ref and
   HEAD` when `base` is missing or empty, else `None`. `run_orphans` makes its first check with it, so the text lives in
   one place; it is there for a CLI to call before it opens an index (fork index.ts:72-74); no CLI calls it yet. The MCP missing-base answer stays
   `read_orphans_args`'s own wording (`✗ base is required: ...`), as in the fork.
 - `tool_orphans::handlers::orphans::orphans_text(project: &IndexedProject, args: &OrphansArgs) -> Result<String,
-  StoreError>`: `crates/tool-orphans`. `run_orphans` (taking `metadata: &dyn SyncReads` after `files`, returning `Result<OrphansAnswer, StoreError>`, given `unheld_paths` as its `unheld` count) inside
+  StoreError>`: `crates/tool-orphans`. `run_orphans` (taking `metadata: &dyn SyncReads` after `files`, returning `Result<OrphansAnswer, StoreError>`, given `unheld_paths`, its counts by class, as `unheld`) inside
   `IndexedProject::read_state`, its `OrphansAnswer` rendered by `render_orphans_answer` with the state's `Stale:` lines,
   `Index:` lines and `indexState`; the text includes any guidance (`ReadGuidance` with its completeness line and its
   `Stale:` and `Index:` lines), and the only `Err` is a failed store read. `handle_orphans` calls it after reading its arguments; it is
@@ -350,9 +357,9 @@ server spec rules 33-36)
 **Search, disk and text**
 
 - `SearchReader`, `SearchWriter`: `search/corpus/`. The search sidecar's reader (server side) and writer (builder side).
-  Sidecar format 3 (tools-kit-recheck, R-13): index, term map and match sets come from CorpusKit (`build_index`,
+  Sidecar format 4 (its format 3, tools-kit-recheck, R-13): index, term map and match sets come from CorpusKit (`build_index`,
   `query_pairs` with `exhaustive_scan`); no `search_terms` table and no padding documents; prefix expansion is a range
-  over the tiers' term maps; format 1 and 2 sidecars migrate to 3 with the same answers. MOOT-KIT-ISSUES 7, 8, 11 closed.
+  over the tiers' term maps; formats 1 to 3 migrate to 4 on the writer's first write, with the same answers. Format 4 adds `search_meta.stamp_basis` (1 names `Store::content_revision`, null names no basis). MOOT-KIT-ISSUES 7, 8, 11 closed.
   A base build (`build_base`) writes under `<base>.tmp`, posting the documents in shards of 2,500 (`BASE_SHARD_DOCS`),
   each merged into it by `merge_shard` and removed before the next; after closing the CorpusKit connection it folds the building
   WAL through `store::checkpoint_wal_only` (checkpoint only, no VACUUM; S-63, moved from `shared` by S-86), and after the last connection
@@ -361,7 +368,7 @@ server spec rules 33-36)
   `SearchWriter::open` keeps the sidecar path and opens no connection; it creates no file and refuses a sidecar a newer
   Ting wrote. The first call that writes (`begin`, `rebuild`, `stamp` outside a batch) opens the sidecar,
   creating it and migrating an older format. The first `commit` creates the delta tier's file; a rebuild empties the
-  delta only when one exists. `stamped` and `needs_compact` read the sidecar read-only while no connection is open.
+  delta only when one exists. `stamped`, `stamped_content_revision` and `needs_compact` read the sidecar read-only while no connection is open. `stamp_content_revision` writes the stamp and its basis marker, and `stamp` writes a stamp with no basis named; `stamped_content_revision` answers only a marked stamp, and `SearchSink::keeps_stamp` tells a stamp-keeping sink from `NoSearchSink`. Readers take a stamp whatever its basis.
   The writer takes both write locks, the sidecar's and the delta tier's, at `commit` (S-180; CorpusKit EE has no open
   batch): `commit` writes the delta tier in one transaction nested inside the sidecar's, so a sync batch's database
   failures surface at `commit`, and the delta commits just before the sidecar. `begin` locks neither file. `commit` refuses a batch whose sidecar meta another writer
@@ -383,7 +390,7 @@ server spec rules 33-36)
 
 ## Tools served
 
-Source: `crates/cli/src/registry/tool_registry.rs`. It registers sixteen MCP tools, one row each below. Tool names carry no prefix (server spec rule 0).
+Source: `crates/cli/src/registry/tool_registry.rs`. It registers twenty-two MCP tools, one row each below. Tool names carry no prefix (server spec rule 0).
 
 | MCP name | Handler file | State |
 |---|---|---|
@@ -402,7 +409,13 @@ Source: `crates/cli/src/registry/tool_registry.rs`. It registers sixteen MCP too
 | `symbol` | `crates/tool-symbol`: `handlers/xiu_symbol/handle_symbol.rs`, `answer_symbol.rs`, `symbol_tool.rs` | Registered after `suspects`, with no worktree notice (its answer is JSON). |
 | `symbols_in` | `crates/tool-symbol`: `handlers/xiu_symbol/handle_symbols_in.rs`, `answer_symbols_in.rs`, `symbols_in_tool.rs` | Registered after `symbol`, with no worktree notice. |
 | `changed` | `crates/tool-changed`: `handlers/xiu_changed/handle_changed.rs`, `answer_changed.rs`, `changed_tool.rs` | Registered after `symbols_in`, with no worktree notice. |
-| `parse_check` | `crates/tool-parse-check`: `handlers/xiu_parse_check/handle_parse_check.rs`, `parse_check_tool.rs` | Registered last, as `ParseCheckTool`; it opens no project. |
+| `parse_check` | `crates/tool-parse-check`: `handlers/xiu_parse_check/handle_parse_check.rs`, `parse_check_tool.rs` | Registered after `changed`, as `ParseCheckTool`; it opens no project. |
+| `references` | `crates/tool-orphans`: `handlers/references/handle_references.rs`, `answer_references.rs`, `references_tool.rs` | Registered after `parse_check`, with no worktree notice. |
+| `reachable` | `crates/tool-orphans`: `handlers/reachable/handle_reachable.rs`, `answer_reachable.rs`, `reachable_tool.rs` | Registered after `references`, with no worktree notice. |
+| `orphaned_by` | `crates/tool-orphans`: `handlers/orphaned_by/handle_orphaned_by.rs`, `answer_orphaned_by.rs`, `orphaned_by_tool.rs` | Registered after `reachable`, with no worktree notice. |
+| `module_path` | `crates/tool-parse-check`: `handlers/xiu_module_path/handle_module_path.rs`, `answer_module_path.rs`, `module_path_tool.rs` | Registered after `orphaned_by`, with no worktree notice. |
+| `imports` | `crates/tool-parse-check`: `handlers/xiu_imports/handle_imports.rs`, `answer_imports.rs`, `imports_tool.rs` | Registered after `module_path`, with no worktree notice. |
+| `inline_check` | `crates/tool-orphans`: `handlers/inline_check/handle_inline_check.rs`, `answer_inline_check.rs`, `inline_check_tool.rs` | Registered last, with no worktree notice. |
 
 `checkpoint` is served on every tool (S-112): `ProjectTool::definition` adds the `fresh` and `checkpoint` properties
 (`checkpoint/with_answer_checkpoint_properties.rs`), and `checkpoint: true` ends the answer with the fork's footer,
@@ -474,8 +487,8 @@ come with tools-explore.
 | `explore/dynamic/` | Dynamic-boundary scanning for explore. |
 | `explore/session/` | `ExploreSessionState` and its bounds, view and recording (wired per session; "Trusted session context"). |
 | `explore/source/` | Source accounting: symbols between and outside delivered ranges, header symbols. |
-| `folder/` | Partial folders (a sparse working copy): `is_partial_folder` (partial when the folder has a repository entry of its own and some tracked path is left out of the working tree, skip-worktree; or, for jj, its sparse prefixes), `is_partial_index` (that answer for an open project, kept per root and index state, SPEC-codegraph-server rule 52; tool answers use it; `is_partial_index` reads the index state through the store and leaves the graph's error slot alone, while `with_indexed_project` (which `ProjectTool::answer_call` answers through) empties the slot after every answer, so a caller of `is_partial_index` outside `with_indexed_project` on a cached project takes the error itself), `is_outside_folder` (a path not on disk that the folder's own repository tracks, as a file or as a folder), the partial-index sign and the outside-folder text, and `unheld_path_count` (the repository's paths a sparse folder does not hold; `not-indexed` counts them). |
-| `completeness/` | The completeness judge: reasons, `Completeness`, its line and JSON, `nodes_completeness`, `callers_completeness`, `state_completeness` (the `incomplete-index` reason alone, rule 56), `stored_not_indexed_count`, `unheld_paths`. |
+| `folder/` | Partial folders (a sparse working copy): `is_partial_folder` (partial when the folder has a repository entry of its own and some tracked path is left out of the working tree, skip-worktree; or, for jj, its sparse prefixes), `is_partial_index` (that answer for an open project, kept per root and index state, SPEC-codegraph-server rule 52; tool answers use it; `is_partial_index` reads the index state through the store and leaves the graph's error slot alone, while `with_indexed_project` (which `ProjectTool::answer_call` answers through) empties the slot after every answer, so a caller of `is_partial_index` outside `with_indexed_project` on a cached project takes the error itself), `is_outside_folder` (a path not on disk that the folder's own repository tracks, as a file or as a folder), the partial-index sign and the outside-folder text, and `unheld_path_counts` (the repository's paths a sparse folder does not hold, by class; `not-indexed` counts the source paths and `dataFiles` the rest). |
+| `completeness/` | The completeness judge: reasons, `Completeness`, its line and JSON, `nodes_completeness`, `callers_completeness`, `state_completeness` (the `incomplete-index` reason alone, rule 56), `unsettled_state_completeness`, `stored_not_indexed_counts`, `size_exceeded_not_indexed_count`, `unheld_paths`. |
 | `graph/reader/` | `GraphReader` and `InMemoryGraph`. |
 | `graph/store_reader/` | `StoreGraph`, the reader over the index database, and its symbol host. |
 | `graph/symbol_lookup/` | Exact and qualified name lookup, arity and scope text rules. |

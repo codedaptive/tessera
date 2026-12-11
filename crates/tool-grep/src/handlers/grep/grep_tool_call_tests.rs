@@ -75,12 +75,10 @@ fn rit_nearest_sensitive_root_returns_unprefixed_error() {
 
 #[test]
 fn answer_from_nearest_picks_and_opens_in_the_calls_data_folder() {
-    for name in ["CCTING_DIR", "CODEGRAPH_DIR"] {
-        assert!(
-            std::env::var_os(name).is_none(),
-            "run with {name} unset: the server's own data folder is read from it"
-        );
-    }
+    assert!(
+        std::env::var_os("CCTING_DIR").is_none(),
+        "run with CCTING_DIR unset: the server's own data folder is read from it"
+    );
     let tmp = TempDir::new("grep-call-folder");
     // `outer` holds an index in the default folder, `outer/nested` one only in the folder named `cli-data`, and
     // the passed project is a third root, so each row's open of the nearest root is recorded.

@@ -4,6 +4,7 @@ use ::server_core::protocol::SessionCall;
 use crate::explore::session::ExploreSessionState;
 use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Map};
+use std::cell::RefCell;
 use std::sync::Mutex;
 
 #[test]
@@ -20,6 +21,7 @@ fn rit_completed_empty_calls_record_and_release_the_slot_before_returning() {
             None,
             &session,
             false,
+            &RefCell::default(),
         );
         assert!(!answer.is_error, "{}", answer.content[0].text);
         assert!(slot.try_lock().is_ok());
@@ -45,7 +47,7 @@ fn invalid_queries_leave_the_initialized_state_empty_and_unlocked() {
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, false, &allowlist);
-    let answer = handle_explore_in_session(&fixture.open(), &Map::new(), None, &session, true);
+    let answer = handle_explore_in_session(&fixture.open(), &Map::new(), None, &session, true, &RefCell::default());
     assert!(answer.is_error);
     assert_eq!(
         answer.content[0].text,

@@ -70,14 +70,9 @@ impl Binary {
         let mut command = Command::new(env!("CARGO_BIN_EXE_ccting"));
         command
             .current_dir(cwd)
-            // The server reads these; until it reads only the CCTING_ names, both names are set or cleared.
-            .env("CODEGRAPH_STATE_DIR", &self.state)
             .env("CCTING_STATE_DIR", &self.state)
-            .env("CODEGRAPH_NO_WATCHDOG", "1")
             .env("CCTING_NO_WATCHDOG", "1")
-            .env("CODEGRAPH_PPID_POLL_MS", "0")
             .env("CCTING_PPID_POLL_MS", "0")
-            .env_remove("CODEGRAPH_NO_DAEMON")
             .env_remove("CCTING_NO_DAEMON")
             .env_remove(::server_core::allowlist::MCP_TOOLS_ENV);
         command

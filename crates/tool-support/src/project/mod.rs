@@ -11,7 +11,7 @@
 //! Each opener has an `_in` form (`IndexedProject::open_in`, `IndexedProject::open_overlay_in`,
 //! `open_indexed_project_in`, `open_indexed_project_over_in`) that opens the index, every layer's for an overlay, in
 //! the data folder a request names (spec rule 39); the root-only forms read the server process's
-//! data-folder variable (`CODEGRAPH_DIR`, `CCTING_DIR` once its lane renames it).
+//! data-folder variable (`CCTING_DIR`).
 //! `IndexedProject::search_nodes`, `IndexedProject::search_nodes_js_limit` and
 //! `IndexedProject::search_nodes_js_limit_raw_kind` share `search_nodes_limited`, which reads the current
 //! `deprioritize` patterns per call to damp ranking without excluding matching paths.

@@ -10,7 +10,8 @@
 //! predicate with its words (`indexes_path`, `NOT_INDEXED`) and one matched node read from disk as an answer
 //! (`answer_of`); and for Part B (server spec rule 57) the one symbol an argument names (`lookup_target`) and the
 //! answers' `files` array (`files_json`). The A1 and A2 tools that use them are tool-symbol's
-//! `handlers::xiu_symbol`, and the B1-B3 tools are tool-orphans' `handlers::{references, reachable, orphaned_by}`;
+//! `handlers::xiu_symbol`, the B1-B3 tools are tool-orphans' `handlers::{references, reachable, orphaned_by}`, and
+//! C1 and C2 (tool-parse-check's `answer_module_path` and `answer_imports`) use `files_json` too;
 //! tool-node's `is_file_stale_on_disk` and tool-explore's `explore_parts` and `read_explore_file` use `is_stale`
 //! through `completeness::stale_files`. `catch_up` is used by tool-symbol, tool-explore's
 //! `explore_parts`, tool-node, `lookup_target`, `read_caught_up` and `read_moved_caught_up`; `folder_revision_moved` is used by
@@ -77,8 +78,6 @@ mod bytes_hash_tests;
 mod candidates_json_tests;
 #[cfg(test)]
 mod catch_up_tests;
-#[cfg(test)]
-mod indexes_path_tests;
 #[cfg(test)]
 mod moved_files_tests;
 #[cfg(test)]

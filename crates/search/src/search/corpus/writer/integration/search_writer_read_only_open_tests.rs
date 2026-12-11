@@ -35,7 +35,7 @@ fn zit_open_and_stamped_leave_a_current_sidecar_untouched() {
     let sidecar = dir.join("ccting-search.db");
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.rebuild(&[node("n1", "alpha", "a.ts")]).unwrap();
-    writer.stamp(42).unwrap();
+    writer.stamp_content_revision(42).unwrap();
     drop(writer);
     assert_no_writer_files(&dir.path);
     let bytes = std::fs::read(&sidecar).unwrap();
@@ -43,6 +43,7 @@ fn zit_open_and_stamped_leave_a_current_sidecar_untouched() {
 
     let mut writer = SearchWriter::open(&db).unwrap();
     assert_eq!(writer.stamped().unwrap(), Some(42));
+    assert_eq!(writer.stamped_content_revision().unwrap(), Some(42));
     assert_read_wrote_nothing(&dir.path);
     drop(writer);
     assert_eq!(std::fs::read(&sidecar).unwrap(), bytes);
@@ -55,6 +56,7 @@ fn zit_open_and_reads_with_no_sidecar_create_nothing() {
     let dir = TempDir::new("writer-read-only-missing");
     let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     assert_eq!(writer.stamped().unwrap(), None);
+    assert_eq!(writer.stamped_content_revision().unwrap(), None);
     assert!(!writer.needs_compact().unwrap());
     assert!(!dir.join("ccting-search.db").exists());
     assert_no_writer_files(&dir.path);

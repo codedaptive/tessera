@@ -9,14 +9,14 @@ fn zut_changed_json() {
             vec!["src/a.rs".to_string()],
             vec![
                 ("../x.rs", "This path is outside the project's folder."),
-                ("b.png", "Tessera does not index this kind of file."),
+                ("b.png", "Ting does not index this kind of file."),
             ],
             1,
             json!({
                 "accepted": ["src/a.rs"],
                 "refused": [
                     {"path": "../x.rs", "reason": "This path is outside the project's folder."},
-                    {"path": "b.png", "reason": "Tessera does not index this kind of file."}
+                    {"path": "b.png", "reason": "Ting does not index this kind of file."}
                 ],
                 "changed": 1
             }),

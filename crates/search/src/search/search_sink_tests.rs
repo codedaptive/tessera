@@ -70,3 +70,14 @@ fn rebuild_with_progress_defaults_to_one_rebuild_and_never_calls_progress() {
     assert_eq!(sink.rebuilds, vec![vec!["n1".to_string(), "n2".to_string()]]);
     assert_eq!(pulses, 0);
 }
+
+#[test]
+fn a_sink_on_the_defaults_keeps_no_stamp() {
+    let mut recorder = RebuildRecorder::default();
+    let sink: &mut dyn SearchSink = &mut recorder;
+    assert!(!sink.keeps_stamp());
+    sink.stamp(4).unwrap();
+    sink.stamp_content_revision(5).unwrap();
+    assert_eq!(sink.stamped().unwrap(), None);
+    assert_eq!(sink.stamped_content_revision().unwrap(), None);
+}

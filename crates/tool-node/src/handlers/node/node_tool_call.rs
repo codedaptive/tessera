@@ -1,6 +1,8 @@
-//! `Tool` methods: shared admission, then `node`'s answer on the project it opened.
+//! `Tool` methods: shared admission, then `node`'s answer on the project it opened, with its tokens-saved estimate in
+//! a session.
 //! No sibling test: it needs a real indexed project. The node rows of
-//! crates/tessera/tests/tools/tool_stale_catch_up.rs (session and bare calls) prove it.
+//! crates/tessera/tests/tools/tool_stale_catch_up.rs (session and bare calls) and of
+//! crates/tessera/tests/tools/tool_tokens_saved_*.rs prove it.
 
 use super::{handle_node_in_session::handle_node_in_session, node_tool::NodeTool};
 use ::server_core::protocol::{SessionCall, Tool, ToolCall, ToolResult};
@@ -25,9 +27,8 @@ impl Tool for NodeTool {
         call: &ToolCall,
         session: &SessionCall<'_>,
     ) -> Result<ToolResult, String> {
-        self.project
-            .call_with_session_answer(call, session, |project, args, mismatch| {
-                handle_node_in_session(project, args, mismatch, session.fresh_sync)
-            })
+        self.project.call_with_saved_answer(call, session, false, |project, args, mismatch, files| {
+            handle_node_in_session(project, args, mismatch, session.fresh_sync, files)
+        })
     }
 }

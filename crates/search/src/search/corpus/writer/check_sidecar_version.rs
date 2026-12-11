@@ -15,7 +15,7 @@ pub(super) fn check_sidecar_version(storage: &dyn Storage, sidecar: &Path) -> Re
         .map_err(|err| format!("search sidecar: reading its version: {err}"))?;
     if recorded > SEARCH_SCHEMA_VERSION {
         return Err(format!(
-            "search sidecar: {} is format {recorded}, newer than this Tessera's {SEARCH_SCHEMA_VERSION}",
+            "search sidecar: {} is format {recorded}, newer than this Ting's {SEARCH_SCHEMA_VERSION}",
             sidecar.display()
         ));
     }

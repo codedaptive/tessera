@@ -16,7 +16,6 @@ use ::index::index_repo;
 use ::index::IndexOptions;
 use ::tool_support::project::open_indexed_project;
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 use ::search::search::corpus::SearchWriter;
 
 use super::tool_explore_session_probe::{SlotProbe, PROBE};
@@ -77,10 +76,10 @@ pub fn session(engine: &Arc<Engine>, anchor: &Path) -> Session {
     Session::shared(Some(anchor), &[], engine.clone())
 }
 
-/// Sends `tools/call` of `tool` (its bare name; `served_name` finds the registry's) with `args` through the session's
-/// wire entry, and reads the reply back.
+/// Sends `tools/call` of `tool` (the name the registry holds it under) with `args` through the session's wire entry,
+/// and reads the reply back.
 pub fn ask(session: &Session, tool: &str, args: Value) -> Answer {
-    let line = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": served_name(tool), "arguments": args}});
+    let line = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": args}});
     let reply = session.handle_line(&line.to_string()).expect("a tools/call gets a reply");
     let reply: Value = serde_json::from_str(&reply).unwrap();
     assert!(reply.get("error").is_none(), "{reply}");

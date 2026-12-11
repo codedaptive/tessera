@@ -12,7 +12,6 @@ use ::server_core::protocol::SessionCall;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 
 use super::indexed_repo::IndexedRepo;
 
@@ -45,7 +44,7 @@ fn answer(repo: &IndexedRepo, tool: &str, path: &Path, mode: EntryMode) -> ToolR
         projects: repo.projects.clone(),
     };
     let registry = tool_registry();
-    let tool = registry.get(&served_name(tool)).unwrap();
+    let tool = registry.get(tool).unwrap();
     match mode {
         EntryMode::Bare => tool.call(&call).unwrap(),
         EntryMode::SessionWithoutBuilder | EntryMode::SessionWithBuilder => {

@@ -31,20 +31,17 @@ fn project_with_config(label: &str, body: &str, secs: u64) -> TestProject {
     project
 }
 
-/// Write `codegraph.json` and `ccting.json` as `body` under `root`, each mtime set to `secs` after the epoch.
+/// Write `ccting.json` as `body` under `root`, its mtime set to `secs` after the epoch.
 fn write_config(root: &Path, body: &str, secs: u64) {
-    // Both names until 0.2.0 publishes: the loader reads ccting.json once extract's slice is in, codegraph.json before.
-    for name in ["codegraph.json", "ccting.json"] {
-        let path = root.join(name);
-        std::fs::write(&path, body).unwrap();
-        let file = std::fs::OpenOptions::new()
-            .write(true)
-            .open(&path)
-            .unwrap();
-        let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
-        file.set_times(std::fs::FileTimes::new().set_modified(mtime))
-            .unwrap();
-    }
+    let path = root.join(::source_files::PROJECT_CONFIG_FILENAME);
+    std::fs::write(&path, body).unwrap();
+    let file = std::fs::OpenOptions::new()
+        .write(true)
+        .open(&path)
+        .unwrap();
+    let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
+    file.set_times(std::fs::FileTimes::new().set_modified(mtime))
+        .unwrap();
 }
 
 #[test]
