@@ -1,8 +1,7 @@
 //! C4: with TESSERA_BIN unset, missing, not executable or not a regular file, every verb but db-name and
 //! index-folder answers `tessera: not built` on stderr with exit 3, and db-name still answers `ccting.db`,
-//! index-folder `.ccting`. A built TESSERA_BIN is read, never run, for db-name's pre-0.2.0 bridge: `tessera.db`
-//! unless its bytes hold `ccting.db`. These hold on today's placeholder too; they guard C4 through the rewrite
-//! (the rewrite must not start a missing binary).
+//! index-folder `.ccting`; a built TESSERA_BIN is never run for db-name, which answers `ccting.db` too. These hold on
+//! today's placeholder too; they guard C4 through the rewrite (the rewrite must not start a missing binary).
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
@@ -80,18 +79,9 @@ fn directory_bin_is_not_built() {
 }
 
 #[test]
-fn db_name_of_a_built_bin_is_read_from_its_bytes() {
+fn db_name_of_a_built_bin_is_ccting_db_without_running_it() {
     let dir = side_dir("bin-db-name");
-    let env = side_env(&dir.path);
-    let bin = dir.path.join("fake/tessera");
-    for (case, appended, expected) in [
-        ("a build without ccting.db in it", "", "tessera.db\n"),
-        ("a build with ccting.db in it", "# ccting.db\n", "ccting.db\n"),
-    ] {
-        let script = fs::read_to_string(&bin).unwrap();
-        fs::write(&bin, script + appended).unwrap();
-        let run = run_adapter(&dir.path, &["db-name"], &env);
-        assert_eq!((run.code, run.stdout.as_str()), (0, expected), "{case}; {run:?}");
-    }
+    let run = run_adapter(&dir.path, &["db-name"], &side_env(&dir.path));
+    assert_eq!((run.code, run.stdout.as_str()), (0, "ccting.db\n"), "{run:?}");
     assert!(fake_calls(&dir.path).is_empty(), "the fake was run");
 }

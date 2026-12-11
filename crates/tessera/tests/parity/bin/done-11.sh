@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Done 11 check: Tessera against the Xiu contract (docs/SPEC-codegraph-server-2026-10-30.md, "Answers for Xiu"
+# The Done 11 check: Tessera against the Xiu contract (docs/SPEC-ting-server.md, "Answers for Xiu"
 # and "Answers for Xiu: Parts B and C"), on the small fixture done/xiu/fixture. This script asks; harness_done_11
 # (done/xiu/run_done_11.rs) judges.
 #
@@ -65,9 +65,6 @@ mkdir -p "$answers/calls" "$answers/cli" "$answers/manifest" "$(dirname "$out")"
 # Every Xiu tool by its MCP name, so tools/list shows each one Tessera registers (the default surface lists
 # explore alone).
 export CCTING_MCP_TOOLS=symbol,symbols_in,parse_check,changed,references,reachable,orphaned_by,module_path,imports,inline_check
-# A leftover bridge: Ting reads the allowlist from CCTING_MCP_TOOLS only, not from CODEGRAPH_MCP_TOOLS (it compares
-# names without the codegraph_ prefix, so the bare list names the same tools).
-export CODEGRAPH_MCP_TOOLS="$CCTING_MCP_TOOLS"
 
 fact() { printf '%s\t%s\n' "$1" "$2" >>"$answers/facts.tsv"; }
 
@@ -75,14 +72,12 @@ fact() { printf '%s\t%s\n' "$1" "$2" >>"$answers/facts.tsv"; }
 # XDG_CONFIG_HOME under it, and state dir, so `tool stop` stops the server it starts; without CODETEAM_SESSION or
 # CCTING_TOKENS_SAVED, which would turn the tokens-saved line on). Not `tool cli`: the adapter unwraps botlink's MCP
 # result to its text and gives its child no stdin, and this check judges the raw result and feeds parse-check its
-# stdin. Each CCTING_ variable is also set as CODEGRAPH_ with the same value: a leftover bridge: Ting
-# reads only the CCTING_ names.
+# stdin.
 ting() {
   (cd "$repo" && env -u CODETEAM_SESSION -u CCTING_TOKENS_SAVED HOME="$PARITY_HOME" \
-    XDG_CONFIG_HOME="$PARITY_HOME/.config" \
-    CCTING_STATE_DIR="$PARITY_STATE" CODEGRAPH_STATE_DIR="$PARITY_STATE" \
-    NO_COLOR=1 CCTING_TELEMETRY=0 CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 CCTING_NO_UPDATE_CHECK=1 \
-    CODEGRAPH_NO_UPDATE_CHECK=1 CCTING_BUILDER_EXIT_GRACE_MS=0 CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 "$TESSERA_BIN" "$@")
+    XDG_CONFIG_HOME="$PARITY_HOME/.config" CCTING_STATE_DIR="$PARITY_STATE" \
+    NO_COLOR=1 CCTING_TELEMETRY=0 DO_NOT_TRACK=1 CCTING_NO_UPDATE_CHECK=1 CCTING_BUILDER_EXIT_GRACE_MS=0 \
+    "$TESSERA_BIN" "$@")
 }
 
 # keep <case> <path>: the case's copy of repo file <path> and its hash fact.
@@ -92,25 +87,16 @@ keep() {
 }
 
 # call <case> <mcp name> <arguments, without projectPath> [path...]: one botlink call, its exit fact, then the copies.
-# The pre-0.2.0 bridge: when Ting refuses the name as an unknown tool (botlink exit 1, its error naming `Unknown
-# tool:`), the call is made once more as codegraph_<mcp name>, and that call's answer and exit are the case's.
 call() {
   _case=$1; _name=$2; _args=$3; shift 3
   echo "--- $_case ---" >>"$errs"
   ting botlink call "$_name" "{\"projectPath\":\"$repo\",$_args}" >"$answers/calls/$_case.json" 2>>"$errs" </dev/null
-  _rc=$?
-  if [ "$_rc" -eq 1 ] && grep -q 'Unknown tool: ' "$answers/calls/$_case.json"; then
-    ting botlink call "codegraph_$_name" "{\"projectPath\":\"$repo\",$_args}" >"$answers/calls/$_case.json" \
-      2>>"$errs" </dev/null
-    _rc=$?
-  fi
-  fact "call.$_case.exit" "$_rc"
+  fact "call.$_case.exit" $?
   for _path in "$@"; do keep "$_case" "$_path"; done
 }
 
-# call_listed <case> <mcp name> <arguments>: the call, only when list.json names the tool (or, the pre-0.2.0 bridge,
-# codegraph_<mcp name>).
-call_listed() { if grep -q -e "\"$2\"" -e "\"codegraph_$2\"" "$answers/list.json"; then call "$@"; fi; }
+# call_listed <case> <mcp name> <arguments>: the call, only when list.json names the tool.
+call_listed() { if grep -q "\"$2\"" "$answers/list.json"; then call "$@"; fi; }
 
 # cli_form <command> <args...>: the CLI form in the repo, with --json; its stdout, its stderr and its exit fact.
 cli_form() {
@@ -126,19 +112,14 @@ cli_stdin() {
   fact "cli.$_cmd.exit" $?
 }
 
-# index_dir: the index folder's name, .ccting; the pre-0.2.0 bridge: .codegraph when only that one exists, as a Ting
-# before 0.2.0 writes its index there.
-index_dir() { if [ ! -d "$repo/.ccting" ] && [ -d "$repo/.codegraph" ]; then echo .codegraph; else echo .ccting; fi; }
-
 # digest <tree.*|index.*>: the fact <key>, one sha256 of the manifest answers/manifest/<key>.txt, which holds each
-# file's shasum line, files in C order of their paths: for a tree.* key every file outside the index folder (.git/
-# included), for an index.* key the index folder without its *-shm files.
+# file's shasum line, files in C order of their paths: for a tree.* key every file outside the index folder .ccting/
+# (.git/ included), for an index.* key .ccting/ without its *-shm files.
 digest() {
   _manifest="$answers/manifest/$1.txt"
-  _index=$(index_dir)
   (cd "$repo" && case "$1" in
-    tree.*) find . -type f ! -path "./$_index/*" ;;
-    index.*) find "./$_index" -type f ! -name '*-shm' ;;
+    tree.*) find . -type f ! -path './.ccting/*' ;;
+    index.*) find ./.ccting -type f ! -name '*-shm' ;;
   esac | LC_ALL=C sort | while IFS= read -r _f; do shasum -a 256 "$_f"; done) >"$_manifest"
   fact "$1" "$(shasum -a 256 <"$_manifest" | cut -d ' ' -f 1)"
 }

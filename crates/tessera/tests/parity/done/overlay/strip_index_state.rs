@@ -2,7 +2,7 @@
 use serde_json::Value;
 
 /// `answer` in lib.sh's capture form (stdout; then `--- stderr ---` and stderr when any; then `--- exit <code> ---`)
-/// without the state footer of spec rule 53 (docs/SPEC-codegraph-server-2026-10-30.md:225-227). An overlay answer
+/// without the state footer of spec rule 53 (docs/SPEC-ting-server.md:247-249). An overlay answer
 /// names two layers and a fresh index's answer one, so the footer alone differs between the two sides.
 /// - When stdout parses as a JSON object, its top-level `indexState` key is removed (nested keys stay) and the object
 ///   is rendered pretty (`{:#}`, serde_json's to_string_pretty layout, as the server renders) with a final newline.

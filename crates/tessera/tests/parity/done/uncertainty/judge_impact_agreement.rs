@@ -10,7 +10,7 @@ const OWNER: &str = "tools crates/tool-support/src/queries_shared/mark_edge.rs:1
 /// Rule 50's line for low confidence: the fork's cutoff for `suspects`.
 const LOW_CONFIDENCE: f64 = 0.8;
 
-/// One rule 50 verdict on the impact JSON answer `id` (SPEC-codegraph-server rule 50), over every definition's
+/// One rule 50 verdict on the impact JSON answer `id` (SPEC-ting-server rule 50), over every definition's
 /// edges. An edge's recorded confidence is its `metadata.confidence` (1 when none is recorded). An edge that
 /// suspects lists (by `source`, `target`), a `calls` edge bound `fuzzy`, and an edge whose recorded confidence is
 /// below 0.8 carry the marks; a marked edge's `confidence` is its recorded one; a marked edge is name-only or below

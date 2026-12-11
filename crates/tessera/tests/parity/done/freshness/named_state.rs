@@ -2,7 +2,7 @@
 //! test; text_state's and json_state's tests prove how it is filled.
 use super::IndexLayer;
 
-/// What one answer says about the index state it was read from (SPEC-codegraph-server rules 52 to 56).
+/// What one answer says about the index state it was read from (SPEC-ting-server rules 52 to 56).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NamedState {
     /// One per layer, top layer first; never empty.

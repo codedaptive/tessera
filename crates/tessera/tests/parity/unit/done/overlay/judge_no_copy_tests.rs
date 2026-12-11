@@ -15,9 +15,6 @@ fn zut_judge_no_copy() {
         ("a base file's content under another name", vec![file(DB, "o1"), file("copy.db", "b1")], "overlay",
             false, format!("overlay state [{DB}, copy.db], layer_kind \"overlay\"; copies of a base file [copy.db]; \
                             search sidecars []")),
-        ("a tessera search sidecar of its own", vec![file(DB, "o1"), file("tessera-search-delta.db", "o2")],
-            "overlay", false, format!("overlay state [{DB}, tessera-search-delta.db], layer_kind \"overlay\"; copies \
-                                       of a base file []; search sidecars [tessera-search-delta.db]")),
         ("a ccting search sidecar of its own", vec![file(DB, "o1"), file("ccting-search.db", "o3")],
             "overlay", false, format!("overlay state [{DB}, ccting-search.db], layer_kind \"overlay\"; copies of a \
                                        base file []; search sidecars [ccting-search.db]")),

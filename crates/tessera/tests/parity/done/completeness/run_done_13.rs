@@ -1,4 +1,4 @@
-//! The Done 13 check's Rust step (SPEC-codegraph-server rules 45 to 48): bin/done-13.sh runs it once as
+//! The Done 13 check's Rust step (SPEC-ting-server rules 45 to 48): bin/done-13.sh runs it once as
 //! `ccjin run --live tessera-parity-done-13` on its answers.
 //!
 //! Ignored so the plain test run never needs a harness run's answers. `PARITY_DONE_ANSWERS` names the folder of raw

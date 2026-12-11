@@ -1,4 +1,4 @@
-//! The Done 7 check's Rust step (SPEC-codegraph-server rule 39, every command asks the one server): bin/done-7.sh
+//! The Done 7 check's Rust step (SPEC-ting-server rule 39, every command asks the one server): bin/done-7.sh
 //! runs it once as `ccjin run --live tessera-parity-done-7` on the evidence it gathered.
 //!
 //! Ignored so the plain test run never needs a harness run's evidence. It reads done/served/commands.tsv

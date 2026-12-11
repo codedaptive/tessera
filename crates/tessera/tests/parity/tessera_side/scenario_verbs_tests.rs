@@ -48,7 +48,7 @@ fn jobs_and_open_dbs_answer_from_the_state_dir() {
     assert_eq!((jobs.code, jobs.stdout.as_str()), (0, expected_jobs), "{jobs:?}");
 
     let dbs = run_adapter(&dir.path, &["open-dbs"], &env);
-    assert_eq!((dbs.code, dbs.stdout.as_str()), (0, format!("{}\n{}\n", held[0], held[1]).as_str()), "{dbs:?}");
+    assert_eq!((dbs.code, dbs.stdout.as_str()), (0, format!("{}\n", held[0]).as_str()), "{dbs:?}");
     assert!(fake_calls(&dir.path).is_empty(), "Tessera was called");
 }
 
@@ -123,8 +123,8 @@ fn an_index_under_a_cold_build_delay_hands_the_delay_to_tessera() {
 fn open_dbs_names_the_server_or_the_builder_and_refuses_anything_else() {
     let dir = side_dir("scenario-open-dbs-roles");
     let [served, built] = ["served", "built"].map(|repo| {
-        dir.write(&format!("{repo}/.ccting/tessera.db"), "");
-        side_path(&dir.path, &format!("{repo}/.ccting/tessera.db"))
+        dir.write(&format!("{repo}/.ccting/ccting.db"), "");
+        side_path(&dir.path, &format!("{repo}/.ccting/ccting.db"))
     });
     let (server, builder) = (detached_holder(&[served.clone()]), detached_holder(&[built.clone()]));
     let _left = Leftovers { root: dir.path.clone(), pids: vec![server, builder] };

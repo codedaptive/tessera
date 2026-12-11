@@ -20,7 +20,8 @@ const STATE: &str = "/parity-ms/state";
 const QUERY: &str = "where is main";
 const FAKE_PS: &str = "#!/bin/sh\necho \"$PPID 1 $PPID 1000 00:01 node many_sessions\"\n";
 
-// Logs one line per call, `|`-separated: physical cwd, HOME, CCTING_STATE_DIR, CODEGRAPH_STATE_DIR, then each argument.
+// Logs one line per call, `|`-separated: physical cwd, HOME, CCTING_STATE_DIR, CODEGRAPH_STATE_DIR, then each
+// argument. CODEGRAPH_STATE_DIR is logged so a CODEGRAPH_ name reaching Ting's launch shows: the tests expect it empty.
 // Sleeps the seconds in `sleep.<n>` when it exists, then answers the n-th call from `reply.<n>`/`code.<n>`, else
 // `reply`/`code`.
 const FAKE_TING: &str = r#"#!/bin/sh
@@ -133,7 +134,7 @@ fn session_line(dir: &TestDir, tool: &str) -> String {
     let corpus = path_of(dir, "corpus");
     let home = path_of(dir, "home");
     format!(
-        "{real}|{home}|{STATE}|{STATE}|botlink|call|{tool}|{{\"projectPath\":\"{corpus}\",\"query\":\"{QUERY}\"}}|--http"
+        "{real}|{home}|{STATE}||botlink|call|{tool}|{{\"projectPath\":\"{corpus}\",\"query\":\"{QUERY}\"}}|--http"
     )
 }
 
@@ -170,23 +171,23 @@ fn first_reply_then_answer(label: &str, reply: &str, code: &str) -> (TestDir, Ru
     dir.write("fake/code.1", code);
     dir.write("fake/reply", &mcp_result("main is in src/main.rs", false));
     let run = drive(&dir, "ting", "1", &[], &[]);
-    assert_eq!(run.code, 0, "{}", run.stderr);
     (dir, run)
 }
 
 #[test]
-fn ting_falls_back_to_codegraph_explore_on_an_unknown_tool() {
+fn ting_takes_an_unknown_tool_answer_as_final() {
     let reply = r#"tool error: {"code":-32602,"message":"Unknown tool: explore"}"#;
     let (dir, run) = first_reply_then_answer("ms-f", reply, "1");
-    let want = vec![session_line(&dir, "explore"), session_line(&dir, "codegraph_explore")];
-    assert_eq!(ting_calls(&dir), want);
-    assert_eq!(results(&run), vec![(0, "codegraph_explore".to_string(), true, 2)]);
+    assert_eq!(run.code, 1, "{}", run.stderr);
+    assert_eq!(ting_calls(&dir), vec![session_line(&dir, "explore")]);
+    assert_eq!(results(&run), vec![(0, "explore".to_string(), false, 1)]);
 }
 
 #[test]
 fn ting_retries_while_the_index_is_building() {
     let note = mcp_result("Ting is building the index for /x. It is not ready yet.", false);
     let (_dir, run) = first_reply_then_answer("ms-p", &note, "0");
+    assert_eq!(run.code, 0, "{}", run.stderr);
     assert_eq!(results(&run), vec![(0, "explore".to_string(), true, 2)]);
     assert_eq!(run.out["results"][0]["answerHead"], "main is in src/main.rs");
 }
@@ -228,7 +229,7 @@ fn fork_and_upstream_sessions_are_kept_alive_stdio_launchers() {
 fn refusals_exit_2_naming_what_is_wrong() {
     let long_state = format!("/{}", "s".repeat(88));
     // (label, PARITY_STATE, a folder made in the corpus, what stderr names: None for the long state)
-    let rows = [("long state", long_state.as_str(), None), ("warm corpus", STATE, Some(".codegraph"))];
+    let rows = [("long state", long_state.as_str(), None), ("warm corpus", STATE, Some(".ccting"))];
     for (label, state, made) in rows {
         let dir = new_dir("ms-r");
         let named = match made {
@@ -252,7 +253,7 @@ fn init_runs_once_in_the_corpus_before_any_session() {
     let run = drive(&dir, "ting", "2", &["--init"], &[]);
     assert_eq!(run.code, 0, "{}", run.stderr);
     let real = dir.path.join("corpus").canonicalize().unwrap().display().to_string();
-    let init = format!("{real}|{}|{STATE}|{STATE}|init|-y|.", path_of(&dir, "home"));
+    let init = format!("{real}|{}|{STATE}||init|-y|.", path_of(&dir, "home"));
     let session = session_line(&dir, "explore");
     assert_eq!(ting_calls(&dir), vec![init, session.clone(), session]);
     assert!(run.out["initMs"].is_u64(), "{}", run.out);

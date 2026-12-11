@@ -2,7 +2,7 @@
 use crate::done::{RuleOutcome, RuleVerdict};
 
 /// The control's owner: the profile it proves; run_done_7 names a NOT RUN control's owner the same way.
-pub(super) const CONTROL_OWNER: &str = "parity crates/tessera/tests/parity/done/served/deny-codegraph.sb";
+pub(super) const CONTROL_OWNER: &str = "parity crates/tessera/tests/parity/done/served/deny-ccting.sb";
 
 /// Rule 39's verdict on the control, answer `control`, from the exit codes of `/bin/cat` reading the index's
 /// database plain and under the profile: FAIL when the plain read failed (nothing to deny), FAIL when the sandboxed

@@ -35,18 +35,14 @@ function ting(env) {
       HOME: env.PARITY_HOME,
       XDG_CONFIG_HOME: `${env.PARITY_HOME}/.config`,
       CCTING_STATE_DIR: env.PARITY_STATE,
-      CODEGRAPH_STATE_DIR: env.PARITY_STATE, // leftover bridge: Ting reads only CCTING_STATE_DIR
       CCTING_TELEMETRY: '0',
-      CODEGRAPH_TELEMETRY: '0', // leftover bridge: Ting reads no telemetry setting
       CCTING_NO_UPDATE_CHECK: '1',
-      CODEGRAPH_NO_UPDATE_CHECK: '1', // leftover bridge: Ting reads no update-check setting
       DO_NOT_TRACK: '1',
       NO_COLOR: '1',
     },
     // The server runs as the binary's canonical path, a session as the path it was started by.
     match: [...new Set([bin, fs.realpathSync(bin)])],
-    // 0.2.0 bridge: builds before the rename write their index to .codegraph; the rename makes it .ccting only.
-    indexDirs: ['.ccting', '.codegraph'],
+    indexDirs: ['.ccting'],
   };
 }
 

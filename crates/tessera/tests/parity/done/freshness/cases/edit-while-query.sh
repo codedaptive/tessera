@@ -1,5 +1,5 @@
 #!/bin/sh
-# Done 15 case: an edit made while a query runs (SPEC-codegraph-server rules 54 and 55). A corpus clone is indexed;
+# Done 15 case: an edit made while a query runs (SPEC-ting-server rules 54 and 55). A corpus clone is indexed;
 # two queries that show source with its relationships start in the background (explore on the new function and its
 # callee, node on the new function with its code), and while they run a function is appended to CodexMemory.swift:
 # parityEditProbe, which calls the existing CodexMemoryStore.removeState and returns the marker "parity-edit-marker".

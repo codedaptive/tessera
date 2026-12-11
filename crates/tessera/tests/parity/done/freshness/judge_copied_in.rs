@@ -1,4 +1,4 @@
-//! The judge of Done 15's copied-in case (SPEC-codegraph-server rule 55, its copied-index bullet, with rule 52's count).
+//! The judge of Done 15's copied-in case (SPEC-ting-server rule 55, its copied-index bullet, with rule 52's count).
 use super::{case_verdict, same_revision, step_state, CaseFiles};
 use crate::done::{RuleOutcome, RuleVerdict};
 

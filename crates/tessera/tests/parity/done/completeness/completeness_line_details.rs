@@ -1,4 +1,4 @@
-//! The reasons one text completeness line names (SPEC-codegraph-server rule 45).
+//! The reasons one text completeness line names (SPEC-ting-server rule 45).
 
 /// What starts a completeness line that names reasons.
 const MISSING: &str = "May be missing edges: ";

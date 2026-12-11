@@ -37,8 +37,9 @@ console.log('●  1,234 nodes, 56 edges in 1s');
 "#;
 
 /// Tessera's `init`, run by the /usr/bin/env copy: writes HOME and its CODEGRAPH_*, CCTING_*, TESSERA_*,
-/// XDG_CONFIG_HOME and CODETEAM_SESSION variables to `$FAKE_DIR/tessera-env-<pid>`, in the fake fork's format, and
-/// copies its HOME's ccting config.toml, when there is one, to `$FAKE_DIR/tessera-config-<pid>`.
+/// XDG_CONFIG_HOME and CODETEAM_SESSION variables to `$FAKE_DIR/tessera-env-<pid>`, in the fake fork's format (it
+/// records CODEGRAPH_* so a CODEGRAPH_ name reaching Tessera's launch shows), and copies its HOME's ccting
+/// config.toml, when there is one, to `$FAKE_DIR/tessera-config-<pid>`.
 const FAKE_INIT: &str = "#!/bin/sh\n{ echo \"HOME=$HOME\"; env | grep -E '^(CODEGRAPH|CCTING|TESSERA)_|^(XDG_CONFIG_HOME|CODETEAM_SESSION)=' \
                          | LC_ALL=C sort; } >\"$FAKE_DIR/tessera-env-$$\"\n\
                          [ ! -f \"$HOME/.config/ccting/config.toml\" ] || cp \"$HOME/.config/ccting/config.toml\" \
@@ -177,7 +178,7 @@ fn check_row(row: &Row) {
     }
 }
 
-/// The drive's environment for `row`: the sandbox's, TESSERA_BIN, FAKE_INIT first on PATH and three variables the
+/// The drive's environment for `row`: the sandbox's, TESSERA_BIN, FAKE_INIT first on PATH and four variables the
 /// drive must keep out, then the row's own.
 fn drive_env(row: &Row, root: &Path, corpus: &str) -> Vec<(String, String)> {
     let mut env = base_env(root, corpus);
@@ -186,7 +187,8 @@ fn drive_env(row: &Row, root: &Path, corpus: &str) -> Vec<(String, String)> {
     if row.relative {
         set_var(&mut env, "PARITY_WORK", "work");
     }
-    // The pre-0.2.0 bridge: Tessera's own sandbox sets both names, so the drive must keep both out.
+    // Tessera's own sandbox sets the CCTING_ name, so the drive must keep it out; the CODEGRAPH_ name is a caller
+    // variable neither side's indexing command may see.
     set_var(&mut env, "CCTING_BUILDER_EXIT_GRACE_MS", "0");
     set_var(&mut env, "CODEGRAPH_BUILDER_EXIT_GRACE_MS", "0");
     set_var(&mut env, "TESSERA_PROBE", "1");
@@ -263,9 +265,10 @@ fn time_measures(time: &str) -> (String, String, u64) {
     (cpu[2].to_string(), cpu[4].to_string(), rss.split_whitespace().next().unwrap().parse().unwrap())
 }
 
-/// The side's two runs saw only that side's settings among CODEGRAPH_*, CCTING_* and TESSERA_* variables, each run
-/// its own HOME and state dir under `work`: the fork's runs 1 and 4 under CODEGRAPH_ names, Tessera's runs 2 and 3
-/// under CCTING_ names, with XDG_CONFIG_HOME at their HOME's .config and no CODETEAM_SESSION.
+/// The side's two runs saw only that side's settings among the CODEGRAPH_*, CCTING_* and TESSERA_* variables both
+/// fakes record, each run its own HOME and state dir under `work`: the fork's runs 1 and 4 under CODEGRAPH_ names,
+/// Tessera's runs 2 and 3 under CCTING_ names and no CODEGRAPH_ name, with XDG_CONFIG_HOME at their HOME's .config
+/// and no CODETEAM_SESSION.
 fn assert_side_env(row: &str, root: &Path, work: &Path, side: Side) {
     let (prefix, expected, state_keys, runs): (_, &[&str], &[&str], _) = match side {
         Side::Fork => (
@@ -274,20 +277,10 @@ fn assert_side_env(row: &str, root: &Path, work: &Path, side: Side) {
             &["CODEGRAPH_STATE_DIR="],
             ["run-1", "run-4"],
         ),
-        // The three CODEGRAPH_ names are the pre-0.2.0 bridge: Tessera on this tree still reads CODEGRAPH_STATE_DIR.
         Side::Tessera => (
             "tessera-env-",
-            &[
-                "HOME",
-                "CCTING_NO_UPDATE_CHECK",
-                "CCTING_STATE_DIR",
-                "CCTING_TELEMETRY",
-                "CODEGRAPH_NO_UPDATE_CHECK",
-                "CODEGRAPH_STATE_DIR",
-                "CODEGRAPH_TELEMETRY",
-                "XDG_CONFIG_HOME",
-            ],
-            &["CCTING_STATE_DIR=", "CODEGRAPH_STATE_DIR="],
+            &["HOME", "CCTING_NO_UPDATE_CHECK", "CCTING_STATE_DIR", "CCTING_TELEMETRY", "XDG_CONFIG_HOME"],
+            &["CCTING_STATE_DIR="],
             ["run-2", "run-3"],
         ),
     };
@@ -452,7 +445,7 @@ fn check_measured(name: &str, text: &str, expected: &MeasureExpected) {
 fn done_4_sh_tessera_rusage_measure_and_watch() {
     use std::io::Read;
     use std::process::{Command, Stdio};
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     let root = TestDir::new("done-4-rusage");
     build_sandbox(&root.path, &[]);
@@ -464,15 +457,14 @@ fn done_4_sh_tessera_rusage_measure_and_watch() {
     let mut builder = TestChild(Command::new("python3").arg("-I").arg("-c").arg(
         "import resource, sys, time\na = bytearray(200 * 1024 * 1024)\nfor i in range(0, len(a), 4096): a[i] = 1\nwhile resource.getrusage(resource.RUSAGE_SELF).ru_utime < 0.60: pass\nopen(sys.argv[1], 'w').close()\ntime.sleep(600)",
     ).arg(&ready).stderr(Stdio::piped()).spawn().unwrap());
-    let deadline = Instant::now() + Duration::from_secs(30);
+    // No wall-clock bound: the spin ends once the builder has had 0.60 s of CPU, however long a loaded machine takes
+    // to give it that, so the wait ends on one of two signals, the ready file or the builder's exit.
     while !ready.exists() {
-        // A builder that died (killed, failed allocation, python error) would otherwise look like a slow one.
         if let Some(status) = builder.0.try_wait().unwrap() {
             let mut stderr = String::new();
             builder.0.stderr.take().unwrap().read_to_string(&mut stderr).unwrap();
             panic!("builder exited before it became ready: {status}: {stderr}");
         }
-        assert!(Instant::now() < deadline, "builder did not become ready within the 30 s guard");
         std::thread::sleep(Duration::from_millis(20));
     }
     let builder_pid = builder.0.id();
@@ -498,26 +490,28 @@ fn done_4_sh_tessera_rusage_measure_and_watch() {
     let mut watcher = TestChild(Command::new("python3").arg("-I").arg(&script).arg("watch").arg(&state).arg(&watch_file).arg(until.0.id().to_string()).spawn().unwrap());
     let first = format!("{server}\n");
     let both = format!("{server}\n{builder_pid}\n");
-    let deadline = Instant::now() + Duration::from_secs(10);
-    while fs::read_to_string(&watch_file).unwrap_or_default() != first && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    assert_eq!(fs::read_to_string(&watch_file).unwrap_or_default(), first);
+    // Waits, with no wall-clock bound, while pids.txt still holds a strict prefix of `expected` and the watcher lives:
+    // a watcher that exits fails at once, and one that writes anything else ends the wait at the assert.
+    let mut watched = |expected: &str| {
+        loop {
+            let text = fs::read_to_string(&watch_file).unwrap_or_default();
+            if text == expected || !expected.starts_with(&text) {
+                break;
+            }
+            if let Some(status) = watcher.0.try_wait().unwrap() {
+                panic!("watch exited before it wrote {expected:?}: {status}");
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(fs::read_to_string(&watch_file).unwrap_or_default(), expected);
+    };
+    watched(&first);
     fs::write(&pid_file, format!("{{\"pid\":{builder_pid}}}")).unwrap();
-    let deadline = Instant::now() + Duration::from_secs(10);
-    while fs::read_to_string(&watch_file).unwrap_or_default() != both && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    assert_eq!(fs::read_to_string(&watch_file).unwrap_or_default(), both);
+    watched(&both);
     until.0.kill().unwrap();
     until.0.wait().unwrap();
-    let deadline = Instant::now() + Duration::from_secs(10);
-    let status = loop {
-        if let Some(status) = watcher.0.try_wait().unwrap() { break status; }
-        assert!(Instant::now() < deadline, "watch did not exit");
-        std::thread::sleep(Duration::from_millis(20));
-    };
-    assert!(status.success());
+    // The watcher polls until-pid every 0.1 s and exits once it is gone.
+    assert!(watcher.0.wait().unwrap().success());
     builder.0.kill().unwrap();
     builder.0.wait().unwrap();
 }

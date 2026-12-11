@@ -36,11 +36,6 @@ fn zut_judge_command() {
         ("expected text missing from the plain answer", Same, Some("gamma"), run(0, answer, ""), run(1, "", "denied"),
             RuleOutcome::NotRun("the unsandboxed answer does not hold `gamma`, so the command did not reach the index and \
                 the sandbox proves nothing".into())),
-        ("either of two texts", Same, Some("<ccting_context|<codegraph_context"), run(0, "<codegraph_context>\nx\n", ""),
-            run(0, "<codegraph_context>\nx\n", ""), RuleOutcome::Pass),
-        ("neither of two texts", Same, Some("<ccting_context|<codegraph_context"), run(0, answer, ""), run(0, answer, ""),
-            RuleOutcome::NotRun("the unsandboxed answer does not hold `<ccting_context|<codegraph_context`, so the command \
-                did not reach the index and the sandbox proves nothing".into())),
         ("denied, any case", Same, None, run(0, answer, ""), run(0, answer, "warn: x\n  Error: Operation Not Permitted (os error 1)  \n"),
             fail("the CLI process was denied the index: `Error: Operation Not Permitted (os error 1)`")),
         ("permission denied on an exit row", Exit, None, run(0, "a", ""), run(0, "b", &format!("open .ccting/{DB}: permission denied\n")),

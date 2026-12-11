@@ -19,7 +19,6 @@ fn the_forks_side_gets_the_paths_alone() {
 fn tesseras_side_gets_the_r1_mappings_after_the_paths() {
     let subs = side_substitutions(SUBST, "tessera").unwrap();
     assert_eq!(subs[0], ("/w/run".to_string(), "<RUN>".to_string()));
-    assert!(subs[1..].contains(&("tessera.db".to_string(), "codegraph.db".to_string())));
     assert!(subs[1..].contains(&("ccting.db".to_string(), "codegraph.db".to_string())));
     assert!(subs[1..].contains(&("tessera ".to_string(), "codegraph ".to_string())));
     assert!(subs[1..].contains(&("ccting ".to_string(), "codegraph ".to_string())));

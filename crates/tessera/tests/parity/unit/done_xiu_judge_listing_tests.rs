@@ -7,7 +7,7 @@ fn zut_judge_listing() {
     let a1_a4 = [Pass, Fail, Fail, Pass, Fail, Fail, Fail, Fail, Fail, Fail];
     for (case, listed, outcomes) in [
         ("bare names", ["explore", "symbol", "changed"], a1_a4),
-        ("prefixed names, the pre-0.2.0 bridge", ["codegraph_explore", "codegraph_symbol", "codegraph_changed"], a1_a4),
+        ("prefixed names", ["codegraph_explore", "codegraph_symbol", "codegraph_changed"], [Fail; 10]),
         ("near misses", ["symbols", "codegraph_symbolx", "ccting_changed"], [Fail; 10]),
     ] {
         let listed: Vec<String> = listed.into_iter().map(String::from).collect();

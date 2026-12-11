@@ -4,7 +4,7 @@ use regex::Regex;
 use super::{completeness_line_details, stdout_json, DoneAnswer};
 use crate::done::{RuleOutcome, RuleVerdict};
 
-/// Words that say what exists rather than what the search found (SPEC-codegraph-server rule 47: never that a symbol
+/// Words that say what exists rather than what the search found (SPEC-ting-server rule 47: never that a symbol
 /// has no callers, is unused or is dead; orphans' entries are symbols with no callers found, never orphaned). Saying
 /// that no thing exists (one word or several before `exist`, as `No test files exist in the index`), that a thing
 /// does not exist, or that a name is not in the codebase or the code claims more than the search could: only the

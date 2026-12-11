@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Done 13 check (SPEC-codegraph-server rules 45 to 48), Tessera's side only: every callers, impact,
+# The Done 13 check (SPEC-ting-server rules 45 to 48), Tessera's side only: every callers, impact,
 # orphans and affected answer says whether it is complete and why not, an empty answer says what was searched and
 # never what exists, and affected says it measures graph reachability, not test coverage.
 #

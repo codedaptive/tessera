@@ -1,7 +1,6 @@
 //! Unit 1 behaviour 6: `cli` runs the binary unmapped in <dir> (its exit and stdout are the verb's), `call` sends the
-//! given neutral tool name and JSON through botlink and unwraps the answer, `sync` runs `tessera sync` in <dir>. A
-//! botlink call that Tessera refuses as an unknown tool is asked once more as `codegraph_<name>` (the pre-0.2.0
-//! bridge, tool/tessera_run.mjs), on `call` and on a query's MCP route alike.
+//! given neutral tool name and JSON through botlink and unwraps the answer, `sync` runs `tessera sync` in <dir>. Each
+//! botlink call is made once: Tessera's refusal of an unknown tool is the answer.
 use serde_json::json;
 
 use super::{botlink_json, fake_calls, mcp_result, run_adapter, side_dir, side_env, side_path};
@@ -32,20 +31,18 @@ fn unknown_tool(tool: &str) -> String {
 }
 
 #[test]
-fn call_asks_the_bare_name_and_asks_once_more_with_the_prefix_only_for_an_unknown_tool() {
+fn call_asks_the_bare_name_once_and_its_answer_stands() {
     let ready = mcp_result("ready", false);
     let no_reply = json!({"ok": false, "error": "no response received"}).to_string();
     let tool_error = mcp_result("Unknown tool: status", true);
-    let rows: [(&str, &str, Vec<(String, &str)>, &[&str], (i32, &str)); 6] = [
+    // A second reply is ready for the unknown rows, so a call made again would answer `ready`.
+    let rows: [(&str, &str, Vec<(String, &str)>, &[&str], (i32, &str)); 5] = [
         ("answered", "status", vec![(ready.clone(), "0")], &["status"], (0, "ready\n")),
-        ("unknown, then answered", "status", vec![(unknown_tool("status"), "1"), (ready.clone(), "0")],
-            &["status", "codegraph_status"], (0, "ready\n")),
-        ("unknown both times", "status", vec![(unknown_tool("status"), "1"), (unknown_tool("codegraph_status"), "1")],
-            &["status", "codegraph_status"], (2, "")),
+        ("unknown", "status", vec![(unknown_tool("status"), "1"), (ready.clone(), "0")], &["status"], (2, "")),
         ("a failed exchange", "status", vec![(no_reply, "1")], &["status"], (2, "")),
         ("a tool error", "status", vec![(tool_error, "2")], &["status"], (1, "Unknown tool: status\n")),
-        ("a query, unknown, then answered", "callees", vec![(unknown_tool("callees"), "1"), (ready.clone(), "0")],
-            &["callees", "codegraph_callees"], (0, "ready\n")),
+        ("a query, unknown", "callees", vec![(unknown_tool("callees"), "1"), (ready.clone(), "0")],
+            &["callees"], (2, "")),
     ];
     for (label, tool, replies, names, expected) in rows {
         let dir = side_dir("call");

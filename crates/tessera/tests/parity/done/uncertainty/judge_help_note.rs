@@ -14,7 +14,7 @@ const HELPS: [(&str, bool, &str); 4] = [
     ("suspects", true, "server crates/cli-host/src/tool_forms/suspects/suspects_command.rs:17"),
 ];
 
-/// One rule 51 verdict on the help answer `id` (`help/<command>`; SPEC-codegraph-server rule 51): the help of a
+/// One rule 51 verdict on the help answer `id` (`help/<command>`; SPEC-ting-server rule 51): the help of a
 /// command whose answers show the number has a line that says the number ranks how an edge was bound (`rank` and
 /// `bound`) and `not a probability`; no help calls it a probability otherwise (probability_claim). None for a
 /// command HELPS does not list.
