@@ -15,7 +15,7 @@ use crate::settle_index::settle_index;
 use crate::catch_up_ends::catch_up_ends;
 use crate::wait_for_catch_up::wait_for_catch_up;
 use ::shared::{Edge, EdgeKind, FileRecord, Language, NodeKind};
-use ::store::location::{DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use ::tool_support::handlers::test_graph::symbol;
 use ::tool_support::project::test_project::node;
 use ::tool_support::project::test_project::{file_record, TestProject};
@@ -174,18 +174,17 @@ fn guidance_note_case(case: &str) {
         let args = serde_json::json!({"limit": 50, "maxEdgesPerTarget": 5, "format": "text"});
         let call = ::tool_support::registry::index_root_fixture_tests::wire_call(fixture.root(), fixture.root(), args, &projects);
         let registry = ::cli::registry::tool_registry();
-        // The tools lane names its tool `suspects` when the rename batch lands; until then it is `codegraph_suspects`.
-        let tool = registry.get("suspects").or_else(|| registry.get("codegraph_suspects")).unwrap();
+        let tool = registry.get("suspects").unwrap();
         Some(tool.call(&call).unwrap())
     } else {
         None
     };
     let sub = repo.repo().join("sub");
     std::fs::create_dir_all(sub.join("inside")).unwrap();
-    std::fs::rename(fixture.root().join(DEFAULT_CODEGRAPH_DIR), sub.join(DEFAULT_CODEGRAPH_DIR)).unwrap();
+    std::fs::rename(fixture.root().join(DEFAULT_INDEX_DIR), sub.join(DEFAULT_INDEX_DIR)).unwrap();
     std::fs::write(sub.join("inside/a.rs"), "pub fn alpha() {}\n").unwrap();
     settle_index(&sub);
-    assert!(!repo.repo().join(DEFAULT_CODEGRAPH_DIR).exists());
+    assert!(!repo.repo().join(DEFAULT_INDEX_DIR).exists());
     let args: &[&str] = match case {
         "explore" => &["explore", "alpha", "-p", "sub"],
         "node" => &["node", "alpha", "-p", "sub"],
@@ -248,7 +247,7 @@ fn unopenable_index_case(case: &str) {
 
     let _slot = process_slot(false);
     let project = fixture();
-    let db = project.root().join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME);
+    let db = project.root().join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME);
     let permissions = std::fs::metadata(&db).unwrap().permissions();
     let _restore = RestorePermissions(db.clone(), permissions);
     std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o000)).unwrap();

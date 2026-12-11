@@ -14,6 +14,6 @@ pub struct ClientPeers {
     pub focus: Option<Vec<String>>,
     pub tools: Option<String>,
     /// True when the hello carried `control: 1` and no `launchDir` key at all: the ccting CLI's control
-    /// connection, as the fork's daemon decides it, and the only connection `codegraph/indexWrite` is answered on.
+    /// connection, as the fork's daemon decides it, and the only connection `ccting/indexWrite` is answered on.
     pub control: bool,
 }

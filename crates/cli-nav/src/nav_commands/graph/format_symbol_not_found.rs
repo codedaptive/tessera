@@ -1,5 +1,5 @@
 //! Exact-symbol misses with distinct fuzzy suggestions, saying the index is what was searched
-//! (SPEC-codegraph-server rule 47).
+//! (SPEC-ting-server rule 47).
 
 /// `Symbol "<symbol>" not found in the index`, suggesting at most three other names in search order.
 pub(crate) fn format_symbol_not_found(symbol: &str, fuzzy_names: &[String]) -> String {

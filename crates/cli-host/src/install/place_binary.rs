@@ -8,7 +8,7 @@ use super::{
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-/// Places the binary unless `no_place`, the binary is under a package manager prefix, or the target exists and is
+/// Places the binary unless `no_place`, the binary resolves under a package manager prefix, or the target exists and is
 /// not the file install placed there (not recorded, not a regular file, or its digest is not the recorded one,
 /// a file that cannot be read included); each skip is said on `out`. The file is named `PROGRAM_NAME`, the binary's
 /// one name. The copy goes to a temporary file beside the target and is renamed over it,

@@ -98,7 +98,7 @@ fn print_answer(
     code
 }
 
-/// The checkpoint and the state of the index it counted, read in one state (SPEC-codegraph-server rule 54): without
+/// The checkpoint and the state of the index it counted, read in one state (SPEC-ting-server rule 54): without
 /// `--fresh` the pending count is measured inside the read (`measure_pending`, a store read), then the revision and
 /// dirty hash are read from git once (`read_checkpoint`). With `--fresh`, the receiver of a sync still running too.
 fn checkpoint_read(

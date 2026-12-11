@@ -76,6 +76,7 @@ fn zut_write_grep_answer() {
         ("scope error partial", StateRead::Read { value: Err(GrepError::Scope("bad scope".into())), states: state() }, vec!["src/a.ts".into()], false, true, (1, "".into(), "✗ bad scope\n".into())),
         ("search error", StateRead::Read { value: Err(GrepError::Failed("oops".into())), states: state() }, vec![], false, false, (1, "".into(), "✗ grep failed: oops\n".into())),
         ("unsettled text", StateRead::Unsettled { states: state() }, vec![], false, false, (0, "May be missing edges: cut short by the index changing during all 3 reads\nIndex: rev write 2\n".into(), "".into())),
+        ("unsettled unfinished text", StateRead::Unsettled { states: unfinished() }, vec![], false, false, (0, "May be missing edges: cut short by the index changing during all 3 reads; the index's last build or sync did not finish\nIndex: rev write 2\n".into(), "".into())),
         ("unsettled json", StateRead::Unsettled { states: state() }, vec![], true, false, (0, "{\n  \"completeness\": {\n    \"complete\": false,\n    \"reasons\": [\n      {\n        \"kind\": \"cut-short\",\n        \"detail\": \"cut short by the index changing during all 3 reads\"\n      }\n    ]\n  },\n  \"indexState\": [\n    {\n      \"folder\": \"/repo\",\n      \"revision\": \"rev\",\n      \"writes\": 2\n    }\n  ]\n}\n".into(), "".into())),
     ];
     for (name, read, stale, json, partial, expected) in rows {

@@ -9,7 +9,7 @@ use std::time::Instant;
 /// call last opened it, and whether the pin check called it pinned.
 pub(super) struct OpenProject {
     pub(super) root: PathBuf,
-    /// The data folder the index was opened from: None for the server's own (`code_graph_dir(root)`, from the
+    /// The data folder the index was opened from: None for the server's own (`index_dir(root)`, from the
     /// process's `CCTING_DIR`), Some(name) for another folder name (`folder_key`).
     pub(super) folder: Option<String>,
     pub(super) handle: Arc<dyn ProjectHandle>,

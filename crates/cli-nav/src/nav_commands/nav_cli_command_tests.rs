@@ -1,4 +1,4 @@
-//! `NavCliCommand` as the server runs it: a `codegraph/cliCommand` request answered from an open-project table that
+//! `NavCliCommand` as the server runs it: a `ccting/cliCommand` request answered from an open-project table that
 //! opens indexes as the server's does (`open_indexed_project`, and `open_indexed_project_in` for a request naming
 //! another data folder). `serve` is the harness the commands' own tests use for answers over a real index;
 //! `request_with_projects` lets consecutive requests share a table.
@@ -15,12 +15,6 @@ pub(in crate::nav_commands) mod integration {
     use serde_json::{json, Value};
     use std::path::Path;
     use std::sync::Arc;
-
-    /// `stderr` with tool-support's `database_open_error` in its Ting wording: the tools lane renames that text in
-    /// the same batch, so the CodeGraph wording is accepted too until the batch publishes.
-    fn bridged(stderr: String) -> String {
-        stderr.replacen("Could not open the CodeGraph database at ", "Could not open the Ting database at ", 1)
-    }
 
     fn projects() -> Arc<OpenProjects> {
         Arc::new(OpenProjects::new(Arc::new(open_indexed_project), None).with_opener_in(Arc::new(
@@ -75,7 +69,6 @@ pub(in crate::nav_commands) mod integration {
                 Some(glyphs) => request(command, args, root, None, glyphs),
                 None => serve(command, args, root),
             };
-            let stderr = bridged(stderr);
             assert_eq!(status, code, "{command} {args:?}: {stderr}");
             assert!(stdout.starts_with(out) && (out.is_empty() == stdout.is_empty()), "{command} {args:?}: {stdout}");
             assert!(stderr.starts_with(err) && (err.is_empty() == stderr.is_empty()), "{command} {args:?}: {stderr}");
@@ -87,9 +80,11 @@ pub(in crate::nav_commands) mod integration {
         let project = TestProject::new("nav-cli-graph-error", &[("src/a.ts", Language::Typescript, 2)], false);
         let projects = projects();
         let handle = projects.open_in(project.root(), None).unwrap();
-        ::tool_support::project::with_indexed_project(handle.as_ref(), |p| {
-            p.graph().record_error(::store::StoreError::ReadOnly);
-        }).unwrap();
+        // Seeded straight on the cached project, outside the seam, so the error is still pending when `node` runs.
+        let cached = ::server_core::projects::project_as_any(handle.as_ref())
+            .downcast_ref::<::tool_support::project::IndexedProject>()
+            .unwrap();
+        cached.graph().record_error(::store::StoreError::ReadOnly);
         let glyphs = serde_json::to_value(GlyphChoice::of(&UNICODE_GLYPHS)).unwrap();
         let (status, _, stderr) = request_with_projects(
             "node", &["--file", "src/a.ts", "--symbols-only", "--json"], project.root(), None, glyphs.clone(), projects.clone(),
@@ -108,14 +103,13 @@ pub(in crate::nav_commands) mod integration {
     #[test]
     fn zit_the_server_opens_the_index_in_the_requests_folder() {
         let project = TestProject::new("nav-cli-command-folder", &[("src/a.ts", Language::Typescript, 2)], false);
-        std::fs::rename(project.root().join(::store::location::DEFAULT_CODEGRAPH_DIR), project.root().join(".custom")).unwrap();
+        std::fs::rename(project.root().join(::store::location::DEFAULT_INDEX_DIR), project.root().join(".custom")).unwrap();
         let unicode = serde_json::to_value(GlyphChoice::of(&UNICODE_GLYPHS)).unwrap();
         for (folder, code, out, err) in [
             (Some(".custom"), 0, "✓ No circular imports found\n", ""),
             (None, 1, "", "✗ cycles failed: Could not open the Ting database at "),
         ] {
             let (status, stdout, stderr) = request("cycles", &[], project.root(), folder, unicode.clone());
-            let stderr = bridged(stderr);
             assert_eq!(status, code, "{folder:?}: {stderr}");
             assert!(stdout.starts_with(out) && (out.is_empty() == stdout.is_empty()), "{folder:?}: {stdout}");
             assert!(stderr.starts_with(err) && (err.is_empty() == stderr.is_empty()), "{folder:?}: {stderr}");

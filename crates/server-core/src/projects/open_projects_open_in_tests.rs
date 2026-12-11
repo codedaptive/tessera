@@ -1,10 +1,10 @@
 use super::test_opener::{counting_opener, counting_opener_in, Counts};
-use ::store::location::DEFAULT_CODEGRAPH_DIR;
+use ::store::location::DEFAULT_INDEX_DIR;
 use super::OpenProjects;
 use ::shared::test_repo::TempDir;
 use std::sync::{Arc, Mutex};
 
-/// With `CCTING_DIR` unset in the test process, the server's own folder is the store's default, `DEFAULT_CODEGRAPH_DIR`.
+/// With `CCTING_DIR` unset in the test process, the server's own folder is the store's default, `DEFAULT_INDEX_DIR`.
 #[test]
 fn one_root_holds_a_row_per_data_folder_each_from_its_own_opener() {
     let tmp = TempDir::new("proj-open-in");
@@ -17,7 +17,7 @@ fn one_root_holds_a_row_per_data_folder_each_from_its_own_opener() {
     let x = table.open_in(&a, Some(".ccting-x")).unwrap();
     let y = table.open_in(&a, Some(".ccting-y")).unwrap();
     let x_again = table.open_in(&a.join("."), Some(".ccting-x")).unwrap();
-    let named_own = table.open_in(&a, Some(DEFAULT_CODEGRAPH_DIR)).unwrap();
+    let named_own = table.open_in(&a, Some(DEFAULT_INDEX_DIR)).unwrap();
     let unset = table.open_in(&a, None).unwrap();
     assert!(Arc::ptr_eq(&x, &x_again));
     assert!(Arc::ptr_eq(&own, &named_own) && Arc::ptr_eq(&own, &unset));

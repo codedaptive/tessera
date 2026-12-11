@@ -20,7 +20,7 @@ pub struct GrepCliCommand;
 
 impl CliCommand for GrepCliCommand {
     /// What `grep_command` prints for the request's words, searched in one state of the index at the call's
-    /// `index_root` (SPEC-codegraph-server rule 54), opened through the server's table in the request's data folder
+    /// `index_root` (SPEC-ting-server rule 54), opened through the server's table in the request's data folder
     /// (`folder`, its raw `CCTING_DIR`): exit 0 for an answer, zero hits and the guidance for an overlay layer not
     /// caught up over its base's new revision (rule 11) included; 1 with `✗` lines on stderr for bad arguments (plus
     /// the usage), a failed open, any other store error from the read, a bad pattern or scope, or a failed search. An
@@ -68,7 +68,7 @@ fn answer_grep(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Wri
 }
 
 /// The search with the parsed options in one state of the index (`IndexedProject::read_state`;
-/// SPEC-codegraph-server rule 54), its scope error restated for a scope outside a partial folder, with the records of
+/// SPEC-ting-server rule 54), its scope error restated for a scope outside a partial folder, with the records of
 /// the files its hits are in; the files among them that differ on disk (`stale_files`, tested after the read), and the
 /// outcome, written by `write_grep_answer`. A read that failed over an overlay layer not caught up over its base's new
 /// revision answers on `out`, exit 0, the guidance naming that layer with no completeness of its own, grep not being a

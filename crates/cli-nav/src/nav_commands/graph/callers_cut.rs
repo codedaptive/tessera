@@ -1,4 +1,4 @@
-//! The callers a `callers` answer shows within its limit, and whether the limit cut it (SPEC-codegraph-server rules
+//! The callers a `callers` answer shows within its limit, and whether the limit cut it (SPEC-ting-server rules
 //! 45 and 46).
 
 use super::super::support::js_slice_end;

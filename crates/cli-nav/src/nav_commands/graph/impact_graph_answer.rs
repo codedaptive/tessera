@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 /// The `impact` answer for `symbol` and `file` from the object `value` that `handle_impact` answers with `format`
 /// `json`: `number` is its `depth` (NaN when absent), `filtered_out` and `note` its own. Each of its `definitions`
 /// is one collected definition: the group its `definition` node, the nodes its `affected` entries, and
-/// `uncertain` the ids of the entries marked `uncertainPath` (SPEC-codegraph-server rule 49). An entry the tools
+/// `uncertain` the ids of the entries marked `uncertainPath` (SPEC-ting-server rule 49). An entry the tools
 /// would not write (a missing id, name, kind, file or start line) is left out, and so is a definition whose node is one. The
 /// union stays empty: the text never reads it.
 pub(super) fn impact_graph_answer<'a>(value: &Value, symbol: &'a str, file: Option<&'a str>) -> GraphAnswer<'a> {

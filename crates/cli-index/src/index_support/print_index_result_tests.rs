@@ -5,7 +5,6 @@ use ::shared::Severity;
 use ::index::IndexResult;
 use ::index::IndexTimings;
 use ::index::ResolutionOutcome;
-use ::store::location::DEFAULT_CODEGRAPH_DIR;
 use std::io::{self, Write};
 
 fn result() -> IndexResult {
@@ -19,12 +18,11 @@ fn error(code: &str, severity: Severity, message: &str) -> ExtractionError {
     ExtractionError { code: Some(code.into()), severity, message: message.into(),
         file_path: Some("src/a.py".into()), line: None, column: None }
 }
-/// The plain-style output, the index folder store names written `.ccting` (the contract's name), so the expected
-/// lines read as the contract has them while store's constant still says otherwise (a bridge until the store lane's rename lands in the same batch).
+/// The plain-style output as text.
 fn text(r: &IndexResult, project: bool) -> String {
     let mut out = Vec::new();
     print_index_result(r, project, crate::index_support::LogStyle::Plain, &ASCII_GLYPHS, &mut out).unwrap();
-    String::from_utf8(out).unwrap().replace(&format!(" {DEFAULT_CODEGRAPH_DIR}/errors.log"), " .ccting/errors.log")
+    String::from_utf8(out).unwrap()
 }
 
 #[test]

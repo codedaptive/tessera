@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-/// With `CCTING_DIR` unset in the test process, the server's own folder is the store's default, `DEFAULT_CODEGRAPH_DIR` (key None).
+/// With `CCTING_DIR` unset in the test process, the server's own folder is the store's default, `DEFAULT_INDEX_DIR` (key None).
 #[test]
 fn the_hook_is_told_the_root_and_folder_of_each_row_let_go() {
     let tmp = TempDir::new("proj-hook-in");

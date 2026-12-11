@@ -49,7 +49,7 @@ pub fn serve_through_server(
         .with_allowlist(ToolAllowlist::told(&tools));
     let host = parse_host_ppid(env.host_ppid.as_deref());
     let hello = ClientHello {
-        codegraph_client: 1,
+        ccting_client: 1,
         pid: std::process::id(),
         host_pid: host.or(Some(env.parent_pid)),
         launch_dir: Some(launch_dir.to_string_lossy().into_owned()),

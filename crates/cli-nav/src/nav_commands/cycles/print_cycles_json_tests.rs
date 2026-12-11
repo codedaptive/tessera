@@ -1,5 +1,5 @@
 //! JSON formatting of empty and populated cycle reports, ending with their completeness and index state
-//! (SPEC-codegraph-server rules 53 and 56).
+//! (SPEC-ting-server rules 53 and 56).
 
 use super::print_cycles_json;
 use ::store::{IndexCompletion, LayerId, LayerState};

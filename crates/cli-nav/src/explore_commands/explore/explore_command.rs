@@ -8,7 +8,7 @@ use ::cli_support::ControlFailure;
 use ::cli_support::Glyphs;
 use ::shared::git::resolve_path;
 use ::shared::PROGRAM_NAME;
-use ::store::location::DEFAULT_CODEGRAPH_DIR;
+use ::store::location::DEFAULT_INDEX_DIR;
 use ::tool_support::folder::PARTIAL_INDEX_SIGN;
 use std::io::Write;
 use std::path::Path;
@@ -31,11 +31,11 @@ const FAILURE: &str = "Explore failed";
 /// Parses `args` and sends `explore` through `ask_server_tool`, with the path as the start and no
 /// `projectPath`: the server answers from the nearest initialized index at or above the path, which is also the
 /// call's `projectPath`. Before the answer, prints `warn_rebuild_in_progress`'s warning for the root the reply names
-/// on stderr while another process rebuilds that index in the CLI's data folder (`cli_data_folder`,
+/// on stderr while another process rebuilds that finished index in the CLI's data folder (`cli_data_folder`,
 /// the one `ask_server_tool` names to the server). Prints the answer's first text on stdout, followed after a
 /// blank line by `PARTIAL_INDEX_SIGN` when the answer is not an error and carries the server's sign item (a partial
 /// folder's), and returns the exit status: 1 for a usage error, no initialized index at or above the path (the
-/// guidance naming the path), a server that cannot be named, reached or asked or cannot open the index (the why on
+/// guidance naming the path; during a first build, the building note and exit 0 instead), a server that cannot be named, reached or asked or cannot open the index (the why on
 /// stderr), a tool error or an I/O failure.
 pub fn explore_command(
     args: &[String],
@@ -67,7 +67,7 @@ pub fn explore_command(
     let path = options.options.get("--path").map(String::as_str).filter(|path| !path.is_empty());
     let start = resolve_path(cwd, Path::new(path.unwrap_or(".")));
     let not_available = format!(
-        "Ting isn't available here — no {DEFAULT_CODEGRAPH_DIR}/ index exists in {}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Ting with '{PROGRAM_NAME} init'.)",
+        "Ting isn't available here — no {DEFAULT_INDEX_DIR}/ index exists in {}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Ting with '{PROGRAM_NAME} init'.)",
         start.display()
     );
     let arguments = explore_handler_args(

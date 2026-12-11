@@ -2,6 +2,7 @@
 
 mod absolute_param;
 mod builder_write_answer;
+mod first_build_root;
 mod index_write_event_line;
 pub mod frame_awaits_reply;
 mod needs_builder_ensure;
@@ -31,6 +32,8 @@ pub use session::Session;
 mod absolute_param_tests;
 #[cfg(test)]
 mod builder_write_answer_tests;
+#[cfg(test)]
+mod first_build_root_tests;
 #[cfg(test)]
 mod frame_awaits_reply_tests;
 #[cfg(test)]

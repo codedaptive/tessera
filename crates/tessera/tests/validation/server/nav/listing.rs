@@ -8,7 +8,7 @@ use ::cli_support::{ASCII_GLYPHS, UNICODE_GLYPHS};
 use ::host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
 use ::shared::test_support::TempDir;
 use ::shared::PROGRAM_NAME;
-use ::store::location::DEFAULT_CODEGRAPH_DIR;
+use ::store::location::DEFAULT_INDEX_DIR;
 
 fn ok(out: String) -> Outcome {
     Outcome { code: 0, out, err: String::new() }
@@ -187,7 +187,7 @@ fn validation_node_and_files_without_an_index_say_so() {
     assert_eq!(files, Outcome { code: 1, out: String::new(), err: expected });
     let node = ccting(std::path::Path::new("/"), state, &[], &["node", "util", "-p", path]);
     let expected = format!(
-        "{} Ting isn't available here — no {DEFAULT_CODEGRAPH_DIR}/ index exists in {path}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Ting with '{PROGRAM_NAME} init'.)\n",
+        "{} Ting isn't available here — no {DEFAULT_INDEX_DIR}/ index exists in {path}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Ting with '{PROGRAM_NAME} init'.)\n",
         UNICODE_GLYPHS.err
     );
     assert_eq!(node, Outcome { code: 1, out: String::new(), err: expected });
@@ -276,7 +276,7 @@ fn validation_files_with_nothing_left_after_the_filters_says_so_and_succeeds() {
     let _slot = process_slot(false);
     let info = format!("{} No files found matching the criteria.\n", UNICODE_GLYPHS.info);
     assert_eq!(masked(fixture().run(&["files", "--pattern", "nomatch"])), ok_text(info));
-    // Under `--json` nothing matching is the empty answer (SPEC-codegraph-server rule 53): the empty `files` list, then
+    // Under `--json` nothing matching is the empty answer (SPEC-ting-server rule 53): the empty `files` list, then
     // the index state; the fixture's real index run finished, so no completeness, and nothing listed is stale.
     let empty = fixture().run(&["files", "--filter", "nowhere", "-j"]);
     assert_eq!((empty.code, empty.err.as_str()), (0, ""), "{empty:?}");
@@ -316,7 +316,7 @@ fn validation_files_json_is_every_record_pretty_printed_with_its_errors() {
             )
         })
         .collect();
-    // One object (SPEC-codegraph-server rule 53): the `files` list of the records, then the index state of the
+    // One object (SPEC-ting-server rule 53): the `files` list of the records, then the index state of the
     // fixture's finished index, so no completeness, and no stale file.
     let records_text = format!("{{\n  \"files\": [\n{}\n  ],\n  \"indexState\": ", items.join(",\n"));
     for args in [&["files", "-j"][..], &["files", "--json", "--format", "flat"][..]] {

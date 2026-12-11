@@ -7,7 +7,7 @@ use ::cli_support::{ask_server_command, cli_data_folder, ControlFailure, GlyphCh
 use ::server_core::protocol::CliCommandRequest;
 use ::shared::git::resolve_path;
 use ::shared::PROGRAM_NAME;
-use ::store::location::code_graph_dir_in;
+use ::store::location::index_dir_in;
 use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::Path;
@@ -16,7 +16,7 @@ use std::path::Path;
 /// the machine server answers (`StatusCliCommand`, server spec rule 39): the CLI sends the `[path]` operand resolved
 /// against `cwd` as the start, the server reports on the nearest initialized index at or above it, as text or with
 /// `-j` one JSON line, and the CLI prints what the server answers with its exit code. When the server finds no
-/// initialized index, the CLI prints the not-initialized answer for the start, naming the data folder its own
+/// initialized index (during a first build the server answers the building note instead, exit 0), the CLI prints the not-initialized answer for the start, naming the data folder its own
 /// `CCTING_DIR` gives (`cli_data_folder`, the folder the request names), exit 0; the CLI itself never opens or
 /// probes the index. A failure to reach or ask the server, or to write the report, is the fork's red
 /// `Failed to get status: <message>` on `err`, exit 1.
@@ -52,7 +52,7 @@ pub fn status_command(args: &[String], cwd: &Path, g: &Glyphs, out: &mut dyn Wri
     let failure = match ask_server_command(&env, &request, out, err) {
         Ok(code) => return code,
         Err(ControlFailure::NotInitialized) => {
-            match render_not_initialized(&start, &code_graph_dir_in(&start, cli_data_folder(&env).as_deref()), parsed.json, g, out) {
+            match render_not_initialized(&start, &index_dir_in(&start, cli_data_folder(&env).as_deref()), parsed.json, g, out) {
                 Ok(()) => return 0,
                 Err(error) => error.to_string(),
             }

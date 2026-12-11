@@ -58,9 +58,9 @@ impl Client {
         let mut hello = String::new();
         reader.read_line(&mut hello).unwrap();
         let hello: Value = serde_json::from_str(&hello).unwrap();
-        assert_eq!(hello["codegraph"], json!("test"));
+        assert_eq!(hello["ccting"], json!("test"));
         let mut client = Client { writer, reader };
-        let mine = json!({"codegraph_client": 1, "pid": std::process::id(), "hostPid": null, "launchDir": launch_dir, "focus": focus, "tools": ""});
+        let mine = json!({"ccting_client": 1, "pid": std::process::id(), "hostPid": null, "launchDir": launch_dir, "focus": focus, "tools": ""});
         writeln!(client.writer, "{mine}").unwrap();
         client
     }
@@ -159,7 +159,7 @@ fn an_idle_project_closes_and_a_released_one_closes_at_once() {
     );
     client.explore(2, &repo);
     assert_eq!(daemon.engine.projects.roots().len(), 1);
-    let released = client.request(3, "codegraph/releaseProject", json!({"root": repo}));
+    let released = client.request(3, "ccting/releaseProject", json!({"root": repo}));
     assert_eq!(released["result"], json!({"released": true}));
     assert!(daemon.engine.projects.roots().is_empty());
     daemon.stop();

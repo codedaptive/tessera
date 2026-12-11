@@ -1,4 +1,4 @@
-//! The state members a graph command's JSON answer ends with (SPEC-codegraph-server rules 45, 53 and 56).
+//! The state members a graph command's JSON answer ends with (SPEC-ting-server rules 45, 53 and 56).
 
 use ::store::LayerState;
 use ::tool_support::completeness::{completeness_json, index_state_json, Completeness};

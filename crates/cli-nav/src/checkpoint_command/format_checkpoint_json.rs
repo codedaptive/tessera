@@ -1,5 +1,5 @@
 //! `format_checkpoint_json`: the checkpoint as one JSON line (fork 4fdda779 checkpoint.ts:398-405), with the index
-//! state it was read from (SPEC-codegraph-server rules 53 and 56).
+//! state it was read from (SPEC-ting-server rules 53 and 56).
 
 use ::serde::Serialize;
 use ::store::LayerState;
@@ -28,7 +28,7 @@ struct CheckpointJson<'a> {
 /// "indexState":[..]}` without a newline. A missing head or pending count is `null`; `dirtyHash` is `null` when the tree is clean (or git
 /// could not tell) and the hash of the uncommitted changes otherwise; `syncError` appears only when a sync failed;
 /// `completeness` appears only when a layer of `states` is unfinished or unrecorded, holding `incomplete-index` alone
-/// (`state_completeness`; SPEC-codegraph-server rule 56); `indexState` is `states` (`index_state_json`), the last
+/// (`state_completeness`; SPEC-ting-server rule 56); `indexState` is `states` (`index_state_json`), the last
 /// key.
 pub fn format_checkpoint_json(cp: &AnswerCheckpoint, states: &[LayerState]) -> String {
     serde_json::to_string(&CheckpointJson {

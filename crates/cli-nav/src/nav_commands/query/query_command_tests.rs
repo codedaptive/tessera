@@ -1,4 +1,4 @@
-//! `query` read from a real index (SPEC-codegraph-server rules 53 and 56): the text answer ends with the completeness
+//! `query` read from a real index (SPEC-ting-server rules 53 and 56): the text answer ends with the completeness
 //! line from an unfinished index only, then a `Stale:` line per hit file that differs on disk, then the `Index:` line;
 //! `--json` is one object of `results`, `completeness` (unfinished only), `indexState` and `staleFiles` (stale only).
 

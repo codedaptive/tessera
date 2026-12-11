@@ -9,7 +9,7 @@ use std::path::Path;
 /// `CCTING_MCP_TOOLS` (`env.tools`, empty when unset) as its tool allowlist.
 pub fn bot_client_hello(env: &ServeEnv, launch_dir: &Path) -> ClientHello {
     ClientHello {
-        codegraph_client: 1,
+        ccting_client: 1,
         pid: std::process::id(),
         host_pid: None,
         launch_dir: Some(launch_dir.to_string_lossy().into_owned()),

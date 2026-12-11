@@ -36,7 +36,7 @@ fn callers_and_callees_list_path_file_limit_json_and_help() {
 #[test]
 fn impact_lists_a_depth_with_its_default() {
     // commander 14 documented behaviour (inferred, not in the fork): padding, default and wrapping as above. The
-    // edge-confidence paragraph is SPEC-codegraph-server rule 51's one line, not the fork's.
+    // edge-confidence paragraph is SPEC-ting-server rule 51's one line, not the fork's.
     assert_eq!(
         nav_command_help("impact"),
         expected(

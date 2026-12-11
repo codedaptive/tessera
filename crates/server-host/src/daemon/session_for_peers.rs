@@ -11,7 +11,7 @@ use std::sync::Arc;
 /// `engine`. Its scope is its client's own, as the fork's daemon builds it: the anchor of its launch directory
 /// (none without one), its focus entries, and the allowlist its hello carried (`told`), or, from a client that
 /// sent none, this process's `CCTING_MCP_TOOLS` (`process_tools`, `untold`). It is a control session, the only
-/// kind answered `codegraph/indexWrite`, when the hello was the codegraph CLI's control hello (`ClientPeers::control`).
+/// kind answered `ccting/indexWrite`, when the hello was the ccting CLI's control hello (`ClientPeers::control`).
 pub fn session_for_peers(
     peers: Option<&ClientPeers>,
     engine: Arc<Engine>,

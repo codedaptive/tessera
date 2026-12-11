@@ -50,7 +50,7 @@ mod integration {
             assert_eq!(hello["control"], json!(1), "{name}");
             assert_eq!(
                 sent,
-                json!({"jsonrpc": "2.0", "id": "cliCommand", "method": "codegraph/cliCommand", "params": {
+                json!({"jsonrpc": "2.0", "id": "cliCommand", "method": "ccting/cliCommand", "params": {
                     "command": "callers", "args": ["main"], "launchDir": "/launch", "start": "/launch/sub", "startIsRoot": false,
                     "glyphs": null, "env": {}, "stdin": null
                 }}),

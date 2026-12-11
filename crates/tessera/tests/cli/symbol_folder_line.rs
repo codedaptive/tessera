@@ -55,7 +55,6 @@ fn zit_symbol_folder_line() {
         let mut command = Command::new(env!("CARGO_BIN_EXE_ccting"));
         command
             .current_dir(root)
-            .env("CODEGRAPH_STATE_DIR", &state.path)
             .env("CCTING_STATE_DIR", &state.path)
             .env("CCTING_NO_WATCHDOG", "1")
             .env("CCTING_PPID_POLL_MS", "0")

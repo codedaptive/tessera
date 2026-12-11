@@ -1,5 +1,5 @@
 //! A navigation command's guidance in place of entries, after it read the index
-//! (SPEC-codegraph-server rule 53).
+//! (SPEC-ting-server rule 53).
 
 use super::{print_graph_json, state_member_lines, write_answer_end};
 use ::cli_support::{Glyphs, PLAIN_COLORS};

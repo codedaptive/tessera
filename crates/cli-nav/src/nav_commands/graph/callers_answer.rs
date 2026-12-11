@@ -1,4 +1,4 @@
-//! The `callers` command, read in one state of the index (SPEC-codegraph-server rule 54).
+//! The `callers` command, read in one state of the index (SPEC-ting-server rule 54).
 
 use super::super::support::{answer_stale_layer, NavArgs};
 use super::{

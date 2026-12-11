@@ -69,6 +69,18 @@ mod integration {
         index.close();
     }
 
+    /// The hook's symbol lookup reads the shared project outside `with_indexed_project`, so it empties the graph
+    /// error slot itself: an error in the slot before the lookup is gone after it, and the lookup still answers.
+    #[test]
+    fn zit_has_symbol_leaves_the_graph_error_slot_empty() {
+        let tmp = TempDir::new("hook-index-symbol-graph-error");
+        let index = Box::new(opened(&tmp.path));
+        index.project.graph().record_error(store::StoreError::ReadOnly);
+        assert!(index.has_symbol("OrderStateMachine"));
+        assert!(index.project.graph().take_error().is_none());
+        index.close();
+    }
+
     #[test]
     fn rit_segment_matches_name_the_class_for_its_words_and_nothing_for_unrelated_words() {
         let tmp = TempDir::new("hook-index-segments");
@@ -125,10 +137,8 @@ mod integration {
             worktree.display()
         );
         assert!(!answer.is_error, "{}", answer.text);
-        // repo-state's notice, in its CodeGraph or its Ting wording: the sync lane renames it in the same batch.
-        let text = answer.text.replacen("⚠ CodeGraph results below", "⚠ Ting results below", 1);
-        assert!(text.starts_with(&notice), "{}", answer.text);
-        assert!(text[notice.len()..].contains("**Exploration: how does submitOrder reach transition?**"), "{}", answer.text);
+        assert!(answer.text.starts_with(&notice), "{}", answer.text);
+        assert!(answer.text[notice.len()..].contains("**Exploration: how does submitOrder reach transition?**"), "{}", answer.text);
         index.close();
     }
 }

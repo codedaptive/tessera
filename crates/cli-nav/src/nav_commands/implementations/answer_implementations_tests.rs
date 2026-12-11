@@ -1,5 +1,5 @@
 //! `answer_implementations` on a real store (fork 4fdda779 src/bin/codegraph.ts:2923-2998), read
-//! in one state of the index and naming it (SPEC-codegraph-server rules 53 and 54). From a finished
+//! in one state of the index and naming it (SPEC-ting-server rules 53 and 54). From a finished
 //! index, with no completeness: the not-found
 //! answer with the top search names (2925-2928) and the not-a-type sentence (2929-2933), each
 //! followed by a blank line and the `Index:` line of the state read, or under `--json` one object

@@ -1,5 +1,5 @@
 use super::test_project::project;
-use ::store::location::DEFAULT_CODEGRAPH_DIR;
+use ::store::location::DEFAULT_INDEX_DIR;
 use super::{writer_pid_path, WRITER_LOCK_FILE};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -15,19 +15,17 @@ fn rit_is_in_the_projects_index_folder_by_its_real_path() {
     let real = std::fs::canonicalize(&root).unwrap();
     assert_eq!(
         writer_pid_path(&link, WRITER_LOCK_FILE),
-        real.join(DEFAULT_CODEGRAPH_DIR).join("writer.pid")
+        real.join(DEFAULT_INDEX_DIR).join("writer.pid")
     );
     // A root that does not exist stays as written.
     let missing = tmp.join("missing");
     assert_eq!(
         writer_pid_path(&missing, "rebuild.pid"),
-        missing.join(DEFAULT_CODEGRAPH_DIR).join("rebuild.pid")
+        missing.join(DEFAULT_INDEX_DIR).join("rebuild.pid")
     );
 }
 
 /// Runs the child with `CCTING_DIR` as given (unset for None); the child checks `spelling` names `expected`.
-/// `writer_pid_path` resolves the folder through the store, which until the store lane's rename lands in the same
-/// batch reads `CODEGRAPH_DIR`, so that is set beside it (a bridge).
 /// A child process keeps the environment change away from the parallel tests of this one.
 fn environment_case(configured: Option<&str>, spelling: &Path, expected: &Path) -> Output {
     let mut command = Command::new(std::env::current_exe().expect("test executable"));
@@ -35,10 +33,9 @@ fn environment_case(configured: Option<&str>, spelling: &Path, expected: &Path) 
         .args(["--exact", CHILD, "--nocapture", "--test-threads=1"])
         .env("CCTING_WRITER_SPELLING", spelling)
         .env("CCTING_WRITER_EXPECTED", expected)
-        .env_remove("CCTING_DIR")
-        .env_remove("CODEGRAPH_DIR");
+        .env_remove("CCTING_DIR");
     if let Some(value) = configured {
-        command.env("CCTING_DIR", value).env("CODEGRAPH_DIR", value);
+        command.env("CCTING_DIR", value);
     }
     let output = command.output().expect("run and reap writer path child");
     assert!(
@@ -72,7 +69,7 @@ fn writer_path_environment_child() {
 fn rit_recovery_writer_pid_path_follows_the_owner_selected_data_directory() {
     let (_tmp, root) = project("writer-owner-dir", "p");
     let real = std::fs::canonicalize(&root).unwrap();
-    environment_case(None, &root, &real.join(DEFAULT_CODEGRAPH_DIR).join(WRITER_LOCK_FILE));
+    environment_case(None, &root, &real.join(DEFAULT_INDEX_DIR).join(WRITER_LOCK_FILE));
     environment_case(Some(".custom"), &root, &real.join(".custom").join(WRITER_LOCK_FILE));
 }
 

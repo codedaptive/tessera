@@ -5,7 +5,7 @@ use ::server_core::focus::MAX_FOCUS_ENTRIES;
 use serde_json::Value;
 use std::path::PathBuf;
 
-/// The peers in `line` when it is a client hello (a JSON object with `codegraph_client: 1` and a numeric
+/// The peers in `line` when it is a client hello (a JSON object with `ccting_client: 1` and a numeric
 /// `pid`), or None, in which case the caller treats the line as the client's first JSON-RPC message. As the
 /// fork's `parseClientHelloLine`: a `launchDir` that is not an absolute path reads as absent (no anchor rather
 /// than one on a relative path); `focus` is kept only as an array of at most `MAX_FOCUS_ENTRIES` strings and
@@ -14,7 +14,7 @@ use std::path::PathBuf;
 pub fn parse_client_hello_line(line: &str) -> Option<ClientPeers> {
     let value: Value = serde_json::from_str(line.trim()).ok()?;
     let o = value.as_object()?;
-    if o.get("codegraph_client").and_then(Value::as_f64) != Some(1.0) {
+    if o.get("ccting_client").and_then(Value::as_f64) != Some(1.0) {
         return None;
     }
     let pid = u32::try_from(o.get("pid")?.as_u64()?).ok()?;

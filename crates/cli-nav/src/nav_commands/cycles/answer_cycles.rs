@@ -1,5 +1,5 @@
 //! The `cycles` answer over an opened index (fork 4fdda779 src/bin/codegraph.ts:3174-3192), read in one
-//! state of the index and naming it (SPEC-codegraph-server rules 53, 54 and 56).
+//! state of the index and naming it (SPEC-ting-server rules 53, 54 and 56).
 
 use super::super::support::NavArgs;
 use super::{print_cycles_json, print_cycles_text};

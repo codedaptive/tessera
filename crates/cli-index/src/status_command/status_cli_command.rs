@@ -14,7 +14,7 @@ use ::repo_state::{count_changes_since_index, detect_worktree_index_mismatch, Wo
 use ::server_core::projects::ProjectHandle;
 use ::shared::git::default_vcs;
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall};
-use ::store::location::{code_graph_dir_in, database_path_in};
+use ::store::location::{database_path_in, index_dir_in};
 use ::store::{StateRead, StoreError, WAL_HEAL_THRESHOLD_BYTES};
 use ::tool_support::completeness::{unsettled_json, unsettled_text};
 use ::tool_support::project::{stat_index, with_indexed_project, IndexedProject};
@@ -31,7 +31,7 @@ impl CliCommand for StatusCliCommand {
     /// names (`folder`, server spec rule 39), opened through the server's table: the statistics as text, or with `-j`
     /// one JSON line, naming the index state they were read from, exit 0; when the index changed during every try, the
     /// unsettled answer (`unsettled_text`, `unsettled_json`). The worktree mismatch is judged from the request's
-    /// start; `indexPath` is the request's data folder under the root (`code_graph_dir_in`), the folder it read.
+    /// start; `indexPath` is the request's data folder under the root (`index_dir_in`), the folder it read.
     /// A parse error is its message on stderr, exit 1; a failure to read the glyphs, open or read the index, or write
     /// the report is `<err glyph> Failed to get status: <message>` on stderr, exit 1. Glyphs are the request's.
     fn answer(&self, call: &CliCommandCall<'_>) -> CliCommandAnswer {
@@ -75,7 +75,7 @@ fn answer_status(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn W
 }
 
 /// The status of the index open at `project_path` from the data folder `folder` (None resolved per root, as
-/// `code_graph_dir_in` gives it), read within one state of the index (`read_state`, server spec rule 54): the
+/// `index_dir_in` gives it), read within one state of the index (`read_state`, server spec rule 54): the
 /// folder's path, its sizes, the changes since the index (the fork's unbounded `getChangedFiles`, walking the root
 /// past that folder), the sidecar, whether a rebuild of the root is in progress in that same folder (its
 /// `REBUILD_LOCK_FILE`, judged against its own database's identity: `is_rebuild_in_progress_at_path`) and the
@@ -88,7 +88,7 @@ fn read_facts(
     folder: Option<&str>,
     mismatch: Option<WorktreeIndexMismatch>,
 ) -> Result<StateRead<StatusFacts>, String> {
-    let index_path = code_graph_dir_in(project_path, folder);
+    let index_path = index_dir_in(project_path, folder);
     let scan = project_scan_config_in(project.root(), &index_path.file_name().unwrap_or_default().to_string_lossy());
     let read = |project: &IndexedProject| -> Result<StatusFacts, StoreError> {
         let store = project.graph().store();

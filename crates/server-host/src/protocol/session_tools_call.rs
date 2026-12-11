@@ -1,4 +1,4 @@
-//! `Session::tools_call`: the one dispatch of a tool call, from MCP `tools/call` or CLI `codegraph/cliToolCall`.
+//! `Session::tools_call`: the one dispatch of a tool call, from MCP `tools/call` or CLI `ccting/cliToolCall`.
 
 use super::seed_worktree_index::seed_worktree_index;
 use super::seed_worktree_index_in::seed_worktree_index_in;
@@ -19,11 +19,11 @@ const SESSION_ARGS: [&str; 3] = ["__cgSessionFocus", "__cgSessionTools", "_cgExp
 
 impl Session {
     /// The `result` of one tool call, or the JSON-RPC error to reply with: an MCP `tools/call` (`anchor` the
-    /// session's own, `cli_index_root` and `cli_folder` None) or a CLI `codegraph/cliToolCall` (`anchor` resolved
+    /// session's own, `cli_index_root` and `cli_folder` None) or a CLI `ccting/cliToolCall` (`anchor` resolved
     /// from the request's launch directory, `cli_index_root` the index root the command picked, `cli_folder` the
     /// data folder the CLI's raw `CCTING_DIR` names, None when it had none). As the fork's
-    /// `dispatchToolCall`, each step before any tool runs: a missing or blank tool name, then a name the
-    /// registry does not resolve (`ToolRegistry::resolve`), are invalid params; then the call guard (required
+    /// `dispatchToolCall`, each step before any tool runs: a missing or blank tool name, then a name no
+    /// tool is registered under exactly (`ToolRegistry::get`), are invalid params; then the call guard (required
     /// `projectPath` inside `anchor`) answers with its success-shaped text when it refuses; then a tool the
     /// session's allowlist does not let through is answered with its refusal as an error.
     /// Only then does the engine's builder gate run: for an MCP call in the server's own folder, on the root
@@ -49,7 +49,7 @@ impl Session {
             Some(name) if !name.trim().is_empty() => name,
             _ => return Err((ErrorCode::InvalidParams, "Missing tool name".to_string())),
         };
-        let Some(tool) = self.engine.registry.resolve(name) else {
+        let Some(tool) = self.engine.registry.get(name) else {
             return Err((ErrorCode::InvalidParams, format!("Unknown tool: {name}")));
         };
         let mut args: Map<String, Value> = params

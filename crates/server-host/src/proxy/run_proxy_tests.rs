@@ -88,7 +88,7 @@ fn with_no_server_each_call_is_answered_with_why_the_server_cannot_be_reached() 
     for line in [
         json!({"jsonrpc": "2.0", "id": 1, "method": "ping"}),
         json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "explore"}}),
-        json!({"jsonrpc": "2.0", "id": 3, "method": "codegraph/releaseProject", "params": {"root": "/r"}}),
+        json!({"jsonrpc": "2.0", "id": 3, "method": "ccting/releaseProject", "params": {"root": "/r"}}),
         json!({"jsonrpc": "2.0", "method": "notifications/initialized"}),
     ] {
         writeln!(client_in, "{line}").unwrap();

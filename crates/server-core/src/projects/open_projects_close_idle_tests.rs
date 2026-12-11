@@ -29,7 +29,7 @@ fn closes_the_projects_idle_past_the_timeout_and_keeps_the_rest() {
     assert_eq!(counts.get(), (2, 1));
 }
 
-/// With `CCTING_DIR` unset in the test process, the server's own folder is the store's default, `DEFAULT_CODEGRAPH_DIR` (key None).
+/// With `CCTING_DIR` unset in the test process, the server's own folder is the store's default, `DEFAULT_INDEX_DIR` (key None).
 #[test]
 fn an_idle_folders_row_closes_and_the_same_roots_row_in_another_folder_stays() {
     let tmp = TempDir::new("proj-idle-folder");

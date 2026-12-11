@@ -14,7 +14,7 @@ fn gives_every_request_but_initialize_the_reason_and_ignores_the_rest() {
             Some(json!({"jsonrpc": "2.0", "id": 1, "error": {"code": -32603, "message": WHY}})),
         ),
         (
-            json!({"jsonrpc": "2.0", "id": 2, "method": "codegraph/releaseProject"}).to_string(),
+            json!({"jsonrpc": "2.0", "id": 2, "method": "ccting/releaseProject"}).to_string(),
             Some(json!({"jsonrpc": "2.0", "id": 2, "error": {"code": -32603, "message": WHY}})),
         ),
         (

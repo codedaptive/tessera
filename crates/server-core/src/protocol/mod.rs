@@ -1,6 +1,6 @@
 //! The MCP protocol of one session: JSON-RPC 2.0 lines in, answers out (`initialize`, `tools/list`,
-//! `tools/call`, `codegraph/releaseProject`, `codegraph/indexWrite`, `codegraph/cliToolCall`,
-//! `codegraph/cliCommand` and the probes), and the tool registry tool implementations plug into through `Tool`
+//! `tools/call`, `ccting/releaseProject`, `ccting/indexWrite`, `ccting/cliToolCall`,
+//! `ccting/cliCommand` and the probes), and the tool registry tool implementations plug into through `Tool`
 //! and CLI-only commands through `CliCommand`.
 
 pub mod building_note;
@@ -39,7 +39,6 @@ mod tool_registry_cli_command_names;
 mod tool_registry_cli_index_gate;
 mod tool_registry_get;
 mod tool_registry_listed_definitions;
-mod tool_registry_resolve;
 mod tool_registry_new;
 mod tool_registry_register;
 mod tool_registry_register_cli_command;
@@ -123,8 +122,6 @@ mod tool_registry_cli_command_names_tests;
 mod tool_registry_cli_index_gate_tests;
 #[cfg(test)]
 mod tool_registry_get_tests;
-#[cfg(test)]
-mod tool_registry_resolve_tests;
 #[cfg(test)]
 mod tool_registry_listed_definitions_tests;
 #[cfg(test)]

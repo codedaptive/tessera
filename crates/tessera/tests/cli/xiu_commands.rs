@@ -28,15 +28,6 @@ fn fixture() -> ::shared::test_support::TempDir {
     dir
 }
 
-/// The registered name of the tool `bare`. The tools lane drops the `codegraph_` prefix from its tool names in the
-/// rename batch; until that lands, the prefixed name is the registered one, so either is accepted.
-fn tool_name(bare: &str) -> String {
-    match ::cli::registry::tool_registry().get(bare) {
-        Some(_) => bare.to_string(),
-        None => format!("codegraph_{bare}"),
-    }
-}
-
 fn settled_server(root: &Path) -> Server {
     let server = Server::outside_root();
     let output = started(&server, root, root, &["suspects", "-p", root.to_str().unwrap()]);
@@ -73,7 +64,7 @@ fn symbol_case(command: &str, operand: &str, tool: &str, args: Value, expected: 
     let projects = ::tool_support::registry::index_root_fixture_tests::open_table();
     let call = ::tool_support::registry::index_root_fixture_tests::wire_call(root, root, args, &projects);
     let registry = ::cli::registry::tool_registry();
-    let mcp = registry.get(&tool_name(tool)).unwrap().call(&call).unwrap();
+    let mcp = registry.get(tool).unwrap().call(&call).unwrap();
     assert!(!mcp.is_error, "{mcp:?}");
     let path = root.join("src");
     let path = path.to_str().unwrap();
@@ -121,7 +112,7 @@ fn zit_xiu_parse_check_reports_stdin_content() {
     let path = "src/a.ts";
     for (content, parses) in [("export function ok() {}\n", true), ("export function (\n", false)] {
         let args = json!({"projectPath": root.to_str().unwrap(), "path": path, "content": content}).to_string();
-        let mcp = run(&server, root, &["botlink", "call", &tool_name("parse_check"), &args]);
+        let mcp = run(&server, root, &["botlink", "call", "parse_check", &args]);
         let mcp: Value = serde_json::from_str(&mcp).unwrap();
         let output = run_with_stdin(&server, root, &["parse-check", path, "--json"], content.as_bytes());
         assert_eq!(masked_json(&output), masked_json(mcp["content"][0]["text"].as_str().unwrap()), "{content:?}");
@@ -150,7 +141,7 @@ fn zit_xiu_changed_accepts_indexed_paths_and_refuses_others() {
     let output = run(&server, root, &["changed", "src/a.ts", "notes.txt", "--json"]);
     let value: Value = serde_json::from_str(&output).unwrap();
     assert_eq!(value["accepted"], json!(["src/a.ts"]));
-    // The Tessera form is accepted until the tools lane's rename to Ting lands in the 0.2.0 batch.
+    // The Tessera wording is accepted until the tools lane changes its refusal wording to Ting.
     let refused = |reason: &str| json!([{"path": "notes.txt", "reason": reason}]);
     assert!(
         [refused("Tessera does not index this kind of file."), refused("Ting does not index this kind of file.")]
@@ -168,7 +159,7 @@ fn zit_xiu_changed_accepts_indexed_paths_and_refuses_others() {
     assert!(layers[0]["folder"].as_str().unwrap().ends_with(root.to_str().unwrap()), "{value}");
     assert!(layers[0]["writes"].is_u64(), "{value}");
     let args = json!({"projectPath": root.to_str().unwrap(), "paths": ["src/a.ts", "notes.txt"]}).to_string();
-    let mcp = run(&server, root, &["botlink", "call", &tool_name("changed"), &args]);
+    let mcp = run(&server, root, &["botlink", "call", "changed", &args]);
     let mcp: Value = serde_json::from_str(&mcp).unwrap();
     assert_eq!(masked_json(&output), masked_json(mcp["content"][0]["text"].as_str().unwrap()));
 }

@@ -1,4 +1,4 @@
-//! The `callees` command, read in one state of the index (SPEC-codegraph-server rules 53, 54 and 56).
+//! The `callees` command, read in one state of the index (SPEC-ting-server rules 53, 54 and 56).
 
 use super::super::support::{answer_stale_layer, js_slice_end, NavArgs};
 use super::{

@@ -52,7 +52,7 @@ fn rit_losing_the_builders_hold_or_releasing_the_open_handle_requires_ensure_aga
     assert_eq!(ensures(&h.builder).len(), 2);
 
     let release = json!({
-        "jsonrpc": "2.0", "id": 72, "method": "codegraph/releaseProject", "params": {"root": root}
+        "jsonrpc": "2.0", "id": 72, "method": "ccting/releaseProject", "params": {"root": root}
     });
     let released: Value =
         serde_json::from_str(&h.session.handle_line(&release.to_string()).unwrap()).unwrap();

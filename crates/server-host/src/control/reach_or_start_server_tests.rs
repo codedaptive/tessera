@@ -8,7 +8,7 @@ use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ToolRegistry;
 use ::shared::test_repo::TempDir;
 
-const LINE: &str = "{\"codegraph_client\":1,\"control\":1,\"pid\":5,\"hostPid\":null}";
+const LINE: &str = "{\"ccting_client\":1,\"control\":1,\"pid\":5,\"hostPid\":null}";
 
 mod integration {
     use super::*;

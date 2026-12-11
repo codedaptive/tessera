@@ -18,7 +18,6 @@ fn botlink(repo: &Path, state: &str, args: &[&str], envs: &[(&str, &str)]) -> (O
         .arg("botlink")
         .args(args)
         .current_dir(repo)
-        .env("CODEGRAPH_STATE_DIR", state)
         .env("CCTING_STATE_DIR", state)
         .env_remove("CCTING_MCP_TOOLS")
         .envs(envs.iter().copied())
@@ -39,7 +38,7 @@ fn botlink(repo: &Path, state: &str, args: &[&str], envs: &[(&str, &str)]) -> (O
 fn fake_server(socket: &Path, version: &str, pid: u32) {
     use std::io::Write;
     let listener = std::os::unix::net::UnixListener::bind(socket).expect("bind fake server");
-    let hello = json!({"codegraph": version, "pid": pid, "socketPath": socket, "protocol": 1}).to_string();
+    let hello = json!({"ccting": version, "pid": pid, "socketPath": socket, "protocol": 1}).to_string();
     std::thread::spawn(move || {
         for mut stream in listener.incoming().flatten() {
             let _ = writeln!(stream, "{hello}");

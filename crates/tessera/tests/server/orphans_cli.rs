@@ -20,7 +20,6 @@ impl Server {
         command
             .args(args)
             .current_dir("/")
-            .env("CODEGRAPH_STATE_DIR", &self.state)
             .env("CCTING_STATE_DIR", &self.state)
             .env("CCTING_NO_WATCHDOG", "1")
             .env("CCTING_PPID_POLL_MS", "0")

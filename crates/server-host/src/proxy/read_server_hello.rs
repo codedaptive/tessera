@@ -7,10 +7,10 @@ use std::io::Read;
 use std::time::Duration;
 
 /// The server hello on `stream`, or None when none arrives within `timeout` per read, the line is not one
-/// (not JSON, or missing `codegraph` or `pid`), or it runs past `MAX_HELLO_LINE_BYTES`. Read a byte at a time,
-/// so nothing after the newline is taken from the stream: the session's replies follow it. A healthy server
-/// sends its hello the moment it accepts; one whose accept loop is wedged accepts at the OS level and never
-/// does, which is what the timeout is for (the fork's is 3 s).
+/// (not JSON, or missing `ccting` or `pid`, as a 0.1 server's hello is: it says `codegraph`), or it runs past
+/// `MAX_HELLO_LINE_BYTES`. Read a byte at a time, so nothing after the newline is taken from the stream: the
+/// session's replies follow it. A healthy server sends its hello the moment it accepts; one whose accept loop is
+/// wedged accepts at the OS level and never does, which is what the timeout is for (the fork's is 3 s).
 pub fn read_server_hello(stream: &mut LocalStream, timeout: Duration) -> Option<ServerHello> {
     // macOS refuses the option on a socket whose peer has already closed; the read then ends at once anyway.
     let _ = stream.set_read_timeout(Some(timeout));

@@ -1,4 +1,4 @@
-//! `Session::index_write`: the `codegraph/indexWrite` request.
+//! `Session::index_write`: the `ccting/indexWrite` request.
 
 use super::builder_write_answer::builder_write_answer;
 use super::index_write_event_line::index_write_event_line;
@@ -20,9 +20,9 @@ const FORK_OPS: [&str; 7] = ["init", "index", "reindex", "sync", "seed", "releas
 type WriteReply = Result<Value, (ErrorCode, String, Option<&'static str>)>;
 
 impl Session {
-    /// The `result` of `codegraph/indexWrite {op, root, folder?, quiet?}`, or the error to reply with (code,
+    /// The `result` of `ccting/indexWrite {op, root, folder?, quiet?}`, or the error to reply with (code,
     /// message, and the `errorName` for `data` when the error has one). As the fork's `handleIndexWrite`, a session
-    /// that is not the ccting CLI's control connection is refused first, invalid request ("codegraph/indexWrite
+    /// that is not the ccting CLI's control connection is refused first, invalid request ("ccting/indexWrite
     /// is only for the ccting CLI"), before any param is read. Params are then checked in the fork's order, each
     /// failure invalid params with no name: an `op` missing, not a string or not one of `FORK_OPS` ("Unknown op:
     /// <op>", `undefined` when missing); then a missing, non-string or blank `root` ("Missing root"); then a `root`
@@ -41,7 +41,7 @@ impl Session {
     /// connection, and its `root` is still not checked against an anchor.
     pub(super) fn index_write(&self, params: Option<&Value>, events: &mut dyn FnMut(&str)) -> WriteReply {
         if !self.control_client {
-            let message = "codegraph/indexWrite is only for the ccting CLI".to_string();
+            let message = "ccting/indexWrite is only for the ccting CLI".to_string();
             return Err((ErrorCode::InvalidRequest, message, None));
         }
         let invalid = |message: String| Err((ErrorCode::InvalidParams, message, None));

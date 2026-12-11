@@ -12,7 +12,7 @@ impl Session {
     /// normalised, deduplicated, empty when one is `.`) served from `engine`, which other sessions may share.
     /// Its opaque tool-state slot starts empty and belongs only to this session, not the shared engine.
     /// Its allowlist is the default (none: the default surface is listed); `with_allowlist` sets another.
-    /// It is not a control session, so `codegraph/indexWrite`, `codegraph/cliToolCall` and `codegraph/cliCommand`
+    /// It is not a control session, so `ccting/indexWrite`, `ccting/cliToolCall` and `ccting/cliCommand`
     /// are refused; `with_control_client` makes it one.
     pub fn shared(anchor: Option<RepoAnchor>, focus: &[String], engine: Arc<Engine>) -> Session {
         Session {

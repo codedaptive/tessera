@@ -24,21 +24,25 @@ const SEGMENT_MATCH_LIMIT: usize = 6;
 /// `withWorktreeNotice`), which `handle_explore` itself does not write, and, when the answer is neither an error nor
 /// blank and the project root is a partial folder, `PARTIAL_INDEX_SIGN` and a blank line in front of it all: the hook
 /// caps its injection by cutting the end (`cap_prompt_hook_injection`), so a sign at the end of a long answer would
-/// be lost. Explore empties the project's graph error slot before and after its reads, so it reports only its own
-/// store errors and leaves none for a later call.
+/// be lost. The hook reads the shared project outside `with_indexed_project`, so it empties the project's graph error
+/// slot itself: after the symbol lookup, and before and after explore's reads, so explore reports only its own store
+/// errors and no read leaves one for a later call. The segment reads go to the store directly and record none.
 pub(super) struct IndexedHookIndex {
     pub(super) project: Arc<IndexedProject>,
 }
 
 impl HookIndex for IndexedHookIndex {
     fn has_symbol(&self, name: &str) -> bool {
-        !self.project.nodes_by_name(name).is_empty()
+        let found = !self.project.nodes_by_name(name).is_empty();
+        // A failed lookup reads as no symbol and leaves its error in the shared slot: empty it for later calls.
+        let _ = self.project.graph().take_error();
+        found
     }
 
     fn explore(&self, query: &str, cwd: &Path) -> HookAnswer {
         let mismatch = detect_worktree_index_mismatch(&default_vcs(), cwd, self.project.root());
         let args = Map::from_iter([("query".to_string(), Value::String(query.to_string()))]);
-        // The slot is shared with the server and with `has_symbol`, so an error already in it is not explore's.
+        // The slot is shared with the server's other calls, so an error already in it is not explore's.
         let _ = self.project.graph().take_error();
         let result = handle_explore(&self.project, &args, mismatch.as_ref());
         let is_error = result.is_error;

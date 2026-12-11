@@ -48,8 +48,8 @@ fn zit_navigation_commands_print_the_servers_answer() {
     let root = project.root();
     let repo = Repo::new("nav-through-server");
     let uninitialized = repo.repo();
-    std::fs::create_dir_all(uninitialized.join(::store::location::DEFAULT_CODEGRAPH_DIR)).unwrap();
-    std::fs::write(uninitialized.join(::store::location::DEFAULT_CODEGRAPH_DIR).join(::store::location::DATABASE_FILENAME), "").unwrap();
+    std::fs::create_dir_all(uninitialized.join(::store::location::DEFAULT_INDEX_DIR)).unwrap();
+    std::fs::write(uninitialized.join(::store::location::DEFAULT_INDEX_DIR).join(::store::location::DATABASE_FILENAME), "").unwrap();
     let server = Server::new(repo.dir.join("state"));
 
     // The server's schema check finds no initialized index in the index file.

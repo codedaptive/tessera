@@ -32,7 +32,7 @@ impl Drop for WriterHolder {
 
 fn request(writer: &mut UnixStream, reader: &mut BufReader<UnixStream>, id: u64, root: &Path) -> Value {
     writeln!(writer, "{}", json!({
-        "jsonrpc": "2.0", "id": id, "method": "codegraph/cliCommand",
+        "jsonrpc": "2.0", "id": id, "method": "ccting/cliCommand",
         "params": {"command": "callers", "args": ["missing_symbol", "--json"],
             "launchDir": root, "start": root,
             "glyphs": {"unicode": false, "colors": false, "clackUnicode": false}}
@@ -88,7 +88,7 @@ fn zit_cli_command_first_open_queues_one_catch_up() {
 
     let launcher = temp.path.join("builder-launcher");
     symlink(Path::new(env!("CARGO_BIN_EXE_ccting")), temp.path.join("ccting-real")).unwrap();
-    std::fs::write(&launcher, "#!/bin/sh\nexport CODEGRAPH_NO_WATCH=1 CCTING_NO_WATCH=1\nexec \"$(dirname \"$0\")/ccting-real\" \"$@\"\n").unwrap();
+    std::fs::write(&launcher, "#!/bin/sh\nexport CCTING_NO_WATCH=1\nexec \"$(dirname \"$0\")/ccting-real\" \"$@\"\n").unwrap();
     std::fs::set_permissions(&launcher, std::fs::Permissions::from_mode(0o755)).unwrap();
     let builder = Arc::new(BuilderOnDemand::new(&launcher, &state));
     let releaser = builder.clone();
@@ -101,7 +101,7 @@ fn zit_cli_command_first_open_queues_one_catch_up() {
     let mut reader = BufReader::new(writer.try_clone().unwrap());
     let mut hello = String::new();
     reader.read_line(&mut hello).unwrap();
-    writeln!(writer, "{}", json!({"codegraph_client": 1, "pid": std::process::id(), "control": 1})).unwrap();
+    writeln!(writer, "{}", json!({"ccting_client": 1, "pid": std::process::id(), "control": 1})).unwrap();
 
     let catch_up = format!(" job end catch-up {} ok", repo.display());
     let count = || std::fs::read_to_string(state.join("builder.log")).unwrap_or_default()

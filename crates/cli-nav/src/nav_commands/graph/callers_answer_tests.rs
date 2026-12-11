@@ -1,5 +1,5 @@
 //! The callers command read in one state of the index: the fork's text (but for its empty lines, rule 47), or the not-found line, then
-//! one blank line, the completeness line and the `Index:` lines (SPEC-codegraph-server rules 45, 53
+//! one blank line, the completeness line and the `Index:` lines (SPEC-ting-server rules 45, 53
 //! and 54); `--json` is the fork's object with `completeness` and `indexState` last. The not-found
 //! object under `--json` is `zit_cli_callers_missing_symbol_is_json`'s (crates/tessera/tests/cli).
 

@@ -13,7 +13,7 @@ use std::path::Path;
 const CLOSED_EARLY: &str = "the Ting server closed the connection before answering";
 
 /// The notification that carries a write's event, as the fork streams it before the reply.
-const WRITE_EVENT: &str = "codegraph/indexWriteEvent";
+const WRITE_EVENT: &str = "ccting/indexWriteEvent";
 
 /// The `result` of the request `method` with `params` and `id` on the machine server of `state_dir`, reaching or
 /// starting it as every launcher does (`reach_or_start_server`, its notices on stderr when `print_notices`, and
@@ -31,7 +31,7 @@ pub(super) fn control_request_with_progress(
     progress: &mut dyn FnMut(BuildProgress),
 ) -> Result<Value, ControlFailure> {
     let version = env!("CARGO_PKG_VERSION");
-    let hello = json!({"codegraph_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""});
+    let hello = json!({"ccting_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""});
     let stream = reach_or_start_server(state_dir, version, &hello.to_string(), print_notices)
         .map_err(|failure| ControlFailure::Failed(failure.to_string()))?;
     let request = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
@@ -40,7 +40,7 @@ pub(super) fn control_request_with_progress(
     reply_outcome(reply)
 }
 
-/// Sends `request` on `writer`, then reads `reader` until the reply with `id`. Each `codegraph/indexWriteEvent`
+/// Sends `request` on `writer`, then reads `reader` until the reply with `id`. Each `ccting/indexWriteEvent`
 /// whose `params.event` is `{kind: "progress", progress}` with a `progress` that reads as a `BuildProgress` goes to
 /// `progress` as it arrives; every other notification, event and id is skipped. None when the write fails, or the
 /// connection ends or sends what is not JSON before the reply.

@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 fn reply(session: &Session, params: Value) -> Value {
     let line =
-        json!({"jsonrpc": "2.0", "id": 3, "method": "codegraph/releaseProject", "params": params});
+        json!({"jsonrpc": "2.0", "id": 3, "method": "ccting/releaseProject", "params": params});
     serde_json::from_str(&session.handle_line(&line.to_string()).unwrap()).unwrap()
 }
 

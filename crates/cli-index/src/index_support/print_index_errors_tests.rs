@@ -5,13 +5,6 @@ use ::shared::Severity;
 use ::index::IndexResult;
 use ::index::IndexTimings;
 use ::index::ResolutionOutcome;
-use ::store::location::DEFAULT_CODEGRAPH_DIR;
-
-/// `out` as text, the index folder store names written `.ccting` (the contract's name), so the expected lines read
-/// as the contract has them while store's constant still says otherwise (a bridge until the store lane's rename lands in the same batch).
-fn as_contract(out: Vec<u8>) -> String {
-    String::from_utf8(out).unwrap().replace(&format!(" {DEFAULT_CODEGRAPH_DIR}/errors.log"), " .ccting/errors.log")
-}
 
 fn result() -> IndexResult {
     IndexResult { success: true, cancelled: false, files_discovered: 0, files_skipped_unsupported: None, top_unsupported_extensions: None, files_indexed: 0,
@@ -32,7 +25,7 @@ fn clack_error_breakdown_uses_a_note_and_info_footers() {
     }
     let mut out = Vec::new();
     print_index_errors(&r, true, crate::index_support::LogStyle::Clack, &::cli_support::UNICODE_GLYPHS, &mut out).unwrap();
-    assert_eq!(as_contract(out), concat!(
+    assert_eq!(String::from_utf8(out).unwrap(), concat!(
         "│\n◇  Error breakdown ────────────╮\n",
         "│                              │\n",
         "│  3 files failed to parse     │\n",
@@ -59,7 +52,7 @@ fn file_error_count_controls_the_breakdown_even_without_error_entries() {
     let mut r = result(); r.files_errored = 1;
     let mut out = Vec::new();
     print_index_errors(&r, true, crate::index_support::LogStyle::Plain, &ASCII_GLYPHS, &mut out).unwrap();
-    assert_eq!(as_contract(out), "Error breakdown\n[i] See .ccting/errors.log for details\n");
+    assert_eq!(String::from_utf8(out).unwrap(), "Error breakdown\n[i] See .ccting/errors.log for details\n");
 }
 
 #[test]
@@ -70,6 +63,6 @@ fn salvage_detail_hint_is_independent_of_indexed_count_but_requires_a_project() 
     for (project, expected) in [(false, ""), (true, "[i] See .ccting/errors.log for details\n")] {
         let mut out = Vec::new();
         print_index_errors(&r, project, crate::index_support::LogStyle::Plain, &ASCII_GLYPHS, &mut out).unwrap();
-        assert_eq!(as_contract(out), expected);
+        assert_eq!(String::from_utf8(out).unwrap(), expected);
     }
 }

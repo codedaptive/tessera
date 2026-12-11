@@ -4,14 +4,8 @@ use super::tool_registry::tool_registry;
 fn zut_every_registered_tool_is_listed_in_fork_order_with_project_path_required() {
     let registry = tool_registry();
     let definitions = registry.definitions();
-    // `definitions` lists each tool under its registered name. Bridge until the 0.2.0 batch publishes: tool-parse-check
-    // registers `parse_check` as `codegraph_parse_check`, so that one name is read as its bare form; any other
-    // `codegraph_` name fails.
-    let names: Vec<&str> = definitions
-        .iter()
-        .map(|d| d["name"].as_str().unwrap())
-        .map(|name| if name == "codegraph_parse_check" { "parse_check" } else { name })
-        .collect();
+    // `definitions` lists each tool under its registered, bare name.
+    let names: Vec<&str> = definitions.iter().map(|d| d["name"].as_str().unwrap()).collect();
     assert_eq!(
         names,
         [

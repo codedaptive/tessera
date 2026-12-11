@@ -6,7 +6,7 @@
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use crate::cli_server::Server;
-use ::store::location::{DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use std::path::Path;
 
 const FILES: &[(&str, &str)] = &[
@@ -35,8 +35,8 @@ fn zit_a_command_below_a_zero_byte_index_answers_from_the_initialized_index_abov
     let init = server.command(&outer).args(["init", "-y"]).arg(&outer).output().unwrap();
     assert_eq!(init.status.code(), Some(0), "init: {}", String::from_utf8_lossy(&init.stderr));
     let sub = outer.join("sub");
-    std::fs::create_dir_all(sub.join(DEFAULT_CODEGRAPH_DIR)).unwrap();
-    std::fs::write(sub.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME), "").unwrap();
+    std::fs::create_dir_all(sub.join(DEFAULT_INDEX_DIR)).unwrap();
+    std::fs::write(sub.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME), "").unwrap();
     let elsewhere = fixture.dir.clone();
     let sub_arg = sub.to_str().unwrap();
 

@@ -1,4 +1,4 @@
-//! The callers a `callers` answer shows and the limit it is cut at, text and JSON (SPEC-codegraph-server rules 45
+//! The callers a `callers` answer shows and the limit it is cut at, text and JSON (SPEC-ting-server rules 45
 //! and 46).
 
 use super::callers_cut;

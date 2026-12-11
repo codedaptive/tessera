@@ -5,7 +5,7 @@ use super::lock_repair::LockRepair;
 use super::removal_outcome::removal_outcome;
 use ::host_lock::lockfile::{is_process_alive, remove_lock_if_unchanged, snapshot_lock};
 use ::host_lock::writer::is_foreign_lock_record;
-use ::store::location::code_graph_dir;
+use ::store::location::index_dir;
 use std::path::Path;
 
 /// The index folder's lock file. Ting's index writes take no such lock; `unlock` removes a stale `ccting.lock`
@@ -17,7 +17,7 @@ const LOCK_FILE: &str = "ccting.lock";
 /// `remove_lock_if_unchanged` removes it under the takeover guard, and its outcome decides (`removal_outcome`). A
 /// lock that exists and cannot be read (a directory, no permission) is the error, and nothing is removed.
 pub(crate) fn repair_lock(project_root: &Path) -> std::io::Result<LockRepair> {
-    let lock_path = code_graph_dir(project_root).join(LOCK_FILE);
+    let lock_path = index_dir(project_root).join(LOCK_FILE);
     let Some(snapshot) = snapshot_lock(&lock_path)? else {
         return Ok(LockRepair::None { lock_path });
     };

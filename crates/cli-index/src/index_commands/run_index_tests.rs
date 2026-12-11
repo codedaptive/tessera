@@ -3,7 +3,7 @@ use crate::index_support::IndexOptions;
 use ::cli_support::ASCII_GLYPHS;
 use ::cli_support::ServeEnv;
 use ::shared::test_support::TempDir;
-use ::store::location::DEFAULT_CODEGRAPH_DIR;
+use ::store::location::DEFAULT_INDEX_DIR;
 use ::shared::PROGRAM_NAME;
 use std::io::Cursor;
 
@@ -36,5 +36,5 @@ fn rit_quiet_still_names_an_uninitialized_explicit_path_and_how_to_initialize_it
     assert_eq!(status, 1);
     assert!(String::from_utf8(err).unwrap().contains("not initialized in"));
     assert!(String::from_utf8(out).unwrap().contains(&format!("Run \"{PROGRAM_NAME} init\" first")));
-    assert!(!tmp.join(DEFAULT_CODEGRAPH_DIR).exists());
+    assert!(!tmp.join(DEFAULT_INDEX_DIR).exists());
 }

@@ -3,7 +3,7 @@ use crate::initialized;
 use ::cli_support::ASCII_GLYPHS;
 use ::cli_support::ServeEnv;
 use ::shared::test_support::TempDir;
-use ::store::location::DEFAULT_CODEGRAPH_DIR;
+use ::store::location::DEFAULT_INDEX_DIR;
 use ::store::location::is_initialized;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
@@ -58,7 +58,7 @@ fn parser_and_help_run_before_admission_or_any_write() {
             &mut Cursor::new(""), &mut out, &mut err);
         assert_eq!(status, expected);
         assert_eq!(err.is_empty(), expected == 0);
-        assert!(!tmp.join(DEFAULT_CODEGRAPH_DIR).exists());
+        assert!(!tmp.join(DEFAULT_INDEX_DIR).exists());
     }
 }
 

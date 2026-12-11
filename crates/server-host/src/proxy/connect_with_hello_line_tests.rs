@@ -6,14 +6,14 @@ use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixListener;
 use std::time::Duration;
 
-const LINE: &str = "{\"codegraph_client\":1,\"control\":1,\"pid\":5}";
+const LINE: &str = "{\"ccting_client\":1,\"control\":1,\"pid\":5}";
 
 /// A one-connection server that greets as `version` and returns the first line it then receives.
 fn server(path: &std::path::Path, version: &'static str) -> std::thread::JoinHandle<String> {
     let listener = UnixListener::bind(path).unwrap();
     std::thread::spawn(move || {
         let (mut stream, _) = listener.accept().unwrap();
-        writeln!(stream, "{{\"codegraph\":\"{version}\",\"pid\":1,\"socketPath\":\"/s\",\"protocol\":1}}").unwrap();
+        writeln!(stream, "{{\"ccting\":\"{version}\",\"pid\":1,\"socketPath\":\"/s\",\"protocol\":1}}").unwrap();
         let mut line = String::new();
         let _ = BufReader::new(stream).read_line(&mut line);
         line
@@ -27,7 +27,7 @@ mod integration {
     fn only_a_same_version_server_is_connected_and_sent_the_line_as_given() {
         // (server version, outcome, the line the server received)
         let rows: [(&'static str, &str, &str); 3] = [
-            ("1.2.3", "connected", "{\"codegraph_client\":1,\"control\":1,\"pid\":5}\n"),
+            ("1.2.3", "connected", "{\"ccting_client\":1,\"control\":1,\"pid\":5}\n"),
             ("0.0.1", "older 0.0.1", ""),
             ("9.0.0", "other 9.0.0", ""),
         ];

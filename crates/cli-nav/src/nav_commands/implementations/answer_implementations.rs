@@ -42,7 +42,7 @@ enum Found {
 
 /// Resolves the symbol to types and collects their subtypes (`build_type_hierarchy`, and the Rust
 /// files' source for their test marks) in one state of the index (`read_state`;
-/// SPEC-codegraph-server rule 54), then names that state (rule 53). Implementations are not a
+/// SPEC-ting-server rule 54), then names that state (rule 53). Implementations are not a
 /// rule 45 answer, so the only completeness is rule 56's `incomplete-index` alone, from an
 /// unfinished or unrecorded index (`state_completeness`); from a finished one there is none.
 /// Found: the fork's text, then one blank line, that completeness line, a `Stale:` line for each

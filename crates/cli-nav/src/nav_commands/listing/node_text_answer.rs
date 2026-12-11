@@ -12,13 +12,13 @@ use std::path::Path;
 /// Sends `node` with `node_args` and the `--offset` number as `node_wire_offset` sends it, through
 /// `ask_server_tool` with `start` and no `projectPath` (the server answers from the nearest initialized index at
 /// or above `start`, which is also the call's `projectPath`); prints `warn_rebuild_in_progress`'s warning for the
-/// root the reply names on stderr while another process rebuilds that index in the CLI's data folder
+/// root the reply names on stderr while another process rebuilds that finished index in the CLI's data folder
 /// (`cli_data_folder`, the one `ask_server_tool` names to the server), then the answer's first text (for a
 /// +Infinity offset, its past-the-end sentence saying `offset Infinity`) and a newline, then, when the answer is not
 /// an error and carries the server's sign item (a partial folder's), `PARTIAL_INDEX_SIGN` after a blank line.
 /// Returns 1 for a tool error, or after `Node lookup failed: <why>` on stderr when the server cannot be named,
 /// reached or asked, cannot open the index, or a write (the warning's included) fails, or after the
-/// not-initialized line naming `start` when the server finds no initialized index at or above it; else 0.
+/// not-initialized line naming `start` when the server finds no initialized index at or above it (during a first build, the building note and 0); else 0.
 pub(crate) fn node_text_answer(
     options: &NavArgs,
     start: &Path,
