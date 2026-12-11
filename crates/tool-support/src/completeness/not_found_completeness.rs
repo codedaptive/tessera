@@ -13,7 +13,7 @@ use crate::project::IndexedProject;
 /// reasons in rule 46's order: `unresolved` counts the failed references named `symbol` or its simple name
 /// (`reference_name_tail`: `Widget::missing` also counts `missing`, as a found symbol is judged by its simple name),
 /// each reference once (`unlinked_reference_sites`), named by `symbol`; `not-indexed` counts the source files not in
-/// the index, which could hold the symbol, and `DataFiles` the data files and ignored paths, both from what the index
+/// the index, which could hold the symbol, and `DataFiles` (a count, not a reason) the data files and ignored paths, both from what the index
 /// holds (`stored_not_indexed_counts`, with the project's custom extensions) and the paths a sparse folder with no base does not hold (`unheld_paths`).
 /// `incomplete-index` is added when
 /// the answer finishes (`Completeness::add_state`). A failed read is returned for the caller to report.

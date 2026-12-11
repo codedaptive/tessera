@@ -1,4 +1,4 @@
-//! `unheld_paths`: how many of the repository's paths an open project's sparse folder does not hold.
+//! `unheld_paths`: how many of the repository's paths an open project's sparse folder does not hold, by class.
 //! No sibling test: it needs a real project over a real working copy. The tests
 //! `zit_callers_unheld_sparse` and `zit_callers_unheld_full` (crates/tessera/tests/tools/partial_folder.rs) prove it
 //! through the callers answer;

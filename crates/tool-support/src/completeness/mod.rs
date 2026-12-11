@@ -1,4 +1,4 @@
-//! Whether an answer is complete (SPEC-codegraph-server rules 45-47): the reasons an answer may be missing edges
+//! Whether an answer is complete (SPEC-ting-server rules 45-47): the reasons an answer may be missing edges
 //! (`ReasonKind`, `CompletenessReason`), their plain words (`reason_details`), the judgement an answer collects
 //! (`Completeness`), its text line (`completeness_line`) and JSON object (`completeness_json`), and the reads the
 //! reasons share (`dispatch_reachable`, and `unheld_paths` and `stored_not_indexed_counts`, the files and paths not

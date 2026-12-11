@@ -1,6 +1,6 @@
-//! `ReasonKind`: the closed list of reasons an answer may be missing edges.
+//! `ReasonKind`: the closed list of reasons an answer may be missing edges, and `DataFiles`, a count that is not one.
 
-/// One reason an answer may be missing edges (SPEC-codegraph-server rule 46). Declared in rule 46's order, so
+/// One reason an answer may be missing edges, or for `DataFiles` a count that is not one (SPEC-ting-server rule 46). Declared in rule 46's order, so
 /// sorting by kind lists reasons the way the completeness line and object print them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ReasonKind {
@@ -20,7 +20,7 @@ pub enum ReasonKind {
     IncompleteIndex,
     /// The answer read the index but its query did not run, so it holds no entries.
     NotRun,
-    /// Not a reason: rule 46's informational count of data files and ignored paths, which never makes an answer
+    /// Not a reason (SPEC-ting-server rule 46): the informational count of data files and ignored paths, which never makes an answer
     /// incomplete and is never printed in text. Its detail holds the count.
     DataFiles,
 }

@@ -10,10 +10,10 @@ use super::{dispatch_reachable, reason_details, stored_not_indexed_counts, unhel
 use crate::handlers::symbols::unlinked_reference_sites;
 use crate::project::IndexedProject;
 
-/// The reasons an answer over `nodes` may be missing edges (SPEC-codegraph-server rule 46): failed references
+/// The reasons an answer over `nodes` may be missing edges (SPEC-ting-server rule 46): failed references
 /// carrying the nodes' distinct names, first seen first (`unresolved`), the `name_only` edges the caller counted
 /// (`name-only`), the nodes rule 46's dispatch set holds (`dispatch_reachable`), by distinct name (`dynamic`), the
-/// source files not in the index (`not-indexed`) and the data files and ignored paths (`DataFiles`), from what the
+/// source files not in the index (`not-indexed`) and the data files and ignored paths (`DataFiles`, a count, not a reason), from what the
 /// index holds (`stored_not_indexed_counts`, with the project's custom extensions) and the paths a sparse folder with no base does not hold
 /// (`unheld_paths`), and, when `cut_short` is given, the
 /// words after "cut short by" (`the limit of 20`, `depth 2`; `cut-short`).
