@@ -39,9 +39,7 @@ fn public_environment_child() {
     let root = std::path::Path::new("/projects/app");
     for _ in 0..2 {
         assert_eq!(dirname(), expected);
-        // The Part B2 aliases read the same environment.
-        assert_eq!(crate::location::code_graph_dir_name(), expected);
-        assert_eq!(crate::location::code_graph_dir(root), root.join(&expected));
+        assert_eq!(crate::location::index_dir(root), root.join(&expected));
         assert_eq!(
             crate::location::database_path(std::path::Path::new("/projects/app")),
             std::path::Path::new("/projects/app")

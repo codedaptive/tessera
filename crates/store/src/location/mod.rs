@@ -7,9 +7,6 @@
 pub mod admit_error;
 pub mod admit_existing;
 pub mod classify_db_file;
-pub mod code_graph_dir;
-pub mod code_graph_dir_in;
-pub mod code_graph_dir_name;
 mod configured_index_dir_name;
 pub mod create_directory;
 pub mod create_directory_in;
@@ -18,7 +15,6 @@ mod database_filename;
 pub mod database_path;
 pub mod database_path_in;
 pub mod db_file_kind;
-mod default_codegraph_dir;
 mod default_index_dir;
 mod ensure_gitignore;
 pub mod find_indexed_subproject_roots;
@@ -49,9 +45,6 @@ mod subproject_scan_options_default;
 pub use admit_error::AdmitError;
 pub use admit_existing::admit_existing;
 pub use classify_db_file::classify_db_file;
-pub use code_graph_dir::code_graph_dir;
-pub use code_graph_dir_in::code_graph_dir_in;
-pub use code_graph_dir_name::code_graph_dir_name;
 pub use create_directory::create_directory;
 pub use create_directory_in::create_directory_in;
 pub(crate) use data_dir_names::WSL_INDEX_DIR;
@@ -59,7 +52,6 @@ pub use database_filename::DATABASE_FILENAME;
 pub use database_path::database_path;
 pub use database_path_in::database_path_in;
 pub use db_file_kind::DbFileKind;
-pub use default_codegraph_dir::DEFAULT_CODEGRAPH_DIR;
 pub use default_index_dir::DEFAULT_INDEX_DIR;
 pub use find_indexed_subproject_roots::find_indexed_subproject_roots;
 pub use find_indexed_subproject_roots_in::find_indexed_subproject_roots_in;
@@ -85,12 +77,6 @@ mod admit_existing_tests;
 #[cfg(test)]
 mod classify_db_file_tests;
 #[cfg(test)]
-mod code_graph_dir_in_tests;
-#[cfg(test)]
-mod code_graph_dir_name_tests;
-#[cfg(test)]
-mod code_graph_dir_tests;
-#[cfg(test)]
 mod configured_index_dir_name_tests;
 #[cfg(test)]
 mod create_directory_in_tests;
@@ -100,8 +86,6 @@ mod create_directory_tests;
 mod database_path_in_tests;
 #[cfg(test)]
 mod database_path_tests;
-#[cfg(test)]
-mod default_codegraph_dir_tests;
 #[cfg(test)]
 mod default_index_dir_tests;
 #[cfg(test)]

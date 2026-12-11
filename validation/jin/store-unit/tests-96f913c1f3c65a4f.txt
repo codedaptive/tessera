@@ -46,6 +46,7 @@ database::base::window_busy_pause_tests::waits_double_for_five_failures_then_giv
 database::counts::extension_key_tests::extension_key_counts_by_extension_cases
 database::counts::is_fallback_only_tests::is_fallback_only_marks_only_fallback_only_rows
 database::counts::is_no_extractor_tests::is_no_extractor_marks_only_no_extractor_rows
+database::counts::is_size_exceeded_tests::is_size_exceeded_marks_only_size_exceeded_rows
 database::counts::merge_extension_counts_tests::merge_counts_by_extension_cases
 database::counts::tally_by_extension_tests::tally_counts_by_extension_cases
 database::explore::default_tests::substring_default_limit_is_thirty
@@ -189,9 +190,6 @@ database::writes::resolve_batch_report_tests::zut_equality_distinguishes_parked
 database::writes::resolve_batch_report_tests::zut_equality_distinguishes_written
 database::writes::resolve_batch_report_tests::zut_report_implements_eq
 location::admit_existing_tests::zut_admit_existing_rejects_non_utf8_path
-location::code_graph_dir_in_tests::matches_index_dir_in
-location::code_graph_dir_name_tests::matches_index_dir_name
-location::code_graph_dir_tests::matches_index_dir
 location::configured_index_dir_name_tests::a_plain_folder_name_is_taken_trimmed
 location::configured_index_dir_name_tests::anything_that_is_not_one_plain_folder_name_is_ignored
 location::configured_index_dir_name_tests::unset_or_blank_is_the_default
@@ -199,7 +197,6 @@ location::create_directory_tests::creates_the_directory_and_gitignore_but_not_a_
 location::create_directory_tests::incomplete_directories_are_reusable_and_ignore_writes_are_best_effort
 location::database_path_in_tests::selects_the_requested_database_path
 location::database_path_tests::is_ccting_db_in_the_data_directory
-location::default_codegraph_dir_tests::the_alias_equals_the_default_index_dir
 location::default_index_dir_tests::the_public_default_is_ccting
 location::ensure_gitignore_tests::preserves_non_utf8_user_and_current_generated_ignores
 location::ensure_gitignore_tests::preserves_user_text_and_generated_text_with_a_bare_wildcard
