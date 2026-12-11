@@ -1,5 +1,5 @@
 {
-  "build": "60a8dc5c3d35adca5cf5a1802d8c56348be690f0",
+  "build": "28a79434b5cbfe3303ad7f932cd6a928ea5a3a58",
   "check": {
     "definition": {
       "also": [],
@@ -8,12 +8,12 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/parity/jin.toml",
+      "file": "crates/tessera/tests/resolve/jin.toml",
       "fresh": null,
-      "id": "tessera-parity-validation",
+      "id": "tessera-resolve",
       "ignore": [],
       "kind": "test",
-      "level": "validation",
+      "level": "integration",
       "limit_secs": null,
       "numbers": [],
       "outside": [],
@@ -26,26 +26,25 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "parity",
+        "resolve",
         "--",
-        "--ignored",
-        "--exact",
-        "cleanup::inspection_tests::cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget"
+        "--skip",
+        "unit::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "30a241addab3ec8ed0c4a69ca00dc937efa9d0968c026cc5ee03ad9ae4a47513",
-    "id": "tessera-parity-validation",
+    "definition_hash": "be6b16c891d6c4e4b86984cdedde95e65429e0e4aede42587f8180910d9d5571",
+    "id": "tessera-resolve",
     "kind": "test",
-    "level": "validation"
+    "level": "integration"
   },
   "code": {
-    "after": "cdc6cff043d97e30e22497f08552f3de19a6ee2a70aaa4caa5bba48d5cb4e23e",
-    "before": "cdc6cff043d97e30e22497f08552f3de19a6ee2a70aaa4caa5bba48d5cb4e23e",
+    "after": "701158a7af11e462d56311690399f6d554f80d9d4630cb3e0f52b83efe1cfbcf",
+    "before": "701158a7af11e462d56311690399f6d554f80d9d4630cb3e0f52b83efe1cfbcf",
     "clean": false,
-    "commit": "046fd0a8722c0e5ef3f9afa2f208b56b8a85c72e",
+    "commit": "16446fd07390bfabf1c795ab783654475ec50b6b",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -16674,7 +16673,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "cc9f2e0e85f16fae24f6513dafc97f09b7be39899b7f8bab213f1ffb20ce5539",
-      "llms.txt": "9cbedd19ec54502cfe32a7325c7ab8663f8a31f249d9342fa4fadbbbea069d89",
+      "llms.txt": "7f4c86a41d7e1aca20e2e88dd62da5c970b33b73ea149449a8aae332c34778e6",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -16685,10 +16684,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "61e238bb80bf1fda",
+  "id": "7fc8f8159707d1c7",
   "log": {
-    "chars": 9655,
-    "hash": "a6419bfcee0b605c01eaaf3db9c3515ce9df484aea2f19ea00f6e180ae45ca79"
+    "chars": 143381,
+    "hash": "f65f5009c917d8fbc96b1cbf9ee13e61703ab5955dd4d25429e40381a528deef"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16697,23 +16696,48 @@
     "verdict": "proven"
   },
   "platform": "macos-arm64",
+  "replaces": [
+    "d25b15375351c466"
+  ],
   "selection": "all",
-  "signature": "1997e6475208392d831725087c30b1b9d71c28bb6cc3a8b50abd39a09e263edd",
+  "signature": "655bf48303d77c079c174c435f1c6072154826c63830f2d11e137b906397680a",
   "tests": {
-    "earlier_list": "407e272e1e2614a2",
+    "earlier_list": "087c29e17883ad60",
     "failed": 0,
     "failures": [],
-    "list": "407e272e1e2614a2",
+    "list": "087c29e17883ad60",
     "missing": [],
-    "passed": 1,
-    "skipped": 0
+    "passed": 1201,
+    "skipped": 20,
+    "skipped_names": [
+      "cfml_indexed::zit_relative_include_reaches_its_target",
+      "python_fileexists_rits::typed_receivers::rit_resolve_python_typed_receiver_reexport_backend_write_correct_answer",
+      "rust_receivers_crate_path_calls::rit_known_limit_correct_a_path_in_order_kit_reaches_a_s_open",
+      "rust_receivers_impl_in_fn_body::rit_a_fn_local_type_shadows_a_module_level_namesake_for_its_impl",
+      "rust_receivers_impl_in_fn_body::rit_a_path_qualified_implementing_type_names_the_module_level_type_never_a_fn_local_namesake",
+      "rust_receivers_impl_in_fn_body::rit_an_earlier_fns_local_type_does_not_take_a_top_level_impl",
+      "rust_receivers_impl_in_fn_body::rit_an_impl_inside_a_fn_for_a_module_level_type_implements_the_trait",
+      "rust_receivers_impl_in_fn_body::rit_impl_crate_m_deep_for_by_crate_path_in_a_fn_body_implements_deep",
+      "rust_receivers_impl_in_fn_body::rit_impl_plain_for_by_name_in_a_fn_body_implements_plain",
+      "rust_receivers_impl_in_fn_body::rit_impl_super_sup_for_by_super_in_a_fn_body_implements_sup",
+      "rust_trait_scope_glob::rit_super_glob_only_brings_in_the_imported_storage_trait",
+      "rust_unicode_scope::rit_correct_a_missing_crate_root_path_does_not_reach_an_inline_item",
+      "swift_composition_continuation::rit_a_type_with_a_composition_typealias_resolves_its_calls_and_composed_protocols",
+      "swift_external_member_ref::rit_a_local_that_shadows_a_project_type_correct_answer",
+      "swift_external_member_ref::rit_a_member_of_an_extension_with_a_continued_line_is_declared",
+      "swift_external_member_ref::rit_a_member_the_grammar_indexes_under_a_method_is_declared",
+      "swift_external_member_ref::rit_every_case_of_a_comma_separated_list_is_declared",
+      "swift_qualified_inheritance::rit_i_a_module_qualified_conformance_to_an_extended_only_name_correct_answer",
+      "swift_static_calls::rit_a_module_qualified_call_reaches_a_project_type_correct_answer",
+      "vbnet_read_through::rit_extract_and_resolve_vb_attributed_module_should_bind_win32_value"
+    ]
   },
   "time": {
-    "build_seconds": 164.0,
-    "cpu_seconds": 17.51,
+    "build_seconds": 13.18,
+    "cpu_seconds": 70.07,
     "load": null,
-    "started_ms": 1796958174100,
-    "wall_seconds": 189.871562375
+    "started_ms": 1796969771944,
+    "wall_seconds": 37.399665417
   },
   "tools": {
     "cargo": "1.100.1",
