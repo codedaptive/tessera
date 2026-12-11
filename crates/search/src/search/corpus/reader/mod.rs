@@ -13,6 +13,7 @@ mod search_reader;
 mod search_reader_corpus_stats;
 mod search_reader_expand_prefix;
 mod search_reader_open;
+mod search_reader_open_current;
 mod search_reader_phrase_matches;
 mod search_reader_refresh;
 mod search_reader_store_revision;
@@ -35,6 +36,8 @@ mod refresh_view_tests;
 mod search_reader_corpus_stats_tests;
 #[cfg(test)]
 mod search_reader_expand_prefix_tests;
+#[cfg(test)]
+mod search_reader_open_current_tests;
 #[cfg(test)]
 mod search_reader_open_tests;
 #[cfg(test)]

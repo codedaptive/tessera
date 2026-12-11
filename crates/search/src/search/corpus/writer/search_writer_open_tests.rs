@@ -80,7 +80,7 @@ fn a_padded_format_one_sidecar_migrates_on_first_write_and_keeps_its_answers() {
     assert_eq!(version_of(&sidecar), 1);
     writer.begin().unwrap();
     drop(writer);
-    assert_eq!(version_of(&sidecar), 3);
+    assert_eq!(version_of(&sidecar), 4);
     assert_eq!(format_two_leftovers(&sidecar), (false, false));
     assert_eq!(padded_answers(&db), expected);
 }
@@ -94,12 +94,12 @@ fn opening_keeps_the_sidecar_path_without_creating_files() {
 }
 
 #[test]
-fn first_write_creates_a_format_three_sidecar_without_legacy_fields() {
-    let dir = TempDir::new("writer-open-format-three");
+fn first_write_creates_a_format_four_sidecar_without_legacy_fields() {
+    let dir = TempDir::new("writer-open-format-four");
     let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     assert!(!writer.sidecar.exists());
     writer.begin().unwrap();
-    assert_eq!(version_of(&writer.sidecar), 3);
+    assert_eq!(version_of(&writer.sidecar), 4);
     assert_eq!(format_two_leftovers(&writer.sidecar), (false, false));
 }
 
@@ -116,7 +116,7 @@ fn first_write_migrates_format_two_keeping_its_meta_and_answers() {
     let mut writer = SearchWriter::open(&db).unwrap();
     assert_eq!(version_of(&sidecar), 2);
     writer.begin().unwrap();
-    assert_eq!(version_of(&sidecar), 3);
+    assert_eq!(version_of(&sidecar), 4);
     assert_eq!(format_two_leftovers(&sidecar), (false, false));
     let meta = meta_of(&sidecar).unwrap();
     assert_eq!(
@@ -125,9 +125,10 @@ fn first_write_migrates_format_two_keeping_its_meta_and_answers() {
             meta.total_tokens,
             meta.base_generation,
             meta.delta_generation,
-            meta.store_revision
+            meta.store_revision,
+            meta.content_basis
         ),
-        (2, 6, 0, 1, Some(5))
+        (2, 6, 0, 1, Some(5), false)
     );
     drop(writer);
     assert_eq!(alpha_ids(&db), before);
@@ -141,7 +142,7 @@ fn first_write_migrates_format_one_through_both_steps() {
     let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     assert_eq!(version_of(&sidecar), 1);
     writer.begin().unwrap();
-    assert_eq!(version_of(&sidecar), 3);
+    assert_eq!(version_of(&sidecar), 4);
     assert_eq!(format_two_leftovers(&sidecar), (false, false));
     let meta = meta_of(&sidecar).unwrap();
     assert_eq!((meta.documents, meta.store_revision), (2, None));

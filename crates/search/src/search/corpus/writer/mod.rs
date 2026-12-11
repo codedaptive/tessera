@@ -9,6 +9,7 @@ mod admit_writer_sidecar;
 mod batch_op;
 mod check_begin_meta;
 mod check_sidecar_version;
+mod committed_meta;
 mod delta_handles;
 mod open_delta_handles;
 mod open_writer_handles;
@@ -30,10 +31,13 @@ mod search_writer_remove_file;
 mod search_writer_replace_file;
 mod search_writer_sink;
 mod search_writer_stamp;
+mod search_writer_stamp_content_revision;
 mod search_writer_stamped;
+mod search_writer_stamped_content_revision;
 mod transaction_failure;
 mod unique_nodes;
 mod write_base_tables;
+mod write_stamp;
 mod writer_busy_timeout;
 mod writer_handles;
 mod writer_handles_open_delta;
@@ -71,7 +75,11 @@ mod search_writer_replace_file_tests;
 #[cfg(test)]
 mod search_writer_sink_tests;
 #[cfg(test)]
+mod search_writer_stamp_content_revision_tests;
+#[cfg(test)]
 mod search_writer_stamp_tests;
+#[cfg(test)]
+mod search_writer_stamped_content_revision_tests;
 #[cfg(test)]
 mod search_writer_stamped_tests;
 #[cfg(test)]

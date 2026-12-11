@@ -38,7 +38,9 @@ fn zit_aborted_batch_and_stamp_create_no_delta() {
     let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     writer.begin().unwrap();
     writer.stamp(42).unwrap();
+    writer.stamp_content_revision(43).unwrap();
     assert_eq!(writer.stamped().unwrap(), None);
+    assert_eq!(writer.stamped_content_revision().unwrap(), None);
     assert!(!writer.needs_compact().unwrap());
     writer.abort_batch();
     assert_no_delta(&dir.path);

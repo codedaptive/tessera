@@ -46,12 +46,21 @@ fn the_stamp_goes_in_with_the_batch_and_reads_back_through_the_sink() {
     let db = dir.join(DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     let sink: &mut dyn SearchSink = &mut writer;
+    assert!(sink.keeps_stamp());
     sink.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();
     assert_eq!(sink.stamped().unwrap(), None);
     sink.begin().unwrap();
     sink.stamp(12).unwrap();
     sink.commit().unwrap();
     assert_eq!(sink.stamped().unwrap(), Some(12));
+    assert_eq!(sink.stamped_content_revision().unwrap(), None);
     let mut reader = SearchReader::open(&db).unwrap().unwrap();
-    assert_eq!(reader.store_revision(), Some(12));
+    assert_eq!(reader.store_revision(), None);
+
+    sink.begin().unwrap();
+    sink.stamp_content_revision(13).unwrap();
+    sink.commit().unwrap();
+    assert_eq!(sink.stamped().unwrap(), Some(13));
+    assert_eq!(sink.stamped_content_revision().unwrap(), Some(13));
+    assert_eq!(reader.store_revision(), Some(13));
 }
