@@ -12,9 +12,12 @@ use super::tokens_saved::TokensSaved;
 /// The tokens-saved estimate of one answer of `verb` (the tool or command name), answered from the project at `root`
 /// (server spec rules 24-28).
 ///
+/// Call it once per answer: each call credits the files and records the estimate. A caller that prints the line puts
+/// it first, joined to the answer by a newline.
+///
 /// `files` are the index-relative paths of the files that hold the answer's symbols, in the answer's rank order;
-/// repeats are allowed. `output` is the answer's text after the line: for a text answer every content item's text,
-/// for a JSON answer the object without `saved`.
+/// repeats are allowed. `output` is the answer as delivered (after any cut), without the line (rule 24's X): for a
+/// text answer every content item's text, for a JSON answer the object without `saved`.
 ///
 /// With `savings` `None` it reads no file, credits and records nothing, and gives no line and a `saved` object of
 /// zeros. With a session it reads the first 8 distinct `files` under `root` from disk (a file that cannot be read is
