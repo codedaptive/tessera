@@ -10,7 +10,7 @@ fn color_callers_paints_header_description_relationships_and_limit() {
     let answer = GraphAnswer { command: "callers", symbol: "t", file: None, filtered_out: false, note: None, collected: vec![callers_of_t()], union: CollectedDefinition::default(), number: 1.0 };
     let mut out = Vec::new();
     print_graph_text(&answer, &g, &mut out).unwrap();
-    assert_eq!(String::from_utf8(out).unwrap(), "\x1b[1m\nCallers of \"t\" (1 of 2):\n\x1b[0m\n\x1b[2mfunction t (typescript) — t.ts:1\x1b[0m\n\x1b[36mmethod      \x1b[0m\x1b[37ma\x1b[0m\x1b[2m\x1b[0m\n\x1b[2m  a.ts:2\x1b[0m\n\n\x1b[2mShowing 1 of 2; pass --limit to widen.\x1b[0m\n");
+    assert_eq!(String::from_utf8(out).unwrap(), "\x1b[1m\nCallers of \"t\" (1 of 2):\n\x1b[0m\n\x1b[2mfunction t (typescript) — t.ts:1\x1b[0m\n\x1b[36mmethod      \x1b[0m\x1b[37ma\x1b[0m\x1b[2m\x1b[0m\n\x1b[2m  a.ts:2\x1b[0m\n\n\x1b[2mShowing 1 of 2; pass --limit 2 to widen.\x1b[0m\n");
 }
 
 use ::shared::{Edge, Node};
@@ -65,7 +65,7 @@ fn a_cut_list_counts_shown_of_total_and_ends_with_the_hint() {
     assert_eq!(
         print("callees", vec![callers_of_t()], 1.0, None),
         // `a` is listed though no edge targets it: the fork prints every kept node, with no bracket when it has no kinds.
-        "\nCallees of \"t\" (1 of 2):\n\nfunction t (typescript) — t.ts:1\nmethod      a\n  a.ts:2\n\nShowing 1 of 2; pass --limit to widen.\n"
+        "\nCallees of \"t\" (1 of 2):\n\nfunction t (typescript) — t.ts:1\nmethod      a\n  a.ts:2\n\nShowing 1 of 2; pass --limit 2 to widen.\n"
     );
     // NaN: slice(0, NaN) is empty, and 2 > NaN is false, so the count is the total and there is no hint.
     assert_eq!(print("callers", vec![callers_of_t()], f64::NAN, None), "\nCallers of \"t\" (2):\n\nfunction t (typescript) — t.ts:1\n");
@@ -110,7 +110,7 @@ fn several_definitions_get_one_header_and_a_heading_each() {
         format!(
             "{} {note}\n\
              \nCallers of \"t\" — 2 distinct definitions (narrow with --file):\n\
-             \nfunction t (typescript) — t.ts:1 (1 of 2):\n\nmethod      a\n  a.ts:2\n\nShowing 1 of 2; pass --limit to widen.\n\
+             \nfunction t (typescript) — t.ts:1 (1 of 2):\n\nmethod      a\n  a.ts:2\n\nShowing 1 of 2; pass --limit 2 to widen.\n\
              \nfunction t (typescript) — u.ts:7 (0):\n\n  (no callers found in the index)\n",
             G.warn
         )

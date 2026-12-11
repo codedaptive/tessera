@@ -82,7 +82,7 @@ mod integration {
                 vec![("--limit", "0")],
                 format!(
                     "\nCallers of \"parseToken\" (0 of 1):\n\nfunction parseToken (typescript) — lex.ts:1\n\
-                     Showing 0 of 1; pass --limit to widen.\n\n\
+                     Showing 0 of 1; pass --limit 1 to widen.\n\n\
                      May be missing edges: cut short by the limit of 0{cut}\n{index}"
                 ),
             ),
