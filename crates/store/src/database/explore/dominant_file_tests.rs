@@ -138,4 +138,82 @@ mod integration {
         first.reconnect().unwrap();
         assert!(first.dominant_file_memo.lock().unwrap().is_none());
     }
+
+    /// Proves by ordering, not timing, that a reader paused after its build does not hold the memo lock against another
+    /// reader; holding the memo lock across the build makes this hang. It shows nothing about SQL overlap.
+    #[test]
+    fn zit_dominant_one_readers_build_does_not_block_another_reader() {
+        use super::super::memo_build_hook::set_memo_build_hook;
+        use std::sync::mpsc::channel;
+
+        let (_dir, writer) = writer("dominant-overlap");
+        add_file(&writer, "core/engine.ts", 40, false);
+        let reader = Store::open_reader(writer.path()).unwrap();
+        let expected = writer.dominant_file().unwrap();
+        let (entered_tx, entered_rx) = channel();
+        let (release_tx, release_rx) = channel();
+        std::thread::scope(|scope| {
+            let first = scope.spawn(|| {
+                set_memo_build_hook(Some(Box::new(move || {
+                    entered_tx.send(()).unwrap();
+                    release_rx.recv().unwrap();
+                })));
+                let answer = reader.dominant_file();
+                set_memo_build_hook(None);
+                answer
+            });
+            entered_rx.recv().unwrap();
+            let second = reader.dominant_file();
+            release_tx.send(()).unwrap();
+            assert_eq!(second.unwrap(), expected);
+            assert_eq!(first.join().unwrap().unwrap(), expected);
+        });
+    }
+
+    #[test]
+    fn zit_dominant_a_commit_before_the_recheck_is_not_memoised() {
+        use super::super::memo_build_hook::set_memo_build_hook;
+        use std::sync::Arc;
+
+        let (_dir, writer) = writer("dominant-commit-during-compute");
+        add_file(&writer, "core/engine.ts", 40, false);
+        let writer = Arc::new(writer);
+        let reader = Store::open_reader(writer.path()).unwrap();
+        let mut commit = Some(Arc::clone(&writer));
+        set_memo_build_hook(Some(Box::new(move || {
+            if let Some(writer) = commit.take() {
+                add_file(&writer, "ext/plugin.ts", 120, false);
+            }
+        })));
+        let answer = reader.dominant_file().unwrap();
+        set_memo_build_hook(None);
+        assert_eq!(answer, writer.dominant_file().unwrap());
+        assert_eq!(answer.as_ref().unwrap().file_path, "ext/plugin.ts");
+        assert_eq!(
+            reader.dominant_file_memo.lock().unwrap().as_ref().unwrap().0,
+            reader.revision().unwrap()
+        );
+        assert_eq!(reader.dominant_file().unwrap(), answer);
+    }
+
+    #[test]
+    fn zit_dominant_a_build_that_straddles_reconnect_is_not_memoised() {
+        use super::super::memo_build_hook::set_memo_build_hook;
+        use std::sync::Arc;
+
+        let (_dir, writer) = writer("dominant-reconnect-during-compute");
+        add_file(&writer, "core/engine.ts", 40, false);
+        let expected = writer.dominant_file().unwrap();
+        let reader = Arc::new(Store::open_reader(writer.path()).unwrap());
+        let mut reconnect = Some(Arc::clone(&reader));
+        set_memo_build_hook(Some(Box::new(move || {
+            if let Some(reader) = reconnect.take() {
+                reader.reconnect().unwrap();
+            }
+        })));
+        let answer = reader.dominant_file().unwrap();
+        set_memo_build_hook(None);
+        assert_eq!(answer, expected);
+        assert!(reader.dominant_file_memo.lock().unwrap().is_none());
+    }
 }

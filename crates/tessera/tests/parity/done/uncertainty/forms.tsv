@@ -1,9 +1,9 @@
-# The answers the Done 14 check asks (SPEC-codegraph-server rules 49 to 51), read by bin/done-14.sh. One per line,
+# The answers the Done 14 check asks (SPEC-ting-server rules 49 to 51), read by bin/done-14.sh. One per line,
 # tab-separated: <route>	<answer id>	<args...>. The answer is answers/<answer id>.txt, in lib.sh's capture form.
 # route query: <args> is a queries.tsv row's tool and arguments, asked through `tool query` (the queries.tsv routing);
 # route cli: <args> is Tessera's own CLI arguments, through `tool cli`;
-# route call: <args> is an MCP tool name and its JSON arguments, through `tool call`; the token <repo> in the JSON is
-# the clone's path.
+# route call: <args> is an MCP tool's neutral name (suspects) and its JSON arguments, through `tool call`; the token
+# <repo> in the JSON is the clone's path.
 # The answer id's first part names the kind the judges read: explore and cli-explore (text), impact and cli-impact
 # (text, or JSON when the answer is a JSON object), affected (text or JSON alike), suspects (JSON, the reference list
 # of rule 50) and help (a tool's CLI --help; one row per command judge_help_note knows: explore, impact and suspects
@@ -35,7 +35,7 @@ cli	cli-impact/suspect-save-json	impact	save	-f	apps/mootx01/Sources/MootInstall
 cli	affected/outbox-store-depth1-json	affected	packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift	-d	1	-j
 cli	affected/codex-memory	affected	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift
 cli	affected/codex-memory-json	affected	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift	-j
-call	suspects/all-json	codegraph_suspects	{"projectPath":"<repo>","limit":100000,"maxEdgesPerTarget":100000,"format":"json"}
+call	suspects/all-json	suspects	{"projectPath":"<repo>","limit":100000,"maxEdgesPerTarget":100000,"format":"json"}
 cli	help/explore	explore	--help
 cli	help/impact	impact	--help
 cli	help/affected	affected	--help

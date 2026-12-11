@@ -126,6 +126,6 @@ pub(crate) fn build_polymorphic_boundaries(project: &IndexedProject, flow: &Expl
     if notes.is_empty() {
         String::new()
     } else {
-        format!("**Interface dispatch (a named method has many implementations)**\n\n{}\n\n> The method above is dispatched at runtime to one of the listed implementations (a registry / plugin / strategy interface) — there is no single static caller→callee edge; the implementations ARE the continuations. To follow one, run codegraph_explore on a listed target.\n",notes.join("\n"))
+        format!("**Interface dispatch (a named method has many implementations)**\n\n{}\n\n> The method above is dispatched at runtime to one of the listed implementations (a registry / plugin / strategy interface) — there is no single static caller→callee edge; the implementations ARE the continuations. To follow one, run explore on a listed target.\n",notes.join("\n"))
     }
 }

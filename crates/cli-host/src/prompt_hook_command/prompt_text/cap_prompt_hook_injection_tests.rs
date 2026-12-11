@@ -20,7 +20,7 @@ fn zut_short_and_exact_limit_payloads_are_unchanged() {
 fn zut_oversize_payload_has_explore_notice_and_fits_inline() {
     let over = "a".repeat(9_500);
     let out = cap_prompt_hook_injection(&over, PROMPT_HOOK_INJECTION_MAX);
-    assert_eq!(out, format!("{}\n…(truncated; call codegraph_explore for the rest)", "a".repeat(9_000)));
+    assert_eq!(out, format!("{}\n…(truncated; call explore for the rest)", "a".repeat(9_000)));
     assert!(out.encode_utf16().count() < over.encode_utf16().count());
     assert!(out.encode_utf16().count() < CLAUDE_CODE_INLINE_HOOK_OUTPUT_LIMIT);
 }
@@ -28,7 +28,7 @@ fn zut_oversize_payload_has_explore_notice_and_fits_inline() {
 #[test]
 fn zut_cap_counts_utf16_units_and_never_splits_surrogate_pairs() {
     assert_eq!(cap_prompt_hook_injection("a😀b", 4), "a😀b");
-    assert_eq!(cap_prompt_hook_injection("a😀b", 3), "a😀\n…(truncated; call codegraph_explore for the rest)");
-    assert_eq!(cap_prompt_hook_injection("a😀b", 2), "a\n…(truncated; call codegraph_explore for the rest)");
-    assert_eq!(cap_prompt_hook_injection("😀b", 1), "\n…(truncated; call codegraph_explore for the rest)");
+    assert_eq!(cap_prompt_hook_injection("a😀b", 3), "a😀\n…(truncated; call explore for the rest)");
+    assert_eq!(cap_prompt_hook_injection("a😀b", 2), "a\n…(truncated; call explore for the rest)");
+    assert_eq!(cap_prompt_hook_injection("😀b", 1), "\n…(truncated; call explore for the rest)");
 }

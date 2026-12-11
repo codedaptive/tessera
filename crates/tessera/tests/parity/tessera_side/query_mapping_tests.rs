@@ -21,7 +21,7 @@ fn assert_maps(tool: &str, id: &str, mut want: Value) {
     let call = &calls[0];
     assert_eq!(call.cwd, repo, "{tool}/{id}: botlink runs in <dir>");
     assert_eq!(call.home, side_path(&dir.path, "home"), "{tool}/{id}: HOME");
-    assert_eq!(call.state, side_path(&dir.path, "state"), "{tool}/{id}: CODEGRAPH_STATE_DIR");
+    assert_eq!(call.state, side_path(&dir.path, "state"), "{tool}/{id}: CCTING_STATE_DIR");
     want["projectPath"] = json!(repo);
     assert_eq!(botlink_json(call, tool), want, "{tool}/{id}: MCP arguments");
 }

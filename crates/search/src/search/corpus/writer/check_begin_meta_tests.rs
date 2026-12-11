@@ -17,6 +17,7 @@ fn begin() -> SearchMeta {
         base_generation: 4,
         delta_generation: 8,
         store_revision: Some(9),
+        content_basis: true,
     }
 }
 

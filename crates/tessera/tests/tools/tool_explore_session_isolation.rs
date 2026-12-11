@@ -36,10 +36,10 @@ fn rit_aliases_and_subfolders_of_one_project_share_its_history_under_its_resolve
         let root = repo.root();
         let s = session(&engine(), root);
         explore(&s, root, "alphaFlow");
-        let aliased = ask(&s, "codegraph_explore", json!({"projectPath": root.join("src").join(".."), "query": BOTH}));
+        let aliased = ask(&s, "explore", json!({"projectPath": root.join("src").join(".."), "query": BOTH}));
         assert_eq!(pointed_at(&aliased.text), ["src/alpha.ts"], "{}", aliased.text);
         assert!(aliased.text.contains("beta-body") && !aliased.text.contains("alpha-body"), "{}", aliased.text);
-        let inside = ask(&s, "codegraph_explore", json!({"projectPath": root.join("src"), "query": BOTH}));
+        let inside = ask(&s, "explore", json!({"projectPath": root.join("src"), "query": BOTH}));
         assert_eq!(pointed_at(&inside.text).len(), 1, "{}", inside.text);
         let status = snapshot(&s, root);
         assert_eq!(status["projects"].as_array().map(Vec::len), Some(1), "{status}");

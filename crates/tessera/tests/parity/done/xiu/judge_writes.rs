@@ -1,5 +1,5 @@
 //! Done 11's write row: Ting writes no file of the project (SPEC-ting-xiu.md:43), judged on the project tree outside
-//! the index folder `.codegraph/`, whose writes `D-index-writes` reports instead.
+//! the index folder `.ccting/`, whose writes `D-index-writes` reports instead.
 use super::{judged, manifest_changes, XiuAnswers, XiuOwner, XiuVerdict};
 
 /// The digest pairs that bracket only Ting's calls: the read calls, the calls after edit 1, the calls after edit 2.

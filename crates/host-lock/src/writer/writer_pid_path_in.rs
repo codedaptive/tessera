@@ -1,7 +1,7 @@
 //! Where a project's writer lock lives for a request's folder.
 
 use super::writer_pid_path;
-use ::store::location::code_graph_dir_in;
+use ::store::location::index_dir_in;
 use std::path::{Path, PathBuf};
 
 /// `lock_file` of `project_root` in the index folder `folder` names: for a named folder (trimmed, not blank), in that
@@ -13,5 +13,5 @@ pub fn writer_pid_path_in(project_root: &Path, folder: Option<&str>, lock_file: 
         return writer_pid_path(project_root, lock_file);
     };
     let root = std::fs::canonicalize(project_root).unwrap_or_else(|_| project_root.to_path_buf());
-    code_graph_dir_in(&root, Some(name)).join(lock_file)
+    index_dir_in(&root, Some(name)).join(lock_file)
 }

@@ -13,11 +13,16 @@ function index(dir) {
   return tesseraProcess(dir, ['init', '-y', '.'], Number(process.env.PARITY_READY_TIMEOUT_S ?? 1200) * 1000);
 }
 
+// One botlink call of the neutral tool `name`, which is Tessera's own tool name; its answer or failure stands.
+function botlinkCall(dir, name, json) {
+  return tesseraProcess(dir, ['botlink', 'call', name, json]);
+}
+
 function query(dir, tool, tokens) {
   const mapped = tesseraArgs(tool, tokens, dir);
   if (mapped.skip) return { code: 4, stdout: '', stderr: `tessera: skipped: ${mapped.skip}\n` };
   if (mapped.cli) return tesseraProcess(dir, mapped.cli);
-  return tesseraProcess(dir, ['botlink', 'call', tool, JSON.stringify(mapped.arguments)]);
+  return botlinkCall(dir, tool, JSON.stringify(mapped.arguments));
 }
 
 async function run([verb, ...args]) {
@@ -28,7 +33,7 @@ async function run([verb, ...args]) {
     case 'query':
       return query(args[0], args[1], args.slice(2));
     case 'call':
-      return tesseraProcess(args[0], ['botlink', 'call', args[1], args[2]]);
+      return botlinkCall(args[0], args[1], args[2]);
     case 'index':
       return index(args[0]);
     case 'sync':

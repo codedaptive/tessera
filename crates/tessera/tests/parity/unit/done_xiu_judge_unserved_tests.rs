@@ -10,16 +10,16 @@ fn zut_judge_unserved() {
     let mut failed = Vec::new();
     for (case, listed, want) in [
         ("nothing listed", vec![], [("not listed", Fail, ParseCheck), not_listed, not_listed, not_listed, not_listed, not_listed, not_listed]),
-        ("B3 listed", vec!["codegraph_orphaned_by"],
+        ("B3 listed", vec!["orphaned_by"],
             [("not listed", Fail, ParseCheck), not_listed, not_listed, ("src/other.rs::helper orphaned", Pass, OrphanedBy), not_listed, not_listed, not_listed]),
         (
             "A3 and C1 listed, only c1 answered",
-            vec!["codegraph_parse_check", "codegraph_module_path"],
+            vec!["parse_check", "module_path"],
             [("no answer for a3", Fail, ParseCheck), not_listed, not_listed, not_listed, ("crate::shapes", Pass, ModulePath), not_listed, not_listed],
         ),
         (
             "all listed, only c1 and b3 answered",
-            vec!["codegraph_parse_check", "codegraph_references", "codegraph_reachable", "codegraph_orphaned_by", "codegraph_module_path", "codegraph_imports", "codegraph_inline_check"],
+            vec!["parse_check", "references", "reachable", "orphaned_by", "module_path", "imports", "inline_check"],
             [("no answer for a3", Fail, ParseCheck), ("no answer for b1", Fail, References), ("no answer for b2", Fail, Reachable),
              ("src/other.rs::helper orphaned", Pass, OrphanedBy), ("crate::shapes", Pass, ModulePath),
              ("no answer for c2", Fail, Imports), ("no answer for c3", Fail, InlineCheck)],

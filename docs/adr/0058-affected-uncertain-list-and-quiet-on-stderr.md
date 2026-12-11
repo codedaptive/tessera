@@ -6,7 +6,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 49: a new bullet. `affected`'s JSON entries are plain paths, so the
+- `SPEC-ting-server.md`, rule 49: a new bullet. `affected`'s JSON entries are plain paths, so the
   entries rule 49 marks are listed again in `"uncertainTests": ["<path>"]`, beside `affectedTests`. It is left out
   when no entry is marked.
 - Rule 45: a new bullet. A `--quiet` form, which prints only its entries for a pipe, writes them alone on stdout.

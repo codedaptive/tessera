@@ -24,10 +24,10 @@ struct OpensProject;
 
 impl Tool for OpensProject {
     fn name(&self) -> &str {
-        "codegraph_explore"
+        "explore"
     }
     fn definition(&self) -> Value {
-        json!({"name": "codegraph_explore", "description": "Opens.", "inputSchema": {"type": "object", "properties": {"projectPath": {"type": "string"}}}})
+        json!({"name": "explore", "description": "Opens.", "inputSchema": {"type": "object", "properties": {"projectPath": {"type": "string"}}}})
     }
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
         let project = call.projects.open(&call.project_path)?;
@@ -58,9 +58,9 @@ impl Client {
         let mut hello = String::new();
         reader.read_line(&mut hello).unwrap();
         let hello: Value = serde_json::from_str(&hello).unwrap();
-        assert_eq!(hello["codegraph"], json!("test"));
+        assert_eq!(hello["ccting"], json!("test"));
         let mut client = Client { writer, reader };
-        let mine = json!({"codegraph_client": 1, "pid": std::process::id(), "hostPid": null, "launchDir": launch_dir, "focus": focus, "tools": ""});
+        let mine = json!({"ccting_client": 1, "pid": std::process::id(), "hostPid": null, "launchDir": launch_dir, "focus": focus, "tools": ""});
         writeln!(client.writer, "{mine}").unwrap();
         client
     }
@@ -74,7 +74,7 @@ impl Client {
     }
 
     fn explore(&mut self, id: u64, project: &Path) -> Value {
-        let params = json!({"name": "codegraph_explore", "arguments": {"projectPath": project}});
+        let params = json!({"name": "explore", "arguments": {"projectPath": project}});
         let reply = self.request(id, "tools/call", params);
         super::json_text(reply["result"]["content"][0]["text"].as_str().unwrap())
     }
@@ -109,9 +109,9 @@ fn maintenance_record_is_absent_from_machine_server_answers() {
     client.writer.set_read_timeout(Some(Duration::from_secs(60))).unwrap();
     let init = client.request(1, "initialize", json!({"protocolVersion":"2025-11-25", "capabilities":{}, "clientInfo":{"name":"test","version":"0"}}));
     let list = client.request(2, "tools/list", json!({}));
-    let call = client.request(3, "tools/call", json!({"name":"codegraph_explore", "arguments":{"projectPath":repo}}));
-    assert_eq!(init["result"]["serverInfo"]["name"], json!("codegraph"));
-    assert_eq!(list["result"]["tools"][0]["name"], json!("codegraph_explore"));
+    let call = client.request(3, "tools/call", json!({"name":"explore", "arguments":{"projectPath":repo}}));
+    assert_eq!(init["result"]["serverInfo"]["name"], json!("ccting"));
+    assert_eq!(list["result"]["tools"][0]["name"], json!("explore"));
     assert_eq!(call["result"]["isError"], Value::Null);
     assert!(call["result"]["content"][0]["text"].is_string());
     for answer in [init, list, call] {
@@ -159,7 +159,7 @@ fn an_idle_project_closes_and_a_released_one_closes_at_once() {
     );
     client.explore(2, &repo);
     assert_eq!(daemon.engine.projects.roots().len(), 1);
-    let released = client.request(3, "codegraph/releaseProject", json!({"root": repo}));
+    let released = client.request(3, "ccting/releaseProject", json!({"root": repo}));
     assert_eq!(released["result"], json!({"released": true}));
     assert!(daemon.engine.projects.roots().is_empty());
     daemon.stop();

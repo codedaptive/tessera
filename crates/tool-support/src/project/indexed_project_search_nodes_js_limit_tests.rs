@@ -9,6 +9,7 @@ use std::time::{Duration, SystemTime};
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
+use ::search::search::corpus::search_sidecar_path;
 use ::search::search::rank::SearchResult;
 
 use super::indexed_project_deprioritized_paths_tests::deprioritized_loss;
@@ -138,7 +139,8 @@ fn wide(label: &str, sidecar: bool) -> TestProject {
     ];
     let project = TestProject::with_rows(label, &rows, &[], &files, sidecar);
     if !sidecar {
-        std::fs::write(project.root().join(".codegraph/tessera-search.db"), b"not sqlite").unwrap();
+        let db = project.root().join(::store::location::DEFAULT_INDEX_DIR).join(::store::location::DATABASE_FILENAME);
+        std::fs::write(search_sidecar_path(&db), b"not sqlite").unwrap();
     }
     project
 }
@@ -284,9 +286,10 @@ fn usage_project(label: &str) -> TestProject {
     TestProject::with_rows(label, &rows, &[], &files, true)
 }
 
-/// Write `codegraph.json` under `root` with its mtime at `secs` after the epoch, so a reload is seen without a sleep.
+/// Write `ccting.json` under `root`, its mtime at `secs` after the epoch, so a reload is seen
+/// without a sleep.
 fn write_config(root: &Path, body: &str, secs: u64) {
-    let path = root.join("codegraph.json");
+    let path = root.join(::source_files::PROJECT_CONFIG_FILENAME);
     std::fs::write(&path, body).unwrap();
     let mtime = SystemTime::UNIX_EPOCH + Duration::from_secs(secs);
     std::fs::OpenOptions::new()

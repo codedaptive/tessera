@@ -1,5 +1,5 @@
 //! `<program> parse-check <path>`: whether stdin's text parses as the file at `<path>` would
-//! (`codegraph_parse_check`).
+//! (`parse_check`).
 //!
 //! Owed no unit test for its server answers: the integration test `zit_xiu_parse_check_reports_stdin_content` in
 //! crates/tessera/tests/cli/xiu_commands.rs runs them.
@@ -9,6 +9,7 @@ use super::parse_xiu_cli_args::parse_xiu_cli_args;
 use super::render_parse_check_text::render_parse_check_text;
 use super::write_xiu_answer::write_xiu_answer;
 use super::xiu_form::XiuForm;
+use super::xiu_help::xiu_help;
 use ::cli_support::Glyphs;
 use ::shared::git::resolve_path;
 use serde_json::{Map, Value};
@@ -17,7 +18,7 @@ use std::path::Path;
 
 const FORM: XiuForm = XiuForm {
     command: "parse-check",
-    tool: "codegraph_parse_check",
+    tool: "parse_check",
     operands: &["path"],
     variadic: false,
     tool_args,
@@ -30,9 +31,11 @@ fn tool_args(operands: &[String]) -> Map<String, Value> {
 }
 
 /// Runs `parse-check` on `args` (the words after the command) from `cwd` and returns the exit code. A refusal of
-/// the arguments is its one `error:` line on `err`, exit 1, before stdin is read. Then all of stdin is read and
+/// the arguments is its one `error:` line on `err`, exit 1, before stdin is read. A `-h, --help` read as a switch
+/// writes parse-check's help on `out` (`xiu_help`), exit 0, also before stdin is read; a failed write is
+/// `✗ parse-check failed: <error>` on `err`, exit 1. Otherwise all of stdin is read and
 /// decoded as UTF-8, invalid bytes as U+FFFD; a failed read is `✗ cannot read stdin: <error>` on `err`, exit 1.
-/// Both come before any server contact. The machine server then answers `codegraph_parse_check` with the path and
+/// Both come before any server contact. The machine server then answers `parse_check` with the path and
 /// that text as `content`, for `--path` (default `cwd`), with the nearest initialized index at or above it picked
 /// as the root (`ask_tool_form`; none there is its no-index line); a failed call is
 /// its `✗` line on `err`, exit 1. `write_xiu_answer` writes the answer, its text form prefixed with the path as
@@ -52,6 +55,9 @@ pub fn parse_check_command(
             return 1;
         }
     };
+    if parsed.help {
+        return xiu_help(FORM.command, out, err);
+    }
     let mut bytes = Vec::new();
     if let Err(error) = stdin.read_to_end(&mut bytes) {
         let _ = writeln!(err, "✗ cannot read stdin: {error}");

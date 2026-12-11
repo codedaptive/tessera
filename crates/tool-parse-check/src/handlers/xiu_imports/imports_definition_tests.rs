@@ -5,7 +5,7 @@ use serde_json::json;
 fn zut_imports_definition() {
     let definition = imports_definition();
     let rows = [
-        ("/name", json!("codegraph_imports")),
+        ("/name", json!("imports")),
         ("/inputSchema/required", json!(["file"])),
         ("/inputSchema/properties/file/type", json!("string")),
         ("/inputSchema/properties/projectPath/type", json!("string")),

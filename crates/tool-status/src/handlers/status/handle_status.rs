@@ -1,4 +1,4 @@
-//! `handle_status`: answer `codegraph_status`.
+//! `handle_status`: answer `status`.
 
 use serde_json::{Map, Value};
 

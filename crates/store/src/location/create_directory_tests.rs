@@ -1,17 +1,16 @@
 //! Creation reuses incomplete directories and leaves databases and custom ignores alone.
 
-use super::{code_graph_dir, create_directory, database_path};
+use super::{create_directory, database_path, index_dir};
 use crate::test_dir::TestDir;
 
 #[test]
 fn creates_the_directory_and_gitignore_but_not_a_database() {
     let root = TestDir::new("create-directory");
     create_directory(root.path()).unwrap();
-    let dir = code_graph_dir(root.path());
+    let dir = index_dir(root.path());
     assert!(dir.is_dir());
     let text = std::fs::read_to_string(dir.join(".gitignore")).unwrap();
     assert!(text.lines().any(|line| line == "*"));
-    assert!(text.lines().any(|line| line == "!.gitignore"));
     assert!(!database_path(root.path()).exists());
     create_directory(root.path()).unwrap();
 }
@@ -19,7 +18,7 @@ fn creates_the_directory_and_gitignore_but_not_a_database() {
 #[test]
 fn incomplete_directories_are_reusable_and_ignore_writes_are_best_effort() {
     let root = TestDir::new("create-incomplete");
-    let dir = code_graph_dir(root.path());
+    let dir = index_dir(root.path());
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(database_path(root.path()), b"").unwrap();
     let ignore = dir.join(".gitignore");
@@ -36,7 +35,7 @@ fn incomplete_directories_are_reusable_and_ignore_writes_are_best_effort() {
 }
 
 mod integration {
-    use super::super::{code_graph_dir, create_directory, database_path};
+    use super::super::{create_directory, database_path, index_dir};
     use crate::test_dir::TestDir;
     use crate::Store;
 
@@ -44,12 +43,12 @@ mod integration {
     fn zit_refuses_initialized_projects_before_touching_the_gitignore() {
         let root = TestDir::new("create-refuse");
         let store = Store::open_writer(&database_path(root.path())).unwrap();
-        let ignore = code_graph_dir(root.path()).join(".gitignore");
+        let ignore = index_dir(root.path()).join(".gitignore");
         let error = create_directory(root.path()).unwrap_err();
         assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
         assert_eq!(
             error.to_string(),
-            format!("CodeGraph already initialized in {}", root.path().display())
+            format!("Ting already initialized in {}", root.path().display())
         );
         assert!(!ignore.exists());
         drop(store);

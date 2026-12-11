@@ -15,6 +15,7 @@ mod explore_reads;
 mod failed_commit;
 mod failed_reference_layout;
 mod find_indexed_subproject_roots_in;
+mod index_folder_git_status;
 mod index_plans;
 mod index_state;
 mod kit_contract;

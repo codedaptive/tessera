@@ -1,8 +1,8 @@
 //! `<program> symbol`, `<program> symbols-in`, `<program> changed`, `<program> references`, `<program> reachable`,
 //! `<program> orphaned-by`, `<program> module-path`, `<program> imports`, `<program> inline-check` and
-//! `<program> parse-check`: the CLI forms of the Xiu tools `codegraph_symbol`, `codegraph_symbols_in`,
-//! `codegraph_changed`, `codegraph_references`, `codegraph_reachable`, `codegraph_orphaned_by`,
-//! `codegraph_module_path`, `codegraph_imports`, `codegraph_inline_check` and `codegraph_parse_check`, each a
+//! `<program> parse-check`: the CLI forms of the Xiu tools `symbol`, `symbols_in`,
+//! `changed`, `references`, `reachable`, `orphaned_by`,
+//! `module_path`, `imports`, `inline_check` and `parse_check`, each a
 //! `XiuForm`. `xiu_command` runs all but `parse-check`; `parse_check_command` runs its own, as it also reads stdin.
 
 mod answer_span;
@@ -34,6 +34,7 @@ mod xiu_cli_args;
 mod xiu_command;
 mod xiu_files_text;
 mod xiu_form;
+mod xiu_help;
 mod xiu_state_lines;
 pub use changed_command::changed_command;
 pub use imports_command::imports_command;
@@ -97,5 +98,7 @@ mod symbols_in_command_tests;
 mod write_xiu_answer_tests;
 #[cfg(test)]
 mod xiu_files_text_tests;
+#[cfg(test)]
+mod xiu_help_tests;
 #[cfg(test)]
 mod xiu_state_lines_tests;

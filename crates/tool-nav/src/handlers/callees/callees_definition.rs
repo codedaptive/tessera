@@ -1,4 +1,4 @@
-//! `callees_definition`: the MCP definition of `codegraph_callees`.
+//! `callees_definition`: the MCP definition of `callees`.
 
 use serde_json::{json, Value};
 
@@ -9,8 +9,8 @@ use ::tool_support::handlers::read_only_annotations::read_only_annotations;
 /// `limit`, `projectPath`, in the fork's order, `symbol` required) and the read-only annotations.
 pub fn callees_definition() -> Value {
     json!({
-        "name": "codegraph_callees",
-        "description": "List functions that <symbol> calls. For the full flow, use codegraph_explore.",
+        "name": "callees",
+        "description": "List functions that <symbol> calls. For the full flow, use explore.",
         "inputSchema": {
             "type": "object",
             "properties": {

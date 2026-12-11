@@ -18,7 +18,7 @@ use ::shared::Severity;
 
 /// Extracts `source` with the walker, or `Err(KernelError::Cancelled)` once `cancel` is set: it is checked after
 /// pre-parse, by the parser's progress callback, before each node visit, and before each reference flush. Every
-/// node it creates carries `updated_at`, and `value_refs` (the `CODEGRAPH_VALUE_REFS` switch) gates same-file value
+/// node it creates carries `updated_at`, and `value_refs` (the `CCTING_VALUE_REFS` switch) gates same-file value
 /// references; the caller supplies both. `parse_timeout_ms` is the base parse timeout: given one, the parse gets the
 /// fork's budget, `resolve_parse_budget_ms(base, utf16_len)` of the pre-parsed text, and a parse that runs past it
 /// returns the fork's timeout answer, `parse_timeout_result` with `duration_ms` 0.0 (one `parse_error`, "Parse timed

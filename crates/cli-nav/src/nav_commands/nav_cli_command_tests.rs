@@ -1,4 +1,4 @@
-//! `NavCliCommand` as the server runs it: a `codegraph/cliCommand` request answered from an open-project table that
+//! `NavCliCommand` as the server runs it: a `ccting/cliCommand` request answered from an open-project table that
 //! opens indexes as the server's does (`open_indexed_project`, and `open_indexed_project_in` for a request naming
 //! another data folder). `serve` is the harness the commands' own tests use for answers over a real index;
 //! `request_with_projects` lets consecutive requests share a table.
@@ -23,7 +23,7 @@ pub(in crate::nav_commands) mod integration {
     }
 
     /// `command args` answered from the index at `root` in the data folder `folder` (the request's raw
-    /// `CODEGRAPH_DIR`), in `glyphs`: status, stdout, stderr.
+    /// `CCTING_DIR`), in `glyphs`: status, stdout, stderr.
     fn request(command: &str, args: &[&str], root: &Path, folder: Option<&str>, glyphs: Value) -> (i32, String, String) {
         request_with_projects(command, args, root, folder, glyphs, projects())
     }
@@ -62,7 +62,7 @@ pub(in crate::nav_commands) mod integration {
             ("cycles", &["--bogus"][..], project.root(), None, 1, "", "error: unknown option '--bogus'\n"),
             // The object's first member is the listing from a settled read, complete or incomplete.
             ("files", &["--json"][..], project.root(), None, 0, "{\n  \"files\": [\n    {\n", ""),
-            ("cycles", &[][..], none.path.as_path(), None, 1, "", "✗ cycles failed: Could not open the CodeGraph database at "),
+            ("cycles", &[][..], none.path.as_path(), None, 1, "", "✗ cycles failed: Could not open the Ting database at "),
             ("callers", &["x"][..], project.root(), Some(json!("plain")), 1, "", "callers failed: the request's glyphs are not a glyph choice: "),
         ] {
             let (status, stdout, stderr) = match glyphs {
@@ -80,9 +80,11 @@ pub(in crate::nav_commands) mod integration {
         let project = TestProject::new("nav-cli-graph-error", &[("src/a.ts", Language::Typescript, 2)], false);
         let projects = projects();
         let handle = projects.open_in(project.root(), None).unwrap();
-        ::tool_support::project::with_indexed_project(handle.as_ref(), |p| {
-            p.graph().record_error(::store::StoreError::ReadOnly);
-        }).unwrap();
+        // Seeded straight on the cached project, outside the seam, so the error is still pending when `node` runs.
+        let cached = ::server_core::projects::project_as_any(handle.as_ref())
+            .downcast_ref::<::tool_support::project::IndexedProject>()
+            .unwrap();
+        cached.graph().record_error(::store::StoreError::ReadOnly);
         let glyphs = serde_json::to_value(GlyphChoice::of(&UNICODE_GLYPHS)).unwrap();
         let (status, _, stderr) = request_with_projects(
             "node", &["--file", "src/a.ts", "--symbols-only", "--json"], project.root(), None, glyphs.clone(), projects.clone(),
@@ -97,15 +99,15 @@ pub(in crate::nav_commands) mod integration {
     }
 
     /// With the project's only index in `.custom`, a request naming `.custom` (spec rule 39) answers from it, and
-    /// one naming no folder looks in `.codegraph`, where there is none.
+    /// one naming no folder looks in the default folder, where there is none.
     #[test]
     fn zit_the_server_opens_the_index_in_the_requests_folder() {
         let project = TestProject::new("nav-cli-command-folder", &[("src/a.ts", Language::Typescript, 2)], false);
-        std::fs::rename(project.root().join(".codegraph"), project.root().join(".custom")).unwrap();
+        std::fs::rename(project.root().join(::store::location::DEFAULT_INDEX_DIR), project.root().join(".custom")).unwrap();
         let unicode = serde_json::to_value(GlyphChoice::of(&UNICODE_GLYPHS)).unwrap();
         for (folder, code, out, err) in [
             (Some(".custom"), 0, "✓ No circular imports found\n", ""),
-            (None, 1, "", "✗ cycles failed: Could not open the CodeGraph database at "),
+            (None, 1, "", "✗ cycles failed: Could not open the Ting database at "),
         ] {
             let (status, stdout, stderr) = request("cycles", &[], project.root(), folder, unicode.clone());
             assert_eq!(status, code, "{folder:?}: {stderr}");

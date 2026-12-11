@@ -1,4 +1,4 @@
-//! `orphans_tool_args`: the parsed `<program> orphans` options as `codegraph_orphans`' arguments (fork
+//! `orphans_tool_args`: the parsed `<program> orphans` options as `orphans`' arguments (fork
 //! orphans/extension.ts:57).
 
 use super::orphans_cli_args::OrphansCliArgs;

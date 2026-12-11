@@ -13,13 +13,13 @@ Not part of this mission: the later Swift port, which will share the same parsin
 - **Team:** team-tessera. team-codegraph keeps maintaining the TypeScript CodeGraph fork.
 - **Repo:** `codedaptive/tessera`.
 - **License:** MIT, as upstream CodeGraph. Security reports go to security@codedaptive.com.
-- **Built with** the current TypeScript CodeGraph fork, once it meets `SPEC-codegraph-server-2026-10-30.md` and has the placement report.
+- **Built with** the current TypeScript CodeGraph fork, once it meets `SPEC-ting-server.md` and has the placement report.
 
 ## Names
 
 - The product is Ting. Its command is `ccting`, as Code Chi Ting's charter and the Xiu contract name it.
 - `ccting` is the binary's one name. Install places no link, and the command has no second name (`SPEC-install-2026-11-18.md`, items 1 and 4).
-- The MCP tool names (`codegraph_*`) do not change.
+- Ting is its own MCP server, `ccting`, and never answers under CodeGraph's name (server spec, "Ting's own name"). CodeGraph is credited as its origin in the README and `NOTICE`.
 
 ## How the code is written
 
@@ -39,8 +39,8 @@ An edit rebuilds its own crate and the crates above it, never the rest, and each
 1. **The TypeScript fork, at a pinned release.** The reference is codegraph-hub 1.6.2-sm.12, commit `4fdda779` of the fork. It moves to a later release only when this line changes, so the target never moves under a run. When the fork is abandoned (upstream has taken our fixes, or Ting alone is used), the reference becomes upstream's official release.
    - the same MCP tools and CLI commands, `cycles` and `implementations` included;
    - **on the core answers, the same results or better:** where a name is defined, what calls it, what it calls, and what a change reaches (Done, item 1). The fork is the validation test for these four. What the fork does beyond them, its output text included, is not a requirement;
-   - our additions: grep, blast, orphans, suspects, `--fresh`, the worktree lifecycle, and botLink, the one-shot command path for cloud sandbox agents that cannot hold an MCP connection (`SPEC-codegraph-server-2026-10-30.md`, rule 23);
-   - the server spec, `SPEC-codegraph-server-2026-10-30.md`.
+   - our additions: grep, blast, orphans, suspects, `--fresh`, the worktree lifecycle, and botLink, the one-shot command path for cloud sandbox agents that cannot hold an MCP connection (`SPEC-ting-server.md`, rule 23);
+   - the server spec, `SPEC-ting-server.md`.
    - **On the core answers, the fork's code decides behaviour.** What the fork answers, Ting answers, odd edges included, unless a check for correct answers shows Ting's answer is better. What must match is the fork's answers, not its mechanisms.
    - Where another requirement of this mission (the pinned kernel, the Moot Kits, the charter) cannot be met by copying the fork, Ting takes the route that keeps the fork's answers. The difference is recorded: in `docs/MOOT-KIT-ISSUES.md` for a Kit, or as a known difference (Done, item 1).
 2. **Languages:** everything CodeGraph supports, all of it before Ting replaces the fork.
@@ -75,7 +75,7 @@ An edit rebuilds its own crate and the crates above it, never the rest, and each
 - **Shallow kits** (Bob, 2026-11-17; `~/dev_docs/forge-design/13-TO-TOOLS-deep-modules.md`, section "Tessera"). A kit is a crate or a package. Ting reports, per kit, each exported symbol and the other kits that use it, and names one that no other kit uses. It also reports each kit's count of exported symbols beside the count used by another kit, so a kit's interface can be watched over time. Ting reports; it judges nothing and refuses nothing. It stays outside Done, which is the note's default (`:53`).
 - **What a test reaches** (Bob, 2026-11-17, #12831 and #12916; the same note, section "The tests of a deep kit"). For a test, Ting reports whether the code it reaches touches git, a file, a process, the clock, the network or the environment. It follows the calls into other kits, and for each kit reached it says whether the test used only what that kit exports. Bob approved "pure" as the line between a ZUT and a ZIT, and ruled that a ZUT may also use the pure exports of a kit below its own; this is the fact a script needs to check both. Ting reports; it sorts no test. It stays outside Done: Done is a closed list, only Bob adds to it, and he has not added this.
 - **Install** (Bob, 2026-11-18). `ccting install` and `ccting uninstall`, on the contract Ting, Mortar and Temperare share, modelled on `mootx01 install`: `SPEC-install-2026-11-18.md`. It replaces the fork's installer. It stays outside Done.
-- **Tokens saved** (Bob, 2026-11-20). Every answer that replaces reading opens with an estimate of the tokens it saved: `SPEC-codegraph-server-2026-10-30.md`, rules 24 to 31. It is a milestone after Done.
+- **Tokens saved** (Bob, 2026-11-20). Every answer that replaces reading opens with an estimate of the tokens it saved: `SPEC-ting-server.md`, rules 24 to 31. It is a milestone after Done.
 - **Three reports from pstack** (Bob, 2026-11-20, #15236: "These need to be converted to instructions to the teams"; `~/dev_docs/forge-design/22-TO-TESSERA-pstack.md`, items T6 to T8; the techniques are in `16-PSTACK-techniques.md`). Each is a report: Ting judges nothing. They stay outside Done.
   - **T6, where a symbol leaves the call graph.** An answer about what a change reaches (`impact`, `blast`) also marks the places a caller list cannot follow: the symbol is serialized, named in a query string, crosses a foreign-function boundary, or is read from the environment or a flag. Done when the reach of a symbol lists these marks beside its callers, as places to look and not as the whole reach. It is the same kind of mark as "What a test reaches" asks for. The marks are a section of their own after the callers, one line per mark with its file, line and kind, and the section names the languages it has no rules for. The callers above it stay equal to the fork's; the section is one known difference.
   - **T7, a symbol's history.** For one symbol, the changes that touched it, oldest first, with what each change said. Done when one question returns a symbol's changes and says where the history has a gap. What a change said is not always the reason for it, and the answer does not claim it is. It is a new command and MCP tool, and it reads through the version-control seam (server spec, rule 19).

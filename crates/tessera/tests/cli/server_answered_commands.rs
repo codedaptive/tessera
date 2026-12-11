@@ -9,6 +9,7 @@ use crate::index_state_masked::masked;
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use crate::cli_server::Server;
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use std::io::Write;
 use std::path::Path;
 use std::process::{Output, Stdio};
@@ -86,12 +87,12 @@ fn zit_context_affected_and_grep_are_answered_by_the_server_from_the_index_it_pi
         assert_eq!(text(&run(&server, cwd, args, "")), (Some(0), from_root.clone(), String::new()), "{args:?}");
     }
     // `-p src` names `src` itself, resolved from the working directory: the index above it is not walked up to.
-    let no_index_at_src = format!("✗ no codegraph index at {} — run {} init there first\n", nested.display(), ::shared::PROGRAM_NAME);
+    let no_index_at_src = format!("✗ no Ting index at {} — run {} init there first\n", nested.display(), ::shared::PROGRAM_NAME);
     assert_eq!(text(&run(&server, &root, &["grep", "TOKEN", "-p", "src"], "")), (Some(1), String::new(), no_index_at_src));
 }
 
 /// From a folder with no initialized index at or above it, each command prints its not-initialized line and exits
-/// 1, whether the folder has no `.codegraph` folder or one whose index file holds no index.
+/// 1, whether the folder has no index folder or one whose index file holds no index.
 #[test]
 fn zit_without_an_initialized_index_each_command_says_so() {
     let _slot = process_slot(false);
@@ -101,8 +102,8 @@ fn zit_without_an_initialized_index_each_command_says_so() {
         std::fs::create_dir(&empty).unwrap();
         if index_file {
             // An index file the server's schema check finds holds no initialized index.
-            std::fs::create_dir(empty.join(".codegraph")).unwrap();
-            std::fs::write(empty.join(".codegraph/tessera.db"), "").unwrap();
+            std::fs::create_dir(empty.join(DEFAULT_INDEX_DIR)).unwrap();
+            std::fs::write(empty.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME), "").unwrap();
         }
         said_uninitialized(&Server::new(fixture.dir.join("state")), &empty, index_file);
     }
@@ -115,13 +116,13 @@ fn said_uninitialized(server: &Server, empty: &Path, index_file: bool) {
     let path = empty.to_str().unwrap();
     let path_eq = format!("--path={path}");
     let err = ::cli_support::UNICODE_GLYPHS.err;
-    let not_initialized = format!("{err} CodeGraph not initialized in {path}\n");
+    let not_initialized = format!("{err} Ting not initialized in {path}\n");
     let node_unavailable = format!(
-        "{err} CodeGraph isn't available here — no .codegraph/ index exists in {path}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable CodeGraph with '{program} init'.)\n",
+        "{err} Ting isn't available here — no {DEFAULT_INDEX_DIR}/ index exists in {path}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Ting with '{program} init'.)\n",
         program = ::shared::PROGRAM_NAME
     );
-    let no_index = format!("✗ no codegraph index at or above {path} — run {} init in the project first\n", ::shared::PROGRAM_NAME);
-    let no_index_at = format!("✗ no codegraph index at {path} — run {} init there first\n", ::shared::PROGRAM_NAME);
+    let no_index = format!("✗ no Ting index at or above {path} — run {} init in the project first\n", ::shared::PROGRAM_NAME);
+    let no_index_at = format!("✗ no Ting index at {path} — run {} init there first\n", ::shared::PROGRAM_NAME);
     let mut rows: Vec<(&Path, Vec<&str>, &str, &String)> = vec![
         (empty, vec!["checkpoint"], "", &not_initialized),
         (empty, vec!["context", "some", "task"], "", &not_initialized),

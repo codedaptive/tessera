@@ -71,7 +71,7 @@ impl<'a> JobMark<'a> {
 
     /// Whether `open` found the index's own completion (the top layer's on an overlay handle) not complete: the sync
     /// finishes a job cut short (or never finished), so the commit and dirty set it records are not a finished
-    /// state's.
+    /// state's, and `run_sync` rebuilds the search sidecar from the store in place of sending the sync's batch when the sync succeeds.
     pub(super) fn resumes(&self) -> bool {
         self.resumes
     }

@@ -1,4 +1,4 @@
-use super::session_builder_support_tests::{assert_no_codegraph_dir, ensures, fresh, marker, marker_in};
+use super::session_builder_support_tests::{assert_no_data_dir_env, ensures, fresh, marker, marker_in};
 use super::Session;
 use crate::builder::test_builder::RecordingBuilder;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
@@ -6,6 +6,7 @@ use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, ToolRegistry};
 use ::shared::test_repo::TempDir;
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -78,7 +79,7 @@ fn session(control: bool) -> (Session, Arc<AtomicUsize>) {
 }
 
 fn reply(session: &Session, params: Value) -> Value {
-    let request = json!({"jsonrpc": "2.0", "id": 9, "method": "codegraph/cliCommand", "params": params});
+    let request = json!({"jsonrpc": "2.0", "id": 9, "method": "ccting/cliCommand", "params": params});
     serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap()
 }
 
@@ -87,7 +88,7 @@ mod integration {
 
     #[test]
     fn zit_cli_command() {
-        assert_no_codegraph_dir();
+        assert_no_data_dir_env();
         let index = TempDir::new("cli-command-index");
         marker(&index.path);
         let bare = TempDir::new("cli-command-bare");
@@ -99,7 +100,7 @@ mod integration {
         let (refused, calls) = session(false);
         assert_eq!(
             reply(&refused, request("callers", root))["error"],
-            json!({"code": -32600, "message": "codegraph/cliCommand is only for the codegraph CLI"})
+            json!({"code": -32600, "message": "ccting/cliCommand is only for the ccting CLI"})
         );
 
         let (control, control_calls) = session(true);
@@ -118,7 +119,7 @@ mod integration {
         assert!(invalid.starts_with("Invalid params: "), "{invalid}");
         assert_eq!(
             reply(&control, request("callers", bare_root))["error"],
-            json!({"code": -32602, "message": format!("CodeGraph not initialized in {bare_root}"),
+            json!({"code": -32602, "message": format!("Ting not initialized in {bare_root}"),
                    "data": {"errorName": "notInitialized"}})
         );
         assert_eq!(control_calls.load(Ordering::SeqCst) + calls.load(Ordering::SeqCst), 0);
@@ -134,15 +135,15 @@ mod integration {
     /// own index file holds no index (0 bytes); with `startIsRoot`, `start` itself or not initialized.
     #[test]
     fn zit_cli_command_picks_the_root_from_its_start() {
-        assert_no_codegraph_dir();
+        assert_no_data_dir_env();
         let index = TempDir::new("cli-command-walk");
         marker(&index.path);
         let sub = index.path.join("sub");
-        std::fs::create_dir_all(sub.join(".codegraph")).unwrap();
-        std::fs::write(sub.join(".codegraph/tessera.db"), "").unwrap();
+        std::fs::create_dir_all(sub.join(DEFAULT_INDEX_DIR)).unwrap();
+        std::fs::write(sub.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME), "").unwrap();
         let (root, sub_path) = (index.path.to_str().unwrap(), sub.to_str().unwrap());
         let (control, _) = session(true);
-        let not_initialized = json!({"code": -32602, "message": format!("CodeGraph not initialized in {sub_path}"),
+        let not_initialized = json!({"code": -32602, "message": format!("Ting not initialized in {sub_path}"),
                                      "data": {"errorName": "notInitialized"}});
         let rows = [
             ("walk from sub", sub_path, false, Some(root)),
@@ -164,7 +165,7 @@ mod integration {
     /// root already open and held, with no rebuild fence, is not asked again.
     #[test]
     fn zit_cli_command_has_the_builder_hold_the_picked_root() {
-        assert_no_codegraph_dir();
+        assert_no_data_dir_env();
         let index = TempDir::new("cli-command-ensure");
         marker(&index.path);
         let root = index.path.to_str().unwrap();
@@ -200,7 +201,7 @@ mod integration {
     /// command's root is its start. Either way the command gets a fresh-sync handle, whatever the folder.
     #[test]
     fn zit_cli_command_that_picks_its_own_index_is_given_its_root() {
-        assert_no_codegraph_dir();
+        assert_no_data_dir_env();
         let start = TempDir::new("cli-command-own-start");
         let indexed = TempDir::new("cli-command-own-indexed");
         marker(&indexed.path);
@@ -237,13 +238,13 @@ mod integration {
         }
     }
 
-    /// A request naming a data folder picks the nearest root whose index is in that folder, past a `.codegraph`
+    /// A request naming a data folder picks the nearest root whose index is in that folder, past a `.ccting`
     /// index nearer its start; that root is held under its own anchor in that folder (keyed `.custom`) and the
-    /// command gets a fresh-sync handle. Without a folder, the `.codegraph` index is picked and held in the server's
+    /// command gets a fresh-sync handle. Without a folder, the `.ccting` index is picked and held in the server's
     /// own folder (keyed None).
     #[test]
     fn zit_cli_command_picks_the_root_in_the_requests_folder() {
-        assert_no_codegraph_dir();
+        assert_no_data_dir_env();
         let index = TempDir::new("cli-command-folder");
         marker_in(&index.path, ".custom");
         let sub = index.path.join("sub");

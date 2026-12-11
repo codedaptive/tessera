@@ -1,4 +1,6 @@
-//! `handle_node_js_offset`: answer `codegraph_node` with the offset given as a JavaScript number.
+//! `handle_node_js_offset`: answer `node` with the offset given as a JavaScript number.
+
+use std::cell::RefCell;
 
 use serde_json::{Map, Value};
 
@@ -18,5 +20,5 @@ pub fn handle_node_js_offset(
     offset: Option<f64>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {
-    node_answer(project, args, offset, None)
+    node_answer(project, args, offset, None, &RefCell::default())
 }

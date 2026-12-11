@@ -36,8 +36,8 @@ function pidOf(role) {
   }
 }
 
-// The tessera.db paths the server or the builder process holds open, from `lsof -Fn` name fields (fork.sh does the
-// same). A role other than those two is a usage error (exit 2), answered here so it never reaches tessera.sh.
+// The index db paths (ccting.db) the server or the builder process holds open, from `lsof -Fn` name fields (fork.sh
+// does the same). A role other than those two is a usage error (exit 2), answered here so it never reaches tessera.sh.
 function openDbs(role = 'server') {
   if (role !== 'server' && role !== 'builder') {
     return { code: 2, stdout: '', stderr: 'tessera: open-dbs takes server or builder\n' };
@@ -45,7 +45,9 @@ function openDbs(role = 'server') {
   const pid = pidOf(role);
   if (pid === null) return done('');
   const listed = spawnSync('lsof', ['-p', String(pid), '-Fn'], { encoding: 'utf8' }).stdout ?? '';
-  const paths = listed.split('\n').filter((line) => line.startsWith('n') && line.endsWith('/tessera.db'));
+  const paths = listed
+    .split('\n')
+    .filter((line) => line.startsWith('n') && line.endsWith('/ccting.db'));
   return done([...new Set(paths.map((line) => line.slice(1)))].sort().map((path) => `${path}\n`).join(''));
 }
 

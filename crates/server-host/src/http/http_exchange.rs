@@ -39,7 +39,7 @@ pub fn http_exchange(
         HttpReadError::Io(error) => error,
         other => io::Error::new(
             io::ErrorKind::InvalidData,
-            format!("the Tessera server's reply is not a valid HTTP response ({other:?})"),
+            format!("the Ting server's reply is not a valid HTTP response ({other:?})"),
         ),
     })
 }

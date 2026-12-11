@@ -4,18 +4,23 @@ use super::name_substring_index::NameSubstringIndex;
 use crate::Store;
 use crate::StoreError;
 use persistence_kit::{Column, StoragePredicate, TypedValue};
+use std::sync::PoisonError;
 
 /// PersistenceKit exposes no EXPLAIN. A name-free projection with unindexed updated_at prevents covering scans,
 /// as nodes.* does. With only a kind constraint, the native order is checked against both supported orders.
 /// LIKE's leading wildcard and NOT LIKE do not supply index bounds; the full-row oracle tests pin this choice
 /// for single/multiple/duplicate/all supported kind shapes under both table and kind-index statistics.
 /// The SQL fallback has no LIMIT or ORDER BY, so neither limit nor exclude-prefix adds a scan-order shape.
+/// The orders lock is held only to look up or insert a shape, never across the calibration query. Two readers
+/// that calibrate one shape at once on the same index run the same query and the first insert is kept; a commit
+/// between them is caught by the caller's revision re-check, which retries.
 pub(super) fn name_substring_scan_order(
     store: &Store,
-    index: &mut NameSubstringIndex,
+    index: &NameSubstringIndex,
     kinds: &[String],
 ) -> Result<Option<bool>, StoreError> {
-    if let Some(order) = index.orders.get(kinds) {
+    let orders = || index.orders.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(order) = orders().get(kinds) {
         return Ok(*order);
     }
     let predicate = StoragePredicate::In(
@@ -56,6 +61,5 @@ pub(super) fn name_substring_scan_order(
             .then_some(false)
     });
     // A different plan is not guessed: this shape continues through SQL.
-    index.orders.insert(kinds.to_vec(), order);
-    Ok(order)
+    Ok(*orders().entry(kinds.to_vec()).or_insert(order))
 }

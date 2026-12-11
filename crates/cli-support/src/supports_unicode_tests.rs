@@ -18,21 +18,21 @@ fn unicode_off_windows_except_on_the_linux_console() {
 
 #[test]
 fn the_escape_hatches_win_and_ascii_beats_unicode() {
-    assert!(!supports_unicode(&env(&[("CODEGRAPH_ASCII", "1")]), false));
+    assert!(!supports_unicode(&env(&[("CCTING_ASCII", "1")]), false));
     assert!(supports_unicode(
-        &env(&[("CODEGRAPH_UNICODE", "1"), ("TERM", "linux")]),
+        &env(&[("CCTING_UNICODE", "1"), ("TERM", "linux")]),
         false
     ));
-    assert!(supports_unicode(&env(&[("CODEGRAPH_UNICODE", "1")]), true));
+    assert!(supports_unicode(&env(&[("CCTING_UNICODE", "1")]), true));
     assert!(!supports_unicode(
-        &env(&[("CODEGRAPH_ASCII", "1"), ("CODEGRAPH_UNICODE", "1")]),
+        &env(&[("CCTING_ASCII", "1"), ("CCTING_UNICODE", "1")]),
         false
     ));
     assert!(!supports_unicode(
-        &env(&[("CODEGRAPH_ASCII", "1"), ("WT_SESSION", "x")]),
+        &env(&[("CCTING_ASCII", "1"), ("WT_SESSION", "x")]),
         true
     ));
-    assert!(supports_unicode(&env(&[("CODEGRAPH_ASCII", "0")]), false));
+    assert!(supports_unicode(&env(&[("CCTING_ASCII", "0")]), false));
 }
 
 #[test]

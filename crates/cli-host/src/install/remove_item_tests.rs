@@ -19,7 +19,7 @@ mod integration {
     #[test]
     fn zit_file_removal_requires_matching_digest() {
         let t = TempDir::new("remove-digest");
-        for (kind, name) in [(ItemKind::Binary, "binary"), (ItemKind::Skill, "skill")] {
+        for (kind, name) in [(ItemKind::Binary, "binary"), (ItemKind::Skill, "skill"), (ItemKind::Service, "service")] {
             for (index, digest) in [None, Some("fnv1a64:af63dc4c8601ec8c"), Some("fnv1a64:af63f54c86021707")].into_iter().enumerate() {
                 let path = t.join(&format!("{name}-{index}"));
                 std::fs::write(&path, b"x").unwrap();

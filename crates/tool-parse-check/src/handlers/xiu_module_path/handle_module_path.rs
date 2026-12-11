@@ -9,11 +9,12 @@ use ::server_core::protocol::ToolResult;
 use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
-/// `answer_module_path` on the opened project; the worktree mismatch is not read, as the answer names no symbol.
+/// `answer_module_path` on the opened project, with no fresh-sync handle to lend; the worktree mismatch is not read,
+/// as the answer names no symbol.
 pub fn handle_module_path(
     project: &IndexedProject,
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {
-    answer_module_path(project, args)
+    answer_module_path(project, args, None)
 }

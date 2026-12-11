@@ -1,6 +1,6 @@
 # Ting Documentation
 
-> These documents describe Ting at version `0.1.0`, its first release. Where a document and the code disagree,
+> These documents describe Ting at version `0.2.0`. Where a document and the code disagree,
 > the code is right.
 
 This folder holds the documents behind the product. The top-level files answer the first questions a reader
@@ -27,9 +27,10 @@ clone, see its [Contribute](../README.md#contribute) section.
 section shows how to use them.
 
 **You want to know how the server behaves.**
-[`SPEC-codegraph-server-2026-10-30.md`](SPEC-codegraph-server-2026-10-30.md) is the specification the MCP server
+[`SPEC-ting-server.md`](SPEC-ting-server.md) is the specification the MCP server
 is written to: one server per machine, the required `projectPath`, the repository a session answers for, focus,
-the builder and its queue, worktree indexes, and daily maintenance.
+the builder and its queue, worktree indexes, daily maintenance, and which files count as missing from an answer
+(rule 46).
 
 **You want to know where the parser comes from and what license it carries.**
 [`KERNEL.md`](KERNEL.md) records the provenance of `kernel/`, the upstream commit it was taken at, how it is
@@ -54,7 +55,7 @@ them, `tests/`. A crate depends only on crates below it.
 
 | Area | Crates | What they do |
 |---|---|---|
-| The binary | `tessera`, `cli` | `tessera` is `main`; `cli` turns a command line into an exit code and holds the MCP tool registry |
+| The binary | `ccting` (folder `crates/tessera/`), `cli` | `ccting` is `main`; `cli` turns a command line into an exit code and holds the MCP tool registry |
 | Commands | `cli-index`, `cli-nav`, `cli-host`, `cli-botlink`, `cli-support` | Index maintenance, `status`, `unlock` and `version`; navigation, `explore`, `context`, `affected` and `checkpoint`; server startup, hooks, `project` and the `grep`, `blast`, `orphans` and `suspects` commands; `botlink`; help text and terminal output |
 | Server | `server-core`, `server-host`, `host-lock` | The MCP protocol, sessions, the repository anchor, focus and the tool allowlist; the machine server and its proxy; lock files |
 | Tools | `tool-explore`, `tool-nav`, `tool-node`, `tool-grep`, `tool-status`, `tool-blast`, `tool-orphans`, `tool-suspects`, `tool-support` | One crate per MCP tool or tool group, and what they share |

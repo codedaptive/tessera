@@ -30,7 +30,7 @@ pub(super) fn start(tag: &str) -> (TempDir, Daemon) {
 #[cfg(unix)]
 pub(super) fn client(daemon: &Daemon, pid: u32) -> BufReader<UnixStream> {
     let mut stream = UnixStream::connect(&daemon.socket_path).unwrap();
-    let hello = json!({"codegraph_client": 1, "pid": pid, "hostPid": null});
+    let hello = json!({"ccting_client": 1, "pid": pid, "hostPid": null});
     writeln!(stream, "{hello}").unwrap();
     let mut reader = BufReader::new(stream);
     let mut line = String::new();

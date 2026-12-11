@@ -12,7 +12,7 @@ use ::store::StoreError;
 use crate::project::IndexedProject;
 
 /// The fork counts `getChangedFiles` (fork 4fdda779 checkpoint.ts:232-239): added + modified + removed. `measure`
-/// gets the open project's root and store with the scan settings of the project's `codegraph.json` (the ones the
+/// gets the open project's root and store with the scan settings of the project's `ccting.json` (the ones the
 /// sync loads), so call arguments cannot redirect it; an error is `None`, printed `pending=unknown`.
 ///
 /// Only an index whose completion reads `IndexCompletion::Complete` is measured. One whose last job was cut short

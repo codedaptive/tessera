@@ -1,4 +1,4 @@
-//! `symbols_in_definition`: the MCP definition of `codegraph_symbols_in` (Xiu's A2).
+//! `symbols_in_definition`: the MCP definition of `symbols_in` (Xiu's A2).
 
 use ::tool_support::handlers::read_only_annotations;
 use serde_json::{json, Value};
@@ -7,12 +7,12 @@ use serde_json::{json, Value};
 /// every built-in tool carries.
 pub fn symbols_in_definition() -> Value {
     json!({
-        "name": "codegraph_symbols_in",
+        "name": "symbols_in",
         "description": concat!(
             "Every symbol of one file: each one's id, name, kind, lines and the byte span of its text in the file ",
             "as it is on disk, with the file's hash. A file changed since it was indexed is caught up first; when ",
             "that does not finish in time the answer is stale: true with the file's hash and no symbols. A file ",
-            "Tessera does not index says so in plain words."
+            "Ting does not index says so in plain words."
         ),
         "inputSchema": {
             "type": "object",

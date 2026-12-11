@@ -76,7 +76,7 @@ pub(in crate::discover) fn scan_directory_walk(
         state.files.insert(file);
     }
     if let Some(stats) = state.stats {
-        stats.ignored_paths += count_unheld_ignored(root, &state.pruned, &state.files.seen, &config.index_folder);
+        count_unheld_ignored(root, &state.pruned, &state.files.seen, &config.index_folder, stats);
     }
     state.files.order
 }

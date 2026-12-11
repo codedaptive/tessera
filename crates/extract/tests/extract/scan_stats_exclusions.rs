@@ -1,6 +1,6 @@
 //! Files filtered out before source detection are not tallied: gitignored or excluded paths and built-in default
-//! folders on both enumeration paths, plus CodeGraph data folders on the fallback walk. A nested `.gitignore`
-//! applies to its folder's subtree, not sibling folders.
+//! folders on both enumeration paths, plus index folders (Ting's `.ccting` and CodeGraph's `.codegraph`), which the
+//! fallback walk never enters. A nested `.gitignore` applies to its folder's subtree, not sibling folders.
 
 use ::source_files::ScanConfig;
 
@@ -73,10 +73,16 @@ fn default_data_folders_are_never_tallied_on_either_path() {
 }
 
 #[test]
-fn codegraph_data_folders_are_never_walked() {
+fn index_folders_are_never_walked() {
     let plain = plain_tree(
-        "excl-codegraph",
-        &[(".codegraph/w.move", "x"), (".codegraph-wsl/x.pl", "x"), ("keep.move", "x")],
+        "excl-index",
+        &[
+            (".codegraph/w.move", "x"),
+            (".codegraph-wsl/x.pl", "x"),
+            (".ccting/y.move", "x"),
+            (".ccting-wsl/z.pl", "x"),
+            ("keep.move", "x"),
+        ],
     );
     let run = scan(&plain.root, &ScanConfig::default());
     assert!(run.files.is_empty());

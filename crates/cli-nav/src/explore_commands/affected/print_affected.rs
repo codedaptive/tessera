@@ -1,6 +1,6 @@
 //! `print_affected`: the affected command's report on stdout, with its non-entry lines on
 //! stderr under `--quiet` (`codegraph.ts:3118-3139` at `4fdda779`, with the lines of
-//! SPEC-codegraph-server rules 45, 48, 49, 53 and 54).
+//! SPEC-ting-server rules 45, 48, 49, 53 and 54).
 
 use super::affected_walk::AffectedWalk;
 use ::cli_support::Glyphs;
@@ -53,7 +53,8 @@ struct AffectedReport<'a> {
 ///   `[reached only through uncertain edges]`; then one blank line, the completeness line, the
 ///   `Stale:` lines and the `Index:` lines.
 ///
-/// An unsettled read (every try saw a write) gives the `cut-short` completeness line and the
+/// An unsettled read (every try saw a write) gives the `cut-short` completeness line, with
+/// `incomplete-index` added when the last states seen show a layer not complete, and the
 /// `Index:` lines (on `err`, with `out` empty, under `quiet`); in JSON `{basis, completeness,
 /// indexState}`.
 pub(super) fn print_affected(
@@ -131,8 +132,9 @@ fn print_tests(walk: &AffectedWalk, glyphs: &Glyphs, out: &mut dyn Write) -> io:
     Ok(())
 }
 
-/// The answer of a read whose every try saw a write: rule 54's `cut-short` completeness and the
-/// last states seen, its lines on `err` under `quiet`.
+/// The answer of a read whose every try saw a write: rule 54's `cut-short` completeness, with
+/// rule 56's `incomplete-index` added from the last states seen, and those states, its lines on
+/// `err` under `quiet`.
 fn print_unsettled(
     states: &[LayerState],
     json: bool,
@@ -140,7 +142,8 @@ fn print_unsettled(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> io::Result<()> {
-    let completeness = unsettled_completeness();
+    let mut completeness = unsettled_completeness();
+    completeness.add_state(states, &[]);
     if json {
         let body = json!({
             "basis": BASIS,

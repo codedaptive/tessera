@@ -7,7 +7,7 @@ use crate::uncertain_mark::UNCERTAIN_MARK;
 /// Where explore prints a Flow arrow with its marks (develop 7e76bcbf).
 const FLOW_OWNER: &str = "tools crates/tool-explore/src/handlers/explore/flow/build_flow_narrative.rs:86";
 
-/// Rule 49's text form on answer `id` of `kind` (SPEC-codegraph-server rule 49). Explore: one verdict for its
+/// Rule 49's text form on answer `id` of `kind` (SPEC-ting-server rule 49). Explore: one verdict for its
 /// Relationships lines and one for its Flow arrows, each only when the answer has such lines; every edge line's
 /// marks are `[name only]`, `[low confidence <n>]` or both in that order, ending the line (mark_form_failure).
 /// Impact and affected text: one verdict; each entry mark `[reached only through uncertain edges]` follows its

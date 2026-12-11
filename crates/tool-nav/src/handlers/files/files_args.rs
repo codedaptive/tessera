@@ -1,4 +1,4 @@
-//! `FilesArgs`: the arguments of one `codegraph_files` call.
+//! `FilesArgs`: the arguments of one `files` call.
 
 use super::files_format::FilesFormat;
 

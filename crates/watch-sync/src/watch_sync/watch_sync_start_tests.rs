@@ -22,7 +22,7 @@ fn a_refused_watch_is_a_refused_start() {
     let root = temp_dir("watch-sync-refused");
     let (runner, _, _) = scripted(vec![], None);
     let (mut options, _) = fast_options();
-    let env = HashMap::from([("CODEGRAPH_NO_WATCH".to_string(), "1".to_string())]);
+    let env = HashMap::from([("CCTING_NO_WATCH".to_string(), "1".to_string())]);
     options.watch.probe = WatchProbe { env: Some(env), is_wsl: Some(false) };
     assert!(matches!(WatchSync::start(&root, options, runner), Err(WatchStartError::Disabled(_))));
     let (runner, _, _) = scripted(vec![], None);

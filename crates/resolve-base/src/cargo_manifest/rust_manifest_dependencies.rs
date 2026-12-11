@@ -36,14 +36,15 @@ fn entry(deps: &mut Vec<ManifestDependency>, kind: DependencyKind, name: &str) -
     if let Some(i) = deps.iter().position(|d| d.kind == kind && d.key == key) {
         return i;
     }
-    deps.push(ManifestDependency { pkg: key.clone(), key, path: None, workspace: false, kind });
+    deps.push(ManifestDependency { pkg: key.clone(), key, renamed: false, path: None, workspace: false, kind });
     deps.len() - 1
 }
 
-/// Reads `package`, `path` and `workspace = true` from a dependency's fields.
+/// Reads `package` (which marks the dependency renamed), `path` and `workspace = true` from a dependency's fields.
 fn read(dep: &mut ManifestDependency, fields: &str) {
     if let Some(pkg) = field_re(0).captures(fields).and_then(|c| c.get(1)) {
         dep.pkg = pkg.as_str().replace('-', "_");
+        dep.renamed = true;
     }
     if let Some(at) = field_re(1).captures(fields).and_then(|c| c.get(1)) {
         dep.path = Some(at.as_str().replace('\\', "/"));

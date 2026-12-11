@@ -7,12 +7,14 @@ mod extension_language;
 mod extension_map;
 mod has_flow_pragma;
 mod has_mpeg_ts_extension;
+mod is_code_file;
 mod is_erlang_app_file;
 mod is_mpeg_transport_stream;
 mod is_play_routes_file;
 mod is_shopify_liquid_json;
 mod is_source_file;
 mod last_dot_extension;
+mod linguist_programming_extensions;
 mod looks_like_cpp;
 mod looks_like_objc;
 mod looks_like_pascal_include;
@@ -24,6 +26,7 @@ pub use detect_language::detect_language;
 pub use extension_map::EXTENSION_MAP;
 pub use has_flow_pragma::has_flow_pragma;
 pub use has_mpeg_ts_extension::has_mpeg_ts_extension;
+pub use is_code_file::is_code_file;
 pub use is_erlang_app_file::is_erlang_app_file;
 pub use is_mpeg_transport_stream::is_mpeg_transport_stream;
 pub use is_play_routes_file::is_play_routes_file;
@@ -51,6 +54,10 @@ mod is_mpeg_transport_stream_tests;
 mod is_play_routes_file_tests;
 #[cfg(test)]
 mod is_shopify_liquid_json_tests;
+#[cfg(test)]
+mod is_code_file_tests;
+#[cfg(test)]
+mod linguist_programming_extensions_tests;
 #[cfg(test)]
 mod is_source_file_tests;
 #[cfg(test)]

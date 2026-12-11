@@ -1,12 +1,12 @@
 //! `.inc` files through a cold build and a sync: the fork's "index and sync" cases of
 //! `__tests__/pascal-inc-detection.test.ts` (4fdda779, from line 134), with its fixtures and expected values. `.inc`
-//! is PHP's include extension and Pascal's; the language is read from the content, and a `codegraph.json` mapping for
+//! is PHP's include extension and Pascal's; the language is read from the content, and a `ccting.json` mapping for
 //! `.inc` wins, in the cold build and again in the sync.
 
 use std::path::Path;
 
 use ::index::{index_repo, sync_repo, IndexOptions, NoSearchSink};
-use ::source_files::load_scan_config;
+use ::source_files::{load_scan_config, PROJECT_CONFIG_FILENAME};
 use ::store::Store;
 
 use crate::support::{temp_tree, write};
@@ -19,7 +19,7 @@ const DIRECTIVES: &str = "{ Compiler version switches }\n{$IFDEF VER150}\n  {$DE
 const ROUTINES: &str = "procedure Foo;\nbegin\n  WriteLn('foo');\nend;\n\n\
 function Bar(A: Integer): Integer;\nbegin\n  Result := A + 1;\nend;\n";
 
-/// One thread, and the project's `codegraph.json` read as the product's callers read it (`index_repo` itself reads
+/// One thread, and the project's `ccting.json` read as the product's callers read it (`index_repo` itself reads
 /// none: `IndexOptions::scan` is the caller's).
 fn options(root: &Path) -> IndexOptions<'static> {
     IndexOptions { indexed_at: Some(1_000), threads: 1, scan: Some(load_scan_config(root)), ..IndexOptions::default() }
@@ -111,10 +111,10 @@ fn rit_each_include_is_classified_by_content_and_a_sync_keeps_the_language() {
 }
 
 #[test]
-fn rit_a_codegraph_json_inc_mapping_wins_through_index_and_sync() {
+fn rit_a_ccting_json_inc_mapping_wins_through_index_and_sync() {
     let tree = temp_tree("pascal-inc-mapping");
     let root = tree.root.join("repo");
-    write(&root, "codegraph.json", r#"{"extensions":{".inc":"php"}}"#);
+    write(&root, PROJECT_CONFIG_FILENAME, r#"{"extensions":{".inc":"php"}}"#);
     write(&root, "defs.inc", DIRECTIVES);
     let store = cold_build(&root, &tree.root.join("index.db"));
     assert_eq!(language_of(&store, "defs.inc"), Some("php"));

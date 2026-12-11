@@ -97,7 +97,7 @@ mod integration {
                 SinkCall::ReplaceFile { path: "b.rs".into(), node_ids: ids("b.rs") },
                 SinkCall::ReplaceFile { path: "lib.rs".into(), node_ids: ids("lib.rs") },
                 SinkCall::RemoveFile { path: "c.rs".into() },
-                SinkCall::Stamp { revision: store.revision().unwrap() },
+                SinkCall::Stamp { revision: store.content_revision().unwrap() },
                 SinkCall::Commit,
             ]
         );
@@ -206,9 +206,9 @@ mod integration {
     }
 
     #[test]
-    fn rit_scan_config_low_level_sync_repo_default_reads_no_codegraph_json() {
+    fn rit_scan_config_low_level_sync_repo_default_reads_no_ccting_json() {
         let (root, store) = built("sync-repo-scan-config", &FILES);
-        std::fs::write(root.join("codegraph.json"), r#"{"exclude":["b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#).unwrap();
+        std::fs::write(root.join(::source_files::PROJECT_CONFIG_FILENAME), r#"{"exclude":["b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#).unwrap();
         put(&root, "page.tmpl", "export function page(): void {}\n");
         put(&root, "b.rs", "pub fn helper() {}\npub fn added() {}\n");
         let result = sync_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
@@ -290,24 +290,25 @@ mod integration {
     }
 
     #[test]
-    fn rit_a_stat_only_refresh_sends_search_no_file_and_stamps_the_finished_revision() {
+    fn rit_a_stat_only_refresh_sends_search_no_file_and_stamps_the_content_revision() {
         let (root, store) = built("sync-repo-restat-search", &[("a.rs", "pub fn a() {}\n")]);
         let old = store.file_by_path("a.rs").unwrap().unwrap();
         set_mtime(&root, "a.rs", old.modified_at + 3_600_000);
         let before = store.revision().unwrap();
+        let content = store.content_revision().unwrap();
         let mut sink = RecordingSearchSink { stamp: Some(before), ..RecordingSearchSink::default() };
         let result = sync_repo(&root, &store, &IndexOptions::default(), &mut sink, &mut |_| {}, None).unwrap();
         assert!(result.success && result.added.is_empty() && result.modified.is_empty(), "{result:?}");
-        // The refresh and the finish moved the store's revision; with no file written or removed, the sidecar still gets
-        // an empty batch stamped at the revision the finish left, so its stamp matches the store.
-        let revision = store.revision().unwrap();
-        assert!(revision > before, "the stat refresh committed a write");
-        assert_eq!(sink.calls, vec![SinkCall::Begin, SinkCall::Stamp { revision }, SinkCall::Commit]);
-        assert_eq!(sink.stamp, Some(revision));
+        // The refresh set the mark and moved the store's revision, but a stat refresh moves no content revision; with
+        // no file written or removed, the sidecar still gets an empty batch stamped at the content revision.
+        assert!(store.revision().unwrap() > before, "the stat refresh committed a write");
+        assert_eq!(store.content_revision().unwrap(), content, "a stat refresh is not content");
+        assert_eq!(sink.calls, vec![SinkCall::Begin, SinkCall::Stamp { revision: content }, SinkCall::Commit]);
+        assert_eq!(sink.stamp, Some(content));
     }
 
     #[test]
-    fn rit_a_refresh_with_a_changed_file_stamps_the_final_revision() {
+    fn rit_a_refresh_with_a_changed_file_stamps_the_content_revision() {
         let (root, store) =
             built("sync-repo-restat-and-edit", &[("a.rs", "pub fn a() {}\n"), ("b.rs", "pub fn b() {}\n")]);
         let old = store.file_by_path("a.rs").unwrap().unwrap();
@@ -322,7 +323,7 @@ mod integration {
         assert_eq!(result.unchanged, 1, "a.rs, refreshed");
         assert_eq!(store.file_by_path("a.rs").unwrap().unwrap(), FileRecord { modified_at: moved, ..old });
         let ids = store.nodes_by_file("b.rs").unwrap().into_iter().map(|n| n.id).collect::<Vec<_>>();
-        let revision = store.revision().unwrap();
+        let revision = store.content_revision().unwrap();
         assert_eq!(
             sink.calls,
             vec![
@@ -331,7 +332,7 @@ mod integration {
                 SinkCall::Stamp { revision },
                 SinkCall::Commit,
             ],
-            "the stamp is the revision after every write, the refresh's included"
+            "the stamp is the content revision after every row write"
         );
     }
 }

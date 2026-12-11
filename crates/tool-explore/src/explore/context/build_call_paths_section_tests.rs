@@ -24,5 +24,5 @@ fn only_paths_connecting_two_query_roots_render_and_dynamic_hops_are_marked() {
             .cloned();
     let text = build_call_paths_section(&sub);
     assert!(text.contains("a → b →[interface → impl @src/wire.rs:9] c"));
-    assert!(text.contains("dynamic dispatch bridged by codegraph"));
+    assert!(text.contains("dynamic dispatch bridged by Ting"));
 }

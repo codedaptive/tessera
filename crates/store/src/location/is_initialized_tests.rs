@@ -1,7 +1,7 @@
 //! Schema presence, conservative failures and the file-keyed memo define initialization.
 
 mod integration {
-    use super::super::{code_graph_dir, database_path, is_initialized, remove_directory};
+    use super::super::{database_path, index_dir, is_initialized, remove_directory};
     use crate::test_dir::TestDir;
     use crate::Store;
     use rusqlite::Connection;
@@ -31,7 +31,7 @@ mod integration {
     #[test]
     fn zit_rejects_a_missing_database_empty_short_foreign_tableless_or_directory_file() {
         let root = TestDir::new("initialized-invalid");
-        let dir = code_graph_dir(root.path());
+        let dir = index_dir(root.path());
         std::fs::write(&dir, b"not a directory").unwrap();
         assert!(!is_initialized(root.path()));
         std::fs::remove_file(&dir).unwrap();
@@ -111,11 +111,11 @@ mod integration {
         let source_path = database_path(source.path());
         drop(Store::open_writer(&source_path).unwrap());
         let root = TestDir::new("initialized-no-shm");
-        let dir = code_graph_dir(root.path());
+        let dir = index_dir(root.path());
         std::fs::create_dir_all(&dir).unwrap();
         let path = database_path(root.path());
         std::fs::copy(&source_path, &path).unwrap();
-        assert!(!dir.join("tessera.db-shm").exists());
+        assert!(!dir.join("ccting.db-shm").exists());
         let restore = RestorePermissions(dir.clone(), std::fs::metadata(&dir).unwrap().permissions());
         std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
         let sentinel = dir.join("permission-check");
@@ -130,7 +130,7 @@ mod integration {
         assert!(is_initialized(root.path()));
         assert!(!super::super::has_schemaless_db(root.path()));
         assert!(!super::super::has_foreign_db_file(root.path()));
-        assert!(!dir.join("tessera.db-shm").exists());
+        assert!(!dir.join("ccting.db-shm").exists());
         drop(restore);
     }
 }

@@ -16,7 +16,7 @@ fn zut_error_reason_collapses_whitespace_and_trims() {
     deps.results.lock().unwrap().insert(root.clone(), Err(" \talpha\n \r beta  ".into()));
     PinnedOpener::new(deps.clone()).pass();
     assert_eq!(*deps.logs.lock().unwrap(), vec![format!(
-        "[CodeGraph MCP] Pinned project {} not opened: alpha beta", root.display()
+        "[Ting MCP] Pinned project {} not opened: alpha beta", root.display()
     )]);
 }
 
@@ -29,7 +29,7 @@ fn zut_reason_at_240_characters_is_not_truncated() {
     deps.results.lock().unwrap().insert(root.clone(), Err("x".repeat(240)));
     PinnedOpener::new(deps.clone()).pass();
     assert_eq!(*deps.logs.lock().unwrap(), vec![format!(
-        "[CodeGraph MCP] Pinned project {} not opened: {}", root.display(),
+        "[Ting MCP] Pinned project {} not opened: {}", root.display(),
         concat!(
             "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
             "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
@@ -48,7 +48,7 @@ fn zut_reason_over_240_characters_is_truncated_with_ellipsis() {
     deps.results.lock().unwrap().insert(root.clone(), Err(format!("{}y", "x".repeat(240))));
     PinnedOpener::new(deps.clone()).pass();
     assert_eq!(*deps.logs.lock().unwrap(), vec![format!(
-        "[CodeGraph MCP] Pinned project {} not opened: {}", root.display(),
+        "[Ting MCP] Pinned project {} not opened: {}", root.display(),
         concat!(
             "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
             "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",

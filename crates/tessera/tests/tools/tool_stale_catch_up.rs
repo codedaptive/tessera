@@ -40,10 +40,10 @@ fn answer(repo: &IndexedRepo, kind: &str, sync: &dyn FreshSync, bare: bool) -> S
         anchor: RepoAnchor { launch_dir: repo.root().to_path_buf(), root: repo.root().to_path_buf(), common_dir: None },
         projects: repo.projects.clone(),
     };
-    // Both tools come from the served registry, so the node rows prove that `codegraph_node` as registered
+    // Both tools come from the served registry, so the node rows prove that `node` as registered
     // catches a stale file up in a session (server spec rule 55).
     let registry = tool_registry();
-    let name = if kind == "explore" { "codegraph_explore" } else { "codegraph_node" };
+    let name = if kind == "explore" { "explore" } else { "node" };
     let tool: &dyn Tool = registry.get(name).unwrap();
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();

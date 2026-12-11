@@ -6,7 +6,7 @@ use super::{
 };
 use std::path::Path;
 
-/// The holder of `lock_file` in `project_root`'s index folder named by the process's own `CODEGRAPH_DIR`:
+/// The holder of `lock_file` in `project_root`'s index folder named by the process's own `CCTING_DIR`:
 /// `read_writer_lock_at_path` on that file and folder, judged against the project's index identity there
 /// (`read_index_identity`).
 pub fn read_writer_lock(project_root: &Path, lock_file: &str) -> Option<WriterLockInfo> {

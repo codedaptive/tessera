@@ -26,6 +26,8 @@ pub(in crate::discover) use root_relative_path::root_relative_path;
 pub(in crate::discover) use scan_directory_walk::scan_directory_walk;
 pub(in crate::discover) use unique_paths::UniquePaths;
 #[cfg(test)]
+mod count_unheld_ignored_tests;
+#[cfg(test)]
 mod collect_included_files_tests;
 #[cfg(test)]
 mod has_git_or_index_part_tests;

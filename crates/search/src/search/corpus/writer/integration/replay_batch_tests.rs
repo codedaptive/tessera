@@ -16,7 +16,7 @@ fn row(id: &str, file: &str, length: i64, tier: i64) -> (String, String, i64, i6
 #[test]
 fn zit_ops_replay_in_call_order() {
     let dir = TempDir::new("replay-batch-order");
-    let sidecar = dir.join("tessera-search.db");
+    let sidecar = dir.join("ccting-search.db");
     let handles = open_writer_handles(&sidecar).unwrap();
     let delta = open_delta_handles(&sidecar).unwrap();
     let ops = [
@@ -42,7 +42,7 @@ fn zit_ops_replay_in_call_order() {
     // In call order n1 ends in b.ts and the later remove of a.ts finds nothing live there.
     assert_eq!(docs_of(&sidecar), [row("n1", "b.ts", 5, 1)]);
     assert_eq!((meta.documents, meta.total_tokens), (1, 5));
-    let delta = dir.join("tessera-search-delta.db");
+    let delta = dir.join("ccting-search-delta.db");
     assert!(kit_hits(&delta, "new").is_empty());
     assert_eq!(kit_hits(&delta, "moved"), ["n1"]);
 }
@@ -50,7 +50,7 @@ fn zit_ops_replay_in_call_order() {
 #[test]
 fn zit_a_replace_posts_and_counts_every_node() {
     let dir = TempDir::new("replay-batch-count");
-    let sidecar = dir.join("tessera-search.db");
+    let sidecar = dir.join("ccting-search.db");
     let handles = open_writer_handles(&sidecar).unwrap();
     let delta = open_delta_handles(&sidecar).unwrap();
     let ops = [BatchOp::Replace {

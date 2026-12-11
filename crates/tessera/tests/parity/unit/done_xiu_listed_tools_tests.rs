@@ -5,8 +5,8 @@ fn zut_listed_tools() {
     for (case, stdout, want) in [
         (
             "two tools",
-            r#"{"tools":[{"name":"codegraph_explore","description":"d"},{"name":"codegraph_symbol"}]}"#,
-            Some(vec!["codegraph_explore", "codegraph_symbol"]),
+            r#"{"tools":[{"name":"explore","description":"d"},{"name":"symbol"}]}"#,
+            Some(vec!["explore", "symbol"]),
         ),
         ("empty", r#"{"tools":[]}"#, Some(vec![])),
         ("no tools array", r#"{"result":1}"#, None),

@@ -13,7 +13,7 @@ use std::time::Duration;
 /// Asks the server of `paths`' state dir to close what it holds for `root`, as the fork's
 /// `requestProjectRelease` (for a caller that rebuilds the index): on each candidate socket in turn, read the
 /// server's hello, send a client hello with no launch directory (this is not a session), then one
-/// `codegraph/releaseProject` request with id `"release"`, and wait for its reply. The server keeps serving
+/// `ccting/releaseProject` request with id `"release"`, and wait for its reply. The server keeps serving
 /// every other project and reopens this one on its next call. `timeout` bounds each wait for the server.
 pub fn request_project_release(
     paths: &ServerPaths,
@@ -37,9 +37,9 @@ fn release_over(socket: &Path, root: &Path, timeout: Duration) -> ReleaseOutcome
         Some(hello) if hello.protocol == 1 => {}
         _ => return ReleaseOutcome::Failed,
     }
-    let hello = json!({"codegraph_client": 1, "pid": std::process::id(), "hostPid": null});
+    let hello = json!({"ccting_client": 1, "pid": std::process::id(), "hostPid": null});
     let params = json!({"root": root});
-    let request = json!({"jsonrpc": "2.0", "id": "release", "method": "codegraph/releaseProject", "params": params});
+    let request = json!({"jsonrpc": "2.0", "id": "release", "method": "ccting/releaseProject", "params": params});
     if writeln!(stream, "{hello}\n{request}").is_err()
         || stream.set_read_timeout(Some(timeout)).is_err()
     {

@@ -1,4 +1,5 @@
 use super::test_project::project;
+use ::store::location::DEFAULT_INDEX_DIR;
 use super::{writer_pid_path, WRITER_LOCK_FILE};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -14,27 +15,27 @@ fn rit_is_in_the_projects_index_folder_by_its_real_path() {
     let real = std::fs::canonicalize(&root).unwrap();
     assert_eq!(
         writer_pid_path(&link, WRITER_LOCK_FILE),
-        real.join(".codegraph/writer.pid")
+        real.join(DEFAULT_INDEX_DIR).join("writer.pid")
     );
     // A root that does not exist stays as written.
     let missing = tmp.join("missing");
     assert_eq!(
         writer_pid_path(&missing, "rebuild.pid"),
-        missing.join(".codegraph/rebuild.pid")
+        missing.join(DEFAULT_INDEX_DIR).join("rebuild.pid")
     );
 }
 
-/// Runs the child with `CODEGRAPH_DIR` as given (unset for None); the child checks `spelling` names `expected`.
+/// Runs the child with `CCTING_DIR` as given (unset for None); the child checks `spelling` names `expected`.
 /// A child process keeps the environment change away from the parallel tests of this one.
 fn environment_case(configured: Option<&str>, spelling: &Path, expected: &Path) -> Output {
     let mut command = Command::new(std::env::current_exe().expect("test executable"));
     command
         .args(["--exact", CHILD, "--nocapture", "--test-threads=1"])
-        .env("TESSERA_WRITER_SPELLING", spelling)
-        .env("TESSERA_WRITER_EXPECTED", expected)
-        .env_remove("CODEGRAPH_DIR");
+        .env("CCTING_WRITER_SPELLING", spelling)
+        .env("CCTING_WRITER_EXPECTED", expected)
+        .env_remove("CCTING_DIR");
     if let Some(value) = configured {
-        command.env("CODEGRAPH_DIR", value);
+        command.env("CCTING_DIR", value);
     }
     let output = command.output().expect("run and reap writer path child");
     assert!(
@@ -53,8 +54,8 @@ fn environment_case(configured: Option<&str>, spelling: &Path, expected: &Path) 
 #[test]
 fn writer_path_environment_child() {
     let (Some(spelling), Some(expected)) = (
-        std::env::var_os("TESSERA_WRITER_SPELLING"),
-        std::env::var_os("TESSERA_WRITER_EXPECTED"),
+        std::env::var_os("CCTING_WRITER_SPELLING"),
+        std::env::var_os("CCTING_WRITER_EXPECTED"),
     ) else {
         return;
     };
@@ -68,7 +69,7 @@ fn writer_path_environment_child() {
 fn rit_recovery_writer_pid_path_follows_the_owner_selected_data_directory() {
     let (_tmp, root) = project("writer-owner-dir", "p");
     let real = std::fs::canonicalize(&root).unwrap();
-    environment_case(None, &root, &real.join(".codegraph").join(WRITER_LOCK_FILE));
+    environment_case(None, &root, &real.join(DEFAULT_INDEX_DIR).join(WRITER_LOCK_FILE));
     environment_case(Some(".custom"), &root, &real.join(".custom").join(WRITER_LOCK_FILE));
 }
 

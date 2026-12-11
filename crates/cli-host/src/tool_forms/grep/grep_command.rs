@@ -15,7 +15,7 @@ use std::path::Path;
 /// (`GrepCliCommand`, server spec rule 39) from the index at `-p|--path` resolved against `cwd` when given (the
 /// request's start names the root itself, no upward walk), else from the nearest initialized index at or above
 /// `cwd`; its stdout, stderr and exit code are the command's. When the server finds no initialized index there,
-/// one `✗` line on `err` says so, exit 1; a server that cannot be reached or asked is `✗` and why, exit 1. The
+/// one `✗` line on `err` says so, exit 1 (during a first build it answers the building note instead, exit 0); a server that cannot be reached or asked is `✗` and why, exit 1. The
 /// lines carry a literal `✗`, so `glyphs` only travels with the request.
 pub fn grep_command(
     args: &[String],
@@ -34,10 +34,10 @@ pub fn grep_command(
     let explicit = parsed.project_path.as_deref().map(|path| resolve_path(cwd, Path::new(path)));
     let no_index = |err: &mut dyn Write| {
         let _ = match &explicit {
-            Some(root) => writeln!(err, "✗ no codegraph index at {} — run {PROGRAM_NAME} init there first", root.display()),
+            Some(root) => writeln!(err, "✗ no Ting index at {} — run {PROGRAM_NAME} init there first", root.display()),
             None => writeln!(
                 err,
-                "✗ no codegraph index at or above {} — run {PROGRAM_NAME} init in the project first",
+                "✗ no Ting index at or above {} — run {PROGRAM_NAME} init in the project first",
                 cwd.display()
             ),
         };

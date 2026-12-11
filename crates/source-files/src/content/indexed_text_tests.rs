@@ -25,7 +25,7 @@ fn is_the_text_of_a_file_within_the_limit() {
 
 #[test]
 fn is_the_stamp_for_an_oversize_file() {
-    assert_eq!(indexed_text("big.ts", &source(None, 2_000_000)).as_deref(), Some("codegraph:oversize:2000000"));
+    assert_eq!(indexed_text("big.ts", &source(None, 2_000_000)).as_deref(), Some("ccting:oversize:2000000"));
 }
 
 #[test]

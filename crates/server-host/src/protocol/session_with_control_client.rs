@@ -3,8 +3,8 @@
 use super::Session;
 
 impl Session {
-    /// The session marked as the codegraph CLI's control connection (`control` true) or not; only a control
-    /// session is answered `codegraph/indexWrite`, `codegraph/cliToolCall` and `codegraph/cliCommand`.
+    /// The session marked as the ccting CLI's control connection (`control` true) or not; only a control
+    /// session is answered `ccting/indexWrite`, `ccting/cliToolCall` and `ccting/cliCommand`.
     pub fn with_control_client(mut self, control: bool) -> Session {
         self.control_client = control;
         self

@@ -3,10 +3,11 @@
 use super::CargoMember;
 use std::cmp::Reverse;
 
-/// One member per directory, from `(alias, member directory)` entries. A hyphenated package is in the map under both
-/// its `a-b` and `a_b` aliases for one directory, so a later alias replaces the name and the directory keeps its first
-/// place. Sorted stably by directory length in UTF-16 units (the fork's `length`), longest first, so the first member
-/// whose directory prefixes a path is that file's crate.
+/// One member per directory, from `(crate or package name, member directory)` entries. A key may be the package
+/// spelling (`a-b`), its underscore form (`a_b`) or the `[lib]` name; each is normalized to the underscore form. When a
+/// directory has more than one entry, a later name replaces the earlier and the directory keeps its first place.
+/// Sorted stably by directory length in UTF-16 units (the fork's `length`), longest first, so the first member whose
+/// directory prefixes a path is that file's crate.
 pub(crate) fn cargo_members(map: &[(String, String)]) -> Vec<CargoMember> {
     let mut members: Vec<CargoMember> = Vec::new();
     for (alias, member) in map {

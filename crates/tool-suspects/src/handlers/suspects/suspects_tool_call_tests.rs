@@ -6,12 +6,12 @@ use tool_support::registry::ProjectTool;
 #[test]
 fn unit_b_tool_name_and_definition_include_checkpoint_properties() {
     let tool = SuspectsTool { project: ProjectTool {
-        name: "codegraph_suspects",
+        name: "suspects",
         definition: suspects_definition,
         answer: handle_suspects,
         worktree_notice: true,
     }};
-    assert_eq!(tool.name(), "codegraph_suspects");
+    assert_eq!(tool.name(), "suspects");
     let mut expected = suspects_definition();
     let properties = expected["inputSchema"]["properties"].as_object_mut().unwrap();
     properties.insert("fresh".into(), json!({"type":"boolean", "description":"Wait (bounded) until the index matches the working tree, then answer; ends a successful answer with a Checkpoint line."}));
@@ -59,7 +59,7 @@ mod integration {
             projects: Arc::new(OpenProjects::new(opener, None)),
         };
         let tool = SuspectsTool { project: ProjectTool {
-            name: "codegraph_suspects", definition: suspects_definition, answer: handle_suspects, worktree_notice: true,
+            name: "suspects", definition: suspects_definition, answer: handle_suspects, worktree_notice: true,
         }};
         (tmp, root, call, tool)
     }

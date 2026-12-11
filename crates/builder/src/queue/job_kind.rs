@@ -37,6 +37,4 @@ pub enum JobKind {
     MaintainRemoveGone,
     /// Bringing pinned standing worktrees current.
     MaintainPins,
-    /// Checking for newer releases of the Moot Kit repositories linked by this build.
-    MaintainKitRelease,
 }

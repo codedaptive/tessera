@@ -1,17 +1,19 @@
-//! `node_definition`: the MCP definition of `codegraph_node`.
+//! `node_definition`: the MCP definition of `node`.
 
 use serde_json::{json, Value};
 
 use ::tool_support::handlers::project_path_property::project_path_property;
 use ::tool_support::handlers::read_only_annotations::read_only_annotations;
+use ::tool_support::tokens_saved::TOKENS_SAVED_HELP;
 
-/// The fork's entry in its `tools` list, word for word: name, description, the input schema (`symbol`,
-/// `includeCode`, `file`, `offset`, `limit`, `symbolsOnly`, `line`, `projectPath`, in the fork's order, nothing
-/// required but what the server adds) and the read-only annotations.
+/// The fork's entry in its `tools` list, word for word but for the description's closing `TOKENS_SAVED_HELP`
+/// (server spec rule 29): name, description, the input schema (`symbol`, `includeCode`, `file`, `offset`, `limit`,
+/// `symbolsOnly`, `line`, `projectPath`, in the fork's order, nothing required but what the server adds) and the
+/// read-only annotations.
 pub fn node_definition() -> Value {
     json!({
-        "name": "codegraph_node",
-        "description": "Two modes. (1) READ A FILE — use INSTEAD of the Read tool: pass `file` (a path or basename) with no `symbol` and it returns that file's current on-disk source with line numbers, exactly the shape Read gives you (`<n>\\t<line>`, safe to Edit from), narrowable with `offset`/`limit` just like Read — PLUS a one-line note of which files depend on it. Same bytes as Read, faster (served from the index), with the blast radius attached. Use it whenever you would Read a source file. (2) ONE SYMBOL you can name — its location, signature, verbatim source (includeCode=true) and caller/callee trail in one call, so before changing it you see what calls it and what your edit would break. For an AMBIGUOUS name it returns EVERY matching definition's body in one call (so you never Read a file to find the right overload); pass `file`/`line` to pin one. Use codegraph_explore for several related symbols or the full flow.",
+        "name": "node",
+        "description": format!("Two modes. (1) READ A FILE — use INSTEAD of the Read tool: pass `file` (a path or basename) with no `symbol` and it returns that file's current on-disk source with line numbers, exactly the shape Read gives you (`<n>\\t<line>`, safe to Edit from), narrowable with `offset`/`limit` just like Read — PLUS a one-line note of which files depend on it. Same bytes as Read, faster (served from the index), with the blast radius attached. Use it whenever you would Read a source file. (2) ONE SYMBOL you can name — its location, signature, verbatim source (includeCode=true) and caller/callee trail in one call, so before changing it you see what calls it and what your edit would break. For an AMBIGUOUS name it returns EVERY matching definition's body in one call (so you never Read a file to find the right overload); pass `file`/`line` to pin one. Use explore for several related symbols or the full flow. {TOKENS_SAVED_HELP}"),
         "inputSchema": {
             "type": "object",
             "properties": {

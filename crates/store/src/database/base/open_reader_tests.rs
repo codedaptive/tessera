@@ -14,7 +14,7 @@ mod integration {
     #[test]
     fn zit_a_missing_file_is_no_index_and_is_not_created() {
         let dir = TestDir::new("reader-missing");
-        let path = dir.join("tessera.db");
+        let path = dir.join("ccting.db");
         assert!(matches!(
             Store::open_reader(&path),
             Err(StoreError::NoIndex { .. })

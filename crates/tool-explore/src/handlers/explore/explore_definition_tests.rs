@@ -1,8 +1,9 @@
 use super::*;
+use ::tool_support::tokens_saved::TOKENS_SAVED_HELP;
 #[test]
 fn schema_matches_pinned_explore() {
     let d = explore_definition();
-    assert_eq!(d["name"], "codegraph_explore");
+    assert_eq!(d["name"], "explore");
     assert_eq!(d["inputSchema"]["required"], serde_json::json!(["query"]));
     let p = d["inputSchema"]["properties"].as_object().unwrap();
     assert_eq!(
@@ -26,4 +27,5 @@ fn schema_matches_pinned_explore() {
         .as_str()
         .unwrap()
         .ends_with("Confidence ranks how an edge was bound; it is not a probability."));
+    assert!(d["description"].as_str().unwrap().contains(TOKENS_SAVED_HELP));
 }

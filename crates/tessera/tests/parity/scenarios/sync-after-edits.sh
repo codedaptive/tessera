@@ -45,11 +45,11 @@ answer tool query "$repo" checkpoint .
 step "core callers removeState"
 answer tool query "$repo" callers removeState -l 10 -j
 step "core callees parityAddedSymbol"
-answer tool call "$repo" codegraph_callees "{\"symbol\":\"parityAddedSymbol\",\"projectPath\":\"$repo\"}"
+answer tool call "$repo" callees "{\"symbol\":\"parityAddedSymbol\",\"projectPath\":\"$repo\"}"
 step "core impact removeState"
 answer tool query "$repo" impact removeState -d 1 -j
 step "core callees pickExplicitSingle (AgentPicker.pick deleted)"
-answer tool call "$repo" codegraph_callees "{\"symbol\":\"pickExplicitSingle\",\"projectPath\":\"$repo\"}"
+answer tool call "$repo" callees "{\"symbol\":\"pickExplicitSingle\",\"projectPath\":\"$repo\"}"
 
 step "edit: add parityLateSymbol, no explicit sync"
 printf '\nfunc parityLateSymbol() -> Int {\n    return 42\n}\n' \

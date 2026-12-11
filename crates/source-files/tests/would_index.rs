@@ -41,7 +41,7 @@ fn walk_root_reports_each_path_and_matches_its_scan() {
     let outside = TempDir::new("would-index-outside");
     let root = &tree.path;
     for rel in [
-        "src/a.rs", "ignored.ts", "nested/hidden.ts", "node_modules/x.ts", ".codegraph/x.ts",
+        "src/a.rs", "ignored.ts", "nested/hidden.ts", "node_modules/x.ts", ".ccting/x.ts", ".codegraph/x.ts",
         ".git/x.ts", "README.md", "a.move", "excluded/x.ts", "included/ok.ts", "included/secret/x.ts",
     ] {
         write(root, rel, "x");
@@ -54,6 +54,7 @@ fn walk_root_reports_each_path_and_matches_its_scan() {
         ("ignored.ts".into(), Ignored),
         ("nested/hidden.ts".into(), Ignored),
         ("node_modules/x.ts".into(), Ignored),
+        (".ccting/x.ts".into(), Ignored),
         (".codegraph/x.ts".into(), Ignored),
         (".git/x.ts".into(), Ignored),
         ("README.md".into(), NotSource),
@@ -104,11 +105,13 @@ fn git_root_index_folders_follow_the_scan() {
     let tree = TempDir::new("would-index-git-index-folders");
     let root = &tree.path;
     git(root, &["init", "-q"]);
-    for rel in [".codegraph/x.ts", ".codegraph-wsl/x.ts", "src/a.rs"] {
+    for rel in [".ccting/x.ts", ".ccting-wsl/x.ts", ".codegraph/x.ts", ".codegraph-wsl/x.ts", "src/a.rs"] {
         write(root, rel, "x");
     }
+    write(root, ".ccting/.gitignore", "*\n");
     write(root, ".codegraph/.gitignore", "*\n");
     check(root, &ScanConfig::default(), &[
+        (".ccting/x.ts".into(), Ignored),
         (".codegraph/x.ts".into(), Ignored),
         ("src/a.rs".into(), Indexed),
     ]);

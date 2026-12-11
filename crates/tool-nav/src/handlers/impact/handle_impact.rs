@@ -1,4 +1,4 @@
-//! `handle_impact`: answer `codegraph_impact`.
+//! `handle_impact`: answer `impact`.
 
 use serde_json::{Map, Value};
 

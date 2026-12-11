@@ -1,6 +1,6 @@
 //! The MCP protocol of one session: JSON-RPC 2.0 lines in, answers out (`initialize`, `tools/list`,
-//! `tools/call`, `codegraph/releaseProject`, `codegraph/indexWrite`, `codegraph/cliToolCall`,
-//! `codegraph/cliCommand` and the probes), and the tool registry tool implementations plug into through `Tool`
+//! `tools/call`, `ccting/releaseProject`, `ccting/indexWrite`, `ccting/cliToolCall`,
+//! `ccting/cliCommand` and the probes), and the tool registry tool implementations plug into through `Tool`
 //! and CLI-only commands through `CliCommand`.
 
 pub mod building_note;
@@ -27,6 +27,7 @@ mod session_call_new;
 mod session_call_with_cli_folder;
 mod session_call_with_cli_index_root;
 mod session_call_with_fresh_sync;
+mod session_call_with_savings;
 mod tool;
 mod tool_call;
 mod tool_content;
@@ -101,6 +102,8 @@ mod session_call_with_cli_folder_tests;
 mod session_call_with_cli_index_root_tests;
 #[cfg(test)]
 mod session_call_with_fresh_sync_tests;
+#[cfg(test)]
+mod session_call_with_savings_tests;
 #[cfg(test)]
 mod insert_bounded_tests;
 #[cfg(test)]

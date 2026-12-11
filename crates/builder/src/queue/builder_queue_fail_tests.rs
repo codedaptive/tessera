@@ -5,7 +5,7 @@ use super::{BuilderQueueError, JobKind};
 use ::watch_sync::WatchSyncError;
 
 fn locked() -> WatchSyncError {
-    WatchSyncError::LockUnavailable("codegraph.lock is held".into())
+    WatchSyncError::LockUnavailable("ccting.lock is held".into())
 }
 
 #[test]

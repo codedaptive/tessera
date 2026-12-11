@@ -14,7 +14,7 @@ use std::path::Path;
 /// (exit code, stdout, stderr).
 fn register(server: &Server, cwd: &Path, folder: &Path, base: &Path) -> (Option<i32>, String, String) {
     let output = server.command(cwd)
-        .env("CODEGRAPH_ASCII", "1")
+        .env("CCTING_ASCII", "1")
         .env("NO_COLOR", "1")
         .arg("project").arg("register").arg(folder).arg("--base").arg(base)
         .output().unwrap();

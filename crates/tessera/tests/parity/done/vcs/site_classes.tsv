@@ -21,7 +21,5 @@ crates/source-files/src/discover/walk/count_unheld_ignored.rs	name == ".git"	nam
 crates/source-files/src/discover/walk/has_git_or_index_part.rs	part == ".git"	name-filter	a listed path with a part called .git lies in .git, which discovery never enters
 crates/source-files/src/discover/walk/scan_directory_walk.rs	name == ".git"	name-filter	the directory scan skips an entry called .git
 crates/store/src/location/find_indexed_subproject_roots_in.rs	"node_modules", ".git", ".svn"	name-filter	SUBPROJECT_SCAN_SKIP, the subproject walk's skip list, holds ".git"
-crates/watcher/src/watcher/event_filter_classify.rs	rel == ".git/info/exclude"	name-filter	an event's relative path matched against .git/info/exclude marks a scope file
 crates/watcher/src/watcher/is_always_ignored.rs	part == ".git"	name-filter	an event path with a segment called .git is ignored
-crates/watcher/src/watcher/is_scope_file.rs	".git/info/exclude" | "codegraph.json"	name-filter	a relative path matched against .git/info/exclude is a scope file
-crates/watcher/src/watcher/watch_state_handle_path.rs	rel != ".git/info/exclude"	name-filter	a relative path matched against .git/info/exclude is kept past the ignored-folder test
+crates/watcher/src/watcher/is_scope_file.rs	".git/info/exclude"	name-filter	GIT_INFO_EXCLUDE, the name a relative path is matched against: a relative path matched against .git/info/exclude is a scope file

@@ -122,7 +122,7 @@ fn rit_an_edit_an_add_and_a_delete_sync_to_what_a_cold_build_of_the_final_tree_s
     expected.extend(replaced.iter().map(|path| SinkCall::ReplaceFile { path: (*path).into(), node_ids: ids(path) }));
     expected.extend([
         SinkCall::RemoveFile { path: "Sources/App/Model.swift".into() },
-        SinkCall::Stamp { revision: store.revision().unwrap() },
+        SinkCall::Stamp { revision: store.content_revision().unwrap() },
         SinkCall::Commit,
     ]);
     assert_eq!(sink.calls.calls, expected);

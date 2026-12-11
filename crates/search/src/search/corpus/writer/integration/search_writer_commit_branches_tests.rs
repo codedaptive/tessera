@@ -7,6 +7,7 @@ use crate::search::corpus::search_meta::SearchMeta;
 use crate::search::corpus::sidecar_storage::sidecar_storage;
 use crate::search::corpus::write_search_meta::write_search_meta;
 use ::shared::test_support::TempDir;
+use ::store::location::DATABASE_FILENAME;
 use persistence_kit::{
     AuditLog, BlobStore, EstateConfiguration, IsolationLevel, RowStore, SchemaDeclaration,
     SchemaKitRenameOutcome, Storage, StorageError, StorageObserver, StorageResult, StorageTransaction,
@@ -47,18 +48,19 @@ fn writer_with_failure(sidecar: &std::path::Path, before_block: bool) -> SearchW
 #[test]
 fn zit_changed_meta_rejects_batch_and_keeps_nothing() {
     let dir = TempDir::new("writer-conflicting-meta");
-    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     writer.rebuild(&[node("n1", "old", "a.ts")]).unwrap();
     writer.begin().unwrap();
     writer.replace_file("a.ts", &[node("n2", "rejected", "a.ts")]).unwrap();
     let other = sidecar_storage(&writer.sidecar, 1.0).unwrap();
     write_search_meta(Storage::row_store(&other).as_ref(), &SearchMeta {
         documents: 2, total_tokens: 5, base_generation: 1, delta_generation: 1, store_revision: None,
+        content_basis: false,
     }).unwrap();
     let error = writer.commit().unwrap_err();
     assert!(error.contains("changed under the batch"), "{error}");
     assert_eq!(docs_of(&writer.sidecar), [("n1".to_string(), "a.ts".to_string(), 5, 0)]);
-    assert!(kit_hits(&dir.join("tessera-search-delta.db"), "rejected").is_empty());
+    assert!(kit_hits(&dir.join("ccting-search-delta.db"), "rejected").is_empty());
     assert!(writer.batch.is_none());
     assert!(writer.begin_meta.is_none());
     assert!(writer.pending.is_empty());
@@ -66,13 +68,13 @@ fn zit_changed_meta_rejects_batch_and_keeps_nothing() {
     writer.begin().unwrap();
     writer.replace_file("a.ts", &[node("n3", "accepted", "a.ts")]).unwrap();
     writer.commit().unwrap();
-    assert_eq!(kit_hits(&dir.join("tessera-search-delta.db"), "accepted"), ["n3"]);
+    assert_eq!(kit_hits(&dir.join("ccting-search-delta.db"), "accepted"), ["n3"]);
 }
 
 #[test]
 fn zit_commit_failure_discards_handles_and_ends_batch() {
     let dir = TempDir::new("writer-failed-commit");
-    let mut writer = writer_with_failure(&dir.join("tessera-search.db"), false);
+    let mut writer = writer_with_failure(&dir.join("ccting-search.db"), false);
     writer.begin().unwrap();
     writer.replace_file("a.ts", &[node("n1", "word", "a.ts")]).unwrap();
     assert!(writer.commit().unwrap_err().starts_with("search sidecar: commit: "));
@@ -83,13 +85,13 @@ fn zit_commit_failure_discards_handles_and_ends_batch() {
 #[test]
 fn zit_begin_failure_keeps_handles_and_keeps_no_delta_postings() {
     let dir = TempDir::new("writer-failed-begin");
-    let mut writer = writer_with_failure(&dir.join("tessera-search.db"), true);
+    let mut writer = writer_with_failure(&dir.join("ccting-search.db"), true);
     writer.begin().unwrap();
     writer.replace_file("a.ts", &[node("n1", "rejected", "a.ts")]).unwrap();
     assert!(writer.commit().unwrap_err().starts_with("search sidecar: commit: "));
     assert!(writer.handles.is_some());
     assert!(writer.batch.is_none());
-    assert!(kit_hits(&dir.join("tessera-search-delta.db"), "rejected").is_empty());
+    assert!(kit_hits(&dir.join("ccting-search-delta.db"), "rejected").is_empty());
     writer.begin().unwrap();
     writer.abort_batch();
 }

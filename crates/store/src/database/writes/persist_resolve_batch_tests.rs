@@ -103,7 +103,7 @@ mod integration {
     fn zit_resolve_batch_rejects_reader() {
         let (dir, store, pending) = fixture("resolve-reader");
         store.close().unwrap();
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         assert!(matches!(reader.persist_resolve_batch(&edges(), &[pending[0].row_id.unwrap()], &pending[1..2]), Err(StoreError::ReadOnly)));
     }
 }

@@ -9,7 +9,7 @@ use super::test_index::TestIndex;
 #[test]
 fn rit_opens_over_an_index_with_nothing_loaded_yet() {
     let index = TestIndex::new("host-open", &[], &[], &[]);
-    let host = StoreLookupHost::open(&index.folder().join("tessera.db"), SearchOptions::default())
+    let host = StoreLookupHost::open(&index.folder().join(::store::location::DATABASE_FILENAME), SearchOptions::default())
         .unwrap();
     let state = host.search.lock().unwrap();
     assert!(state.1.is_none());

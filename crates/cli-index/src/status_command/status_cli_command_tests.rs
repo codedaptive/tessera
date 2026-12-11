@@ -11,7 +11,7 @@ mod integration {
     use store::Store;
     use tool_support::project::{open_indexed_project, open_indexed_project_in};
 
-    /// A project of one source file, indexed in `<root>/.codegraph`.
+    /// A project of one source file, indexed in its default index folder.
     fn indexed() -> TempDir {
         let dir = TempDir::new("status-cli-command");
         index_at(&dir, &database_path(&dir.path));
@@ -26,6 +26,11 @@ mod integration {
         let options = IndexOptions { threads: 1, ..IndexOptions::default() };
         assert!(index_repo(&dir.path, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap().success);
         store.close().unwrap();
+    }
+
+    /// Whether `stderr` is status's failure to open the database, in tool-support's wording.
+    fn opens_no_database(stderr: &str) -> bool {
+        stderr.starts_with("[ERR] Failed to get status: Could not open the Ting database at")
     }
 
     fn answer(root: &Path, args: &[&str]) -> CliCommandAnswer {
@@ -58,7 +63,7 @@ mod integration {
 
         let text = answer(&dir.path, &[]);
         assert_eq!((text.exit_code, text.stderr.as_str()), (0, ""), "{text:?}");
-        assert!(text.stdout.starts_with("\nCodeGraph Status\n\n"), "{text:?}");
+        assert!(text.stdout.starts_with("\nTing Status\n\n"), "{text:?}");
         assert!(text.stdout.contains(&format!("Project: {root}\n")), "{text:?}");
         assert!(text.stdout.contains("Nodes by Kind:"), "{text:?}");
 
@@ -83,7 +88,7 @@ mod integration {
         let missing = answer(&empty.path, &[]);
         assert_eq!((missing.exit_code, missing.stdout.as_str()), (1, ""), "{missing:?}");
         assert!(
-            missing.stderr.starts_with("[ERR] Failed to get status: Could not open the CodeGraph database at"),
+            opens_no_database(&missing.stderr),
             "{missing:?}"
         );
     }
@@ -105,6 +110,6 @@ mod integration {
 
         let own = answer_in(&dir.path, &["-j"], None);
         assert_eq!((own.exit_code, own.stdout.as_str()), (1, ""), "{own:?}");
-        assert!(own.stderr.starts_with("[ERR] Failed to get status: Could not open the CodeGraph database at"), "{own:?}");
+        assert!(opens_no_database(&own.stderr), "{own:?}");
     }
 }

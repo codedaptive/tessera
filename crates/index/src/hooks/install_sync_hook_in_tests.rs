@@ -1,6 +1,6 @@
 //! Tests of `install_sync_hook_in`: all are integration tests in `mod integration`. Every case but the two that stop
 //! before any write (no hooks directory, line break in the path) writes real hook files under a temp folder. The
-//! case that replaces an older block of its own tree builds its expected block from the `hooks`-private
+//! case that replaces a rootless block of its own tree builds its expected block from the `hooks`-private
 //! `marker_block` and `root_key`.
 
 mod integration {
@@ -12,14 +12,14 @@ mod integration {
     use super::super::{install_sync_hook_in, GitHookName, DEFAULT_SYNC_HOOKS};
 
     #[test]
-    fn zit_install_replaces_an_older_block_of_its_own_tree() {
-        let root = temp_dir("install-older-block");
+    fn zit_install_replaces_a_rootless_block_of_its_own_tree() {
+        let root = temp_dir("install-rootless-block");
         let vcs = repo_vcs(root.to_path_buf());
         let hooks = root.join(".git/hooks");
         std::fs::create_dir_all(&hooks).unwrap();
         std::fs::write(
             hooks.join("post-commit"),
-            "#!/bin/sh\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\necho mine\n",
+            "#!/bin/sh\n# >>> ccting sync hook >>>\nccting sync\n# <<< ccting sync hook <<<\necho mine\n",
         ).unwrap();
         let result = install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
         assert_eq!(result.installed, vec![GitHookName::PostCommit]);
@@ -62,7 +62,7 @@ mod integration {
         for hook in DEFAULT_SYNC_HOOKS {
             let file = hooks.join(hook.as_str());
             let text = read(&file);
-            assert!(text.starts_with("#!/bin/sh\n# >>> codegraph sync hook >>>\n"), "{text}");
+            assert!(text.starts_with("#!/bin/sh\n# >>> ccting sync hook >>>\n"), "{text}");
             assert!(
                 text.contains(&format!("( {PROGRAM_NAME} sync '{}' >/dev/null 2>&1 & )", root.display()))
             );
@@ -85,7 +85,7 @@ mod integration {
         install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
         let second = read(&hooks.join("post-commit"));
         assert_eq!(first, second);
-        assert_eq!(second.matches("# >>> codegraph sync hook >>>").count(), 1);
+        assert_eq!(second.matches("# >>> ccting sync hook >>>").count(), 1);
     }
 
     #[test]
@@ -97,8 +97,18 @@ mod integration {
         let vcs = repo_vcs(root.to_path_buf());
         install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostMerge]);
         let text = read(&hooks.join("post-merge"));
-        assert!(text.starts_with("#!/bin/bash\n# >>> codegraph sync hook >>>\n"), "{text}");
-        assert!(text.ends_with("# <<< codegraph sync hook <<<\n\necho user-hook\nexit 0\n"), "{text}");
+        assert!(text.starts_with("#!/bin/bash\n# >>> ccting sync hook >>>\n"), "{text}");
+        assert!(text.ends_with("# <<< ccting sync hook <<<\n\necho user-hook\nexit 0\n"), "{text}");
+
+        std::fs::write(
+            hooks.join("post-merge"),
+            "#!/bin/sh\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\n",
+        ).unwrap();
+        install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostMerge]);
+        assert_eq!(
+            read(&hooks.join("post-merge")),
+            format!("#!/bin/sh\n# >>> ccting sync hook >>>\n# Keeps the Ting index fresh while the live file watcher is off\n# (e.g. WSL2 /mnt drives). Runs in the background so it never blocks git.\n# Managed by ccting; remove with `ccting uninit` or delete this block.\n# ccting-root: {0}\nif command -v ccting >/dev/null 2>&1; then\n  ( ccting sync '{0}' >/dev/null 2>&1 & ) >/dev/null 2>&1\nfi\n# <<< ccting sync hook <<<\n\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\n", root.display()),
+        );
     }
 
     #[test]

@@ -1,4 +1,4 @@
-//! CLI query output, without relevance scores, ending with the index state it was read from (SPEC-codegraph-server
+//! CLI query output, without relevance scores, ending with the index state it was read from (SPEC-ting-server
 //! rule 53).
 
 use super::super::graph::{state_member_lines, write_answer_end};

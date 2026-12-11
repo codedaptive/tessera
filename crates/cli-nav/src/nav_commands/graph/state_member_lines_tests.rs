@@ -1,6 +1,6 @@
 //! The end lines read back from an answer's JSON state members: the completeness line (only when
 //! the answer has a `completeness` member), the `Stale:` lines and the `Index:` lines of
-//! SPEC-codegraph-server rules 45 and 53, the same lines the MCP text answer ends with.
+//! SPEC-ting-server rules 45 and 53, the same lines the MCP text answer ends with.
 
 use super::state_member_lines;
 use ::shared::{Edge, Node};

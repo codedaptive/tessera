@@ -22,7 +22,7 @@ const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 /// Starts this binary as the machine server of `paths`' state dir (`serve --mcp` with
-/// `CODEGRAPH_DAEMON_INTERNAL=1`), detached as the fork's `spawnDetachedDaemon` does: a session of its own
+/// `CCTING_DAEMON_INTERNAL=1`), detached as the fork's `spawnDetachedDaemon` does: a session of its own
 /// (`setsid` on unix, so no signal to the launcher's terminal or process group reaches it; on Windows a detached
 /// process in a new process group with no window), stdin closed, stdout and stderr appended to
 /// `<state>/server.log` (discarded when the log cannot be opened), its working directory the state dir (it pins

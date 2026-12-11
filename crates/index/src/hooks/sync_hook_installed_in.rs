@@ -9,7 +9,7 @@ use ::repo_state::Vcs;
 
 /// The fork's `isSyncHookInstalled`: some hook in `hooks` in `hooks_dir` holds a block this project owns (a block
 /// for another root does not count); false when `hooks_dir` is `None`. `vcs` is asked the working-copy root only
-/// for an older block.
+/// for a block that names no root.
 pub fn sync_hook_installed_in(
     vcs: &dyn Vcs,
     project_root: &Path,

@@ -19,7 +19,7 @@ use crate::folder::{index_folder, release_writer_lock_in};
 use crate::JobKind;
 use ::host_lock::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use ::index::{update_index_error_log, IndexResult};
-use ::store::location::code_graph_dir_in;
+use ::store::location::index_dir_in;
 use ::watch_sync::WatchSyncError;
 
 /// Does around the `ColdBuild` job of `root`'s index in `key`'s folder what the CLI does around its own write
@@ -125,7 +125,7 @@ fn job_unfinished(state: &ServiceState, id: &str) -> bool {
 
 /// Updates `errors.log` in the data folder of `root` in `key`'s folder with `result`, stamped now.
 fn write_error_log(root: &Path, key: &HoldKey, result: &IndexResult) -> Result<(), WatchSyncError> {
-    let data_dir = code_graph_dir_in(root, index_folder(key.folder.as_deref()).as_deref());
+    let data_dir = index_dir_in(root, index_folder(key.folder.as_deref()).as_deref());
     let now_ms = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .ok()

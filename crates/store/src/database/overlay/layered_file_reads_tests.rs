@@ -8,6 +8,63 @@ mod integration {
     use crate::{FileReads, LayeredStore, Store, StoreBatch, StoreError};
 
     #[test]
+    fn zit_layered_store_size_exceeded_paths() {
+        let cases = [("replacement", "a2"), ("stat path", "a.ts")];
+        let mut failures = Vec::new();
+        for (name, clean_hash) in cases {
+            let result = std::panic::catch_unwind(|| {
+                let (dir, base) = writer("layered-size-exceeded-paths");
+                let oversize = |path: &str| {
+                    let mut row = file(path, path);
+                    row.node_count = 0;
+                    row.errors = Some(vec![ExtractionError {
+                        message: "extraction".into(), file_path: None, line: None, column: None,
+                        severity: Severity::Warning, code: Some("size_exceeded".into()),
+                    }]);
+                    row
+                };
+                base.write_batch(&StoreBatch {
+                    files: &[oversize("a.ts"), oversize("b.ts"), oversize("k.ts")], ..Default::default()
+                }).unwrap();
+                let middle = LayeredStore::create(&dir.join("middle.db"), Box::new(base)).unwrap();
+                middle.overlay.write_batch(&StoreBatch {
+                    files: &[file("a.ts", clean_hash), oversize("m.ts")], ..Default::default()
+                }).unwrap();
+                middle.overlay.write_transaction(|rows| {
+                    rows.insert("path_tombstones", BTreeMap::from([("path".into(), TypedValue::Text("b.ts".into()))]))
+                        .map_err(StoreError::Kit)?;
+                    Ok(())
+                }).unwrap();
+                let top = LayeredStore::create(&dir.join("top.db"), Box::new(middle)).unwrap();
+                top.overlay.write_batch(&StoreBatch {
+                    files: &[oversize("t.ts"), oversize("k.ts")], ..Default::default()
+                }).unwrap();
+                let expected = ["k.ts", "m.ts", "t.ts"];
+                assert_eq!(<LayeredStore as FileReads>::size_exceeded_paths(&top).unwrap(), expected, "{name}");
+                assert_eq!(Store::size_exceeded_paths(&top.into_store()).unwrap(), expected, "{name}");
+            });
+            if result.is_err() { failures.push(name); }
+        }
+        assert!(failures.is_empty(), "failed rows: {failures:?}");
+    }
+
+    #[test]
+    fn zit_merged_no_extractor_counts_by_extension() {
+        let (_dir, top) = super::super::layered_store_failed_parse_count_at_tests::integration::extension_stack();
+        let expected = BTreeMap::from([("go".into(), 1), ("rs".into(), 3)]);
+        assert_eq!(<LayeredStore as FileReads>::no_extractor_counts_by_extension(&top).unwrap(), expected);
+        assert_eq!(Store::no_extractor_counts_by_extension(&top.into_store()).unwrap(), expected);
+    }
+
+    #[test]
+    fn zit_merged_fallback_only_counts_by_extension() {
+        let (_dir, top) = super::super::layered_store_failed_parse_count_at_tests::integration::extension_stack();
+        let expected = BTreeMap::from([("js".into(), 1), ("ts".into(), 3)]);
+        assert_eq!(<LayeredStore as FileReads>::fallback_only_counts_by_extension(&top).unwrap(), expected);
+        assert_eq!(Store::fallback_only_counts_by_extension(&top.into_store()).unwrap(), expected);
+    }
+
+    #[test]
     fn zit_merged_fallback_only_count_shadows_both_ways() {
         let (dir, base) = writer("merged-fallback-only-count");
         let fallback = |path: &str| {

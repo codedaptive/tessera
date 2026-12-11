@@ -27,7 +27,7 @@ mod integration {
             let row = format!("{method} {path} {headers:?}");
             assert_eq!(response.status, status, "{row}");
             assert_eq!(find_header(&response.headers, "Allow"), allow, "{row}");
-            assert_eq!(find_header(&response.headers, "Codegraph-Server-Pid"), Some("4242"), "{row}");
+            assert_eq!(find_header(&response.headers, "Ccting-Server-Pid"), Some("4242"), "{row}");
         }
     }
 }

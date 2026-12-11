@@ -1,4 +1,4 @@
-//! `inline_verdict`: which of rule 64's reasons `codegraph_inline_check` answers (server spec rule 64).
+//! `inline_verdict`: which of rule 64's reasons `inline_check` answers (server spec rule 64).
 
 /// The reason given when a call site passes an argument with side effects (rule 64, reason 5).
 const SIDE_EFFECT_ARG: &str = "side-effect-arg";

@@ -9,14 +9,14 @@ use super::is_sqlite_io_error::is_sqlite_io_error;
 use super::is_windows_drive_mount::is_windows_drive_mount;
 use super::is_wsl_windows_drive::is_wsl_windows_drive;
 use super::wsl_shared_index_error::WslSharedIndexError;
-use crate::location::DEFAULT_CODEGRAPH_DIR;
+use crate::location::DEFAULT_INDEX_DIR;
 
 /// The error to report in place of `err`, raised on the database at `db_path`: a `WslSharedIndexError` when a SQLite
-/// I/O error hit the index in the default data directory (`.codegraph`) of a project on a Windows drive under WSL,
+/// I/O error hit the index in the default data directory (`.ccting`) of a project on a Windows drive under WSL,
 /// else `None` (report `err` unchanged).
 ///
-/// Only `.codegraph` counts: it is the directory Windows opens too. A WSL index that already has its own directory
-/// (`.codegraph-wsl`, or any `CODEGRAPH_DIR`) hit some other I/O failure, and the advice would mislead.
+/// Only `.ccting` counts: it is the directory Windows opens too. A WSL index that already has its own directory
+/// (`.ccting-wsl`, or any `CCTING_DIR`) hit some other I/O failure, and the advice would mislead.
 ///
 /// `is_wsl` decides WSL for tests: `None` detects it (`is_wsl_windows_drive`), `Some(w)` takes `w` and checks only
 /// that the path is under `/mnt/<drive>`.
@@ -29,7 +29,7 @@ pub(crate) fn to_wsl_shared_index_error(
         return None;
     }
     let data_dir = db_path.parent()?;
-    if data_dir.file_name()? != DEFAULT_CODEGRAPH_DIR {
+    if data_dir.file_name()? != DEFAULT_INDEX_DIR {
         return None;
     }
     let on_wsl_windows_drive = match is_wsl {

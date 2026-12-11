@@ -8,7 +8,7 @@
 //! `zit_catch_up_overlay_cancel_keeps_marks_until_completed` and `zit_rebuild_cut_after_clear_leaves_layer_incomplete`
 //! (crates/tessera/tests/sync/overlay_wire.rs), and
 //! `zit_scope_layer_edit_rebuilds_the_merged_view`,
-//! `zit_scope_layer_codegraph_json_edit_rebuilds_the_merged_view`,
+//! `zit_scope_layer_ccting_json_edit_rebuilds_the_merged_view`,
 //! `zit_scope_layer_gitignore_edit_rebuilds_the_merged_view`, `zit_scope_layer_empty_digest_rebuilds_once` and
 //! `zit_scope_stacked_layer_without_own_digest_rebuilds` (crates/tessera/tests/sync/layer_scope_catch_up.rs), and
 //! `zit_layer_cleared_for_a_rebuild_keeps_no_counts_of_its_own`

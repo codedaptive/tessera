@@ -4,7 +4,7 @@ use crate::Store;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-// These tests build real indexes and scan through is_initialized_in with the CODEGRAPH_DIR folder.
+// These tests build real indexes and scan through is_initialized_in with the CCTING_DIR folder.
 mod integration {
     use super::*;
 

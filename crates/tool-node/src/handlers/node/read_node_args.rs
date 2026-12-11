@@ -1,4 +1,4 @@
-//! `read_node_args`: read `codegraph_node`'s arguments as the fork does.
+//! `read_node_args`: read `node`'s arguments as the fork does.
 
 use serde_json::{Map, Value};
 

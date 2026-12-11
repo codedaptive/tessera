@@ -1,6 +1,6 @@
 # Security Policy
 
-Ting runs on your machine, as you, and reads the code you point it at. It is at version 0.1.0. This document says
+Ting runs on your machine, as you, and reads the code you point it at. It is at version 0.2.0. This document says
 what it touches, what it does not defend against, and how to report a problem.
 
 ## What Ting does on your machine
@@ -25,25 +25,33 @@ what it touches, what it does not defend against, and how to report a problem.
 
 ### Writes
 
-- **`<project>/.codegraph/`:** the index (`tessera.db` and its search files) and a `.gitignore` that keeps the
+- **`<project>/.ccting/`:** the index (`ccting.db` and its search files) and a `.gitignore` that keeps the
   folder out of git.
-- **The server's state folder,** `~/.local/state/tessera` (`$XDG_STATE_HOME/tessera` when set) or the absolute
-  path in `CODEGRAPH_STATE_DIR`: among other files,
-  the server's lock, its Unix socket, its log, the builder's log and the build queue.
-- **`ccting install`, only when you run it:** `~/.local/bin/ccting` (not for a binary under `/opt/homebrew` or
-  `/usr/local`), a skill file and an MCP entry for each agent harness you pick (`~/.claude.json` or the project's
-  `.mcp.json`, `~/.codex/config.toml`, `~/.cursor/mcp.json`, and a `skills/tessera/SKILL.md` under `~/.claude`,
-  `~/.agents` or `~/.cursor`). It registers no login service. It records each in `install.json` in the state folder,
-  and `ccting uninstall` removes exactly those.
-- **Git hooks, only when you agree.** Where live file watching is unavailable, `ccting init` offers to add a
-  block that runs `ccting sync` to the repository's `post-commit`, `post-merge` and `post-checkout` hooks. It is
-  written when you accept the offer or pass `--yes`. Existing hook content is kept, and a hook that is not a shell
-  script is left alone. This is the only write into a repository's git folder.
+- **The server's state folder,** `~/.local/state/ccting` (`$XDG_STATE_HOME/ccting` when set) or the absolute
+  path in `CCTING_STATE_DIR`: among other files,
+  the server's lock, its Unix socket, its log, the builder's log and the build queue. When that folder's path is
+  too long for a Unix socket, the socket goes in the system temp folder as `ccting-server-<hash>.sock`.
+- **`ccting install`, only when you run it:** `~/.local/bin/ccting` (not for a binary under `/opt/homebrew`, `/usr/local` or `/home/linuxbrew/.linuxbrew`), a skill file
+  and an MCP entry for each agent harness you pick (`~/.claude.json` or the project's `.mcp.json`,
+  `~/.codex/config.toml`, `~/.cursor/mcp.json`, and a `skills/ccting/SKILL.md` under `~/.claude`, `~/.agents` or
+  `~/.cursor`), and on macOS or Linux a login service (`~/Library/LaunchAgents/com.codedaptive.ccting.plist`, or
+  `~/.config/systemd/user/ccting.service`). It records each in `install.json` in the state folder, and
+  `ccting uninstall` removes exactly those.
+- **Git hooks, only when you agree.** Where live file watching is off (`CCTING_NO_WATCH=1`, or WSL with the
+  project on a `/mnt/` Windows drive), `ccting init` offers to add a block that runs `ccting sync` to the
+  repository's `post-commit`, `post-merge` and `post-checkout` hooks. It is written when you accept the offer or
+  pass `--yes`. Existing hook content is kept, and a hook that is not a shell script is left alone. This is the
+  only write into a repository's git folder.
+- **`<project>/ccting.json`, only when you agree.** After a first build that found no symbols, `ccting init` offers
+  to index the nested git repositories the project's `.gitignore` excludes, and writes their patterns into this
+  file when you accept. `--yes` declines.
 
 ### Runs
 
 - **`git`,** for the reads above.
 - **Itself,** as the background server and as the index builder.
+- **`ccting install` and `uninstall` only:** `launchctl` and `id` on macOS, `systemctl --user` on Linux, to
+  register and remove the login service.
 - **On macOS, `ps`, `/usr/bin/vm_stat` and `/bin/cp`,** to tell a lock's holder from a later process with the same
   pid, to size the indexing work, and to copy an index between worktrees.
 
@@ -54,9 +62,8 @@ what it touches, what it does not defend against, and how to report a problem.
   the port recorded in `<state>/http-port`. It refuses (403) a request whose `Host` or `Origin` names another host, so a
   web page cannot call it; beyond that it has no authentication, and any process on this machine, under any account, can call the tools. `ccting botlink --http` accepts only a URL on this machine's loopback
   (`127.0.0.1` or `localhost`) and refuses any other address.
-- **One step can reach a remote.** The server's daily maintenance asks git for the release tags of the Moot kit
-  repositories recorded when the binary was built (`git ls-remote --tags origin`, run in those checkouts). On a
-  machine that does not have those checkouts the step reports a failure and the rest of maintenance carries on.
+- **Ting makes no network call.** It has no HTTP client and no telemetry, and the git commands it runs read the
+  local repository; none of them names a remote. Only the installers download, from GitHub.
 - **Compiled in, not configured.** Ting stores its index through PersistenceKit's SQLite backend.
   PersistenceKit also contains a PostgreSQL backend with TLS support, and that code is part of the binary.
   Ting configures no PostgreSQL connection.
@@ -68,7 +75,7 @@ running as you can read the index files and talk to the server. Ting has no acco
 control beyond the repository a session was launched in.
 
 **The index is as sensitive as the source.** It holds symbol names, signatures, doc comments, file paths and
-search text derived from the code. Protect `.codegraph/` as you protect the code it was built from, and do not
+search text derived from the code. Protect `.ccting/` as you protect the code it was built from, and do not
 commit it.
 
 **Source reaches the agent as written.** The tools return file content verbatim. Ting does not sanitise it. An
@@ -81,8 +88,13 @@ Ting answer as the only evidence that code is unreachable or that a change is sa
 **Hooks run with your privileges.** A git hook Ting installs runs `ccting sync` as you after a commit, merge
 or checkout. It runs whichever `ccting` comes first on `PATH`.
 
-**Two tools, two folders.** Ting's server keeps its state in `~/.local/state/tessera`, CodeGraph's in
-`~/.codegraph`. Both read `CODEGRAPH_STATE_DIR`, so when it is set for one, give the other a different absolute path.
+**Ting keeps to its own names and folders.** Ting 0.2.0 carries no CodeGraph name on its own things: its index is
+`<project>/.ccting/ccting.db`, its server's state is in `~/.local/state/ccting` or `CCTING_STATE_DIR`, and its MCP
+server registers as `ccting`. It never reads, writes or removes a project's `.codegraph/` folder,
+and its own code reads no `CODEGRAPH_*` variable, so CodeGraph can run beside it. The one exception is the
+parsing kernel under `kernel/`, which Ting uses as CodeGraph wrote it: it reads `CODEGRAPH_VALUE_REFS` (`0` turns
+off value-reference edges) and `CODEGRAPH_KERNEL_CCPP_ERROR_EXTRACT` (a measurement switch for parity runs), the
+same two variables, with the same meaning, as CodeGraph's own kernel.
 
 ## Verifying your binary
 
@@ -111,7 +123,8 @@ and enough detail to reproduce what you saw.
 ## What counts
 
 - Ting reading or returning files outside the project or the session's repository.
-- A write outside `.codegraph/`, the state folder and the git hooks described above.
+- A write outside `.ccting/`, the state folder, the git hooks, `ccting.json` and the install files described
+  above.
 - A way for another user or a remote party to reach the server.
 - A crafted source file, repository layout or ignore file that makes Ting run a command, crash the server or
   corrupt an index.
@@ -125,4 +138,4 @@ privately, and disclose once a fix has shipped. There is no bug bounty and no re
 
 | Version | Status |
 |---|---|
-| `main` (0.1.0) | The only line. Fixes land here |
+| `main` (0.2.0) | The only line. Fixes land here |

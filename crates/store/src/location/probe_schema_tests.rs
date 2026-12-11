@@ -107,12 +107,12 @@ mod integration {
         use std::process::Command;
         use std::time::Duration;
 
-        if let Some(path) = std::env::var_os("TESSERA_LOCATION_LOCK_CHILD") {
+        if let Some(path) = std::env::var_os("CCTING_LOCATION_LOCK_CHILD") {
             let connection = Connection::open(path).unwrap();
             connection.busy_timeout(Duration::ZERO).unwrap();
             // Exclusive WAL locking mode requires the database-file lock, not only a shm writer lock.
             let acquire = connection.execute_batch("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
-            if std::env::var_os("TESSERA_LOCATION_EXPECT_LOCKED").is_some() {
+            if std::env::var_os("CCTING_LOCATION_EXPECT_LOCKED").is_some() {
                 let error = acquire.expect_err("the parent must still hold its database-file lock");
                 assert!(matches!(
                     error.sqlite_error_code(),
@@ -132,10 +132,10 @@ mod integration {
             // closing a descriptor in that separate process cannot release the parent's POSIX locks.
             let mut child = Command::new(std::env::current_exe().unwrap());
             child.args(["--exact", "location::probe_schema_tests::integration::zit_probing_all_public_predicates_preserves_a_live_store_writers_posix_lock", "--nocapture"]);
-            child.env("TESSERA_LOCATION_LOCK_CHILD", &path);
-            child.env_remove("TESSERA_LOCATION_EXPECT_LOCKED");
+            child.env("CCTING_LOCATION_LOCK_CHILD", &path);
+            child.env_remove("CCTING_LOCATION_EXPECT_LOCKED");
             if locked {
-                child.env("TESSERA_LOCATION_EXPECT_LOCKED", "1");
+                child.env("CCTING_LOCATION_EXPECT_LOCKED", "1");
             }
             let output = child.output().unwrap();
             let stdout = String::from_utf8_lossy(&output.stdout);

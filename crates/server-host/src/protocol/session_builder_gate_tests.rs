@@ -52,7 +52,7 @@ fn rit_losing_the_builders_hold_or_releasing_the_open_handle_requires_ensure_aga
     assert_eq!(ensures(&h.builder).len(), 2);
 
     let release = json!({
-        "jsonrpc": "2.0", "id": 72, "method": "codegraph/releaseProject", "params": {"root": root}
+        "jsonrpc": "2.0", "id": 72, "method": "ccting/releaseProject", "params": {"root": root}
     });
     let released: Value =
         serde_json::from_str(&h.session.handle_line(&release.to_string()).unwrap()).unwrap();
@@ -101,7 +101,7 @@ fn rit_a_cached_handle_and_freshness_do_not_replace_an_actual_database_file() {
     *h.builder.fresh.lock().unwrap() = Some(fresh(&root));
     h.outcome(ProjectEnsureOutcome::Building { root: root.clone() });
     assert_text(call(&h.session, &root), &building_text(&root));
-    // A directory named tessera.db is not an index either.
+    // A directory named the index file is not an index either.
     std::fs::create_dir_all(database_path(&root)).unwrap();
     assert_text(call(&h.session, &root), &building_text(&root));
     assert_eq!(ensures(&h.builder).len(), 2);

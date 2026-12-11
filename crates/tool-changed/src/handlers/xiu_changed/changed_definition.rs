@@ -1,15 +1,15 @@
-//! `changed_definition`: the MCP definition of `codegraph_changed` (Xiu's A4).
+//! `changed_definition`: the MCP definition of `changed` (Xiu's A4).
 
 use serde_json::{json, Value};
 
 /// The definition of Xiu's A4 (server spec rule 38): the repo-relative paths of files that changed.
 pub fn changed_definition() -> Value {
     json!({
-        "name": "codegraph_changed",
+        "name": "changed",
         "description": concat!(
             "Re-reads the accepted files into the index now, so the next answer about each reflects the file on disk. ",
             "Answers which paths it accepted, which it refused and why in plain words, and how many files changed. ",
-            "A path outside the project, or one Tessera does not index, is refused."
+            "A path outside the project, or one Ting does not index, is refused."
         ),
         "inputSchema": {
             "type": "object",

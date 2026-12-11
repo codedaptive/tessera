@@ -105,7 +105,7 @@ mod clone_or_copy_tests;
 mod fenced_snapshot_tests;
 #[cfg(test)]
 mod install_seed_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod own_file_read_tests;
 #[cfg(test)]
 mod random_bytes_tests;

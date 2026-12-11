@@ -1,4 +1,4 @@
-//! `normalize_path_filter`: a `codegraph_files` directory filter in the index's spelling.
+//! `normalize_path_filter`: a `files` directory filter in the index's spelling.
 
 /// The fork's normalisation of the `path` filter (#426), so the spellings an agent uses for a directory all match
 /// the index's project-relative POSIX paths: backslashes become slashes, leading `/` and `./` runs go (`.//./src`

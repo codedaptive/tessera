@@ -113,7 +113,7 @@ fn malformed_json_is_refused_with_the_message_and_the_bytes_intact() {
     write_config(&dir.path, bad);
     let err = add_include_ignored_patterns(&dir.path, &strings(&["mtc-a/"])).unwrap_err();
     assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
-    assert_eq!(err.to_string(), "codegraph.json is not valid JSON — fix it by hand, then re-run.");
+    assert_eq!(err.to_string(), "ccting.json is not valid JSON — fix it by hand, then re-run.");
     assert_eq!(read_text(&dir.path), bad);
 }
 

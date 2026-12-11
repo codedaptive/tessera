@@ -5,6 +5,9 @@ use ::shared::test_repo::TempDir;
 use std::sync::Arc;
 use std::time::Duration;
 
+/// The start of tool-support's `database_open_error` text.
+const DATABASE_OPEN_ERROR: &str = "Could not open the Ting database at ";
+
 #[test]
 fn rit_opens_projects_from_their_index_and_without_a_builder_has_none() {
     let tmp = TempDir::new("serve-engine-plain");
@@ -14,15 +17,12 @@ fn rit_opens_projects_from_their_index_and_without_a_builder_has_none() {
     let Err(refused) = engine.projects.open(&tmp.path) else {
         panic!("a directory with no index opened");
     };
-    assert!(
-        refused.starts_with("Could not open the CodeGraph database at "),
-        "{refused}"
-    );
-    let Err(refused_in) = engine.projects.open_in(&tmp.path, Some(".codegraph-x")) else {
-        panic!("a directory with no index in .codegraph-x opened");
+    assert!(refused.starts_with(DATABASE_OPEN_ERROR), "{refused}");
+    let Err(refused_in) = engine.projects.open_in(&tmp.path, Some(".ccting-x")) else {
+        panic!("a directory with no index in .ccting-x opened");
     };
     assert!(
-        refused_in.starts_with("Could not open the CodeGraph database at ") && refused_in.contains(".codegraph-x"),
+        refused_in.starts_with(DATABASE_OPEN_ERROR) && refused_in.contains(".ccting-x"),
         "{refused_in}"
     );
 }
@@ -45,6 +45,7 @@ fn with_a_builder_the_engine_asks_it_and_the_table_releases_through_it() {
 // The pin check reads the real registry (`builder::registry`) and the table opens real indexes, so these run on
 // indexed roots in temp folders (the rit_ tests).
 mod integration {
+    use super::DATABASE_OPEN_ERROR;
     use super::super::serve_engine::serve_engine;
     use ::builder::registry::{layer_path, pin_project, register_project, ProjectKind, ProjectLayer, RegisterOptions};
     use ::index::{build_project_index, IndexOptions};
@@ -84,7 +85,7 @@ mod integration {
     }
 
     /// The data folder a request names in the layered rows.
-    const NAME: &str = ".codegraph-x";
+    const NAME: &str = ".ccting-x";
 
     /// `top` registered over `base` in `state` by a hand-written layer record (the record `project_layer_of` reads),
     /// with `base` indexed in `base_folder` and `top`'s overlay in `NAME` stacked over that index.
@@ -114,12 +115,12 @@ mod integration {
             let engine = serve_engine(ToolRegistry::new(), None, None, &state);
             match engine.projects.open_in(&top, Some(NAME)) {
                 Ok(handle) => {
-                    assert!(opens, "{base_folder:?}: opened with the base indexed only in .codegraph");
+                    assert!(opens, "{base_folder:?}: opened with the base indexed only in the default folder");
                     assert_eq!(with_indexed_project(handle.as_ref(), |p| p.has_base()), Some(true), "{base_folder:?}");
                 }
                 Err(refused) => {
                     assert!(!opens, "{base_folder:?}: {refused}");
-                    assert!(refused.starts_with("Could not open the CodeGraph database at "), "{refused}");
+                    assert!(refused.starts_with(DATABASE_OPEN_ERROR), "{refused}");
                     assert!(refused.contains(&database_path_in(&std::fs::canonicalize(&base).unwrap(), Some(NAME)).display().to_string()), "{refused}");
                 }
             }

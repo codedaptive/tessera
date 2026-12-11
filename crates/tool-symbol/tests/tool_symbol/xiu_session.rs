@@ -22,13 +22,13 @@ pub const SHIFTED_HASH: &str = "bdbb1a320aa47c4cc9fcf49b4f3fc5b954362381069ddaf9
 
 pub fn symbol_tool() -> SymbolTool {
     SymbolTool { project: ProjectTool {
-        name: "codegraph_symbol", definition: symbol_definition, answer: handle_symbol, worktree_notice: false,
+        name: "symbol", definition: symbol_definition, answer: handle_symbol, worktree_notice: false,
     }}
 }
 
 pub fn symbols_in_tool() -> SymbolsInTool {
     SymbolsInTool { project: ProjectTool {
-        name: "codegraph_symbols_in", definition: symbols_in_definition, answer: handle_symbols_in, worktree_notice: false,
+        name: "symbols_in", definition: symbols_in_definition, answer: handle_symbols_in, worktree_notice: false,
     }}
 }
 

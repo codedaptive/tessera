@@ -1,6 +1,6 @@
 use ::server_core::anchor::{nearest_index_root, nearest_index_root_in};
 use ::shared::test_support::TempDir;
-use ::store::location::{database_path, database_path_in};
+use ::store::location::{database_path, database_path_in, DEFAULT_INDEX_DIR};
 use ::store::Store;
 use std::path::{Path, PathBuf};
 
@@ -15,12 +15,12 @@ fn index_in(root: &Path, folder: Option<&str>) {
     Store::open_writer(&db).unwrap().close().unwrap();
 }
 #[test]
-fn rit_the_named_folder_admits_only_its_own_index_and_none_is_codegraph() {
+fn rit_a_named_folder_admits_only_its_own_index_and_none_the_default() {
     let tmp = TempDir::new("anchor-nearest-folder");
     let parent = tmp.join("repo"); let child = parent.join("child");
     std::fs::create_dir_all(&child).unwrap();
-    index_in(&parent, Some(".codegraph-alt")); index_in(&child, Some(".codegraph"));
-    let rows: [(Option<&str>, PathBuf); 2] = [(Some(".codegraph-alt"), parent.clone()), (None, child.clone())];
+    index_in(&parent, Some(".ccting-alt")); index_in(&child, Some(DEFAULT_INDEX_DIR));
+    let rows: [(Option<&str>, PathBuf); 2] = [(Some(".ccting-alt"), parent.clone()), (None, child.clone())];
     for (folder, expected) in rows {
         assert_eq!(nearest_index_root_in(&child.join("src"), folder), Some(expected), "folder {folder:?}");
     }
@@ -52,7 +52,7 @@ fn rit_directories_empty_or_foreign_databases_do_not_capture_the_walk() {
 #[test]
 fn rit_a_data_folder_without_a_database_is_no_index_and_recovery_lexical_alias_keeps_its_spelling() {
     let tmp = TempDir::new("anchor-nearest-alias");
-    let root = tmp.join("repo"); std::fs::create_dir_all(root.join(".codegraph")).unwrap();
+    let root = tmp.join("repo"); std::fs::create_dir_all(root.join(DEFAULT_INDEX_DIR)).unwrap();
     assert_eq!(nearest_index_root(&root.join("src")), None);
     index(&root);
     let link = tmp.join("alias"); std::os::unix::fs::symlink(&root, &link).unwrap();

@@ -36,8 +36,8 @@ use ::watcher::ChangeSet;
 /// names (`sync_project_with_store`), every other kind (and a `watch-sync` with no paths) through `sync_base`, which
 /// folds in what landed since the recorded commit and the uncommitted paths when it can and syncs the whole tree when
 /// it cannot. Before the job's first write it takes the hold's writer, or opens and checks one against the store
-/// (`take_hold_search`), so the check sees the revision the last job left; the shared composition compacts a healthy
-/// sidecar delta when due and discards one that fell behind the store. This job returns a healthy writer to its
+/// (`take_hold_search`), so the check sees the content revision the last job left; the shared composition compacts a
+/// healthy sidecar delta when due and discards one that fell behind the store. This job returns a healthy writer to its
 /// original hold only if that generation remains open (`put_back_search`). Sidecar failures are warnings, never failed
 /// syncs; the job logs result warnings and failed-discard diagnostics, since no reply carries them.
 pub(super) fn sync_job(

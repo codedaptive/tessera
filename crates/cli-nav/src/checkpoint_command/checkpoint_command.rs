@@ -10,17 +10,18 @@ use std::path::Path;
 
 /// The environment the server-side answer (`CheckpointCliCommand`) reads from the request: the `--fresh` bound and
 /// the settle wait's cap.
-const ENV: &[&str] = &["CODEGRAPH_FRESH_TIMEOUT_MS", "CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS"];
+const ENV: &[&str] = &["CCTING_FRESH_TIMEOUT_MS", "CCTING_FRESH_SETTLE_TIMEOUT_MS"];
 
 /// Parses `args` (argument errors and help are answered here) and has the machine server answer the rest
 /// (`CheckpointCliCommand`, server spec rule 39): the CLI sends the `[path]` operand resolved against `cwd` as
 /// the start, the server answers from the nearest initialized index at or above it, and the CLI prints what the
 /// server answers. The answer is the checkpoint of that index: text, or one JSON line with `-j`; `--fresh` first has the server's
-/// index builder hold the root and sync it until nothing is pending or CODEGRAPH_FRESH_TIMEOUT_MS passes, and a `--fresh` that ends
+/// index builder hold the root and sync it until nothing is pending or CCTING_FRESH_TIMEOUT_MS passes, and a `--fresh` that ends
 /// not fresh says why (the text's `Note:` line, on `err` with `-j`). A sync still running at that bound is waited
-/// for after the checkpoint, up to CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS, before the answer comes; past it, a line on
+/// for after the checkpoint, up to CCTING_FRESH_SETTLE_TIMEOUT_MS, before the answer comes; past it, a line on
 /// `err` says the sync keeps running in the server's index builder. Exit 0 fresh, 3 not fresh, 1 on an argument
-/// error, an uninitialized project (the server finds no initialized index at or above the start) or a failure; help
+/// error, an uninitialized project (the server finds no initialized index at or above the start; during a first build it
+/// answers the building note instead, exit 0) or a failure; help
 /// is 0. Error lines carry the error glyph uncoloured, as the fork's extension commands print them.
 pub fn checkpoint_command(
     args: &[String],
@@ -44,7 +45,7 @@ pub fn checkpoint_command(
     }
     let start = resolve_path(cwd, Path::new(parsed.path.as_deref().filter(|p| !p.is_empty()).unwrap_or(".")));
     let not_initialized = |err: &mut dyn Write| {
-        let _ = writeln!(err, "{} CodeGraph not initialized in {}", glyphs.err, start.display());
+        let _ = writeln!(err, "{} Ting not initialized in {}", glyphs.err, start.display());
         1
     };
     let request = CliCommandRequest {

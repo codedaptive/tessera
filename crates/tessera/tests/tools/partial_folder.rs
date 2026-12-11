@@ -18,9 +18,10 @@ use ::tool_nav::handlers::files::{files_definition, handle_files};
 use ::tool_nav::handlers::impact::handle_impact::handle_impact;
 use ::tool_node::handlers::node::handle_file_view;
 use ::tool_support::folder::{
-    is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, unheld_path_count,
+    is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, unheld_path_counts,
     PARTIAL_INDEX_SIGN,
 };
+use ::tool_support::completeness::NotIndexedCounts;
 use ::tool_support::handlers::test_graph::symbol;
 use ::tool_support::project::open_indexed_project;
 use ::tool_support::project::test_project::{file_record, TestProject};
@@ -109,10 +110,13 @@ macro_rules! cases {
     };
 }
 
-fn unheld_count((case, expected): (&str, usize)) {
+fn unheld_count((case, expected): (&str, NotIndexedCounts)) {
     let dir = TempDir::new("unheld-paths");
     if case != "none" {
         init_git(&dir.path);
+        std::fs::write(dir.path.join("outside/notes.md"), "notes\n").unwrap();
+        git(&dir.path, &["add", "outside/notes.md"]);
+        git(&dir.path, &["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "add notes"]);
     }
     match case {
         "git-sparse" => git(&dir.path, &["sparse-checkout", "set", "inside"]),
@@ -121,15 +125,15 @@ fn unheld_count((case, expected): (&str, usize)) {
         "jj-all" => tree_state(&dir.path, &jj_field(3, &jj_field(1, b""))),
         _ => {}
     }
-    assert_eq!(unheld_path_count(&dir.path), expected, "{case}");
+    assert_eq!(unheld_path_counts(&dir.path), expected, "{case}");
 }
 cases!(unheld_count;
-    zit_unheld_git_sparse: ("git-sparse", 1),
-    zit_unheld_git_all: ("git-all", 0),
-    zit_unheld_git_full: ("git-full", 0),
-    zit_unheld_jj_sparse: ("jj-sparse", 1),
-    zit_unheld_jj_all: ("jj-all", 0),
-    zit_unheld_no_repo: ("none", 0),
+    zit_unheld_git_sparse: ("git-sparse", NotIndexedCounts { code: 1, data: 1 }),
+    zit_unheld_git_all: ("git-all", NotIndexedCounts { code: 0, data: 0 }),
+    zit_unheld_git_full: ("git-full", NotIndexedCounts { code: 0, data: 0 }),
+    zit_unheld_jj_sparse: ("jj-sparse", NotIndexedCounts { code: 1, data: 1 }),
+    zit_unheld_jj_all: ("jj-all", NotIndexedCounts { code: 0, data: 0 }),
+    zit_unheld_no_repo: ("none", NotIndexedCounts { code: 0, data: 0 }),
 );
 
 fn callers_unheld(partial: bool) {
@@ -317,7 +321,7 @@ fn partial_folder_answer_leaves_no_pending_error() {
     ::tool_support::project::with_indexed_project(handle.as_ref(), |p| {
         p.graph().record_error(::store::StoreError::ReadOnly);
         let registry = tool_registry();
-        let result = registry.get("codegraph_reachable").unwrap().call(&call).unwrap();
+        let result = registry.get("reachable").unwrap().call(&call).unwrap();
         assert!(result.is_error, "{:?}", result.content);
         assert!(p.graph().take_error().is_none());
     }).unwrap();
@@ -422,7 +426,7 @@ fn shared_answer(case: &str) {
         projects: Arc::new(OpenProjects::new(opener, None)),
     };
     let tool = ProjectTool {
-        name: "codegraph_files",
+        name: "files",
         definition: files_definition,
         answer: handle_files,
         worktree_notice: false,
@@ -467,7 +471,7 @@ fn file_view(case: &str) {
     if matches!(case, "present" | "full" | "nowhere") {
         assert_eq!(
             text,
-            &format!("No indexed file matches \"{path}\". Codegraph indexes source files; configs/docs it doesn't parse won't appear — Read those directly.\n\nIndex: no revision write 1"),
+            &format!("No indexed file matches \"{path}\". Ting indexes source files; configs/docs it doesn't parse won't appear — Read those directly.\n\nIndex: no revision write 1"),
             "{case}"
         );
     } else {

@@ -61,13 +61,13 @@ fn zit_mcp_callers_on_a_cut_short_index_answers_its_state_not_the_building_note(
     let session = Session::shared(Some(resolve_repo_anchor(&repo)), &[], Arc::new(engine));
     let mut client = Client::start(session);
     let reply = client.request(1, "tools/call", json!({
-        "name": "codegraph_callers",
+        "name": "callers",
         "arguments": {"projectPath": repo, "symbol": "target", "format": "text"}
     }));
     client.close();
     assert_eq!(reply["result"]["isError"], Value::Null, "{reply}");
     let text = reply["result"]["content"][0]["text"].as_str().unwrap();
-    assert!(!text.contains("CodeGraph is building the index"), "{text}");
+    assert!(!text.contains("Ting is building the index"), "{text}");
     assert!(text.lines().any(|line| line.starts_with("Index: ")), "{text}");
     assert!(text.contains("last build or sync did not finish"), "{text}");
     assert!(!text.contains("No callers found"), "{text}");

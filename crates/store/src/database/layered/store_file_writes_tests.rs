@@ -41,7 +41,7 @@ mod integration {
     fn zit_reader_refuses_trait_writes_like_the_inherent_method() {
         let (dir, store) = writer("layer-file-read-only");
         store.close().unwrap();
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         assert!(matches!(reader.delete_file_rows("a.ts"), Err(StoreError::ReadOnly)));
         let writer: &dyn FileWrites = &reader;
         assert!(matches!(writer.delete_file_rows("a.ts"), Err(StoreError::ReadOnly)));

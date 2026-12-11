@@ -17,6 +17,7 @@ use ::resolve::store_driver::resolve_store_references;
 use ::resolve::store_driver::StoreResolution;
 use ::shared::Edge;
 use ::shared::FileRecord;
+use ::store::location::DATABASE_FILENAME;
 use ::store::Store;
 use ::store::StoreBatch;
 
@@ -27,7 +28,7 @@ pub struct StoreIndex {
     pub outcome: StoreResolution,
 }
 
-/// A temp folder holding `root/` and `index/tessera.db`, removed on drop.
+/// A temp folder holding `root/` and `index/` with the store's database file (`DATABASE_FILENAME`), removed on drop.
 struct TempDir(PathBuf);
 
 impl Drop for TempDir {
@@ -65,7 +66,7 @@ pub fn store_index(files: &[(&str, &str)], with_imports: bool, batch_size: usize
     let dir = temp_dir();
     let root = dir.0.join("root");
     let store =
-        Store::open_writer(&dir.0.join("index").join("tessera.db")).expect("open the store");
+        Store::open_writer(&dir.0.join("index").join(DATABASE_FILENAME)).expect("open the store");
     let mut ids: Vec<String> = Vec::new();
     let mut nodes = Vec::new();
     for (path, content) in files {

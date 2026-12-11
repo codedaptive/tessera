@@ -1,9 +1,10 @@
 use super::node_definition::node_definition;
+use ::tool_support::tokens_saved::TOKENS_SAVED_HELP;
 
 #[test]
 fn is_the_forks_definition() {
     let definition = node_definition();
-    assert_eq!(definition["name"], "codegraph_node");
+    assert_eq!(definition["name"], "node");
     let properties = definition["inputSchema"]["properties"].as_object().unwrap();
     let names: Vec<&str> = properties.keys().map(String::as_str).collect();
     assert_eq!(
@@ -23,4 +24,5 @@ fn is_the_forks_definition() {
     let description = definition["description"].as_str().unwrap();
     assert!(description
         .contains("exactly the shape Read gives you (`<n>\\t<line>`, safe to Edit from)"));
+    assert!(description.contains(TOKENS_SAVED_HELP), "{description}");
 }

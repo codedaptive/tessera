@@ -9,8 +9,10 @@
 //! `xiu_part_b` and `xiu_part_c` compare Xiu CLI and MCP answers over the real index built by `xiu_fixture`,
 //! and check each text answer's `Index:` tail and, where owed, its completeness line against the JSON.
 //! `cli_command_first_open_sync` checks catch-up of an old index opened by a CLI control request.
-//! `cli_codegraph_dir` checks CLI index-folder selection and the machine server's MCP folder.
+//! `prompt_hook_first_open` compares prompt-hook answers before and after the server holds a project.
+//! `cli_index_dir` checks CLI index-folder selection and the machine server's MCP folder.
 //! `cut_short_callers` checks MCP callers answers from an incomplete index while a build is reported.
+//! `stop_signal_at_publish` checks shutdown when SIGTERM arrives as the server lock appears.
 
 // These CLI fixtures are shared with this binary; some of their other helpers are unused here.
 #[allow(dead_code)]
@@ -33,8 +35,8 @@ mod botlink_no_stderr;
 mod botlink_starts_server;
 mod builder_fresh_sync_paths;
 mod checkpoint_cli;
-mod cli_codegraph_dir;
 mod cli_command_first_open_sync;
+mod cli_index_dir;
 mod cut_short_callers;
 mod daemon_start_hello;
 mod fake_tool;
@@ -44,9 +46,11 @@ mod local_ipc_round_trip;
 mod machine_server;
 mod orphans_cli;
 mod overlay_opener;
+mod prompt_hook_first_open;
 mod serve_mcp_ping_without_server;
 mod serve_real_tools;
 mod server_core_nearest_index_root;
+mod stop_signal_at_publish;
 
 use fake_tool::EchoTool;
 use fixture::{git, init_repo, TempDir};
@@ -97,7 +101,7 @@ impl Client {
         let reply = self.request(
             id,
             "tools/call",
-            json!({"name": "codegraph_explore", "arguments": arguments}),
+            json!({"name": "explore", "arguments": arguments}),
         );
         assert_eq!(reply["result"]["isError"], Value::Null, "{reply}");
         reply["result"]["content"][0]["text"]
@@ -153,7 +157,7 @@ fn the_server_answers_a_client_over_a_pipe() {
     let init = client.request(0, "initialize", json!({"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}));
     assert_eq!(init["result"]["protocolVersion"], json!("2024-11-05"));
     assert_eq!(init["result"]["capabilities"]["tools"], json!({}));
-    assert_eq!(init["result"]["serverInfo"]["name"], json!("codegraph"));
+    assert_eq!(init["result"]["serverInfo"]["name"], json!("ccting"));
     assert!(init["result"]["instructions"]
         .as_str()
         .unwrap()
@@ -162,7 +166,7 @@ fn the_server_answers_a_client_over_a_pipe() {
     let list = client.request(1, "tools/list", json!({}));
     assert_eq!(
         list["result"]["tools"][0]["name"],
-        json!("codegraph_explore")
+        json!("explore")
     );
     assert_eq!(
         list["result"]["tools"][0]["inputSchema"]["required"],
@@ -197,7 +201,7 @@ fn the_server_answers_a_client_over_a_pipe() {
     let unknown = client.request(
         6,
         "tools/call",
-        json!({"name": "codegraph_nope", "arguments": {"projectPath": repo}}),
+        json!({"name": "nope", "arguments": {"projectPath": repo}}),
     );
     assert_eq!(unknown["error"]["code"], json!(-32602));
     let missing = client.request(7, "no/such/method", json!({}));

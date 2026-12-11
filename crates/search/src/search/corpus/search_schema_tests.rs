@@ -33,9 +33,9 @@ fn opening_records_the_version_under_the_sidecar_kit_id() {
 }
 
 #[test]
-fn format_three_declares_search_docs_and_a_meta_row_without_terms_or_pads() {
+fn format_four_declares_search_docs_and_a_meta_row_with_the_stamp_basis() {
     let schema = search_schema();
-    assert_eq!((SEARCH_SCHEMA_VERSION, schema.version), (3, 3));
+    assert_eq!((SEARCH_SCHEMA_VERSION, schema.version), (4, 4));
     let mut names: Vec<&str> = schema.tables.iter().map(|t| t.name.as_str()).collect();
     names.sort();
     assert_eq!(names, ["search_docs", "search_meta"]);
@@ -65,20 +65,26 @@ fn format_three_declares_search_docs_and_a_meta_row_without_terms_or_pads() {
             required("total_tokens"),
             required("base_generation"),
             required("delta_generation"),
-            ("store_revision".to_string(), true)
+            ("store_revision".to_string(), true),
+            ("stamp_basis".to_string(), true)
         ]
     );
 }
 
 #[test]
-fn the_migrations_add_the_stamp_then_drop_the_terms_table_and_the_pad_count() {
+fn the_migrations_add_the_stamp_drop_the_terms_table_and_the_pad_count_then_add_the_basis() {
     let schema = search_schema();
     let steps: Vec<(i32, i32)> = schema
         .migrations
         .iter()
         .map(|m| (m.from_version, m.to_version))
         .collect();
-    assert_eq!(steps, [(1, 2), (2, 3)]);
+    assert_eq!(steps, [(1, 2), (2, 3), (3, 4)]);
+    assert!(matches!(
+        schema.migrations[2].operations.as_slice(),
+        [SchemaOperation::AddColumn { table, column }]
+            if table == "search_meta" && column.name == "stamp_basis" && column.nullable
+    ));
     assert!(matches!(
         schema.migrations[0].operations.as_slice(),
         [SchemaOperation::AddColumn { table, column }]

@@ -1,10 +1,12 @@
 use super::side_file::side_file;
-use std::path::{Path, PathBuf};
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
+use std::path::Path;
 
 #[test]
 fn appends_the_suffix_to_the_file_name() {
-    let db = Path::new("/work/tree/.codegraph/tessera.db");
-    assert_eq!(side_file(db, "-wal"), PathBuf::from("/work/tree/.codegraph/tessera.db-wal"));
-    assert_eq!(side_file(db, "-shm"), PathBuf::from("/work/tree/.codegraph/tessera.db-shm"));
-    assert_eq!(side_file(db, "-journal"), PathBuf::from("/work/tree/.codegraph/tessera.db-journal"));
+    let dir = Path::new("/work/tree").join(DEFAULT_INDEX_DIR);
+    let db = dir.join(DATABASE_FILENAME);
+    assert_eq!(side_file(&db, "-wal"), dir.join(format!("{DATABASE_FILENAME}-wal")));
+    assert_eq!(side_file(&db, "-shm"), dir.join(format!("{DATABASE_FILENAME}-shm")));
+    assert_eq!(side_file(&db, "-journal"), dir.join(format!("{DATABASE_FILENAME}-journal")));
 }

@@ -1,4 +1,4 @@
-//! `<program> module-path <file> <language>`: how other files name one file's items (`codegraph_module_path`).
+//! `<program> module-path <file> <language>`: how other files name one file's items (`module_path`).
 
 use super::render_module_path_text::render_module_path_text;
 use super::xiu_command::xiu_command;
@@ -10,7 +10,7 @@ use std::path::Path;
 
 const FORM: XiuForm = XiuForm {
     command: "module-path",
-    tool: "codegraph_module_path",
+    tool: "module_path",
     operands: &["file", "language"],
     variadic: false,
     tool_args,

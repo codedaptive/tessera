@@ -3,13 +3,13 @@
 use super::{find_header, http_exchange, HttpProbe, HttpRequest};
 use std::time::Duration;
 
-/// Bounds the probe: a Tessera server answers `GET /mcp` without running any tool, so a reply slower than
+/// Bounds the probe: a Ting server answers `GET /mcp` without running any tool, so a reply slower than
 /// this comes from something else, and `<program> daemon` must not hang on a program that accepts and never
 /// answers.
 const PROBE_TIMEOUT: Duration = Duration::from_secs(2);
 
-/// Asks 127.0.0.1:`port` who it is with a `GET /mcp`, which a Tessera server answers (405) with its pid in
-/// `Codegraph-Server-Pid`: `Serves` with that pid; `Other` when the connection is accepted but the reply is
+/// Asks 127.0.0.1:`port` who it is with a `GET /mcp`, which a Ting server answers (405) with its pid in
+/// `Ccting-Server-Pid`: `Serves` with that pid; `Other` when the connection is accepted but the reply is
 /// missing, slower than `PROBE_TIMEOUT`, not HTTP, or names no pid; `Nothing` when the
 /// connection is refused or its address unavailable.
 pub fn probe_http_server(port: u16) -> HttpProbe {
@@ -23,7 +23,7 @@ pub fn probe_http_server(port: u16) -> HttpProbe {
         },
         Some(PROBE_TIMEOUT),
     ) {
-        Ok(response) => find_header(&response.headers, "Codegraph-Server-Pid")
+        Ok(response) => find_header(&response.headers, "Ccting-Server-Pid")
             .and_then(|pid| pid.trim().parse().ok())
             .map_or(HttpProbe::Other, |pid| HttpProbe::Serves { pid }),
         Err(e) if is_unreachable(&e) => HttpProbe::Nothing,

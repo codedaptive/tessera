@@ -4,10 +4,11 @@ use crate::done::vcs::owning_lane;
 use crate::done::{RuleOutcome, RuleVerdict};
 
 /// Rule 39's verdict on `row`, answer the row's id, owner the zone that owns the row's site and the site. In order:
-/// NOT RUN when the row expects a text the unsandboxed stdout lacks, whitespace ignored on both sides so pretty and
-/// compact JSON match alike (the command never reached the index, so the denial proves nothing); FAIL when a
-/// sandboxed stderr line says `operation not permitted` or `permission denied` (any case), quoting the first such
-/// line; FAIL when the exit codes differ; for a `same` row, FAIL at the first stdout line that differs; else PASS.
+/// NOT RUN when the unsandboxed stdout does not hold the row's expected text, whitespace ignored on both sides so
+/// pretty and compact JSON match alike (the command never reached the index, so the denial proves nothing); FAIL
+/// when a sandboxed stderr line says `operation not permitted` or `permission denied` (any case), quoting the first
+/// such line; FAIL when the exit codes differ; for a `same` row, FAIL at the first stdout line that differs; else
+/// PASS.
 /// A `not-run` row is never judged here: run_done_7 gives it NOT RUN with its reason, and an `exit` or `fresh` row is
 /// judged without its stdout.
 pub fn judge_command(row: &CommandRow, plain: &SideRun, sandboxed: &SideRun) -> RuleVerdict {
@@ -27,7 +28,11 @@ pub(super) fn command_owner(site: &str) -> String {
 }
 
 fn outcome(row: &CommandRow, plain: &SideRun, sandboxed: &SideRun) -> RuleOutcome {
-    if let Some(token) = row.expect.as_deref().filter(|token| !squeeze(&plain.stdout).contains(&squeeze(token))) {
+    if let Some(token) = row
+        .expect
+        .as_deref()
+        .filter(|token| !squeeze(&plain.stdout).contains(&squeeze(token)))
+    {
         return RuleOutcome::NotRun(format!(
             "the unsandboxed answer does not hold `{token}`, so the command did not reach the index and the sandbox \
              proves nothing"

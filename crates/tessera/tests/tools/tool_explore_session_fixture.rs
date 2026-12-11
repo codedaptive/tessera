@@ -1,5 +1,5 @@
 //! Real sessions for the explore-session tests: indexed fixture repositories, one engine serving the production
-//! `codegraph_explore` beside the probe, and the `tools/call` lines a client sends through `Session::handle_line`.
+//! `explore` beside the probe, and the `tools/call` lines a client sends through `Session::handle_line`.
 use std::path::Path;
 use std::sync::atomic::AtomicUsize;
 use std::sync::Arc;
@@ -76,7 +76,8 @@ pub fn session(engine: &Arc<Engine>, anchor: &Path) -> Session {
     Session::shared(Some(anchor), &[], engine.clone())
 }
 
-/// Sends `tools/call` of `tool` with `args` through the session's wire entry, and reads the reply back.
+/// Sends `tools/call` of `tool` (the name the registry holds it under) with `args` through the session's wire entry,
+/// and reads the reply back.
 pub fn ask(session: &Session, tool: &str, args: Value) -> Answer {
     let line = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": args}});
     let reply = session.handle_line(&line.to_string()).expect("a tools/call gets a reply");
@@ -88,9 +89,9 @@ pub fn ask(session: &Session, tool: &str, args: Value) -> Answer {
     Answer { text, is_error, result }
 }
 
-/// `codegraph_explore` for `query`, from a session whose call names `root`.
+/// `explore` for `query`, from a session whose call names `root`.
 pub fn explore(session: &Session, root: &Path, query: &str) -> Answer {
-    ask(session, "codegraph_explore", json!({"projectPath": root, "query": query}))
+    ask(session, "explore", json!({"projectPath": root, "query": query}))
 }
 
 /// The probe's report for `args` (its `op` and any `emission`), with `projectPath` set to `root`.

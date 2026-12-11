@@ -1,4 +1,4 @@
-//! The `impact` command, answered by the `codegraph_impact` tool's handler.
+//! The `impact` command, answered by the `impact` tool's handler.
 
 use super::super::support::NavArgs;
 use super::{
@@ -13,7 +13,7 @@ use std::io::Write;
 
 /// Asks `handle_impact` for its JSON answer about the symbol, with `--depth` as `impact_depth`
 /// reads it (left to the tool's default when that is NaN) and `--file`; the tool reads it in one
-/// state of the index (SPEC-codegraph-server rules 45, 49, 53 and 54). `--json` prints the tool's
+/// state of the index (SPEC-ting-server rules 45, 49, 53 and 54). `--json` prints the tool's
 /// object as it is, in JavaScript's number spellings, or the tool's text when it does not parse.
 /// The text answer: for a read that never settled (no `definitions`), only the end lines
 /// (`state_member_lines`); for a symbol not found, `not_found_line` over the search's names

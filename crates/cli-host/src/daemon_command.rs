@@ -18,7 +18,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 const SERVER_STOP_WAIT: Duration = Duration::from_secs(10);
 
 /// The fork's `codegraph daemon [--stop]` (alias `daemons`) for the one server of the state dir in `env`
-/// (`CODEGRAPH_STATE_DIR`, else `$XDG_STATE_HOME/tessera` when it is absolute, else `~/.local/state/tessera`):
+/// (`CCTING_STATE_DIR`, else `$XDG_STATE_HOME/ccting` when it is absolute, else `~/.local/state/ccting`):
 /// without arguments, prints its pid, version, uptime, socket, MCP over HTTP (`http_status`) and state dir to
 /// `out`, or that none runs; with `--stop`, stops it (`stop_server`: proven by its hello, SIGTERM (a kill off unix), a wait)
 /// and says how that went. Returns the exit code: 1 when the server could not be stopped or
@@ -52,14 +52,14 @@ pub fn daemon_command(
         Err(why) => {
             let _ = writeln!(
                 err,
-                "{} Failed to reach the CodeGraph server: {why}",
+                "{} Failed to reach the Ting server: {why}",
                 c.paint(c.red, glyphs.err)
             );
             return 1;
         }
     };
     let none = |out: &mut dyn Write| {
-        let _ = writeln!(out, "{} No CodeGraph server running.", c.paint(c.blue, glyphs.info));
+        let _ = writeln!(out, "{} No Ting server running.", c.paint(c.blue, glyphs.info));
         0
     };
     // A state dir that does not exist has no server.
@@ -88,7 +88,7 @@ pub fn daemon_command(
             let version = report.version.unwrap_or_default();
             let _ = writeln!(
                 out,
-                "{} Stopped the CodeGraph server (pid {pid}, v{version}).",
+                "{} Stopped the Ting server (pid {pid}, v{version}).",
                 c.paint(c.green, glyphs.ok)
             );
             0
@@ -97,7 +97,7 @@ pub fn daemon_command(
         StopOutcome::StillRunning => {
             let _ = writeln!(
                 err,
-                "{} The CodeGraph server (pid {pid}) did not exit when asked to stop. Stop it with `kill -9 {pid}`.",
+                "{} The Ting server (pid {pid}) did not exit when asked to stop. Stop it with `kill -9 {pid}`.",
                 c.paint(c.red, glyphs.err)
             );
             1
@@ -106,8 +106,8 @@ pub fn daemon_command(
         StopOutcome::Unverified | StopOutcome::Kept => {
             let _ = writeln!(
                 err,
-                "{} Process {pid} holds the server lock but did not answer as the CodeGraph server, so it was left \
-                 running. If it is not a CodeGraph server, delete the stale server.pid in the state dir.",
+                "{} Process {pid} holds the server lock but did not answer as the Ting server, so it was left \
+                 running. If it is not a Ting server, delete the stale server.pid in the state dir.",
                 c.paint(c.red, glyphs.err)
             );
             1
@@ -118,7 +118,7 @@ pub fn daemon_command(
 /// What serves MCP over HTTP for the server with `pid`: its URL when the recorded port answers with that pid;
 /// otherwise why sessions use the socket: no port recorded or readable, nothing listening on it, or
 /// another program holding it (something accepts a connection there but does not answer with this server's
-/// `Codegraph-Server-Pid`).
+/// `Ccting-Server-Pid`).
 fn http_status(paths: &ServerPaths, pid: u32) -> String {
     let port = match read_http_port(&paths.http_port_file) {
         Ok(Some(port)) => port,

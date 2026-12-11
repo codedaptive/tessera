@@ -7,13 +7,14 @@ use ::search::search::corpus::SearchWriter;
 use ::store::Store;
 
 /// The search writer of a sync job on the hold of `key` and `generation`, taken before the job writes, so a sidecar
-/// opened here is checked against the revision `store` has now: the hold's own writer when it keeps one (taken off
-/// the hold; `put_back_search` returns it), else one opened and checked with `open_hold_search`, which rebuilds a
-/// missing sidecar or one stamped with another revision. A hold that is closed or of another generation is left as it is and the job
-/// gets an opened writer, which `put_back_search` then drops. A warning from the open or the check is logged under
-/// `key`'s root and the writer dropped (the job runs with none), so the job never runs with a sidecar its check did
-/// not pass. Dropping it is right: `open_hold_search` (index `project_index/open_hold_search.rs:20-26`) runs
-/// `check_search` on every open, so the sidecar left behind is checked again at the next open and never used stale.
+/// opened here is checked against the content revision `store` has now: the hold's own writer when it keeps one (taken
+/// off the hold; `put_back_search` returns it), else one opened and checked with `open_hold_search`, which rebuilds a
+/// missing sidecar or one whose stamp is not that content revision. A hold that is closed or of another generation is
+/// left as it is and the job gets an opened writer, which `put_back_search` then drops. A warning from the open or the
+/// check is logged under `key`'s root and the writer dropped (the job runs with none), so the job never runs with a
+/// sidecar its check did not pass. Dropping it is right: `open_hold_search` (index
+/// `project_index/open_hold_search.rs:15-26`) runs `check_search` on every open, so the sidecar left behind is checked
+/// again at the next open and never used stale.
 pub(in crate::builder) fn take_hold_search(
     shared: &ServiceShared,
     key: &HoldKey,

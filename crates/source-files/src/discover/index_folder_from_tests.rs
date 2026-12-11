@@ -3,17 +3,17 @@ use std::ffi::OsStr;
 use crate::discover::index_folder_from;
 
 #[test]
-fn names_the_index_folder_a_codegraph_dir_value_sets() {
+fn names_the_index_folder_a_ccting_dir_value_sets() {
     #[cfg_attr(not(unix), allow(unused_mut))]
     let mut rows: Vec<(&str, Option<&OsStr>, &str)> = vec![
-        ("unset", None, ".codegraph"),
+        ("unset", None, ".ccting"),
         ("plain name", Some(OsStr::new(".idx")), ".idx"),
-        ("plain sibling-style name", Some(OsStr::new(".codegraph-wsl")), ".codegraph-wsl"),
-        ("slash path", Some(OsStr::new("a/b")), ".codegraph"),
-        ("backslash path", Some(OsStr::new("a\\b")), ".codegraph"),
-        ("empty", Some(OsStr::new("")), ".codegraph"),
-        ("dot", Some(OsStr::new(".")), ".codegraph"),
-        ("dot dot", Some(OsStr::new("..")), ".codegraph"),
+        ("plain sibling-style name", Some(OsStr::new(".ccting-wsl")), ".ccting-wsl"),
+        ("slash path", Some(OsStr::new("a/b")), ".ccting"),
+        ("backslash path", Some(OsStr::new("a\\b")), ".ccting"),
+        ("empty", Some(OsStr::new("")), ".ccting"),
+        ("dot", Some(OsStr::new(".")), ".ccting"),
+        ("dot dot", Some(OsStr::new("..")), ".ccting"),
     ];
     #[cfg(unix)]
     rows.push((

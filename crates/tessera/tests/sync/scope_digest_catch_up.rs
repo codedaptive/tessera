@@ -101,28 +101,28 @@ fn zit_scope_digest_bytes_are_pinned() {
             false,
             false,
             "own\n",
-            "codegraph.json\0absent\0.gitignore\0absent\0rule\x004\0own\nrule\x007\0global\n",
+            "ccting.json\0absent\0.gitignore\0absent\0rule\x004\0own\nrule\x007\0global\n",
         ),
         (
             "linked, different excludes",
             true,
             false,
             "own\n",
-            "codegraph.json\0absent\0.gitignore\0absent\0rule\x004\0own\nrule\x007\0global\ncommon-exclude\x005\0main\n",
+            "ccting.json\0absent\0.gitignore\0absent\0rule\x004\0own\nrule\x007\0global\ncommon-exclude\x005\0main\n",
         ),
         (
             "linked, identical excludes",
             true,
             false,
             "main\n",
-            "codegraph.json\0absent\0.gitignore\0absent\0rule\x005\0main\nrule\x007\0global\n",
+            "ccting.json\0absent\0.gitignore\0absent\0rule\x005\0main\nrule\x007\0global\n",
         ),
         (
             "subfolder root",
             false,
             true,
             "main\n",
-            "codegraph.json\0absent\0.gitignore\0absent\0rule\x007\0global\ncommon-exclude\x005\0main\n",
+            "ccting.json\0absent\0.gitignore\0absent\0rule\x007\0global\ncommon-exclude\x005\0main\n",
         ),
     ];
     for (name, linked, subfolder, own, framed) in cases {

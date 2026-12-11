@@ -4,6 +4,7 @@ use ::builder::seed::seed_from_sibling;
 use ::index::overlay::sync_base;
 use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY, INDEX_STATE_KEY};
 use ::repo_state::{GitVcs, Vcs};
+use ::store::location::DEFAULT_INDEX_DIR;
 use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
 use std::path::Path;
 use std::time::Duration;
@@ -28,7 +29,7 @@ fn zit_seed_catch_up_syncs_the_uncommitted_edit_at_an_unmoved_head() {
         write(&source, path, body);
     }
     git(&source, &["init", "-q"]);
-    write(&source, ".git/info/exclude", ".codegraph/\n");
+    write(&source, ".git/info/exclude", &format!("{DEFAULT_INDEX_DIR}/\n"));
     git(&source, &["add", "."]);
     git(&source, &["commit", "-q", "-m", "fixture"]);
     let head = git(&source, &["rev-parse", "HEAD"]);
@@ -72,7 +73,7 @@ fn seeded_store(root: &Path, vcs: &GitVcs) -> Store {
         write(&source, path, body);
     }
     git(&source, &["init", "-q"]);
-    write(&source, ".git/info/exclude", ".codegraph/\n");
+    write(&source, ".git/info/exclude", &format!("{DEFAULT_INDEX_DIR}/\n"));
     git(&source, &["add", "."]);
     git(&source, &["commit", "-q", "-m", "fixture"]);
     let source_store = Store::open_writer(&database_path(&source)).unwrap();

@@ -11,7 +11,7 @@ const SCAN: SubprojectScanOptions = SubprojectScanOptions { max_depth: 4, max: 6
 
 /// The real probes. `home` is the user's home directory, which the store's index gate refuses to scan (with its
 /// parent); `None` leaves only the filesystem-root refusal. `folder` is the request's data folder, its raw
-/// `CODEGRAPH_DIR` (None when unset: each root resolves it as the CLI would, `database_path_in`); an index counts
+/// `CCTING_DIR` (None when unset: each root resolves it as the CLI would, `database_path_in`); an index counts
 /// only in that folder.
 pub(crate) struct StoreProbes {
     pub home: Option<PathBuf>,

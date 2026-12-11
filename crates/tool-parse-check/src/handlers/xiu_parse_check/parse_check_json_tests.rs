@@ -18,8 +18,8 @@ fn zut_parse_check_json() {
             ]}),
         ),
         ("no tree", ParseCheckAnswer::NoTree, json!({"parses": false, "errors": [], "unsupported": "The parser gave no tree for this file."})),
-        ("not parsed", ParseCheckAnswer::Unsupported(UnsupportedReason::NotParsed), json!({"parses": false, "errors": [], "unsupported": "Tessera does not parse this kind of file."})),
-        ("several trees", ParseCheckAnswer::Unsupported(UnsupportedReason::SeveralTrees), json!({"parses": false, "errors": [], "unsupported": "Tessera reads this kind of file as several parts, not with one grammar."})),
+        ("not parsed", ParseCheckAnswer::Unsupported(UnsupportedReason::NotParsed), json!({"parses": false, "errors": [], "unsupported": "Ting does not parse this kind of file."})),
+        ("several trees", ParseCheckAnswer::Unsupported(UnsupportedReason::SeveralTrees), json!({"parses": false, "errors": [], "unsupported": "Ting reads this kind of file as several parts, not with one grammar."})),
     ];
     let failures: Vec<_> = rows.iter().filter_map(|(name, answer, expected)| {
         let actual = parse_check_json(answer);

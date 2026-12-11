@@ -1,4 +1,4 @@
-//! The judge of one query answer on Done 15's settled clone (SPEC-codegraph-server rules 52 and 53).
+//! The judge of one query answer on Done 15's settled clone (SPEC-ting-server rules 52 and 53).
 use super::{answer_state, same_revision, state_owner};
 use crate::done::{RuleOutcome, RuleVerdict};
 

@@ -1,4 +1,4 @@
-//! `impact_definition`: the MCP definition of `codegraph_impact`.
+//! `impact_definition`: the MCP definition of `impact`.
 
 use serde_json::{json, Value};
 
@@ -12,7 +12,7 @@ use ::tool_support::handlers::read_only_annotations::read_only_annotations;
 /// (SPEC-codegraph-server rules 45, 49 and 53).
 pub fn impact_definition() -> Value {
     json!({
-        "name": "codegraph_impact",
+        "name": "impact",
         "description": "List symbols affected by changing <symbol>. Use before a refactor. Confidence ranks how an edge was bound; it is not a probability.",
         "inputSchema": {
             "type": "object",

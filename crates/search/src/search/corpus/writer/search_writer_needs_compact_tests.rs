@@ -1,6 +1,7 @@
 use super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
 use ::shared::Node;
+use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::node;
 
 fn nodes(file: &str, count: usize) -> Vec<Node> {
@@ -18,7 +19,7 @@ fn synced(writer: &mut SearchWriter, file: &str, count: usize) {
 #[test]
 fn no_corpus_or_closed_connections_need_none() {
     let dir = TempDir::new("needs-compact-none");
-    let db = dir.join("tessera.db");
+    let db = dir.join(DATABASE_FILENAME);
     let mut writer = SearchWriter::open(&db).unwrap();
     assert!(!writer.needs_compact().unwrap());
     writer.discard(&db).unwrap();
@@ -28,7 +29,7 @@ fn no_corpus_or_closed_connections_need_none() {
 #[test]
 fn a_delta_past_two_percent_but_under_the_floor_needs_none() {
     let dir = TempDir::new("needs-compact-floor");
-    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     writer.rebuild(&nodes("base.ts", 10)).unwrap();
     synced(&mut writer, "a.ts", 900);
     assert!(!writer.needs_compact().unwrap());
@@ -37,7 +38,7 @@ fn a_delta_past_two_percent_but_under_the_floor_needs_none() {
 #[test]
 fn rit_a_delta_past_the_floor_and_two_percent_needs_one_until_compacted() {
     let dir = TempDir::new("needs-compact-due");
-    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     let base = nodes("base.ts", 10);
     writer.rebuild(&base).unwrap();
     synced(&mut writer, "a.ts", 1_001);
@@ -51,7 +52,7 @@ fn rit_a_delta_past_the_floor_and_two_percent_needs_one_until_compacted() {
 #[test]
 fn retired_rows_count_toward_the_bound() {
     let dir = TempDir::new("needs-compact-retired");
-    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     writer.rebuild(&nodes("a.ts", 1_001)).unwrap();
     assert!(!writer.needs_compact().unwrap());
     writer.begin().unwrap();

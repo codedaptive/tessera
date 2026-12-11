@@ -2,7 +2,7 @@ use crate::status_text_facts::status_text_facts;
 
 #[test]
 fn status_text_facts_reads_count_and_ordered_language_names_with_or_without_suffixes() {
-    let text = "**CodeGraph Status**\n\n**Total nodes:** 71913\n\n**Languages:**\n- c: 2 (1 with symbols)\n- rust: 869 (862 with symbols)\n- yaml: 12\n--- exit 0 ---\n";
+    let text = "**Ting Status**\n\n**Total nodes:** 71913\n\n**Languages:**\n- c: 2 (1 with symbols)\n- rust: 869 (862 with symbols)\n- yaml: 12\n--- exit 0 ---\n";
     assert_eq!(
         status_text_facts(text),
         Some((71913, vec!["c".into(), "rust".into(), "yaml".into()]))
@@ -11,7 +11,7 @@ fn status_text_facts_reads_count_and_ordered_language_names_with_or_without_suff
 
 #[test]
 fn status_text_facts_requires_total_nodes_line() {
-    let text = "**CodeGraph Status**\n\n**Languages:**\n- rust: 4\n--- exit 0 ---\n";
+    let text = "**Ting Status**\n\n**Languages:**\n- rust: 4\n--- exit 0 ---\n";
     assert_eq!(status_text_facts(text), None);
 }
 

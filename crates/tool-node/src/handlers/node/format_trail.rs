@@ -35,7 +35,7 @@ pub fn format_trail(project: &IndexedProject, node: &Node) -> String {
     }
     let mut lines = vec![
         String::new(),
-        "**Trail — codegraph_node any of these to follow it (no Read needed)**".to_string(),
+        "**Trail — node any of these to follow it (no Read needed)**".to_string(),
     ];
     for (label, side, direction) in [
         ("**Calls →**", &callees, CallSiteDirection::Callees),

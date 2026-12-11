@@ -2,8 +2,8 @@
 
 use super::hook_markers::{MARKER_BEGIN, MARKER_END, ROOT_PREFIX};
 
-/// The fork's `blockRoots`: for each complete block in `content`, the root it names (`None` for an older block that
-/// names none). An unterminated block is not counted.
+/// The fork's `blockRoots`: for each complete block in `content`, the root it names (`None` for a block that names
+/// no root). An unterminated block is not counted.
 pub(super) fn block_roots(content: &str) -> Vec<Option<String>> {
     let mut roots = Vec::new();
     let mut current: Option<Option<String>> = None;

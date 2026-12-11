@@ -4,9 +4,9 @@ use ::server_core::protocol::{ErrorCode, NOT_INITIALIZED};
 use std::path::Path;
 
 /// The error for a CLI request whose start `at` has no initialized index picked for it, or is not covered by
-/// the index picked: invalid params, "CodeGraph not initialized in <at>", named `NOT_INITIALIZED` so
+/// the index picked: invalid params, "Ting not initialized in <at>", named `NOT_INITIALIZED` so
 /// the CLI prints its command's own text.
 pub(super) fn not_initialized_error(at: &Path) -> (ErrorCode, String, Option<&'static str>) {
-    let message = format!("CodeGraph not initialized in {}", at.display());
+    let message = format!("Ting not initialized in {}", at.display());
     (ErrorCode::InvalidParams, message, Some(NOT_INITIALIZED))
 }

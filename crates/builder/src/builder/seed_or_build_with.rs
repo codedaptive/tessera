@@ -21,8 +21,11 @@ use crate::registry::{copy_in_applies, project_layer_of, ProjectKind};
 use ::store::location::is_initialized_in;
 
 /// `seed_or_build` with the worktree-and-source lookup (`find`) given: seed_or_build passes the git lookup, tests
-/// pass fakes. Every hold, seed and index below is of the index folder `folder` (None: the default folder). A layer root, the nearest folder at or above `path` with an overlay layer record (`project_layer_of`),
-/// is held (`hold_indexed`) before any lookup: its open builds the overlay, so it is never copied in or cold-built.
+/// pass fakes. Every hold, seed and index below is of the index folder `folder` (None: the default folder). The
+/// nearest folder at or above `path` with any layer record (`project_layer_of`) decides: when that record is an
+/// overlay, the folder is held (`hold_indexed`) before any lookup, since its open builds the overlay, so it is never
+/// copied in or cold-built; when it is index-kind, nothing is held here, `copy_in_applies` refuses its worktree
+/// below, and the caller cold-builds.
 /// Otherwise, with a sibling to copy and `replace_abandoned`, the worktree's abandoned index is discarded right
 /// before the seed is queued, under the lock the discard answers (`discard_abandoned_root`, `4fdda779
 /// seed.ts:1065-1067`); a refused discard answers `refused_discard_outcome` and queues nothing.
@@ -34,10 +37,9 @@ pub(super) fn seed_or_build_with(
     find: &dyn Fn(&Path) -> Option<(PathBuf, PathBuf)>,
 ) -> Option<EnsureOutcome> {
     let state_dir = &shared.options.state_dir;
-    let layer_root = path.ancestors().find(|dir| {
-        project_layer_of(state_dir, dir).is_some_and(|layer| layer.kind == ProjectKind::Overlay)
-    });
-    if let Some(layer_root) = layer_root {
+    let nearest_layer =
+        path.ancestors().find_map(|dir| project_layer_of(state_dir, dir).map(|layer| (dir, layer.kind)));
+    if let Some((layer_root, ProjectKind::Overlay)) = nearest_layer {
         return Some(hold_indexed(shared, layer_root, HoldKey::of(layer_root, folder)));
     }
     let (worktree, source) = find(path)?;

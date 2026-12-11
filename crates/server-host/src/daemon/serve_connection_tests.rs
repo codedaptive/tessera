@@ -49,8 +49,8 @@ struct BlockingTool {
 }
 
 impl ::server_core::protocol::Tool for BlockingTool {
-    fn name(&self) -> &str { "codegraph_explore" }
-    fn definition(&self) -> Value { json!({"name": "codegraph_explore", "inputSchema": {"type": "object"}}) }
+    fn name(&self) -> &str { "explore" }
+    fn definition(&self) -> Value { json!({"name": "explore", "inputSchema": {"type": "object"}}) }
     fn call(&self, _: &::server_core::protocol::ToolCall) -> Result<::server_core::protocol::ToolResult, String> {
         self.entered.send(()).unwrap();
         self.release.lock().unwrap().recv_timeout(HANG_GUARD).unwrap();
@@ -73,8 +73,8 @@ fn reply_does_not_advance_last_call() {
     let mut reader = BufReader::new(client.try_clone().unwrap());
     line(&mut reader);
     let root = env!("CARGO_MANIFEST_DIR");
-    writeln!(client, "{}", json!({"codegraph_client": 1, "pid": 1, "launchDir": root})).unwrap();
-    writeln!(client, "{}", json!({"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "codegraph_explore", "arguments": {"projectPath": root}}})).unwrap();
+    writeln!(client, "{}", json!({"ccting_client": 1, "pid": 1, "launchDir": root})).unwrap();
+    writeln!(client, "{}", json!({"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "explore", "arguments": {"projectPath": root}}})).unwrap();
     called.recv_timeout(HANG_GUARD).unwrap();
     let marker = crate::maintenance::wall_clock_ms() + 1;
     last.touch(marker);
@@ -104,8 +104,8 @@ fn client_disconnect_during_call_ends_connection_and_reader() {
     let mut reader = BufReader::new(client.try_clone().unwrap());
     assert_eq!(line(&mut reader), "{\"hello\":1}\n");
     let root = env!("CARGO_MANIFEST_DIR");
-    writeln!(client, "{}", json!({"codegraph_client": 1, "pid": 1, "launchDir": root})).unwrap();
-    writeln!(client, "{}", json!({"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "codegraph_explore", "arguments": {"projectPath": root}}})).unwrap();
+    writeln!(client, "{}", json!({"ccting_client": 1, "pid": 1, "launchDir": root})).unwrap();
+    writeln!(client, "{}", json!({"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "explore", "arguments": {"projectPath": root}}})).unwrap();
     called.recv_timeout(HANG_GUARD).unwrap();
     drop(reader);
     drop(client);
@@ -146,7 +146,7 @@ fn client_hello_alone_updates_last_call_before_any_request() {
     let served = std::thread::spawn(move || serve_connection(server, Arc::new(engine), "{\"hello\":1}", None, &|_| {}));
     let mut reader = BufReader::new(client.try_clone().unwrap());
     assert_eq!(line(&mut reader), "{\"hello\":1}\n");
-    writeln!(client, "{}", json!({"codegraph_client": 1, "pid": 1})).unwrap();
+    writeln!(client, "{}", json!({"ccting_client": 1, "pid": 1})).unwrap();
     client.shutdown(std::net::Shutdown::Write).unwrap();
     finish(served);
     assert!(last.at() >= before_connect, "hello was not stamped: {} < {before_connect}", last.at());
@@ -176,7 +176,7 @@ fn request_line_updates_the_shared_last_call() {
 fn sends_the_hello_first_then_serves_after_a_client_hello() {
     let (mut client, mut reader, served) = start();
     assert_eq!(line(&mut reader), "{\"hello\":1}\n");
-    writeln!(client, "{}", json!({"codegraph_client": 1, "pid": 1})).unwrap();
+    writeln!(client, "{}", json!({"ccting_client": 1, "pid": 1})).unwrap();
     writeln!(
         client,
         "{}",

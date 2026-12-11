@@ -1,4 +1,4 @@
-//! One request on the codegraph CLI's control connection to the machine server, handing over the progress reports
+//! One request on the ccting CLI's control connection to the machine server, handing over the progress reports
 //! the server streams before the reply.
 
 use super::reach_or_start_server;
@@ -10,17 +10,17 @@ use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 
 /// The failure when the connection ends, or sends what is not JSON, before the request's reply.
-const CLOSED_EARLY: &str = "the CodeGraph server closed the connection before answering";
+const CLOSED_EARLY: &str = "the Ting server closed the connection before answering";
 
 /// The notification that carries a write's event, as the fork streams it before the reply.
-const WRITE_EVENT: &str = "codegraph/indexWriteEvent";
+const WRITE_EVENT: &str = "ccting/indexWriteEvent";
 
 /// The `result` of the request `method` with `params` and `id` on the machine server of `state_dir`, reaching or
 /// starting it as every launcher does (`reach_or_start_server`, its notices on stderr when `print_notices`, and
 /// nowhere otherwise), each progress report the server sends before the reply handed to `progress` in order
 /// (`reply_with_progress`). The hello is the CLI's control hello: `control: 1` and no `launchDir` key, so the server
 /// makes a control session, and `tools: ""`, so the session has no allowlist whatever the server process's
-/// `CODEGRAPH_MCP_TOOLS` says. The answer has no timeout. Err: `reply_outcome`'s, or `Failed` with why the server
+/// `CCTING_MCP_TOOLS` says. The answer has no timeout. Err: `reply_outcome`'s, or `Failed` with why the server
 /// could not be reached or started, or `CLOSED_EARLY`.
 pub(super) fn control_request_with_progress(
     state_dir: &Path,
@@ -31,7 +31,7 @@ pub(super) fn control_request_with_progress(
     progress: &mut dyn FnMut(BuildProgress),
 ) -> Result<Value, ControlFailure> {
     let version = env!("CARGO_PKG_VERSION");
-    let hello = json!({"codegraph_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""});
+    let hello = json!({"ccting_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""});
     let stream = reach_or_start_server(state_dir, version, &hello.to_string(), print_notices)
         .map_err(|failure| ControlFailure::Failed(failure.to_string()))?;
     let request = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
@@ -40,7 +40,7 @@ pub(super) fn control_request_with_progress(
     reply_outcome(reply)
 }
 
-/// Sends `request` on `writer`, then reads `reader` until the reply with `id`. Each `codegraph/indexWriteEvent`
+/// Sends `request` on `writer`, then reads `reader` until the reply with `id`. Each `ccting/indexWriteEvent`
 /// whose `params.event` is `{kind: "progress", progress}` with a `progress` that reads as a `BuildProgress` goes to
 /// `progress` as it arrives; every other notification, event and id is skipped. None when the write fails, or the
 /// connection ends or sends what is not JSON before the reply.

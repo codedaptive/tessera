@@ -1,10 +1,12 @@
 //! bin/done-4.sh, the Done 4 drive, on macOS: four interleaved cold indexes (fork, tessera, tessera, fork), each
-//! written as one run record (done/cold_index/read_run_records.rs has the schema), with the caller's other
-//! CODEGRAPH_* and TESSERA_* variables kept out of the indexing command, then
+//! written as one run record (done/cold_index/read_run_records.rs has the schema), each side with its own settings
+//! and the caller's other CODEGRAPH_*, CCTING_* and TESSERA_* variables kept out of the indexing command, then
 //! the Rust step as its own ccjin check; an argument or an existing run root is refused (exit 2) before anything runs.
 //! The fork is a fake codegraph.js that prints both summary lines and records its environment;
-//! Tessera is a copy of the stripped /usr/bin/true, which prints nothing and starts no server, so
-//! its CPU and peak are recorded as `not measured`.
+//! Tessera is an ad-hoc signed copy of the stripped /usr/bin/env (macOS kills an unsigned copy of a platform binary
+//! that execs), so `TESSERA_BIN init -y .` runs FAKE_INIT from PATH, which records its environment, prints nothing and
+//! starts no server, so its CPU and peak are recorded as `not measured`. The caller sets CODETEAM_SESSION, which
+//! Tessera must not see; each fake also records the ccting off switch its HOME holds, which only Tessera's runs get.
 //! The drive runs only on macOS, so the whole file is macOS only; a `uname` shim stands in for another system.
 #![cfg(target_os = "macos")]
 use std::fs;
@@ -15,14 +17,15 @@ use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, FORK_COMMIT};
 use crate::done::cold_index::{read_run_records, ColdIndexRuns, CpuPeak, Side};
 use crate::test_dir::TestDir;
 
-/// The fake fork: writes HOME and its CODEGRAPH_* and TESSERA_* variables to `$FAKE_DIR/fork-env-<pid>`, then
-/// prints the two summary lines, or with FAKE_FORK_SIGNAL set dies of SIGKILL first. With FAKE_FORK_CHILD set it
+/// The fake fork: writes HOME and its CODEGRAPH_*, CCTING_* and TESSERA_* variables to `$FAKE_DIR/fork-env-<pid>`, and
+/// `$FAKE_DIR/fork-config-<pid>` when its HOME holds a .config, then prints the two summary lines, or with FAKE_FORK_SIGNAL set dies of SIGKILL first. With FAKE_FORK_CHILD set it
 /// first starts a detached `sleep 30` holding its stdout and stderr, which outlives it, and names its pid in
 /// `$FAKE_DIR/child-<pid>`.
 const FAKE_FORK: &str = r#"const fs = require('fs');
-const names = Object.keys(process.env).filter((k) => /^(CODEGRAPH|TESSERA)_/.test(k)).sort();
+const names = Object.keys(process.env).filter((k) => /^(CODEGRAPH|CCTING|TESSERA)_/.test(k)).sort();
 const lines = [`HOME=${process.env.HOME}`, ...names.map((k) => `${k}=${process.env[k]}`)];
 fs.writeFileSync(`${process.env.FAKE_DIR}/fork-env-${process.pid}`, lines.join('\n') + '\n');
+if (fs.existsSync(`${process.env.HOME}/.config`)) fs.writeFileSync(`${process.env.FAKE_DIR}/fork-config-${process.pid}`, '');
 if (process.env.FAKE_FORK_SIGNAL) process.kill(process.pid, 'SIGKILL');
 if (process.env.FAKE_FORK_CHILD) {
   const c = require('child_process').spawn('sleep', ['30'], {detached: true, stdio: 'inherit'});
@@ -32,6 +35,15 @@ if (process.env.FAKE_FORK_CHILD) {
 console.log('◆  Indexed 3 files');
 console.log('●  1,234 nodes, 56 edges in 1s');
 "#;
+
+/// Tessera's `init`, run by the /usr/bin/env copy: writes HOME and its CODEGRAPH_*, CCTING_*, TESSERA_*,
+/// XDG_CONFIG_HOME and CODETEAM_SESSION variables to `$FAKE_DIR/tessera-env-<pid>`, in the fake fork's format (it
+/// records CODEGRAPH_* so a CODEGRAPH_ name reaching Tessera's launch shows), and copies its HOME's ccting
+/// config.toml, when there is one, to `$FAKE_DIR/tessera-config-<pid>`.
+const FAKE_INIT: &str = "#!/bin/sh\n{ echo \"HOME=$HOME\"; env | grep -E '^(CODEGRAPH|CCTING|TESSERA)_|^(XDG_CONFIG_HOME|CODETEAM_SESSION)=' \
+                         | LC_ALL=C sort; } >\"$FAKE_DIR/tessera-env-$$\"\n\
+                         [ ! -f \"$HOME/.config/ccting/config.toml\" ] || cp \"$HOME/.config/ccting/config.toml\" \
+                         \"$FAKE_DIR/tessera-config-$$\"\n";
 
 /// The detached child's lifetime in the fake fork, in milliseconds: a fork run's wall must stay below it.
 const CHILD_MS: u64 = 30_000;
@@ -120,7 +132,9 @@ fn check_row(row: &Row) {
     fs::create_dir_all(work.join("fork/dist/bin")).unwrap();
     fs::write(work.join("fork/.parity-built"), FORK_COMMIT).unwrap();
     fs::write(work.join("fork/dist/bin/codegraph.js"), FAKE_FORK).unwrap();
-    fs::copy("/usr/bin/true", root.path.join("tessera-true")).unwrap();
+    fs::copy("/usr/bin/env", root.path.join("tessera-env")).unwrap();
+    let signed = std::process::Command::new("codesign").args(["-f", "-s", "-"]).arg(root.path.join("tessera-env")).output().unwrap();
+    assert!(signed.status.success(), "{name}: codesign: {}", String::from_utf8_lossy(&signed.stderr));
     if row.root_exists {
         fs::create_dir_all(work.join("runs/done-4")).unwrap();
     }
@@ -155,36 +169,42 @@ fn check_row(row: &Row) {
     let walls = assert_records(name, &work, fork_exit);
     // A relative PARITY_WORK is made absolute from the drive's working directory, its physical path.
     let base = if row.relative { fs::canonicalize(&work).unwrap() } else { work.clone() };
-    assert_fork_env(name, &root.path, &base);
+    assert_side_env(name, &root.path, &base, Side::Fork);
+    assert_side_env(name, &root.path, &base, Side::Tessera);
+    assert_off_switch(name, &root.path);
     if row.vars.contains(&"FAKE_FORK_CHILD") {
         assert_eq!(children, 2, "{name}: one child per fork run");
         assert!(walls.iter().all(|&wall| wall < CHILD_MS), "{name}: fork walls {walls:?}");
     }
 }
 
-/// The drive's environment for `row`: the sandbox's, TESSERA_BIN and two variables the drive must keep out, then the
-/// row's own.
+/// The drive's environment for `row`: the sandbox's, TESSERA_BIN, FAKE_INIT first on PATH and four variables the
+/// drive must keep out, then the row's own.
 fn drive_env(row: &Row, root: &Path, corpus: &str) -> Vec<(String, String)> {
     let mut env = base_env(root, corpus);
-    let bin = if row.relative { "tessera-true".to_string() } else { root.join("tessera-true").display().to_string() };
+    let bin = if row.relative { "tessera-env".to_string() } else { root.join("tessera-env").display().to_string() };
     set_var(&mut env, "TESSERA_BIN", &bin);
     if row.relative {
         set_var(&mut env, "PARITY_WORK", "work");
     }
+    // Tessera's own sandbox sets the CCTING_ name, so the drive must keep it out; the CODEGRAPH_ name is a caller
+    // variable neither side's indexing command may see.
+    set_var(&mut env, "CCTING_BUILDER_EXIT_GRACE_MS", "0");
     set_var(&mut env, "CODEGRAPH_BUILDER_EXIT_GRACE_MS", "0");
     set_var(&mut env, "TESSERA_PROBE", "1");
+    set_var(&mut env, "CODETEAM_SESSION", "leak");
     for var in row.vars {
         set_var(&mut env, var, "1");
     }
     env.retain(|(k, _)| !row.unset.contains(&k.as_str()));
-    if let Some((shim, body)) = row.shim {
-        let dir = root.join("shim-bin");
-        fs::create_dir_all(&dir).unwrap();
+    let dir = root.join("shim-bin");
+    fs::create_dir_all(&dir).unwrap();
+    for (shim, body) in row.shim.into_iter().chain([("init", FAKE_INIT)]) {
         fs::write(dir.join(shim), body).unwrap();
         fs::set_permissions(dir.join(shim), fs::Permissions::from_mode(0o755)).unwrap();
-        let path = env.iter().find(|(k, _)| k == "PATH").map(|(_, v)| v.clone()).unwrap_or_default();
-        set_var(&mut env, "PATH", &format!("{}:{path}", dir.display()));
     }
+    let path = env.iter().find(|(k, _)| k == "PATH").map(|(_, v)| v.clone()).unwrap_or_default();
+    set_var(&mut env, "PATH", &format!("{}:{path}", dir.display()));
     env
 }
 
@@ -245,32 +265,62 @@ fn time_measures(time: &str) -> (String, String, u64) {
     (cpu[2].to_string(), cpu[4].to_string(), rss.split_whitespace().next().unwrap().parse().unwrap())
 }
 
-/// The fork's two runs saw only the drive's settings among CODEGRAPH_* and TESSERA_* variables, each run its own
-/// HOME and state dir under `work`.
-fn assert_fork_env(row: &str, root: &Path, work: &Path) {
+/// The side's two runs saw only that side's settings among the CODEGRAPH_*, CCTING_* and TESSERA_* variables both
+/// fakes record, each run its own HOME and state dir under `work`: the fork's runs 1 and 4 under CODEGRAPH_ names,
+/// Tessera's runs 2 and 3 under CCTING_ names and no CODEGRAPH_ name, with XDG_CONFIG_HOME at their HOME's .config
+/// and no CODETEAM_SESSION.
+fn assert_side_env(row: &str, root: &Path, work: &Path, side: Side) {
+    let (prefix, expected, state_keys, runs): (_, &[&str], &[&str], _) = match side {
+        Side::Fork => (
+            "fork-env-",
+            &["HOME", "CODEGRAPH_NO_UPDATE_CHECK", "CODEGRAPH_STATE_DIR", "CODEGRAPH_TELEMETRY"],
+            &["CODEGRAPH_STATE_DIR="],
+            ["run-1", "run-4"],
+        ),
+        Side::Tessera => (
+            "tessera-env-",
+            &["HOME", "CCTING_NO_UPDATE_CHECK", "CCTING_STATE_DIR", "CCTING_TELEMETRY", "XDG_CONFIG_HOME"],
+            &["CCTING_STATE_DIR="],
+            ["run-2", "run-3"],
+        ),
+    };
     let mut homes = Vec::new();
     let mut states = Vec::new();
     for entry in fs::read_dir(root).unwrap() {
         let path = entry.unwrap().path();
-        if !path.file_name().unwrap().to_string_lossy().starts_with("fork-env-") {
+        if !path.file_name().unwrap().to_string_lossy().starts_with(prefix) {
             continue;
         }
         let text = fs::read_to_string(&path).unwrap();
         let names: Vec<&str> = text.lines().filter_map(|l| l.split_once('=')).map(|(k, _)| k).collect();
-        assert_eq!(
-            names,
-            ["HOME", "CODEGRAPH_NO_UPDATE_CHECK", "CODEGRAPH_STATE_DIR", "CODEGRAPH_TELEMETRY"],
-            "{row}: {text}"
-        );
+        assert_eq!(names, expected, "{row}: {text}");
         let value = |key: &str| text.lines().find_map(|l| l.strip_prefix(key)).unwrap().to_string();
         homes.push(value("HOME="));
-        states.push(value("CODEGRAPH_STATE_DIR="));
+        if side == Side::Tessera {
+            assert_eq!(value("XDG_CONFIG_HOME="), format!("{}/.config", value("HOME=")), "{row}: {text}");
+        }
+        states.extend(state_keys.iter().map(|key| value(key)));
     }
     homes.sort();
     states.sort();
-    let at = |rel: &str| work.join(rel).display().to_string();
-    assert_eq!(homes, [at("runs/done-4/run-1/home"), at("runs/done-4/run-4/home")], "{row}");
-    assert_eq!(states, [at("runs/done-4/run-1/state"), at("runs/done-4/run-4/state")], "{row}");
+    let at = |run: &str, leaf: &str| work.join(format!("runs/done-4/{run}/{leaf}")).display().to_string();
+    let mut expected_states: Vec<String> =
+        runs.iter().flat_map(|run| state_keys.iter().map(move |_| at(run, "state"))).collect();
+    expected_states.sort();
+    assert_eq!(homes, runs.map(|run| at(run, "home")), "{row}");
+    assert_eq!(states, expected_states, "{row}");
+}
+
+/// Each Tessera run's HOME held .config/ccting/config.toml with exactly `savings_line = false` (server spec rules 27
+/// and 30); no fork run's HOME held a .config.
+fn assert_off_switch(row: &str, root: &Path) {
+    let named = |prefix: &str| -> Vec<String> {
+        let mut files: Vec<_> = fs::read_dir(root).unwrap().map(|e| e.unwrap().path()).collect();
+        files.retain(|path| path.file_name().unwrap().to_string_lossy().starts_with(prefix));
+        files.iter().map(|path| fs::read_to_string(path).unwrap()).collect()
+    };
+    assert_eq!(named("tessera-config-"), ["savings_line = false\n"; 2], "{row}: Tessera's off switch");
+    assert_eq!(named("fork-config-").len(), 0, "{row}: a fork HOME held a .config");
 }
 
 // Reap test processes even if an assertion fails.
@@ -393,22 +443,30 @@ fn check_measured(name: &str, text: &str, expected: &MeasureExpected) {
 
 #[test]
 fn done_4_sh_tessera_rusage_measure_and_watch() {
-    use std::process::Command;
-    use std::time::{Duration, Instant};
+    use std::io::Read;
+    use std::process::{Command, Stdio};
+    use std::time::Duration;
 
     let root = TestDir::new("done-4-rusage");
     build_sandbox(&root.path, &[]);
     let script = root.path.join("crates/tessera/tests/parity/bin/tessera_rusage.py");
     let server = std::process::id();
     let ready = root.path.join("builder-ready");
+    // The sleep is the builder's lifetime, not a wait: it must outlive the measure rows and the watch section under
+    // load. TestChild's Drop and the kill at the end of the test end it.
     let mut builder = TestChild(Command::new("python3").arg("-I").arg("-c").arg(
-        "import resource, sys, time\na = bytearray(200 * 1024 * 1024)\nfor i in range(0, len(a), 4096): a[i] = 1\nwhile resource.getrusage(resource.RUSAGE_SELF).ru_utime < 0.60: pass\nopen(sys.argv[1], 'w').close()\ntime.sleep(30)",
-    ).arg(&ready).spawn().unwrap());
-    let deadline = Instant::now() + Duration::from_secs(30);
-    while !ready.exists() && Instant::now() < deadline {
+        "import resource, sys, time\na = bytearray(200 * 1024 * 1024)\nfor i in range(0, len(a), 4096): a[i] = 1\nwhile resource.getrusage(resource.RUSAGE_SELF).ru_utime < 0.60: pass\nopen(sys.argv[1], 'w').close()\ntime.sleep(600)",
+    ).arg(&ready).stderr(Stdio::piped()).spawn().unwrap());
+    // No wall-clock bound: the spin ends once the builder has had 0.60 s of CPU, however long a loaded machine takes
+    // to give it that, so the wait ends on one of two signals, the ready file or the builder's exit.
+    while !ready.exists() {
+        if let Some(status) = builder.0.try_wait().unwrap() {
+            let mut stderr = String::new();
+            builder.0.stderr.take().unwrap().read_to_string(&mut stderr).unwrap();
+            panic!("builder exited before it became ready: {status}: {stderr}");
+        }
         std::thread::sleep(Duration::from_millis(20));
     }
-    assert!(ready.exists(), "builder did not become ready");
     let builder_pid = builder.0.id();
     let mut dead = Command::new("sleep").arg("30").spawn().unwrap();
     let dead_pid = dead.id();
@@ -427,30 +485,33 @@ fn done_4_sh_tessera_rusage_measure_and_watch() {
     let pid_file = state.join("builder.pid");
     let watch_file = state.join("pids.txt");
     fs::write(&pid_file, format!("{{\"pid\":{server}}}")).unwrap();
-    let mut until = TestChild(Command::new("sleep").arg("30").spawn().unwrap());
+    // Like the builder's sleep, a lifetime: killed below once both pids are watched.
+    let mut until = TestChild(Command::new("sleep").arg("600").spawn().unwrap());
     let mut watcher = TestChild(Command::new("python3").arg("-I").arg(&script).arg("watch").arg(&state).arg(&watch_file).arg(until.0.id().to_string()).spawn().unwrap());
     let first = format!("{server}\n");
     let both = format!("{server}\n{builder_pid}\n");
-    let deadline = Instant::now() + Duration::from_secs(10);
-    while fs::read_to_string(&watch_file).unwrap_or_default() != first && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    assert_eq!(fs::read_to_string(&watch_file).unwrap_or_default(), first);
+    // Waits, with no wall-clock bound, while pids.txt still holds a strict prefix of `expected` and the watcher lives:
+    // a watcher that exits fails at once, and one that writes anything else ends the wait at the assert.
+    let mut watched = |expected: &str| {
+        loop {
+            let text = fs::read_to_string(&watch_file).unwrap_or_default();
+            if text == expected || !expected.starts_with(&text) {
+                break;
+            }
+            if let Some(status) = watcher.0.try_wait().unwrap() {
+                panic!("watch exited before it wrote {expected:?}: {status}");
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(fs::read_to_string(&watch_file).unwrap_or_default(), expected);
+    };
+    watched(&first);
     fs::write(&pid_file, format!("{{\"pid\":{builder_pid}}}")).unwrap();
-    let deadline = Instant::now() + Duration::from_secs(10);
-    while fs::read_to_string(&watch_file).unwrap_or_default() != both && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    assert_eq!(fs::read_to_string(&watch_file).unwrap_or_default(), both);
+    watched(&both);
     until.0.kill().unwrap();
     until.0.wait().unwrap();
-    let deadline = Instant::now() + Duration::from_secs(10);
-    let status = loop {
-        if let Some(status) = watcher.0.try_wait().unwrap() { break status; }
-        assert!(Instant::now() < deadline, "watch did not exit");
-        std::thread::sleep(Duration::from_millis(20));
-    };
-    assert!(status.success());
+    // The watcher polls until-pid every 0.1 s and exits once it is gone.
+    assert!(watcher.0.wait().unwrap().success());
     builder.0.kill().unwrap();
     builder.0.wait().unwrap();
 }

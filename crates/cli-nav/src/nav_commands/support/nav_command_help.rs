@@ -8,7 +8,7 @@ pub(crate) fn nav_command_help(command: &str) -> String {
         "node" => (
             " [name]",
             "One symbol's source + caller/callee trail, or read a file with line numbers +\n\
-             dependents (same output as the codegraph_node MCP tool)",
+             dependents (same output as the node MCP tool)",
             "  -p, --path <path>  Project path\n\
              \x20 -f, --file <file>  Treat as file mode (or disambiguate a symbol to this file)\n\
              \x20 --offset <number>  File mode: 1-based start line\n\

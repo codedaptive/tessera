@@ -1,4 +1,4 @@
-//! `<program> references <symbol>`: every place one symbol is named (`codegraph_references`).
+//! `<program> references <symbol>`: every place one symbol is named (`references`).
 
 use super::render_references_text::render_references_text;
 use super::xiu_command::xiu_command;
@@ -10,7 +10,7 @@ use std::path::Path;
 
 const FORM: XiuForm = XiuForm {
     command: "references",
-    tool: "codegraph_references",
+    tool: "references",
     operands: &["symbol"],
     variadic: false,
     tool_args,

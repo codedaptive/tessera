@@ -22,7 +22,7 @@ pub fn reap_dead_clients(
         if let Some(client) = clients.remove(id) {
             let pid = client.peers.map_or(0, |p| p.pid);
             eprintln!(
-                "[CodeGraph daemon] Reaping client with dead peer (pid {pid}); clients={}.",
+                "[Ting daemon] Reaping client with dead peer (pid {pid}); clients={}.",
                 clients.len()
             );
             let _ = client.stream.shutdown(Shutdown::Both);

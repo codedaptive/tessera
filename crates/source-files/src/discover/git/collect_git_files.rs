@@ -20,9 +20,9 @@ use ccvcslib::Vcs;
 /// lists it as one `dir/` entry and will not descend), a tracked gitlink with a checkout on disk that
 /// `--recurse-submodules` left unexpanded (`git add`ed without `.gitmodules`, or an inactive submodule) unless the
 /// scope rules skip it, and the repos the project opted in under ignored folders. Worktrees and default-ignored
-/// places are never entered; listed paths, embedded repos and the search for ignored repos skip `.git`, `.codegraph`,
-/// every `.codegraph-*` folder and the index folder `folder` names. `vcs` lists and classifies. `None` when a git
-/// listing fails, which sends the caller to the directory walk.
+/// places are never entered; listed paths, embedded repos and the search for ignored repos skip `.git`, `.ccting`,
+/// every `.ccting-*`, `.codegraph`, every `.codegraph-*` folder and the index folder `folder` names. `vcs` lists and
+/// classifies. `None` when a git listing fails, which sends the caller to the directory walk.
 pub(in crate::discover) fn collect_git_files(
     vcs: &dyn Vcs,
     repo_dir: &Path,

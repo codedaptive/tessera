@@ -12,7 +12,7 @@ mod integration {
     #[test]
     fn zit_a_write_behind_another_writers_transaction_is_busy_and_fails_fast() {
         let (dir, first) = writer("busy-write");
-        let second = Store::open_writer_with_busy_timeout(&dir.join(".codegraph/tessera.db"), SHORT)
+        let second = Store::open_writer_with_busy_timeout(&dir.join(".ccting/ccting.db"), SHORT)
             .expect("open the second writer");
         first
             .write_transaction(|_| {
@@ -40,7 +40,7 @@ mod integration {
         first
             .write_transaction(|_| {
                 let err =
-                    Store::open_writer_with_busy_timeout(&dir.join(".codegraph/tessera.db"), SHORT)
+                    Store::open_writer_with_busy_timeout(&dir.join(".ccting/ccting.db"), SHORT)
                         .err()
                         .expect("the Kit's open needs the lock");
                 assert!(err.is_busy(), "{err:?}");
@@ -53,10 +53,10 @@ mod integration {
     fn zit_the_timeout_is_kept_for_a_reconnect() {
         let (dir, store) = writer("busy-keep");
         drop(store);
-        let store = Store::open_writer_with_busy_timeout(&dir.join(".codegraph/tessera.db"), SHORT)
+        let store = Store::open_writer_with_busy_timeout(&dir.join(".ccting/ccting.db"), SHORT)
             .expect("open");
         assert_eq!(store.busy_timeout_secs, 0.1);
-        let default = Store::open_writer(&dir.join(".codegraph/tessera.db")).expect("open");
+        let default = Store::open_writer(&dir.join(".ccting/ccting.db")).expect("open");
         assert_eq!(default.busy_timeout_secs, 30.0);
     }
 }

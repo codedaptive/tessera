@@ -1,7 +1,8 @@
 //! `Store`: an open index database.
 
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::atomic::AtomicU64;
+use std::sync::{Arc, Mutex};
 
 use crate::database::base::connection::Connection;
 use crate::database::explore::name_substring_index::NameSubstringIndex;
@@ -25,12 +26,19 @@ pub struct Store {
     pub(in crate::database) path: PathBuf,
     /// Whether this store was opened as the writer.
     pub(in crate::database) writable: bool,
-    /// A reader-only dominant-file answer (including None), tagged with the committed graph revision.
+    /// A reader-only dominant-file answer (including None), tagged with the committed graph revision. Its lock is
+    /// held only to read or insert the entry, never across the computation.
     pub(in crate::database) dominant_file_memo:
         Mutex<Option<(u64, Option<DominantFileResult>)>>,
-    /// Supported-name index (including an unindexable state), reader-only and revision-keyed.
+    /// Supported-name index (including an unindexable state), reader-only and revision-keyed, shared between
+    /// readers. Its lock is held only to read or insert the entry, never across the build, scan or rehydration.
+    /// Each SQL call still takes PersistenceKit's per-connection lock, so freeing the memo locks does not make SQL
+    /// overlap.
     pub(in crate::database) name_substring_memo:
-        Mutex<Option<(u64, Option<NameSubstringIndex>)>>,
+        Mutex<Option<(u64, Option<Arc<NameSubstringIndex>>)>>,
+    /// Bumped by `Store::reconnect`. A memo insert happens only if this counter is unchanged since that read began, so a read
+    /// that straddles a reconnect never leaves an entry behind.
+    pub(in crate::database) memo_generation: AtomicU64,
     /// SQLite's busy timeout on the connection, in seconds, which `Store::reconnect` gives the new one.
     pub(in crate::database) busy_timeout_secs: f64,
     /// The writer open's optional Kit maintenance checkpoint worker, joined at close or when this field drops.

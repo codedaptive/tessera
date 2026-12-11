@@ -1,4 +1,4 @@
-//! Rows 1, 5, 10, 18, 21, 22, 25 and 26 normalise Tessera answers to the fork's.
+//! Rows 1, 5, 10, 18, 21, 22, 25, 26, 36 and 37 normalise Tessera answers to the fork's.
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;
 use crate::compare_answer_sets::compare_answer_sets;
@@ -15,14 +15,14 @@ fn checked_in_mappings() -> Vec<(String, String)> {
 }
 
 #[test]
-fn zit_checked_in_normalise_rows_give_twelve_mappings_in_order_row_26() {
+fn zit_checked_in_normalise_rows_give_eighteen_mappings_in_order_row_37() {
     assert_eq!(
         checked_in_mappings(),
         vec![
             ("tessera ".to_string(), "codegraph ".to_string()),
             ("\\<ts ".to_string(), "codegraph ".to_string()),
             ("ccting ".to_string(), "codegraph ".to_string()),
-            ("tessera.db".to_string(), "codegraph.db".to_string()),
+            ("ccting.db".to_string(), "codegraph.db".to_string()),
             (
                 "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar".to_string(),
                 "**Backend:** node:sqlite (Node built-in) — full WAL + FTS5".to_string(),
@@ -36,7 +36,7 @@ fn zit_checked_in_normalise_rows_give_twelve_mappings_in_order_row_26() {
                 "\"backend\":\"node-sqlite\"".to_string(),
             ),
             (
-                "v0.1.0 (extraction ".to_string(),
+                "v0.2.0 (extraction ".to_string(),
                 "v1.6.2 (extraction ".to_string(),
             ),
             (
@@ -48,24 +48,48 @@ fn zit_checked_in_normalise_rows_give_twelve_mappings_in_order_row_26() {
                 "".to_string(),
             ),
             (
-                "\"version\":\"0.1.0\"".to_string(),
+                "\"version\":\"0.2.0\"".to_string(),
                 "\"version\":\"1.6.2\"".to_string(),
             ),
             (
-                "\"builtWithVersion\":\"0.1.0\"".to_string(),
+                "\"builtWithVersion\":\"0.2.0\"".to_string(),
                 "\"builtWithVersion\":\"1.6.2\"".to_string(),
+            ),
+            (".ccting/".to_string(), ".codegraph/".to_string()),
+            (
+                "**Ting Status**".to_string(),
+                "**CodeGraph Status**".to_string(),
+            ),
+            (
+                "**Running Ting:**".to_string(),
+                "**Running CodeGraph:**".to_string(),
+            ),
+            (
+                "**Index built with:** Ting v".to_string(),
+                "**Index built with:** CodeGraph v".to_string(),
+            ),
+            (
+                "an earlier Ting version".to_string(),
+                "an earlier CodeGraph version".to_string(),
+            ),
+            (
+                "Ting not initialized".to_string(),
+                "CodeGraph not initialized".to_string(),
             )
         ]
     );
 }
 
 #[test]
-fn an_answer_differing_only_in_rows_1_5_and_10_compares_equal_after_normalising() {
+fn an_answer_differing_only_in_rows_1_5_10_36_and_37_compares_equal_after_normalising() {
     let mut subs = vec![("/w/run".to_string(), "<RUN>".to_string())];
     subs.extend(checked_in_mappings());
-    let fork = "Index: <RUN>/repo/.codegraph/codegraph.db\nRun `codegraph sync` to update.\n**Backend:** node:sqlite (Node built-in) — full WAL + FTS5\n";
+    let fork = "**CodeGraph Status**\nIndex: <RUN>/repo/.codegraph/codegraph.db\nRun `codegraph sync` to update.\n**Backend:** node:sqlite (Node built-in) — full WAL + FTS5\n";
     let tessera = normalise_text(
-        "Index: /w/run/repo/.codegraph/tessera.db\nRun `tessera sync` to update.\n**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar\n",
+        &format!(
+            "**Ting Status**\nIndex: /w/run/repo/.ccting/{}\nRun `tessera sync` to update.\n**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar\n",
+            ::store::location::DATABASE_FILENAME
+        ),
         &subs,
     );
     let set = |t: &str| -> AnswerSet {
@@ -118,7 +142,7 @@ fn status_versions_normalise_without_hiding_extraction_or_bare_versions() {
     );
     let fork = "**Index built with:** CodeGraph v1.6.2 (extraction 28)\n**Running CodeGraph:** v1.6.2 (extraction 28)\n";
     let tessera = normalise_text(
-        "**Index built with:** CodeGraph v0.1.0 (extraction 28)\n**Running CodeGraph:** v0.1.0 (extraction 28)\n",
+        "**Index built with:** Ting v0.2.0 (extraction 28)\n**Running Ting:** v0.2.0 (extraction 28)\n",
         &subs,
     );
     assert_eq!(
@@ -128,7 +152,7 @@ fn status_versions_normalise_without_hiding_extraction_or_bare_versions() {
     assert_eq!(compare_answer_sets(&set(fork), &set(&tessera)), vec![]);
 
     let older = normalise_text(
-        "**Index built with:** CodeGraph v0.1.0 (extraction 27)\n**Running CodeGraph:** v0.1.0 (extraction 27)\n",
+        "**Index built with:** Ting v0.2.0 (extraction 27)\n**Running Ting:** v0.2.0 (extraction 27)\n",
         &subs,
     );
     assert_eq!(
@@ -143,4 +167,33 @@ fn any_other_tessera_spelling_still_differs() {
     let subs = checked_in_mappings();
     let tessera = normalise_text("Run `tessera-sync` now.\n", &subs);
     assert_eq!(tessera, "Run `tessera-sync` now.\n");
+}
+
+#[test]
+fn zit_row_36_and_37_map_tings_folder_and_wording_and_leave_the_forks_text() {
+    let subs = checked_in_mappings();
+    let row_5_and_36: Vec<(String, String)> = subs
+        .iter()
+        .filter(|(from, _)| from == "ccting.db" || from == ".ccting/")
+        .cloned()
+        .collect();
+    let reversed: Vec<(String, String)> = row_5_and_36.iter().rev().cloned().collect();
+    let index_path = format!("<RUN>/repo/.ccting/{}", ::store::location::DATABASE_FILENAME);
+    let mut failures = Vec::new();
+    for (name, input, literals, expected) in [
+        ("index path", index_path.as_str(), &subs, "<RUN>/repo/.codegraph/codegraph.db\n"),
+        ("rows 5 and 36 alone", "<RUN>/repo/.ccting/ccting.db", &row_5_and_36, "<RUN>/repo/.codegraph/codegraph.db\n"),
+        ("rows 36 and 5 alone", "<RUN>/repo/.ccting/ccting.db", &reversed, "<RUN>/repo/.codegraph/codegraph.db\n"),
+        ("ccting.json stays", "<RUN>/repo/ccting.json", &subs, "<RUN>/repo/ccting.json\n"),
+        ("header", "**Ting Status**", &subs, "**CodeGraph Status**\n"),
+        ("no stamp", "**Index built with:** an earlier Ting version (extraction 27)", &subs, "**Index built with:** an earlier CodeGraph version (extraction 27)\n"),
+        ("not initialized", "Ting not initialized in <RUN>/repo", &subs, "CodeGraph not initialized in <RUN>/repo\n"),
+        ("fork wording unchanged", "**CodeGraph Status**\nCodeGraph not initialized", &subs, "**CodeGraph Status**\nCodeGraph not initialized\n"),
+    ] {
+        let got = normalise_text(input, literals);
+        if got != expected {
+            failures.push((name, got));
+        }
+    }
+    assert_eq!(failures, vec![]);
 }

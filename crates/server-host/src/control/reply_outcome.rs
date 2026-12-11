@@ -1,4 +1,4 @@
-//! The outcome of one reply on the codegraph CLI's control connection to the machine server.
+//! The outcome of one reply on the ccting CLI's control connection to the machine server.
 
 use super::ControlFailure;
 use ::server_core::protocol::NOT_INITIALIZED;

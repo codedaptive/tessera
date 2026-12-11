@@ -40,7 +40,7 @@ mod integration {
                 ..StoreBatch::default()
             })
             .unwrap();
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         let before = reader.revision().unwrap();
         let found = reader
             .resolution_edges_by_source_language(Language::Typescript)

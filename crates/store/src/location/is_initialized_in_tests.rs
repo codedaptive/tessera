@@ -8,12 +8,12 @@ mod integration {
     #[test]
     fn zit_checks_the_requested_folder() {
         for (built, checked, expected) in [
-            (".codegraph", "idx", false),
-            (".codegraph", ".codegraph", true),
+            (".ccting", "idx", false),
+            (".ccting", ".ccting", true),
             ("idx", "idx", true),
         ] {
             let root = TestDir::new("initialized-in");
-            let store = Store::open_writer(&root.join(built).join("tessera.db")).unwrap();
+            let store = Store::open_writer(&root.join(built).join("ccting.db")).unwrap();
             assert_eq!(
                 is_initialized_in(root.path(), Some(checked)),
                 expected,

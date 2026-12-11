@@ -1,3 +1,5 @@
+use ::store::location::DATABASE_FILENAME as DB;
+
 use crate::done::served::{judge_command, CommandClass, CommandRow, SideRun};
 use crate::done::{RuleOutcome, RuleVerdict};
 
@@ -36,8 +38,8 @@ fn zut_judge_command() {
                 the sandbox proves nothing".into())),
         ("denied, any case", Same, None, run(0, answer, ""), run(0, answer, "warn: x\n  Error: Operation Not Permitted (os error 1)  \n"),
             fail("the CLI process was denied the index: `Error: Operation Not Permitted (os error 1)`")),
-        ("permission denied on an exit row", Exit, None, run(0, "a", ""), run(0, "b", "open .codegraph/tessera.db: permission denied\n"),
-            fail("the CLI process was denied the index: `open .codegraph/tessera.db: permission denied`")),
+        ("permission denied on an exit row", Exit, None, run(0, "a", ""), run(0, "b", &format!("open .ccting/{DB}: permission denied\n")),
+            fail(&format!("the CLI process was denied the index: `open .ccting/{DB}: permission denied`"))),
         ("exit codes differ", Fresh, None, run(0, "", ""), run(1, "", "other failure\n"), fail("exit 1 under the profile, 0 without it")),
         ("stdout differs at line 2", Same, None, run(0, answer, ""), run(0, "src/a.rs:1 alpha\nsrc/a.rs:9 zeta\n", ""),
             fail("stdout differs from the unsandboxed answer at line 2: `src/a.rs:9 zeta`")),

@@ -11,6 +11,43 @@ mod integration {
     use crate::{StoreBatch, StoreError};
 
     #[test]
+    fn zit_store_no_extractor_counts_by_extension_at() {
+        let (_dir, store) = writer("store-no-extractor-extension-at");
+        let mut row = file("A.RS", "a");
+        row.node_count = 0;
+        row.errors = Some(vec![ExtractionError { message: "extraction".into(), file_path: None, line: None, column: None, severity: Severity::Warning, code: Some("no_extractor".into()) }]);
+        store.write_batch(&StoreBatch { files: &[row, file("clean.rs", "c")], ..Default::default() }).unwrap();
+        let cases: &[(&[&str], &[(&str, usize)])] = &[
+            (&[], &[]), (&["missing.rs", "clean.rs"], &[]), (&["A.RS", "A.RS", "missing.rs"], &[("rs", 1)]),
+        ];
+        let mut failures = Vec::new();
+        for (paths, expected) in cases {
+            let expected: BTreeMap<String, usize> = expected.iter().map(|(k, v)| (k.to_string(), *v)).collect();
+            let actual = store.no_extractor_counts_by_extension_at(paths).unwrap();
+            if actual != expected { failures.push(format!("{paths:?}: expected {expected:?}, got {actual:?}")); }
+        }
+        assert!(failures.is_empty(), "failed rows: {failures:?}");
+    }
+
+    #[test]
+    fn zit_store_fallback_only_counts_by_extension_at() {
+        let (_dir, store) = writer("store-fallback-extension-at");
+        let mut row = file("A.RS", "a");
+        row.errors = Some(vec![ExtractionError { message: "extraction".into(), file_path: None, line: None, column: None, severity: Severity::Warning, code: Some("fallback_only".into()) }]);
+        store.write_batch(&StoreBatch { files: &[row, file("clean.rs", "c")], ..Default::default() }).unwrap();
+        let cases: &[(&[&str], &[(&str, usize)])] = &[
+            (&[], &[]), (&["missing.rs", "clean.rs"], &[]), (&["A.RS", "A.RS", "missing.rs"], &[("rs", 1)]),
+        ];
+        let mut failures = Vec::new();
+        for (paths, expected) in cases {
+            let expected: BTreeMap<String, usize> = expected.iter().map(|(k, v)| (k.to_string(), *v)).collect();
+            let actual = store.fallback_only_counts_by_extension_at(paths).unwrap();
+            if actual != expected { failures.push(format!("{paths:?}: expected {expected:?}, got {actual:?}")); }
+        }
+        assert!(failures.is_empty(), "failed rows: {failures:?}");
+    }
+
+    #[test]
     fn zit_store_fallback_only_count_at() {
         let (_dir, store) = writer("store-fallback-only-count-at");
         let error = |code: &str| ExtractionError {

@@ -1,4 +1,4 @@
-//! `parse_check_json`: the JSON `codegraph_parse_check` answers.
+//! `parse_check_json`: the JSON `parse_check` answers.
 
 use ::extract::{ParseCheckAnswer, UnsupportedReason};
 use serde_json::{json, Value};
@@ -18,10 +18,10 @@ pub fn parse_check_json(answer: &ParseCheckAnswer) -> Value {
         }),
         ParseCheckAnswer::NoTree => unsupported("The parser gave no tree for this file."),
         ParseCheckAnswer::Unsupported(UnsupportedReason::NotParsed) => {
-            unsupported("Tessera does not parse this kind of file.")
+            unsupported("Ting does not parse this kind of file.")
         }
         ParseCheckAnswer::Unsupported(UnsupportedReason::SeveralTrees) => {
-            unsupported("Tessera reads this kind of file as several parts, not with one grammar.")
+            unsupported("Ting reads this kind of file as several parts, not with one grammar.")
         }
     }
 }

@@ -1,5 +1,5 @@
 //! Search JSON: one object of the tools-owned results array and the answer's state members, with truncation
-//! diagnostics on the separate error stream (SPEC-codegraph-server rules 53 and 56).
+//! diagnostics on the separate error stream (SPEC-ting-server rules 53 and 56).
 
 use super::super::support::js_number_text;
 use ::search::search::rank::search_results_json;

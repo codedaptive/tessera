@@ -15,7 +15,7 @@ use crate::project::IndexedProject;
 const POLL_MS: u64 = 250;
 
 /// `synced_fresh_wait` over the project's pending count, each sync of the project root going through
-/// `FreshSync::sync_within` with the time left, bounded by `CODEGRAPH_FRESH_TIMEOUT_MS` on the wall clock for a
+/// `FreshSync::sync_within` with the time left, bounded by `CCTING_FRESH_TIMEOUT_MS` on the wall clock for a
 /// handle that races its sync; with no handle it only measures, as a read-only session.
 pub fn fresh_checkpoint(project: &IndexedProject, fresh_sync: Option<&dyn FreshSync>) -> AnswerCheckpoint {
     let root = ProjectHandle::root(project);
@@ -24,7 +24,7 @@ pub fn fresh_checkpoint(project: &IndexedProject, fresh_sync: Option<&dyn FreshS
         root,
         &mut || measure_pending(project),
         fresh_sync,
-        resolve_fresh_timeout_ms(std::env::var("CODEGRAPH_FRESH_TIMEOUT_MS").ok().as_deref()),
+        resolve_fresh_timeout_ms(std::env::var("CCTING_FRESH_TIMEOUT_MS").ok().as_deref()),
         POLL_MS,
         &|| u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
         &mut |ms| std::thread::sleep(Duration::from_millis(ms)),

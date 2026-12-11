@@ -1,4 +1,4 @@
-//! `fresh: true` through a served tool in a session: the registered `codegraph_files` tool, a real index
+//! `fresh: true` through a served tool in a session: the registered `files` tool, a real index
 //! (`IndexedRepo`) and a `FreshSync` lent through `SessionCall::with_fresh_sync` that really syncs the root with
 //! `sync_repo`. The wait runs before the answer, so the answer lists the file the sync added and ends
 //! `pending=0 fresh=yes`, though the call asks for no `checkpoint`; `fresh: false` neither syncs nor adds a footer.
@@ -40,7 +40,7 @@ fn repo_with_a_pending_file(label: &str) -> IndexedRepo {
     repo
 }
 
-/// The text of `codegraph_files` (flat) with `fresh` added to its arguments, called in a session lending `sync`.
+/// The text of `files` (flat) with `fresh` added to its arguments, called in a session lending `sync`.
 fn files_in_session(repo: &IndexedRepo, fresh: Value, sync: &SyncingFreshSync) -> String {
     let Value::Object(args) = json!({"format": "flat", "fresh": fresh}) else { unreachable!() };
     let call = ToolCall {
@@ -53,7 +53,7 @@ fn files_in_session(repo: &IndexedRepo, fresh: Value, sync: &SyncingFreshSync) -
     let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(sync);
-    let result = tool_registry().get("codegraph_files").unwrap().call_in_session(&call, &session).unwrap();
+    let result = tool_registry().get("files").unwrap().call_in_session(&call, &session).unwrap();
     assert!(!result.is_error, "{}", result.content[0].text);
     result.content[0].text.clone()
 }

@@ -3,7 +3,7 @@
 use ::tool_support::project::IndexedProject;
 
 /// The names of the search's top five hits for `symbol`, in its order. A command that reads in one
-/// state of the index runs it inside that read (SPEC-codegraph-server rule 54). A failed search is
+/// state of the index runs it inside that read (SPEC-ting-server rule 54). A failed search is
 /// returned for the command to report.
 pub(in crate::nav_commands) fn suggested_names(
     project: &IndexedProject,

@@ -16,7 +16,7 @@ side_env "$dir"; require_tool; own_run "$dir" repo; make_side_dirs || exit 1
 export PARITY_IDLE_MS=20000
 repo="$dir/repo"
 clone_corpus "$repo" || exit 1
-db="$(cd "$repo" && pwd -P)/.codegraph/$(tool db-name)"
+db="$(cd "$repo" && pwd -P)/$(tool index-folder)/$(tool db-name)"
 step() { echo "== $1"; }
 db_open() { tool open-dbs | grep -qx "$db"; }
 db_closed() { ! db_open && ! tool open-dbs builder | grep -qx "$db"; }
@@ -25,14 +25,14 @@ step "index"
 index_or_stop "$repo"
 
 step "call: search CodexMemoryStore"
-answer_exit -q tool call "$repo" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$repo\"}"
+answer_exit -q tool call "$repo" search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$repo\"}"
 echo "database open after the call: $(yes_no wait_until 10 db_open)"
 
 step "no calls"
 echo "database closed (server and builder) within 60 s: $(yes_no wait_until 60 db_closed)"
 
 step "call again"
-answer_exit tool call "$repo" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$repo\"}"
+answer_exit tool call "$repo" search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$repo\"}"
 echo "database open again: $(yes_no wait_until 10 db_open)"
 
 # The core answers once the database is open again. The enum CodexMemoryStore has no callers or callees of its own,
@@ -42,6 +42,6 @@ answer tool query "$repo" search CodexMemoryStore -l 1 -j
 step "core callers removeState"
 answer tool query "$repo" callers removeState -l 10 -j
 step "core callees removeState"
-answer tool call "$repo" codegraph_callees "{\"symbol\":\"removeState\",\"projectPath\":\"$repo\"}"
+answer tool call "$repo" callees "{\"symbol\":\"removeState\",\"projectPath\":\"$repo\"}"
 step "core impact CodexMemoryStore"
 answer tool query "$repo" impact CodexMemoryStore -d 1 -j

@@ -1,4 +1,4 @@
-//! `inline_check_definition`: the MCP definition of `codegraph_inline_check` (Xiu's C3).
+//! `inline_check_definition`: the MCP definition of `inline_check` (Xiu's C3).
 
 use ::tool_support::handlers::{project_path_property, read_only_annotations};
 use serde_json::{json, Value};
@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 /// with the read-only annotations every built-in tool carries.
 pub fn inline_check_definition() -> Value {
     json!({
-        "name": "codegraph_inline_check",
+        "name": "inline_check",
         "description": concat!(
             "Whether one function or method can be inlined. inlinable: true gives its body (the one expression it ",
             "returns, or its one expression statement, as written) and its params, each {name, text}. inlinable: ",

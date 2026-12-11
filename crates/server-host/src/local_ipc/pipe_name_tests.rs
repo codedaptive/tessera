@@ -8,23 +8,23 @@ fn the_pipe_is_named_for_the_identity_without_its_verbatim_prefix() {
     let rows = [
         (
             "plain drive path",
-            r"c:\users\me\.local\state\codegraph",
-            r"\\.\pipe\codegraph-server-e724add219f81f7d",
+            r"c:\users\me\.local\state\ccting",
+            r"\\.\pipe\ccting-server-b0d699b0599781b7",
         ),
         (
             "verbatim drive path",
-            r"\\?\c:\users\me\.local\state\codegraph",
-            r"\\.\pipe\codegraph-server-e724add219f81f7d",
+            r"\\?\c:\users\me\.local\state\ccting",
+            r"\\.\pipe\ccting-server-b0d699b0599781b7",
         ),
         (
             "plain share",
             r"\\server\share\state",
-            r"\\.\pipe\codegraph-server-fcd57641a2200b32",
+            r"\\.\pipe\ccting-server-fcd57641a2200b32",
         ),
         (
             "verbatim share",
             r"\\?\unc\server\share\state",
-            r"\\.\pipe\codegraph-server-fcd57641a2200b32",
+            r"\\.\pipe\ccting-server-fcd57641a2200b32",
         ),
     ];
     for (case, state_id, expected) in rows {

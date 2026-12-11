@@ -45,7 +45,7 @@ pub(super) fn forward_prompt_hook(
         env: home.map(|home| ("HOME".to_string(), home.to_string_lossy().into_owned())).into_iter().collect(),
         stdin: Some(String::from_utf8_lossy(&raw).into_owned()),
     };
-    // The state dir as every command reads it; its ignored-`CODEGRAPH_NO_DAEMON` line goes nowhere.
+    // The state dir as every command reads it; its ignored-`CCTING_NO_DAEMON` line goes nowhere.
     let Ok(state) = command_state_dir(env, &mut std::io::sink()) else {
         return 0;
     };

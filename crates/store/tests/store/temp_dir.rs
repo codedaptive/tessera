@@ -13,10 +13,10 @@ impl TempDir {
         TempDir(SharedTempDir::new(&format!("store-it-{label}")))
     }
 
-    /// The index file inside the folder, `.codegraph/tessera.db`.
+    /// The index file inside the folder, `.ccting/ccting.db`.
     pub fn index(&self) -> PathBuf {
         self.0
-            .join(".codegraph")
+            .join(".ccting")
             .join(::store::location::DATABASE_FILENAME)
     }
 

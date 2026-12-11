@@ -1,9 +1,12 @@
 //! `IndexedProject::search_nodes` with `limit: usize::MAX` and an unreadable sidecar: LIKE answers with the limit
 //! as it is, uncut (the usize path never multiplies a limit for a source that does not run).
 
+use ::search::search::corpus::search_sidecar_path;
 use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
+use ::store::location::DATABASE_FILENAME;
+use ::store::location::DEFAULT_INDEX_DIR;
 
 use ::tool_support::project::test_project::{file_record, node, TestProject};
 
@@ -24,7 +27,8 @@ fn rit_a_like_answered_query_with_the_largest_limit_returns_every_like_hit() {
     ];
     let files = [file_record("src/a.rs", Language::Rust, 3)];
     let project = TestProject::with_rows("search-nodes-usize-max", &rows, &[], &files, false);
-    std::fs::write(project.root().join(".codegraph/tessera-search.db"), b"not sqlite").unwrap();
+    let db = project.root().join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME);
+    std::fs::write(search_sidecar_path(&db), b"not sqlite").unwrap();
     let hits = project.open().search_nodes("signIn", &[], usize::MAX).unwrap();
     let ids: Vec<String> = hits.into_iter().map(|hit| hit.node.id).collect();
     // LIKE: b exact, a by prefix; rescored b (+80) then a (+21).

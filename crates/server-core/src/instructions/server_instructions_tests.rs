@@ -15,7 +15,7 @@ fn executable_hints_use_program_name_in_the_init_guidance() {
 #[test]
 fn starts_with_the_title_and_ends_with_one_newline() {
     assert!(SERVER_INSTRUCTIONS
-        .starts_with("# Codegraph — code intelligence over an indexed knowledge graph\n"));
+        .starts_with("# Ting — code intelligence over an indexed knowledge graph\n"));
     assert!(SERVER_INSTRUCTIONS.ends_with(".\n"));
     assert!(!SERVER_INSTRUCTIONS.ends_with("\n\n"));
 }

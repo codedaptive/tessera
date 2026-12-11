@@ -1,4 +1,4 @@
-//! `read_orphaned_by_args`: the symbol arguments of one `codegraph_orphaned_by` call.
+//! `read_orphaned_by_args`: the symbol arguments of one `orphaned_by` call.
 
 use ::server_core::protocol::ToolResult;
 use ::tool_support::handlers::error_result;

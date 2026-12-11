@@ -69,6 +69,18 @@ mod integration {
         index.close();
     }
 
+    /// The hook's symbol lookup reads the shared project outside `with_indexed_project`, so it empties the graph
+    /// error slot itself: an error in the slot before the lookup is gone after it, and the lookup still answers.
+    #[test]
+    fn zit_has_symbol_leaves_the_graph_error_slot_empty() {
+        let tmp = TempDir::new("hook-index-symbol-graph-error");
+        let index = Box::new(opened(&tmp.path));
+        index.project.graph().record_error(store::StoreError::ReadOnly);
+        assert!(index.has_symbol("OrderStateMachine"));
+        assert!(index.project.graph().take_error().is_none());
+        index.close();
+    }
+
     #[test]
     fn rit_segment_matches_name_the_class_for_its_words_and_nothing_for_unrelated_words() {
         let tmp = TempDir::new("hook-index-segments");
@@ -94,8 +106,10 @@ mod integration {
         index.close();
     }
 
+    /// An error left on the shared project before the call does not turn this explore into an error, and none is
+    /// left after it.
     #[test]
-    fn zit_qwmqmrxu_explore_clears_a_previous_graph_error() {
+    fn zit_qwmqmrxu_an_earlier_graph_error_is_cleared_before_explore() {
         let tmp = TempDir::new("hook-index-explore-graph-error");
         let index = Box::new(opened(&tmp.path));
         index.project.graph().record_error(store::StoreError::ReadOnly);
@@ -116,7 +130,7 @@ mod integration {
         let index = Box::new(opened(&main));
         let answer = index.explore("how does submitOrder reach transition?", &worktree);
         let notice = format!(
-            "⚠ CodeGraph results below come from a different git worktree ({}), not where you're working ({}) — they \
+            "⚠ Ting results below come from a different git worktree ({}), not where you're working ({}) — they \
              may reflect another branch, and symbols changed only here are missing. Run \"{PROGRAM_NAME} init -i\" here for a \
              worktree-local index.\n\n",
             main.display(),

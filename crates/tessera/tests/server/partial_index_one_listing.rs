@@ -1,5 +1,5 @@
 //! Two CLI answers, files and grep, at one index state share one read of the folder.
-//! After the first answer the folder stops being sparse without a Tessera index write, yet the second
+//! After the first answer the folder stops being sparse without a Ting index write, yet the second
 //! still carries the partial-index sign. `partial_folder_index_answer_follows_state` in
 //! `tests/tools/partial_folder.rs` proves `is_partial_index` itself; this proves the server's CLI
 //! callers share it. This is its own binary so no other test in the process touches the cache.

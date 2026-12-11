@@ -17,16 +17,12 @@ fn empty_context_has_no_workspace_crates() {
 }
 
 #[test]
-fn workspace_members_and_aliases_follow_discovery_order() {
+fn workspace_members_follow_discovery_order_by_crate_name() {
     let ctx = workspace();
     let pairs = workspace_crate_map(&ctx);
     assert_eq!(
         pairs,
-        vec![
-            ("app".to_string(), "app".to_string()),
-            ("my-core".to_string(), "crates/my-core".to_string()),
-            ("my_core".to_string(), "crates/my-core".to_string()),
-        ]
+        vec![("app".to_string(), "app".to_string()), ("my_core".to_string(), "crates/my-core".to_string())]
     );
     assert_eq!(pairs, cargo_workspace_crate_map(RustCx { ctx: &ctx, memo: &RustMemo::default() }).to_vec());
 }
@@ -39,10 +35,6 @@ fn repeated_calls_return_the_same_workspace_pairs() {
     assert_eq!(first, second);
     assert_eq!(
         second,
-        vec![
-            ("app".to_string(), "app".to_string()),
-            ("my-core".to_string(), "crates/my-core".to_string()),
-            ("my_core".to_string(), "crates/my-core".to_string()),
-        ]
+        vec![("app".to_string(), "app".to_string()), ("my_core".to_string(), "crates/my-core".to_string())]
     );
 }

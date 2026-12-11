@@ -7,7 +7,7 @@ use super::{
 use std::path::Path;
 
 /// Marks this process's `writer.pid` in `project_root`'s index folder named by the process's own
-/// `CODEGRAPH_DIR` ready: `mark_writer_ready_at_path` on that file and folder, judged against the project's
+/// `CCTING_DIR` ready: `mark_writer_ready_at_path` on that file and folder, judged against the project's
 /// index identity there.
 pub fn mark_writer_ready(project_root: &Path) -> std::io::Result<()> {
     let folder = process_index_folder();

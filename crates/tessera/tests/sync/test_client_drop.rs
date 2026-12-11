@@ -1,9 +1,8 @@
 //! Stop and reap a test client's builder before deleting its files.
 
-use std::process::Command;
 use std::sync::mpsc::RecvTimeoutError;
 
-use crate::builder_process_support::LIMIT as END_WAIT;
+use crate::builder_process_support::{force_kill, LIMIT as END_WAIT};
 use crate::test_client::TestClient;
 
 impl Drop for TestClient {
@@ -13,7 +12,7 @@ impl Drop for TestClient {
         if let Some(pid) = client.pid() {
             // Production stop can leave an active job running. A test must not leave that child writing into a tree
             // its next local's drop removes. Stopping has disabled restarts; the reader reaps the killed child.
-            let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
+            force_kill(pid);
         }
         drop(client);
         if !matches!(self.ended.recv_timeout(END_WAIT), Err(RecvTimeoutError::Disconnected)) {

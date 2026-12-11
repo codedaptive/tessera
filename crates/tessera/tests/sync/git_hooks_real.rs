@@ -52,7 +52,7 @@ fn a_linked_worktree_uses_the_shared_hooks_folder() {
     let result = install_git_sync_hook_vcs(&GitVcs::default(), &wt, &DEFAULT_SYNC_HOOKS);
     assert_eq!(result.hooks_dir.map(|d| fs::canonicalize(d).unwrap()), Some(main.join(".git/hooks")));
     let text = fs::read_to_string(main.join(".git/hooks/post-commit")).unwrap();
-    assert!(text.contains(&format!("# codegraph-root: {}\n", wt.display())), "{text}");
+    assert!(text.contains(&format!("# ccting-root: {}\n", wt.display())), "{text}");
 }
 
 #[test]

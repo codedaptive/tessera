@@ -36,11 +36,11 @@ impl Server {
         let mut command = Command::new(env!("CARGO_BIN_EXE_ccting"));
         command
             .current_dir(cwd)
-            .env("CODEGRAPH_STATE_DIR", &self.state)
-            .env("CODEGRAPH_NO_WATCHDOG", "1")
-            .env("CODEGRAPH_PPID_POLL_MS", "0")
-            .env_remove("CODEGRAPH_NO_DAEMON")
-            .env_remove("CODEGRAPH_MCP_TOOLS");
+            .env("CCTING_STATE_DIR", &self.state)
+            .env("CCTING_NO_WATCHDOG", "1")
+            .env("CCTING_PPID_POLL_MS", "0")
+            .env_remove("CCTING_NO_DAEMON")
+            .env_remove("CCTING_MCP_TOOLS");
         command
     }
 }

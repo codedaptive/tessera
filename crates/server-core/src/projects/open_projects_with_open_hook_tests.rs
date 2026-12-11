@@ -32,7 +32,7 @@ fn the_hook_is_told_a_canonical_root_it_does_not_hold_in_its_own_folder_outside_
     let rows: [(&str, PathBuf, Option<&str>, bool, bool, Vec<(PathBuf, usize)>); 4] = [
         ("first open, another spelling", a.join("."), None, true, false, vec![(a.clone(), 0)]),
         ("a held root", a.clone(), None, true, false, vec![(a.clone(), 0)]),
-        ("a row in another data folder", b.clone(), Some(".codegraph-other"), false, false, vec![(a.clone(), 0)]),
+        ("a row in another data folder", b.clone(), Some(".ccting-other"), false, false, vec![(a.clone(), 0)]),
         ("a closed table", b.clone(), None, false, true, vec![(a.clone(), 0)]),
     ];
     for (name, path, folder, opens, close, want) in rows {

@@ -9,7 +9,7 @@ use std::path::Path;
 /// Checks `content` as the text of `path` and answers `parse_check_json`'s JSON. `path` must be a non-empty
 /// string of at most 10,000 UTF-16 units (`required_string`'s bound); `content` any string, empty included, with no
 /// length bound. With a `root`, the language is detected as the indexer detects it: with the extension mappings of
-/// the codegraph.json at `root` and `root` as the project directory. With none, it is detected from `path` and
+/// the ccting.json at `root` and `root` as the project directory. With none, it is detected from `path` and
 /// `content` alone. `projectPath` is not read here: the caller picks `root` from it.
 pub fn handle_parse_check(args: &Map<String, Value>, root: Option<&Path>) -> ToolResult {
     let path = match required_string(args, "path") {

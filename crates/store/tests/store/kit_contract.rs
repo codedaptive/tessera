@@ -137,7 +137,7 @@ fn the_reader_checks_the_version_recorded_under_the_stores_kit_id() {
         Store::open_reader(&foreign),
         Err(StoreError::SchemaVersion { found: 0, .. })
     ));
-    // A store a newer Tessera recorded at a later version, with none of this version's tables.
+    // A store a newer Ting recorded at a later version, with none of this version's tables.
     let newer = SchemaDeclaration::new(STORE_KIT_ID, STORE_SCHEMA_VERSION + 1, vec![]);
     kit(&dir.index(), 1.0)
         .open(&newer)

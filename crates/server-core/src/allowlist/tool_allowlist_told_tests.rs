@@ -2,7 +2,7 @@ use super::ToolAllowlist;
 
 #[test]
 fn a_told_list_is_parsed_and_a_blank_one_is_no_allowlist() {
-    let t = ToolAllowlist::told("explore, codegraph_node");
+    let t = ToolAllowlist::told("explore, node");
     assert!(t.told);
     assert_eq!(
         t.names,

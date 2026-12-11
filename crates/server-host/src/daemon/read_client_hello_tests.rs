@@ -14,7 +14,7 @@ fn pair() -> (UnixStream, BufReader<UnixStream>) {
 fn a_hello_is_consumed_and_what_follows_it_stays_for_the_session() {
     let (mut client, mut reader) = pair();
     client
-        .write_all(b"{\"codegraph_client\":1,\"pid\":3}\n{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n")
+        .write_all(b"{\"ccting_client\":1,\"pid\":3}\n{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n")
         .unwrap();
     let (peers, back) = read_client_hello(&mut reader, Duration::from_secs(3));
     assert_eq!(peers.unwrap().pid, 3);

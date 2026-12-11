@@ -1,7 +1,7 @@
 //! The "Done" checks, one folder per check: xiu (Done 11) runs against a fixture repository; overlay (Done 6,
 //! the overlay index) and vcs (Done 9, one VCS library) each judge evidence their `bin/` script gathered into
 //! assertions, rendered PASS or FAIL one per line. served (Done 7, every command asks the one server) judges each CLI
-//! command, run plain and with the index denied, against SPEC-codegraph-server rule 39 into rule verdicts.
+//! command, run plain and with the index denied, against SPEC-ting-server rule 39 into rule verdicts.
 //! completeness (Done 13), uncertainty (Done 14) and freshness (Done 15) judge Tessera's raw answers against rules 45
 //! to 56 into rule verdicts, each PASS, FAIL or NOT RUN. Those answers are never normalised first, because
 //! output_text_strips.rs removes or rewrites what these checks assert: the completeness lines, state lines and marks,

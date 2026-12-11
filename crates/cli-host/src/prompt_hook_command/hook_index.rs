@@ -10,7 +10,7 @@ use super::hook_answer::HookAnswer;
 pub(super) trait HookIndex {
     /// Whether the index holds a node with exactly this name (the fork's `getNodesByName(name).length > 0`).
     fn has_symbol(&self, name: &str) -> bool;
-    /// `codegraph_explore` with `{"query": query}`, for an agent working in `cwd`.
+    /// `explore` with `{"query": query}`, for an agent working in `cwd`.
     fn explore(&self, query: &str, cwd: &Path) -> HookAnswer;
     /// Whether the segment vocabulary is usable, a read that never fills it: true when it has rows, or when the
     /// read of whether it is empty fails (which the fork reads as not empty); false on an empty vocab, the fork's

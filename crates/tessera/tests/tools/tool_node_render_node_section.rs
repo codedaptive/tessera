@@ -35,13 +35,13 @@ fn rit_a_leaf_shows_its_numbered_source_and_its_trail() {
     assert_eq!(
         text,
         "**area** (method)\n\n**Location:** src/lib.rs:3\n\n```rust\n3\t    pub fn area(&self) -> f64 {\n4\t        helper()\n5\t    }\n```\n\
-         **Trail — codegraph_node any of these to follow it (no Read needed)**\n**Calls →** helper (src/lib.rs:7)"
+         **Trail — node any of these to follow it (no Read needed)**\n**Calls →** helper (src/lib.rs:7)"
     );
     let bare = render_node_section(&project.open(), &nodes[2], false);
     assert_eq!(
         bare,
         "**helper** (function)\n\n**Location:** src/lib.rs:7\n\
-         **Trail — codegraph_node any of these to follow it (no Read needed)**\n**Called by ←** area (src/lib.rs:3)"
+         **Trail — node any of these to follow it (no Read needed)**\n**Called by ←** area (src/lib.rs:3)"
     );
 }
 

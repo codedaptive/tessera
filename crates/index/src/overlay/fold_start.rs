@@ -44,15 +44,15 @@ use ::watcher::{is_in_data_folder, is_scope_file, ChangeSet};
 /// caller's whole-tree sync finishes it (rule 56); so are no commit and a mark that does not read back. The paths are
 /// those `changed_between` that commit and HEAD, the mark's paths, the uncommitted paths the index held at that commit
 /// (`indexed_dirty_paths`; without a mark only, since the mark's paths already hold them, and an untrusted set is
-/// `NoRevision`), the paths dirty now, and the paths of the healed rows (below). A path inside a CodeGraph data folder
+/// `NoRevision`), the paths dirty now, and the paths of the healed rows (below). A path inside an index data folder
 /// (`is_in_data_folder` for `folder`, the folder the base is kept in) is in no index's tree: it is dropped from each
 /// set as it is read, so it neither keeps a fold from being idle nor is ever a scope file.
 ///
-/// The fold's job (`Store::begin_index_job`, the incomplete mark that `fold_stamp`'s `Store::finish_index_job` clears)
-/// is set before its first row write, and its fold mark (old commit and paths, under `FOLD_IN_KEY`, `write_fold_mark`)
-/// before the sync's first row write, so after the heal's deletes below; both only for a fold that writes a row
-/// (server spec rules 52 and 56). A resumed fold is begun already: the fold it
-/// resumes set the incomplete mark. Otherwise healing the base's wiped zero-node rows (`heal_zero_node_rows`) begins
+/// The fold's job (`Store::begin_index_job`, the incomplete mark that `fold_stamp`'s
+/// `Store::finish_index_job_removing` clears) is set before its first row write, and its fold mark (old commit and
+/// paths, under `FOLD_IN_KEY`, `write_fold_mark`) before the sync's first row write, so after the heal's deletes
+/// below; both only for a fold that writes a row (server spec rules 52 and 56). A resumed fold is begun already: the
+/// fold it resumes set the incomplete mark. Otherwise healing the base's wiped zero-node rows (`heal_zero_node_rows`) begins
 /// the job right before its first delete. A begun fold writes its fold mark here, after the heal; the healed paths join
 /// the fold's, so the sync extracts them again. A fold neither resumed nor healed is not begun (`FoldPlan::begun`):
 /// `fold_in` begins it and writes its mark right before the sync's first row write, and a fold that writes no row
@@ -118,7 +118,7 @@ pub(super) fn fold_start(
     Ok(Some(FoldPlan { head, changes, dirty, scope_digest, from, begun }))
 }
 
-/// `paths` without those inside a CodeGraph data folder of the index kept in `folder` (`is_in_data_folder`).
+/// `paths` without those inside an index data folder of the index kept in `folder` (`is_in_data_folder`).
 pub(super) fn outside_data_folder(paths: Vec<String>, folder: &str) -> Vec<String> {
     paths.into_iter().filter(|path| !is_in_data_folder(path, folder)).collect()
 }

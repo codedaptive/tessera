@@ -14,6 +14,7 @@ use crate::discover::optional_rules;
 use crate::discover::UniquePaths;
 use crate::discover::build_scope_ignore_with;
 use crate::discover::ScanConfig;
+use crate::discover::ScanSkipStats;
 use crate::discover::ScopeIgnore;
 use ccvcslib::Vcs;
 
@@ -21,23 +22,24 @@ use ccvcslib::Vcs;
 /// ones (git applies every level's `.gitignore` to those; embedded repos entered), filtered by `ScopeIgnore` (whose
 /// root matcher reads the root's `.gitignore`, `info/exclude` and `core.excludesFile`) so the built-in defaults apply
 /// to tracked files too and files inside an embedded repo answer to that repo's rules; then the files `include` forces
-/// in, every listing asked of `vcs`. Listed paths with a `.git` part or a part that is `.codegraph`, starts with
-/// `.codegraph-` or is the index folder `config.index_folder` names are left out (tracked ones too). `None` when `vcs`
-/// does not know `root`, when the repo above `root` ignores it, or when a listing fails: the caller walks the
-/// directory.
-/// With `ignored`, adds the number of ignored paths the index does not hold, counted as the directory walk counts
-/// them, from the root repo's ignored listing (the one `build_scope_ignore_with` already took), each embedded repo's
-/// ignored listing (its entries prefixed with the repo's path) and the listed files `ScopeIgnore` drops, so ignored
-/// untracked paths inside an embedded repo or submodule count as the walk counts them, with one split, the fork's
-/// own: there the walk also counts a path a root rule matches, and git's listing applies that repo's own
-/// `info/exclude` and the `core.excludesFile` git resolves there, while the walk reads the root's (the same file
-/// unless that repo sets its own). The fork's walk keeps the root's rules inside a child (fork index.ts:2005-2135),
-/// and its git side judges the child by its own rules (fork :682-686, :1155-1158).
+/// in, every listing asked of `vcs`. Listed paths with a `.git` part or a part that is `.ccting` or `.codegraph`,
+/// starts with `.ccting-` or `.codegraph-`, or is the index folder `config.index_folder` names are left out (tracked
+/// ones too). `None` when `vcs` does not know `root`, when the repo above `root` ignores it, or when a listing fails:
+/// the caller walks the directory.
+/// With `ignored`, adds the ignored paths the index does not hold to `ignored_paths` and `ignored_data`, counted as
+/// the directory walk counts them, from the root repo's ignored listing (the one
+/// `build_scope_ignore_with` already took), each embedded repo's ignored listing (its entries prefixed with the repo's
+/// path) and the listed files `ScopeIgnore` drops, so ignored untracked paths inside an embedded repo or submodule
+/// count as the walk counts them, with one split, the fork's own: there the walk also counts a path a root rule
+/// matches, and git's listing applies that repo's own `info/exclude` and the `core.excludesFile` git resolves there,
+/// while the walk reads the root's (the same file unless that repo sets its own). The fork's walk keeps the root's
+/// rules inside a child (fork index.ts:2005-2135), and its git side judges the child by its own rules (fork :682-686,
+/// :1155-1158).
 pub(in crate::discover) fn git_visible_files(
     vcs: &dyn Vcs,
     root: &Path,
     config: &ScanConfig,
-    ignored: Option<&mut usize>,
+    ignored: Option<&mut ScanSkipStats>,
 ) -> Option<Vec<String>> {
     let top = vcs.working_copy_root(root).ok()?;
     // Compared canonically: git prints the real path, and `root` may reach it through a symlink.
@@ -55,9 +57,9 @@ pub(in crate::discover) fn git_visible_files(
     for file in kept.into_iter().chain(collect_included_files(root, config)) {
         visible.insert(file);
     }
-    if let Some(ignored) = ignored {
+    if let Some(stats) = ignored {
         let pruned = pruned_paths(vcs, root, &scope, &embedded_roots, &dropped, folder);
-        *ignored += count_unheld_ignored(root, &pruned, &visible.seen, folder);
+        count_unheld_ignored(root, &pruned, &visible.seen, folder, stats);
     }
     Some(visible.order)
 }
@@ -67,8 +69,8 @@ pub(in crate::discover) fn git_visible_files(
 /// folder, else the file. Each listing is reduced on its own, so an ignored folder holding an opted-in embedded repo
 /// keeps its entry. The listings give every ignored entry a trailing `/`, files too, so each path takes its form from
 /// disk (a folder ends in `/`, a file does not) and one missing there is left out, as the walk leaves out a broken
-/// symlink. A path inside a pruned folder is left out. The listings drop the index folders (`.codegraph`, every
-/// `.codegraph-*`, and `folder`).
+/// symlink. A path inside a pruned folder is left out. The listings drop the index folders (`.ccting`, every
+/// `.ccting-*`, `.codegraph`, every `.codegraph-*`, and `folder`).
 fn pruned_paths(
     vcs: &dyn Vcs,
     root: &Path,

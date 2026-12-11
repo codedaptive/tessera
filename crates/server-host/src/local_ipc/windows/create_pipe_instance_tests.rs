@@ -43,7 +43,7 @@ mod integration {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let name = format!(r"\\.\pipe\tessera-acl-test-{}-{nanos}", std::process::id());
+        let name = format!(r"\\.\pipe\ccting-acl-test-{}-{nanos}", std::process::id());
         let sid = current_user_sid().unwrap();
         let first = create_pipe_instance(Path::new(&name), true).unwrap();
         // A later instance of the same name, as accept makes while the first is still held.

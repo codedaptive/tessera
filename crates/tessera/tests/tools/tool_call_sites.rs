@@ -34,7 +34,7 @@ fn rit_indexed_graph_keeps_recursive_and_multiple_call_sites() {
 #[test]
 fn rit_callers_show_both_call_sites() {
     let repo = repo();
-    let text = repo.text("codegraph_callers", json!({"symbol":"target"}));
+    let text = repo.text("callers", json!({"symbol":"target"}));
     assert!(text.contains("- build (function) - src/lib.rs:3, 4"), "{text}");
     assert_eq!(text.matches("- build (function)").count(), 1);
 }
@@ -42,14 +42,14 @@ fn rit_callers_show_both_call_sites() {
 #[test]
 fn rit_callers_cap_busy_sites_at_ten() {
     let repo = repo();
-    let text = repo.text("codegraph_callers", json!({"symbol":"target"}));
+    let text = repo.text("callers", json!({"symbol":"target"}));
     assert!(text.contains("- busy (function) - src/lib.rs:7, 8, 9, 10, 11, 12, 13, 14, 15, 16, +20 more"), "{text}");
 }
 
 #[test]
 fn rit_callers_include_the_recursive_call_and_two_tally_sites() {
     let repo = repo();
-    let text = repo.text("codegraph_callers", json!({"symbol":"factorial"}));
+    let text = repo.text("callers", json!({"symbol":"factorial"}));
     assert!(text.contains("- factorial (function) - src/math.rs:2 — calls itself"), "{text}");
     assert!(text.contains("- tally (function) - src/math.rs:5, 6"), "{text}");
 }
@@ -57,14 +57,14 @@ fn rit_callers_include_the_recursive_call_and_two_tally_sites() {
 #[test]
 fn rit_callees_include_recursion_at_the_declaration() {
     let repo = repo();
-    let text = repo.text("codegraph_callees", json!({"symbol":"factorial"}));
+    let text = repo.text("callees", json!({"symbol":"factorial"}));
     assert!(text.contains("- factorial (function) - src/math.rs:1 — calls itself"), "{text}");
 }
 
 #[test]
 fn rit_node_trail_shows_callers_at_sites_with_a_three_site_cap() {
     let repo = repo();
-    let text = repo.text("codegraph_node", json!({"symbol":"target"}));
+    let text = repo.text("node", json!({"symbol":"target"}));
     let called_by = text.lines().find(|line| line.starts_with("**Called by ←**")).unwrap_or("");
     assert!(called_by.contains("build (src/lib.rs:3, 4)"), "{text}");
     assert!(called_by.contains("busy (src/lib.rs:7, 8, 9, +27 more)"), "{text}");
@@ -73,7 +73,7 @@ fn rit_node_trail_shows_callers_at_sites_with_a_three_site_cap() {
 #[test]
 fn rit_node_trail_includes_recursive_caller_but_not_recursive_callee() {
     let repo = repo();
-    let text = repo.text("codegraph_node", json!({"symbol":"factorial"}));
+    let text = repo.text("node", json!({"symbol":"factorial"}));
     let called_by = text.lines().find(|line| line.starts_with("**Called by ←**")).unwrap_or("");
     assert!(called_by.contains("factorial (src/math.rs:2, calls itself)"), "{text}");
     assert!(called_by.contains("tally (src/math.rs:5, 6)"), "{text}");

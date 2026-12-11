@@ -7,7 +7,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 53, under its JSON bullet. An answer whose JSON the fork gives as a bare
+- `SPEC-ting-server.md`, rule 53, under its JSON bullet. An answer whose JSON the fork gives as a bare
   array (`ccting files -j`, `ccting search -j`) gives one object instead.
   - The array comes first, its entries unchanged, under a key that names them: `files` for `files`, `results` for
     `search`.

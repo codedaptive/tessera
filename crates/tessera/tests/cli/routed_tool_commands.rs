@@ -15,6 +15,7 @@ use crate::settle_index::settle_index;
 use crate::catch_up_ends::catch_up_ends;
 use crate::wait_for_catch_up::wait_for_catch_up;
 use ::shared::{Edge, EdgeKind, FileRecord, Language, NodeKind};
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use ::tool_support::handlers::test_graph::symbol;
 use ::tool_support::project::test_project::node;
 use ::tool_support::project::test_project::{file_record, TestProject};
@@ -59,7 +60,7 @@ fn fixture() -> TestProject {
     project
 }
 
-/// Asserts from `daemon`'s status that the machine server is running (`pid ` and `socket:`) or is not ("No CodeGraph
+/// Asserts from `daemon`'s status that the machine server is running (`pid ` and `socket:`) or is not ("No Ting
 /// server running"). Checked not running before a CLI call and running after it, it shows the call started the
 /// machine server, which every CLI call reaches (server spec rule 39); an answer made in-process starts no server.
 fn assert_server_running(server: &Server, cwd: &Path, running: bool) {
@@ -68,7 +69,7 @@ fn assert_server_running(server: &Server, cwd: &Path, running: bool) {
     if running {
         assert!(status.contains("pid ") && status.contains("socket:"), "server not running: {status}");
     } else {
-        assert!(status.contains("No CodeGraph server running"), "server already running: {status}");
+        assert!(status.contains("No Ting server running"), "server already running: {status}");
     }
 }
 
@@ -173,16 +174,17 @@ fn guidance_note_case(case: &str) {
         let args = serde_json::json!({"limit": 50, "maxEdgesPerTarget": 5, "format": "text"});
         let call = ::tool_support::registry::index_root_fixture_tests::wire_call(fixture.root(), fixture.root(), args, &projects);
         let registry = ::cli::registry::tool_registry();
-        Some(registry.get("codegraph_suspects").unwrap().call(&call).unwrap())
+        let tool = registry.get("suspects").unwrap();
+        Some(tool.call(&call).unwrap())
     } else {
         None
     };
     let sub = repo.repo().join("sub");
     std::fs::create_dir_all(sub.join("inside")).unwrap();
-    std::fs::rename(fixture.root().join(".codegraph"), sub.join(".codegraph")).unwrap();
+    std::fs::rename(fixture.root().join(DEFAULT_INDEX_DIR), sub.join(DEFAULT_INDEX_DIR)).unwrap();
     std::fs::write(sub.join("inside/a.rs"), "pub fn alpha() {}\n").unwrap();
     settle_index(&sub);
-    assert!(!repo.repo().join(".codegraph").exists());
+    assert!(!repo.repo().join(DEFAULT_INDEX_DIR).exists());
     let args: &[&str] = match case {
         "explore" => &["explore", "alpha", "-p", "sub"],
         "node" => &["node", "alpha", "-p", "sub"],
@@ -217,8 +219,8 @@ fn guidance_note_case(case: &str) {
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
     let text = String::from_utf8(output.stdout).unwrap();
     for answer in [&String::from_utf8_lossy(&start.stdout).into_owned(), &text] {
-        assert!(!answer.contains("isn't indexed with codegraph, and"), "{answer}");
-        assert!(!answer.contains("isn't indexed with codegraph yet"), "{answer}");
+        assert!(!answer.contains("isn't indexed with Ting, and"), "{answer}");
+        assert!(!answer.contains("isn't indexed with Ting yet"), "{answer}");
     }
     assert_eq!(masked(&text), masked(&expected));
 }
@@ -245,7 +247,7 @@ fn unopenable_index_case(case: &str) {
 
     let _slot = process_slot(false);
     let project = fixture();
-    let db = project.root().join(".codegraph/tessera.db");
+    let db = project.root().join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME);
     let permissions = std::fs::metadata(&db).unwrap().permissions();
     let _restore = RestorePermissions(db.clone(), permissions);
     std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o000)).unwrap();
@@ -256,7 +258,7 @@ fn unopenable_index_case(case: &str) {
         "suspects" => (&["suspects"], "✗ suspects failed: "),
         _ => unreachable!(),
     };
-    let output = server.command(project.root()).env("CODEGRAPH_UNICODE", "1").env("NO_COLOR", "1")
+    let output = server.command(project.root()).env("CCTING_UNICODE", "1").env("NO_COLOR", "1")
         .args(args).output().unwrap();
     let stdout = String::from_utf8(output.stdout).unwrap();
     let stderr = String::from_utf8(output.stderr).unwrap();
@@ -449,7 +451,7 @@ fn zit_no_daemon_is_ignored_for_explore() {
     let _slot = process_slot(false);
     let project = fixture();
     let server = Server::outside_root();
-    let explore = || server.command(project.root()).env("CODEGRAPH_NO_DAEMON", "").args(["explore", "alpha"]).output().unwrap();
+    let explore = || server.command(project.root()).env("CCTING_NO_DAEMON", "").args(["explore", "alpha"]).output().unwrap();
     let before = catch_up_ends(&server.state, project.root()).len();
     let start = explore();
     wait_for_catch_up(&server.state, project.root(), before);
@@ -458,7 +460,7 @@ fn zit_no_daemon_is_ignored_for_explore() {
         assert_eq!(answer.status.code(), Some(0), "{}", String::from_utf8_lossy(&answer.stderr));
         let err = String::from_utf8_lossy(&answer.stderr);
         assert_eq!(err.lines().count(), 1, "{err:?}");
-        assert!(err.contains("CODEGRAPH_NO_DAEMON") && err.contains("ignored"), "{err:?}");
+        assert!(err.contains("CCTING_NO_DAEMON") && err.contains("ignored"), "{err:?}");
     }
     assert_eq!(masked(&String::from_utf8(output.stdout).unwrap()), masked(&explore_answer(&project, None)));
     let status = server.command(project.root()).arg("daemon").output().unwrap();
@@ -483,11 +485,11 @@ fn zit_uncreatable_state_dir_reports_failure() {
     let file = project.root().join("afile");
     std::fs::write(&file, "not a directory").unwrap();
     let server = Server::new(file.join("state"));
-    let output = server.command(project.root()).env("CODEGRAPH_UNICODE", "1").env("NO_COLOR", "1")
+    let output = server.command(project.root()).env("CCTING_UNICODE", "1").env("NO_COLOR", "1")
         .args(["explore", "alpha"]).output().unwrap();
     assert_eq!(output.status.code(), Some(1), "{:?}", output);
     assert!(output.stdout.is_empty());
     let err = String::from_utf8(output.stderr).unwrap();
-    assert!(err.starts_with(&format!("✗ Explore failed: cannot reach or start the CodeGraph server: the state directory {} cannot be created (", file.join("state").display())), "{err:?}");
+    assert!(err.starts_with(&format!("✗ Explore failed: cannot reach or start the Ting server: the state directory {} cannot be created (", file.join("state").display())), "{err:?}");
     assert!(err.ends_with(").\n"), "{err:?}");
 }

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use super::rust_crate_graph::RustCrateGraph;
 
 /// The graph so far, with what reading it needs besides: each crate's manifest text, the first crate found for each
-/// package name, and the crates whose dependencies are still to read.
+/// package name (with `-` as `_`), and the crates whose dependencies are still to read.
 #[derive(Debug, Default)]
 pub(super) struct GraphBuild {
     pub graph: RustCrateGraph,

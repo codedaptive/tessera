@@ -1,4 +1,4 @@
-//! The "Changes since index" line of `codegraph_status` over real repositories: `index_repo` indexes populated or empty
+//! The "Changes since index" line of `status` over real repositories: `index_repo` indexes populated or empty
 //! roots (`IndexedRepo`), and tests leave them unchanged or edit them. The count tests answer through
 //! `handle_status_with_measure` with repo-state's inline count (`count_changes_since_index`), measured on disk on the
 //! test's own thread: no measurement worker, deadline or shared slot. The registered status `Tool` answers the tests of
@@ -50,7 +50,7 @@ fn status_from(repo: &IndexedRepo, project_path: &Path, args: Value) -> ToolResu
         },
         projects: repo.projects.clone(),
     };
-    tool_registry().get("codegraph_status").unwrap().call(&call).unwrap()
+    tool_registry().get("status").unwrap().call(&call).unwrap()
 }
 
 /// The status answer for `repo` with its changes counted inline from the project's root, reader and scan.

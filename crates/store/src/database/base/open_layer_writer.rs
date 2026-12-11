@@ -1,6 +1,7 @@
 //! `Store::open_layer_writer`: the writer open, for an index or for an overlay's own file.
 
 use std::path::Path;
+use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -69,6 +70,7 @@ impl Store {
             writable: true,
             dominant_file_memo: Mutex::new(None),
             name_substring_memo: Mutex::new(None),
+            memo_generation: AtomicU64::new(0),
             busy_timeout_secs,
             wal_heal: WalHealThread::idle(),
             layer: None,

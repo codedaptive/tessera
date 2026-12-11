@@ -10,7 +10,7 @@ use ::tool_support::completeness::{completeness_json, index_state_json, state_co
 /// counts of the kinds with a count above zero; `languages` the names of the languages with a file; `filesByLanguage`
 /// the file count of every language read; `parsedFilesByLanguage` how many files yielded a symbol, per language
 /// expected to yield symbols; `unparsedLanguages` those of them where no file did. `completeness`, after `index`, is
-/// present only when a layer is not complete (SPEC-codegraph-server rules 45, 46 and 56: its last job did not finish,
+/// present only when a layer is not complete (SPEC-ting-server rules 45, 46 and 56: its last job did not finish,
 /// or none is recorded finished); `indexState`, last, names the states the facts were read from (rule 53).
 pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
     let languages: Vec<&str> =

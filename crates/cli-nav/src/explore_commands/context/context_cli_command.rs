@@ -21,7 +21,7 @@ pub struct ContextCliCommand;
 impl CliCommand for ContextCliCommand {
     /// What `context_command` prints for the request's words (`parse_context_command`), computed on the index at
     /// the call's `index_root`, opened through the server's table in the request's data folder (`folder`, its raw
-    /// `CODEGRAPH_DIR`; never closed here: the table holds it): the warning of
+    /// `CCTING_DIR`; never closed here: the table holds it): the warning of
     /// a rebuild in progress (read in the request's data folder) on stderr, then on stdout the task's context (`build_context_text`) naming the index
     /// state it was read from (`context_answer`), followed for a partial folder by `PARTIAL_INDEX_SIGN`
     /// (`write_partial_index_sign`: on stderr for `--format json`, after a blank line on stdout for markdown). A read

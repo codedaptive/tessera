@@ -10,8 +10,8 @@ use super::side_file::side_file;
 use super::wal_verdict;
 
 /// Copy each file of the search sidecar beside `source_db` (every `.db` in its folder whose name starts with the
-/// sidecar's stem: `tessera-search.db`, its delta and its base generations) to `<staged>-search<rest>`, where the
-/// source is named `tessera-search<rest>`, and return each copy with the file name it is installed under. Called
+/// sidecar's stem: `search_sidecar_path`'s file, its delta and its base generations) to `<staged>-search<rest>`,
+/// where the source is named `<stem><rest>`, and return each copy with the file name it is installed under. Called
 /// inside the fence right after the database's copy, so the sidecar is the same snapshot.
 ///
 /// All or nothing: a file whose `-wal` is not absent or empty before and after its copy (`wal_verdict`), or whose

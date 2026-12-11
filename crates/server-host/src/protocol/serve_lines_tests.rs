@@ -68,7 +68,7 @@ mod integration {
     #[test]
     fn zit_each_event_line_is_written_before_the_reply_in_order() {
         let session = builder_session(Arc::new(ProgressBuilder));
-        let input = r#"{"jsonrpc":"2.0","id":7,"method":"codegraph/indexWrite","params":{"root":"/r","op":"init"}}"#;
+        let input = r#"{"jsonrpc":"2.0","id":7,"method":"ccting/indexWrite","params":{"root":"/r","op":"init"}}"#;
         let mut out = Vec::new();
         serve_lines(&session, Cursor::new(input), &mut out).unwrap();
         let lines: Vec<Value> = String::from_utf8(out).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();

@@ -7,7 +7,7 @@ fn executable_hints_use_program_name_in_the_complete_tty_text() {
         SERVE_TTY_TEXT.to_string(),
         format!(
             "
-CodeGraph MCP server
+Ting MCP server
 
 This is the MCP server your AI agent (Claude Code, Cursor, Codex, opencode, …)
 starts automatically — you don't run it yourself.
@@ -25,7 +25,7 @@ It's already wired up by {PROGRAM_NAME} install. To check on things:
 #[test]
 fn explains_that_the_agent_starts_the_server() {
     assert!(SERVE_TTY_TEXT
-        .starts_with("\nCodeGraph MCP server\n\nThis is the MCP server your AI agent"));
+        .starts_with("\nTing MCP server\n\nThis is the MCP server your AI agent"));
     assert!(SERVE_TTY_TEXT.contains("starts automatically — you don't run it yourself.\n"));
     assert!(SERVE_TTY_TEXT.ends_with(
         "(Running it directly only does something when an MCP client drives it over stdin.)\n"

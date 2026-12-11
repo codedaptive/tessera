@@ -1,27 +1,27 @@
 use super::command_state_dir;
 use std::path::PathBuf;
 
-const IGNORED: &str = "CODEGRAPH_NO_DAEMON is ignored: this command answers through the CodeGraph server.\n";
+const IGNORED: &str = "CCTING_NO_DAEMON is ignored: this command answers through the Ting server.\n";
 
 #[test]
 fn zut_command_state_dir_says_no_daemon_is_ignored_and_names_a_bad_state_dir() {
-    // (CODEGRAPH_NO_DAEMON, CODEGRAPH_STATE_DIR, XDG_STATE_HOME, HOME, stderr, Ok path, or text the Err contains)
+    // (CCTING_NO_DAEMON, CCTING_STATE_DIR, XDG_STATE_HOME, HOME, stderr, Ok path, or text the Err contains)
     let rows: [(Option<&str>, Option<&str>, Option<&str>, Option<&str>, &str, Result<&str, &str>); 8] = [
-        (None, Some("/nx-codegraph/state"), None, Some("/h"), "", Ok("/nx-codegraph/state")),
-        (Some("1"), Some("/nx-codegraph/state"), None, Some("/h"), IGNORED, Ok("/nx-codegraph/state")),
-        (Some("0"), Some("/nx-codegraph/state"), None, Some("/h"), IGNORED, Ok("/nx-codegraph/state")),
-        (Some(""), Some("/nx-codegraph/state"), None, Some("/h"), IGNORED, Ok("/nx-codegraph/state")),
+        (None, Some("/nx-ccting/state"), None, Some("/h"), "", Ok("/nx-ccting/state")),
+        (Some("1"), Some("/nx-ccting/state"), None, Some("/h"), IGNORED, Ok("/nx-ccting/state")),
+        (Some("0"), Some("/nx-ccting/state"), None, Some("/h"), IGNORED, Ok("/nx-ccting/state")),
+        (Some(""), Some("/nx-ccting/state"), None, Some("/h"), IGNORED, Ok("/nx-ccting/state")),
         (None, Some("rel/state"), None, Some("/h"), "", Err("(it is \"rel/state\")")),
         (Some("1"), Some("rel/state"), None, Some("/h"), IGNORED, Err("(it is \"rel/state\")")),
-        (None, None, Some("/nx-codegraph-xdg"), None, "", Ok("/nx-codegraph-xdg/tessera")),
-        (None, None, None, Some(""), "", Err("set CODEGRAPH_STATE_DIR")),
+        (None, None, Some("/nx-ccting-xdg"), None, "", Ok("/nx-ccting-xdg/ccting")),
+        (None, None, None, Some(""), "", Err("set CCTING_STATE_DIR")),
     ];
     for (no_daemon, state, xdg, home, stderr, expected) in rows {
         let row = format!("{no_daemon:?} {state:?} {xdg:?} {home:?}");
         let env = |name: &str| -> Option<String> {
             match name {
-                "CODEGRAPH_NO_DAEMON" => no_daemon,
-                "CODEGRAPH_STATE_DIR" => state,
+                "CCTING_NO_DAEMON" => no_daemon,
+                "CCTING_STATE_DIR" => state,
                 "XDG_STATE_HOME" => xdg,
                 "HOME" => home,
                 _ => None,

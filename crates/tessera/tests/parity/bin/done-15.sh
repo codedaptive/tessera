@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Done 15 check (SPEC-codegraph-server rules 52 to 56; crates/tessera/tests/parity/README.md): every answer
+# The Done 15 check (SPEC-ting-server rules 52 to 56; crates/tessera/tests/parity/README.md): every answer
 # names the index state it came from, and four scripted cases show source and relationships from one state, Tessera
 # side only (the fork prints none of this). Judged once by harness_done_15 on the raw answers.
 #

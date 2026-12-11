@@ -1,4 +1,4 @@
-//! The tool of Xiu's B2 `codegraph_reachable` (server spec rules 57 and 60): its definition, its answer read in one
+//! The tool of Xiu's B2 `reachable` (server spec rules 57 and 60): its definition, its answer read in one
 //! state of the index over `orphans::reach`, and the tool that serves it.
 
 mod answer_reachable;

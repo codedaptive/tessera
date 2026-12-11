@@ -114,7 +114,7 @@ fn run_case(case: &str) {
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
     let registry = tool_registry();
-    let tool = registry.get("codegraph_explore").unwrap();
+    let tool = registry.get("explore").unwrap();
     let result = if matches!(case, "cannot-wait" | "checkout-deleted" | "worktree-deleted" | "layered") {
         tool.call(&call)
     } else {

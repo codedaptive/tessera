@@ -21,6 +21,19 @@ fn a_manifest_with_a_package_name_adds_its_crate_once() {
     assert_eq!(build.by_name.get("my_kit").map(|d| d.as_str()), Some("kit"));
 }
 
+#[test]
+fn the_crate_is_named_by_its_lib_name_and_found_by_its_package() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("core/Cargo.toml", "[package]\nname = \"axum-core\"\n[lib]\nname = \"other\"\n");
+    let memo = RustMemo::default();
+    let mut build = GraphBuild::default();
+    assert!(add_crate(RustCx { ctx: &ctx, memo: &memo }, "core", &mut build));
+    assert_eq!(build.graph.crates["core"].name, "other");
+    assert_eq!(build.graph.crates["core"].package, "axum_core");
+    assert_eq!(build.by_name.get("axum_core").map(String::as_str), Some("core"));
+    assert!(!build.by_name.contains_key("other"));
+}
+
 fn target_build(manifest: &str) -> GraphBuild {
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("Cargo.toml", manifest);

@@ -42,7 +42,6 @@ fn a_failed_maintenance_job_is_never_retried() {
         JobKind::MaintainTruncateWal,
         JobKind::MaintainRemoveGone,
         JobKind::MaintainPins,
-        JobKind::MaintainKitRelease,
     ] {
         let maintenance = job("m", kind, MAINTENANCE_ROOT);
         assert_eq!(retry_after(&maintenance, &locked()), None, "{kind:?} contended");

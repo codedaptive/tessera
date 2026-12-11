@@ -36,7 +36,7 @@ fn callers_and_callees_list_path_file_limit_json_and_help() {
 #[test]
 fn impact_lists_a_depth_with_its_default() {
     // commander 14 documented behaviour (inferred, not in the fork): padding, default and wrapping as above. The
-    // edge-confidence paragraph is SPEC-codegraph-server rule 51's one line, not the fork's.
+    // edge-confidence paragraph is SPEC-ting-server rule 51's one line, not the fork's.
     assert_eq!(
         nav_command_help("impact"),
         expected(
@@ -61,7 +61,7 @@ fn node_has_an_optional_name_and_a_wrapped_description() {
         expected(
             "Usage: P node [options] [name]\n\n\
              One symbol's source + caller/callee trail, or read a file with line numbers +\n\
-             dependents (same output as the codegraph_node MCP tool)\n\nOptions:\n\
+             dependents (same output as the node MCP tool)\n\nOptions:\n\
              \x20 -p, --path <path>  Project path\n\
              \x20 -f, --file <file>  Treat as file mode (or disambiguate a symbol to this file)\n\
              \x20 --offset <number>  File mode: 1-based start line\n\

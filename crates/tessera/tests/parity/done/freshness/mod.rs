@@ -1,4 +1,4 @@
-//! Done 15 (SPEC-codegraph-server rules 52 to 56): every answer names the index state it came from, reads one
+//! Done 15 (SPEC-ting-server rules 52 to 56): every answer names the index state it came from, reads one
 //! state, shows source and relationships from that same state, and never shows a cut-short build as finished. Its
 //! four cases: an edit made while a query runs, a branch switch, an index copied in from a sibling worktree, and a
 //! build cut short. bin/done-15.sh asks the answers (queries.sh and cases/*.sh) and runs run_done_15 on them.

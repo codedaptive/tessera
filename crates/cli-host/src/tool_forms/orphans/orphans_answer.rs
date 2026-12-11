@@ -1,4 +1,4 @@
-//! `orphans_answer`: the server's `codegraph_orphans` answer as `<program> orphans` writes it
+//! `orphans_answer`: the server's `orphans` answer as `<program> orphans` writes it
 //! (fork orphans/extension.ts:58-60).
 
 use ::server_core::protocol::ToolResult;
@@ -7,9 +7,9 @@ use ::server_core::protocol::ToolResult;
 /// a failed store read with.
 const FAILURE_HEAD: &str = "Error: Tool execution failed: ";
 
-/// The end of `tool_failure`'s text: MCP guidance for an agent, not command text.
-const FAILURE_TAIL: &str = ". This is an internal codegraph error — retry the call once; if it persists, continue \
-without codegraph for this task.";
+/// The end of `tool_failure`'s text: MCP guidance for an agent, not command text, so the CLI drops it.
+const FAILURE_TAIL: &str = ". This is an internal Ting error — retry the call once; if it persists, continue \
+without Ting for this task.";
 
 /// `result` as it is, except a failed store read (an error whose text is `tool_failure`'s): that is the success-shaped
 /// `✗ <message>` the fork's CLI prints for it, which `write_tool_form_result` writes on `err` with exit 1.

@@ -1,4 +1,4 @@
-//! A full build rebuilds search alongside resolution and stamps the finished store revision.
+//! A full build rebuilds search alongside resolution and stamps the store content revision.
 
 use std::path::Path;
 use std::sync::{Arc, Condvar, Mutex};
@@ -100,7 +100,7 @@ fn assert_outcome(store: &Store, calls: &[SinkCall]) {
     assert_eq!(calls, [
         SinkCall::Rebuild { node_ids },
         SinkCall::Begin,
-        SinkCall::Stamp { revision: store.revision().unwrap() },
+        SinkCall::Stamp { revision: store.content_revision().unwrap() },
         SinkCall::Commit,
     ]);
     let greet = &store.nodes_by_name("greet").unwrap()[0];
@@ -161,7 +161,7 @@ fn zit_search_rebuild_beside_resolve_forwards_sink_progress() {
     assert_eq!(sink.calls.calls, [
         SinkCall::Rebuild { node_ids },
         SinkCall::Begin,
-        SinkCall::Stamp { revision: store.revision().unwrap() },
+        SinkCall::Stamp { revision: store.content_revision().unwrap() },
         SinkCall::Commit,
     ]);
     assert!(sink.every_wait_met, "sink progress did not reach the index callback");

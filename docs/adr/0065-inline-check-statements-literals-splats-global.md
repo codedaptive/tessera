@@ -7,7 +7,7 @@
 
 ## What changed in the spec
 
-`SPEC-codegraph-server-2026-10-30.md`, rule 64:
+`SPEC-ting-server.md`, rule 64:
 
 1. Reason 6, `not-single-statement`, also applies when the body's one statement is not an expression.
    - These are not expressions: Python's `pass`, `raise`, `assert`, `del` and `import`; its compound statements; a

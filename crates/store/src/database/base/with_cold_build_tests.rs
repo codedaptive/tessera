@@ -128,7 +128,7 @@ mod integration {
     #[test]
     fn zit_cold_build_refuses_reader_without_calling_build() {
         let (dir, writer) = test_store::writer("cold-build-reader");
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         let called = Cell::new(false);
         let result = reader.with_cold_build(|_| {
             called.set(true);

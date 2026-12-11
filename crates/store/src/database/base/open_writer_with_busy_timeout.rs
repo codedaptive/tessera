@@ -13,7 +13,7 @@ impl Store {
     /// backoff passes a short one; `Store::open_writer` passes 30 s. The connection a failed `COMMIT` makes the
     /// store open again (`Store::reconnect`) gets the same timeout.
     ///
-    /// A file recorded at a version above `STORE_SCHEMA_VERSION` (a newer Tessera wrote it) is refused with
+    /// A file recorded at a version above `STORE_SCHEMA_VERSION` (a newer Ting wrote it) is refused with
     /// `StoreError::SchemaVersion` before PersistenceKit's `open` runs, so this version's tables are never written
     /// into it. A file whose `LAYER_KIND_KEY` is `LAYER_KIND_OVERLAY` is then refused with
     /// `StoreError::OverlayNeedsBase`, also before the Kit's `open`: an overlay opens only as a `LayeredStore` over

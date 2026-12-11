@@ -5,13 +5,13 @@ use ::shared::git::working_copy_root;
 use serde_json::{json, Value};
 use std::path::Path;
 
-/// Tool-name prefix of the codegraph MCP server: Claude Code names an MCP tool `mcp__<server key>__<tool>`.
+/// Tool-name prefix of the ccting MCP server: Claude Code names an MCP tool `mcp__<server key>__<tool>`.
 /// A plugin-bundled server names its tools `mcp__plugin_<plugin>_<server>__<tool>`, which this does not match.
-const CODEGRAPH_TOOL_PREFIX: &str = "mcp__codegraph__";
+const CCTING_TOOL_PREFIX: &str = "mcp__ccting__";
 
 /// The hook's stdout for one stdin payload: one JSON line, or None to print nothing.
 ///
-/// A line only when `tool_name` starts with `mcp__codegraph__`, `tool_input` is a JSON object, `cwd` names an
+/// A line only when `tool_name` starts with `mcp__ccting__`, `tool_input` is a JSON object, `cwd` names an
 /// existing directory and the `Vcs` that `default_vcs()` returns reports a working-copy root for it.
 /// `updatedInput` replaces the whole tool input, so it carries every original key with `projectPath` set (or
 /// added) to that root: an agent in a linked worktree queries its own worktree, and one that passed no
@@ -26,7 +26,7 @@ pub fn decide_hook_output(stdin: &str) -> Option<String> {
     let payload: Value = serde_json::from_str(stdin).ok()?;
     let payload = payload.as_object()?;
     let tool_name = payload.get("tool_name")?.as_str()?;
-    if !tool_name.starts_with(CODEGRAPH_TOOL_PREFIX) {
+    if !tool_name.starts_with(CCTING_TOOL_PREFIX) {
         return None;
     }
     let mut updated_input = payload.get("tool_input")?.as_object()?.clone();

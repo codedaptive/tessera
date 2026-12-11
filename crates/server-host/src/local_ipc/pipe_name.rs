@@ -3,7 +3,7 @@
 use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 
-/// `\\.\pipe\codegraph-server-<hash>`, the hash being the first 8 bytes of the SHA-256 of the state dir's
+/// `\\.\pipe\ccting-server-<hash>`, the hash being the first 8 bytes of the SHA-256 of the state dir's
 /// identity in hex, as the fork's (src/mcp/daemon-paths.ts:66-70 and :112-114). The identity is hashed without
 /// a verbatim prefix: Rust's canonical paths carry one (`\\?\c:\...`, `\\?\unc\server\share`) and the fork's
 /// `realpathSync.native` does not (src/extensions/host/server/state-dir.ts:134-136), so
@@ -18,5 +18,5 @@ pub fn pipe_name(state_id: &str) -> PathBuf {
     };
     let digest = Sha256::digest(id.as_bytes());
     let hash: String = digest[..8].iter().map(|b| format!("{b:02x}")).collect();
-    PathBuf::from(format!(r"\\.\pipe\codegraph-server-{hash}"))
+    PathBuf::from(format!(r"\\.\pipe\ccting-server-{hash}"))
 }

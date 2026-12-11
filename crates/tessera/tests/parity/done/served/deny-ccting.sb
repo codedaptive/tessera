@@ -1,0 +1,10 @@
+; The done-7 sandbox profile (bin/done-7.sh): a ccting command run under it cannot read the data of, or write, any
+; file under the fixture's .ccting index folder, by its logical path (INDEX) or its physical one (INDEX_PHYSICAL, the
+; same folder after `pwd -P`, as /var and /private/var on macOS). File metadata stays readable. A command that opens
+; the index in its own process fails; one the machine server answers does not.
+; GITIGNORE and GITIGNORE_PHYSICAL (.ccting/.gitignore) stay readable: git reads that file for a status, and it is
+; no part of the index.
+(version 1)
+(allow default)
+(deny file-read-data file-write* (subpath (param "INDEX")) (subpath (param "INDEX_PHYSICAL")))
+(allow file-read-data (literal (param "GITIGNORE")) (literal (param "GITIGNORE_PHYSICAL")))

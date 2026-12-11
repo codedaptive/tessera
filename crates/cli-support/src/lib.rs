@@ -1,5 +1,5 @@
-//! Command-line terminal glyphs, duration formatting, program help, index commands, server settings, and a
-//! command's tool call or CLI-only command through the machine server.
+//! Command-line terminal glyphs, duration formatting, program help and its layout, index commands, server settings,
+//! and a command's tool call or CLI-only command through the machine server.
 
 mod ansi_colors;
 mod ansi_colors_enabled;
@@ -17,6 +17,7 @@ mod clack_symbols;
 mod clack_symbols_for;
 mod colors;
 mod colors_paint;
+mod command_help_row;
 mod command_state_dir;
 mod commander_help_item;
 mod effective_home;
@@ -27,6 +28,7 @@ mod glyph_choice;
 mod glyph_choice_glyphs;
 mod glyph_choice_of;
 mod glyphs;
+mod help_width;
 mod open_failure_reason;
 pub mod glyphs_for_terminal;
 pub mod index_commands;
@@ -38,6 +40,7 @@ mod supports_unicode;
 mod unicode_clack;
 mod unicode_glyphs;
 mod write_partial_index_sign;
+mod wrap_words;
 pub use ansi_colors::ANSI_COLORS;
 pub use ansi_colors_enabled::ansi_colors_enabled;
 pub use ask_server_command::ask_server_command;
@@ -54,6 +57,8 @@ pub use clack_outro::clack_outro;
 pub use clack_symbols::ClackSymbols;
 pub use clack_symbols_for::clack_symbols_for;
 pub use colors::Colors;
+pub use command_help_row::command_help_row;
+pub use commander_help_item::commander_help_item;
 pub use command_state_dir::command_state_dir;
 pub use effective_home::effective_home;
 pub use plain_colors::PLAIN_COLORS;
@@ -62,12 +67,14 @@ pub use format_duration::format_duration;
 pub use glyph_choice::GlyphChoice;
 pub use glyphs::Glyphs;
 pub use glyphs_for_terminal::glyphs_for_terminal;
+pub use help_width::HELP_WIDTH;
 pub use serve_env::ServeEnv;
 pub use serve_mode::ServeMode;
 pub use supports_unicode::supports_unicode;
 pub use unicode_clack::UNICODE_CLACK;
 pub use unicode_glyphs::UNICODE_GLYPHS;
 pub use write_partial_index_sign::write_partial_index_sign;
+pub use wrap_words::wrap_words;
 #[cfg(test)]
 mod ansi_colors_enabled_tests;
 #[cfg(test)]
@@ -78,6 +85,8 @@ mod ascii_glyphs_tests;
 mod cli_data_folder_tests;
 #[cfg(test)]
 mod colors_paint_tests;
+#[cfg(test)]
+mod command_help_row_tests;
 #[cfg(test)]
 mod command_state_dir_tests;
 #[cfg(test)]
@@ -134,3 +143,5 @@ mod clack_outro_tests;
 mod clack_symbols_for_tests;
 #[cfg(test)]
 mod write_partial_index_sign_tests;
+#[cfg(test)]
+mod wrap_words_tests;

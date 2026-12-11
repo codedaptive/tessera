@@ -2,8 +2,8 @@
 
 use queuekit::StreamId;
 
-/// The one stream of the queue file. QueueKit names the drain lease after it (`tessera-builder.drain.lease`), so
-/// it carries Tessera's name for the same reason the file does.
+/// The one stream of the queue file. QueueKit names the drain lease after it (`ccting-builder.drain.lease`), which
+/// sits in the state folder beside the queue file, so it carries Ting's name too.
 pub(super) fn builder_stream() -> StreamId {
-    StreamId("tessera-builder".to_string())
+    StreamId("ccting-builder".to_string())
 }

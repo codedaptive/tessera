@@ -7,8 +7,10 @@ pub(super) enum ItemKind {
     Dir,
     Skill,
     Mcp,
+    Service,
 }
 
 impl ItemKind {
-    pub(super) const ALL: [ItemKind; 5] = [ItemKind::Binary, ItemKind::Link, ItemKind::Dir, ItemKind::Skill, ItemKind::Mcp];
+    pub(super) const ALL: [ItemKind; 6] =
+        [ItemKind::Binary, ItemKind::Link, ItemKind::Dir, ItemKind::Skill, ItemKind::Mcp, ItemKind::Service];
 }

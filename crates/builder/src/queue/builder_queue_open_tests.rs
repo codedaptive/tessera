@@ -2,6 +2,7 @@ use std::time::{Duration, Instant};
 
 use queuekit::{wall_now_secs, DrainLease, QueueBackend};
 
+use super::builder_stream::builder_stream;
 use super::queue_test_support::{open_queue, TestClock};
 use super::{BuilderQueue, BuilderQueueError, JobKind, QueueClock, BUILDER_QUEUE_FILENAME};
 use ::repo_state::git::temp_dir;
@@ -10,7 +11,7 @@ use ::repo_state::git::test_dir::TestDir;
 /// A fresh state dir whose builder lease another owner heartbeated `age_secs` ago, written through the Kit.
 fn dir_with_foreign_lease(name: &str, age_secs: f64) -> TestDir {
     let dir = temp_dir(&format!("queue-{name}"));
-    let foreign = DrainLease::with_ttl(&dir, "tessera-builder", "dead-builder".into(), 15.0);
+    let foreign = DrainLease::with_ttl(&dir, &builder_stream().0, "dead-builder".into(), 15.0);
     assert!(foreign.try_acquire(wall_now_secs() - age_secs));
     dir
 }
@@ -18,12 +19,13 @@ fn dir_with_foreign_lease(name: &str, age_secs: f64) -> TestDir {
 #[test]
 fn opens_the_queue_file_in_the_state_dir_with_the_lease_beside_it() {
     let (dir, _clock, queue) = open_queue("open-files");
+    assert_eq!(BUILDER_QUEUE_FILENAME, "ccting-builder-queue.db");
     assert!(dir.join(BUILDER_QUEUE_FILENAME).is_file());
-    assert!(dir.join("tessera-builder.drain.lease").is_file());
+    assert!(dir.join(format!("{}.drain.lease", builder_stream().0)).is_file());
     assert_eq!(queue.state().running, None);
     assert!(queue.state().waiting.is_empty());
     drop(queue);
-    assert!(!dir.join("tessera-builder.drain.lease").exists(), "dropping the queue lets the lease go");
+    assert!(!dir.join(format!("{}.drain.lease", builder_stream().0)).exists(), "dropping the queue lets the lease go");
 }
 
 #[test]
@@ -52,7 +54,7 @@ fn a_live_builders_lease_inside_the_3_s_ttl_refuses_the_open() {
 #[test]
 fn a_second_open_in_the_same_process_is_refused_even_when_the_lease_file_looks_stale() {
     let (dir, clock, first) = open_queue("open-guard");
-    DrainLease::with_ttl(&dir, "tessera-builder", "other-builder".into(), 15.0).heartbeat(wall_now_secs() - 60.0);
+    DrainLease::with_ttl(&dir, &builder_stream().0, "other-builder".into(), 15.0).heartbeat(wall_now_secs() - 60.0);
     let refused = BuilderQueue::open(&dir, clock.clone()).err();
     assert_eq!(refused, Some(BuilderQueueError::Busy { path: dir.join(BUILDER_QUEUE_FILENAME) }));
     drop(first);
@@ -90,7 +92,7 @@ mod integration {
     fn the_held_lease_is_kept_fresh_by_a_heartbeat() {
         let (dir, _clock, _queue) = open_queue("open-heartbeat");
         let t0 = wall_now_secs();
-        let probe = DrainLease::with_ttl(&dir, "tessera-builder", "probe".into(), 0.0);
+        let probe = DrainLease::with_ttl(&dir, &builder_stream().0, "probe".into(), 0.0);
         let guard = Instant::now() + Duration::from_secs(20);
         while !probe.is_held_by_other(t0 + 0.5) {
             assert!(Instant::now() < guard, "no heartbeat written after t0 + 0.5 s within 20 s");

@@ -1,6 +1,7 @@
 use super::explore_parts::explore_parts;
 use super::explore_test_fixture::{project, SOURCE};
 use ::server_core::protocol::{FreshSync, FreshSyncError};
+use std::cell::RefCell;
 use std::path::Path;
 use std::sync::Mutex;
 
@@ -37,6 +38,7 @@ fn explore_parts_catch_up_rows_and_stale_fallback() {
         let fixture = project();
         std::fs::write(fixture.root().join("src/a.ts"), on_disk).unwrap();
         let sync = catches_up.map(|catches_up| RecordingSync { syncs: Mutex::new(0), catches_up });
+        let files = RefCell::default();
         let (result, _) = explore_parts(
             &fixture.open(),
             "alphaFlow",
@@ -44,6 +46,7 @@ fn explore_parts_catch_up_rows_and_stale_fallback() {
             None,
             true,
             sync.as_ref().map(|s| s as &dyn FreshSync),
+            &files,
         );
         let text = &result.content[0].text;
         assert!(!result.is_error, "{name}: {text}");
@@ -52,5 +55,6 @@ fn explore_parts_catch_up_rows_and_stale_fallback() {
         assert!(!text.contains("return 2;"), "{name}: {text}");
         assert_eq!(text.contains("\nStale: src/a.ts\n"), listed, "{name}: {text}");
         assert_eq!(text.contains("Stale:"), listed, "{name}: {text}");
+        assert_eq!(files.into_inner(), ["src/a.ts"], "{name}: files noted");
     }
 }

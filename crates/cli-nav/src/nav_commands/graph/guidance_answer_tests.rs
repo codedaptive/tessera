@@ -1,4 +1,4 @@
-//! A navigation command's guidance after it read the index (SPEC-codegraph-server rule 53): text is
+//! A navigation command's guidance after it read the index (SPEC-ting-server rule 53): text is
 //! the line, one blank line and the end lines; `--json` is one object of `message` and the state
 //! members, the message never carrying a colour escape.
 

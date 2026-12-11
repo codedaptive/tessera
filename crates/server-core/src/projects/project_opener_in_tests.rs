@@ -8,9 +8,9 @@ fn an_opener_in_is_callable_from_another_thread_with_the_folder_name() {
         Ok(Arc::new(FakeProject { root: root.join(name) }) as Arc<dyn ProjectHandle>)
     });
     let root = std::thread::spawn(move || {
-        opener(Path::new("/x"), ".codegraph-x").unwrap().root().to_path_buf()
+        opener(Path::new("/x"), ".ccting-x").unwrap().root().to_path_buf()
     })
     .join()
     .unwrap();
-    assert_eq!(root, PathBuf::from("/x/.codegraph-x"));
+    assert_eq!(root, PathBuf::from("/x/.ccting-x"));
 }

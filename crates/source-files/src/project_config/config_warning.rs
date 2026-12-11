@@ -1,4 +1,5 @@
-//! The fork's defaultLogger console.warn envelope, including its single context argument's format substitutions.
+//! The fork's defaultLogger console.warn envelope, including its single context argument's format substitutions,
+//! under Ting's own `[Ting]` prefix.
 
 use std::path::Path;
 
@@ -8,7 +9,7 @@ use super::quote_json_string::quote_json_string;
 pub(super) fn config_warning(file: &Path, message: &str, error: Option<&str>) -> String {
     let file = file.to_string_lossy();
     let context = inspect_config_context(&file, error);
-    let mut out = String::from("[CodeGraph] ");
+    let mut out = String::from("[Ting] ");
     let mut chars = message.chars();
     let mut consumed = false;
     while let Some(c) = chars.next() {

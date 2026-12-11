@@ -1,7 +1,7 @@
 //! The fork's command bodies (`codegraph.ts:2453-2464`, `2589-2600`): the defaults (`limit ||
 //! '20'`, and for impact the tool's depth of 2 when `--depth` is absent, empty or not a number),
 //! the not-found answer from the top five search names, and the file note. Callers and impact text
-//! answers end with one blank line and the end lines of SPEC-codegraph-server rules 45 and 53;
+//! answers end with one blank line and the end lines of SPEC-ting-server rules 45 and 53;
 //! callees answers end with one blank line, the `incomplete-index` completeness line only from an
 //! unfinished or unrecorded index (rule 56), and the `Index:` lines.
 

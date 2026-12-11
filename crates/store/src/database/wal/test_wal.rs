@@ -20,7 +20,7 @@ pub(super) const MIB: u64 = 1024 * 1024;
 const GROW_CHILD: &str = "database::wal::test_wal::integration::zit_grow_wal_child";
 
 /// Set in a lifecycle child, so its test body runs only there.
-const HEAL_CHILD: &str = "TESSERA_WAL_HEAL_CHILD";
+const HEAL_CHILD: &str = "CCTING_WAL_HEAL_CHILD";
 
 /// Wait for the exact flight state, bounded so a missing waiter is an assertion failure. Call it only while the
 /// worker is held at its gate, so the flight cannot end during the wait.
@@ -124,8 +124,8 @@ pub(super) fn idle(path: &Path) -> Connection {
 pub(super) fn grow_wal_then_kill(path: &Path, target_bytes: u64) {
     let output = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", GROW_CHILD, "--nocapture", "--test-threads=1"])
-        .env("TESSERA_WAL_GROW_PATH", path)
-        .env("TESSERA_WAL_GROW_TARGET", target_bytes.to_string())
+        .env("CCTING_WAL_GROW_PATH", path)
+        .env("CCTING_WAL_GROW_TARGET", target_bytes.to_string())
         .output()
         .unwrap();
     assert!(
@@ -143,12 +143,12 @@ pub(super) fn is_heal_child() -> bool {
     std::env::var_os(HEAL_CHILD).is_some()
 }
 
-/// Run the exact test `name` of this binary in a child with `CODEGRAPH_WAL_HEAL_MB=1` (the threshold is read once per
+/// Run the exact test `name` of this binary in a child with `CCTING_WAL_HEAL_MB=1` (the threshold is read once per
 /// process), requiring that it ran, so a name that matches nothing cannot pass.
 pub(super) fn run_heal_child(name: &str) {
     let output = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", name, "--nocapture", "--test-threads=1"])
-        .env("CODEGRAPH_WAL_HEAL_MB", "1")
+        .env("CCTING_WAL_HEAL_MB", "1")
         .env(HEAL_CHILD, "1")
         .output()
         .unwrap();
@@ -211,8 +211,8 @@ mod integration {
     #[test]
     fn zit_grow_wal_child() {
         let (Some(path), Ok(target)) = (
-            std::env::var_os("TESSERA_WAL_GROW_PATH"),
-            std::env::var("TESSERA_WAL_GROW_TARGET"),
+            std::env::var_os("CCTING_WAL_GROW_PATH"),
+            std::env::var("CCTING_WAL_GROW_TARGET"),
         ) else {
             return;
         };

@@ -1,5 +1,5 @@
 //! The cycles answer over an opened index: report, its index state and status, read through the real store
-//! (SPEC-codegraph-server rules 53, 54 and 56).
+//! (SPEC-ting-server rules 53, 54 and 56).
 
 use super::answer_cycles;
 

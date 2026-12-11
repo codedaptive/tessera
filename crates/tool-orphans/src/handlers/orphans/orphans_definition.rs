@@ -1,4 +1,4 @@
-//! `orphans_definition`: the `codegraph_orphans` tool's MCP definition.
+//! `orphans_definition`: the `orphans` tool's MCP definition.
 
 use ::tool_support::handlers::read_only_annotations;
 use serde_json::{json, Value};
@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 /// names it, the closing confidence sentence added, and the read-only annotations.
 pub fn orphans_definition() -> Value {
     json!({
-        "name": "codegraph_orphans",
+        "name": "orphans",
         "description": concat!(
             "Symbols a branch adds with no callers found: the functions, methods and types added since the merge base of a base git ref ",
             "and HEAD with no incoming edge in the index, no unresolved reference by that name from the same ",

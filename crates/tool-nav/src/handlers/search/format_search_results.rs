@@ -1,4 +1,4 @@
-//! `format_search_results`: the text of a `codegraph_search` answer.
+//! `format_search_results`: the text of a `search` answer.
 
 use ::tool_support::handlers::symbols::line_suffix;
 use ::search::search::rank::SearchResult;

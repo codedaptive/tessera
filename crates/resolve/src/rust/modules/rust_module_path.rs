@@ -13,8 +13,9 @@ use crate::ModulePath;
 /// cycle.
 const MAX_STEPS: usize = 64;
 
-/// The name other crates write for the crate whose root is `root`: its package's name, when `root` is that package's
-/// library root; `None` for a binary's, an example's, a test's or a bench's root, and outside every crate.
+/// The name other crates write for the crate whose root is `root`: its crate's name (the `[lib]` name when set, else
+/// the package name with `-` as `_`), when `root` is that package's library root; `None` for a binary's, an example's,
+/// a test's or a bench's root, and outside every crate.
 fn crate_name(root: &str, cx: RustCx) -> Option<String> {
     let graph = rust_crate_graph_of(cx);
     let dir = rust_crate_dir_of(root, &graph)?;

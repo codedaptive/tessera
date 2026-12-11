@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 fn zut_symbol_definition() {
     let definition = symbol_definition();
     for (name, pointer, expected) in [
-        ("name", "/name", json!("codegraph_symbol")),
+        ("name", "/name", json!("symbol")),
         ("required", "/inputSchema/required", json!(["symbol"])),
         (
             "symbol property",

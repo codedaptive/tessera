@@ -1,4 +1,4 @@
-//! `codegraph_impact`: what changing a symbol reaches, read in one state of the index (`handle_impact`). Both forms
+//! `impact`: what changing a symbol reaches, read in one state of the index (`handle_impact`). Both forms
 //! read the definitions and their radii through `look_up_impact` (an `ImpactLookup`): as the fork's `handleImpact`
 //! prints it (`impact_parts`), or with `format` `json` (`read_impact_args`) as the CLI's impact JSON object
 //! (`impact_json`, answered by `impact_json_answer`) with its completeness and index state.

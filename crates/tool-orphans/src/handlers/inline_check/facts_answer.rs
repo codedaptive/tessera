@@ -25,7 +25,8 @@ use std::collections::HashSet;
 /// `{"id", "inlinable": true, "body", "params", "call_sites", "files"}` when `inline_verdict` gives no reason, else
 /// `{"id", "inlinable": false, "reason", "call_sites", "files"}`. `reasons` and `body` are `target`'s inline facts.
 /// The call sites are `find_references`' `use` places from `calls` edges, in its order, save those in a file still
-/// stale on disk (`file_stale`), each with `side_effects` from `call_sites`; any one with side effects is reason 5.
+/// stale on disk (`file_stale`), each written by `site_json` with `side_effects` from `call_sites`; any one with side
+/// effects is reason 5.
 /// `files` names the target's file and every call site's file, a stale one included. Its completeness is
 /// `nodes_completeness` of the target with the kept name-only call sites counted, and `used` holds those files'
 /// records. A failed store read is the `tool_failure` answer.
@@ -88,13 +89,15 @@ pub(super) fn facts_answer(
     }
 }
 
-/// One call site as rule 64 writes it.
+/// One call site as rule 64 writes it: rule 59's place fields (`file`, `line`, `col`, `end_col`, `kind`, `verified`),
+/// then `side_effects`.
 fn site_json(place: &Place, side_effects: bool) -> Value {
     json!({
         "file": place.file,
         "line": place.line,
         "col": place.col,
         "end_col": place.end_col,
+        "kind": place.kind,
         "verified": place.verified,
         "side_effects": side_effects,
     })

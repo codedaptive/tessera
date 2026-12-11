@@ -6,7 +6,7 @@ use super::{
 fn a_trusted_listing_does_not_bypass_required_query_validation() {
     let fixture = project();
     let answer =
-        handle_explore_with_capabilities(&fixture.open(), &serde_json::Map::new(), None, true);
+        handle_explore_with_capabilities(&fixture.open(), &serde_json::Map::new(), None, true, &Default::default());
     assert!(answer.is_error);
     assert_eq!(
         answer.content[0].text,

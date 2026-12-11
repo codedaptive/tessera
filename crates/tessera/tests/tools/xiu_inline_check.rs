@@ -27,6 +27,11 @@ fn check(id: &str, expected: Value) {
     for (key, value) in expected.as_object().unwrap() {
         assert_eq!(&result[key], value, "{result}");
     }
+    if let Some(sites) = expected.get("call_sites").and_then(Value::as_array) {
+        for (site, expected_site) in result["call_sites"].as_array().unwrap().iter().zip(sites) {
+            assert!(site.as_object().unwrap().keys().eq(expected_site.as_object().unwrap().keys()), "{site}");
+        }
+    }
     assert!(result["files"].is_array());
     assert!(result["completeness"].is_object());
     assert!(result["indexState"].is_array());
@@ -45,16 +50,16 @@ rows!(
     // The index binds caller.rs's call to add by exact-match across files: name-only (rule 50), so unverified (rule 59).
     (zit_xiu_inline_check_rust, "src/def.rs::add", json!({
         "inlinable":true, "body":"a + b", "params":[{"name":"a","text":"a: i32"},{"name":"b","text":"b: i32"}],
-        "call_sites":[{"file":"src/caller.rs","line":2,"col":18,"end_col":21,"verified":false,"side_effects":false}]
+        "call_sites":[{"file":"src/caller.rs","line":2,"col":18,"end_col":21,"kind":"use","verified":false,"side_effects":false}]
     })),
     (zit_xiu_inline_check_python, "inline.py::pyadd", json!({
         "inlinable":true, "body":"a + b", "params":[{"name":"a","text":"a"},{"name":"b","text":"b=2"}],
-        "call_sites":[{"file":"inline.py","line":4,"col":11,"end_col":16,"verified":true,"side_effects":false}]
+        "call_sites":[{"file":"inline.py","line":4,"col":11,"end_col":16,"kind":"use","verified":true,"side_effects":false}]
     })),
     (zit_xiu_inline_check_python_false, "inline.py::two", json!({"inlinable":false,"reason":"not-single-statement","call_sites":[]})),
     (zit_xiu_inline_check_side_effect, "dirty.rs::dirty", json!({
         "inlinable":false,"reason":"side-effect-arg",
-        "call_sites":[{"file":"dirty.rs","line":3,"col":14,"end_col":19,"verified":true,"side_effects":true}]
+        "call_sites":[{"file":"dirty.rs","line":3,"col":14,"end_col":19,"kind":"use","verified":true,"side_effects":true}]
     })),
     (zit_xiu_inline_check_async_precedes_side_effect, "defer.rs::deferred", json!({"inlinable":false,"reason":"defer"})),
     (zit_xiu_inline_check_let_precedes_side_effect, "let.rs::bound", json!({"inlinable":false,"reason":"defer"})),
@@ -63,7 +68,7 @@ rows!(
     (zit_xiu_inline_check_body_less_method, "body_less.rs::Shape::area", json!({"inlinable":false,"reason":"not-single-statement","call_sites":[]})),
     (zit_xiu_inline_check_body_less_method_called, "body_less_called.rs::Drawable::draw", json!({
         "inlinable":false,"reason":"not-single-statement",
-        "call_sites":[{"file":"body_less_called.rs","line":4,"col":45,"end_col":49,"verified":true,"side_effects":false}]
+        "call_sites":[{"file":"body_less_called.rs","line":4,"col":45,"end_col":49,"kind":"use","verified":true,"side_effects":false}]
     })),
 );
 
@@ -71,7 +76,8 @@ rows!(
 fn zit_xiu_inline_check_non_function() {
     let repo = repo();
     let result = answer(&repo, answer_inline_check, json!({"symbol":"src/def.rs::Thing"}));
-    assert!(result["unsupported"].as_str().is_some_and(|s| !s.is_empty()), "{result}");
+    assert_eq!(result["unsupported"], "Thing is a struct, not a function or method.", "{result}");
+    assert_eq!(result["id"], "src/def.rs::Thing", "{result}");
     assert!(result.get("inlinable").is_none());
 }
 

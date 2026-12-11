@@ -14,7 +14,7 @@ impl WatchState {
             }
             *degraded = Some(reason.to_string());
         }
-        eprintln!("[CodeGraph] File watcher disabled ({}): {reason}", self.root.display());
+        eprintln!("[Ting] File watcher disabled ({}): {reason}", self.root.display());
         if let Some(on_degraded) = &self.on_degraded {
             on_degraded(reason);
         }

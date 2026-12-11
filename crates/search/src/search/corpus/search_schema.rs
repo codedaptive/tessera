@@ -12,11 +12,12 @@ use super::search_schema_version::SEARCH_SCHEMA_VERSION;
 /// calls `open` decodes every row exactly (as `Store::open_reader` relies on for the store):
 /// - `search_docs(node_id, file_path, length, tier)`: one row per node posted since the last rebuild, live or
 ///   retired (`DocTier`); what a file's re-sync must retire, and the length the corpus totals subtract;
-/// - `search_meta`: one row (`id` 1), the live corpus totals (docs/MOOT-KIT-ISSUES.md item 13), the tier generations
-///   and the nullable store revision stamp (`SearchMeta`).
+/// - `search_meta`: one row (`id` 1), the live corpus totals (docs/MOOT-KIT-ISSUES.md item 13), the tier generations,
+///   the nullable store revision stamp and the nullable `stamp_basis` naming its counter (`SearchMeta`).
 ///
-/// Migrations add the format-2 revision stamp and bring formats 1 and 2 to format 3. The Kit skips an added column
-/// already present, a missing dropped table and a missing dropped column, so these also work on a fresh file.
+/// Migrations add the format-2 revision stamp, bring formats 1 and 2 to format 3, and add format 4's stamp basis.
+/// The Kit skips an added column already present, a missing dropped table and a missing dropped column, so these
+/// also work on a fresh file.
 pub(super) fn search_schema() -> SchemaDeclaration {
     SchemaDeclaration::new(
         SEARCH_KIT_ID,
@@ -44,6 +45,14 @@ pub(super) fn search_schema() -> SchemaDeclaration {
                     column_name: "delta_pads".into(),
                 },
             ],
+        },
+        Migration {
+            from_version: 3,
+            to_version: 4,
+            operations: vec![SchemaOperation::AddColumn {
+                table: "search_meta".into(),
+                column: stamp_basis_column(),
+            }],
         },
     ])
     .with_indices(vec![
@@ -79,6 +88,7 @@ fn meta_table() -> TableDeclaration {
             Col::int("base_generation"),
             Col::int("delta_generation"),
             store_revision_column(),
+            stamp_basis_column(),
         ],
         vec!["id".into()],
     )
@@ -86,4 +96,8 @@ fn meta_table() -> TableDeclaration {
 
 fn store_revision_column() -> Col {
     Col::int("store_revision").nullable()
+}
+
+fn stamp_basis_column() -> Col {
+    Col::int("stamp_basis").nullable()
 }

@@ -34,7 +34,7 @@ mod integration {
             (
                 "not a record",
                 "{\"jsonrpc\":\"2.0\",\"id\":\"projectRegister\",\"result\":{\"content\":[]}}\n",
-                Err(ControlFailure::Failed("the CodeGraph server's answer is not a registration record".into())),
+                Err(ControlFailure::Failed("the Ting server's answer is not a registration record".into())),
             ),
         ];
         for (name, reply, expected) in rows {
@@ -46,7 +46,7 @@ mod integration {
             assert_eq!(hello["control"], json!(1), "{name}");
             assert_eq!(
                 sent,
-                json!({"jsonrpc": "2.0", "id": "projectRegister", "method": "codegraph/projectRegister",
+                json!({"jsonrpc": "2.0", "id": "projectRegister", "method": "ccting/projectRegister",
                     "params": {"root": "/wt", "base": "/repo", "kind": "overlay"}}),
                 "{name}"
             );

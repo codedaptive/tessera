@@ -13,7 +13,7 @@ use ::server_host::control::request_project_init;
 use ::shared::unsafe_index_root_reason;
 use ::shared::git::canonical_with_missing_tail;
 use ::shared::PROGRAM_NAME;
-use ::store::location::code_graph_dir_name;
+use ::store::location::index_dir_name;
 use ::store::location::database_path;
 use ::store::location::has_foreign_db_file;
 use ::store::location::has_key_refused_db_file;
@@ -40,7 +40,7 @@ pub(crate) fn run_init(
     root: &Path, options: &IndexOptions, terminal: bool, env: &ServeEnv, g: &Glyphs,
     input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
-    clack_intro("Initializing CodeGraph", g, out)?;
+    clack_intro("Initializing Ting", g, out)?;
     if let Some(reason) = unsafe_index_root_reason(root, effective_home(env).as_deref()).filter(|_| !options.force) {
         clack_log(ClackLevel::Error, &format!("Refusing to initialize in {} — it looks like {reason}.", root.display()), g, out)?;
         clack_log(ClackLevel::Info, "Run this inside a specific project directory, or pass --force if you really mean to index everything under it.", g, out)?;
@@ -86,7 +86,7 @@ pub(crate) fn run_init(
         }
     };
     if schemaless_rebuilt {
-        clack_log(ClackLevel::Warn, &format!("Found a {DATABASE_FILENAME} without the codegraph schema in {} (left by an interrupted init?) — rebuilding it.", data_dir.display()), g, out)?;
+        clack_log(ClackLevel::Warn, &format!("Found a {DATABASE_FILENAME} without the Ting schema in {} (left by an interrupted init?) — rebuilding it.", data_dir.display()), g, out)?;
     }
     report_build(root, &selected_dir, &build, progress.header, g, out, err)?;
     if build.nodes_created == 0 {
@@ -143,7 +143,7 @@ fn print_report(
 /// The "Initialized in" line and the data-folder notice.
 fn print_header(root: &Path, selected_dir: &Path, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     clack_log(ClackLevel::Success, &format!("Initialized in {}", root.display()), g, out)?;
-    if let Some(notice) = init_data_dir_notice(selected_dir, &code_graph_dir_name()) {
+    if let Some(notice) = init_data_dir_notice(selected_dir, &index_dir_name()) {
         clack_log(ClackLevel::Info, &notice, g, out)?;
     }
     Ok(())

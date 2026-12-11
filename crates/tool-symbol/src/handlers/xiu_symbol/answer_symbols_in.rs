@@ -77,11 +77,12 @@ fn symbols_in_read(project: &IndexedProject, file: &str) -> OneStateAnswer {
     answered(&answer.to_json(), used)
 }
 
-/// The real path of `file` inside `root`, its path relative to the canonical root in the index's `/`-separated
+/// The real path of `file` inside `root`, its path relative to the canonical root (`root` canonicalized, the form
+/// `path_within_root` returns, so a symlinked or Windows verbatim root still matches) in the index's `/`-separated
 /// form, and its raw bytes from one read; None when it leaves the root, is no regular file or cannot be read.
-fn on_disk(root: &Path, file: &str) -> Option<(PathBuf, String, Vec<u8>)> {
+pub(super) fn on_disk(root: &Path, file: &str) -> Option<(PathBuf, String, Vec<u8>)> {
     let path = path_within_root(root, file).filter(|path| path.is_file())?;
-    let rel = root_relative(root, &path)?;
+    let rel = root_relative(&std::fs::canonicalize(root).ok()?, &path)?;
     let bytes = std::fs::read(&path).ok()?;
     Some((path, rel, bytes))
 }

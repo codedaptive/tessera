@@ -26,7 +26,7 @@ fn rit_answers_the_status_text_of_the_project() {
     let result = handle_status_with_measure(&project.open(), &Map::new(), None, |_, _, _| Ok(None));
     assert!(!result.is_error);
     let text = &result.content[0].text;
-    assert!(text.starts_with("**CodeGraph Status**\n\n**Files indexed:** 1\n**Total nodes:** 2\n"));
+    assert!(text.starts_with("**Ting Status**\n\n**Files indexed:** 1\n**Total nodes:** 2\n"));
     assert!(text.ends_with("**Languages:**\n- rust: 1\n\nIndex: no revision write 1"), "{text}");
 }
 
@@ -84,7 +84,7 @@ fn rit_tools_index_status_a_store_read_failure_answers_the_tool_failure_with_the
         "{text}"
     );
     assert!(
-        text.contains(", expected integer. This is an internal codegraph error"),
+        text.contains(", expected integer. This is an internal Ting error"),
         "{text}"
     );
     assert_eq!(

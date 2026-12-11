@@ -21,7 +21,7 @@ enum Expect {
 /// One layer with independently scripted revision and write count.
 fn stamp(revision: u64, writes: u64, copied: bool) -> Vec<(u64, LayerState, bool)> {
     let state = LayerState {
-        layer: LayerId::new("/index/tessera.db"),
+        layer: LayerId::new("/index/ccting.db"),
         recorded_revision: Some("abc123".into()),
         writes,
         completion: IndexCompletion::Complete,

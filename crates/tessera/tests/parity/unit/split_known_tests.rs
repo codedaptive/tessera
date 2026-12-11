@@ -9,6 +9,7 @@ fn row(id: &str, answers: &[&str], normalise: Option<(&str, &str)>) -> KnownDiff
         id: id.into(),
         normalise: normalise.map(|(a, b)| (a.into(), b.into())),
         answers: answers.iter().map(|a| a.to_string()).collect(),
+        json_key: None,
         where_shown: "w".into(),
         difference: "d".into(),
         reason: "kernel".into(),
@@ -69,7 +70,8 @@ fn zut_star_parts_match_any_tool_query_or_language() {
 fn zut_rows_naming_no_answer_and_normalised_rows_excuse_nothing() {
     let known = [
         row("2", &[], None),
-        row("5", &[], Some(("tessera.db", "codegraph.db"))),
+        row("5", &[], Some(("ccting.db", "codegraph.db"))),
+        row("36", &[], Some((".ccting/", ".codegraph/"))),
     ];
     let diffs = vec![missing("a", "1"), missing("b", "2")];
     let (failures, excused) = split_known(diffs.clone(), &known, "swift");

@@ -38,6 +38,8 @@ pub use workspace_import_targets::WorkspaceImportTargets;
 pub use workspace_packages::WorkspacePackages;
 pub use workspace_targets_of::workspace_targets_of;
 #[cfg(test)]
+mod collect_path_deps_tests;
+#[cfg(test)]
 mod compile_glob_tests;
 #[cfg(test)]
 mod declared_entries_tests;

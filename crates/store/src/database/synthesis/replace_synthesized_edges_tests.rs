@@ -42,7 +42,7 @@ mod integration {
             edge("s", "invalid", EdgeKind::Calls, Some(3)),
         ];
         store.write_batch(&StoreBatch { edges: &edges, ..StoreBatch::default() }).unwrap();
-        let raw = rusqlite::Connection::open(dir.join(".codegraph/tessera.db")).unwrap();
+        let raw = rusqlite::Connection::open(dir.join(".ccting/ccting.db")).unwrap();
         raw.execute("UPDATE edges SET metadata = '{\"synthesizedBy\":\"x\"' WHERE target = 'invalid'", []).unwrap();
         drop(raw);
         assert_eq!(store.replace_synthesized_edges(&[], &[]).unwrap().removed_edges, 2);
@@ -85,7 +85,7 @@ mod integration {
         let new = marked("s", "new", 2, json!({"synthesizedBy":"new"}));
         store.replace_synthesized_edges(std::slice::from_ref(&old), &["a.ts"]).unwrap();
         let before = store.revision().unwrap();
-        let raw = rusqlite::Connection::open(dir.join(".codegraph/tessera.db")).unwrap();
+        let raw = rusqlite::Connection::open(dir.join(".ccting/ccting.db")).unwrap();
         raw.execute_batch("CREATE TRIGGER fail_inputs BEFORE INSERT ON synthesis_inputs BEGIN SELECT RAISE(ABORT, 'injected'); END;").unwrap();
         drop(raw);
         assert!(store.replace_synthesized_edges(&[new], &["b.ts"]).is_err());
@@ -136,7 +136,7 @@ mod integration {
     #[test]
     fn zit_synthesis_replace_refuses_a_reader() {
         let (dir, _writer) = writer("synthesis-readonly");
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         assert!(matches!(reader.replace_synthesized_edges(&[], &[]), Err(StoreError::ReadOnly)));
     }
 

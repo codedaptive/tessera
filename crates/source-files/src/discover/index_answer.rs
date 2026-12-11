@@ -21,6 +21,6 @@ pub enum IndexAnswer {
     /// embedded repo's own rules, the walk never entering a `.git` or index folder, the walk entering each real
     /// folder once (a second symlinked path to it is not listed), or git not listing it kept it out.
     Ignored,
-    /// A file the scan does not list, not excluded, that `is_source_file` rejects: not a language Tessera parses.
+    /// A file the scan does not list, not excluded, that `is_source_file` rejects: not a language Ting parses.
     NotSource,
 }

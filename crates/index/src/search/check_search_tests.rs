@@ -6,22 +6,54 @@ fn rebuilt(sink: &RecordingSearchSink) -> bool {
     sink.calls.iter().any(|call| matches!(call, SinkCall::Rebuild { .. }))
 }
 
-#[test]
-fn rit_a_stamp_that_matches_the_stores_revision_leaves_the_sidecar_as_it_is() {
-    let (_dir, store) = store_with("check-search-match", &[("a.rs", "pub fn a() {}\n")]);
-    let mut sink = RecordingSearchSink { stamp: Some(store.revision().unwrap()), ..RecordingSearchSink::default() };
-    assert_eq!(check_search(&store, &mut sink, false), None);
-    assert!(sink.calls.is_empty(), "{:?}", sink.calls);
-}
+mod integration {
+    use super::*;
 
-#[test]
-fn rit_a_stamp_that_differs_from_the_stores_revision_rebuilds_and_stamps_it() {
-    let (_dir, store) = store_with("check-search-mismatch", &[("a.rs", "pub fn a() {}\n")]);
-    let revision = store.revision().unwrap();
-    let mut sink = RecordingSearchSink { stamp: Some(revision.wrapping_sub(1)), ..RecordingSearchSink::default() };
-    assert_eq!(check_search(&store, &mut sink, false), None);
-    assert!(rebuilt(&sink), "{:?}", sink.calls);
-    assert_eq!(sink.stamp, Some(revision));
+    /// Which stamp a row's sidecar carries when the check opens it.
+    #[derive(Clone, Copy)]
+    enum Stamp {
+        /// `Store::content_revision`.
+        Content,
+        /// A value the content revision is not, as a stamp an older build left from the store's `revision` can be
+        /// (both counters start from the clock, so the test cannot rely on them differing).
+        Other,
+        /// No stamp kept.
+        Unstamped,
+    }
+
+    #[test]
+    fn rit_a_sidecar_is_kept_only_when_its_stamp_is_the_content_revision() {
+        let rows = [
+            ("content stamp: kept", Stamp::Content, false),
+            ("other stamp: rebuilt", Stamp::Other, true),
+            ("no stamp: rebuilt", Stamp::Unstamped, true),
+        ];
+        let mut failures = Vec::new();
+        for (i, (row, stamp, rebuilds)) in rows.into_iter().enumerate() {
+            let (_dir, store) = store_with(&format!("check-search-{i}"), &[("a.rs", "pub fn a() {}\n")]);
+            let content = store.content_revision().unwrap();
+            let stamp = match stamp {
+                Stamp::Content => Some(content),
+                Stamp::Other => Some(content - 1),
+                Stamp::Unstamped => None,
+            };
+            let mut sink = RecordingSearchSink { stamp, ..RecordingSearchSink::default() };
+            assert_eq!(check_search(&store, &mut sink, false), None, "{row}");
+            if rebuilt(&sink) != rebuilds {
+                failures.push(format!("{row}: expected rebuilt={rebuilds}, calls={:?}", sink.calls));
+                continue;
+            }
+            if !rebuilds {
+                assert!(sink.calls.is_empty(), "{row}: {:?}", sink.calls);
+                continue;
+            }
+            assert_eq!(sink.stamp, Some(content), "{row}: stamped with the content revision");
+            sink.calls.clear();
+            assert_eq!(check_search(&store, &mut sink, false), None, "{row}: the next open");
+            assert!(sink.calls.is_empty(), "{row}: rebuilt once, the next open keeps it: {:?}", sink.calls);
+        }
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
 }
 
 #[test]
@@ -30,14 +62,6 @@ fn rit_a_new_sidecar_is_rebuilt_whatever_it_answers() {
     let mut sink = RecordingSearchSink::default();
     assert_eq!(check_search(&store, &mut sink, true), None);
     assert!(rebuilt(&sink), "{:?}", sink.calls);
-}
-
-#[test]
-fn rit_a_sidecar_that_keeps_no_stamp_is_left_as_it_is() {
-    let (_dir, store) = store_with("check-search-no-stamp", &[("a.rs", "pub fn a() {}\n")]);
-    let mut sink = RecordingSearchSink::default();
-    assert_eq!(check_search(&store, &mut sink, false), None);
-    assert!(sink.calls.is_empty(), "{:?}", sink.calls);
 }
 
 #[test]

@@ -65,3 +65,19 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0070](0070-prompt-hook-stays-silent.md) (2026-12-08): `prompt-hook` writes no `CODEGRAPH_NO_DAEMON` line and ends silently with exit 0 on a state directory that cannot be named, as it does when it cannot reach the server.
 - [0071](0071-the-index-folder-names-every-layer.md) (2026-12-08): The index folder a command names applies to every layer of a layered answer, bases included; a base with no index in that folder has none.
 - [0072](0072-kits-from-the-public-moot-sdk.md) (2026-12-09): The Moot Kits come from the public Moot SDK at v1.1.8 (`moot-system`, `moot-memory`), before the final Done drive; Done item 16 still does not hold Done. Amends 0059, 0020 and 0045.
+- [0073](0073-ting-answers-as-ccting.md) (2026-12-10): Ting answers as `ccting`: its server, tools, settings, folders, files, headers and skill carry Ting's own name, with no fallback to CodeGraph's.
+- [0074](0074-tokens-saved-as-the-code-chi-family.md) (2026-12-10): The tokens-saved line follows the Code Chi family's rules.
+- [0075](0075-tokens-saved-off-by-default.md) (2026-12-10): The tokens-saved line is off by default; it ships in 0.2.1.
+- [0076](0076-ting-always-records-and-stats-reports.md) (2026-12-10): Ting always records its tokens-saved estimates; `ccting stats` reports them.
+- [0077](0077-not-indexed-counts-only-source-files.md) (2026-12-10): `not-indexed` counts only source files; data and config files are `completeness.dataFiles`.
+- [0078](0078-ignored-paths-are-never-not-indexed.md) (2026-12-10): Ignored paths, files or folders, are never `not-indexed`; they count as data. Amends 0077.
+- [0079](0079-no-codegraph-name-on-tings-own-parts.md) (2026-12-10): No CodeGraph name on Ting's own parts: the spec's file, the `ccting/*` methods and the hello keys. Amends 0073.
+- [0080](0080-linuxbrew-prefix-and-resolved-paths.md) (2026-12-10): Linuxbrew's default prefix is a package-manager prefix; install compares resolved paths by whole component.
+- [0081](0081-files-only-where-bytes-are-read.md) (2026-12-10): `files[]` only on answers that read a file's bytes; a stale file a C1 or C2 answer names gives completeness `stale`.
+- [0082](0082-crates-named-as-cargo-names-them.md) (2026-12-10): Crates are named as Cargo names them: the `[lib]` name, renamed dependency keys, re-resolve on change.
+- [0083](0083-a-command-during-the-first-build.md) (2026-12-10): A command during a root's first build gives the MCP building note, not `Ting not initialized`.
+- [0084](0084-the-search-index-finishes-with-the-job.md) (2026-12-10): A job finishes only after its search index holds its rows; a mismatched search index is never read.
+- [0085](0085-cut-short-when-the-index-changes-mid-read.md) (2026-12-10): `cut-short` also covers an answer stopped because the index changed during the read.
+- [0086](0086-a-file-ting-parses-is-source.md) (2026-12-10): A file Ting parses is a source file; `dataFiles` is JSON only. Amends 0077.
+- [0087](0087-maintenance-makes-no-network-call.md) (2026-12-11): Maintenance makes no network call; the Moot Kit release check leaves the server. Amends 0013.
+- [0088](0088-first-build-note-readings.md) (2026-12-11): The first-build note: not `prompt-hook`; the root the command picks; write count 0 under a held build. Amends 0083.

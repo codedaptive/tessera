@@ -10,14 +10,14 @@ use std::path::Path;
 /// included) its too-many-arguments error, exit 1 (the command takes none); otherwise `<version> (<commit>)` and a
 /// newline on `out`, exit 0: the workspace version and the build's commit (`TESSERA_BUILD_COMMIT`, set by the
 /// build script through ccvcslib, `unknown` when no commit could be found; MISSION Done 9,
-/// docs/MISSION-tessera-2026-10-30.md:118, and spec rule 19, docs/SPEC-codegraph-server-2026-10-30.md:85-86). A failed
+/// docs/MISSION-tessera-2026-10-30.md:118, and spec rule 19, docs/SPEC-ting-server.md). A failed
 /// write to `out` is exit 1. `cwd` and `glyphs` are unused: the version is
 /// plain text, and the parameters keep the shape every command entry shares.
 pub fn version_command(args: &[String], _cwd: &Path, _glyphs: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     let options = || args.iter().take_while(|a| a.as_str() != "--");
     if options().any(|a| a == "-h" || a == "--help") {
         let help = format!(
-            "Usage: {PROGRAM_NAME} version [options]\n\nPrint the installed CodeGraph version (also: -v, --version)\n\n\
+            "Usage: {PROGRAM_NAME} version [options]\n\nPrint the installed Ting version (also: -v, --version)\n\n\
              Options:\n  -h, --help  display help for command\n"
         );
         return i32::from(write!(out, "{help}").is_err());

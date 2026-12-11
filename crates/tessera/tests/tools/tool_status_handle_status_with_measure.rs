@@ -97,7 +97,7 @@ fn rit_tools_status_handler_names_a_borrowed_index_through_the_mismatch() {
     assert!(!result.is_error, "{}", text(&result));
     assert!(
         text(&result).starts_with(
-            "**CodeGraph Status**\n\n> ⚠ This CodeGraph index belongs to a different git working tree.\n>   Running in: /repo/wt\n>   Index from: /repo/main\n"
+            "**Ting Status**\n\n> ⚠ This Ting index belongs to a different git working tree.\n>   Running in: /repo/wt\n>   Index from: /repo/main\n"
         ),
         "{}",
         text(&result)

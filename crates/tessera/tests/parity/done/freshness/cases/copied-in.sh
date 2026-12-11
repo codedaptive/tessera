@@ -1,5 +1,5 @@
 #!/bin/sh
-# Done 15 case: an index copied in from a sibling worktree (SPEC-codegraph-server rules 11, 12 and 55). A corpus clone
+# Done 15 case: an index copied in from a sibling worktree (SPEC-ting-server rules 11, 12 and 55). A corpus clone
 # is indexed at the pinned commit A and asked once (its state is the sibling state); a worktree wt of it is added at
 # df3fc8295, commit B (queries.tsv's commit 9 behind the pin), and asked the same query twice: the first call there
 # (which copies the sibling's index in), then with fresh. judge_copied_in reads them.
@@ -24,7 +24,7 @@ capture "$out/main.txt" tool query "$repo" callers insertEntry -l 10
 wt="$1/wt"
 mkdir "$wt" && git -C "$repo" worktree add --quiet --detach "$wt" "$b" || exit 1
 wt=$(cd "$wt" && pwd -P)
-fact wt-indexed-before "$(yes_no test -e "$wt/.codegraph/$(tool db-name)")"
+fact wt-indexed-before "$(yes_no test -e "$wt/$(tool index-folder)/$(tool db-name)")"
 capture "$out/first.txt" tool query "$wt" callers insertEntry -l 10
 capture "$out/fresh.txt" tool query "$wt" callers insertEntry -l 10 --fresh
 exit 0

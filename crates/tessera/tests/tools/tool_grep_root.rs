@@ -84,7 +84,7 @@ fn rit_nested_subproject_uses_nearest_index_in_bare_and_session_calls() {
             projects,
         };
         let registry = tool_registry();
-        let tool = registry.get("codegraph_grep").expect("grep registered");
+        let tool = registry.get("grep").expect("grep registered");
         let slot = Mutex::new(None);
         let allowlist = ToolAllowlist::default();
         let result = match builder {

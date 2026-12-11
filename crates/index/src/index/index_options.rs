@@ -9,11 +9,11 @@ use super::{parallel_resolve_from_env, resolve_workers_from_env};
 /// The settings of one cold build. Defaults use every core but one for extraction (at least one), a
 /// `files_per_batch` of 0 (one file per transaction in `index_repo` and syncs, `COLD_BUILD_FILES_PER_BATCH` in
 /// `build_project_index`), the clock read once at the start, stored references resolved over the store, no git
-/// state or scope digest recorded, and the resolution knobs read from `CODEGRAPH_NO_PARALLEL_RESOLVE` and
-/// `CODEGRAPH_RESOLVE_WORKERS`. A sync (`sync_repo`, `sync_paths`) takes the same settings.
+/// state or scope digest recorded, and the resolution knobs read from `CCTING_NO_PARALLEL_RESOLVE` and
+/// `CCTING_RESOLVE_WORKERS`. A sync (`sync_repo`, `sync_paths`) takes the same settings.
 #[derive(Clone)]
 pub struct IndexOptions<'a> {
-    /// Explicit discovery settings, authoritative even when empty. `None` loads `codegraph.json` at the project
+    /// Explicit discovery settings, authoritative even when empty. `None` loads `ccting.json` at the project
     /// entry points; low-level `index_repo`, `sync_repo` and `sync_paths` use zero-config settings without loading.
     pub scan: Option<ScanConfig>,
     /// Extraction threads; 0 is the machine's parallelism less one (the calling thread writes), at least one.
@@ -39,18 +39,18 @@ pub struct IndexOptions<'a> {
     /// The version-control system HEAD and the dirty paths are read through (`begin_git_index_state`,
     /// `finish_git_index_state`); `None` records no git state.
     pub git: Option<&'a dyn Vcs>,
-    /// The kill switch for parallel resolution; `false` when `CODEGRAPH_NO_PARALLEL_RESOLVE` is `"1"`.
+    /// The kill switch for parallel resolution; `false` when `CCTING_NO_PARALLEL_RESOLVE` is `"1"`.
     pub parallel_resolve: bool,
-    /// `CODEGRAPH_RESOLVE_WORKERS`: `None` is automatic, `Some(0)` sequential, `Some(n)` asks for n workers, at most 16
+    /// `CCTING_RESOLVE_WORKERS`: `None` is automatic, `Some(0)` sequential, `Some(n)` asks for n workers, at most 16
     /// (an up-front pool start takes it as given, a mid-run start caps it by the remaining work, at least 2, and below
     /// 2 there is no pool; `automatic_pool_size` caps an automatic count at 4). The effective count is
     /// `effective_resolve_workers(parallel_resolve, resolve_workers, ..)`.
     pub resolve_workers: Option<usize>,
     /// Whether a sync (`sync_repo`, `sync_paths`) is one step of a job its caller begins and finishes (a fold, an
     /// overlay build): `true` sets no incomplete mark of its own (it calls `step_begin`, when given, right before its
-    /// first row write), never finishes the job (`Store::finish_index_job`) and writes its closing metadata with
-    /// `Store::set_metadata`. `false`, the default, makes the sync the whole job: it finishes the job exactly when it
-    /// set its incomplete mark (server spec rules 52 and 56). A cold build (`index_repo`) is always a whole job and
+    /// first row write), never finishes the job (`Store::finish_index_job_removing`) and writes its closing metadata
+    /// with `Store::set_metadata`. `false`, the default, makes the sync the whole job: it finishes the job exactly when
+    /// it set its incomplete mark (server spec rules 52 and 56). A cold build (`index_repo`) is always a whole job and
     /// ignores it.
     pub job_step: bool,
     /// With `job_step`, the caller's hook a sync calls once, right before its first row write, so the caller begins

@@ -28,7 +28,7 @@ pub const EVENT_HANG_GUARD: Duration = Duration::from_secs(600);
 /// The service's configured bound for opening a held root, a timing under test.
 pub const OPEN_WAIT: Duration = Duration::from_secs(60);
 /// Set in the second process: the state dir its service uses.
-pub const CHILD_STATE_DIR: &str = "TESSERA_BUILDER_TEST_CHILD_STATE";
+pub const CHILD_STATE_DIR: &str = "CCTING_BUILDER_TEST_CHILD_STATE";
 
 /// The `builder.log` lines a service wrote, which a test waits on.
 #[derive(Default)]
@@ -142,7 +142,6 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> B
         },
         clock: Arc::new(SystemClock),
         housekeeping: None,
-        kit_releases: Arc::new(|| Ok("no Kit repositories recorded".into())),
         env: Arc::new(|name: &str| std::env::var(name).ok()),
     }
 }

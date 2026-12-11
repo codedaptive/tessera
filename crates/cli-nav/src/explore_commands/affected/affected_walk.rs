@@ -3,7 +3,7 @@
 //! `collect_affected_tests` fills in.
 
 /// The tests the walk reached, how far it went, which of them it reached only through uncertain edges and whether
-/// the depth stopped it (SPEC-codegraph-server rules 46, 48 and 49).
+/// the depth stopped it (SPEC-ting-server rules 46, 48 and 49).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub(super) struct AffectedWalk {
     /// The test files reached, sorted: the changed files that are tests and the dependents that are.

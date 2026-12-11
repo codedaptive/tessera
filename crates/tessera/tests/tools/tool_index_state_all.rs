@@ -62,7 +62,7 @@ mod zit_index_state_all_answers_end_with_index_lines {
     fn check((tool, args, evidence): (&str, Value, &str)) {
         let repo = shared_repo();
         let result = if tool == "suspects" {
-            repo.call("codegraph_suspects", args)
+            repo.call("suspects", args)
         } else {
             call(&repo.project(), tool, args)
         };
@@ -190,8 +190,8 @@ mod zit_index_state_json_answers {
             stale(&repo, "src/lib.rs", SOURCE);
         }
         let (name, args) = match tool {
-            "grep" => ("codegraph_grep", json!({"pattern":"marker", "json":true})),
-            "suspects" => ("codegraph_suspects", json!({"format":"json"})),
+            "grep" => ("grep", json!({"pattern":"marker", "json":true})),
+            "suspects" => ("suspects", json!({"format":"json"})),
             _ => panic!("unknown tool {tool}"),
         };
         let result = repo.call(name, args);

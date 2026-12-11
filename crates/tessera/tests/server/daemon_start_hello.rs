@@ -32,7 +32,7 @@ fn takes_the_lock_listens_and_greets_every_connection_with_its_hello() {
     assert_eq!(
         hello,
         ServerHello {
-            codegraph: "9.9.9".into(),
+            ccting: "9.9.9".into(),
             pid: lock.pid,
             socket_path: lock.socket_path,
             protocol: 1

@@ -51,19 +51,19 @@ use ::tool_support::registry::project_tool::ProjectTool;
 /// suspects follows `queries`' grep, blast and orphans. Explore adds trusted capability text.
 /// `GrepTool` selects the fork's nearest index after shared project admission; the table uses
 /// `tool_support::project::open_indexed_project`. Xiu's tools follow suspects, in this order:
-/// `codegraph_symbol`, `codegraph_symbols_in`, `codegraph_changed`, `codegraph_parse_check`, `codegraph_references`,
-/// `codegraph_reachable`, `codegraph_orphaned_by`, `codegraph_module_path`, `codegraph_imports` and
-/// `codegraph_inline_check`; each answers JSON with no worktree notice, and parse-check reads no index rows.
+/// `symbol`, `symbols_in`, `changed`, `parse_check`, `references`,
+/// `reachable`, `orphaned_by`, `module_path`, `imports` and
+/// `inline_check`; each answers JSON with no worktree notice, and parse-check reads no index rows.
 /// The registry also holds what only the CLI's control connection reaches, never listed as tools:
 /// the blast and orphans nested-repository gate (`ToolFormIndexGate`) and the commands the server answers for
-/// `codegraph/cliCommand` (server spec rule 39).
+/// `ccting/cliCommand` (server spec rule 39).
 pub fn tool_registry() -> ToolRegistry {
     let mut registry = ToolRegistry::new();
     let read_tools: [(&'static str, fn() -> serde_json::Value, ProjectAnswer); 4] = [
-        ("codegraph_search", search_definition, handle_search),
-        ("codegraph_callers", callers_definition, handle_callers),
-        ("codegraph_callees", callees_definition, handle_callees),
-        ("codegraph_impact", impact_definition, handle_impact),
+        ("search", search_definition, handle_search),
+        ("callers", callers_definition, handle_callers),
+        ("callees", callees_definition, handle_callees),
+        ("impact", impact_definition, handle_impact),
     ];
     for (name, definition, answer) in read_tools {
         registry.register(Box::new(ProjectTool {
@@ -76,7 +76,7 @@ pub fn tool_registry() -> ToolRegistry {
     // In a session, node catches a stale file up before it reads (server spec rule 55).
     registry.register(Box::new(NodeTool {
         project: ProjectTool {
-            name: "codegraph_node",
+            name: "node",
             definition: node_definition,
             answer: handle_node,
             worktree_notice: true,
@@ -84,27 +84,27 @@ pub fn tool_registry() -> ToolRegistry {
     }));
     registry.register(Box::new(ExploreTool {
         project: ProjectTool {
-            name: "codegraph_explore",
+            name: "explore",
             definition: explore_definition,
             answer: handle_explore,
             worktree_notice: true,
         },
     }));
     registry.register(Box::new(ProjectTool {
-        name: "codegraph_status",
+        name: "status",
         definition: status_definition,
         answer: handle_status,
         worktree_notice: false,
     }));
     registry.register(Box::new(ProjectTool {
-        name: "codegraph_files",
+        name: "files",
         definition: files_definition,
         answer: handle_files,
         worktree_notice: true,
     }));
     registry.register(Box::new(GrepTool {
         project: ProjectTool {
-            name: "codegraph_grep",
+            name: "grep",
             definition: grep_definition,
             answer: handle_grep,
             worktree_notice: true,
@@ -112,7 +112,7 @@ pub fn tool_registry() -> ToolRegistry {
     }));
     registry.register(Box::new(BlastTool {
         project: ProjectTool {
-            name: "codegraph_blast",
+            name: "blast",
             definition: blast_definition,
             answer: handle_blast,
             worktree_notice: true,
@@ -120,7 +120,7 @@ pub fn tool_registry() -> ToolRegistry {
     }));
     registry.register(Box::new(OrphansTool {
         project: ProjectTool {
-            name: "codegraph_orphans",
+            name: "orphans",
             definition: orphans_definition,
             answer: handle_orphans,
             worktree_notice: true,
@@ -128,7 +128,7 @@ pub fn tool_registry() -> ToolRegistry {
     }));
     registry.register(Box::new(SuspectsTool {
         project: ProjectTool {
-            name: "codegraph_suspects",
+            name: "suspects",
             definition: suspects_definition,
             answer: handle_suspects,
             worktree_notice: true,
@@ -137,7 +137,7 @@ pub fn tool_registry() -> ToolRegistry {
     // Xiu's tools answer JSON, so no worktree notice goes before their answers; parse-check opens no project.
     registry.register(Box::new(SymbolTool {
         project: ProjectTool {
-            name: "codegraph_symbol",
+            name: "symbol",
             definition: symbol_definition,
             answer: handle_symbol,
             worktree_notice: false,
@@ -145,7 +145,7 @@ pub fn tool_registry() -> ToolRegistry {
     }));
     registry.register(Box::new(SymbolsInTool {
         project: ProjectTool {
-            name: "codegraph_symbols_in",
+            name: "symbols_in",
             definition: symbols_in_definition,
             answer: handle_symbols_in,
             worktree_notice: false,
@@ -153,7 +153,7 @@ pub fn tool_registry() -> ToolRegistry {
     }));
     registry.register(Box::new(ChangedTool {
         project: ProjectTool {
-            name: "codegraph_changed",
+            name: "changed",
             definition: changed_definition,
             answer: handle_changed,
             worktree_notice: false,
@@ -162,7 +162,7 @@ pub fn tool_registry() -> ToolRegistry {
     registry.register(Box::new(ParseCheckTool));
     registry.register(Box::new(ReferencesTool {
         project: ProjectTool {
-            name: "codegraph_references",
+            name: "references",
             definition: references_definition,
             answer: handle_references,
             worktree_notice: false,
@@ -170,7 +170,7 @@ pub fn tool_registry() -> ToolRegistry {
     }));
     registry.register(Box::new(ReachableTool {
         project: ProjectTool {
-            name: "codegraph_reachable",
+            name: "reachable",
             definition: reachable_definition,
             answer: handle_reachable,
             worktree_notice: false,
@@ -178,7 +178,7 @@ pub fn tool_registry() -> ToolRegistry {
     }));
     registry.register(Box::new(OrphanedByTool {
         project: ProjectTool {
-            name: "codegraph_orphaned_by",
+            name: "orphaned_by",
             definition: orphaned_by_definition,
             answer: handle_orphaned_by,
             worktree_notice: false,
@@ -186,7 +186,7 @@ pub fn tool_registry() -> ToolRegistry {
     }));
     registry.register(Box::new(ModulePathTool {
         project: ProjectTool {
-            name: "codegraph_module_path",
+            name: "module_path",
             definition: module_path_definition,
             answer: handle_module_path,
             worktree_notice: false,
@@ -194,7 +194,7 @@ pub fn tool_registry() -> ToolRegistry {
     }));
     registry.register(Box::new(ImportsTool {
         project: ProjectTool {
-            name: "codegraph_imports",
+            name: "imports",
             definition: imports_definition,
             answer: handle_imports,
             worktree_notice: false,
@@ -202,7 +202,7 @@ pub fn tool_registry() -> ToolRegistry {
     }));
     registry.register(Box::new(InlineCheckTool {
         project: ProjectTool {
-            name: "codegraph_inline_check",
+            name: "inline_check",
             definition: inline_check_definition,
             answer: handle_inline_check,
             worktree_notice: false,

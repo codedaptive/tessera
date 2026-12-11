@@ -1,4 +1,4 @@
-use super::session_builder_support_tests::assert_no_codegraph_dir;
+use super::session_builder_support_tests::assert_no_data_dir_env;
 use super::Session;
 use crate::builder::{ProjectBuilder, ProjectEnsureOutcome};
 use ::builder::{BuildAnswer, BuildProgress, InitAnswer, SeedOutcome, SyncAnswer};
@@ -121,10 +121,10 @@ const PROGRESS: [&str; 2] = [
     r#"{"phase":"parsing","current":1,"total":2}"#,
 ];
 
-/// The `codegraph/indexWriteEvent` lines `PROGRESS` is sent as, written out by hand.
+/// The `ccting/indexWriteEvent` lines `PROGRESS` is sent as, written out by hand.
 pub(super) const PROGRESS_LINES: [&str; 2] = [
-    r#"{"jsonrpc":"2.0","method":"codegraph/indexWriteEvent","params":{"event":{"kind":"progress","progress":{"phase":"scanning","current":1,"total":0,"currentFile":"a.py"}}}}"#,
-    r#"{"jsonrpc":"2.0","method":"codegraph/indexWriteEvent","params":{"event":{"kind":"progress","progress":{"phase":"parsing","current":1,"total":2}}}}"#,
+    r#"{"jsonrpc":"2.0","method":"ccting/indexWriteEvent","params":{"event":{"kind":"progress","progress":{"phase":"scanning","current":1,"total":0,"currentFile":"a.py"}}}}"#,
+    r#"{"jsonrpc":"2.0","method":"ccting/indexWriteEvent","params":{"event":{"kind":"progress","progress":{"phase":"parsing","current":1,"total":2}}}}"#,
 ];
 
 fn report(progress: &mut dyn FnMut(&BuildProgress)) {
@@ -166,7 +166,7 @@ fn seed_builder(seed_answer: Option<SeedOutcome>) -> Arc<FakeBuilder> {
 }
 
 fn reply(session: &Session, params: Value) -> Value {
-    let request = json!({"jsonrpc":"2.0","id":3,"method":"codegraph/indexWrite","params":params});
+    let request = json!({"jsonrpc":"2.0","id":3,"method":"ccting/indexWrite","params":params});
     serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap()
 }
 
@@ -181,7 +181,7 @@ mod integration {
         let session = Session::shared(None, &[], Arc::new(engine));
         assert_eq!(
             reply(&session, json!({"root":"/r", "op":"sync"}))["error"],
-            json!({"code":-32600,"message":"codegraph/indexWrite is only for the codegraph CLI"})
+            json!({"code":-32600,"message":"ccting/indexWrite is only for the ccting CLI"})
         );
         assert!(builder.roots.lock().unwrap().is_empty());
     }
@@ -271,7 +271,7 @@ mod integration {
         let error = &reply(&session(Some(builder.clone())), json!({"root":"/r","op":"sync"}))["error"];
         assert_eq!((&error["code"], &error["data"]), (&json!(-32603), &json!({"errorName":"LockUnavailableError"})));
         let message = error["message"].as_str().unwrap();
-        assert!(message.starts_with("CodeGraph writer lock held by another process."), "{message}");
+        assert!(message.starts_with("Ting writer lock held by another process."), "{message}");
         assert_eq!(*builder.roots.lock().unwrap(), vec![PathBuf::from("/r")]);
     }
 
@@ -333,7 +333,7 @@ mod integration {
 
     #[test]
     fn zit_sync_and_seed_ask_the_builder_in_the_requests_folder() {
-        assert_no_codegraph_dir();
+        assert_no_data_dir_env();
         let some = |folder: &str| Some(folder.to_string());
         // (case, params, the folder-form call asked)
         let rows = [
@@ -362,7 +362,7 @@ mod integration {
             ("index without reports", plain, "index", index, &[][..]),
         ];
         for (case, builder, op, expected, lines) in rows {
-            let request = json!({"jsonrpc":"2.0","id":3,"method":"codegraph/indexWrite","params":{"root":"/r","op":op}});
+            let request = json!({"jsonrpc":"2.0","id":3,"method":"ccting/indexWrite","params":{"root":"/r","op":op}});
             let mut events = Vec::new();
             let answer = builder_session(builder).handle_line_with_events(&request.to_string(), &mut |line| events.push(line.to_string()));
             let parse = |line: &str| serde_json::from_str::<Value>(line).unwrap();

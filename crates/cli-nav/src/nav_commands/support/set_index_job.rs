@@ -1,5 +1,5 @@
 //! Sets the last index job of a test project's index, for tests of answers that differ between a finished index and
-//! an unfinished one (the `incomplete-index` completeness of SPEC-codegraph-server rule 56).
+//! an unfinished one (the `incomplete-index` completeness of SPEC-ting-server rule 56).
 
 use std::path::Path;
 

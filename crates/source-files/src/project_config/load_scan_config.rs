@@ -7,7 +7,7 @@ use crate::ScanConfig;
 use super::load_parsed_config::load_parsed_config;
 
 /// The four discovery settings from a single validated, mtime-cached snapshot, with owned outputs, and the index
-/// folder this process's `CODEGRAPH_DIR` sets. Missing, unreadable or malformed config is `ScanConfig::default()`.
+/// folder this process's `CCTING_DIR` sets (`.ccting` by default). Missing, unreadable or malformed config is `ScanConfig::default()`.
 pub fn load_scan_config(root: &Path) -> ScanConfig {
     let config = load_parsed_config(root);
     ScanConfig {

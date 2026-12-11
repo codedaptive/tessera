@@ -1,4 +1,4 @@
-//! `<program> symbols-in <file>`: the symbols the index holds for one file (`codegraph_symbols_in`).
+//! `<program> symbols-in <file>`: the symbols the index holds for one file (`symbols_in`).
 
 use super::render_symbols_in_text::render_symbols_in_text;
 use super::xiu_command::xiu_command;
@@ -10,7 +10,7 @@ use std::path::Path;
 
 const FORM: XiuForm = XiuForm {
     command: "symbols-in",
-    tool: "codegraph_symbols_in",
+    tool: "symbols_in",
     operands: &["file"],
     variadic: false,
     tool_args,

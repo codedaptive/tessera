@@ -6,13 +6,13 @@ fn line(keys: &[&str], value: &'static str) -> Option<(Vec<String>, &'static str
 
 #[test]
 fn zut_key_and_trimmed_value() {
-    assert_eq!(key_line("  codegraph = { command = \"x\" }  "), line(&["codegraph"], "{ command = \"x\" }"));
-    assert_eq!(key_line("mcp_servers . \"codegraph\".command=\"x\""), line(&["mcp_servers", "codegraph", "command"], "\"x\""));
+    assert_eq!(key_line("  ccting = { command = \"x\" }  "), line(&["ccting"], "{ command = \"x\" }"));
+    assert_eq!(key_line("mcp_servers . \"ccting\".command=\"x\""), line(&["mcp_servers", "ccting", "command"], "\"x\""));
 }
 
 #[test]
 fn zut_not_a_key_line() {
-    for text in ["", "   ", "# codegraph = 1", "[mcp_servers]", "\"a\",", "codegraph", "]"] {
+    for text in ["", "   ", "# ccting = 1", "[mcp_servers]", "\"a\",", "ccting", "]"] {
         assert_eq!(key_line(text), None, "{text:?}");
     }
 }

@@ -1,4 +1,4 @@
-//! `FileLookup`: what a `codegraph_node` file argument resolved to.
+//! `FileLookup`: what a `node` file argument resolved to.
 
 use ::shared::FileRecord;
 

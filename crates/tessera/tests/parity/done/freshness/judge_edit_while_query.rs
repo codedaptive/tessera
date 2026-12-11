@@ -1,4 +1,4 @@
-//! The judge of Done 15's edit-while-query case (SPEC-codegraph-server rule 55).
+//! The judge of Done 15's edit-while-query case (SPEC-ting-server rule 55).
 use super::{case_verdict, edit_lines, step_state, CaseFiles};
 use crate::done::{RuleOutcome, RuleVerdict};
 

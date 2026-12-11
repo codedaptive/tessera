@@ -19,7 +19,8 @@ use ::index::NoSearchSink;
 use ::index::ResolutionOutcome;
 use ::index::SyncResult;
 
-use crate::support::{copy_crate_sources, temp_tree};
+use super::copy_crate_sources::copy_crate_sources;
+use crate::support::temp_tree;
 
 /// The file edited: a mid-sized one other files call into.
 const EDITED: &str = "store/src/database/writes/write_batch.rs";

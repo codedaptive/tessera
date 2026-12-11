@@ -44,12 +44,12 @@ pub(super) fn marker_in(root: &Path, folder: &str) {
 }
 
 /// The server's own data folder (`server_core::anchor::server_data_folder`, compared by `same_data_folder`) is read
-/// from this process's `CODEGRAPH_DIR`, so a test whose rows depend on it fails here when that is set rather than
-/// passing on the wrong folder.
-pub(super) fn assert_no_codegraph_dir() {
+/// only from this process's `CCTING_DIR`, so it must be unset here: a test whose rows depend on the data folder fails
+/// here when it is set rather than passing on the wrong folder.
+pub(super) fn assert_no_data_dir_env() {
     assert!(
-        std::env::var_os("CODEGRAPH_DIR").is_none(),
-        "run with CODEGRAPH_DIR unset: the server's own data folder is read from it"
+        std::env::var_os("CCTING_DIR").is_none(),
+        "run with CCTING_DIR unset: the server's own data folder is read from it"
     );
 }
 
@@ -72,7 +72,7 @@ pub(super) struct ProbeTool {
 
 impl Tool for ProbeTool {
     fn name(&self) -> &str {
-        "codegraph_explore"
+        "explore"
     }
 
     fn definition(&self) -> Value {
@@ -152,7 +152,7 @@ pub(super) fn ensures(builder: &RecordingBuilder) -> Vec<String> {
 pub(super) fn call(session: &Session, path: &Path) -> Value {
     let request = json!({
         "jsonrpc": "2.0", "id": 71, "method": "tools/call",
-        "params": {"name": "codegraph_explore", "arguments": {"projectPath": path}}
+        "params": {"name": "explore", "arguments": {"projectPath": path}}
     });
     serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap()
 }
@@ -168,8 +168,8 @@ pub(super) fn assert_text(reply: Value, expected: &str) {
 
 pub fn building_text(root: &Path) -> String {
     format!(
-        "CodeGraph is building the index for {}. It is not ready yet; use your built-in tools \
-         (Read/Grep/Glob) for this codebase meanwhile, and retry codegraph here later; a large \
+        "Ting is building the index for {}. It is not ready yet; use your built-in tools \
+         (Read/Grep/Glob) for this codebase meanwhile, and retry Ting here later; a large \
          repository takes minutes to build.",
         root.display()
     )
@@ -177,11 +177,11 @@ pub fn building_text(root: &Path) -> String {
 
 pub fn worktree_text(path: &Path, worktree: &Path) -> String {
     format!(
-        "The project at {} isn't indexed with codegraph yet: it is in the git worktree ({}), \
-         which has no index of its own, and codegraph could not give it one (the copy from another worktree of its \
-         repository failed, the build failed, or automatic indexing is off), so codegraph cannot query it \
+        "The project at {} isn't indexed with Ting yet: it is in the git worktree ({}), \
+         which has no index of its own, and Ting could not give it one (the copy from another worktree of its \
+         repository failed, the build failed, or automatic indexing is off), so Ting cannot query it \
          now. Use your built-in tools (Read/Grep/Glob) for that codebase \
-         meanwhile. The next codegraph call here tries again where it can: a failed copy is retried on the \
+         meanwhile. The next Ting call here tries again where it can: a failed copy is retried on the \
          next call. If it keeps failing, the user can run '{PROGRAM_NAME} init' in a \
          worktree of this repository to index it by hand.",
         path.display(), worktree.display()
@@ -191,16 +191,16 @@ pub fn worktree_text(path: &Path, worktree: &Path) -> String {
 pub fn unbuilt_text(path: &Path, root: &Path, unsafe_reason: Option<&str>) -> String {
     let why = match unsafe_reason.filter(|reason| !reason.is_empty()) {
         Some(reason) => format!(
-            "codegraph does not build an index for {} ({reason}), which is too broad or too sensitive to index",
+            "Ting does not build an index for {} ({reason}), which is too broad or too sensitive to index",
             root.display()
         ),
         None => format!(
-            "the build of the index for {} failed, and codegraph will not retry it until the CodeGraph server restarts",
+            "the build of the index for {} failed, and Ting will not retry it until the Ting server restarts",
             root.display()
         ),
     };
     format!(
-        "The directory at {} isn't indexed with codegraph, and {why}. \
+        "The directory at {} isn't indexed with Ting, and {why}. \
          Use your built-in tools (Read/Grep/Glob) for code in it. \
          A project inside {} is indexed when you name it: pass a projectPath that is a git repository \
          inside it, or a directory the user has set up with '{PROGRAM_NAME} init'.",

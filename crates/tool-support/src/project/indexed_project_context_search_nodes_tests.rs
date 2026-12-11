@@ -105,10 +105,10 @@ fn usage_project(label: &str) -> TestProject {
     TestProject::with_rows(label, &rows, &[], &[], true)
 }
 
-/// Write `codegraph.json` as `body` under `root`, its mtime set to `secs` after the epoch, so the reload is seen
+/// Write `ccting.json` as `body` under `root`, its mtime set to `secs` after the epoch, so the reload is seen
 /// without a sleep.
 fn write_config(root: &Path, body: &str, secs: u64) {
-    let path = root.join("codegraph.json");
+    let path = root.join(::source_files::PROJECT_CONFIG_FILENAME);
     std::fs::write(&path, body).unwrap();
     let file = std::fs::OpenOptions::new()
         .write(true)

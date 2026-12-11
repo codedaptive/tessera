@@ -46,6 +46,9 @@ mod integration {
             node_ids.extend(store.nodes_by_file(path).unwrap().into_iter().map(|node| node.id));
         }
         assert!(node_ids.len() >= 3, "{node_ids:?}");
+        // during writes this file's rows and deletes them again: two content-changing commits, and the store it
+        // leaves holds the same two files for the next row's read.
+        write(&root, "d.rs", "pub fn d() {}\n");
         let resolving = IndexProgress { phase: IndexPhase::Resolving, current: 1, total: 1, current_file: None };
         let pulse = IndexProgress { phase: IndexPhase::Storing, current: 0, total: 0, current_file: None };
         // (row, failing sink, the phase shown before the call, the reports expected): one pulse per file read (two
@@ -56,7 +59,7 @@ mod integration {
             ("pulses", false, Some(IndexPhase::Storing), vec![pulse.clone(), pulse.clone(), resolving.clone(), pulse]),
         ];
         for (row, failing, shown, expected) in rows {
-            let before = store.revision().unwrap();
+            let before = store.content_revision().unwrap();
             let (entered, entering) = mpsc::channel();
             let calls = RecordingSearchSink { failing, ..RecordingSearchSink::default() };
             let mut sink = EnteringSink { entered, calls };
@@ -65,14 +68,15 @@ mod integration {
             let during = |progress: &mut dyn FnMut(&IndexProgress)| {
                 let beside = entering.recv_timeout(Duration::from_secs(10));
                 progress(&resolving);
-                (beside, store.prune_name_segment_vocab().map(|()| 42))
+                let written = write_bundles(&store, &[extract_one(&root, "d.rs", &HashMap::new(), 7, &[])]);
+                (beside, written.and_then(|_| store.delete_file_rows("d.rs")).map(|_| 42))
             };
             let ((beside, value), warning) =
                 rebuild_search_beside(&store, &mut sink, &mut |report| reports.push(report.clone()), &phase, during);
             assert_eq!(beside, Ok(()), "{row}: the rebuild runs while during runs");
             assert_eq!(value.ok(), Some(42), "{row}");
-            let after = store.revision().unwrap();
-            assert_ne!(after, before, "{row}: during's write transaction moves the revision");
+            let after = store.content_revision().unwrap();
+            assert_ne!(after, before, "{row}: during's writes move the content revision");
             assert_eq!(reports, expected, "{row}");
             let rebuild = SinkCall::Rebuild { node_ids: node_ids.clone() };
             match failing {

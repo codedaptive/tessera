@@ -1,4 +1,4 @@
-//! `codegraph_node` end to end: a small Rust repository indexed by sync's `index_repo`, called through the tools'
+//! `node` end to end: a small Rust repository indexed by sync's `index_repo`, called through the tools'
 //! `Tool` as the server calls it. The answers follow the fork's MCP form (`handleNode`, `handleFileView` in tools.ts
 //! at f2b04c92, with `formatTrail` at 4fdda779). Some tests name a parity golden whose query shape they use
 //! (`crates/tessera/tests/parity/queries.tsv`).
@@ -34,7 +34,7 @@ fn rit_a_symbol_in_a_file_is_its_place_source_and_trail() {
     // The query of golden node/dispatch-in-file.txt (`node dispatch -f <file>`), with includeCode.
     let repo = repo();
     let text = repo.text(
-        "codegraph_node",
+        "node",
         json!({"symbol": "dispatch", "file": "src/commands/mod.rs", "includeCode": true}),
     );
     assert!(
@@ -48,7 +48,7 @@ fn rit_a_symbol_in_a_file_is_its_place_source_and_trail() {
         "{text}"
     );
     assert!(
-        text.contains("\n**Trail — codegraph_node any of these to follow it (no Read needed)**\n"),
+        text.contains("\n**Trail — node any of these to follow it (no Read needed)**\n"),
         "{text}"
     );
     assert!(
@@ -67,7 +67,7 @@ fn rit_a_file_alone_is_read_with_its_blast_radius() {
     // The query of golden node/commands-mod-lines.txt (`node -f <file> --offset 20 --limit 40`), in small.
     let repo = repo();
     let text = repo.text(
-        "codegraph_node",
+        "node",
         json!({"file": "commands/mod.rs", "offset": 2, "limit": 2}),
     );
     let dependents = repo
@@ -92,7 +92,7 @@ fn rit_a_file_alone_is_read_with_its_blast_radius() {
     );
     assert_eq!(
         lines[5],
-        "(lines 2–3 of 11 — pass `offset`/`limit` for another range, or `codegraph_node <symbol>` for one symbol in full)"
+        "(lines 2–3 of 11 — pass `offset`/`limit` for another range, or `node <symbol>` for one symbol in full)"
     );
 }
 
@@ -101,7 +101,7 @@ fn rit_symbols_only_is_the_files_symbol_map() {
     // The query of golden node/commands-mod-symbols.txt (`node -f <file> --symbols-only`).
     let repo = repo();
     let text = repo.text(
-        "codegraph_node",
+        "node",
         json!({"file": "src/commands/mod.rs", "symbolsOnly": true}),
     );
     assert!(text.starts_with("**src/commands/mod.rs** — "), "{text}");
@@ -124,7 +124,7 @@ fn rit_a_changed_file_shows_no_source_and_is_listed_stale() {
     )
     .unwrap();
     let text = repo.text(
-        "codegraph_node",
+        "node",
         json!({"symbol": "go", "includeCode": true}),
     );
     assert!(
@@ -147,7 +147,7 @@ fn rit_a_changed_file_shows_no_source_and_is_listed_stale() {
 fn rit_a_missing_symbol_is_not_found() {
     // No golden runs this query: the fork's not-found sentence, not in queries.tsv.
     let repo = repo();
-    let text = repo.text("codegraph_node", json!({"symbol": "zzzqqq"}));
+    let text = repo.text("node", json!({"symbol": "zzzqqq"}));
     assert_eq!(text, "No symbol \"zzzqqq\" found in the index\n\nIndex: no revision write 1");
 }
 
@@ -156,7 +156,7 @@ fn rit_an_ambiguous_name_returns_every_definition() {
     // The ambiguous-name rule of the fork's handleNode (no golden: golden node/codex-memory-store.txt's name is
     // unique); both `start`s come whole with includeCode, and `file` pins one.
     let repo = repo();
-    let listed = repo.text("codegraph_node", json!({"symbol": "start"}));
+    let listed = repo.text("node", json!({"symbol": "start"}));
     assert!(
         listed
             .starts_with("**2 definitions named \"start\"**\n\nRe-query with `includeCode: true`"),
@@ -171,7 +171,7 @@ fn rit_an_ambiguous_name_returns_every_definition() {
         "{listed}"
     );
     let whole = repo.text(
-        "codegraph_node",
+        "node",
         json!({"symbol": "start", "includeCode": true}),
     );
     assert!(
@@ -180,7 +180,7 @@ fn rit_an_ambiguous_name_returns_every_definition() {
     );
     assert_eq!(whole.matches("\n\n---\n\n").count(), 1);
     let pinned = repo.text(
-        "codegraph_node",
+        "node",
         json!({"symbol": "start", "file": "run.rs"}),
     );
     assert_eq!(pinned, "**start** (function)\n\n**Location:** src/commands/run.rs:4\n**Signature:** `(c: u8) -> u8`\n\nIndex: no revision write 1");

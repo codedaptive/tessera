@@ -1,4 +1,4 @@
-//! `grep_parts`: the parts of a `codegraph_grep` answer, read in one state of the index.
+//! `grep_parts`: the parts of a `grep` answer, read in one state of the index.
 //! No sibling test: it reads a real store and the files on disk. The grep rows of
 //! crates/tessera/tests/tools/tool_index_state_all.rs and crates/tessera/tests/tools/tool_grep.rs prove it.
 
@@ -57,7 +57,7 @@ pub(crate) fn grep_parts(project: &IndexedProject, args: &Map<String, Value>, pa
             answer(String::new(), tail, Vec::new())
         }
         Err(error) => OneStateAnswer::Failed(error_result(&format!(
-            "grep failed: {error}. Retry once; if it fails again, codegraph_grep is unavailable here."
+            "grep failed: {error}. Retry once; if it fails again, grep is unavailable here."
         ))),
     }
 }

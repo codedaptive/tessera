@@ -18,7 +18,7 @@ fn states() -> Vec<LayerState> {
         writes,
         completion: IndexCompletion::Complete,
     };
-    vec![layer("/wt/.tessera/tessera.db", None, 1), layer("/repo/.tessera/tessera.db", Some("abc"), 4)]
+    vec![layer("/wt/.ccting/ccting.db", None, 1), layer("/repo/.ccting/ccting.db", Some("abc"), 4)]
 }
 
 const INDEX: &str = "Index: no revision write 1\nIndex: abc write 4\n";

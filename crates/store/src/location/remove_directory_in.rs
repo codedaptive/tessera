@@ -4,13 +4,13 @@
 use std::io;
 use std::path::Path;
 
-use super::code_graph_dir_in::code_graph_dir_in;
+use super::index_dir_in::index_dir_in;
 
-/// Remove the data directory `folder` names (as `CODEGRAPH_DIR` would carry it; see `database_path_in`)
+/// Remove the data directory `folder` names (as `CCTING_DIR` would carry it; see `database_path_in`)
 /// recursively, or unlink a file or symlink in its place. A missing entry is already removed. A symlink's target
 /// is never recursively deleted.
 pub fn remove_directory_in(project_root: &Path, folder: Option<&str>) -> io::Result<()> {
-    let path = code_graph_dir_in(project_root, folder);
+    let path = index_dir_in(project_root, folder);
     let metadata = match std::fs::symlink_metadata(&path) {
         Ok(metadata) => metadata,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),

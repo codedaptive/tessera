@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 pub(crate) static SERVE_TTY_TEXT: LazyLock<String> = LazyLock::new(|| {
     format!(
         "
-CodeGraph MCP server
+Ting MCP server
 
 This is the MCP server your AI agent (Claude Code, Cursor, Codex, opencode, …)
 starts automatically — you don't run it yourself.

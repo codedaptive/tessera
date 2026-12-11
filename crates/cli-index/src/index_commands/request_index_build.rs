@@ -1,7 +1,9 @@
 //! One rebuild request to the machine server's builder, its progress handed to the caller's printer.
 //!
-//! Owed no unit test: it talks to the machine server, the zone's own code, so the init and index ZITs in
-//! crates/tessera/tests/cli drive it for real.
+//! It has no unit tests because it needs a running machine server; the integration tests
+//! zit_interactive_init_yes_writes_ccting_json_and_reindexes and
+//! zit_interactive_index_yes_writes_ccting_json_and_reindexes in
+//! crates/tessera/tests/cli/ignored_repo_offer.rs cover it.
 
 use ::builder::BuildAnswer;
 use ::cli_support::Glyphs;

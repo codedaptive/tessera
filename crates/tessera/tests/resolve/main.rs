@@ -122,6 +122,7 @@ mod rust_crate_roots;
 mod rust_enum_variant_reference;
 mod rust_glob_use_items;
 mod rust_lexical_scope;
+mod rust_lib_name;
 mod rust_lowercase_module_path;
 mod rust_module_path_call;
 mod rust_path_claim_rits;

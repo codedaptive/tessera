@@ -4,7 +4,7 @@ use super::{item_kind::ItemKind, manifest_item::ManifestItem};
 use std::path::Path;
 
 impl ManifestItem {
-    /// The item for `path` with no target, harness, command or digest and neither creation flag; callers set those
+    /// The item for `path` with no target, harness, command, url or digest and neither creation flag; callers set those
     /// with struct update syntax.
     pub(super) fn new(kind: ItemKind, path: &Path) -> ManifestItem {
         ManifestItem {
@@ -13,6 +13,7 @@ impl ManifestItem {
             target: None,
             harness: None,
             command: None,
+            url: None,
             created_file: false,
             created_servers: false,
             digest: None,

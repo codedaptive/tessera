@@ -8,26 +8,33 @@ use std::process::Command;
 use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var};
 use crate::test_dir::TestDir;
 
+/// The fake's botlink: `list` names orphaned_by; a call of orphaned_by keeps its arguments.
+const FAKE: &str = r##"#!/bin/sh
+if [ "$1" = botlink ] && [ "$2" = list ]; then
+  echo '{"tools":[{"name":"orphaned_by"}]}'
+elif [ "$1" = botlink ] && [ "$2" = call ] && [ "$3" = orphaned_by ]; then
+  printf '%s' "$4" >"$FAKE_DIR/orphaned-args.json"
+  echo '{}'
+else
+  echo '{}'
+fi
+"##;
+
 #[test]
 fn done_11_sh_sends_symbols_to_orphaned_by() {
     let root = TestDir::new("done-11-sh");
     let corpus = build_sandbox(&root.path, &[]);
     let fixture = root.path.join("crates/tessera/tests/parity/done/xiu/fixture");
     fs::create_dir_all(fixture.parent().unwrap()).unwrap();
-    assert!(Command::new("cp").arg("-R")
+    assert!(Command::new("cp")
+        .arg("-R")
         .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/done/xiu/fixture"))
-        .arg(&fixture).status().unwrap().success());
+        .arg(&fixture)
+        .status()
+        .unwrap()
+        .success());
     let bin = root.path.join("fake-tessera");
-    fs::write(&bin, r##"#!/bin/sh
-if [ "$1" = botlink ] && [ "$2" = list ]; then
-  echo '["codegraph_orphaned_by"]'
-elif [ "$1" = botlink ] && [ "$2" = call ] && [ "$3" = codegraph_orphaned_by ]; then
-  printf '%s' "$4" >"$FAKE_DIR/orphaned-args.json"
-  echo '{}'
-else
-  echo '{}'
-fi
-"##).unwrap();
+    fs::write(&bin, FAKE).unwrap();
     fs::set_permissions(&bin, fs::Permissions::from_mode(0o755)).unwrap();
     let nm = root.path.join("jin-bin/nm");
     fs::write(&nm, "#!/bin/sh\nexit 0\n").unwrap();

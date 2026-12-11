@@ -223,7 +223,7 @@ fn run_heal(path: &Path, threshold: u64, _flight: &Flight) -> WalHealReport {
         }
     }
     let after_bytes = storage_wal_bytes(&storage);
-    if std::env::var_os("CODEGRAPH_WAL_VALVE_DEBUG").is_some() {
+    if std::env::var_os("CCTING_WAL_VALVE_DEBUG").is_some() {
         eprintln!(
             "[wal-heal] oversized WAL at open: {}MB -> {}MB",
             (before_bytes as f64 / 1_048_576.0).round(),

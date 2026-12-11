@@ -17,104 +17,124 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
     assert_eq!(
         ids,
         [
-            "1", "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "15", "16", "18", "19",
-            "20", "21", "22", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35"
+            "1", "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "15", "16", "18", "19", "20",
+            "21", "22", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36",
+            "37", "37", "37", "37", "37", "38"
         ]
     );
-    assert_eq!(
-        rows[0].normalise,
-        Some(("tessera ".into(), "codegraph ".into()))
-    );
-    assert_eq!(
-        rows[1].normalise,
-        Some(("\\<ts ".into(), "codegraph ".into()))
-    );
-    assert_eq!(
-        rows[2].normalise,
-        Some(("ccting ".into(), "codegraph ".into()))
-    );
-    assert_eq!(
-        rows[6].normalise,
-        Some(("tessera.db".into(), "codegraph.db".into()))
-    );
-    assert_eq!(rows[4].normalise, None);
-    assert_eq!(
-        rows[4].answers,
-        [
-            "files/queuekit-flat@corpus",
-            "files/queuekit-grouped@corpus",
-            "files/queuekit-json@corpus"
-        ]
-    );
-    assert_eq!(
-        rows[8].normalise,
-        Some((
-            "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar".into(),
-            "**Backend:** node:sqlite (Node built-in) — full WAL + FTS5".into(),
-        ))
-    );
-    assert!(rows[8].answers.is_empty());
-    assert_eq!(
-        rows[9].normalise,
-        Some((
-            "Backend:   PersistenceKit (SQLite) — full WAL + search sidecar".into(),
-            "Backend:   node:sqlite — built-in (full WAL)".into(),
-        ))
-    );
-    assert!(rows[9].answers.is_empty());
-    assert_eq!(
-        rows[10].normalise,
-        Some((
-            "\"backend\":\"PersistenceKit (SQLite) — full WAL + search sidecar\"".into(),
-            "\"backend\":\"node-sqlite\"".into(),
-        ))
-    );
-    assert!(rows[10].answers.is_empty());
-    assert_eq!(
-        rows[13].normalise,
-        Some(("v0.1.0 (extraction ".into(), "v1.6.2 (extraction ".into()))
-    );
-    assert!(rows[13].answers.is_empty());
-    assert_eq!(
-        rows[16].normalise,
-        Some(("**Total edges:** 1060".into(), "**Total edges:** 951".into()))
-    );
-    assert!(rows[16].answers.is_empty());
-    assert_eq!(
-        rows[17].normalise,
-        Some((r#"\R\n\n> (?:1 reference named "[^\n]*" was not linked to any definition; it may be a caller:\n> - [^\n]+:[0-9]+|[0-9]+ references named "[^\n]*" were not linked to any definition; callers may be among them:(?:(?:\n> - [^\n]+:[0-9]+){5}\n> - … \+[0-9]+ more|(?:\n> - [^\n]+:[0-9]+){2,5}))"#.into(), "".into()))
-    );
-    assert!(rows[17].answers.is_empty());
-    assert!(rows[18].answers.is_empty());
-    assert!(rows[19].answers.is_empty());
-    assert_eq!(rows[20].normalise, None);
-    assert_eq!(rows[20].answers, ["blast/base-json@javascript"]);
-    assert_eq!(rows[21].normalise, None);
-    assert_eq!(rows[21].answers, ["blast/base-json@typescript"]);
-    for (index, pattern) in [
-        (22, "status/text@yaml"),
-        (23, "status/text@twig"),
-        (24, "files/dir-flat@yaml"),
-        (25, "files/dir-tree@yaml"),
-        (26, "status/text@razor"),
+    // Each id's rows, in file order: (normalise, answers, json-key).
+    type Handling = (Option<(String, String)>, Vec<String>, Option<String>);
+    let of = |id: &str| -> Vec<Handling> {
+        rows.iter()
+            .filter(|r| r.id == id)
+            .map(|r| (r.normalise.clone(), r.answers.clone(), r.json_key.clone()))
+            .collect()
+    };
+    let maps =
+        |from: &str, to: &str| -> Handling { (Some((from.into(), to.into())), Vec::new(), None) };
+    let names = |patterns: &[&str]| -> Handling {
+        (None, patterns.iter().map(|p| p.to_string()).collect(), None)
+    };
+    let mut wrong = Vec::new();
+    for (id, want) in [
+        (
+            "1",
+            vec![
+                maps("tessera ", "codegraph "),
+                maps("\\<ts ", "codegraph "),
+                maps("ccting ", "codegraph "),
+            ],
+        ),
+        ("2", vec![names(&[])]),
+        (
+            "3",
+            vec![names(&[
+                "files/queuekit-flat@corpus",
+                "files/queuekit-grouped@corpus",
+                "files/queuekit-json@corpus",
+            ])],
+        ),
+        ("4", vec![names(&[])]),
+        ("5", vec![maps("ccting.db", "codegraph.db")]),
+        ("6", vec![names(&[])]),
+        (
+            "10",
+            vec![
+                maps(
+                    "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar",
+                    "**Backend:** node:sqlite (Node built-in) — full WAL + FTS5",
+                ),
+                maps(
+                    "Backend:   PersistenceKit (SQLite) — full WAL + search sidecar",
+                    "Backend:   node:sqlite — built-in (full WAL)",
+                ),
+                maps(
+                    "\"backend\":\"PersistenceKit (SQLite) — full WAL + search sidecar\"",
+                    "\"backend\":\"node-sqlite\"",
+                ),
+            ],
+        ),
+        ("15", vec![names(&[])]),
+        ("16", vec![names(&[])]),
+        (
+            "18",
+            vec![maps("v0.2.0 (extraction ", "v1.6.2 (extraction ")],
+        ),
+        (
+            "21",
+            vec![maps("**Total edges:** 1060", "**Total edges:** 951")],
+        ),
+        (
+            "22",
+            vec![maps(
+                r#"\R\n\n> (?:1 reference named "[^\n]*" was not linked to any definition; it may be a caller:\n> - [^\n]+:[0-9]+|[0-9]+ references named "[^\n]*" were not linked to any definition; callers may be among them:(?:(?:\n> - [^\n]+:[0-9]+){5}\n> - … \+[0-9]+ more|(?:\n> - [^\n]+:[0-9]+){2,5}))"#,
+                "",
+            )],
+        ),
+        ("27", vec![names(&["blast/base-json@javascript"])]),
+        ("28", vec![names(&["blast/base-json@typescript"])]),
+        ("29", vec![names(&["status/text@yaml"])]),
+        ("30", vec![names(&["status/text@twig"])]),
+        ("31", vec![names(&["files/dir-flat@yaml"])]),
+        ("32", vec![names(&["files/dir-tree@yaml"])]),
+        ("33", vec![names(&["status/text@razor"])]),
+        (
+            "35",
+            vec![names(&[
+                "blast/base@corpus",
+                "blast/base-depth1@corpus",
+                "blast/base-strict@corpus",
+                "blast/base-markdown@corpus",
+            ])],
+        ),
+        ("36", vec![maps(".ccting/", ".codegraph/")]),
+        (
+            "37",
+            vec![
+                maps("**Ting Status**", "**CodeGraph Status**"),
+                maps("**Running Ting:**", "**Running CodeGraph:**"),
+                maps(
+                    "**Index built with:** Ting v",
+                    "**Index built with:** CodeGraph v",
+                ),
+                maps("an earlier Ting version", "an earlier CodeGraph version"),
+                maps("Ting not initialized", "CodeGraph not initialized"),
+            ],
+        ),
+        ("38", vec![(None, Vec::new(), Some("saved".to_string()))]),
     ] {
-        assert_eq!(rows[index].normalise, None, "row {index}");
-        assert_eq!(rows[index].answers, [pattern], "row {index}");
+        let got = of(id);
+        if got != want {
+            wrong.push(format!("row {id}: got {got:?}, want {want:?}"));
+        }
     }
-    assert_eq!(rows[28].normalise, None);
-    assert_eq!(
-        rows[28].answers,
-        [
-            "blast/base@corpus",
-            "blast/base-depth1@corpus",
-            "blast/base-strict@corpus",
-            "blast/base-markdown@corpus"
-        ]
-    );
-    let listed = [&rows[3], &rows[5], &rows[7], &rows[11], &rows[12]];
-    assert!(listed
-        .iter()
-        .all(|r| r.normalise.is_none() && r.answers.is_empty()));
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    for id in ["25", "26"] {
+        assert!(
+            of(id).iter().all(|(_, answers, _)| answers.is_empty()),
+            "row {id}"
+        );
+    }
 }
 
 #[test]

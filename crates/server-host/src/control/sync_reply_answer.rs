@@ -5,7 +5,7 @@ use ::builder::SyncAnswer;
 use serde_json::{json, Value};
 
 /// The failure when the server routed the sync but its `sync` is missing or is not a `SyncAnswer`.
-const NOT_AN_ANSWER: &str = "the CodeGraph server's sync reply is not a sync answer";
+const NOT_AN_ANSWER: &str = "the Ting server's sync reply is not a sync answer";
 
 /// What one sync reply's `result` means: `routed: true` with a `sync` that is a `SyncAnswer` is that answer;
 /// `routed: false` is `Failed` with its `reason`; anything else is `Failed(NOT_AN_ANSWER)`.

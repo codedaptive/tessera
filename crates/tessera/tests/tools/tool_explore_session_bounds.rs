@@ -82,7 +82,7 @@ fn rit_a_trimmed_skeleton_answer_records_only_the_exact_lines_each_file_showed_i
     let repo = skeleton_repo("explore-session-skeleton");
     let root = repo.root();
     let s = session(&engine(), root);
-    let answer = ask(&s, "codegraph_explore", json!({"projectPath": root, "query": SKELETON_QUERY, "maxFiles": 12}));
+    let answer = ask(&s, "explore", json!({"projectPath": root, "query": SKELETON_QUERY, "maxFiles": 12}));
     assert!(answer.text.contains("Some file sections were trimmed for size."), "{}", answer.text);
     let status = snapshot(&s, root);
     let project = project_of(&status, root).expect("the trimmed call is recorded");
@@ -106,7 +106,7 @@ fn rit_a_span_the_first_answer_elided_is_shown_and_recorded_when_a_later_call_na
         let root = repo.root();
         let beta_disk = std::fs::read_to_string(root.join("src/beta.ts")).unwrap();
         let s = session(&engine(), root);
-        let first = ask(&s, "codegraph_explore", json!({"projectPath": root, "query": SKELETON_QUERY, "maxFiles": 12}));
+        let first = ask(&s, "explore", json!({"projectPath": root, "query": SKELETON_QUERY, "maxFiles": 12}));
         assert!(first.text.contains("skeleton (signatures only"), "{}", first.text);
         assert!(!first.text.contains(BETA_RETURN), "{}", first.text);
         // The first record may hold no beta span at all; if it holds one, it must not claim the return line.

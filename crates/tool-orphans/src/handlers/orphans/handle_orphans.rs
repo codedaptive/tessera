@@ -1,4 +1,4 @@
-//! `handle_orphans`: one `codegraph_orphans` call on an opened project (fork index.ts `orphansToolHandler`).
+//! `handle_orphans`: one `orphans` call on an opened project (fork index.ts `orphansToolHandler`).
 
 use super::{orphans_text, read_orphans_args};
 use ::repo_state::WorktreeIndexMismatch;

@@ -29,6 +29,11 @@ fn the_line_says_complete_or_lists_reasons_in_rule_46_order() {
             "May be missing edges: 2 edges bound by name only; dynamic dispatch can reach b; \
              dynamic dispatch can reach a; cut short by depth 2",
         ),
+        (vec![reason(ReasonKind::DataFiles, "4")], "Complete."),
+        (
+            vec![reason(ReasonKind::DataFiles, "4"), reason(ReasonKind::NotIndexed, "1 file not in the index")],
+            "May be missing edges: 1 file not in the index",
+        ),
     ];
     for (reasons, expected) in rows {
         assert_eq!(completeness_line(&Completeness { reasons }), expected);

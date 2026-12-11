@@ -336,4 +336,74 @@ mod integration {
             Some((_, Some(_)))
         ));
     }
+
+    /// Proves by ordering, not timing, that a reader paused after its build does not hold the memo lock against another
+    /// reader; holding the memo lock across the build makes this hang. It shows nothing about SQL overlap.
+    #[test]
+    fn zit_substring_index_one_readers_build_does_not_block_another_reader() {
+        use super::super::memo_build_hook::set_memo_build_hook;
+        use std::sync::mpsc::channel;
+
+        let (_dir, writer) = writer("substring-overlap");
+        writer
+            .write_batch(&StoreBatch {
+                nodes: &[
+                    node("a", "Item", "a.ts", 1),
+                    node("b", "OtherItem", "b.ts", 1),
+                    node("c", "Other", "c.ts", 1),
+                ],
+                ..Default::default()
+            })
+            .unwrap();
+        let reader = Store::open_reader(writer.path()).unwrap();
+        let expected = writer.nodes_by_name_substring("Item", &options()).unwrap();
+        let (entered_tx, entered_rx) = channel();
+        let (release_tx, release_rx) = channel();
+        std::thread::scope(|scope| {
+            let first = scope.spawn(|| {
+                set_memo_build_hook(Some(Box::new(move || {
+                    entered_tx.send(()).unwrap();
+                    release_rx.recv().unwrap();
+                })));
+                let answer = reader.nodes_by_name_substring("Item", &options());
+                set_memo_build_hook(None);
+                answer
+            });
+            entered_rx.recv().unwrap();
+            let second = reader.nodes_by_name_substring("Item", &options());
+            release_tx.send(()).unwrap();
+            assert_eq!(second.unwrap(), expected);
+            assert_eq!(first.join().unwrap().unwrap(), expected);
+        });
+        assert!(matches!(
+            &*reader.name_substring_memo.lock().unwrap(),
+            Some((rev, Some(_))) if *rev == reader.revision().unwrap()
+        ));
+    }
+
+    #[test]
+    fn zit_substring_index_a_build_that_straddles_reconnect_is_not_memoised() {
+        use super::super::memo_build_hook::set_memo_build_hook;
+        use std::sync::Arc;
+
+        let (_dir, writer) = writer("substring-reconnect-during-build");
+        writer
+            .write_batch(&StoreBatch {
+                nodes: &[node("a", "Item", "a.ts", 1)],
+                ..Default::default()
+            })
+            .unwrap();
+        let expected = writer.nodes_by_name_substring("Item", &options()).unwrap();
+        let reader = Arc::new(Store::open_reader(writer.path()).unwrap());
+        let mut reconnect = Some(Arc::clone(&reader));
+        set_memo_build_hook(Some(Box::new(move || {
+            if let Some(reader) = reconnect.take() {
+                reader.reconnect().unwrap();
+            }
+        })));
+        let answer = reader.nodes_by_name_substring("Item", &options()).unwrap();
+        set_memo_build_hook(None);
+        assert_eq!(answer, expected);
+        assert!(reader.name_substring_memo.lock().unwrap().is_none());
+    }
 }

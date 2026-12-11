@@ -26,10 +26,10 @@ fn kill_during_job(root: &Path, job: &str) {
     let sentinel = root.parent().unwrap().join("parked");
     let mut child = TestChild(Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "freshness_killed_jobs::child_index_job", "--ignored", "--nocapture", "-q", "--test-threads=1"])
-        .env("TESSERA_KILLED_JOB_ROOT", root)
-        .env("TESSERA_KILLED_JOB_DB", &db)
-        .env("TESSERA_KILLED_JOB_SENTINEL", &sentinel)
-        .env("TESSERA_KILLED_JOB_KIND", job)
+        .env("CCTING_KILLED_JOB_ROOT", root)
+        .env("CCTING_KILLED_JOB_DB", &db)
+        .env("CCTING_KILLED_JOB_SENTINEL", &sentinel)
+        .env("CCTING_KILLED_JOB_KIND", job)
         .spawn().unwrap());
     assert!(wait_until(|| sentinel.exists()), "{job}: child did not reach its first stored batch");
     child.0.kill().unwrap();
@@ -70,16 +70,16 @@ fn zit_done15_killed_sync_leaves_incomplete_index() {
 #[test]
 #[ignore]
 fn child_index_job() {
-    let root = std::path::PathBuf::from(std::env::var_os("TESSERA_KILLED_JOB_ROOT").unwrap());
-    let db = std::path::PathBuf::from(std::env::var_os("TESSERA_KILLED_JOB_DB").unwrap());
-    let sentinel = std::path::PathBuf::from(std::env::var_os("TESSERA_KILLED_JOB_SENTINEL").unwrap());
+    let root = std::path::PathBuf::from(std::env::var_os("CCTING_KILLED_JOB_ROOT").unwrap());
+    let db = std::path::PathBuf::from(std::env::var_os("CCTING_KILLED_JOB_DB").unwrap());
+    let sentinel = std::path::PathBuf::from(std::env::var_os("CCTING_KILLED_JOB_SENTINEL").unwrap());
     let mut progress = |p: &IndexProgress| {
         if p.phase == IndexPhase::Storing && p.current == 1 && p.current < p.total {
             std::fs::write(&sentinel, b"stored").unwrap();
             loop { std::thread::sleep(Duration::from_secs(1)); }
         }
     };
-    match std::env::var("TESSERA_KILLED_JOB_KIND").unwrap().as_str() {
+    match std::env::var("CCTING_KILLED_JOB_KIND").unwrap().as_str() {
         "build" => { build_project_index(&root, &db, &options(), Duration::ZERO, &mut progress, None).unwrap(); }
         "sync" => { sync_project_index(&root, &db, &options(), Duration::ZERO, &mut progress, None).unwrap(); }
         job => panic!("unknown job {job}"),

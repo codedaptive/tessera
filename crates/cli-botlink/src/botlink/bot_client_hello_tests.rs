@@ -13,7 +13,7 @@ fn the_hello_anchors_at_the_launch_dir_with_no_focus_and_this_processs_allowlist
         assert_eq!(
             bot_client_hello(&env, Path::new("/work/repo")),
             ClientHello {
-                codegraph_client: 1,
+                ccting_client: 1,
                 pid: std::process::id(),
                 host_pid: None,
                 launch_dir: Some("/work/repo".to_string()),

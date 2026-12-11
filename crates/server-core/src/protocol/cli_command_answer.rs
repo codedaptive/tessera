@@ -1,4 +1,4 @@
-//! The result of the `codegraph/cliCommand` control request.
+//! The result of the `ccting/cliCommand` control request.
 
 use serde::{Deserialize, Serialize};
 

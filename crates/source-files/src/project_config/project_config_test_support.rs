@@ -46,7 +46,7 @@ pub fn config_path(root: &Path) -> PathBuf {
     root.join(PROJECT_CONFIG_FILENAME)
 }
 
-/// Writes `text` as the root's `codegraph.json`.
+/// Writes `text` as the root's `ccting.json`.
 pub fn write_config(root: &Path, text: &str) {
     fs::write(config_path(root), text).unwrap();
 }

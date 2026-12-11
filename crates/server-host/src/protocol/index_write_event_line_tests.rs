@@ -8,12 +8,12 @@ fn a_report_is_the_index_write_event_notification_line() {
         (
             "scanning with a file",
             r#"{"phase":"scanning","current":1,"total":0,"currentFile":"a.py"}"#,
-            r#"{"jsonrpc":"2.0","method":"codegraph/indexWriteEvent","params":{"event":{"kind":"progress","progress":{"phase":"scanning","current":1,"total":0,"currentFile":"a.py"}}}}"#,
+            r#"{"jsonrpc":"2.0","method":"ccting/indexWriteEvent","params":{"event":{"kind":"progress","progress":{"phase":"scanning","current":1,"total":0,"currentFile":"a.py"}}}}"#,
         ),
         (
             "parsing without a file",
             r#"{"phase":"parsing","current":3,"total":9}"#,
-            r#"{"jsonrpc":"2.0","method":"codegraph/indexWriteEvent","params":{"event":{"kind":"progress","progress":{"phase":"parsing","current":3,"total":9}}}}"#,
+            r#"{"jsonrpc":"2.0","method":"ccting/indexWriteEvent","params":{"event":{"kind":"progress","progress":{"phase":"parsing","current":3,"total":9}}}}"#,
         ),
     ];
     for (case, report, expected) in rows {

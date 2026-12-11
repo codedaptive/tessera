@@ -13,6 +13,17 @@ fn counted(paths: &[&str]) -> HashMap<String, usize> {
 }
 
 #[test]
+fn splits_tallied_extensions_into_code_and_data() {
+    let mut stats = ScanSkipStats::default();
+    for path in ["a.move", "b.pl", "c.gz", "notes.txt", "Makefile", ".env"] {
+        tally_skip(Some(&mut stats), path);
+    }
+    assert_eq!(stats.passed_over_code, 2);
+    assert_eq!(stats.passed_over_data, 2);
+    assert_eq!(stats.passed_over_code + stats.passed_over_data, stats.unsupported_by_extension.values().sum::<usize>());
+}
+
+#[test]
 fn keys_each_file_by_its_lowercased_extension_with_the_dot() {
     assert_eq!(counted(&["A.MOVE", "b.move", "c.Move"]), HashMap::from([(".move".to_string(), 3)]));
 }

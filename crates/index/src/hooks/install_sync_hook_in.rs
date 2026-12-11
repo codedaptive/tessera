@@ -16,7 +16,7 @@ use ::repo_state::Vcs;
 /// git repository, skipped), for when the live watcher is off. Idempotent per project root: an earlier block of the
 /// same root is replaced, never duplicated, and other roots' blocks and all user content are kept. The block goes
 /// right after the shebang so a user hook that ends in `exit` or `exec` cannot skip it. A hook in another language
-/// is left alone and listed as `unsupported`. `vcs` is asked the working-copy root only for an older block.
+/// is left alone and listed as `unsupported`. `vcs` is asked the working-copy root only for a block that names no root.
 pub fn install_sync_hook_in(
     vcs: &dyn Vcs,
     project_root: &Path,

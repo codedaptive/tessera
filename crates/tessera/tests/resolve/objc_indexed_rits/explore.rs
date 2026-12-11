@@ -51,7 +51,7 @@ fn rit_objc_indexed_explore_keeps_function_source_instead_of_struct_member_windo
         }
     }
     let text = repo.text(
-        "codegraph_explore",
+        "explore",
         json!({"query": "Reader reader_get reader_size lookup"}),
     );
     assert!(

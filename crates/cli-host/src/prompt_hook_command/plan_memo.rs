@@ -5,11 +5,7 @@ use std::sync::{Mutex, PoisonError};
 
 use ::server_core::protocol::CliCommandRequest;
 
-use super::frontload::FrontloadPlan;
-use super::gate::Gate;
-
-/// `hook_plan`'s result: `None` for a payload or prompt the hook leaves alone.
-pub(super) type Planned = Option<(Gate, FrontloadPlan)>;
+use super::planned::Planned;
 
 /// A slot for one plan and the request it was made for. Keeping a plan replaces the one held; taking empties the
 /// slot whatever it held. A lock poisoned by a panic elsewhere still holds a whole slot, so it is used as it is.

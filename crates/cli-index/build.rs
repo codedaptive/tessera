@@ -1,6 +1,6 @@
 // Build script: records the commit this binary was built from, for `version`, and has cargo rebuild when HEAD moves.
 // It reads version control only through ccvcslib (MISSION Done 9, docs/MISSION-tessera-2026-10-30.md:118; spec rule
-// 19, docs/SPEC-codegraph-server-2026-10-30.md:85-86), which names the files to watch.
+// 19, docs/SPEC-ting-server.md), which names the files to watch.
 
 use std::path::PathBuf;
 

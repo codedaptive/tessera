@@ -49,7 +49,7 @@ pub(crate) fn build_explore_epilogue(
             .map(|n| vec![String::new(), "---".into(), n])
             .collect()
     } else if any_trimmed {
-        vec![vec![String::new(), format!("> Some file sections were trimmed for size. Elided symbols are named inside gap markers as `name (file:line)` and preferred in the file header — run another `codegraph_explore`{} with those exact names for their source.", if node_listed { " (or `codegraph_node`)" } else { "" })]]
+        vec![vec![String::new(), format!("> Some file sections were trimmed for size. Elided symbols are named inside gap markers as `name (file:line)` and preferred in the file header — run another `explore`{} with those exact names for their source.", if node_listed { " (or `node`)" } else { "" })]]
     } else {
         Vec::new()
     };
@@ -68,7 +68,7 @@ pub(crate) fn build_explore_epilogue(
     lines.extend(fitted.note);
     let mut left = fitted.room;
     if ctx.budget.include_budget_note {
-        let note = vec![String::new(), format!("> **Exploration guidance — advisory only, NOT a quota: this project (~{} files indexed) is usually covered in ≈{} focused explore calls, and extra calls are never rejected or rate-limited.** If the response above does not fully cover your question, run another codegraph_explore on the uncovered symbols — it is cheaper and more complete than Read. Only stop exploring when the response actually covers the flow you asked about.", comma_count(indexed_files), get_explore_budget(indexed_files))];
+        let note = vec![String::new(), format!("> **Exploration guidance — advisory only, NOT a quota: this project (~{} files indexed) is usually covered in ≈{} focused explore calls, and extra calls are never rejected or rate-limited.** If the response above does not fully cover your question, run another explore on the uncovered symbols — it is cheaper and more complete than Read. Only stop exploring when the response actually covers the flow you asked about.", comma_count(indexed_files), get_explore_budget(indexed_files))];
         if room_for_lines(&note) <= left {
             left -= room_for_lines(&note);
             lines.extend(note);

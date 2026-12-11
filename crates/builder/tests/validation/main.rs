@@ -61,7 +61,7 @@ fn scan_config_ensure_builds_without_the_root_excluded_files() {
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn a() {}\n");
     write(&repo, "gen/b.rs", "pub fn b() {}\n");
-    write(&repo, "codegraph.json", r#"{"exclude":["gen/"]}"#);
+    write(&repo, "ccting.json", r#"{"exclude":["gen/"]}"#);
     let root = repo.to_string_lossy().into_owned();
     let (mut wire, jobs, log, serving) = in_process(&tree.root.join("state"));
 

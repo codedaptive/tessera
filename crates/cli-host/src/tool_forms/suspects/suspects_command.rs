@@ -1,5 +1,5 @@
 //! `<program> suspects`: the call edges the resolver bound by name only (fork resolution/extension.ts
-//! `registerSuspectsCommand`), answered by the machine server's `codegraph_suspects` (server spec rule 39).
+//! `registerSuspectsCommand`), answered by the machine server's `suspects` (server spec rule 39).
 
 use super::parse_suspects_cli_args::parse_suspects_cli_args;
 use super::suspects_handler_args::suspects_handler_args;
@@ -25,7 +25,7 @@ const SUSPECTS_HELP: &str =
 
 /// Runs `suspects` on `args` (the words after the command) from `cwd` and returns the exit code. In order: the
 /// arguments are parsed; a help option read as a switch prints the help on `out` and returns 0; `--limit` then
-/// `--edges` are checked, before the server is contacted; then the server runs `codegraph_suspects` on the nearest
+/// `--edges` are checked, before the server is contacted; then the server runs `suspects` on the nearest
 /// initialized index at or above `--path` (default `cwd`), and none is reported as no index at all. No `projectPath`
 /// is sent: the server sets it to the index root it picks, so its call guard admits it under the anchor of the same
 /// root and its worktree check finds no mismatch to prepend a notice for. The server's answer already carries the
@@ -46,11 +46,11 @@ pub fn suspects_command(
         }
         let start = resolve_path(cwd, Path::new(parsed.path.as_deref().unwrap_or(".")));
         let no_index = format!(
-            "✗ No CodeGraph index at or above {}. Run `{PROGRAM_NAME} init` in the project first.",
+            "✗ No Ting index at or above {}. Run `{PROGRAM_NAME} init` in the project first.",
             start.display()
         );
         let env = |name: &str| std::env::var(name).ok();
-        ask_server_tool(&env, "codegraph_suspects", suspects_handler_args(&parsed)?, &start, err)
+        ask_server_tool(&env, "suspects", suspects_handler_args(&parsed)?, &start, err)
             .map(|(result, _)| Some((result, parsed.json)))
             .map_err(|failure| match failure {
                 ControlFailure::NotInitialized => no_index,

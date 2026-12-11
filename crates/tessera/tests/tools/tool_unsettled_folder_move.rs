@@ -3,7 +3,7 @@
 use ::index::{index_repo, IndexOptions};
 use ::repo_state::GitVcs;
 use ::search::search::corpus::SearchWriter;
-use ::store::location::database_path;
+use ::store::location::{database_path, DEFAULT_INDEX_DIR};
 use ::store::{StateRead, Store, StoreBatch};
 use ::tool_support::handlers::one_state_answer::OneStateAnswer;
 use ::tool_support::handlers::one_state_text_with_folder::one_state_text_with_folder;
@@ -21,7 +21,7 @@ fn zit_unsettled_read_names_a_moved_folder_unless_copied_in() {
     ] {
         let repo = BlastRepo::new(name);
         repo.write("src/lib.rs", "pub fn first() {}\n");
-        repo.write(".git/info/exclude", ".codegraph/\n");
+        repo.write(".git/info/exclude", &format!("{DEFAULT_INDEX_DIR}/\n"));
         repo.commit("first");
         let recorded = repo.head();
         let db = database_path(&repo.root);

@@ -66,6 +66,7 @@ fn build_parity_outcome_classifies_known_before_skips_and_keeps_unlisted_missing
         id: "1".into(),
         normalise: None,
         answers: vec!["search/known@corpus".into()],
+        json_key: None,
         where_shown: "".into(),
         difference: "".into(),
         reason: "kernel".into(),

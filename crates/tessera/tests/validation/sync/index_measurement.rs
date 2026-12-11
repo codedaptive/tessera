@@ -12,7 +12,8 @@ use ::index::index_repo;
 use ::index::IndexOptions;
 use ::index::NoSearchSink;
 
-use crate::support::{copy_crate_sources, temp_tree};
+use super::copy_crate_sources::copy_crate_sources;
+use crate::support::temp_tree;
 
 #[test]
 #[ignore = "a measurement: two full cold builds of each crate's src/, run by hand in release"]

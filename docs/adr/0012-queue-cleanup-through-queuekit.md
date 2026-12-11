@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, "Maintenance", rule 17, first step: one cleanup function, which deletes done rows only through QueueKit's own call and otherwise deletes nothing.
+- `SPEC-ting-server.md`, "Maintenance", rule 17, first step: one cleanup function, which deletes done rows only through QueueKit's own call and otherwise deletes nothing.
 
 ## Why
 

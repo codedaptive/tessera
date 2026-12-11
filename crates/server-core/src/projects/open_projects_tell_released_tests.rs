@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 fn tells_the_hook_each_root_and_folder_in_order_and_without_a_hook_does_nothing() {
     let rows = [
         (PathBuf::from("/a"), None),
-        (PathBuf::from("/a"), Some(".codegraph-x".to_string())),
+        (PathBuf::from("/a"), Some(".ccting-x".to_string())),
     ];
     OpenProjects::new(open_fake_project(), None).tell_released(&rows);
     let told = Arc::new(Mutex::new(Vec::new()));

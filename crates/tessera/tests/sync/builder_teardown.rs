@@ -10,7 +10,7 @@ use ::builder::registry::{
 use ::builder::{MaintenanceReport, StepOutcome};
 use ::host_lock::writer::{read_writer_lock, WRITER_LOCK_FILE};
 use ::repo_state::GitVcs;
-use ::store::location::database_path;
+use ::store::location::{database_path, DEFAULT_INDEX_DIR};
 use serde_json::json;
 
 use crate::builder_service_support::in_process;
@@ -70,7 +70,7 @@ fn zit_matching_seed_is_released_deleted_and_unregistered() {
         });
         assert_eq!(report.torn, vec![rec.root.clone()]);
         assert_eq!(*released.borrow(), vec![rec.root]);
-        assert!(!f.root.join(".codegraph").exists());
+        assert!(!f.root.join(DEFAULT_INDEX_DIR).exists());
         assert!(f.root.join("app.rs").exists());
         assert!(registered_project_of(&f.state, &f.root).is_none());
     });
@@ -291,7 +291,7 @@ fn zit_maintenance_releases_held_root_with_missing_database() {
         assert!(report.steps.iter().any(|step| step.step == "maintain-remove-gone" && matches!(step.outcome, StepOutcome::Done(_))));
         assert!(read_writer_lock(&f.root, WRITER_LOCK_FILE).is_none());
         assert!(f.root.join("app.rs").is_file());
-        assert!(f.root.join(".codegraph").is_dir());
+        assert!(f.root.join(DEFAULT_INDEX_DIR).is_dir());
         wire.close();
         serving.join().unwrap();
     });

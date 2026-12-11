@@ -4,7 +4,7 @@
 # Eight tab-separated cells, `-` for an empty one:
 #   id      [a-z0-9-]+, not starting with `-`, unique: the evidence folder's name and the verdict's answer.
 #   word    the command word exactly as typed.
-#   class   same: run plain, then under deny-codegraph.sb, on the shared fixture; equal exit codes and byte-equal
+#   class   same: run plain, then under deny-ccting.sb (the profile denying the index folder), on the shared fixture; equal exit codes and byte-equal
 #                 stdout, and no denial line in the sandboxed stderr.
 #           exit: as same, but stdout is not compared (the answer carries a time, pid, size or path).
 #           fresh: each side runs on its own copy of the fixture (init: an un-indexed copy; the others: one indexed
@@ -51,10 +51,10 @@ orphaned-by	orphaned-by	same	gamma	-	src/a.rs::gamma	crates/cli/src/cwd_route.rs
 module-path	module-path	same	src/a.rs rust	-	src/a.rs has no rust module path	crates/cli/src/cwd_route.rs:32	-
 imports	imports	same	src/a.rs	-	No import statements found in src/a.rs	crates/cli/src/cwd_route.rs:33	-
 inline-check	inline-check	same	alpha	-	src/a.rs::alpha	crates/cli/src/cwd_route.rs:34	-
-prompt-hook	prompt-hook	same	-	stdin/prompt-hook.json	<codegraph_context	crates/cli/src/run.rs:103	-
+prompt-hook	prompt-hook	same	-	stdin/prompt-hook.json	<ccting_context	crates/cli/src/run.rs:103	-
 project	project	same	list	-	-	crates/cli/src/run.rs:104	-
 worktree-hook	worktree-hook	same	-	-	-	crates/cli/src/run.rs:67	-
-botlink	botlink	exit	call codegraph_status {"projectPath":"<repo>"}	-	function:	crates/cli/src/run.rs:88	the status answer carries the database size and the latest index time
+botlink	botlink	exit	call status {"projectPath":"<repo>"}	-	function:	crates/cli/src/run.rs:88	the status answer carries the database size and the latest index time
 changed	changed	same	src/a.rs --json	-	"accepted":["src/a.rs"]	crates/cli/src/cwd_route.rs:28	-
 sync	sync	exit	-	-	-	crates/cli/src/run.rs:101	a sync that finds changed files names its duration
 unlock	unlock	same	-	-	stale	crates/cli/src/cwd_route.rs:20	-

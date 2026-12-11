@@ -15,7 +15,7 @@ fn rit_a_call_without_a_query_is_an_error_and_records_nothing() {
     let repo = IndexedRepo::new("explore-session-no-query", &[("src/alpha.ts", ALPHA)]);
     let root = repo.root();
     let s = session(&engine(), root);
-    let answer = ask(&s, "codegraph_explore", json!({"projectPath": root}));
+    let answer = ask(&s, "explore", json!({"projectPath": root}));
     assert!(answer.is_error, "{}", answer.text);
     assert!(project_of(&snapshot(&s, root), root).is_none());
 }
@@ -26,7 +26,7 @@ fn rit_an_empty_or_non_text_query_is_an_error_and_records_nothing() {
     let root = repo.root();
     let s = session(&engine(), root);
     for query in [json!(""), json!(5)] {
-        let answer = ask(&s, "codegraph_explore", json!({"projectPath": root, "query": query}));
+        let answer = ask(&s, "explore", json!({"projectPath": root, "query": query}));
         assert!(answer.is_error, "{}", answer.text);
     }
     assert!(project_of(&snapshot(&s, root), root).is_none());
@@ -60,7 +60,7 @@ fn rit_an_answer_refused_by_index_admission_records_nothing_and_leaves_the_slot_
     let refused = explore(&s, &sub, "alphaFlow");
     assert!(!refused.is_error, "{}", refused.text);
     assert!(
-        refused.text.starts_with("This codegraph session answers only for the repository"),
+        refused.text.starts_with("This Ting session answers only for the repository"),
         "{}",
         refused.text
     );

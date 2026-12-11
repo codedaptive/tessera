@@ -28,7 +28,7 @@ mod integration {
         assert_eq!(run_init(&tmp.path, &IndexOptions::default(), false, &env, &ASCII_GLYPHS,
             &mut Cursor::new(""), &mut out, &mut Vec::new()).unwrap(), 1);
         assert_eq!(String::from_utf8(out).unwrap(), format!(concat!(
-            "T  Initializing CodeGraph\n|\n",
+            "T  Initializing Ting\n|\n",
             "x  Refusing to initialize in {} — it looks like your home directory.\n|\n",
             "•  Run this inside a specific project directory, or pass --force if you really mean to index everything under it.\n|\n",
             "—  \n\n"), tmp.path.display()));

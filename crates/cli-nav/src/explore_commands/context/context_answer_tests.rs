@@ -1,11 +1,11 @@
-//! `context_answer`: the context text naming its index state (SPEC-codegraph-server rules 53, 54 and 56).
+//! `context_answer`: the context text naming its index state (SPEC-ting-server rules 53, 54 and 56).
 
 use super::context_answer::context_answer;
 use ::store::{IndexCompletion, LayerId, LayerState, StateRead};
 
 fn states() -> Vec<LayerState> {
     vec![LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: Some("abc".to_string()),
         writes: 4,
         completion: IndexCompletion::Complete,

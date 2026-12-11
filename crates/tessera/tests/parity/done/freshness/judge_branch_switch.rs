@@ -1,4 +1,4 @@
-//! The judge of Done 15's branch-switch case (SPEC-codegraph-server rule 55, its branch-switch bullet).
+//! The judge of Done 15's branch-switch case (SPEC-ting-server rule 55, its branch-switch bullet).
 use super::{case_verdict, is_source_line, same_revision, split_raw, step_state, CaseFiles};
 use crate::done::{RuleOutcome, RuleVerdict};
 

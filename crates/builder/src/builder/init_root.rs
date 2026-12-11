@@ -106,7 +106,7 @@ fn unclaim(
 /// because the Kit's open keeps a table already there under one of our names without checking its layout
 /// (persistence_kit sqlite.rs:660-661, 2090-2104). The fork's warning line is kept (4fdda779
 /// src/bin/codegraph.ts:771-773); its probe is src/directory.ts:221-229. That discard is
-/// init's own, not `--force`'s: SPEC rule 40 (docs/SPEC-codegraph-server-2026-10-30.md:169) has `--force` discard
+/// init's own, not `--force`'s: docs/SPEC-ting-server.md rule 40 has `--force` discard
 /// nothing. A failed make or discard is `Failed`.
 fn ready_root(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool, Result<InitAnswer, WatchSyncError>> {
     let already = || Err(Ok(InitAnswer::AlreadyInitialized { root: key.root.clone() }));
@@ -121,7 +121,7 @@ fn ready_root(shared: &ServiceShared, root: &Path, key: &HoldKey) -> Result<bool
             return already();
         }
         return Err(Err(WatchSyncError::Failed(format!(
-            "{} is not a CodeGraph index; init left it untouched",
+            "{} is not a Ting index; init left it untouched",
             db_path.display()
         ))));
     }

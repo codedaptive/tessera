@@ -18,7 +18,7 @@ pub(super) fn scripted_server(state: &Path, reply: &'static str) -> std::thread:
     std::thread::spawn(move || {
         let (mut stream, _) = listener.accept().unwrap();
         let version = env!("CARGO_PKG_VERSION");
-        writeln!(stream, "{{\"codegraph\":\"{version}\",\"pid\":1,\"socketPath\":\"/s\",\"protocol\":1}}").unwrap();
+        writeln!(stream, "{{\"ccting\":\"{version}\",\"pid\":1,\"socketPath\":\"/s\",\"protocol\":1}}").unwrap();
         let mut lines = BufReader::new(stream.try_clone().unwrap()).lines();
         let mut next = || -> Value { serde_json::from_str(&lines.next().unwrap().unwrap()).unwrap() };
         let read = (next(), next());
@@ -36,8 +36,8 @@ mod integration {
 
     #[test]
     fn zit_call_tool_sends_the_control_hello_and_one_call_and_returns_its_answer() {
-        let closed = ControlFailure::Failed("the CodeGraph server closed the connection before answering".into());
-        let not_a_result = ControlFailure::Failed("the CodeGraph server's answer is not a tool result".into());
+        let closed = ControlFailure::Failed("the Ting server closed the connection before answering".into());
+        let not_a_result = ControlFailure::Failed("the Ting server's answer is not a tool result".into());
         let root = || PathBuf::from("/root");
         let rows: [(&str, &'static str, Result<(ToolResult, PathBuf), ControlFailure>); 7] = [
             (
@@ -75,22 +75,22 @@ mod integration {
         for ((name, reply, expected), folder) in rows.into_iter().zip(folders) {
             let tmp = TempDir::new("call-tool");
             let server = scripted_server(&tmp.path, reply);
-            let answer = call_tool(&tmp.path, "codegraph_node", arguments.clone(), Path::new("/start"), folder);
+            let answer = call_tool(&tmp.path, "node", arguments.clone(), Path::new("/start"), folder);
             assert_eq!(answer, expected, "{name}");
             let (hello, request) = server.join().unwrap();
             assert_eq!(
                 hello,
-                json!({"codegraph_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""}),
+                json!({"ccting_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""}),
                 "{name}"
             );
             let params = match folder {
-                Some(_) => json!({"name": "codegraph_node", "arguments": {"symbol": "main"}, "start": "/start",
+                Some(_) => json!({"name": "node", "arguments": {"symbol": "main"}, "start": "/start",
                                   "folder": ".custom"}),
-                None => json!({"name": "codegraph_node", "arguments": {"symbol": "main"}, "start": "/start"}),
+                None => json!({"name": "node", "arguments": {"symbol": "main"}, "start": "/start"}),
             };
             assert_eq!(
                 request,
-                json!({"jsonrpc": "2.0", "id": "cliToolCall", "method": "codegraph/cliToolCall", "params": params}),
+                json!({"jsonrpc": "2.0", "id": "cliToolCall", "method": "ccting/cliToolCall", "params": params}),
                 "{name} {folder:?}"
             );
         }

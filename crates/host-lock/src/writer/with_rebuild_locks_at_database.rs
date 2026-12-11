@@ -42,7 +42,7 @@ pub fn with_rebuild_locks_at_database<T>(
     };
     let real = std::fs::canonicalize(root).map_err(|e| e.to_string())?;
     if release(&real) == ReleaseOutcome::Failed {
-        return Err(format!("The CodeGraph server did not confirm that it released {}, so it may still hold the database open. Stop it with `{PROGRAM_NAME} daemon --stop` (clients reconnect and start a fresh one), then retry `{PROGRAM_NAME} index`.", real.display()));
+        return Err(format!("The Ting server did not confirm that it released {}, so it may still hold the database open. Stop it with `{PROGRAM_NAME} daemon --stop` (clients reconnect and start a fresh one), then retry `{PROGRAM_NAME} index`.", real.display()));
     }
     let _writer = match try_acquire_writer_lock_at_path_in(
         &real,

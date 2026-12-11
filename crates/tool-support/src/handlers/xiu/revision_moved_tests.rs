@@ -42,7 +42,7 @@ impl Vcs for FakeVcs {
 
 fn state(revision: Option<&str>) -> LayerState {
     LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: revision.map(str::to_string),
         writes: 1,
         completion: IndexCompletion::Complete,

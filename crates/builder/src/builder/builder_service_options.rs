@@ -7,7 +7,7 @@ use super::{BuilderTimings, BuilderToServer, HousekeepingHook};
 use crate::QueueClock;
 use ::watch_sync::WatchSyncOptions;
 
-/// The fork's `BuilderServiceOptions`, with the queue's state dir and clock, and Tessera's Kit release check.
+/// The fork's `BuilderServiceOptions`, with the queue's state dir and clock.
 #[derive(Clone)]
 pub struct BuilderServiceOptions {
     /// The machine state folder: the queue file (`BUILDER_QUEUE_FILENAME`) is opened here.
@@ -21,9 +21,7 @@ pub struct BuilderServiceOptions {
     pub log: Arc<dyn Fn(&str) + Send + Sync>,
     /// The watch options for each held root's watcher (debounce, policy, callbacks); asked once per watcher.
     pub watch_options: Arc<dyn Fn() -> WatchSyncOptions + Send + Sync>,
-    /// The maintenance Kit release check. Called without the service lock; tests supply a canned answer.
-    pub kit_releases: Arc<dyn Fn() -> Result<String, String> + Send + Sync>,
-    /// The builder's environment lookup: the value of one variable (`CODEGRAPH_NO_AUTO_SEED`, the cold-build delay
+    /// The builder's environment lookup: the value of one variable (`CCTING_NO_AUTO_SEED`, the cold-build delay
     /// knob), `None` when it is unset. Called without the service lock; tests supply a fake.
     pub env: Arc<dyn Fn(&str) -> Option<String> + Send + Sync>,
     /// The home directory roots are judged against (the unsafe-index-root and sensitive-path checks): `real_home()`

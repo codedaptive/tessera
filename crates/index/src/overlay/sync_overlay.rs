@@ -5,7 +5,7 @@
 //! Proven by the tests `zit_overlay_build_writes_only_the_changed_files` and
 //! `zit_overlay_build_stopped_partway_is_finished_by_finish_overlay` (crates/tessera/tests/sync/overlay_engine.rs), and
 //! `zit_scope_layer_edit_rebuilds_the_merged_view` and `zit_scope_layer_empty_digest_rebuilds_once`
-//! (crates/tessera/tests/sync/layer_scope_catch_up.rs), and `zit_full_tree_layer_rebuild_writes_both_counts` and
+//! (crates/tessera/tests/sync/layer_scope_catch_up.rs), and `zit_full_tree_layer_rebuild_writes_split_counts` and
 //! `zit_layer_walked_full_then_sparse_drops_its_counts_and_reads_the_base`
 //! (crates/tessera/tests/sync/layer_not_indexed_counts.rs), and
 //! `zit_catch_up_overlay_cancel_keeps_marks_until_completed` (crates/tessera/tests/sync/overlay_wire.rs); its
@@ -41,8 +41,9 @@ use ::watcher::ChangeSet;
 ///
 /// The same last write settles the layer's not-indexed counts by `folder_is_sparse`'s answer, through
 /// `layer_count_changes` (server spec rule 46): when the folder holds the whole tree, `scope_changes`' walk is a
-/// whole-tree walk and both counts are written; when it is sparse, both of the layer's own count rows are removed and
-/// the merged read answers the base's; when version control cannot tell, they are left as they were.
+/// whole-tree walk, its three counts are written and the retired ignored-path count is removed; when it is sparse,
+/// all of the layer's own count rows are removed and the merged read answers the base's; when version control cannot
+/// tell, they are left as they were.
 ///
 /// The scope digest (`scope_digest` of `folder`) is read first, before the commit and before the scan config is
 /// loaded, so a scope file edited during the build leaves a digest that no longer matches and the next catch-up

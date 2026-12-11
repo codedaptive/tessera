@@ -9,12 +9,14 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
 
 1. **`ccting install` places the binary at `~/.local/bin/ccting`, with no root.** If `~/.local/bin` is not on
    PATH, install says so, as the model does (InstallCommand.swift:602-606).
-2. **Config goes in `~/.config/tessera`, state and caches in `~/.local/state/tessera`** (XDG: `$XDG_CONFIG_HOME`
+2. **Config goes in `~/.config/ccting`, state and caches in `~/.local/state/ccting`** (XDG: `$XDG_CONFIG_HOME`
    and `$XDG_STATE_HOME` when they are set). The server's state directory (lock, sockets, maintenance record)
-   defaults there instead of the fork's `~/.codegraph`; `CODEGRAPH_STATE_DIR` still overrides it.
+   defaults there instead of the fork's `~/.codegraph`; `CCTING_STATE_DIR` still overrides it (server spec rule 0).
 3. **A package manager's binary is used where it is.** When the running binary is under a package manager prefix
-   (`/opt/homebrew`, `/usr/local`), install skips placement, as `mootx01 install --no-place` does. `--no-place`
-   forces the skip.
+   (`/opt/homebrew`, `/usr/local`, and Homebrew's default Linux prefix `/home/linuxbrew/.linuxbrew`), install skips
+   placement, as `mootx01 install --no-place` does. The check compares resolved paths (the binary and each prefix with
+   symlinks followed, the raw path when one does not resolve), whole path components only, so a symlinked prefix
+   still matches and `/usr/localx` does not. `--no-place` forces the skip.
 
 ## The name
 
@@ -27,22 +29,33 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
 7. **`--target`** is a comma list of detected harnesses (`claude`, `codex`, `cursor`). The default is an
    interactive picker. **`-y`** installs everything detected, with no prompts: every detected harness, and
    `--mode both` unless `--mode` is given.
-8. **`--mode skill`** writes Ting's skill file. For Claude Code that is `~/.claude/skills/tessera/SKILL.md`;
-   with `--location local`, the project's `.claude/skills/tessera/SKILL.md`. The skill text ships inside the
+8. **`--mode skill`** writes Ting's skill file. For Claude Code that is `~/.claude/skills/ccting/SKILL.md`;
+   with `--location local`, the project's `.claude/skills/ccting/SKILL.md`. The skill text ships inside the
    binary, so it matches the installed version.
 9. **`--mode mcp`** wires Ting's MCP server, as the model wires its own; **`--mode both`** does both. The entry
-   is named `codegraph`, so the tools keep the names `mcp__codegraph__codegraph_*` (MISSION, "Names") and the
-   worktree hook's matcher still matches (`SPEC-codegraph-server-2026-10-30.md` item 7). **HTTP first:** a harness
-   whose MCP config takes a URL gets the HTTP entry (`SPEC-codegraph-server-2026-10-30.md` items 20-21), and one
+   is named `ccting`, so the tools are `mcp__ccting__*` (`explore`, `callers`, ...) and the worktree hook matches
+   `mcp__ccting__.*` (`SPEC-ting-server.md` rule 0 and item 7). **HTTP first:** a harness
+   whose MCP config takes a URL gets the HTTP entry (`SPEC-ting-server.md` items 20-21), and one
    that does not (Claude Desktop) gets `serve --mcp`. Install's output and the README describe HTTP first.
-   - The port and the headers are as `SPEC-codegraph-server-2026-10-30.md` items 20 and 21 say.
+   - The port and the headers are as `SPEC-ting-server.md` items 20 and 21 say.
    - An HTTP entry cannot start the server. So an install that writes one also registers a per-user login service
      that runs the server and restarts it (a launchd LaunchAgent on macOS, a systemd user unit on Linux), and
      starts it at once.
-10. **Install never replaces what it did not place.** If a harness already has a `codegraph` MCP entry, or a
-    `tessera` skill file, that install did not write (the fork's entry on Bob's Mac), install leaves it, skips that
+     - macOS: label `com.codedaptive.ccting`, at `~/Library/LaunchAgents/com.codedaptive.ccting.plist`, with
+       `RunAtLoad` and `KeepAlive`. Linux: user unit `ccting.service`, enabled, `Restart=always`.
+     - Before it starts the service, install stops a detached server already running (one that answers its hello),
+       so the service's server is the one server and is not relaunched in a loop beside it.
+     - Windows has no service in 0.2.0: install writes the `serve --mcp` entry there and says so.
+     - A harness whose config cannot fill the headers from the session's environment (`${PWD}`) gets `serve --mcp`.
+     - Every HTTP entry carries the `Ccting-Session` header (server spec rule 21).
+     - Claude Code: `type` `http`, `url`, `headers` with `${PWD}`, `${CCTING_MCP_TOOLS:-}`, `${CODETEAM_SESSION:-}`.
+       Codex: `url` with `env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_TOOLS",
+       "Ccting-Session" = "CODETEAM_SESSION" }`. Cursor keeps `serve --mcp` in 0.2.0: its config cannot be shown to
+       fill the launch folder.
+10. **Install never replaces what it did not place.** If a harness already has a `ccting` MCP entry, or a
+    `ccting` skill file, that install did not write, install leaves it, skips that
     step and says so. The model does the same with a foreign entry (InstallCommand.swift:252-253).
-11. **Install writes no hooks.** codeteam deploys the worktree hook (`SPEC-codegraph-server-2026-10-30.md` item 14).
+11. **Install writes no hooks.** codeteam deploys the worktree hook (`SPEC-ting-server.md` item 14).
 
 ## Uninstall
 

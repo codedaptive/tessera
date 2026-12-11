@@ -176,6 +176,25 @@ fn zit_index_state_unsettled_has_no_rows() {
 }
 
 #[test]
+fn zit_index_state_unsettled_incomplete_names_both() {
+    let repo = indexed("unsettled-incomplete");
+    let project = repo.project();
+    let writer = writer(repo.root());
+    let initial = writer.write_count().unwrap();
+    writer.begin_index_job(AT).unwrap();
+    let calls = Cell::new(0);
+    let result = answer_in_one_state(&project, |_| {
+        calls.set(calls.get() + 1);
+        finish(&writer, REVISION);
+        writer.begin_index_job(AT).unwrap();
+        OneStateAnswer::Answer { body: "a row that must not appear".into(), tail: String::new(), completeness: None, used: vec![] }
+    });
+    assert!(!result.is_error);
+    assert_eq!(calls.get(), 3);
+    assert_eq!(result.content[0].text, format!("May be missing edges: cut short by the index changing during all 3 reads; the index's last build or sync did not finish\nIndex: {REVISION} write {}", initial + 3));
+}
+
+#[test]
 fn zit_index_state_incomplete_build() {
     let repo = indexed("incomplete");
     let writer = writer(repo.root());

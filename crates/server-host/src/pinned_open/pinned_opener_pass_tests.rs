@@ -43,8 +43,8 @@ fn zut_same_failure_is_logged_once_and_changed_reason_logs_immediately() {
     deps.results.lock().unwrap().insert(root.clone(), Err("second".into()));
     opener.pass();
     assert_eq!(*deps.logs.lock().unwrap(), vec![
-        format!("[CodeGraph MCP] Pinned project {} not opened: first", root.display()),
-        format!("[CodeGraph MCP] Pinned project {} not opened: second", root.display()),
+        format!("[Ting MCP] Pinned project {} not opened: first", root.display()),
+        format!("[Ting MCP] Pinned project {} not opened: second", root.display()),
     ]);
     assert_eq!(deps.opens.lock().unwrap().len(), 3);
 }
@@ -62,7 +62,7 @@ fn zut_success_forgets_failure_so_it_can_be_logged_again() {
     opener.pass();
     deps.results.lock().unwrap().insert(root.clone(), Err("denied".into()));
     opener.pass();
-    let line = format!("[CodeGraph MCP] Pinned project {} not opened: denied", root.display());
+    let line = format!("[Ting MCP] Pinned project {} not opened: denied", root.display());
     assert_eq!(*deps.logs.lock().unwrap(), vec![line.clone(), line]);
 }
 
@@ -79,7 +79,7 @@ fn zut_already_open_forgets_failure_so_it_can_be_logged_again() {
     opener.pass();
     deps.already_open.lock().unwrap().remove(&root);
     opener.pass();
-    let line = format!("[CodeGraph MCP] Pinned project {} not opened: denied", root.display());
+    let line = format!("[Ting MCP] Pinned project {} not opened: denied", root.display());
     assert_eq!(*deps.logs.lock().unwrap(), vec![line.clone(), line]);
     assert_eq!(deps.opens.lock().unwrap().len(), 2);
 }
@@ -97,7 +97,7 @@ fn zut_unpinned_root_forgets_failure_so_repin_logs_again() {
     opener.pass();
     *deps.roots.lock().unwrap() = Ok(vec![root.clone()]);
     opener.pass();
-    let line = format!("[CodeGraph MCP] Pinned project {} not opened: denied", root.display());
+    let line = format!("[Ting MCP] Pinned project {} not opened: denied", root.display());
     assert_eq!(*deps.logs.lock().unwrap(), vec![line.clone(), line]);
 }
 
@@ -110,7 +110,7 @@ fn zut_logging_a_skip_does_not_prevent_opening_the_next_root() {
     let deps = Arc::new(FakeDeps::new(vec![missing.clone(), good.clone()]));
     PinnedOpener::new(deps.clone()).pass();
     assert_eq!(*deps.logs.lock().unwrap(), vec![format!(
-        "[CodeGraph MCP] Pinned project {} skipped: directory is gone", missing.display()
+        "[Ting MCP] Pinned project {} skipped: directory is gone", missing.display()
     )]);
     assert_eq!(*deps.opens.lock().unwrap(), vec![good]);
 }

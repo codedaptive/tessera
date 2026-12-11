@@ -6,7 +6,7 @@
 ## What changed in the spec
 
 - `MISSION-tessera-2026-10-30.md`, "What it must match", item 1: botLink is one of our additions.
-- `SPEC-codegraph-server-2026-10-30.md`, "botLink", rule 23: what `tessera botlink` is and how it behaves.
+- `SPEC-ting-server.md`, "botLink", rule 23: what `tessera botlink` is and how it behaves.
 
 ## Why
 

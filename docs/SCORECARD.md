@@ -1,6 +1,6 @@
 # Scorecards
 
-MISSION, Done item 12: two scorecards, kept apart. One is for parity with CodeGraph, the other for correct answers.
+Two scorecards, kept apart. One is for parity with CodeGraph, the other for correct answers.
 They are published side by side and never added together or averaged.
 
 ## The commit
@@ -9,34 +9,80 @@ They are published side by side and never added together or averaged.
   (4ebb4ff4f9ac)`, a release build from that tree, scored with that tree's own scorer.
 - Done was judged at `75eaba55f1e920a1fe8d4da2f7adbee12282325b`, and release v0.1.0 was cut at `d42683bd`. The
   scorecard published with that release is `docs/SCORECARD.md` at `d42683bd`. What has changed since is listed below.
-- The fork is CodeGraph 1.6.2-sm.12, commit `4fdda779`.
+- The fork is CodeGraph 1.6.2-sm.12, commit `4fdda779`: Codedaptive's own fork of CodeGraph, not the upstream
+  release. Upstream CodeGraph 1.6.7 is measured under Processes at scale.
 - The labels are in `crates/tessera/tests/parity/scorecard/labels/`. They came in commit `33bb22f867` (2026-12-03),
   committed on their own, before either tool was run on the set. They were written blind, by someone who had seen no
   answer from either tool for these repos. Label corrections: none.
 
 ## Parity
 
-Parity is Done item 1's count over the core answers (where a name is defined, what calls it, what it calls, what a
-change reaches) on mootx01-ce at a pinned commit. It was measured at `4ebb4ff4`, the commit of the correct-answers
-scorecard below:
+Parity is the count over the core answers (where a name is defined, what calls it, what it calls, what a
+change reaches) on mootx01-ce at commit `4e076e80`. It was measured at Ting commit `4ebb4ff4`, the commit of the
+correct-answers scorecard below:
 
 | Answers compared | Different | Known difference | Better | Reported, not judged |
 |---|---|---|---|---|
 | 68 | 0 | 3 | 0 | 25 |
 
-Answers reported and not judged are those whose output text is not compared (MISSION, Done item 1). Item 1's
-burndown counts 64 of 64 core answers matched. The count is unchanged from `7a685228`, where the v0.1.0 scorecard
+Answers reported and not judged are those whose output text is not compared. Of the core answers, 64 of 64
+matched. The count is unchanged from `7a685228`, where the v0.1.0 scorecard
 took it: the three resolution fixes below change none of these answers.
 
 ## Speed
 
-MISSION, Done item 4: a cold index of mootx01-ce (2,852 files) by the release build with default settings, Ting
-and the fork run back to back on the same clone and machine. Measured at `7a685228`, receipt `cd47acf3`:
+A cold index of mootx01-ce at commit `4e076e80` (2,852 files) by the release builds with default settings, two runs
+each, Ting and the fork run back to back on the same clone on one Apple Silicon Mac. Measured at Ting commit
+`7a685228`:
 
 | | First run | Second run | Total | Peak memory |
 |---|---|---|---|---|
 | Ting | 35.1 s | 32.5 s | 67.6 s | 1.89 GB, 1.75 GB |
 | CodeGraph (the fork) | 57.2 s | 70.3 s | 127.4 s | 2.49 GB, 2.28 GB |
+
+## Processes at scale
+
+80 sessions on mootx01-ce at commit `4e076e80` (3,639 tracked files), each asking one explore question and waiting
+for the full answer ("Found 59 symbols across 8 files" on all three), one side at a time, one run per side, on one
+Apple M5 Max (18 cores, 128 GiB, macOS 27.3). Ting 0.2.0 at `2520c263` over HTTP; the fork (CodeGraph 1.6.2-sm.12,
+`4fdda779`); upstream CodeGraph 1.6.7 (`1dd70eb2`), both through `serve --mcp` per session:
+
+| | Ting 0.2.0 | CodeGraph fork 1.6.2-sm.12 | upstream CodeGraph 1.6.7 |
+|---|---|---|---|
+| Node processes, most at once | 0 | 160 (2 per session) | 240 (3 per session) |
+| Processes holding the index | 1 server | 1 daemon | 1 daemon |
+| Total memory, peak | 4.1 GB | 16.1 GB | 17.3 GB |
+| Total memory, 60 s after the last answer | 3.5 GB | 11.4 GB | 15.4 GB |
+| Cold index build | 15.3 s | 25.6 s | 13.7 s (`init`) |
+| Run start to full answer, median | 59.1 s | 38.7 s | 18.2 s (includes `init`) |
+
+What these numbers do not show:
+
+- **No side gives each session its own index.** On all three the index is held by one process; what grows with the
+  sessions is the Node processes the fork and upstream start for each one.
+- **Ting answers many concurrent questions more slowly once the index is built.** Its first full answer came 15.3 s
+  after its build ended and its last 51.0 s after; the fork answered all 80 within 5-11 s of its build ending. Ting
+  claims no answer-speed lead at this scale, and the cause is being fixed.
+- **Ting 0.2.0 answered "No relevant code found" from a half-built index** to 64 of the 80 sessions in the first
+  1.4 s, instead of saying the index was still building. That is a bug, being fixed; the table above counts only
+  full answers.
+- **Upstream built its index faster on this repository** (13.7 s against 15.3 s), in one run each.
+- **The machine was not quiet:** other builds and a memory server ran throughout, and the fork and upstream started
+  with the one-minute load at 9.06 and 6.13. One run per side, so these are not medians.
+
+**Upstream CodeGraph 1.6.7 on a small repository.** A cold index of sharkdp/fd at v10.5.2 (`b2a287b3`; 30 files, 715
+nodes), 10 runs each, alternating, on the same Mac, medians:
+
+| | Ting 0.2.0 | upstream CodeGraph 1.6.7 |
+|---|---|---|
+| Wall time | 0.33 s | 0.585 s |
+| CPU, user + system | 0.31 s | 0.90 s |
+| Peak memory, all processes (ps every 50 ms) | 98 MB | 295 MB |
+| Files / nodes / edges | 30 / 715 / 2,401 | 30 / 715 / 2,316 |
+
+Both finish in well under a second, so process start-up is a large share of each time. The 80-session figures come
+from the parity harness's driver and memory sampler (`crates/tessera/tests/parity/tool/many_sessions.mjs`,
+`rss_sampler.mjs`), measured 2026-12-10.
 
 ## Correct answers
 
@@ -46,7 +92,8 @@ base). The correct-answers number has no pass mark.
 
 In short: Ting finds 76 of 78 definitions, 88 of 110 callers, 60 of 77 callees and 161 of 225 reach entries; the
 fork finds 75, 81, 54 and 144. Ting names the expected completeness reason in 56 of 56 cases, the fork in 0.
-Ting is right where the fork is wrong in 88 cases, and wrong where the fork is right in 3.
+Ting is right where the fork is wrong on 32 labelled edges, and wrong where the fork is right on 3; the other 56
+rows where the fork is wrong are the completeness reasons it does not name (the 56 of 56 above).
 
 ## What changed since the v0.1.0 scorecard
 
@@ -71,7 +118,7 @@ cause, or open in the part of Ting that owns it.
 |---|---|---|
 | ambiguous names, dynamic dispatch, generated code, missing ObjC dependency | 135 | resolution: 70 known limits (22 untyped receivers, 46 with no node to bind to, such as a runtime protobuf class or an absent dependency, 1 closure parameter, 1 function passed through a parameter); 22 are type or constant references counted as callees; 43 turn on how the labels treat member-to-implementation (35), instantiation (6) and ObjC protocol (2) edges. The last two groups are open on a design question |
 | a file that does not parse (`inventory/stock.py`) | 11 | 10 are a known limit: tree-sitter-python's error recovery folds the unclosed `[` at `stock.py:30` into `low_stock`, so `reorder_list` and `find_item` are never definitions (the fork's parser gives the same tree). 1 (`MARKUP`) is a reference counted as a callee, with the 22 above |
-| a sparse folder with no base | 15 | edges into files the sparse folder does not hold. An index covers only the paths its folder holds (server spec, rule 3), so these cannot be found; every such answer names the not-indexed reason |
+| a sparse folder with no base | 15 | edges into files the sparse folder does not hold. An index covers only the paths its folder holds (the server spec), so these cannot be found; every such answer names the not-indexed reason |
 
 ### Correct answers at 4ebb4ff4f9ac
 
@@ -108,7 +155,7 @@ cause, or open in the part of Ting that owns it.
 | weak | no | 3 | 0 | 3 | 0 |
 | none | no | 5 | 36 | 5 | 33 |
 
-The confidence score is a ranking of how an edge was bound, not a probability (server spec rule 51).
+The confidence score is a ranking of how an edge was bound, not a probability (the server spec).
 Recall per band is not counted: a missed edge has no band.
 Expected completeness reasons named: Ting 56/56, fork 0/56.
 
@@ -286,6 +333,7 @@ None.
 - incomplete-unparsable-python reach/reorder_list: missing reorder_report inventory/reports.py:15
 
 ##### Fork wrong where Ting is right (88)
+32 of these are edges and 56 are reasons not named.
 - ambiguous-swift callees/describe: missing describe Sources/Notifier/Outbox.swift:26
 - ambiguous-swift callees/describe: wrong describe Sources/Notifier/Rendering.swift:28
 - ambiguous-typescript callers/format: missing alerts src/main.ts:22

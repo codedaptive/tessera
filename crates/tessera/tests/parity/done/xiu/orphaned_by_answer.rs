@@ -9,7 +9,7 @@ use super::{case_json, XiuAnswers};
 const STRING_KEYS: [&str; 4] = ["id", "name", "kind", "file"];
 const LINE_KEYS: [&str; 2] = ["start_line", "end_line"];
 
-/// `b3` (symbols `[src/other.rs::wrap]`) answers in rule 61's shape (docs/SPEC-codegraph-server-2026-10-30.md:306):
+/// `b3` (symbols `[src/other.rs::wrap]`) answers in rule 61's shape (docs/SPEC-ting-server.md:328):
 /// its top-level `orphaned` array holds an object whose `id` is `src/other.rs::helper` (wrap is its only caller) and
 /// none whose `id` is `src/other.rs::wrap`. The helper entry is graded on all six keys rule 61 names for an entry:
 /// `id`, `name`, `kind` and `file` as strings, `start_line` and `end_line` as whole numbers, the types the product

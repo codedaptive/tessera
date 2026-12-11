@@ -1,6 +1,7 @@
 use std::collections::BTreeSet;
 
 use super::rust_crate_graph_of_tests::workspace;
+use super::rust_project_crates_tests::lib_name_workspace;
 use super::rust_use_can_reach::rust_use_can_reach;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
@@ -29,4 +30,16 @@ fn a_use_reaches_the_crates_its_root_depends_on() {
     assert!(rust_use_can_reach(&roots(&["facade"]), &thing, &call, cx));
     assert!(!rust_use_can_reach(&roots(&["crate"]), &helper, &call, cx));
     assert!(rust_use_can_reach(&roots(&["some_module"]), &example, &call, cx));
+}
+
+#[test]
+fn a_crate_is_reached_by_its_lib_name_and_not_its_package_spelling() {
+    let ctx = lib_name_workspace();
+    let memo = RustMemo::default();
+    let cx = RustCx { ctx: &ctx, memo: &memo };
+    let call = uref("f", "ping", ReferenceKind::Edge(EdgeKind::Calls), "a/src/lib.rs", Language::Rust, 2);
+    let ping = node("p", NodeKind::Function, "ping", "ping", "core/src/lib.rs", Language::Rust, 1);
+    for (root, reaches) in [("other", true), ("axum_core", false), ("some_module", true)] {
+        assert_eq!(rust_use_can_reach(&roots(&[root]), &ping, &call, cx), reaches, "{root}");
+    }
 }

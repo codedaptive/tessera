@@ -42,6 +42,10 @@ mod indexed_name_substring_tests;
 #[cfg(test)]
 mod is_low_value_file_tests;
 #[cfg(test)]
+mod memo_build_hook;
+#[cfg(test)]
+mod memo_build_hook_tests;
+#[cfg(test)]
 mod name_substring_acceleration_tests;
 #[cfg(test)]
 mod name_substring_index_tests;

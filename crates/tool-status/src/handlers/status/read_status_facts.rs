@@ -1,4 +1,4 @@
-//! `read_status_facts`: read what `codegraph_status` reports from one project.
+//! `read_status_facts`: read what `status` reports from one project.
 
 use ::repo_state::changes_since_index;
 use ::tool_support::project::IndexedProject;

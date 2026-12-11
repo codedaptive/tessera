@@ -31,6 +31,6 @@ impl ProxyLink {
                 let _ = state.offline.send(line);
             }
         }
-        eprintln!("[CodeGraph MCP] {why} Calls get this error until a server serves the session.");
+        eprintln!("[Ting MCP] {why} Calls get this error until a server serves the session.");
     }
 }

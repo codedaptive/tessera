@@ -62,16 +62,16 @@ fn stale_layer_display_names_the_layer_and_both_revisions() {
 #[test]
 fn messages_say_what_failed() {
     let none = StoreError::NoIndex {
-        path: PathBuf::from("/p/tessera.db"),
+        path: PathBuf::from("/p/ccting.db"),
     };
-    assert_eq!(none.to_string(), "no index at /p/tessera.db");
+    assert_eq!(none.to_string(), "no index at /p/ccting.db");
     let version = StoreError::SchemaVersion {
         found: 0,
         expected: 1,
     };
     assert!(version
         .to_string()
-        .starts_with("index format version 0; this Tessera reads version 1"));
+        .starts_with("index format version 0; this Ting reads version 1"));
     assert!(StoreError::ReadOnly
         .to_string()
         .contains("opened for reading"));
@@ -86,7 +86,7 @@ fn an_unreadable_version_explains_zero_and_offers_no_sync() {
     .to_string();
     assert_eq!(
         message,
-        "index format version 0; this Tessera reads version 3 (0: no store version could be read: not a Tessera index, or unreadable)"
+        "index format version 0; this Ting reads version 3 (0: no store version could be read: not a Ting index, or unreadable)"
     );
     assert!(!message.contains("sync"));
 }
@@ -100,7 +100,7 @@ fn an_older_index_names_the_sync_remedy() {
     .to_string();
     assert_eq!(
         message,
-        format!("index format version 2; this Tessera reads version 3; run `{PROGRAM_NAME} sync` to upgrade the index")
+        format!("index format version 2; this Ting reads version 3; run `{PROGRAM_NAME} sync` to upgrade the index")
     );
 }
 
@@ -113,7 +113,7 @@ fn version_one_also_names_the_sync_remedy() {
     .to_string();
     assert_eq!(
         message,
-        format!("index format version 1; this Tessera reads version 3; run `{PROGRAM_NAME} sync` to upgrade the index")
+        format!("index format version 1; this Ting reads version 3; run `{PROGRAM_NAME} sync` to upgrade the index")
     );
 }
 
@@ -126,7 +126,7 @@ fn a_newer_index_says_no_remedy_and_no_unread_tail() {
     .to_string();
     assert_eq!(
         message,
-        "index format version 4; this Tessera reads version 3"
+        "index format version 4; this Ting reads version 3"
     );
     assert!(!message.contains("sync"));
     assert!(!message.contains("no store version could be read"));
@@ -144,11 +144,11 @@ fn a_kit_error_is_the_source() {
 #[test]
 fn an_unreadable_file_names_its_path_and_reason() {
     let err = StoreError::Unreadable {
-        path: PathBuf::from("/p/tessera.db"),
+        path: PathBuf::from("/p/ccting.db"),
         reason: "Is a directory".into(),
     };
     assert_eq!(
         err.to_string(),
-        "cannot read the index at /p/tessera.db: Is a directory"
+        "cannot read the index at /p/ccting.db: Is a directory"
     );
 }

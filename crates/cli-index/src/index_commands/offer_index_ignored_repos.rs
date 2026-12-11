@@ -1,5 +1,8 @@
 //! The offer to index the nested git repositories a project's `.gitignore` keeps out of an empty build (fork
 //! `codegraph.ts:559-635`, `offerIndexIgnoredRepos`).
+//!
+//! It has no unit tests because it needs real git repositories; the integration tests in
+//! crates/tessera/tests/cli/ignored_repo_offer.rs cover it.
 
 use super::offer_for_repos;
 use crate::index_support::LogStyle;

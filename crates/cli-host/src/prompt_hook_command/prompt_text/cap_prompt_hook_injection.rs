@@ -1,7 +1,7 @@
 //! `cap_prompt_hook_injection`: the fork's `capPromptHookInjection`.
 
-/// The notice a truncated injection ends with: the rest is one `codegraph_explore` call away.
-const TRUNCATED_NOTICE: &str = "\n…(truncated; call codegraph_explore for the rest)";
+/// The notice a truncated injection ends with: the rest is one `explore` call away.
+const TRUNCATED_NOTICE: &str = "\n…(truncated; call explore for the rest)";
 
 /// `text` as it is when it is at most `max` UTF-16 units long (JavaScript's `length`); otherwise its first `max`
 /// units followed by the truncation notice. A cut that would split a surrogate pair cuts before the pair, where

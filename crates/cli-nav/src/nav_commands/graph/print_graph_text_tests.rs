@@ -90,7 +90,7 @@ fn callees_show_declaration_even_when_edges_have_sites() {
 
 #[test]
 fn no_results_for_one_definition_is_an_info_line() {
-    // Both say where they looked (SPEC-codegraph-server rule 47).
+    // Both say where they looked (SPEC-ting-server rule 47).
     let rows = [
         ("callees", "\nCallees of \"t\" (0):\n\nfunction t (typescript) — t.ts:1\nℹ No callees found in the index for \"t\"\n"),
         ("callers", "\nCallers of \"t\" (0):\n\nfunction t (typescript) — t.ts:1\nℹ No callers found in the index for \"t\"\n"),

@@ -1,5 +1,5 @@
 //! Registered tools honor a CLI-chosen index rather than selecting another root. The worktree notice is skipped on it,
-//! but `codegraph_status` still prints its own worktree warning.
+//! but `status` still prints its own worktree warning.
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -143,7 +143,7 @@ fn zit_answer_call_answers_from_the_cli_root_with_no_worktree_notice() {
         (Form::CliRoot, "cli.ts", "main.ts", false),
     ] {
         let text = answer(
-            "codegraph_files",
+            "files",
             form,
             &linked,
             &main,
@@ -168,7 +168,7 @@ fn zit_status_keeps_its_worktree_warning_on_a_cli_root() {
     let main = tmp.join("main");
     let linked = linked_worktree(&main);
     let ordinary = answer(
-        "codegraph_status",
+        "status",
         Form::Session,
         &linked,
         &main,
@@ -176,7 +176,7 @@ fn zit_status_keeps_its_worktree_warning_on_a_cli_root() {
         json!({}),
     );
     let cli = answer(
-        "codegraph_status",
+        "status",
         Form::CliRoot,
         &linked,
         &main,
@@ -224,7 +224,7 @@ fn zit_grep_answers_from_the_cli_root() {
         (Form::CliRoot, "root.ts", "inner.ts"),
     ] {
         let text = answer(
-            "codegraph_grep",
+            "grep",
             form,
             &root.join("sub/deep/missing"),
             &root,

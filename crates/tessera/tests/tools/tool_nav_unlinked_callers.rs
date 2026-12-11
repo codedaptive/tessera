@@ -1,4 +1,4 @@
-//! `codegraph_callers` over references the resolver could not link: a small Rust crate in the shape of ripgrep's
+//! `callers` over references the resolver could not link: a small Rust crate in the shape of ripgrep's
 //! globset (`use self::Strategy::*;` and match arms `Literal(ref s) => s.is_match(x)`), indexed by sync's
 //! `index_repo`. Its `s.is_match` calls end as failed references, so the callers answer names them in a note; a
 //! failed read of those references fails the call.
@@ -76,7 +76,7 @@ fn rit_unlinked_callers_fixture_leaves_failed_is_match_references() {
 
 #[test]
 fn rit_unlinked_callers_note_follows_several_definitions_without_callers() {
-    let text = shared_repo().text("codegraph_callers", json!({"symbol": "is_match"}));
+    let text = shared_repo().text("callers", json!({"symbol": "is_match"}));
     assert_eq!(
         text,
         "**Callers of is_match — 3 distinct definitions (narrow with `file`)**\n\
@@ -102,7 +102,7 @@ fn rit_unlinked_callers_note_follows_several_definitions_without_callers() {
 #[test]
 fn rit_unlinked_callers_note_follows_a_single_definition_without_callers() {
     let text = shared_repo().text(
-        "codegraph_callers",
+        "callers",
         json!({"symbol": "LiteralStrategy::is_match"}),
     );
     assert_eq!(
@@ -144,7 +144,7 @@ fn rit_unlinked_callers_note_lists_exact_name_references_once() {
         let conn = rusqlite::Connection::open(database_path(repo.root())).unwrap();
         assert_eq!(conn.execute(update, []).unwrap(), 1, "{label}");
         let text = repo.text(
-            "codegraph_callers",
+            "callers",
             json!({"symbol": "LiteralStrategy::is_match"}),
         );
         if text != expected {
@@ -156,13 +156,13 @@ fn rit_unlinked_callers_note_lists_exact_name_references_once() {
 
 #[test]
 fn rit_unlinked_callers_no_note_without_failed_references_of_the_name() {
-    let text = shared_repo().text("codegraph_callers", json!({"symbol": "lonely"}));
+    let text = shared_repo().text("callers", json!({"symbol": "lonely"}));
     assert_eq!(text, "No callers found in the index for \"lonely\"\n\nComplete.\nIndex: no revision write 1");
 }
 
 #[test]
 fn rit_unlinked_callers_callees_carry_no_note() {
-    let text = shared_repo().text("codegraph_callees", json!({"symbol": "is_match"}));
+    let text = shared_repo().text("callees", json!({"symbol": "is_match"}));
     assert_eq!(
         text,
         "**Callees of is_match — 3 distinct definitions (narrow with `file`)**\n\
@@ -190,12 +190,12 @@ fn rit_unlinked_callers_a_failed_read_of_the_references_fails_the_call() {
         .unwrap();
     assert_eq!(changed, 3);
     let result = repo.call(
-        "codegraph_callers",
+        "callers",
         json!({"symbol": "LiteralStrategy::is_match"}),
     );
     let text = &result.content[0].text;
     assert!(result.is_error, "{text}");
     assert!(text.starts_with("Error: Tool execution failed: "), "{text}");
-    let other = repo.text("codegraph_callers", json!({"symbol": "lonely"}));
+    let other = repo.text("callers", json!({"symbol": "lonely"}));
     assert_eq!(other, "No callers found in the index for \"lonely\"\n\nComplete.\nIndex: no revision write 1");
 }

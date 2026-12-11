@@ -12,7 +12,7 @@ use std::path::Path;
 /// machine server answer (`AffectedCliCommand`, server spec rule 39) with the words and that text, from the
 /// nearest initialized index at or above the start, `--path` resolved against `cwd` (`nav_start`); the server's
 /// stdout and stderr are printed as they are. Exit 1 for an uninitialized project (the server finds no
-/// initialized index at or above the start), a failure to read `input`, a server that cannot be
+/// initialized index at or above the start; during a first build it answers the building note instead, exit 0), a failure to read `input`, a server that cannot be
 /// reached or asked, or any failure the server reports; otherwise the server's exit status.
 pub fn affected_command(
     args: &[String],

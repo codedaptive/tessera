@@ -34,6 +34,9 @@ fn item_json(item: &ManifestItem) -> Value {
     if let Some(command) = &item.command {
         object.insert("command".into(), command.clone().into());
     }
+    if let Some(url) = &item.url {
+        object.insert("url".into(), url.clone().into());
+    }
     if item.created_file {
         object.insert("created_file".into(), true.into());
     }

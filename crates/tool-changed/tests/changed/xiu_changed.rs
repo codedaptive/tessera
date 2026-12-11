@@ -64,7 +64,7 @@ impl FreshSync for WritingFreshSync {
 fn changed_tool() -> ChangedTool {
     ChangedTool {
         project: ProjectTool {
-            name: "codegraph_changed",
+            name: "changed",
             definition: changed_definition,
             answer: handle_changed,
             worktree_notice: false,
@@ -103,7 +103,7 @@ fn zit_changed_json_answers() {
             }),
             json!({"accepted": ["src/a.rs"], "refused": [
                 {"path": "../outside.rs", "reason": "This path is outside the project's folder."},
-                {"path": "image.png", "reason": "Tessera does not index this kind of file."},
+                {"path": "image.png", "reason": "Ting does not index this kind of file."},
                 {"path": "ignored.rs", "reason": "The project's ignore rules leave this path out of the index."}
             ], "changed": 1, "indexState": state.clone()}),
         ),
@@ -165,9 +165,9 @@ fn zit_changed_plain_text_answers() {
     let repo = IndexedRepo::new("xiu-changed-text", &[("src/a.rs", "fn a() {}\n")]);
     for (name, result, expected) in [
         ("bare", None,
-            "No builder runs for this session, so Tessera cannot re-read these paths; nothing was accepted. Ask again through the server."),
+            "No builder runs for this session, so Ting cannot re-read these paths; nothing was accepted. Ask again through the server."),
         ("no builder", Some(Err(FreshSyncError::NoBuilder)),
-            "No builder runs for this session, so Tessera cannot re-read these paths; nothing was accepted. Ask again through the server."),
+            "No builder runs for this session, so Ting cannot re-read these paths; nothing was accepted. Ask again through the server."),
         ("failed", Some(Err(FreshSyncError::Failed("builder down".into()))),
             "The builder could not re-read these paths (builder down); nothing was accepted. Ask again."),
     ] {
@@ -210,7 +210,7 @@ fn zit_changed_index_state() {
             "changed": 0, "indexState": [{"folder": root, "revision": null, "writes": 1}],
         }), false),
         ("no builder", None, |_| json!(
-            "No builder runs for this session, so Tessera cannot re-read these paths; nothing was accepted. Ask again through the server."
+            "No builder runs for this session, so Ting cannot re-read these paths; nothing was accepted. Ask again through the server."
         ), false),
     ];
     for (name, sync, expected, stale_last) in rows {

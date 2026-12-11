@@ -1,4 +1,4 @@
-//! `search_hits`: the ranked hits of an unfocused `codegraph_search`.
+//! `search_hits`: the ranked hits of an unfocused `search`.
 
 use super::scoped_search_hits;
 use ::tool_support::project::IndexedProject;

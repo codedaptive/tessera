@@ -17,22 +17,22 @@ mod integration {
                 ..Default::default()
             })
             .unwrap();
-        let mut index = build_name_substring_index(&store).unwrap().unwrap();
+        let index = build_name_substring_index(&store).unwrap().unwrap();
         let reads = record_reads(&store);
         let kinds = vec!["function".to_string()];
         assert_eq!(
-            name_substring_scan_order(&store, &mut index, &kinds).unwrap(),
+            name_substring_scan_order(&store, &index, &kinds).unwrap(),
             Some(true)
         );
         assert_eq!(
-            name_substring_scan_order(&store, &mut index, &kinds).unwrap(),
+            name_substring_scan_order(&store, &index, &kinds).unwrap(),
             Some(true)
         );
         assert_eq!(reads.lock().unwrap().len(), 1);
         assert_eq!(reads.lock().unwrap()[0].1, ["id", "updated_at"]);
-        index.orders.insert(kinds.clone(), None);
+        index.orders.lock().unwrap().insert(kinds.clone(), None);
         assert_eq!(
-            name_substring_scan_order(&store, &mut index, &kinds).unwrap(),
+            name_substring_scan_order(&store, &index, &kinds).unwrap(),
             None
         );
         assert_eq!(reads.lock().unwrap().len(), 1);

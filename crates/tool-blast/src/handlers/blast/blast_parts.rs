@@ -1,4 +1,4 @@
-//! `blast_parts`: the parts of a `codegraph_blast` answer, read in one state of the index.
+//! `blast_parts`: the parts of a `blast` answer, read in one state of the index.
 //! No sibling test: it reads a real store. The blast rows of crates/tessera/tests/tools/tool_index_state_all.rs
 //! (`zit_index_state_blast_answers`) prove it.
 

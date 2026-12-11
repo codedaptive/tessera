@@ -13,7 +13,7 @@ pub(super) struct SyncScope {
     pub(super) scanned: Option<Vec<String>>,
     /// A whole-tree reconcile (git state is recorded as a full write) rather than named paths.
     pub(super) full: bool,
-    /// The not-indexed counts (`not_indexed_pairs`, server spec rule 46): `Some` for a whole-tree walk, the pairs from
-    /// its scan, which its finish writes; `None` for named paths, which leave the stored counts.
-    pub(super) not_indexed: Option<[(&'static str, String); 2]>,
+    /// The three not-indexed counts (`not_indexed_pairs`, server spec rule 46): `Some` for a whole-tree walk, the pairs
+    /// from its scan, which its finish writes; `None` for named paths, which leave the stored counts.
+    pub(super) not_indexed: Option<[(&'static str, String); 3]>,
 }

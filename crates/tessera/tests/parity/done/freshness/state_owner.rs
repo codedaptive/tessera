@@ -1,4 +1,4 @@
-//! Where the product prints, or leaves out, an answer's state lines (SPEC-codegraph-server rule 53), read from the
+//! Where the product prints, or leaves out, an answer's state lines (SPEC-ting-server rule 53), read from the
 //! develop source the check runs against. A table with no logic of its own has no sibling test.
 
 /// The owning zone and file:line that print the state of the answer `answer` (`<tool>/<id>`) in its form (`json`).

@@ -25,7 +25,7 @@ pub(super) fn server(root: &Path) -> Server {
 
 /// Returns (parsed JSON, text) of one Xiu command after checking the CLI JSON equals the MCP tool's (masked), the text
 /// has no `Stale:` line, and the text ends with one `Index: <revision> write <writes>` line per JSON `indexState`
-/// entry (`no revision` when the revision is null or empty; SPEC-codegraph-server rule 53).
+/// entry (`no revision` when the revision is null or empty; SPEC-ting-server rule 53).
 pub(super) fn answers(
     server: &Server,
     root: &Path,
@@ -132,7 +132,7 @@ fn references(symbol: &str, found: bool) {
     let (value, text) = answers(
         &server,
         root,
-        "codegraph_references",
+        "references",
         json!({"symbol": symbol}),
         &["references", symbol],
     );
@@ -171,7 +171,7 @@ fn reachable(symbol: &str, found: bool) {
     let (value, text) = answers(
         &server,
         root,
-        "codegraph_reachable",
+        "reachable",
         json!({"symbol": symbol}),
         &["reachable", symbol],
     );
@@ -202,7 +202,7 @@ fn orphaned_by(symbol: &str, found: bool) {
     let (value, text) = answers(
         &server,
         root,
-        "codegraph_orphaned_by",
+        "orphaned_by",
         json!({"symbols": [symbol]}),
         &["orphaned-by", symbol],
     );

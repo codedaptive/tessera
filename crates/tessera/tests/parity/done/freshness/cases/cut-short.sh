@@ -1,5 +1,5 @@
 #!/bin/sh
-# Done 15 case: a build cut short (SPEC-codegraph-server rule 56). A cold build (tool index) of a corpus clone starts
+# Done 15 case: a build cut short (SPEC-ting-server rule 56). A cold build (tool index) of a corpus clone starts
 # in the background; once it is writing (its index database holds more than 1 MiB) every Tessera process of this run
 # is killed with SIGKILL, each one first proved this run's (run_pids: TESSERA_BIN with this run's state dir in its
 # environment). Then callers is asked, MCP text and CLI JSON. judge_cut_short reads them.
@@ -17,7 +17,7 @@ SIDE=tessera
 . "$PARITY_DIR/done/freshness/cases/case_lib.sh"
 case_start "$1" "$2" cut-short repo
 fact head "$(git -C "$repo" rev-parse HEAD)"
-db="$repo/.codegraph/$(tool db-name)"
+db="$repo/$(tool index-folder)/$(tool db-name)"
 # writing: the database exists and is past 1 MiB, so the build has begun writing rows.
 writing() { [ -f "$db" ] && [ "$(wc -c <"$db")" -gt 1048576 ]; }
 none_alive() { for _p in $pids; do kill -0 "$_p" 2>/dev/null && return 1; done; return 0; }

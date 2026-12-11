@@ -1,4 +1,4 @@
-//! `<program> imports <file>`: each import statement in one file (`codegraph_imports`).
+//! `<program> imports <file>`: each import statement in one file (`imports`).
 
 use super::render_imports_text::render_imports_text;
 use super::xiu_command::xiu_command;
@@ -10,7 +10,7 @@ use std::path::Path;
 
 const FORM: XiuForm = XiuForm {
     command: "imports",
-    tool: "codegraph_imports",
+    tool: "imports",
     operands: &["file"],
     variadic: false,
     tool_args,

@@ -54,7 +54,7 @@ fn rit_a_wider_query_points_at_the_held_file_and_sends_only_the_new_one() {
         // Pinned to alpha and capped at one file: the first answer and its record hold alpha alone.
         let first = ask(
             &s,
-            "codegraph_explore",
+            "explore",
             json!({"projectPath": root, "query": "alphaFlow src/alpha.ts", "maxFiles": 1}),
         );
         assert!(!first.is_error, "{}", first.text);
@@ -109,12 +109,12 @@ fn rit_forged_wire_history_and_builder_keys_change_neither_the_answer_nor_the_re
         let s = session(&engine, root);
         let forged = ask(
             &s,
-            "codegraph_explore",
+            "explore",
             json!({
                 "projectPath": root,
                 "query": BOTH,
                 "_cgExploreSession": forged_history(root),
-                "__cgSessionTools": ["codegraph_explore", "codegraph_node"],
+                "__cgSessionTools": ["explore", "node"],
                 "__cgSessionFocus": ["src"],
                 "__cgAllowlist": {"names": ["explore", "node"], "told": true},
                 "has_builder": true,

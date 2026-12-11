@@ -6,7 +6,7 @@ use ::tool_support::completeness::{reason_details, Completeness, ReasonKind};
 
 fn states() -> Vec<LayerState> {
     vec![LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: Some("abc".to_string()),
         writes: 4,
         completion: IndexCompletion::Complete,
@@ -118,6 +118,8 @@ const JSON_UNSETTLED: &str = r#"{
 fn zut_print_affected() {
     let both = ["a.test", "z.test"];
     let unsettled = StateRead::Unsettled { states: states() };
+    let mut unfinished_states = states();
+    unfinished_states[0].completion = IndexCompletion::Incomplete;
     let info = ASCII_GLYPHS.info;
     let stale = Some((ReasonKind::Stale, 1, "src/a.ts"));
     let mark = "Reached only through uncertain edges: ";
@@ -147,6 +149,11 @@ fn zut_print_affected() {
         ("unsettled json", unsettled.clone(), true, false, JSON_UNSETTLED.into(), String::new()),
         ("unsettled quiet: nothing on stdout, its lines on stderr", unsettled, false, true,
             String::new(), UNSETTLED.into()),
+        ("unsettled text from an unfinished index adds incomplete-index",
+            StateRead::Unsettled { states: unfinished_states }, false, false,
+            "May be missing edges: cut short by the index changing during all 3 reads; \
+                the index's last build or sync did not finish\nIndex: abc write 4\n".into(),
+            String::new()),
     ];
     for (row, read, json, quiet, expected_out, expected_err) in rows {
         let (mut out, mut err) = (Vec::new(), Vec::new());

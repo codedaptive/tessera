@@ -17,7 +17,7 @@ pub(super) fn layer(db: &str, revision: Option<&str>, writes: u64) -> LayerState
 
 pub(super) fn facts() -> StatusFacts {
     StatusFacts {
-        project_path: "/repo".into(), index_path: "/repo/.codegraph".into(),
+        project_path: "/repo".into(), index_path: "/repo/.ccting".into(),
         files: 2, nodes: 3, edges: 4, pending_refs: 0,
         db_bytes: 1_048_576, wal_bytes: 0, wal_heal_threshold: 2_097_152,
         last_indexed_ms: None,
@@ -26,7 +26,7 @@ pub(super) fn facts() -> StatusFacts {
         changes: PendingChangeCounts::default(), search_sidecar: true,
         rebuild_in_progress: false, mismatch: None, current_extraction_version: 28,
         version: "1.6.2".into(),
-        layer_states: vec![layer("/repo/.codegraph/codegraph.db", Some("abc"), 4)],
+        layer_states: vec![layer("/repo/.ccting/ccting.db", Some("abc"), 4)],
         ..Default::default()
     }
 }
@@ -56,7 +56,7 @@ fn rit_golden_statistics_have_literal_fork_lines() {
         ("swift".into(), 1934), ("xml".into(), 1), ("yaml".into(), 12),
     ];
     assert_eq!(render(&f), concat!(
-        "\nCodeGraph Status\n\nProject: <RUN>/repo\n\nIndex Statistics:\n",
+        "\nTing Status\n\nProject: <RUN>/repo\n\nIndex Statistics:\n",
         "  Files:     2,853\n  Nodes:     71,913\n  Edges:     235,726\n",
         "  DB Size:   1.00 MB\n  Backend:   PersistenceKit (SQLite) — full WAL + search sidecar\n",
         "  Journal:   wal\n\nNodes by Kind:\n",
@@ -84,7 +84,7 @@ fn oversized_wal_requires_exceeding_both_database_and_threshold() {
         f.db_bytes = db; f.wal_heal_threshold = threshold; f.wal_bytes = wal;
         let out = render(&f);
         assert!(out.contains("  WAL Size:  "), "{out}");
-        assert_eq!(out.contains(&format!("⚠ The write-ahead log is larger than the database — killed sessions left it behind. The next \"{PROGRAM_NAME} sync\" reclaims it; if it persists after that, another live CodeGraph process is holding it.\n")), warns, "{out}");
+        assert_eq!(out.contains(&format!("⚠ The write-ahead log is larger than the database — killed sessions left it behind. The next \"{PROGRAM_NAME} sync\" reclaims it; if it persists after that, another live Ting process is holding it.\n")), warns, "{out}");
     }
 }
 
@@ -100,7 +100,7 @@ fn rit_server_cli_status_ansi_colours_titles_project_backend_journal_and_wal() {
         let mut out = Vec::new();
         render_status_text(&f, &g, &mut out).unwrap();
         let out = String::from_utf8(out).unwrap();
-        assert!(out.contains("\n\x1b[1mCodeGraph Status\x1b[0m\n\n\x1b[36mProject:\x1b[0m /repo\n"), "{out:?}");
+        assert!(out.contains("\n\x1b[1mTing Status\x1b[0m\n\n\x1b[36mProject:\x1b[0m /repo\n"), "{out:?}");
         assert!(out.contains("\x1b[1mIndex Statistics:\x1b[0m\n"), "{out:?}");
         assert!(out.contains(wal_line), "{out:?}");
         assert!(out.contains("  Backend:   \x1b[32mPersistenceKit (SQLite) — full WAL + search sidecar\x1b[0m\n"), "{out:?}");
@@ -146,14 +146,14 @@ fn pending_changes_show_nonzero_unformatted_counts_and_sync_advice() {
 #[test]
 fn zero_changes_show_up_to_date_and_the_index_lines_end_the_report() {
     for (name, states, end) in [
-        ("one layer", vec![layer("/repo/.codegraph/codegraph.db", Some("abc"), 4)], "\n\nIndex: abc write 4\n"),
+        ("one layer", vec![layer("/repo/.ccting/ccting.db", Some("abc"), 4)], "\n\nIndex: abc write 4\n"),
         (
             "two layers, top first",
-            vec![layer("/wt/.codegraph/codegraph.db", Some("def"), 2), layer("/repo/.codegraph/codegraph.db", Some("abc"), 7)],
+            vec![layer("/wt/.ccting/ccting.db", Some("def"), 2), layer("/repo/.ccting/ccting.db", Some("abc"), 7)],
             "\n\nIndex: def write 2\nIndex: abc write 7\n",
         ),
-        ("empty revision", vec![layer("/repo/.codegraph/codegraph.db", Some(""), 0)], "\n\nIndex: no revision write 0\n"),
-        ("no revision", vec![layer("/repo/.codegraph/codegraph.db", None, 3)], "\n\nIndex: no revision write 3\n"),
+        ("empty revision", vec![layer("/repo/.ccting/ccting.db", Some(""), 0)], "\n\nIndex: no revision write 0\n"),
+        ("no revision", vec![layer("/repo/.ccting/ccting.db", None, 3)], "\n\nIndex: no revision write 3\n"),
     ] {
         let mut f = facts();
         f.layer_states = states;
@@ -178,7 +178,7 @@ fn rit_mismatch_warns_which_worktree_owns_the_index() {
     let mut f = facts();
     f.mismatch = Some(repo_state::WorktreeIndexMismatch { worktree_root: "/work".into(), index_root: "/repo".into() });
     assert!(render(&f).contains(&format!(concat!(
-        "⚠ This CodeGraph index belongs to a different git working tree.\n",
+        "⚠ This Ting index belongs to a different git working tree.\n",
         "  Running in: /work\n  Index from: /repo\n",
         "Results reflect that tree's code (often a different branch), not this worktree — symbols changed only here ",
         "are missing. Run \"{} init -i\" in this worktree for a worktree-local index.\n"

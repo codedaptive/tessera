@@ -90,7 +90,7 @@ fn run_case(case: &str) {
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
     let registry = tool_registry();
-    let tool = if symbol_tool { "codegraph_symbol" } else { "codegraph_node" };
+    let tool = if symbol_tool { "symbol" } else { "node" };
     let result = registry.get(tool).unwrap().call_in_session(&call, &session).unwrap();
     let text = &result.content[0].text;
     assert!(!result.is_error, "{case}: {text}");
@@ -187,7 +187,7 @@ pub(super) fn run_guidance(tool: &str) {
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
     let registry = tool_registry();
-    let result = registry.get(&format!("codegraph_{tool}")).unwrap().call_in_session(&call, &session).unwrap();
+    let result = registry.get(tool).unwrap().call_in_session(&call, &session).unwrap();
     let text = &result.content[0].text;
     assert!(!result.is_error, "{tool}: {text}");
     assert_eq!(*sync.calls.lock().unwrap(), [overlay.root.clone()], "{tool}: {text}");

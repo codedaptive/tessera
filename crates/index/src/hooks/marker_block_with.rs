@@ -3,18 +3,18 @@
 use super::hook_markers::{MARKER_BEGIN, MARKER_END, ROOT_PREFIX};
 use ::shared::PROGRAM_NAME;
 
-/// The fork's `markerBlock`, word for word except for the program it names: the `command -v` and `sync` lines git
-/// runs later name `run_later`, and the uninit hint a person reads names `PROGRAM_NAME`. Runs `<run_later> sync
+/// The fork's `markerBlock`, word for word except for the program it names and Ting's own markers and wording: the
+/// `command -v` and `sync` lines git runs later name `run_later`, and the uninit hint a person reads names
+/// `PROGRAM_NAME`. Runs `<run_later> sync
 /// <root>` in the background so it never blocks git, guarded by `command -v` so it does nothing when the CLI is not on
 /// `PATH`. Git runs hooks from the top of the work tree, so the block names its root: a sub-project's index would
-/// otherwise never be found. The begin and end markers keep the fork's text, so a block the fork installed is still
-/// found and replaced.
+/// otherwise never be found. The markers are Ting's own, so a block CodeGraph installed is never matched or removed.
 pub(super) fn marker_block_with(root: &str, run_later: &str) -> String {
     [
         MARKER_BEGIN.to_string(),
-        "# Keeps the CodeGraph index fresh while the live file watcher is off".into(),
+        "# Keeps the Ting index fresh while the live file watcher is off".into(),
         "# (e.g. WSL2 /mnt drives). Runs in the background so it never blocks git.".into(),
-        format!("# Managed by codegraph; remove with `{PROGRAM_NAME} uninit` or delete this block."),
+        format!("# Managed by {PROGRAM_NAME}; remove with `{PROGRAM_NAME} uninit` or delete this block."),
         format!("{ROOT_PREFIX}{root}"),
         format!("if command -v {run_later} >/dev/null 2>&1; then"),
         format!("  ( {run_later} sync {} >/dev/null 2>&1 & ) >/dev/null 2>&1", shell_quote(root)),

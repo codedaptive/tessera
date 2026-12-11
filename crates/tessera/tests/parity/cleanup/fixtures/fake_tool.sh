@@ -13,7 +13,8 @@
 # closes it; otherwise it prints nothing. Each call appends the PARITY_IDLE_MS it saw to $FAKE_DIR/idle.log.
 # FAKE_INDEX_SNAPSHOT (set to any value): before index creates .codegraph, append `index <repo>`, `files:`,
 # `status:` and `sparse:` lines with their output to $FAKE_DIR/index-snapshot.log; files exclude .git and are sorted.
-# cli (the tool's own CLI, unmapped) prints `{}`, a fake answer, and exits 0.
+# cli (the tool's own CLI, unmapped) prints `{}`, a fake answer, and exits 0. The index lives as the fork's does:
+# index-folder answers .codegraph and db-name codegraph.db.
 set -u
 verb=$2
 shift 2
@@ -36,6 +37,7 @@ state_log() {
 case "$verb" in
   version) echo "fake 0" ;;
   db-name) echo codegraph.db ;;
+  index-folder) echo .codegraph ;;
   index)
     if [ "${FAKE_INDEX_SNAPSHOT+x}" = x ]; then
       {

@@ -1,5 +1,5 @@
 //! The state members a graph answer's JSON ends with: `completeness` only when given, `indexState`,
-//! and `staleFiles` only when some used file is stale (SPEC-codegraph-server rules 45 and 53).
+//! and `staleFiles` only when some used file is stale (SPEC-ting-server rules 45 and 53).
 
 use super::state_members;
 use ::store::{IndexCompletion, LayerId, LayerState};
@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 #[test]
 fn zut_state_members() {
     let states = [LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: Some("abc".into()),
         writes: 3,
         completion: IndexCompletion::Complete,

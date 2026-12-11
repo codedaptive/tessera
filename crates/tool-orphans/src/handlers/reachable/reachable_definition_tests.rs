@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 fn zut_reachable_definition() {
     let definition = reachable_definition();
     for (name, pointer, expected) in [
-        ("name", "/name", json!("codegraph_reachable")),
+        ("name", "/name", json!("reachable")),
         ("required", "/inputSchema/required", json!(["symbol"])),
         ("symbol property", "/inputSchema/properties/symbol/type", json!("string")),
         ("format enum", "/inputSchema/properties/format/enum", json!(["json"])),

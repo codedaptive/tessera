@@ -1,4 +1,4 @@
-//! The tool of Xiu's B1 `codegraph_references` (server spec rule 59): its definition, its answer read from one state
+//! The tool of Xiu's B1 `references` (server spec rule 59): its definition, its answer read from one state
 //! of the index, and the tool that serves it.
 
 mod answer_references;

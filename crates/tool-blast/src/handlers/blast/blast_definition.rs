@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 /// module, as the renderer lists them (fork render.ts `MAX_TEXT_SYMBOLS`); the fork's says per directory area.
 pub fn blast_definition() -> Value {
     json!({
-        "name": "codegraph_blast",
+        "name": "blast",
         "description": concat!(
             "Blast radius of a diff: which symbols and files depend on the lines changed since a base git ref ",
             "(or, with no base, the uncommitted changes against HEAD, or the last commit when the tree is clean), ",

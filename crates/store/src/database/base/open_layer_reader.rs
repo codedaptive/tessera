@@ -1,6 +1,7 @@
 //! `Store::open_layer_reader`: the reader open, for an index or for an overlay's own file.
 
 use std::path::Path;
+use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};
 
 use persistence_kit::{SqliteStorage, Storage};
@@ -36,8 +37,8 @@ impl Store {
     ///   kind read is the retryable `StoreError::Kit`; any other failed kind read is returned at
     ///   `STORE_SCHEMA_VERSION` and ignored at another version, which the next check refuses;
     /// - then a version other than `STORE_SCHEMA_VERSION` is `StoreError::SchemaVersion`: 0 when no store version
-    ///   could be read (not a Tessera index, or unreadable), lower for one the builder has not migrated yet, higher
-    ///   for one a newer Tessera wrote.
+    ///   could be read (not a Ting index, or unreadable), lower for one the builder has not migrated yet, higher
+    ///   for one a newer Ting wrote.
     pub(in crate::database) fn open_layer_reader(path: &Path, overlay: bool) -> Result<Store, StoreError> {
         if !path.is_file() {
             return Err(StoreError::NoIndex {
@@ -75,6 +76,7 @@ impl Store {
             writable: false,
             dominant_file_memo: Mutex::new(None),
             name_substring_memo: Mutex::new(None),
+            memo_generation: AtomicU64::new(0),
             busy_timeout_secs: READER_BUSY_TIMEOUT_SECS,
             wal_heal: WalHealThread::idle(),
             layer: None,

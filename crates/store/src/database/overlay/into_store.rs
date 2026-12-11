@@ -1,5 +1,6 @@
 //! `LayeredStore::into_store`: the overlay write handle, a `Store` that answers for the whole stack.
 
+use std::sync::atomic::AtomicU64;
 use std::sync::Mutex;
 
 use super::layered_store::LayeredStore;
@@ -35,6 +36,7 @@ impl LayeredStore {
             writable: overlay.writable,
             dominant_file_memo: Mutex::new(None),
             name_substring_memo: Mutex::new(None),
+            memo_generation: AtomicU64::new(0),
             busy_timeout_secs: overlay.busy_timeout_secs,
             wal_heal: WalHealThread::idle(),
             layer: Some(Box::new(self)),

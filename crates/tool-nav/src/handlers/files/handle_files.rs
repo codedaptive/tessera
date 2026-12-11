@@ -1,4 +1,4 @@
-//! `handle_files`: answer `codegraph_files`.
+//! `handle_files`: answer `files`.
 
 use serde_json::{Map, Value};
 

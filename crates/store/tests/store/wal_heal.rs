@@ -1,6 +1,6 @@
 //! The WAL heal at open: a writer open shrinks a killed session's oversized WAL; a reader open leaves the WAL
 //! and the main database file as they were. Each case runs its opens in a child of this test binary, so
-//! `CODEGRAPH_WAL_HEAL_MB` (read once per process) is set for that child alone.
+//! `CCTING_WAL_HEAL_MB` (read once per process) is set for that child alone.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -44,8 +44,8 @@ pub(crate) fn run_child(name: &str, configure: impl FnOnce(&mut Command)) -> Str
 #[test]
 fn grow_wal_child() {
     let (Some(path), Some(target)) = (
-        std::env::var_os("TESSERA_WAL_GROW_PATH"),
-        std::env::var("TESSERA_WAL_GROW_TARGET").ok(),
+        std::env::var_os("CCTING_WAL_GROW_PATH"),
+        std::env::var("CCTING_WAL_GROW_TARGET").ok(),
     ) else {
         return;
     };
@@ -73,13 +73,13 @@ fn grow_wal_child() {
     std::process::exit(0);
 }
 
-/// Opens the store as `TESSERA_WAL_OPEN_AS` with an idle connection held, so no close is the last one (which would
+/// Opens the store as `CCTING_WAL_OPEN_AS` with an idle connection held, so no close is the last one (which would
 /// checkpoint and delete the WAL itself), then checks the files while that connection is still open.
 #[test]
 fn open_with_idle_connection_child() {
     let (Some(path), Ok(open_as)) = (
-        std::env::var_os("TESSERA_WAL_OPEN_PATH"),
-        std::env::var("TESSERA_WAL_OPEN_AS"),
+        std::env::var_os("CCTING_WAL_OPEN_PATH"),
+        std::env::var("CCTING_WAL_OPEN_AS"),
     ) else {
         return;
     };
@@ -132,8 +132,8 @@ fn oversized_store(label: &str) -> (TempDir, PathBuf) {
     // The child exits without the harness's summary, so the WAL size below is the proof it ran.
     run_child(GROW_CHILD, |child| {
         child
-            .env("TESSERA_WAL_GROW_PATH", &path)
-            .env("TESSERA_WAL_GROW_TARGET", (MIB + MIB / 4).to_string());
+            .env("CCTING_WAL_GROW_PATH", &path)
+            .env("CCTING_WAL_GROW_TARGET", (MIB + MIB / 4).to_string());
     });
     assert!(wal_len(&path) > MIB, "the killed writer left {} bytes", wal_len(&path));
     (dir, path)
@@ -142,9 +142,9 @@ fn oversized_store(label: &str) -> (TempDir, PathBuf) {
 fn open_in_child(path: &Path, open_as: &str) {
     let stdout = run_child(OPEN_CHILD, |child| {
         child
-            .env("TESSERA_WAL_OPEN_PATH", path)
-            .env("TESSERA_WAL_OPEN_AS", open_as)
-            .env("CODEGRAPH_WAL_HEAL_MB", "1");
+            .env("CCTING_WAL_OPEN_PATH", path)
+            .env("CCTING_WAL_OPEN_AS", open_as)
+            .env("CCTING_WAL_HEAL_MB", "1");
     });
     assert!(
         stdout.contains("1 passed"),

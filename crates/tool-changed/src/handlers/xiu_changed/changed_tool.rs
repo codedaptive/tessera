@@ -1,4 +1,4 @@
-//! `ChangedTool`: the server's `codegraph_changed` tool (Xiu's A4).
+//! `ChangedTool`: the server's `changed` tool (Xiu's A4).
 
 use ::tool_support::registry::ProjectTool;
 

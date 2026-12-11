@@ -8,6 +8,7 @@ use std::os::unix::fs::PermissionsExt;
 
 use ::builder::{EnsureOutcome, InitAnswer};
 use ::builder_process::BuilderClient;
+use ::store::location::{DEFAULT_INDEX_DIR, GITIGNORE_CONTENT};
 use ::store::{location::database_path, Store};
 use ::watch_sync::WatchSyncError;
 
@@ -56,11 +57,9 @@ fn zit_init_makes_the_folder_and_its_gitignore() {
     let guard = client(&tree.root.join("state"));
     assert!(matches!(guard.client.as_ref().unwrap().init(&repo.to_string_lossy()).unwrap(), InitAnswer::Built { .. }));
 
-    let folder = repo.join(".codegraph");
+    let folder = repo.join(DEFAULT_INDEX_DIR);
     assert!(folder.is_dir());
-    let ignore = std::fs::read_to_string(folder.join(".gitignore")).unwrap();
-    assert!(ignore.lines().any(|line| line == "*"));
-    assert!(ignore.lines().any(|line| line == "!.gitignore"));
+    assert_eq!(std::fs::read_to_string(folder.join(".gitignore")).unwrap(), GITIGNORE_CONTENT);
 }
 
 #[test]
@@ -94,7 +93,7 @@ fn zit_init_leaves_a_database_that_is_not_an_index_untouched() {
         let result = std::panic::catch_unwind(|| {
             let tree = temp_tree(&format!("builder-init-{name}"));
             let repo = tree.root.join("repo");
-            let folder = repo.join(".codegraph");
+            let folder = repo.join(DEFAULT_INDEX_DIR);
             let path = database_path(&repo);
             std::fs::create_dir_all(&folder).unwrap();
             std::fs::write(&path, &bytes).unwrap();
@@ -264,7 +263,7 @@ fn zit_remove_index_under_a_held_root_releases_it_and_removes_the_index() {
     assert_eq!(writer_pid(&repo), Some(pid));
 
     assert!(client.remove_index(&root).unwrap());
-    assert!(!repo.join(".codegraph").exists());
+    assert!(!repo.join(DEFAULT_INDEX_DIR).exists());
     assert_ne!(writer_pid(&repo), Some(pid));
     assert!(matches!(client.sync_result(&root), Err(WatchSyncError::NotHeld(_))));
 }
@@ -355,7 +354,7 @@ macro_rules! held_during_build_case {
             }
             let mut options = client_options(&state, LIMIT);
             options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
-            options.envs.push(("CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS".into(), "3600000".into()));
+            options.envs.push(("CCTING_BUILDER_COLD_BUILD_DELAY_MS".into(), "3600000".into()));
             let guard = TestClient::start(options);
             let client = guard.client.as_ref().unwrap();
             let pid = client.pid().unwrap();
@@ -484,7 +483,7 @@ macro_rules! error_log_case {
                 assert_eq!(answer.files_errored, 1);
                 let text = std::fs::read_to_string(&log).unwrap();
                 let (header, body) = text.split_once('\n').unwrap();
-                let stamp = header.strip_prefix("CodeGraph Error Log - ").unwrap();
+                let stamp = header.strip_prefix("Ting Error Log - ").unwrap();
                 assert_eq!(stamp.len(), 24);
                 for (i, byte) in stamp.bytes().enumerate() {
                     match i {

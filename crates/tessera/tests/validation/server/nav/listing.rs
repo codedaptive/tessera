@@ -1,13 +1,14 @@
 //! `node` and `files` end to end through the binary (fork `codegraph.ts` 1872-2090 at `4fdda779`; `cli-node-command.test.ts`,
 //! `cli-no-color.test.ts`): what each prints for the shared fixture, against the owners' answers for the same index.
 
-use super::support::{fixture, language, masked, tessera, with_state, Outcome, Project, ServerStop};
+use super::support::{fixture, language, masked, ccting, with_state, Outcome, Project, ServerStop};
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use ::cli_support::{ASCII_GLYPHS, UNICODE_GLYPHS};
 use ::host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
 use ::shared::test_support::TempDir;
 use ::shared::PROGRAM_NAME;
+use ::store::location::DEFAULT_INDEX_DIR;
 
 fn ok(out: String) -> Outcome {
     Outcome { code: 0, out, err: String::new() }
@@ -169,7 +170,7 @@ fn validation_node_with_neither_name_nor_file_asks_for_one_even_without_an_index
     assert_eq!(p.run(&["node", "-p", &p.repo_text()]), Outcome { code: 1, out: String::new(), err: text.clone() });
     let bare = TempDir::new("cli-nav-bare");
     let server = ServerStop(bare.join("state"));
-    let r = tessera(&bare.path, &server.0, &[], &["node"]);
+    let r = ccting(&bare.path, &server.0, &[], &["node"]);
     assert_eq!(r, Outcome { code: 1, out: String::new(), err: text });
     assert!(!r.err.contains("missing required argument"));
 }
@@ -181,12 +182,12 @@ fn validation_node_and_files_without_an_index_say_so() {
     let path = bare.path.to_str().unwrap();
     let server = ServerStop(bare.join("state"));
     let state = &server.0;
-    let files = tessera(&bare.path, state, &[], &["files"]);
-    let expected = format!("{} CodeGraph not initialized in {path}\n", UNICODE_GLYPHS.err);
+    let files = ccting(&bare.path, state, &[], &["files"]);
+    let expected = format!("{} Ting not initialized in {path}\n", UNICODE_GLYPHS.err);
     assert_eq!(files, Outcome { code: 1, out: String::new(), err: expected });
-    let node = tessera(std::path::Path::new("/"), state, &[], &["node", "util", "-p", path]);
+    let node = ccting(std::path::Path::new("/"), state, &[], &["node", "util", "-p", path]);
     let expected = format!(
-        "{} CodeGraph isn't available here — no .codegraph/ index exists in {path}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable CodeGraph with '{PROGRAM_NAME} init'.)\n",
+        "{} Ting isn't available here — no {DEFAULT_INDEX_DIR}/ index exists in {path}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Ting with '{PROGRAM_NAME} init'.)\n",
         UNICODE_GLYPHS.err
     );
     assert_eq!(node, Outcome { code: 1, out: String::new(), err: expected });
@@ -210,7 +211,7 @@ fn validation_files_prints_the_tree_by_default_directories_first_in_locale_order
     let _slot = process_slot(false);
     assert_eq!(masked(fixture().run(&["files"])), ok_text(full_tree(&UNICODE_GLYPHS)));
     assert_eq!(masked(fixture().run(&["files", "--format", "bogus"])), ok_text(full_tree(&UNICODE_GLYPHS)));
-    let ascii = fixture().run_in(&fixture().repo(), &[("CODEGRAPH_ASCII", "1")], &["files"]);
+    let ascii = fixture().run_in(&fixture().repo(), &[("CCTING_ASCII", "1")], &["files"]);
     assert_eq!(masked(ascii), ok_text(full_tree(&ASCII_GLYPHS)));
 }
 
@@ -275,7 +276,7 @@ fn validation_files_with_nothing_left_after_the_filters_says_so_and_succeeds() {
     let _slot = process_slot(false);
     let info = format!("{} No files found matching the criteria.\n", UNICODE_GLYPHS.info);
     assert_eq!(masked(fixture().run(&["files", "--pattern", "nomatch"])), ok_text(info));
-    // Under `--json` nothing matching is the empty answer (SPEC-codegraph-server rule 53): the empty `files` list, then
+    // Under `--json` nothing matching is the empty answer (SPEC-ting-server rule 53): the empty `files` list, then
     // the index state; the fixture's real index run finished, so no completeness, and nothing listed is stale.
     let empty = fixture().run(&["files", "--filter", "nowhere", "-j"]);
     assert_eq!((empty.code, empty.err.as_str()), (0, ""), "{empty:?}");
@@ -315,7 +316,7 @@ fn validation_files_json_is_every_record_pretty_printed_with_its_errors() {
             )
         })
         .collect();
-    // One object (SPEC-codegraph-server rule 53): the `files` list of the records, then the index state of the
+    // One object (SPEC-ting-server rule 53): the `files` list of the records, then the index state of the
     // fixture's finished index, so no completeness, and no stale file.
     let records_text = format!("{{\n  \"files\": [\n{}\n  ],\n  \"indexState\": ", items.join(",\n"));
     for args in [&["files", "-j"][..], &["files", "--json", "--format", "flat"][..]] {
@@ -393,7 +394,7 @@ fn validation_a_lone_color_flag_is_no_command_and_other_commands_are_unchanged()
 fn without_index(args: &[&str]) -> Outcome {
     let tmp = TempDir::new("cli-nav-help");
     let server = ServerStop(tmp.join("state"));
-    tessera(&tmp.path, &server.0, &[], args)
+    ccting(&tmp.path, &server.0, &[], args)
 }
 
 #[test]
@@ -424,7 +425,7 @@ fn validation_node_help_is_commanders_on_stdout_with_status_zero() {
     let help = format!(
         "Usage: {PROGRAM_NAME} node [options] [name]\n\n\
          One symbol's source + caller/callee trail, or read a file with line numbers +\n\
-         dependents (same output as the codegraph_node MCP tool)\n\nOptions:\n\
+         dependents (same output as the node MCP tool)\n\nOptions:\n\
          \x20 -p, --path <path>  Project path\n\
          \x20 -f, --file <file>  Treat as file mode (or disambiguate a symbol to this file)\n\
          \x20 --offset <number>  File mode: 1-based start line\n\

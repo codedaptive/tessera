@@ -3,7 +3,7 @@ use std::io::Cursor;
 
 /// Set by the test below for the child it spawns: the command clears `GIT_*` variables from its own process,
 /// so it runs only in a child, never in this process, whose environment every test shares.
-const CHILD: &str = "TESSERA_WORKTREE_HOOK_CHILD";
+const CHILD: &str = "CCTING_WORKTREE_HOOK_CHILD";
 
 #[test]
 fn child_clears_its_git_variables_and_prints_nothing_for_a_foreign_payload() {
@@ -26,7 +26,7 @@ fn child_clears_its_git_variables_and_prints_nothing_for_a_foreign_payload() {
     assert!(std::env::var_os("git_ceiling_directories").is_none());
     assert_eq!(
         std::env::var("GIT_EXEC_PATH").as_deref(),
-        Ok("/tessera/exec")
+        Ok("/ccting/exec")
     );
 }
 
@@ -41,7 +41,7 @@ fn the_command_runs_in_a_child_process() {
         .env(CHILD, "1")
         .env("GIT_DIR", "/nowhere/.git")
         .env("git_ceiling_directories", "/")
-        .env("GIT_EXEC_PATH", "/tessera/exec")
+        .env("GIT_EXEC_PATH", "/ccting/exec")
         .output()
         .expect("child runs");
     let stdout = String::from_utf8_lossy(&out.stdout);

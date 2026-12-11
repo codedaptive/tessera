@@ -111,7 +111,7 @@ mod integration {
         std::fs::write(dir.path.join("src/added.ts"), "export const y = 2;\n").unwrap();
         // The bound leaves the first count of pending files room on a loaded machine, so a sync is always raced; the
         // fake then takes the time left, and the 1 ms settle cap runs out on its sender that never sends.
-        let env = [("CODEGRAPH_FRESH_TIMEOUT_MS", "5000"), ("CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS", "1")];
+        let env = [("CCTING_FRESH_TIMEOUT_MS", "5000"), ("CCTING_FRESH_SETTLE_TIMEOUT_MS", "1")];
         let never_ends = Arc::new(NeverEnds { running: Mutex::new(Vec::new()) });
 
         let fresh = answer(&dir.path, &["--fresh"], &env, Some(never_ends.clone()));
@@ -119,8 +119,8 @@ mod integration {
         assert_eq!(fresh.exit_code, 3, "{fresh:?}");
         assert!(
             fresh.stderr.contains(
-                "The sync started by --fresh is still running after CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS (1 ms); \
-                 exiting; the sync keeps running in the CodeGraph server's index builder.\n"
+                "The sync started by --fresh is still running after CCTING_FRESH_SETTLE_TIMEOUT_MS (1 ms); \
+                 exiting; the sync keeps running in the Ting server's index builder.\n"
             ),
             "{fresh:?}"
         );

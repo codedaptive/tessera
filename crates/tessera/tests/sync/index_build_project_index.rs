@@ -2,6 +2,7 @@ use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use ::shared::test_support::TempDir;
+use ::source_files::PROJECT_CONFIG_FILENAME;
 use ::store::location::database_path;
 use ::store::location::DATABASE_FILENAME;
 use ::store::Store;
@@ -57,7 +58,7 @@ fn rit_builds_with_the_callers_batch_progress_and_resolution_settings() {
     let store = Store::open_reader(&db).unwrap();
     assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().indexed_at, 41);
     let mut search = SearchWriter::open(&db).unwrap();
-    assert_eq!(search.stamped().unwrap(), Some(store.revision().unwrap()));
+    assert_eq!(search.stamped().unwrap(), Some(store.content_revision().unwrap()));
 }
 
 #[test]
@@ -65,7 +66,7 @@ fn rit_scan_config_build_uses_one_snapshot_then_loads_again_for_the_next_build()
     use std::fs::{self, FileTimes};
 
     let root = TempDir::new("scan-config-build-snapshot");
-    let config = root.join("codegraph.json");
+    let config = root.join(PROJECT_CONFIG_FILENAME);
     fs::write(&config, r#"{"extensions":{".tmpl":"typescript"}}"#).unwrap();
     fs::write(root.join("a.tmpl"), "export function alpha(): void {}\n").unwrap();
     fs::write(root.join("b.tmpl"), "export function bravo(): void {}\n").unwrap();
@@ -184,7 +185,7 @@ fn rit_pinned_target_build_scans_the_project_root_into_the_supplied_database() {
     let store = Store::open_reader(&db).unwrap();
     assert!(store.file_by_path("a.rs").unwrap().is_some());
     let mut search = SearchWriter::open(&db).unwrap();
-    assert_eq!(search.stamped().unwrap(), Some(store.revision().unwrap()));
+    assert_eq!(search.stamped().unwrap(), Some(store.content_revision().unwrap()));
     assert!(
         !database_path(&root.path).parent().unwrap().exists(),
         "no database is created where a fresh selection would point"

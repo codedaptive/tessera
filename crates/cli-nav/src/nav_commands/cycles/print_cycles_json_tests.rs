@@ -1,5 +1,5 @@
 //! JSON formatting of empty and populated cycle reports, ending with their completeness and index state
-//! (SPEC-codegraph-server rules 53 and 56).
+//! (SPEC-ting-server rules 53 and 56).
 
 use super::print_cycles_json;
 use ::store::{IndexCompletion, LayerId, LayerState};
@@ -7,7 +7,7 @@ use ::tool_support::completeness::{Completeness, CompletenessReason, ReasonKind}
 
 fn states() -> Vec<LayerState> {
     vec![LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: Some("abc".to_string()),
         writes: 4,
         completion: IndexCompletion::Complete,

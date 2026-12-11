@@ -95,11 +95,11 @@ fn rit_a_capped_answer_stays_under_the_inline_cap_and_says_what_it_cut() {
     );
     if t.contains("trimmed for size") {
         assert!(
-            t.contains("run another `codegraph_explore` with those exact names for their source."),
+            t.contains("run another `explore` with those exact names for their source."),
             "{t}"
         );
     }
-    assert!(!t.contains("codegraph_node"), "{t}");
+    assert!(!t.contains("(or `node`)"), "{t}");
 }
 
 #[test]
@@ -111,8 +111,8 @@ fn rit_actual_source_trimming_carries_the_safe_explore_only_trim_note() {
     assert!(t.contains("skeleton (signatures only"), "{t}");
     assert!(!t.contains("return input + 'beta';"), "{t}");
     assert!(t.contains("Some file sections were trimmed for size."), "{t}");
-    assert!(t.contains("run another `codegraph_explore` with those exact names for their source."), "{t}");
-    assert!(!t.contains("codegraph_node"), "{t}");
+    assert!(t.contains("run another `explore` with those exact names for their source."), "{t}");
+    assert!(!t.contains("(or `node`)"), "{t}");
 }
 
 // Pinned f2b04c92 tools.ts:858 cuts the admitted files with slice(0, maxFiles), which truncates 2.5 to 2: a fraction

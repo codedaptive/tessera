@@ -157,7 +157,7 @@ mod integration {
             stored.extend(store.nodes_by_file(&file.path).unwrap().into_iter().map(|n| n.id));
         }
         assert_eq!(stored.len(), result.nodes_created);
-        let revision = store.revision().unwrap();
+        let revision = store.content_revision().unwrap();
         assert_eq!(
             sink.calls,
             vec![SinkCall::Rebuild { node_ids: stored }, SinkCall::Begin, SinkCall::Stamp { revision }, SinkCall::Commit]
@@ -194,9 +194,9 @@ mod integration {
     }
 
     #[test]
-    fn rit_scan_config_low_level_index_repo_default_reads_no_codegraph_json() {
+    fn rit_scan_config_low_level_index_repo_default_reads_no_ccting_json() {
         let (root, writer) = project("index-repo-scan-config");
-        write(&root, "codegraph.json", r#"{"exclude":["src/b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#);
+        write(&root, ::source_files::PROJECT_CONFIG_FILENAME, r#"{"exclude":["src/b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#);
         write(&root, "page.tmpl", "export function page(): void {}\n");
         index_repo(&root, &writer, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
         assert!(writer.file_by_path("src/b.rs").unwrap().is_some(), "the low-level default is the zero-config build");
@@ -262,7 +262,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_segment_vocab_existing_build_stamps_current_revision() {
+    fn rit_segment_vocab_existing_build_stamps_current_content_revision() {
         let (root, store) = segment_vocab_fixture("segment-vocab-stamp", true);
         let mut sink = RecordingSearchSink::default();
         let result = index_repo(&root, &store, &IndexOptions::default(), &mut sink, &mut |_| {}, None).unwrap();
@@ -271,7 +271,7 @@ mod integration {
             SinkCall::Stamp { revision } => Some(*revision),
             _ => None,
         }).collect();
-        assert_eq!(stamps, vec![store.revision().unwrap()]);
+        assert_eq!(stamps, vec![store.content_revision().unwrap()]);
     }
 
     #[test]

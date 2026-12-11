@@ -1,4 +1,4 @@
-//! The lines a graph answer ends with, from the state members of its JSON object (SPEC-codegraph-server rules 45,
+//! The lines a graph answer ends with, from the state members of its JSON object (SPEC-ting-server rules 45,
 //! 53 and 56).
 
 use ::store::{IndexCompletion, LayerId, LayerState};

@@ -8,10 +8,10 @@ mod integration {
 
     #[test]
     fn zit_creates_only_the_requested_uninitialized_folder() {
-        for initialized in [None, Some("idx"), Some(".codegraph")] {
+        for initialized in [None, Some("idx"), Some(".ccting")] {
             let root = TestDir::new("create-directory-in");
             let store = initialized
-                .map(|folder| Store::open_writer(&root.join(folder).join("tessera.db")).unwrap());
+                .map(|folder| Store::open_writer(&root.join(folder).join("ccting.db")).unwrap());
             let result = create_directory_in(root.path(), Some("idx"));
             if initialized == Some("idx") {
                 assert_eq!(result.unwrap_err().kind(), ErrorKind::AlreadyExists);
@@ -21,11 +21,10 @@ mod integration {
                 assert!(root.join("idx").is_dir());
                 let ignore = std::fs::read_to_string(root.join("idx/.gitignore")).unwrap();
                 assert!(ignore.lines().any(|line| line == "*"));
-                assert!(ignore.lines().any(|line| line == "!.gitignore"));
             }
             assert_eq!(
-                root.join(".codegraph").exists(),
-                initialized == Some(".codegraph")
+                root.join(".ccting").exists(),
+                initialized == Some(".ccting")
             );
             drop(store);
         }

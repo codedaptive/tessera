@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 23: two new bullets.
+- `SPEC-ting-server.md`, rule 23: two new bullets.
   - `botlink` writes nothing on stderr, and a failure is `{"ok":false,"error":"<why>"}` on stdout with exit 1. This includes a state directory that cannot be named and a server it can neither reach nor start.
   - With no socket or URL given, it finds or starts the machine server as every command does. A socket or URL given to it is only reached, never started.
 - Rule 41: "each call" now reads "each tool call". Requests that read no index (`initialize`, `ping`, `tools/list`) are still answered while no server can be had.

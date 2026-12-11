@@ -1,4 +1,4 @@
-//! `IndexedProject::deprioritized_paths`: a call-local snapshot of the `codegraph.json` `deprioritize` predicate.
+//! `IndexedProject::deprioritized_paths`: a call-local snapshot of the `ccting.json` `deprioritize` predicate.
 //! Absolute paths are lexically normalized and made root-relative; relative paths are passed as supplied.
 //! Empty paths, the root itself, absolute paths outside it and relative paths starting with `..` plus a separator
 //! (or equal to `..`) are rejected before pattern matching.
@@ -31,9 +31,9 @@ fn project_with_config(label: &str, body: &str, secs: u64) -> TestProject {
     project
 }
 
-/// Write `codegraph.json` as `body` under `root`, its mtime set to `secs` after the epoch.
+/// Write `ccting.json` as `body` under `root`, its mtime set to `secs` after the epoch.
 fn write_config(root: &Path, body: &str, secs: u64) {
-    let path = root.join("codegraph.json");
+    let path = root.join(::source_files::PROJECT_CONFIG_FILENAME);
     std::fs::write(&path, body).unwrap();
     let file = std::fs::OpenOptions::new()
         .write(true)

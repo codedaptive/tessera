@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, new section "Answers for Xiu", rules 32 to 38: the command name, the file hash and `stale`, the symbol id, a file the index does not hold, `symbol` on a stale file, what `parse-check` counts as an error, and what `changed` refuses.
+- `SPEC-ting-server.md`, new section "Answers for Xiu", rules 32 to 38: the command name, the file hash and `stale`, the symbol id, a file the index does not hold, `symbol` on a stale file, what `parse-check` counts as an error, and what `changed` refuses.
 
 ## Why
 

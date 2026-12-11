@@ -5,8 +5,12 @@ use std::collections::{BTreeMap, BTreeSet};
 /// A project crate (the fork's `RustCrate`).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct RustCrate {
-    /// Its package name as code writes it (`tokio_test`).
+    /// Its crate name, the only name code reaches it by: the `[lib]` name when its manifest sets one, else the
+    /// package name with `-` as `_` (`tokio_test`).
     pub name: String,
+    /// Its package name with `-` as `_`: how a dependency without a path, and a manifest's dependency key that does
+    /// not rename it, find it.
+    pub package: String,
     /// Each dependency of any kind that is a project crate: the name code writes → that crate's directory.
     pub keys: BTreeMap<String, String>,
     /// The project crates its `[dependencies]` name, by directory: the ones it can re-export from.

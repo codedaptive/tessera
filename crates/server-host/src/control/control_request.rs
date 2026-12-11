@@ -1,4 +1,4 @@
-//! One request on the codegraph CLI's control connection to the machine server, its progress reports ignored.
+//! One request on the ccting CLI's control connection to the machine server, its progress reports ignored.
 
 use super::control_request_with_progress::control_request_with_progress;
 use super::ControlFailure;

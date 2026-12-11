@@ -7,7 +7,7 @@ use super::suspects_format::SuspectsFormat;
 use ::tool_support::handlers::format_refusal;
 use serde_json::{Map, Value};
 
-/// Checks a `codegraph_suspects` call's arguments in the fork's order, giving the first refusal's text.
+/// Checks a `suspects` call's arguments in the fork's order, giving the first refusal's text.
 ///
 /// JSON null counts as absent for every key; an absent key takes its default.
 pub fn parse_suspects_args(args: &Map<String, Value>) -> Result<SuspectsArgs, String> {

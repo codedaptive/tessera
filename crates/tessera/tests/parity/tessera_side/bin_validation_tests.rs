@@ -1,6 +1,7 @@
-//! C4: with TESSERA_BIN unset, missing, not executable or not a regular file, every verb but db-name answers
-//! `tessera: not built` on stderr with exit 3, and db-name still answers `tessera.db`. These hold on today's
-//! placeholder too; they guard C4 through the rewrite (the rewrite must not start a missing binary).
+//! C4: with TESSERA_BIN unset, missing, not executable or not a regular file, every verb but db-name and
+//! index-folder answers `tessera: not built` on stderr with exit 3, and db-name still answers `ccting.db`,
+//! index-folder `.ccting`; a built TESSERA_BIN is never run for db-name, which answers `ccting.db` too. These hold on
+//! today's placeholder too; they guard C4 through the rewrite (the rewrite must not start a missing binary).
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
@@ -16,7 +17,7 @@ fn assert_not_built(root: &Path, env: &[(String, String)], case: &str) {
         &["sync", r],
         &["query", r, "node", "CodexMemoryStore"],
         &["cli", r, "node", "CodexMemoryStore"],
-        &["call", r, "codegraph_status", "{}"],
+        &["call", r, "status", "{}"],
         &["jobs"],
         &["open-dbs"],
         &["stop"],
@@ -30,8 +31,10 @@ fn assert_not_built(root: &Path, env: &[(String, String)], case: &str) {
             run.stderr
         );
     }
-    let db = run_adapter(root, &["db-name"], env);
-    assert_eq!((db.code, db.stdout.as_str()), (0, "tessera.db\n"), "{case}: db-name; {db:?}");
+    for (verb, expected) in [("db-name", "ccting.db\n"), ("index-folder", ".ccting\n")] {
+        let run = run_adapter(root, &[verb], env);
+        assert_eq!((run.code, run.stdout.as_str()), (0, expected), "{case}: {verb}; {run:?}");
+    }
     assert!(fake_calls(root).is_empty(), "{case}: the fake was run");
 }
 
@@ -73,4 +76,12 @@ fn directory_bin_is_not_built() {
     let dir = side_dir("bin-dir");
     let env = env_with_bin(&dir.path, Some(side_path(&dir.path, "repo")));
     assert_not_built(&dir.path, &env, "a directory");
+}
+
+#[test]
+fn db_name_of_a_built_bin_is_ccting_db_without_running_it() {
+    let dir = side_dir("bin-db-name");
+    let run = run_adapter(&dir.path, &["db-name"], &side_env(&dir.path));
+    assert_eq!((run.code, run.stdout.as_str()), (0, "ccting.db\n"), "{run:?}");
+    assert!(fake_calls(&dir.path).is_empty(), "the fake was run");
 }

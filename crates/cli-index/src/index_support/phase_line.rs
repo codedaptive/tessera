@@ -7,7 +7,7 @@ use std::io::{self, Write};
 /// `Linking dynamic dispatch...`), as the fork's plain
 /// progress does, when `p` reports a phase other than `last`, and records that phase in `last`.
 pub(crate) fn phase_line(last: &mut Option<IndexPhase>, p: &IndexProgress, out: &mut dyn Write) -> io::Result<()> {
-    // Tessera reports Storing on each batch flush, between Parsing reports; the fork's cold build reports no
+    // Ting reports Storing on each batch flush, between Parsing reports; the fork's cold build reports no
     // storing phase. So Storing has no label: it prints nothing and leaves `last` as it was, and Parsing is not
     // repeated after it.
     let Some(line) = p.phase.label() else {

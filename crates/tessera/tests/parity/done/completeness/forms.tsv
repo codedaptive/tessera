@@ -1,7 +1,7 @@
 # The answers the Done 13 check asks (bin/done-13.sh), one per line, tab-separated: <route>	<answer id>	<arg>...
 # route query: `tool query <repo> <tool> <arg>...`, routed as bin/run-harness.sh routes it (tool/tessera_args.mjs);
-# route cli: `tool cli <repo> <arg>...`, Tessera's own CLI; route call: `tool call <repo> <MCP tool> <json>`, where the
-# literal <repo> in the JSON is the clone's path. The answer is answers/<tool>/<id>.txt for the id <tool>/<id>.
+# route cli: `tool cli <repo> <arg>...`, Tessera's own CLI; route call: `tool call <repo> <tool> <json>`, the MCP
+# tool by its neutral name (callers, impact, orphans), where the literal <repo> in the JSON is the clone's path. The answer is answers/<tool>/<id>.txt for the id <tool>/<id>.
 # Ids ending .mcp-text, .mcp-json, .cli-text and .cli-json are one query in each form, paired by the stem before them
 # (rule 45: the CLI and the MCP tool give the same line and object). An `absent` id asks a name the corpus does not
 # hold (rule 47); `cut-short` asks with a limit that stops the answer early (rule 46).
@@ -21,23 +21,23 @@ query	orphans/base-json	orphans	-b	df3fc8295	--json
 query	orphans/older-base	orphans	-b	327bdf570
 query	affected/outbox-store-depth1	affected	packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift	-d	1
 # callers in every form, an empty answer and a cut-short one.
-call	callers/insert-entry.mcp-text	codegraph_callers	{"symbol":"insertEntry","limit":10,"projectPath":"<repo>"}
-call	callers/insert-entry.mcp-json	codegraph_callers	{"symbol":"insertEntry","limit":10,"format":"json","projectPath":"<repo>"}
+call	callers/insert-entry.mcp-text	callers	{"symbol":"insertEntry","limit":10,"projectPath":"<repo>"}
+call	callers/insert-entry.mcp-json	callers	{"symbol":"insertEntry","limit":10,"format":"json","projectPath":"<repo>"}
 cli	callers/insert-entry.cli-text	callers	insertEntry	-l	10
 cli	callers/insert-entry.cli-json	callers	insertEntry	-l	10	-j
-call	callers/absent.mcp-text	codegraph_callers	{"symbol":"zzParityNoSuchSymbol","projectPath":"<repo>"}
+call	callers/absent.mcp-text	callers	{"symbol":"zzParityNoSuchSymbol","projectPath":"<repo>"}
 cli	callers/absent.cli-text	callers	zzParityNoSuchSymbol
-call	callers/cut-short.mcp-text	codegraph_callers	{"symbol":"insertEntry","limit":1,"projectPath":"<repo>"}
+call	callers/cut-short.mcp-text	callers	{"symbol":"insertEntry","limit":1,"projectPath":"<repo>"}
 cli	callers/cut-short.cli-json	callers	insertEntry	-l	1	-j
 # impact in every form and an empty answer.
-call	impact/codex-memory-store.mcp-text	codegraph_impact	{"symbol":"CodexMemoryStore","projectPath":"<repo>"}
-call	impact/codex-memory-store.mcp-json	codegraph_impact	{"symbol":"CodexMemoryStore","format":"json","projectPath":"<repo>"}
+call	impact/codex-memory-store.mcp-text	impact	{"symbol":"CodexMemoryStore","projectPath":"<repo>"}
+call	impact/codex-memory-store.mcp-json	impact	{"symbol":"CodexMemoryStore","format":"json","projectPath":"<repo>"}
 cli	impact/codex-memory-store.cli-text	impact	CodexMemoryStore
 cli	impact/codex-memory-store.cli-json	impact	CodexMemoryStore	-j
-call	impact/absent.mcp-text	codegraph_impact	{"symbol":"zzParityNoSuchSymbol","projectPath":"<repo>"}
+call	impact/absent.mcp-text	impact	{"symbol":"zzParityNoSuchSymbol","projectPath":"<repo>"}
 # orphans in every form and an empty answer (a base at the pinned commit adds nothing).
-call	orphans/base.mcp-text	codegraph_orphans	{"base":"df3fc8295","projectPath":"<repo>"}
-call	orphans/base.mcp-json	codegraph_orphans	{"base":"df3fc8295","format":"json","projectPath":"<repo>"}
+call	orphans/base.mcp-text	orphans	{"base":"df3fc8295","projectPath":"<repo>"}
+call	orphans/base.mcp-json	orphans	{"base":"df3fc8295","format":"json","projectPath":"<repo>"}
 cli	orphans/base.cli-text	orphans	-b	df3fc8295
 cli	orphans/base.cli-json	orphans	-b	df3fc8295	--json
 cli	orphans/absent.cli-text	orphans	-b	HEAD

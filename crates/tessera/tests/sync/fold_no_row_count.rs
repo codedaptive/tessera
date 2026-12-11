@@ -5,6 +5,7 @@ use std::time::Duration;
 use ::index::overlay::{sync_base, FOLD_IN_KEY};
 use ::index::{build_project_index, indexed_dirty_paths, IndexOptions, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::GitVcs;
+use ::store::location::DEFAULT_INDEX_DIR;
 use ::store::{location::database_path, IndexCompletion, Store};
 
 use crate::support::{git, temp_tree, write, TempTree};
@@ -31,7 +32,7 @@ fn built_tree(name: &str, dirty: bool, vcs: &GitVcs) -> (TempTree, Store) {
     let db = database_path(root);
     assert!(build_project_index(root, &db, &opts, Duration::ZERO, &mut |_| {}, None).unwrap().success);
     let status = git(root, &["status", "--porcelain", "--untracked-files=all"]);
-    assert!(status.lines().any(|line| line == "?? .codegraph/.gitignore"), "{status}");
+    assert!(!status.lines().any(|line| line.contains(&format!("{DEFAULT_INDEX_DIR}/"))), "{status}");
     let store = Store::open_writer(&db).unwrap();
     (tree, store)
 }

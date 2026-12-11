@@ -11,7 +11,7 @@ fn routed(word: &str, args: &[&str]) -> (i32, String, String) {
     let code = ::cli::run_cwd_command(
         word,
         &args,
-        Path::new("/tessera-cli-route-tests-no-index"),
+        Path::new("/ccting-cli-route-tests-no-index"),
         &ASCII_GLYPHS,
         &mut out,
         &mut err,

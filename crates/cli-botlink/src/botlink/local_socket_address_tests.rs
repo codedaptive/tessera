@@ -19,8 +19,8 @@ fn an_absolute_path_or_a_unix_url_names_a_local_socket() {
 #[test]
 fn the_servers_pipe_name_is_accepted_unchanged() {
     assert_eq!(
-        local_socket_address(r"\\.\pipe\codegraph-server-0123456789abcdef"),
-        Some(PathBuf::from(r"\\.\pipe\codegraph-server-0123456789abcdef"))
+        local_socket_address(r"\\.\pipe\ccting-server-0123456789abcdef"),
+        Some(PathBuf::from(r"\\.\pipe\ccting-server-0123456789abcdef"))
     );
 }
 

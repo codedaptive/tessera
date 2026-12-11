@@ -3,6 +3,7 @@ mod integration {
     use crate::initialized;
     use ::cli_support::ASCII_GLYPHS;
     use ::shared::test_support::TempDir;
+    use ::store::location::DEFAULT_INDEX_DIR;
     use std::path::Path;
 
     fn run(cwd: &Path) -> (i32, String, String) {
@@ -15,7 +16,7 @@ mod integration {
     fn rit_stale_lock_is_removed() {
         let tmp = TempDir::new("unlock-index");
         initialized(&tmp);
-        let lock = tmp.join(".codegraph/codegraph.lock");
+        let lock = tmp.join(DEFAULT_INDEX_DIR).join("ccting.lock");
         std::fs::write(&lock, "stale\n").unwrap();
         let (status, out, err) = run(&tmp.path);
         assert_eq!((status, out.as_str(), err.as_str()), (0, "[OK] Removed stale lock artifacts. You can now run indexing again.\n", ""));
@@ -26,14 +27,14 @@ mod integration {
     fn rit_unrelated_server_writer_and_rebuild_files_are_untouched() {
         let tmp = TempDir::new("unlock-preserve");
         initialized(&tmp);
-        std::fs::write(tmp.join(".codegraph/codegraph.lock"), "stale\n").unwrap();
+        std::fs::write(tmp.join(DEFAULT_INDEX_DIR).join("ccting.lock"), "stale\n").unwrap();
         for (name, bytes) in [("server.pid", "not-a-lock\n"), ("server.sock", "stale\n"), ("writer.pid", "writer\n"), ("rebuild.pid", "rebuild\n")] {
-            std::fs::write(tmp.join(&format!(".codegraph/{name}")), bytes).unwrap();
+            std::fs::write(tmp.join(DEFAULT_INDEX_DIR).join(name), bytes).unwrap();
         }
         let (status, out, err) = run(&tmp.path);
         assert_eq!((status, out.as_str(), err.as_str()), (0, "[OK] Removed stale lock artifacts. You can now run indexing again.\n", ""));
         for (name, bytes) in [("server.pid", "not-a-lock\n"), ("server.sock", "stale\n"), ("writer.pid", "writer\n"), ("rebuild.pid", "rebuild\n")] {
-            assert_eq!(std::fs::read_to_string(tmp.join(&format!(".codegraph/{name}"))).unwrap(), bytes);
+            assert_eq!(std::fs::read_to_string(tmp.join(DEFAULT_INDEX_DIR).join(name)).unwrap(), bytes);
         }
     }
 

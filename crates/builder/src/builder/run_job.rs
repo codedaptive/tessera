@@ -27,8 +27,7 @@ pub(super) fn run_job(shared: &Arc<ServiceShared>, job: &QueuedJob) -> JobOutcom
         JobKind::MaintainCleanUp
         | JobKind::MaintainTruncateWal
         | JobKind::MaintainRemoveGone
-        | JobKind::MaintainPins
-        | JobKind::MaintainKitRelease => maintenance_job(shared, job),
+        | JobKind::MaintainPins => maintenance_job(shared, job),
         JobKind::Recover | JobKind::Teardown | JobKind::Housekeeping => {
             Err(WatchSyncError::Failed(format!("{} jobs are not available yet", kind_name(job.kind))))
         }

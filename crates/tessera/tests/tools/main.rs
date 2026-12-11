@@ -2,26 +2,26 @@
 //! wrote, and every read and graph algorithm gives what `InMemoryGraph` gives for the same rows (`store_parity`).
 //! File import cycles are found over real indexes of the fork's cycle fixtures (`graph_file_cycles`). The search
 //! sidecar is written and read over real files (`search_sidecar`). `search_nodes` runs over a real index and sidecar
-//! (`search_rank`). `codegraph_status` and `codegraph_files` answer through the server's `Tool` over a repository
+//! (`search_rank`). `status` and `files` answer through the server's `Tool` over a repository
 //! `index_repo` indexed
-//! (`tool_status_files`), and so do `codegraph_search`, `codegraph_callers`, `codegraph_callees` and
-//! `codegraph_impact` (`tool_nav`) and `codegraph_node` (`tool_node`), over `indexed_repo`. Call-site answers and
+//! (`tool_status_files`), and so do `search`, `callers`, `callees` and
+//! `impact` (`tool_nav`) and `node` (`tool_node`), over `indexed_repo`. Call-site answers and
 //! trails are checked in `tool_call_sites`. A requested `checkpoint` footer ends answers measured on disk
 //! (`tool_checkpoint`). Explore's segment seeds are capped over live names (`tool_context_segment_seeds`). A `fresh: true` call
-//! syncs before it answers, through a session's `FreshSync` (`tool_fresh`). `codegraph_explore`
+//! syncs before it answers, through a session's `FreshSync` (`tool_fresh`). `explore`
 //! is answered through the registered `Tool` over real indexes (`tool_explore`, with its `tool_explore_*` siblings),
 //! including relationship uncertainty marks (`tool_edge_marks`), revision catch-up, copied-in state and
 //! incomplete-index answers.
 //! `tool_explore_session_*` drive explore through a real server `Session::handle_line`, with the session slot read
 //! through a test probe `Tool` (`tool_explore_session_probe`) and built over `tool_explore_session_fixture`. The dedup
-//! setting is chosen per call, in process (`tool_explore_session_activation`). `codegraph_blast` answers
+//! setting is chosen per call, in process (`tool_explore_session_activation`). `blast` answers
 //! through its `Tool` over real git history and a real index (`tool_blast`, `tool_blast_focus`, over `blast_repo`),
 //! and its diff and store seams are checked on their own (`blast_changed_files`, `blast_store_over`).
-//! CLI-chosen roots replace tool index selection and skip the worktree notice, while `codegraph_status` keeps its own
+//! CLI-chosen roots replace tool index selection and skip the worktree notice, while `status` keeps its own
 //! worktree warning (`tool_cli_index_root`). A tool call opens its root in the call's data folder
 //! (`tool_answer_call_folder`).
-//! The `not-indexed` reason adds the last whole-tree walk's ignored and passed-over counts from metadata, the
-//! topmost layer that holds them winning over the base (`tool_not_indexed_walk_counts`).
+//! Walk metadata adds passed-over code to `not-indexed` and data counts to JSON only; the topmost layer
+//! holding each count wins (`tool_not_indexed_walk_counts`).
 //! Xiu Part B and C answers over indexed Rust and Python fixtures (`xiu_references`, `xiu_reachable`, `xiu_orphaned_by`, `xiu_inline_check`).
 
 mod blast_changed_files;
@@ -46,6 +46,7 @@ mod store_parity;
 mod tool_answer_call_folder;
 mod tool_blast;
 mod tool_blast_focus;
+mod tool_building_index_answers;
 mod tool_call_sites;
 mod tool_callers_json;
 mod tool_checkpoint;
@@ -108,6 +109,7 @@ mod tool_node_handle_node_js_offset;
 mod tool_node_is_file_stale_on_disk;
 mod tool_node_render_node_section;
 mod tool_node_stale_node_section;
+mod tool_not_indexed_source_only;
 mod tool_not_indexed_walk_counts;
 mod tool_orphans_check_index_currency;
 mod tool_orphans_completeness;
@@ -115,9 +117,16 @@ mod tool_orphans_decl;
 mod tool_orphans_line_span;
 mod tool_orphans_parse_rust;
 mod tool_orphans_parse_swift;
+mod tool_oversize_not_indexed;
 mod tool_sensitive_path;
 mod tool_source_branch_switch;
 mod tool_stale_catch_up;
+mod tokens_saved_session;
+mod tool_tokens_saved_baseline;
+mod tool_tokens_saved_json;
+mod tool_tokens_saved_line;
+mod tool_tokens_saved_noting;
+mod tool_tokens_saved_record;
 mod tool_status_changes;
 mod tool_status_files;
 mod tool_status_handle_status;

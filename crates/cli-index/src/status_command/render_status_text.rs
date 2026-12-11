@@ -16,11 +16,11 @@ use std::io::{self, Write};
 /// recorded finished), rebuild or not; then, unless a rebuild is running, the pending changes (or "up to date" when
 /// every layer is complete and nothing changed); then
 /// an empty line when either was written. The `Index:` lines of the states it was read from end the report
-/// (SPEC-codegraph-server rule 53). The fork's index-state, re-index and framework warnings, language coverage and
+/// (SPEC-ting-server rule 53). The fork's index-state, re-index and framework warnings, language coverage and
 /// missing-symbols lines are left out.
 pub(crate) fn render_status_text(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
-    writeln!(out, "\n{}\n", c.paint(c.bold, "CodeGraph Status"))?;
+    writeln!(out, "\n{}\n", c.paint(c.bold, "Ting Status"))?;
     writeln!(out, "{} {}", c.paint(c.cyan, "Project:"), facts.project_path.display())?;
     write_project_warnings(facts, g, out)?;
     writeln!(out)?;
@@ -89,7 +89,7 @@ fn write_wal(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result
     if oversized && !facts.rebuild_in_progress {
         let message = format!(
             "The write-ahead log is larger than the database — killed sessions left it behind. The next \
-             \"{PROGRAM_NAME} sync\" reclaims it; if it persists after that, another live CodeGraph process is \
+             \"{PROGRAM_NAME} sync\" reclaims it; if it persists after that, another live Ting process is \
              holding it."
         );
         log_message(out, g, c.yellow, g.warn, &message)?;
@@ -109,7 +109,7 @@ fn write_breakdown(title: &str, rows: &[(String, usize)], g: &Glyphs, out: &mut 
 }
 
 /// The pending changes, nonzero counts unformatted as the fork prints them, and the sync advice. "Up to date" is
-/// printed only when every layer is `complete` (SPEC-codegraph-server rules 46 and 56) and no file changed; the
+/// printed only when every layer is `complete` (SPEC-ting-server rules 46 and 56) and no file changed; the
 /// index's health (`filesNeedingReindex`, `filesWithParseErrors`; sync's `index-status-facts`) is not read here.
 fn write_changes(facts: &StatusFacts, complete: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;

@@ -9,7 +9,7 @@ use super::probe_schema::probe_schema;
 use super::schema_probe_result::SchemaProbeResult;
 
 /// True for an empty database file or a SQLite file whose store version the Kit reads as 0, in the data folder
-/// `folder` names (as `CODEGRAPH_DIR` would carry it; see `database_path_in`), provided that folder is not
+/// `folder` names (as `CCTING_DIR` would carry it; see `database_path_in`), provided that folder is not
 /// initialized. The probe may switch a SQLite file to WAL; never deletes or repairs the schema.
 pub fn has_schemaless_db_in(project_root: &Path, folder: Option<&str>) -> bool {
     let path = database_path_in(project_root, folder);

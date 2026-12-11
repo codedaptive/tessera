@@ -6,7 +6,7 @@ use ::index::overlay::{build_overlay, overlay_currency_of, OverlayCurrency};
 use std::path::PathBuf;
 use ::index::{index_repo, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{GitVcs, Revision};
-use ::store::{location::database_path, LayeredStore, Store};
+use ::store::{location::{database_path, DEFAULT_INDEX_DIR}, LayeredStore, Store};
 use serde_json::Value;
 
 use crate::cli_server::Server;
@@ -22,7 +22,7 @@ fn zit_registered_overlay_answers_callers_with_merged_rows() {
     std::fs::write(base_root.join("base.ts"),
         "export function target() {}\nexport function baseCaller() { target(); }\n").unwrap();
     git(&base_root, &["init", "-q"]);
-    std::fs::write(base_root.join(".git/info/exclude"), ".codegraph/\n").unwrap();
+    std::fs::write(base_root.join(".git/info/exclude"), format!("{DEFAULT_INDEX_DIR}/\n")).unwrap();
     git(&base_root, &["add", "."]);
     git(&base_root, &["commit", "-q", "-m", "base"]);
 
@@ -53,7 +53,7 @@ fn zit_registered_overlay_answers_callers_with_merged_rows() {
 
     let server = Server::new(state);
     let output = server.command(&overlay).args(["callers", "target", "-p", overlay.to_str().unwrap(), "--json"])
-        .env("CODEGRAPH_NO_WATCH", "1").output().unwrap();
+        .env("CCTING_NO_WATCH", "1").output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
     let answer: Value = serde_json::from_slice(&output.stdout).unwrap();
     let callers = answer["callers"].as_array().unwrap();
@@ -76,7 +76,7 @@ impl MovedBase {
         std::fs::write(base_root.join("base.ts"),
             "export function target() {}\nexport function baseCaller() { target(); }\n").unwrap();
         git(&base_root, &["init", "-q"]);
-        std::fs::write(base_root.join(".git/info/exclude"), ".codegraph/\n").unwrap();
+        std::fs::write(base_root.join(".git/info/exclude"), format!("{DEFAULT_INDEX_DIR}/\n")).unwrap();
         git(&base_root, &["add", "."]);
         git(&base_root, &["commit", "-q", "-m", "base"]);
         let vcs = GitVcs::default();
@@ -142,8 +142,8 @@ fn zit_moved_base_whose_catch_up_cannot_finish_answers_guidance() {
     let server = Server::new(f.state.clone());
     let output = server.command(&f.overlay)
         .args(["callers", "target", "-p", f.overlay.to_str().unwrap(), "--json"])
-        .env("CODEGRAPH_NO_WATCH", "1")
-        .env("CODEGRAPH_FRESH_TIMEOUT_MS", "0")
+        .env("CCTING_NO_WATCH", "1")
+        .env("CCTING_FRESH_TIMEOUT_MS", "0")
         .output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
     let answer: Value = serde_json::from_slice(&output.stdout).unwrap();
@@ -165,8 +165,8 @@ fn zit_moved_base_is_caught_up_before_the_answer() {
     let server = Server::new(f.state.clone());
     let output = server.command(&f.overlay)
         .args(["callers", "target", "-p", f.overlay.to_str().unwrap(), "--json"])
-        .env("CODEGRAPH_NO_WATCH", "1")
-        .env_remove("CODEGRAPH_FRESH_TIMEOUT_MS")
+        .env("CCTING_NO_WATCH", "1")
+        .env_remove("CCTING_FRESH_TIMEOUT_MS")
         .output().unwrap();
     assert_eq!(output.status.code(), Some(0), "{}", String::from_utf8_lossy(&output.stderr));
     let answer: Value = serde_json::from_slice(&output.stdout).unwrap();

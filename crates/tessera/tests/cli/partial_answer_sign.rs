@@ -493,7 +493,7 @@ fn hook(root: &Path) -> Answer {
     let server = crate::cli_server::Server::outside_root();
     crate::cli_server::started(&server, root, root, &["suspects", "-p", root.to_str().unwrap()]);
     let mut child = server.command(root).arg("prompt-hook")
-        .env_remove("CODEGRAPH_NO_PROMPT_HOOK").env_remove("CODEGRAPH_PROMPT_HOOK")
+        .env_remove("CCTING_NO_PROMPT_HOOK").env_remove("CCTING_PROMPT_HOOK")
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     if let Err(e) = child.stdin.take().unwrap().write_all(br#"{"prompt":"how does alpha work?"}"#) {
         // If the hook has already exited when this write runs, it fails with BrokenPipe; its output is checked.
@@ -521,12 +521,12 @@ fn hook_case(partial: bool, long: bool) {
     };
     let full = hook(fixture.root());
     assert_eq!(full.code, 0, "{full:?}");
-    assert!(full.out.contains("<codegraph_context"), "{full:?}");
+    assert!(full.out.contains("<ccting_context"), "{full:?}");
     assert!(!full.out.contains(PARTIAL_INDEX_SIGN));
     if long {
         let body = full.out.split_once(">\n").unwrap().1;
         let before_truncation = body
-            .split_once("\n…(truncated; call codegraph_explore for the rest)")
+            .split_once("\n…(truncated; call explore for the rest)")
             .unwrap()
             .0;
         assert_eq!(before_truncation.encode_utf16().count(), 9_000);
@@ -543,7 +543,7 @@ fn hook_case(partial: bool, long: bool) {
         let body = sparse.out.split_once(">\n").unwrap().1;
         assert!(body.starts_with(&format!("{PARTIAL_INDEX_SIGN}\n\n")));
         let before_truncation = body
-            .split_once("\n…(truncated; call codegraph_explore for the rest)")
+            .split_once("\n…(truncated; call explore for the rest)")
             .unwrap()
             .0;
         assert_eq!(before_truncation.encode_utf16().count(), 9_000);

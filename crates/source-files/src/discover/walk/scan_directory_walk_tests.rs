@@ -68,6 +68,19 @@ mod integration {
     use super::*;
 
     #[test]
+    fn scan_directory_walk_counts_every_ignored_path_as_data() {
+        let tree = shared::test_repo::TempDir::new("walk-ignored-data");
+        for rel in ["node_modules/x.js", "gen/a.rs", "gen/b.rs", "secret.rs", "src/main.rs"] {
+            fs::create_dir_all(tree.path.join(rel).parent().unwrap()).unwrap();
+            fs::write(tree.path.join(rel), "x").unwrap();
+        }
+        fs::write(tree.path.join(".gitignore"), "gen/\nsecret.rs\n").unwrap();
+        let mut stats = crate::discover::ScanSkipStats::default();
+        scan_directory_walk(&GitVcs::default(), &tree.path, &ScanConfig::default(), None, Some(&mut stats));
+        assert_eq!((stats.ignored_paths, stats.ignored_data), (3, 3));
+    }
+
+    #[test]
     fn scan_directory_walk_asks_the_vcs_it_is_given() {
         let base = std::env::temp_dir().join(format!("tessera-walk-fake-{}", std::process::id()));
         for rel in ["tree/skip/a.ts", "tree/keep/a.ts"] {

@@ -11,7 +11,7 @@ use std::path::PathBuf;
 pub(crate) struct StatusFacts {
     /// The resolved project path, printed as given (not canonicalised).
     pub project_path: PathBuf,
-    /// The project's data directory (`store::location::code_graph_dir`).
+    /// The project's data directory (`store::location::index_dir`).
     pub index_path: PathBuf,
     pub files: usize,
     pub nodes: usize,
@@ -56,6 +56,6 @@ pub(crate) struct StatusFacts {
     pub index_state: Option<::index::IndexState>,
     /// Files stored without their symbols, needing a re-index or carrying a parse error.
     pub health: ::shared::IndexHealth,
-    /// The state of each layer the facts were read from, top layer first (SPEC-codegraph-server rule 53).
+    /// The state of each layer the facts were read from, top layer first (SPEC-ting-server rule 53).
     pub layer_states: Vec<::store::LayerState>,
 }

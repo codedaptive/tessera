@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Done 14 check (SPEC-codegraph-server rules 49 to 51; crates/tessera/tests/parity/README.md): Tessera's
+# The Done 14 check (SPEC-ting-server rules 49 to 51; crates/tessera/tests/parity/README.md): Tessera's
 # raw answers of done/uncertainty/forms.tsv, judged once by harness_done_14 for the uncertainty marks, their
 # agreement with suspects and what the confidence number is said to mean. Tessera side only: the fork prints none of it.
 #
@@ -91,7 +91,7 @@ ask_forms() {
 # read_confidences <repo>: answers/confidences.txt, every distinct confidence the clone's index records on an edge,
 # ascending. A failed read is reported and leaves the file empty.
 read_confidences() {
-  db="$1/.codegraph/$(tool db-name)"
+  db="$1/$(tool index-folder)/$(tool db-name)"
   sqlite3 "$db" "SELECT DISTINCT json_extract(metadata,'\$.confidence') FROM edges \
 WHERE json_extract(metadata,'\$.confidence') IS NOT NULL ORDER BY 1;" >"$answers/confidences.txt" ||
     echo "done-14: cannot read the confidence values of $db" >&2

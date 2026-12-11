@@ -10,7 +10,7 @@ fn rit_ansi_uninitialized_sync_colors_error_glyph() {
     let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };
     let mut err = Vec::new();
     assert_eq!(run_sync(&tmp.path, &IndexOptions::default(), &ServeEnv::default(), &g, &mut Vec::new(), &mut err).unwrap(), 1);
-    assert_eq!(String::from_utf8(err).unwrap(), format!("\x1b[31m✗\x1b[0m CodeGraph not initialized in {}\n", tmp.path.display()));
+    assert_eq!(String::from_utf8(err).unwrap(), format!("\x1b[31m✗\x1b[0m Ting not initialized in {}\n", tmp.path.display()));
 }
 
 #[test]

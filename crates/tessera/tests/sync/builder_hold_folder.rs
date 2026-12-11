@@ -5,7 +5,7 @@ use std::path::Path;
 use ::builder::registry::ProjectKind;
 use ::builder::{EnsureOutcome, InitAnswer};
 use ::builder_process::{BuilderClient, LayerReadiness};
-use ::store::location::{database_path, database_path_in};
+use ::store::location::{database_path, database_path_in, DEFAULT_INDEX_DIR};
 use ::store::Store;
 
 use crate::builder_process_support::{client_options, wait_for, BUILDER_NO_WATCH, LIMIT};
@@ -111,16 +111,16 @@ fn zit_rebuild_walk_skips_index_folders_without_gitignore() {
         init_and_hold(client, root, folder);
     }
     write(&repo, "cg-alt/stray.rs", "pub fn stray() {}\n");
-    write(&repo, ".codegraph/stray.rs", "pub fn stray_default() {}\n");
+    write(&repo, &format!("{DEFAULT_INDEX_DIR}/stray.rs"), "pub fn stray_default() {}\n");
     assert!(client.index_in(root, None, false).unwrap().success);
     assert!(!has_file(&repo, None, "cg-alt/stray.rs"));
-    assert!(!has_file(&repo, None, ".codegraph/stray.rs"));
+    assert!(!has_file(&repo, None, &format!("{DEFAULT_INDEX_DIR}/stray.rs")));
     // Without its `.gitignore`, only the walk's own folder skip keeps `cg-alt/` out of the cg-alt index (rule 39).
     std::fs::remove_file(repo.join("cg-alt/.gitignore")).unwrap();
     assert!(client.index_in(root, ALT, false).unwrap().success);
     let store = Store::open_reader(&database_path_in(&repo, ALT)).unwrap();
     assert!(store.all_files().unwrap().iter().all(|file|
-        !file.path.starts_with("cg-alt/") && !file.path.starts_with(".codegraph/")));
+        !file.path.starts_with("cg-alt/") && !file.path.starts_with(&format!("{DEFAULT_INDEX_DIR}/"))));
     assert!(store.file_by_path("src/a.rs").unwrap().is_some());
 }
 

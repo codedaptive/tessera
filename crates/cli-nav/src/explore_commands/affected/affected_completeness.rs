@@ -1,4 +1,4 @@
-//! `affected_completeness`: whether an affected answer may be missing edges (SPEC-codegraph-server rules 45, 46 and
+//! `affected_completeness`: whether an affected answer may be missing edges (SPEC-ting-server rules 45, 46 and
 //! 48).
 
 use ::graph::graph::reader::GraphReader;

@@ -9,11 +9,11 @@ use std::time::Duration;
 fn reads_the_hello_line_and_leaves_what_follows() {
     let (mut server, mut client) = UnixStream::pair().unwrap();
     server
-        .write_all(b"{\"codegraph\":\"1.0\",\"pid\":4,\"socketPath\":\"/s\",\"protocol\":1}\nnext")
+        .write_all(b"{\"ccting\":\"1.0\",\"pid\":4,\"socketPath\":\"/s\",\"protocol\":1}\nnext")
         .unwrap();
     drop(server);
     let hello = read_server_hello(&mut client, Duration::from_secs(3)).unwrap();
-    assert_eq!((hello.codegraph.as_str(), hello.pid), ("1.0", 4));
+    assert_eq!((hello.ccting.as_str(), hello.pid), ("1.0", 4));
     let mut rest = String::new();
     client.read_to_string(&mut rest).unwrap();
     assert_eq!(rest, "next");

@@ -48,8 +48,8 @@ fn zit_navigation_commands_print_the_servers_answer() {
     let root = project.root();
     let repo = Repo::new("nav-through-server");
     let uninitialized = repo.repo();
-    std::fs::create_dir_all(uninitialized.join(".codegraph")).unwrap();
-    std::fs::write(uninitialized.join(".codegraph/tessera.db"), "").unwrap();
+    std::fs::create_dir_all(uninitialized.join(::store::location::DEFAULT_INDEX_DIR)).unwrap();
+    std::fs::write(uninitialized.join(::store::location::DEFAULT_INDEX_DIR).join(::store::location::DATABASE_FILENAME), "").unwrap();
     let server = Server::new(repo.dir.join("state"));
 
     // The server's schema check finds no initialized index in the index file.
@@ -57,7 +57,7 @@ fn zit_navigation_commands_print_the_servers_answer() {
     let output = server.command(&uninitialized).args(["callers", "beta"]).output().unwrap();
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert_eq!(output.status.code(), Some(1), "{stderr}");
-    assert!(stderr.ends_with(&format!(" CodeGraph not initialized in {}\n", uninitialized.display())), "{stderr}");
+    assert!(stderr.ends_with(&format!(" Ting not initialized in {}\n", uninitialized.display())), "{stderr}");
     assert!(server_running(&server, &uninitialized), "the CLI did not ask the server");
 
     for (args, code, expected) in [

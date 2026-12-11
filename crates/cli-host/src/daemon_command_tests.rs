@@ -27,7 +27,7 @@ fn ansi_no_server_colors_info_in_status_and_stop() {
     for args in [vec![], vec!["--stop".to_string()]] {
         let mut out = Vec::new();
         assert_eq!(daemon_command(&args, &env_for(&tmp.join("missing")), &g, &mut out, &mut Vec::new()), 0);
-        assert_eq!(String::from_utf8(out).unwrap(), "\x1b[34mℹ\x1b[0m No CodeGraph server running.\n");
+        assert_eq!(String::from_utf8(out).unwrap(), "\x1b[34mℹ\x1b[0m No Ting server running.\n");
     }
 }
 
@@ -36,7 +36,7 @@ fn ansi_bad_state_dir_colors_error_glyph() {
     let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };
     let mut err = Vec::new();
     assert_eq!(daemon_command(&[], &env_for(std::path::Path::new("relative")), &g, &mut Vec::new(), &mut err), 1);
-    assert!(String::from_utf8(err).unwrap().starts_with("\x1b[31m✗\x1b[0m Failed to reach the CodeGraph server: "));
+    assert!(String::from_utf8(err).unwrap().starts_with("\x1b[31m✗\x1b[0m Failed to reach the Ting server: "));
 }
 
 fn env_for(state: &std::path::Path) -> ServeEnv {
@@ -53,7 +53,7 @@ fn shows_the_running_server_or_says_there_is_none() {
     let (code, out, _) = run(&[], &env_for(&tmp.join("missing")));
     assert_eq!(
         (code, out.as_str()),
-        (0, "[i] No CodeGraph server running.\n")
+        (0, "[i] No Ting server running.\n")
     );
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let engine = Engine::new(
@@ -109,7 +109,7 @@ mod integration {
         read_http_request(&mut BufReader::new(stream.try_clone().unwrap())).unwrap();
         let response = HttpResponse {
             status: 405,
-            headers: vec![("Codegraph-Server-Pid".into(), pid.to_string())],
+            headers: vec![("Ccting-Server-Pid".into(), pid.to_string())],
             body: Vec::new(),
         };
         write_http_response(&mut &stream, &response).unwrap();
@@ -156,7 +156,7 @@ fn a_bad_state_dir_or_an_unknown_option_fails() {
     let (code, _, err) = run(&[], &env_for(std::path::Path::new("relative")));
     assert_eq!(code, 1);
     assert!(
-        err.starts_with("[ERR] Failed to reach the CodeGraph server: "),
+        err.starts_with("[ERR] Failed to reach the Ting server: "),
         "{err}"
     );
     let tmp = TempDir::new("daemon-cmd-opt");
@@ -173,7 +173,7 @@ fn stop_with_no_server_says_so_and_a_holder_it_cannot_prove_is_left_running() {
     let (code, out, _) = run(&["--stop"], &env_for(&tmp.path));
     assert_eq!(
         (code, out.as_str()),
-        (0, "[i] No CodeGraph server running.\n")
+        (0, "[i] No Ting server running.\n")
     );
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let lock = ::server_host::daemon::ServerLock {
@@ -190,8 +190,8 @@ fn stop_with_no_server_says_so_and_a_holder_it_cannot_prove_is_left_running() {
     assert_eq!(
         err,
         format!(
-            "[ERR] Process {} holds the server lock but did not answer as the CodeGraph server, so it was left \
-             running. If it is not a CodeGraph server, delete the stale server.pid in the state dir.\n",
+            "[ERR] Process {} holds the server lock but did not answer as the Ting server, so it was left \
+             running. If it is not a Ting server, delete the stale server.pid in the state dir.\n",
             std::process::id()
         )
     );

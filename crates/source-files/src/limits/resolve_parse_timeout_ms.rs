@@ -5,7 +5,7 @@
 const DEFAULT_PARSE_TIMEOUT_MS: u32 = 10_000;
 
 /// The fork's `resolveParseTimeoutMs` (`src/extraction/parse-budget.ts`): the base timeout from the
-/// `CODEGRAPH_PARSE_TIMEOUT_MS` value `env_val`. Slow storage (HDD, network folders) can need a larger budget. The
+/// `CCTING_PARSE_TIMEOUT_MS` value `env_val`. Slow storage (HDD, network folders) can need a larger budget. The
 /// value is read as JavaScript's `Number(envVal)` reads it; a positive finite number gives its floor (so `0.5` gives
 /// 0, as in the fork), saturated to `u32::MAX`; unset, empty, non-numeric, infinite, zero or negative gives 10 seconds.
 pub fn resolve_parse_timeout_ms(env_val: Option<&str>) -> u32 {

@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use ::shared::test_repo::TempDir;
+use ::store::location::DEFAULT_INDEX_DIR;
 use super::{PinnedOpener, PinnedOpenerDeps};
 
 #[path = "fake_deps_tests.rs"]
@@ -16,7 +17,7 @@ fn zut_existing_file_is_skipped_as_not_a_directory() {
     PinnedOpener::new(deps.clone()).pass();
     assert!(deps.opens.lock().unwrap().is_empty());
     assert_eq!(*deps.logs.lock().unwrap(), vec![format!(
-        "[CodeGraph MCP] Pinned project {} skipped: not a directory", root.display()
+        "[Ting MCP] Pinned project {} skipped: not a directory", root.display()
     )]);
 }
 
@@ -28,7 +29,7 @@ fn zut_missing_directory_is_skipped() {
     PinnedOpener::new(deps.clone()).pass();
     assert!(deps.opens.lock().unwrap().is_empty());
     assert_eq!(*deps.logs.lock().unwrap(), vec![format!(
-        "[CodeGraph MCP] Pinned project {} skipped: directory is gone", root.display()
+        "[Ting MCP] Pinned project {} skipped: directory is gone", root.display()
     )]);
 }
 
@@ -36,12 +37,12 @@ fn zut_missing_directory_is_skipped() {
 fn zut_directory_without_database_is_skipped() {
     let dir = TempDir::new("pinned-no-index");
     let root = dir.join("root");
-    std::fs::create_dir_all(root.join(".codegraph")).unwrap();
+    std::fs::create_dir_all(root.join(DEFAULT_INDEX_DIR)).unwrap();
     let deps = Arc::new(FakeDeps::new(vec![root.clone()]));
     PinnedOpener::new(deps.clone()).pass();
     assert!(deps.opens.lock().unwrap().is_empty());
     assert_eq!(*deps.logs.lock().unwrap(), vec![format!(
-        "[CodeGraph MCP] Pinned project {} skipped: no index", root.display()
+        "[Ting MCP] Pinned project {} skipped: no index", root.display()
     )]);
 }
 

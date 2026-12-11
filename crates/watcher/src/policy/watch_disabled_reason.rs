@@ -5,8 +5,8 @@ use std::path::Path;
 use super::{detect_wsl, is_windows_drive_mount, WatchProbe};
 
 /// The fork's `watchDisabledReason`. First match wins:
-/// 1. `CODEGRAPH_NO_WATCH=1`: off (the explicit opt-out always wins);
-/// 2. `CODEGRAPH_FORCE_WATCH=1`: on, overriding the detection below;
+/// 1. `CCTING_NO_WATCH=1`: off (the explicit opt-out always wins);
+/// 2. `CCTING_FORCE_WATCH=1`: on, overriding the detection below;
 /// 3. WSL with the project on a Windows drive (`/mnt/c/...`): off, since watching a tree there walks it across the
 ///    Windows boundary and stalls server start-up past client handshake timeouts.
 ///
@@ -16,10 +16,10 @@ pub fn watch_disabled_reason(project_root: &Path, probe: &WatchProbe) -> Option<
         Some(env) => env.get(name).cloned(),
         None => std::env::var(name).ok(),
     };
-    if var("CODEGRAPH_NO_WATCH").as_deref() == Some("1") {
-        return Some("CODEGRAPH_NO_WATCH=1 is set".to_string());
+    if var("CCTING_NO_WATCH").as_deref() == Some("1") {
+        return Some("CCTING_NO_WATCH=1 is set".to_string());
     }
-    if var("CODEGRAPH_FORCE_WATCH").as_deref() == Some("1") {
+    if var("CCTING_FORCE_WATCH").as_deref() == Some("1") {
         return None;
     }
     let is_wsl = probe.is_wsl.unwrap_or_else(detect_wsl);

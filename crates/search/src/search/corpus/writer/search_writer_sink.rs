@@ -7,7 +7,9 @@ use ::shared::Node;
 use crate::SearchSink;
 
 /// The sync lane calls the sidecar through `SearchSink`; each call is the writer's method of the same name,
-/// `rebuild_with_progress`, `stamp` and `stamped` included (the trait's defaults ignore progress and keep no stamp).
+/// `rebuild_with_progress`, `stamp`, `stamped`, `stamp_content_revision` and `stamped_content_revision` included (the
+/// trait's defaults ignore progress and keep no stamp). The writer keeps the stamp, and its marker when the stamp was
+/// taken with `stamp_content_revision`, so `keeps_stamp` answers true.
 impl SearchSink for SearchWriter {
     fn rebuild(&mut self, nodes: &[Node]) -> Result<(), String> {
         SearchWriter::rebuild(self, nodes)
@@ -47,5 +49,17 @@ impl SearchSink for SearchWriter {
 
     fn stamped(&mut self) -> Result<Option<u64>, String> {
         SearchWriter::stamped(self)
+    }
+
+    fn stamp_content_revision(&mut self, content_revision: u64) -> Result<(), String> {
+        SearchWriter::stamp_content_revision(self, content_revision)
+    }
+
+    fn stamped_content_revision(&mut self) -> Result<Option<u64>, String> {
+        SearchWriter::stamped_content_revision(self)
+    }
+
+    fn keeps_stamp(&self) -> bool {
+        true
     }
 }

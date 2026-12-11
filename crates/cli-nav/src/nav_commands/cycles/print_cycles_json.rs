@@ -1,5 +1,5 @@
 //! The `cycles --json` report (fork 4fdda779 src/bin/codegraph.ts:3176), with its completeness and
-//! index state (SPEC-codegraph-server rules 53 and 56).
+//! index state (SPEC-ting-server rules 53 and 56).
 
 use ::store::LayerState;
 use ::tool_support::completeness::{completeness_json, index_state_json, Completeness};

@@ -13,7 +13,7 @@ use ::repo_state::Vcs;
 /// The fork's `removeGitSyncHook`: strips only the project's own blocks from each of `hooks` in `hooks_dir`
 /// (`None`: not a git repository, skipped); deletes a hook left with nothing but a shebang, and otherwise rewrites
 /// the rest of it untouched. `installed` lists the hooks a block was removed from. `vcs` is asked the working-copy
-/// root only for an older block.
+/// root only for a block that names no root.
 pub fn remove_sync_hook_in(
     vcs: &dyn Vcs,
     project_root: &Path,

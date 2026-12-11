@@ -1,29 +1,30 @@
 use std::path::{Path, PathBuf};
 
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use ::store::StoreError;
 
 use super::database_open_error::database_open_error;
 
 #[test]
 fn zut_database_open_error_names_the_path_and_the_store_reason() {
+    let base = format!("/work/base/{DEFAULT_INDEX_DIR}/{DATABASE_FILENAME}");
+    let overlay = format!("/work/overlay/{DEFAULT_INDEX_DIR}/{DATABASE_FILENAME}");
     for (name, path, err, expected) in [
         (
             "no-index",
-            "/work/base/.codegraph/codegraph.db",
+            &base,
             StoreError::NoIndex {
-                path: PathBuf::from("/work/base/.codegraph/codegraph.db"),
+                path: PathBuf::from(&base),
             },
-            "Could not open the CodeGraph database at /work/base/.codegraph/codegraph.db: \
-             no index at /work/base/.codegraph/codegraph.db.",
+            format!("Could not open the Ting database at {base}: no index at {base}."),
         ),
         (
             "not-an-overlay",
-            "/work/overlay/.codegraph/codegraph.db",
+            &overlay,
             StoreError::NotAnOverlay {
-                path: PathBuf::from("/work/overlay/.codegraph/codegraph.db"),
+                path: PathBuf::from(&overlay),
             },
-            "Could not open the CodeGraph database at /work/overlay/.codegraph/codegraph.db: \
-             the index at /work/overlay/.codegraph/codegraph.db is not an overlay.",
+            format!("Could not open the Ting database at {overlay}: the index at {overlay} is not an overlay."),
         ),
     ] {
         assert_eq!(

@@ -1,4 +1,4 @@
-//! `files --json` (SPEC-codegraph-server rule 53): one object, two-space indent, whose `files` list holds the fork's
+//! `files --json` (SPEC-ting-server rule 53): one object, two-space indent, whose `files` list holds the fork's
 //! entries (`codegraph.ts:2008-2023`), `{path, isTest, language, nodeCount, size, errors}` per file in the given order,
 //! each error `{severity, code, message, line}` with the undefined ones left out; then the members given, in order.
 

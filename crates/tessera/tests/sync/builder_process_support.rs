@@ -21,10 +21,10 @@ use ::builder_process::BuilderProcessOptions;
 use crate::builder_service_support::{options as service_options, JobLines, EVENT_HANG_GUARD};
 
 /// Set in the builder process: the state folder it runs on.
-pub const BUILDER_STATE_DIR: &str = "TESSERA_BUILDER_PROCESS_TEST_STATE";
+pub const BUILDER_STATE_DIR: &str = "CCTING_BUILDER_PROCESS_TEST_STATE";
 
 /// Set in the builder child to disable its live watcher.
-pub const BUILDER_NO_WATCH: &str = "TESSERA_BUILDER_PROCESS_TEST_NO_WATCH";
+pub const BUILDER_NO_WATCH: &str = "CCTING_BUILDER_PROCESS_TEST_NO_WATCH";
 
 /// Hang guard for fixture polling and the client stop wait, allowing the child time to exit under load.
 pub const LIMIT: Duration = Duration::from_secs(60);
@@ -63,13 +63,13 @@ pub fn process_options(state_dir: &Path) -> BuilderProcessOptions {
 }
 
 /// The builder process started directly, its stdin and stdout piped, its exit grace `exit_grace_ms`
-/// (`CODEGRAPH_BUILDER_EXIT_GRACE_MS`; the default 30 s when `None`), with `envs` added (a test's gate paths). Killed
+/// (`CCTING_BUILDER_EXIT_GRACE_MS`; the default 30 s when `None`), with `envs` added (a test's gate paths). Killed
 /// and reaped on drop, even on panic.
 pub fn spawn_builder(state_dir: &Path, exit_grace_ms: Option<&str>, envs: &[(&str, &Path)]) -> TestChild {
     let mut command = Command::new(std::env::current_exe().unwrap());
     match exit_grace_ms {
-        Some(ms) => command.env("CODEGRAPH_BUILDER_EXIT_GRACE_MS", ms),
-        None => command.env_remove("CODEGRAPH_BUILDER_EXIT_GRACE_MS"),
+        Some(ms) => command.env("CCTING_BUILDER_EXIT_GRACE_MS", ms),
+        None => command.env_remove("CCTING_BUILDER_EXIT_GRACE_MS"),
     };
     TestChild(command
         .args(child_args())
@@ -83,7 +83,8 @@ pub fn spawn_builder(state_dir: &Path, exit_grace_ms: Option<&str>, envs: &[(&st
 }
 
 /// Polls `check` every 25 ms until it holds, at most `LIMIT`; whether it did. For state only another process
-/// changes (its files), which announces nothing to wait on.
+/// changes (its files), which announces nothing to wait on, and for a flag the builder reports (`watching` in its
+/// freshness answer).
 pub fn wait_until(check: impl Fn() -> bool) -> bool {
     let deadline = Instant::now() + LIMIT;
     while !check() {
@@ -109,7 +110,8 @@ pub fn wait_for(check: impl Fn() -> bool) -> bool {
     true
 }
 
-/// Force-kills `pid` (`kill -9` on unix, `taskkill /F` on windows), the status ignored: a hang guard's best effort.
+/// Force-kills `pid` (`kill -9` on unix, `taskkill /F` on windows), the status ignored: a best effort, used by the
+/// hang guards and by the test client's teardown.
 pub fn force_kill(pid: u32) {
     #[cfg(unix)]
     let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
@@ -118,10 +120,10 @@ pub fn force_kill(pid: u32) {
 }
 
 // The builder's QueueKit drain lease: QueueKit names it `<stream>.drain.lease`, and the builder's stream is
-// `tessera-builder` (crates/builder/src/queue/builder_stream.rs).
-const QUEUE_LEASE_FILE: &str = "tessera-builder.drain.lease";
+// `ccting-builder` (crates/builder/src/queue/builder_stream.rs).
+const QUEUE_LEASE_FILE: &str = "ccting-builder.drain.lease";
 
-/// Whether a builder may take the queue of `state_dir`: `<state_dir>/tessera-builder.drain.lease` is absent,
+/// Whether a builder may take the queue of `state_dir`: `<state_dir>/ccting-builder.drain.lease` is absent,
 /// unreadable or unparseable, or its heartbeat is more than `BUILDER_LEASE_TTL` old. It mirrors `BuilderLease::take`
 /// on QueueKit's `DrainLease`: the same file (`<owner>\n<epoch seconds>`) and its rule for a foreign owner.
 pub fn queue_lease_free(state_dir: &Path) -> bool {

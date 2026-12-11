@@ -5,7 +5,7 @@ use crate::projects::OpenProjects;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-/// One `codegraph/cliCommand` request as the server hands it to its command: the request, the index root the
+/// One `ccting/cliCommand` request as the server hands it to its command: the request, the index root the
 /// server picked for it, the server's open-project table to open that root from, and the session's fresh-sync
 /// handle for a command that syncs before it answers (`checkpoint --fresh`), `None` when the server has no builder.
 pub struct CliCommandCall<'a> {

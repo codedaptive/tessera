@@ -1,5 +1,5 @@
 //! The impact command through the impact tool's JSON answer: the fork's text with entries reached only through
-//! uncertain edges marked (SPEC-codegraph-server rule 49), or the not-found line, then one blank line and the end
+//! uncertain edges marked (SPEC-ting-server rule 49), or the not-found line, then one blank line and the end
 //! lines of rules 45 and 53; `--json` is the tool's object as it is.
 
 use super::impact_answer;

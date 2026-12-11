@@ -25,7 +25,7 @@ fn zit_plain_index_opens_as_today_with_no_stack() {
     let Err(error) = open_indexed_project_over(&missing.path, &[]) else {
         panic!("opened a root with no index");
     };
-    assert!(error.starts_with("Could not open the CodeGraph database"), "{error}");
+    assert!(error.starts_with("Could not open the Ting database"), "{error}");
 }
 
 mod zit_stale_pin_answers_guidance {

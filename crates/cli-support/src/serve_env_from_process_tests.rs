@@ -10,7 +10,7 @@ fn env(vars: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
 
 #[test]
 fn zut_the_proxy_unless_this_is_the_server() {
-    // (CODEGRAPH_DAEMON_INTERNAL, CODEGRAPH_NO_DAEMON, mode, no_daemon)
+    // (CCTING_DAEMON_INTERNAL, CCTING_NO_DAEMON, mode, no_daemon)
     let rows: [(Option<&str>, Option<&str>, ServeMode, Option<&str>); 11] = [
         (None, None, ServeMode::Proxy, None),
         (None, Some(""), ServeMode::Proxy, Some("")),
@@ -26,8 +26,8 @@ fn zut_the_proxy_unless_this_is_the_server() {
     ];
     for (internal, no_daemon, mode, kept) in rows {
         let mut vars = Vec::new();
-        vars.extend(internal.map(|v| ("CODEGRAPH_DAEMON_INTERNAL", v)));
-        vars.extend(no_daemon.map(|v| ("CODEGRAPH_NO_DAEMON", v)));
+        vars.extend(internal.map(|v| ("CCTING_DAEMON_INTERNAL", v)));
+        vars.extend(no_daemon.map(|v| ("CCTING_NO_DAEMON", v)));
         let got = ServeEnv::from_process(&env(&vars), 5);
         assert_eq!(got.mode, mode, "{internal:?} {no_daemon:?}");
         assert_eq!(got.no_daemon.as_deref(), kept, "{internal:?} {no_daemon:?}");
@@ -37,21 +37,21 @@ fn zut_the_proxy_unless_this_is_the_server() {
 #[test]
 fn zut_reads_each_variable_and_keeps_the_parent_pid() {
     let e = env(&[
-        ("CODEGRAPH_NO_DAEMON", "1"),
-        ("CODEGRAPH_MCP_TOOLS", "node"),
-        ("CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS", "100"),
-        ("CODEGRAPH_STATE_DIR", "/s"),
+        ("CCTING_NO_DAEMON", "1"),
+        ("CCTING_MCP_TOOLS", "node"),
+        ("CCTING_PROJECT_IDLE_TIMEOUT_MS", "100"),
+        ("CCTING_STATE_DIR", "/s"),
         ("XDG_STATE_HOME", "/xdg"),
         ("HOME", "/h"),
-        ("CODEGRAPH_HOST_PPID", "9"),
-        ("CODEGRAPH_PPID_POLL_MS", "0"),
-        ("CODEGRAPH_DAEMON_CLIENT_SWEEP_MS", "1"),
-        ("CODEGRAPH_DAEMON_INSTALL_CHECK_MS", "250"),
-        ("CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS", "2"),
-        ("CODEGRAPH_NO_WATCHDOG", "yes"),
-        ("CODEGRAPH_WATCHDOG_TIMEOUT_MS", "3"),
-        ("CODEGRAPH_DAEMON_RETRY_MS", "4"),
-        ("CODEGRAPH_DAEMON_RETRY_MAX_MS", "5"),
+        ("CCTING_HOST_PPID", "9"),
+        ("CCTING_PPID_POLL_MS", "0"),
+        ("CCTING_DAEMON_CLIENT_SWEEP_MS", "1"),
+        ("CCTING_DAEMON_INSTALL_CHECK_MS", "250"),
+        ("CCTING_STARTUP_HANDSHAKE_TIMEOUT_MS", "2"),
+        ("CCTING_NO_WATCHDOG", "yes"),
+        ("CCTING_WATCHDOG_TIMEOUT_MS", "3"),
+        ("CCTING_DAEMON_RETRY_MS", "4"),
+        ("CCTING_DAEMON_RETRY_MAX_MS", "5"),
     ]);
     let got = ServeEnv::from_process(&e, 77);
     assert_eq!(got.no_daemon.as_deref(), Some("1"));

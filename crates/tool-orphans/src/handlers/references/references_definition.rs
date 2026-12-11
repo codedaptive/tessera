@@ -1,4 +1,4 @@
-//! `references_definition`: the MCP definition of `codegraph_references` (Xiu's B1).
+//! `references_definition`: the MCP definition of `references` (Xiu's B1).
 
 use ::tool_support::handlers::{project_path_property, read_only_annotations};
 use serde_json::{json, Value};
@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 /// name, with the read-only annotations every built-in tool carries.
 pub fn references_definition() -> Value {
     json!({
-        "name": "codegraph_references",
+        "name": "references",
         "description": concat!(
             "Every place where one symbol's own name is written, so that replacing each span renames it: its ",
             "declaration (definition), the import statements that name it (import), every other edge into it ",

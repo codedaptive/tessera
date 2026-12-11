@@ -3,7 +3,7 @@ use super::hooks_test_support::repo_vcs;
 use ::repo_state::git::temp_dir;
 
 #[test]
-fn owns_its_root_and_an_older_block_only_at_the_top_level() {
+fn owns_its_root_and_a_rootless_block_only_at_the_top_level() {
     let top = temp_dir("owner");
     let app = top.join("app");
     std::fs::create_dir_all(&app).unwrap();

@@ -15,7 +15,7 @@ use std::path::Path;
 /// Runs `orphans` on `args` (the words after the command) from `cwd` and returns the exit code. In order: the
 /// arguments are parsed (commander's `error:` line on a refusal); a missing or empty `--base` is refused with
 /// `base_required`'s line before any index is looked for (fork orphans/index.ts:72-74); then the machine server
-/// answers `codegraph_orphans` for `--path` (default `cwd`) from the nearest index (`ask_tool_form`), a failed store
+/// answers `orphans` for `--path` (default `cwd`) from the nearest index (`ask_tool_form`), a failed store
 /// read as `✗ <message>` (`orphans_answer`; fork orphans/extension.ts:58-60). The server's answer from a partial
 /// folder carries the partial-index sign, which `write_tool_form_result` writes on `err` under `--json`; a `✗`
 /// answer drops it. 0 with the report on `out`; 1 with the `✗` line on `err`.
@@ -39,7 +39,7 @@ pub fn orphans_command(
         return 1;
     }
     let start = resolve_path(cwd, Path::new(parsed.path.as_deref().unwrap_or(".")));
-    match ask_tool_form("codegraph_orphans", orphans_tool_args(&parsed), &start, err) {
+    match ask_tool_form("orphans", orphans_tool_args(&parsed), &start, err) {
         Ok(result) => write_tool_form_result(&orphans_answer(result), parsed.json, out, err),
         Err(line) => {
             let _ = writeln!(err, "{line}");

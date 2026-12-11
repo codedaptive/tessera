@@ -17,7 +17,7 @@ use std::time::Instant;
 pub fn extract_cfml(file_path: &str, source: &str, language: Language) -> ExtractionResult {
     let started = Instant::now();
     let mut extractor = CfmlExtractor::new(file_path, source, language, now_ms());
-    // The tag-based parse is held to the fork's per-file budget from CODEGRAPH_PARSE_TIMEOUT_MS.
+    // The tag-based parse is held to the fork's per-file budget from CCTING_PARSE_TIMEOUT_MS.
     extractor.parse_timeout_ms = Some(parse_timeout_ms());
     if is_bare_script_cfml(source) {
         extractor.extract_bare_script();

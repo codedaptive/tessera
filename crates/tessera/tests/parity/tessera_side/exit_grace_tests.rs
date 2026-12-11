@@ -1,4 +1,4 @@
-//! Every Tessera child the adapter starts carries CODEGRAPH_BUILDER_EXIT_GRACE_MS=0. The builder reads it once at
+//! Every Tessera child the adapter starts carries CCTING_BUILDER_EXIT_GRACE_MS=0. The builder reads it once at
 //! its start (crates/builder-process/src/builder_process/builder_process_options_new.rs:73) and inherits the env of
 //! the call that started the server, so a grace set only on `stop` would come too late: a `cli status` call and stop's
 //! `daemon --stop` must both carry it.
@@ -13,7 +13,7 @@ fn a_cli_call_carries_a_zero_builder_exit_grace() {
     let calls = fake_calls(&dir.path);
     assert_eq!(calls.len(), 1, "{calls:?}");
     assert_eq!(calls[0].args, ["status"]);
-    assert_eq!(calls[0].grace, "0", "cli status's CODEGRAPH_BUILDER_EXIT_GRACE_MS");
+    assert_eq!(calls[0].grace, "0", "cli status's CCTING_BUILDER_EXIT_GRACE_MS");
 }
 
 #[test]
@@ -32,5 +32,5 @@ fn stop_runs_daemon_stop_with_a_zero_builder_exit_grace() {
     let calls = fake_calls(&dir.path);
     assert_eq!(calls.len(), 1, "one daemon --stop: {calls:?}");
     assert_eq!(calls[0].args, ["daemon", "--stop"]);
-    assert_eq!(calls[0].grace, "0", "daemon --stop's CODEGRAPH_BUILDER_EXIT_GRACE_MS");
+    assert_eq!(calls[0].grace, "0", "daemon --stop's CCTING_BUILDER_EXIT_GRACE_MS");
 }

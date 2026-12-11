@@ -39,7 +39,7 @@ use crate::test_client::TestClient;
 
 // Only the pipe-close test's child gets this path; each cold build it runs is held at its start until the parent
 // creates the file.
-const COLD_BUILD_GATE: &str = "TESSERA_BUILDER_PROCESS_TEST_COLD_BUILD_GATE";
+const COLD_BUILD_GATE: &str = "CCTING_BUILDER_PROCESS_TEST_COLD_BUILD_GATE";
 
 #[test]
 fn rit_the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
@@ -115,8 +115,8 @@ fn zit_index_in_uses_the_requested_folder_and_quiet_flag() {
             let guard = TestClient::start(client_options(&tree.root.join("state"), LIMIT));
             let client = guard.client.as_ref().unwrap();
             assert!(matches!(client.init_in(root, folder).unwrap(), ::builder::InitAnswer::Built { .. }), "{name}");
-            let selected = ::store::location::code_graph_dir_in(&repo, folder);
-            let other = ::store::location::code_graph_dir_in(&repo, if folder.is_some() { None } else { Some("cg-alt") });
+            let selected = ::store::location::index_dir_in(&repo, folder);
+            let other = ::store::location::index_dir_in(&repo, if folder.is_some() { None } else { Some("cg-alt") });
             std::fs::create_dir_all(&other).unwrap();
             std::fs::write(selected.join("errors.log"), b"selected\n").unwrap();
             std::fs::write(other.join("errors.log"), b"other\n").unwrap();
@@ -303,7 +303,7 @@ fn rit_builder_child() {
         options.service.watch_options = Arc::new(move || {
             let mut options = watch_options();
             let env = options.watch.probe.env.get_or_insert_with(Default::default);
-            env.insert("CODEGRAPH_NO_WATCH".into(), "1".into());
+            env.insert("CCTING_NO_WATCH".into(), "1".into());
             options
         });
     }

@@ -26,24 +26,29 @@ const RECHECK: Duration = Duration::from_secs(1);
 /// the lock to take the root out of `building` and announce it, so no caller sees the root out of `building` while
 /// this process's `rebuild.pid` stands.
 ///
-/// An index layer whose index was dropped keeps `building` and `writer.pid` while its own cold build is queued
-/// (`cold_build_dropped_root`), so no hold of it can start in between. When that answers `building` and, under the
+/// A root with no index file that is an index layer, or an overlay layer while `CCTING_NO_AUTO_SEED` is `1` in the
+/// service's `env` (read once, with no service lock held), keeps `building` and `writer.pid` while
+/// `cold_build_dropped_root` runs, so no hold of it can start in between. When that answers `building` and, under the
 /// lock, a cold build of the root is waiting or running, only `writer.pid` is freed: that job owns `building` and
 /// `rebuild.pid` (it takes `rebuild.pid` on this process's own record, and frees it when it ends, built or refused at
 /// admission, except a refusal of a root that now resolves elsewhere, which frees none). When the root has already
 /// left `building`, the job has ended and freed both (bar that case), so only `writer.pid` is left to free.
-/// Otherwise `writer.pid` and `rebuild.pid` are freed and the root leaves `building`.
+/// Otherwise (always, with seeding off: nothing is queued) `writer.pid` and `rebuild.pid` are freed and the root
+/// leaves `building`, unheld.
 ///
-/// A root with an overlay layer, or with an index file, gets a new hold whose `open` job is queued while the root
-/// stays in `building` (no other hold of it can start meanwhile; `hold_root` would refuse it), waited for with no
-/// deadline until it leaves `Opening`, goes away, or the service stops. A failed queue of the open is logged. Then
-/// `rebuild.pid` is freed and the root leaves `building`.
+/// A root with an index file, or an overlay layer with no index file while seeding is on (an overlay is built by its
+/// open, never cold-built), gets a new hold whose `open` job is queued while the root stays in `building` (no other
+/// hold of it can start meanwhile; `hold_root` would refuse it), waited for with no deadline until it leaves
+/// `Opening`, goes away, or the service stops. A failed queue of the open is logged. Then `rebuild.pid` is freed and
+/// the root leaves `building`.
 pub(super) fn rehold_root(shared: &ServiceShared, root: &Path, folder: Option<&str>) {
     let key = HoldKey::of(root, folder);
     let folder = key.folder.as_deref();
     let overlay = project_layer_of(&shared.options.state_dir, root).is_some_and(|l| l.kind == ProjectKind::Overlay);
-    if !overlay && !database_path_in(root, index_folder(folder).as_deref()).is_file() {
-        let building = matches!(cold_build_dropped_root(shared, root, key.clone()), EnsureOutcome::Building { .. });
+    let no_seed = (shared.options.env)("CCTING_NO_AUTO_SEED").as_deref() == Some("1");
+    if (!overlay || no_seed) && !database_path_in(root, index_folder(folder).as_deref()).is_file() {
+        let building =
+            matches!(cold_build_dropped_root(shared, root, key.clone(), no_seed), EnsureOutcome::Building { .. });
         let queued = building && cold_build_queued(&shared.lock(), &key);
         release_writer_lock_in(root, folder, WRITER_LOCK_FILE);
         if !queued {
@@ -88,13 +93,14 @@ fn leave_building(shared: &ServiceShared, key: &HoldKey) {
     shared.notify();
 }
 
-/// The cold build of the index layer `root` (its key `key`) whose index was dropped, while the caller holds `key` in
-/// `building`: with `CODEGRAPH_NO_AUTO_SEED` set to `1` in the service's `env` (read with no lock held) nothing is
-/// built and it answers `none`, never holding an indexed ancestor as `ensure_root` does with seeding off (`rehold_root`
-/// then frees both pid files and takes the root out of `building`, unheld); else `cold_build_root` for the root's own
-/// key, never an indexed ancestor's. No seed: the root has a layer file, so a copy from a sibling never applies.
-fn cold_build_dropped_root(shared: &ServiceShared, root: &Path, key: HoldKey) -> EnsureOutcome {
-    if (shared.options.env)("CODEGRAPH_NO_AUTO_SEED").as_deref() == Some("1") {
+/// The cold build of `root` (its key `key`) with no index file, an index layer or (only with `no_seed`) an overlay
+/// layer, while the caller holds `key` in `building`: with `no_seed` (`CCTING_NO_AUTO_SEED` set to `1` in the
+/// service's `env`) nothing is built and it answers `none`, and like `ensure_root` it never holds an indexed ancestor
+/// (`rehold_root` then frees both pid files and takes the root out of `building`, unheld); else `cold_build_root` for
+/// the root's own key, never an indexed ancestor's. No seed: the root has a layer file, so a copy from a sibling never
+/// applies.
+fn cold_build_dropped_root(shared: &ServiceShared, root: &Path, key: HoldKey, no_seed: bool) -> EnsureOutcome {
+    if no_seed {
         return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
     }
     cold_build_root(shared, root, key, false, true)

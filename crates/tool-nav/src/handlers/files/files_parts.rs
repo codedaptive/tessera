@@ -1,4 +1,4 @@
-//! `files_parts`: the parts of a `codegraph_files` answer, read in one state of the index.
+//! `files_parts`: the parts of a `files` answer, read in one state of the index.
 //! No sibling test: it reads a real store. `files` of `zit_index_state_all_answers_end_with_index_lines`
 //! (crates/tessera/tests/tools/tool_index_state_all.rs) and crates/tessera/tests/tools/tool_nav_handle_files.rs
 //! prove it.

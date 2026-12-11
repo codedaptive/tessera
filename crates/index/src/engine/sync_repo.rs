@@ -12,8 +12,9 @@ use ::search::SearchSink;
 use crate::SyncResult;
 
 /// The fork's `sync` without named paths: a whole-tree reconcile against disk, never against git. Discovery lists
-/// the files to index (`scan_directory_with_options` with `options.scan`) and tallies the ignored and passed-over
-/// paths, which the finish of an owned sync writes (`not_indexed_pairs`, server spec rule 46); then the sync's
+/// the files to index (`scan_directory_with_options` with `options.scan`) and tallies the code and data files passed
+/// over and the ignored paths, which the finish of an owned sync writes (`not_indexed_pairs`, server spec rule 46),
+/// removing the retired ignored-path count when that finish is marked; then the sync's
 /// incomplete mark is opened (`JobMark`, server spec rule 56; set at once on an index that is not complete, unless
 /// `job_step`). Under it, an empty segment vocabulary is filled from the graph's names
 /// (`Store::heal_segment_vocab_if_empty_before`, the mark set right before its first row and never when it writes
@@ -30,7 +31,7 @@ use crate::SyncResult;
 /// is resolved (`sweep_step`), and when synthesis is pending (marked before `run_sync`'s first write, or by a removed,
 /// changed or reopened file synthesis read or wrote) it is rerun (`refresh_step`); search receives changed files after
 /// the store's commits (see `run_sync`).
-/// An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
+/// An absent scan uses zero-config settings here; only project entry points load `ccting.json`.
 /// A sync that owns its job (`IndexOptions::job_step` off) with `options.git` and no `options.scope_digest` first reads
 /// the scope digest (`scope_digest`, server spec rule 11), before its walk reads scope, and its finish records it.
 ///

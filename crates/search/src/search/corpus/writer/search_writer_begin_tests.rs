@@ -1,11 +1,12 @@
 use super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
+use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::node;
 
 #[test]
 fn begin_reads_the_totals_the_batch_starts_from() {
     let dir = TempDir::new("writer-begin");
-    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     writer.begin().unwrap();
     assert_eq!(writer.batch.map(|m| m.documents), Some(0));
     writer.commit().unwrap();

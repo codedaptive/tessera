@@ -21,7 +21,9 @@ mod integration {
     use super::super::finish_job::finish_job;
     use super::super::run_job::run_job;
     use super::super::service_shared::ServiceShared;
+    use crate::registry::{register_project, ProjectKind, RegisterOptions};
     use crate::seed::discard_index_files;
+    use ::host_lock::writer::writer_pid_path;
     use crate::JobKind;
     use ::index::{index_repo, IndexOptions, NoSearchSink};
     use ::store::{location::database_path, Store};
@@ -50,7 +52,7 @@ mod integration {
         let (shared, _) = idle_shared_with("rehold-racing-hold", |options| {
             options.timing.open_wait = Duration::ZERO;
             options.env = Arc::new(move |name| {
-                if name == "CODEGRAPH_NO_AUTO_SEED" && to_seen.get().is_none() {
+                if name == "CCTING_NO_AUTO_SEED" && to_seen.get().is_none() {
                     if let Some(shared) = to_shared.get().and_then(Weak::upgrade) {
                         let answer = hold_root(&shared, &to_root, None);
                         let open = shared.lock().queue.state().waiting.iter().any(|job| job.kind == JobKind::Open && job.root == to_key);
@@ -91,7 +93,7 @@ mod integration {
         let (entered, observed) = mpsc::channel();
         let (shared, _) = idle_shared_with("rehold-no-queue-order", |options| {
             options.env = Arc::new(move |name| {
-                if name == "CODEGRAPH_NO_AUTO_SEED" {
+                if name == "CCTING_NO_AUTO_SEED" {
                     entered.send(()).unwrap();
                     return Some("1".into());
                 }
@@ -125,6 +127,49 @@ mod integration {
         let queue = state.queue.state();
         assert!(queue.waiting.iter().chain(queue.running.iter()).all(|job|
             job.root != key || !matches!(job.kind, JobKind::ColdBuild | JobKind::Open)));
+    }
+
+    #[test]
+    fn zit_rehold_unbuilt_overlay_with_seeding_off_releases_locks_without_queueing() {
+        let base = indexed_repo("rehold-overlay-base");
+        let root = indexed_repo("rehold-overlay-no-seed");
+        let key = root.to_string_lossy().into_owned();
+        let (shared, _) = idle_shared_with("rehold-overlay-no-seed", |options| {
+            options.timing.open_wait = Duration::ZERO;
+            options.env = Arc::new(|name| (name == "CCTING_NO_AUTO_SEED").then(|| "1".into()));
+        });
+        close_index(&shared, &root);
+        register_project(&shared.options.state_dir, &root, &RegisterOptions {
+            base: Some(base.to_string_lossy().into_owned()),
+            kind: Some(ProjectKind::Overlay),
+            ..RegisterOptions::default()
+        }).unwrap();
+        assert!(shared.lock().building.contains(&default_key(&key)));
+        assert!(writer_pid_path(&root, WRITER_LOCK_FILE).exists());
+        assert!(writer_pid_path(&root, REBUILD_LOCK_FILE).exists());
+        std::thread::scope(|scope| {
+            let (finished, observed) = mpsc::channel();
+            let (worker_shared, worker_root) = (&shared, &root);
+            let worker = scope.spawn(move || {
+                rehold_root(worker_shared, worker_root, None);
+                finished.send(()).unwrap();
+            });
+            let returned = observed.recv_timeout(Duration::from_secs(10)).is_ok();
+            if !returned {
+                shared.lock().stopping = true;
+                shared.notify();
+            }
+            worker.join().unwrap();
+            assert!(returned, "rehold did not return with seeding off");
+        });
+        let state = shared.lock();
+        let queue = state.queue.state();
+        assert!(queue.waiting.iter().chain(queue.running.iter()).all(|job|
+            job.root != key || !matches!(job.kind, JobKind::Open | JobKind::ColdBuild)));
+        assert!(!state.building.contains(&default_key(&key)));
+        assert!(!state.holds.contains_key(&default_key(&key)));
+        assert!(!writer_pid_path(&root, WRITER_LOCK_FILE).exists());
+        assert!(!writer_pid_path(&root, REBUILD_LOCK_FILE).exists());
     }
 
     #[test]

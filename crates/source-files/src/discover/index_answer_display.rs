@@ -17,7 +17,7 @@ impl fmt::Display for IndexAnswer {
                 "ignored by discovery (.gitignore, a built-in default, a .git or index folder, a folder already \
                  walked under another path, or not listed by git)"
             }
-            IndexAnswer::NotSource => "not a language Tessera parses",
+            IndexAnswer::NotSource => "not a language Ting parses",
         })
     }
 }

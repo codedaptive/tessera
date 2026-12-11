@@ -8,8 +8,8 @@ mod integration {
     fn zit_probes_the_requested_folder() {
         let root = TestDir::new("schemaless-in");
         std::fs::create_dir(root.join("idx")).unwrap();
-        std::fs::write(root.join("idx/tessera.db"), b"").unwrap();
-        for (folder, expected) in [("idx", true), (".codegraph", false)] {
+        std::fs::write(root.join("idx/ccting.db"), b"").unwrap();
+        for (folder, expected) in [("idx", true), (".ccting", false)] {
             assert_eq!(
                 has_schemaless_db_in(root.path(), Some(folder)),
                 expected,

@@ -12,10 +12,10 @@ use crate::database::Store;
 use crate::database::StoreBatch;
 use crate::test_dir::TestDir;
 
-/// A writer store at `<fresh folder>/.codegraph/tessera.db`. Keep the folder alive as long as the store.
+/// A writer store at `<fresh folder>/.ccting/ccting.db`. Keep the folder alive as long as the store.
 pub(super) fn writer(label: &str) -> (TestDir, Store) {
     let dir = TestDir::new(label);
-    let store = Store::open_writer(&dir.join(".codegraph/tessera.db")).expect("open a writer");
+    let store = Store::open_writer(&dir.join(".ccting/ccting.db")).expect("open a writer");
     (dir, store)
 }
 

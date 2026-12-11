@@ -3,7 +3,7 @@ use std::fs::{self, FileTimes};
 use std::time::Duration;
 
 use super::project_scan_config;
-use ::source_files::ScanConfig;
+use ::source_files::{ScanConfig, PROJECT_CONFIG_FILENAME};
 use ::shared::Language;
 use ::repo_state::git::temp_dir;
 
@@ -11,7 +11,7 @@ use ::repo_state::git::temp_dir;
 #[allow(clippy::needless_update)] // keeps this test compiling when extract adds a ScanConfig field
 fn an_explicit_snapshot_replaces_every_project_setting_even_when_empty() {
     let root = temp_dir("scan-policy-explicit");
-    fs::write(root.join("codegraph.json"), r#"{"exclude":["root/"]}"#).unwrap();
+    fs::write(root.join(PROJECT_CONFIG_FILENAME), r#"{"exclude":["root/"]}"#).unwrap();
     let explicit = ScanConfig {
         include: vec!["included/".into()],
         exclude: vec!["excluded/".into()],
@@ -38,8 +38,8 @@ fn rit_absent_settings_load_the_given_root_again_for_each_operation() {
     let parent = temp_dir("scan-policy-root");
     let root = parent.join("project");
     fs::create_dir(&root).unwrap();
-    fs::write(parent.join("codegraph.json"), r#"{"exclude":["parent/"]}"#).unwrap();
-    let path = root.join("codegraph.json");
+    fs::write(parent.join(PROJECT_CONFIG_FILENAME), r#"{"exclude":["parent/"]}"#).unwrap();
+    let path = root.join(PROJECT_CONFIG_FILENAME);
     fs::write(&path, r#"{"exclude":["old/"]}"#).unwrap();
     let snapshot = project_scan_config(&root, None);
     assert_eq!(snapshot.exclude, ["old/"]);

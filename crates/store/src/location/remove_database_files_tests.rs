@@ -6,11 +6,11 @@ use crate::test_dir::TestDir;
 #[test]
 fn removes_the_database_and_its_sidecars() {
     let dir = TestDir::new("remove-all");
-    for name in ["tessera.db", "tessera.db-wal", "tessera.db-shm"] {
+    for name in ["ccting.db", "ccting.db-wal", "ccting.db-shm"] {
         std::fs::write(dir.join(name), b"x").expect("write");
     }
-    remove_database_files(&dir.join("tessera.db")).expect("remove");
-    for name in ["tessera.db", "tessera.db-wal", "tessera.db-shm"] {
+    remove_database_files(&dir.join("ccting.db")).expect("remove");
+    for name in ["ccting.db", "ccting.db-wal", "ccting.db-shm"] {
         assert!(!dir.join(name).exists(), "{name} is still there");
     }
 }
@@ -18,15 +18,15 @@ fn removes_the_database_and_its_sidecars() {
 #[test]
 fn a_missing_database_counts_as_removed() {
     let dir = TestDir::new("remove-missing");
-    std::fs::write(dir.join("tessera.db-wal"), b"x").expect("write");
-    remove_database_files(&dir.join("tessera.db")).expect("remove");
-    assert!(!dir.join("tessera.db-wal").exists());
+    std::fs::write(dir.join("ccting.db-wal"), b"x").expect("write");
+    remove_database_files(&dir.join("ccting.db")).expect("remove");
+    assert!(!dir.join("ccting.db-wal").exists());
 }
 
 #[test]
 fn a_main_file_that_cannot_be_removed_is_an_error() {
     // A folder where the file should be: removing it as a file fails, and that failure is reported.
     let dir = TestDir::new("remove-dir");
-    std::fs::create_dir(dir.join("tessera.db")).expect("mkdir");
-    assert!(remove_database_files(&dir.join("tessera.db")).is_err());
+    std::fs::create_dir(dir.join("ccting.db")).expect("mkdir");
+    assert!(remove_database_files(&dir.join("ccting.db")).is_err());
 }

@@ -2,6 +2,7 @@
 
 use super::search_writer::SearchWriter;
 use ::shared::test_support::TempDir;
+use ::store::location::DATABASE_FILENAME;
 use crate::search::corpus::corpus_test_support::docs_of;
 use crate::search::corpus::corpus_test_support::kit_hits;
 use crate::search::corpus::corpus_test_support::meta_of;
@@ -10,7 +11,7 @@ use crate::search::corpus::corpus_test_support::node;
 #[test]
 fn rit_the_synced_nodes_move_into_a_new_base_and_the_delta_empties() {
     let dir = TempDir::new("writer-compact");
-    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     writer.rebuild(&[node("n1", "old", "a.ts")]).unwrap();
     writer.begin().unwrap();
     writer
@@ -25,16 +26,16 @@ fn rit_the_synced_nodes_move_into_a_new_base_and_the_delta_empties() {
     // Every row is in the base tier (0) now.
     assert!(docs_of(&sidecar).iter().all(|doc| doc.3 == 0));
     assert_eq!(
-        kit_hits(&dir.join("tessera-search-base-2.db"), "synced"),
+        kit_hits(&dir.join("ccting-search-base-2.db"), "synced"),
         ["n2"]
     );
-    assert!(kit_hits(&dir.join("tessera-search-delta.db"), "synced").is_empty());
+    assert!(kit_hits(&dir.join("ccting-search-delta.db"), "synced").is_empty());
 }
 
 #[test]
 fn compacting_inside_an_open_batch_is_refused_and_keeps_the_batch() {
     let dir = TempDir::new("writer-compact-batch");
-    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    let mut writer = SearchWriter::open(&dir.join(DATABASE_FILENAME)).unwrap();
     writer.rebuild(&[node("n1", "old", "a.ts")]).unwrap();
     writer.begin().unwrap();
     writer

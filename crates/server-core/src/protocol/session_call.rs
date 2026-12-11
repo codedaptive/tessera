@@ -2,6 +2,7 @@
 
 use super::FreshSync;
 use crate::allowlist::ToolAllowlist;
+use crate::savings::SavingsSession;
 use std::any::Any;
 use std::path::Path;
 use std::sync::Mutex;
@@ -25,10 +26,12 @@ pub struct SessionCall<'a> {
     /// own selection. The type does not enforce this: `with_cli_index_root` is public, so the server keeps the field
     /// off MCP sessions by convention.
     pub cli_index_root: Option<&'a Path>,
-    /// The data folder the CLI's raw `CODEGRAPH_DIR` names for a CLI command's tool call (server spec rule 39):
+    /// The data folder the CLI's raw `CCTING_DIR` names for a CLI command's tool call (server spec rule 39):
     /// `None` when the CLI had it unset, which resolves per root (as `OpenProjects::open_in(root, None)` does),
     /// never as the server's own setting. Always `None` on an MCP session. The tools that open an index
     /// (`answer_call`, grep) read it through tool-support's `call_data_folder` and open `cli_index_root` with
     /// `open_in(root, cli_folder)`.
     pub cli_folder: Option<&'a str>,
+    /// This session's tokens-saved state (`with_savings` lends it); `None`: no session state is reachable.
+    pub savings: Option<&'a dyn SavingsSession>,
 }

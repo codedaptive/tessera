@@ -14,7 +14,7 @@ fn zut_judge_control() {
             answer: "control".into(),
             line: None,
             outcome: want,
-            owner: "parity crates/tessera/tests/parity/done/served/deny-codegraph.sb".into(),
+            owner: "parity crates/tessera/tests/parity/done/served/deny-ccting.sb".into(),
         };
         assert_eq!(judge_control(plain, sandboxed), want, "{case}");
     }

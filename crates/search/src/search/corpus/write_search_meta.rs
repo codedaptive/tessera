@@ -7,7 +7,8 @@ use persistence_kit::{RowStore, TypedValue};
 use super::search_meta::SearchMeta;
 
 /// Write `meta` as the one `search_meta` row (`id` 1), replacing the one there. A `store_revision` past `i64::MAX`
-/// (SQLite's largest integer) is an error and writes nothing.
+/// (SQLite's largest integer) is an error and writes nothing. `content_basis` is written as `stamp_basis` 1, its
+/// absence as null.
 pub(super) fn write_search_meta(rows: &dyn RowStore, meta: &SearchMeta) -> Result<(), String> {
     let store_revision = match meta.store_revision {
         None => TypedValue::Null,
@@ -31,6 +32,14 @@ pub(super) fn write_search_meta(rows: &dyn RowStore, meta: &SearchMeta) -> Resul
             TypedValue::Int(meta.delta_generation),
         ),
         ("store_revision".to_string(), store_revision),
+        (
+            "stamp_basis".to_string(),
+            if meta.content_basis {
+                TypedValue::Int(1)
+            } else {
+                TypedValue::Null
+            },
+        ),
     ]);
     rows.upsert("search_meta", values, &["id".to_string()])
         .map(|_| ())

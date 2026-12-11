@@ -16,7 +16,7 @@ mod integration {
         indexed_in(tag, None)
     }
 
-    /// A temp folder holding `orders.ts`, indexed into the data folder `folder` (None: `.codegraph`).
+    /// A temp folder holding `orders.ts`, indexed into the data folder `folder` (None: the default folder).
     fn indexed_in(tag: &str, folder: Option<&str>) -> TempDir {
         let tmp = TempDir::new(tag);
         std::fs::write(tmp.join("orders.ts"), "export class OrderStateMachine {}\n").unwrap();
@@ -74,8 +74,8 @@ mod integration {
         let rows = [
             ("custom held, custom asked", ".custom", Some(".custom"), true),
             ("custom held, unset asked", ".custom", None, false),
-            ("default held, unset asked", ".codegraph", None, true),
-            ("default held, custom asked", ".codegraph", Some(".custom"), false),
+            ("default held, unset asked", ::store::location::DEFAULT_INDEX_DIR, None, true),
+            ("default held, custom asked", ::store::location::DEFAULT_INDEX_DIR, Some(".custom"), false),
         ];
         for (case, held_in, folder, expected) in rows {
             let tmp = TempDir::new("hook-engine-rebuild");

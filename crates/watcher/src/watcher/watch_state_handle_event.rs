@@ -29,11 +29,11 @@ impl WatchState {
                 }
                 if kind == WatchErrorKind::InotifyLimit && !self.inotify_limit_warned {
                     self.inotify_limit_warned = true;
-                    eprintln!("[CodeGraph] {}", inotify_limit_reason());
+                    eprintln!("[Ting] {}", inotify_limit_reason());
                 }
                 let closed: Vec<_> = error.paths.iter().filter(|p| self.watched.contains_key(*p)).cloned().collect();
                 if closed.is_empty() && kind == WatchErrorKind::Other {
-                    eprintln!("[CodeGraph] File watcher error: {error}");
+                    eprintln!("[Ting] File watcher error: {error}");
                 }
                 for dir in closed {
                     self.unwatch_dir(&dir);

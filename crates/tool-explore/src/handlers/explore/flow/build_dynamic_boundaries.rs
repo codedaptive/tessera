@@ -108,5 +108,5 @@ pub(crate) fn build_dynamic_boundaries(
     if notes.is_empty() {
         return Ok(String::new());
     }
-    Ok(format!("**Dynamic boundaries (the static path ends at runtime dispatch)**\n\n{}\n\n> These sites choose their call target at runtime (registry / bus / reflection) — the site shown IS where the flow continues. To follow it, run codegraph_explore{} on a candidate; source for the sites above is included below.\n",notes.join("\n"),if node_listed {" or codegraph_node"} else {""}))
+    Ok(format!("**Dynamic boundaries (the static path ends at runtime dispatch)**\n\n{}\n\n> These sites choose their call target at runtime (registry / bus / reflection) — the site shown IS where the flow continues. To follow it, run explore{} on a candidate; source for the sites above is included below.\n",notes.join("\n"),if node_listed {" or node"} else {""}))
 }

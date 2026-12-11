@@ -16,7 +16,7 @@ fn forward(input: &mut dyn Read, env: &dyn Fn(&str) -> Option<String>) -> (i32, 
 }
 #[test]
 fn zut_both_kill_switches_end_with_0_without_reading_input() {
-    for (key, value) in [("CODEGRAPH_NO_PROMPT_HOOK", "1"), ("CODEGRAPH_PROMPT_HOOK", "0")] {
+    for (key, value) in [("CCTING_NO_PROMPT_HOOK", "1"), ("CCTING_PROMPT_HOOK", "0")] {
         assert_eq!(forward(&mut PanicReader, &|name| (name == key).then(|| value.into())), (0, String::new()), "{key}");
     }
 }

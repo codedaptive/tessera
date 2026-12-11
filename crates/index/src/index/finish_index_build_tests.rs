@@ -2,8 +2,8 @@ use super::finish_index_build::finish_index_build;
 use super::index_test_support::{empty_result, store_in};
 use crate::{
     GitIndexSnapshot, FRAMEWORKS_AT_INDEX_KEY, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
-    INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY, INDEX_STATE_KEY, NOT_INDEXED_IGNORED_PATHS_KEY,
-    NOT_INDEXED_PASSED_OVER_KEY, SCOPE_DIGEST_KEY,
+    INDEXED_WITH_EXTRACTION_VERSION_KEY, INDEXED_WITH_VERSION_KEY, INDEX_STATE_KEY, NOT_INDEXED_IGNORED_DATA_KEY,
+    NOT_INDEXED_IGNORED_PATHS_KEY, NOT_INDEXED_PASSED_OVER_DATA_KEY, NOT_INDEXED_PASSED_OVER_KEY, SCOPE_DIGEST_KEY,
 };
 use ::repo_state::git::fake_vcs::FakeVcs;
 use ::repo_state::{Revision, Vcs};
@@ -25,7 +25,11 @@ mod integration {
         let snapshot = GitIndexSnapshot { head: "head1".into(), stamp: "old".into(), dirty: Some(vec!["a.rs".into()]), clear: false };
         let vcs: &dyn Vcs = &git;
         let dirty = r#"{"commit":"head1","paths":["a.rs","z.rs"]}"#;
-        let not_indexed = [(NOT_INDEXED_IGNORED_PATHS_KEY, "4".to_string()), (NOT_INDEXED_PASSED_OVER_KEY, "7".to_string())];
+        let not_indexed = [
+            (NOT_INDEXED_PASSED_OVER_KEY, "7".to_string()),
+            (NOT_INDEXED_PASSED_OVER_DATA_KEY, "2".to_string()),
+            (NOT_INDEXED_IGNORED_DATA_KEY, "4".to_string()),
+        ];
         let mut result = empty_result();
         (result.success, result.files_discovered, result.files_indexed) = (true, 1, 1);
         // (row, the git state, the scope digest given, the commit and dirty set recorded); the digest given is the one
@@ -38,12 +42,13 @@ mod integration {
         ];
         for (i, (row, git, digest, commit, dirty)) in rows.into_iter().enumerate() {
             let (dir, store) = store_in(&format!("finish-index-build-{i}"));
+            store.set_metadata(NOT_INDEXED_IGNORED_PATHS_KEY, "9", 1).unwrap();
             store.begin_index_job(1).unwrap();
-            let revision = store.revision().unwrap();
+            let content = store.content_revision().unwrap();
             finish_index_build(&store, &dir.join("project"), git, digest, &[], &["vapor".into()], &[], &result, &not_indexed, 9)
                 .unwrap();
             assert_eq!((store.completion().unwrap(), store.write_count().unwrap()), (IndexCompletion::Complete, 1), "{row}");
-            assert_ne!(store.revision().unwrap(), revision, "{row}: the finish is a write transaction");
+            assert_eq!(store.content_revision().unwrap(), content, "{row}: the finish writes no content rows");
             let read = |key| store.metadata(key).unwrap();
             assert_eq!(read(MODULE_CONFIG_METADATA_KEY).as_deref(), Some(NO_MODULE_CONFIG), "{row}");
             assert_eq!(read(FRAMEWORKS_AT_INDEX_KEY).as_deref(), Some(r#"["vapor"]"#), "{row}");
@@ -54,8 +59,9 @@ mod integration {
             assert_eq!(read(INDEXED_WITH_EXTRACTION_VERSION_KEY).as_deref(), Some("28"), "{row}");
             assert_eq!(read(INDEX_STATE_KEY).as_deref(), Some("complete"), "{row}");
             assert_eq!(read(SCOPE_DIGEST_KEY).as_deref(), digest, "{row}");
-            let counts = (read(NOT_INDEXED_IGNORED_PATHS_KEY), read(NOT_INDEXED_PASSED_OVER_KEY));
-            assert_eq!(counts, (Some("4".into()), Some("7".into())), "{row}: the not-indexed pairs land in the finish");
+            let counts = (read(NOT_INDEXED_PASSED_OVER_KEY), read(NOT_INDEXED_PASSED_OVER_DATA_KEY), read(NOT_INDEXED_IGNORED_DATA_KEY));
+            assert_eq!(counts, (Some("7".into()), Some("2".into()), Some("4".into())), "{row}: the not-indexed pairs land in the finish");
+            assert_eq!(read(NOT_INDEXED_IGNORED_PATHS_KEY), None, "{row}: the finish removes the retired count");
         }
 
         let (dir, writer) = store_in("finish-index-build-refused");

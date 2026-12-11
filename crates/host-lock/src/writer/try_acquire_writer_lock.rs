@@ -6,7 +6,7 @@ use super::{
 };
 use std::path::Path;
 
-/// Takes the owner's selected `lock_file` of `project_root` in the process's own folder (`CODEGRAPH_DIR`),
+/// Takes the owner's selected `lock_file` of `project_root` in the process's own folder (`CCTING_DIR`),
 /// judged against the project's index identity in that folder.
 /// Shared acquisition preserves same-PID ownership, live-holder refusal, and snapshot-checked takeover.
 /// Returns an error when the index folder cannot be created or the lock cannot be written.

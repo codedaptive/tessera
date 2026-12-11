@@ -17,9 +17,9 @@ use ::store::Store;
 /// the thread ends (its channel of sidecar progress reports closes when the rebuild returns): each wake, for one or
 /// more reports since the last, is one pulse to `progress`; the thread is then joined (re-raising its panic). Returns
 /// `during`'s value with the sidecar's warning. When the rebuild succeeded, the stamp is taken on `store` after
-/// `during` returns (`stamp_batch`), so it is the revision `during`'s writes leave: a full index stamps the revision
-/// its finish (`finish_index_build`) leaves (fork `src/index.ts`:858-865). Nothing after the parse writes node rows, so the nodes
-/// read first are the ones a rebuild after `during` would read. When the read fails, `during` still runs and its value
+/// `during` returns (`stamp_batch`), so it is the content revision (`Store::content_revision`) `during`'s writes
+/// leave. Nothing after the parse writes node rows, so the nodes read first are the ones a rebuild after `during`
+/// would read. When the read fails, `during` still runs and its value
 /// comes back with the read's warning, with no rebuild and no stamp.
 ///
 /// A pulse is a report of the phase already shown (`phase`, as the caller last reported it) with current and total 0

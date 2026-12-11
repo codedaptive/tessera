@@ -4,7 +4,7 @@ use crate::daemon::ClientPeers;
 use ::server_core::focus::MAX_FOCUS_ENTRIES;
 use std::path::PathBuf;
 
-/// The peers an `initialize` POST's `Codegraph-Launch-Dir`, `Codegraph-Focus` and `Codegraph-Tools` header
+/// The peers an `initialize` POST's `Ccting-Launch-Dir`, `Ccting-Focus` and `Ccting-Tools` header
 /// values give (None: the header is absent), so that `session_for_peers` scopes the HTTP session as it scopes a
 /// socket client whose hello carried the same values. A header carries one string where a hello carries a JSON
 /// array, so the focus is split on commas, each entry trimmed and empty ones dropped (this code's choice: the

@@ -1,4 +1,4 @@
-//! `imports_definition`: the MCP definition of `codegraph_imports` (Xiu's C2).
+//! `imports_definition`: the MCP definition of `imports` (Xiu's C2).
 
 use ::tool_support::handlers::{project_path_property, read_only_annotations};
 use serde_json::{json, Value};
@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 /// the read-only annotations every built-in tool carries.
 pub fn imports_definition() -> Value {
     json!({
-        "name": "codegraph_imports",
+        "name": "imports",
         "description": concat!(
             "Each import statement in one file, at any depth, in order: its first line, its whole text as ",
             "written, the names it imports and the path they come from, as written and not resolved. Rust (use ",

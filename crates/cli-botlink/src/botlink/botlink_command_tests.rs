@@ -85,7 +85,7 @@ mod integration {
 
         let (code, out) = run(&["list"], "");
         assert_eq!(code, 0);
-        assert_eq!(out.unwrap()["tools"][0]["name"], json!("codegraph_explore"));
+        assert_eq!(out.unwrap()["tools"][0]["name"], json!("explore"));
 
         let (code, out) = run(
             &[
@@ -122,7 +122,7 @@ mod integration {
         assert!(out.unwrap()["error"]
             .as_str()
             .unwrap()
-            .contains("Unknown tool: codegraph_nope"));
+            .contains("Unknown tool: nope"));
 
         let (code, out) = run(&["rpc", r#"{"jsonrpc":"2.0","id":7,"method":"ping"}"#], "");
         assert_eq!(
@@ -167,7 +167,7 @@ mod integration {
             ..ServeEnv::default()
         };
         let error = format!(
-            "cannot reach or start the CodeGraph server: a server of version 999999.0.0 answers on {}, and this is \
+            "cannot reach or start the Ting server: a server of version 999999.0.0 answers on {}, and this is \
              version {}.",
             daemon.socket_path.display(),
             env!("CARGO_PKG_VERSION")
@@ -188,8 +188,8 @@ mod integration {
         let (https, v6) = (format!("https://127.0.0.1:{port}"), format!("http://[::1]:{port}/mcp"));
         for (args, part) in [
             (&["ping", "--socket", url.as_str()][..], "local Unix socket"),
-            (&["list", "--http", https.as_str()], "botlink talks only to the Tessera server on this machine"),
-            (&["ping", "--http", v6.as_str()], "botlink talks only to the Tessera server on this machine"),
+            (&["list", "--http", https.as_str()], "botlink talks only to the Ting server on this machine"),
+            (&["ping", "--http", v6.as_str()], "botlink talks only to the Ting server on this machine"),
             (&["ping", "--http", url.as_str(), "--socket", "/tmp/s.sock"], "give at most one of them"),
         ] {
             let (code, out) = bot(&ServeEnv::default(), args, Some(Path::new("/")), "");
@@ -243,7 +243,7 @@ mod integration {
             assert_eq!(bot(env, &args, Some(&repo), ""), want, "{args:?}");
         }
         let (code, out) = bot(&recorded, &["list", "--http"], Some(&repo), "");
-        assert_eq!((code, out.unwrap()["tools"][0]["name"].clone()), (0, json!("codegraph_explore")));
+        assert_eq!((code, out.unwrap()["tools"][0]["name"].clone()), (0, json!("explore")));
         let (code, out) = bot(&recorded, &["call", "explore", r#"{"projectPath":"src"}"#, "--http"], Some(&repo), "");
         assert_eq!(code, 0);
         let text = out.unwrap()["content"][0]["text"].as_str().unwrap().to_string();

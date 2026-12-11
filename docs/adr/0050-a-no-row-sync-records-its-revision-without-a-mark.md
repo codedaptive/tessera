@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 52, the bullet on a job that writes no row: the revision it may record is written in one write that sets no mark (rule 56).
+- `SPEC-ting-server.md`, rule 52, the bullet on a job that writes no row: the revision it may record is written in one write that sets no mark (rule 56).
 - Rule 56, the bullet on writes before the mark: a change to the recorded revision is ruled out only in a job that writes or removes rows. A new bullet says a no-row job on a complete index records its revision in one write, with no mark and no new count, and why that loses nothing.
 
 ## Why

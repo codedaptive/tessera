@@ -1,4 +1,5 @@
-//! Server protocol types, project handles, focus, repository anchors, tool policy and serve environment variables.
+//! Server protocol types, project handles, focus, repository anchors, tool policy, serve environment variables and
+//! the per-session tokens-saved seam.
 
 pub mod allowlist;
 pub mod anchor;
@@ -6,4 +7,5 @@ pub mod focus;
 pub mod instructions;
 pub mod projects;
 pub mod protocol;
+pub mod savings;
 pub mod serve_env;

@@ -13,7 +13,7 @@ fn each_answer_shows_its_own_words() {
             "ignored by discovery (.gitignore, a built-in default, a .git or index folder, a folder already walked \
              under another path, or not listed by git)",
         ),
-        (IndexAnswer::NotSource, "not a language Tessera parses"),
+        (IndexAnswer::NotSource, "not a language Ting parses"),
     ];
     for (answer, expected) in rows {
         assert_eq!(answer.to_string(), expected, "{answer:?}");

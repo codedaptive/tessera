@@ -1,5 +1,5 @@
 //! `write_grep_answer`: a grep answer read in one state of the index to the streams and the exit code (fork
-//! grep-command.ts `runGrepCommand`, the result and its catch, plus the lines of SPEC-codegraph-server rules 53, 54 and 56).
+//! grep-command.ts `runGrepCommand`, the result and its catch, plus the lines of SPEC-ting-server rules 53, 54 and 56).
 
 use ::cli_support::write_partial_index_sign;
 use ::store::{LayerState, StateRead};
@@ -18,11 +18,12 @@ use std::io::Write;
 /// incomplete or unrecorded (`incomplete-index` alone; never `Complete.`), a `Stale:` line per stale file, then the
 /// `Index:` lines of the state read. Zero hits: the note on `err`, a blank line, then the same lines; `out` empty.
 /// `--json`: the result as JSON on `out`, zero hits included, with `completeness` (only from such an index),
-/// `indexState` and (when any) `staleFiles` as its last members, in that order (SPEC-codegraph-server rules 53 and
+/// `indexState` and (when any) `staleFiles` as its last members, in that order (SPEC-ting-server rules 53 and
 /// 56). An unsettled
-/// read (every try saw a write) is cut short: the `cut-short` completeness line and the last `Index:` lines, or in
-/// JSON an object of `completeness` and `indexState`. Each is exit 0, and when `partial` carries the partial-index
-/// sign after the whole answer through `write_partial_index_sign`: the JSON's on `err`, the hits' and the unsettled
+/// read (every try saw a write) is cut short: the `cut-short` completeness line, with `incomplete-index` added from
+/// the last states seen when a layer is not complete, and the last `Index:` lines, or in JSON (`unsettled_json`) an
+/// object of the `cut-short` `completeness` alone and `indexState`. Each is exit 0, and when `partial` carries the
+/// partial-index sign after the whole answer through `write_partial_index_sign`: the JSON's on `err`, the hits' and the unsettled
 /// text's on `out`, the note's on `err`. An error is one `✗` line on `err`, exit 1, with no lines and no sign. A failed
 /// write is not reported: the exit code says how the search went.
 pub(crate) fn write_grep_answer(
@@ -90,9 +91,10 @@ pub(crate) fn write_grep_answer(
             (json_text(StateRead::Unsettled { states }, stale), false)
         }
         StateRead::Unsettled { states } => {
-            let cut_short = completeness_line(&unsettled_completeness());
+            let mut completeness = unsettled_completeness();
+            completeness.add_state(&states, &[]);
             (
-                format!("{cut_short}\n{}\n", index_state_line(&states)),
+                format!("{}\n{}\n", completeness_line(&completeness), index_state_line(&states)),
                 false,
             )
         }

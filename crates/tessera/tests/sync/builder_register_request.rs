@@ -56,7 +56,7 @@ impl Fixture {
         let mut options = client_options(&self.state, Duration::from_secs(20));
         options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
         if let Some(gate) = gate {
-            options.envs.push(("TESSERA_BUILDER_PROCESS_TEST_COLD_BUILD_GATE".into(), gate.into()));
+            options.envs.push(("CCTING_BUILDER_PROCESS_TEST_COLD_BUILD_GATE".into(), gate.into()));
         }
         TestClient::start(options)
     }
@@ -191,12 +191,102 @@ fn zit_an_index_layer_over_a_seeded_copy_cold_builds_and_answers() {
     assert!(!index.nodes_by_name("cold_build_marker").unwrap().is_empty());
 }
 
+macro_rules! nested_index_layer_case {
+    ($name:ident, $auto_seed:expr, $kind:ident, $under_overlay:expr) => {
+        mod $name {
+            use super::*;
+
+            #[test]
+            fn never_holds_the_base() {
+                let tree = temp_tree(stringify!($name));
+                let base = tree.root.join("base");
+                write(&base, "a.rs", "pub fn base_marker() {}\n");
+                git(&base, &["init", "-q"]);
+                git(&base, &["add", "."]);
+                git(&base, &["commit", "-q", "-m", "base"]);
+                let base = std::fs::canonicalize(base).unwrap();
+                let vcs = ::repo_state::GitVcs::default();
+                let store = Store::open_writer(&database_path(&base)).unwrap();
+                let opts = ::index::IndexOptions { git: Some(&vcs), ..Default::default() };
+                assert!(::index::index_repo(&base, &store, &opts, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap().success);
+                store.close().unwrap();
+                let state = tree.root.join("state");
+                let parent = if $under_overlay {
+                    let overlay = tree.root.join("overlay");
+                    git(&base, &["worktree", "add", "-q", "--detach", overlay.to_str().unwrap(), "HEAD"]);
+                    let overlay = std::fs::canonicalize(overlay).unwrap();
+                    register_project(&state, &overlay, &RegisterOptions {
+                        base: Some(base.to_str().unwrap().into()),
+                        kind: Some(ProjectKind::Overlay),
+                        ..Default::default()
+                    }).unwrap();
+                    assert!(!database_path(&overlay).exists());
+                    overlay
+                } else {
+                    base.clone()
+                };
+                let root = parent.join(".worktrees/layer");
+                git(&base, &["worktree", "add", "-q", "--detach", root.to_str().unwrap(), "HEAD"]);
+                let root = std::fs::canonicalize(root).unwrap();
+                let root_str = root.to_str().unwrap();
+                register_project(&state, &root, &RegisterOptions {
+                    base: Some(base.to_str().unwrap().into()),
+                    kind: Some(ProjectKind::$kind),
+                    ..Default::default()
+                }).unwrap();
+                let layer = project_layer_of(&state, &root).unwrap();
+                assert_eq!((layer.root.as_str(), layer.kind, layer.base.as_str()),
+                    (root_str, ProjectKind::$kind, base.to_str().unwrap()));
+                assert!(!database_path(&root).exists());
+
+                let gate = tree.root.join("release-cold-build");
+                let mut options = client_options(&state, Duration::from_secs(20));
+                options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
+                options.envs.push(("CCTING_BUILDER_PROCESS_TEST_COLD_BUILD_GATE".into(), gate.clone().into()));
+                if !$auto_seed {
+                    options.envs.push(("CCTING_NO_AUTO_SEED".into(), "1".into()));
+                }
+                let guard = TestClient::start(options);
+                let client = guard.client.as_ref().unwrap();
+                let _hang = hang_guard(client.pid().unwrap());
+                let expected = if ProjectKind::$kind == ProjectKind::Overlay {
+                    // With seeding off, even a first overlay build is not automatic; without a database it answers none.
+                    EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
+                } else if $auto_seed {
+                    EnsureOutcome::Building { root: root_str.into() }
+                } else {
+                    EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
+                };
+                assert_eq!(client.ensure(root_str, None), expected);
+                if $auto_seed {
+                    std::fs::write(&gate, "").unwrap();
+                    ready(client, root_str);
+                    client.caught_up(root_str);
+                    assert!(wait_until(|| job_ended_ok(&state, "cold-build", root_str)), "{:?}", builder_log(&state));
+                    assert!(database_path(&root).exists());
+                }
+                assert!(!builder_log(&state).iter().any(|line|
+                    line.contains(&format!(" job start seed {root_str}"))));
+                if ProjectKind::$kind == ProjectKind::Overlay {
+                    assert!(!builder_log(&state).iter().any(|line|
+                        line.contains(&format!(" job start open {root_str}"))
+                            || line.contains(&format!(" job start cold-build {root_str}"))));
+                }
+            }
+        }
+    };
+}
+nested_index_layer_case!(zit_an_index_layer_nested_seed_off, false, Index, false);
+nested_index_layer_case!(zit_an_index_layer_nested_seed_on, true, Index, false);
+nested_index_layer_case!(zit_an_index_layer_nested_under_overlay_seed_on, true, Index, true);
+nested_index_layer_case!(zit_an_overlay_layer_nested_seed_off, false, Overlay, false);
+
 #[test]
 fn zit_index_registration_with_auto_seed_disabled_leaves_no_build_or_locks() {
     let f = Fixture::new("register-request-index-no-seed");
     let mut options = client_options(&f.state, Duration::from_secs(20));
     options.envs.push((BUILDER_NO_WATCH.into(), "1".into()));
-    options.envs.push(("CODEGRAPH_NO_AUTO_SEED".into(), "1".into()));
+    options.envs.push(("CCTING_NO_AUTO_SEED".into(), "1".into()));
     let guard = TestClient::start(options);
     let client = guard.client.as_ref().unwrap();
     let _hang = held(client, &f);

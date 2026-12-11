@@ -32,7 +32,7 @@ fn rit_no_index_is_the_database_open_failure_and_creates_nothing() {
         panic!("opened a project with no index");
     };
     assert!(
-        err.starts_with("Could not open the CodeGraph database at "),
+        err.starts_with("Could not open the Ting database at "),
         "{err}"
     );
     assert!(err.contains("no index at"), "{err}");

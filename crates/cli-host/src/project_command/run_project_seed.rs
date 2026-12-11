@@ -17,7 +17,7 @@ const HELLO_TIMEOUT: Duration = Duration::from_secs(5);
 /// Seeds the worktree `path` (resolved against `cwd`) from its nearest indexed sibling worktree and prints the
 /// outcome, returning its exit code (`print_seed_outcome`). A path that is not a folder is `No such directory:
 /// <path>` on `err` and 1, and nothing is seeded. The seed is in the CLI's data folder (`cli_data_folder`, the raw
-/// `CODEGRAPH_DIR`; server spec rule 39) and goes through the builder of the server of `state_dir` when one runs and
+/// `CCTING_DIR`; server spec rule 39) and goes through the builder of the server of `state_dir` when one runs and
 /// routes it, else through a builder this process starts as `<program> builder`, so the builder's job runner always
 /// does the writing.
 pub(crate) fn run_project_seed(
@@ -39,7 +39,7 @@ pub(crate) fn run_project_seed(
 }
 
 /// The running server's answer when it routes the seed in `folder`; otherwise the answer of a builder started here,
-/// given `CODEGRAPH_STATE_DIR=<state_dir>` so it claims this state dir, seeding in the same `folder`, and stopped
+/// given `CCTING_STATE_DIR=<state_dir>` so it claims this state dir, seeding in the same `folder`, and stopped
 /// again when the client drops.
 fn seed(state_dir: &Path, absolute: &Path, program: Option<&Path>) -> SeedOutcome {
     let folder = cli_data_folder(&|key| std::env::var(key).ok());
@@ -52,6 +52,6 @@ fn seed(state_dir: &Path, absolute: &Path, program: Option<&Path>) -> SeedOutcom
         return SeedOutcome::Failed { message: "the index builder program is not known".into() };
     };
     let mut options = BuilderClientOptions::new(program);
-    options.envs.push(("CODEGRAPH_STATE_DIR".into(), state_dir.into()));
+    options.envs.push(("CCTING_STATE_DIR".into(), state_dir.into()));
     BuilderClient::start(options).seed_worktree_in(&absolute.to_string_lossy(), folder)
 }

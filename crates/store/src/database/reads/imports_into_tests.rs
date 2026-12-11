@@ -75,7 +75,7 @@ mod integration {
                 )
                 .unwrap();
         }
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         let revision = reader.revision().unwrap();
         let found = reader.imports_into("missing-target", "skip.ts").unwrap();
         let mut specifiers: Vec<_> = found

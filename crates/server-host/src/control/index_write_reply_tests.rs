@@ -17,7 +17,7 @@ fn zut_index_write_reply_sends_the_request_and_returns_the_reply_with_its_id() {
     let rows: [(&str, &str, Option<&str>, Option<Value>, &Value); 7] = [
         ("reply", "{\"id\":\"seed\",\"result\":{\"routed\":true,\"result\":{\"kind\":\"noSibling\"}}}\n", None, Some(seeded.clone()), &plain),
         ("reply in a folder", "{\"id\":\"seed\",\"result\":{\"routed\":true,\"result\":{\"kind\":\"noSibling\"}}}\n", Some(".custom"), Some(seeded.clone()), &in_folder),
-        ("skips notifications and other ids", "{\"method\":\"codegraph/indexWriteEvent\"}\n{\"id\":\"sync\",\"result\":{}}\n{\"id\":\"seed\",\"result\":{\"routed\":true,\"result\":{\"kind\":\"noSibling\"}}}\n", None, Some(seeded), &plain),
+        ("skips notifications and other ids", "{\"method\":\"ccting/indexWriteEvent\"}\n{\"id\":\"sync\",\"result\":{}}\n{\"id\":\"seed\",\"result\":{\"routed\":true,\"result\":{\"kind\":\"noSibling\"}}}\n", None, Some(seeded), &plain),
         ("error reply", "{\"id\":\"seed\",\"error\":{\"message\":\"boom\"}}\n", None, Some(json!({"id":"seed","error":{"message":"boom"}})), &plain),
         ("end before the reply", "{\"id\":\"other\"}\n", None, None, &plain),
         ("nothing", "", None, None, &plain),
@@ -27,7 +27,7 @@ fn zut_index_write_reply_sends_the_request_and_returns_the_reply_with_its_id() {
         let mut output = Vec::new();
         assert_eq!(index_write_reply(Cursor::new(input.as_bytes()), &mut output, "seed", Path::new("/r"), folder), expected, "{name}");
         let lines: Vec<Value> = std::str::from_utf8(&output).unwrap().lines().map(|line| serde_json::from_str(line).unwrap()).collect();
-        assert_eq!(lines, vec![json!({"codegraph_client":1,"control":1,"pid":std::process::id(),"hostPid":null}), json!({"jsonrpc":"2.0","id":"seed","method":"codegraph/indexWrite","params":params})], "{name}");
+        assert_eq!(lines, vec![json!({"ccting_client":1,"control":1,"pid":std::process::id(),"hostPid":null}), json!({"jsonrpc":"2.0","id":"seed","method":"ccting/indexWrite","params":params})], "{name}");
     }
     assert_eq!(index_write_reply(Cursor::new(b"{\"id\":\"seed\"}\n"), FailingWriter, "seed", Path::new("/r"), None), None, "write failure");
 }

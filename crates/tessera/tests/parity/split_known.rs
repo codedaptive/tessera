@@ -6,8 +6,8 @@ use crate::known_difference::KnownDifference;
 /// The differences in `diffs` that no row of `known` covers (still to judge), and those a row covers, each with
 /// that row's id and reason (`#<id> <reason>`). A row covers a difference when one of its `answers` patterns
 /// matches the difference's answer in the set `language` (known_difference.rs gives the pattern form). Rows
-/// handled by normalising cover nothing here: their spelling is gone before the comparison. Both lists keep the
-/// order of `diffs`.
+/// handled by normalising cover nothing here: their spelling is gone before the comparison. Json-key rows cover
+/// nothing here either: split_json_key handles them. Both lists keep the order of `diffs`.
 pub fn split_known(
     diffs: Vec<Difference>,
     known: &[KnownDifference],

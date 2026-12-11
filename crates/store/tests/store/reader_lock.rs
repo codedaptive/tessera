@@ -9,12 +9,12 @@ fn opening_another_reader_preserves_the_live_readers_posix_lock() {
     use std::time::Duration;
     use ::store::Store;
 
-    if let Some(path) = std::env::var_os("TESSERA_READER_LOCK_CHILD") {
+    if let Some(path) = std::env::var_os("CCTING_READER_LOCK_CHILD") {
         let connection = Connection::open(path).unwrap();
         connection.busy_timeout(Duration::ZERO).unwrap();
         // Exclusive WAL mode needs the database-file lock, not just a shm writer lock.
         let acquire = connection.execute_batch("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
-        if std::env::var_os("TESSERA_READER_EXPECT_LOCKED").is_some() {
+        if std::env::var_os("CCTING_READER_EXPECT_LOCKED").is_some() {
             let error = acquire.expect_err("the live reader must retain its database-file lock");
             assert!(matches!(
                 error.sqlite_error_code(),
@@ -41,10 +41,10 @@ fn opening_another_reader_preserves_the_live_readers_posix_lock() {
             "reader_lock::opening_another_reader_preserves_the_live_readers_posix_lock",
             "--nocapture",
         ]);
-        child.env("TESSERA_READER_LOCK_CHILD", &path);
-        child.env_remove("TESSERA_READER_EXPECT_LOCKED");
+        child.env("CCTING_READER_LOCK_CHILD", &path);
+        child.env_remove("CCTING_READER_EXPECT_LOCKED");
         if locked {
-            child.env("TESSERA_READER_EXPECT_LOCKED", "1");
+            child.env("CCTING_READER_EXPECT_LOCKED", "1");
         }
         let output = child.output().unwrap();
         let stdout = String::from_utf8_lossy(&output.stdout);

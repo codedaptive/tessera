@@ -1,4 +1,4 @@
-//! The state a text answer names in its foot (SPEC-codegraph-server rule 53).
+//! The state a text answer names in its foot (SPEC-ting-server rule 53).
 use super::{IndexLayer, NamedState, RawAnswer};
 
 /// Rule 46's plain words for `incomplete-index`.

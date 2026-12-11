@@ -14,7 +14,7 @@ fn an_io_error_off_wsl_stays_a_kit_error() {
     };
     if !cfg!(target_os = "linux") {
         assert!(matches!(
-            kit_error(err, Path::new("/mnt/c/a/.codegraph/tessera.db")),
+            kit_error(err, Path::new("/mnt/c/a/.ccting/ccting.db")),
             StoreError::Kit(_)
         ));
     }
@@ -26,7 +26,7 @@ fn any_other_error_is_a_kit_error() {
         underlying: "database is locked".into(),
     };
     assert!(matches!(
-        kit_error(err, Path::new("/p/.codegraph/tessera.db")),
+        kit_error(err, Path::new("/p/.ccting/ccting.db")),
         StoreError::Kit(_)
     ));
 }

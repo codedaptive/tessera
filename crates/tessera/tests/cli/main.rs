@@ -17,8 +17,10 @@
 //! against their server answers; `masked_status_text` and
 //! `masked_status_json` mask the status fields that vary (paths, sizes, times, versions) and, in text, collapse the
 //! kind rows for the CLI integration tests. `index_commands_through_server` checks unlock, index and symlinked init;
-//! `ignored_repo_offer` checks the offer to include nested ignored repositories.
+//! `ignored_repo_offer` checks the offer to include nested ignored repositories; `affected_held_build` checks an
+//! unfinished index, and `first_build_note` checks commands during a first build.
 
+mod affected_held_build;
 mod affected_route;
 mod catch_up_ends;
 mod cli_same_answer;
@@ -26,6 +28,7 @@ mod cli_server;
 mod cli_support_resolve_project_path;
 mod dispatch;
 mod echo;
+mod first_build_note;
 mod hold_slot;
 mod ignored_repo_offer;
 mod index_commands_through_server;
@@ -170,7 +173,7 @@ fn serve_case(args: &[&str], cwd: &Path, tools: Option<&str>, no_daemon: Option<
 }
 
 fn call(id: u64, project_path: &str) -> Value {
-    json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": "codegraph_explore", "arguments": {"projectPath": project_path}}})
+    json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": "explore", "arguments": {"projectPath": project_path}}})
 }
 
 fn text(reply: &Value) -> String {
@@ -193,7 +196,7 @@ fn the_working_directory_anchors_the_session_and_the_focus_reaches_the_tool() {
     assert_eq!(code, 0, "{err}");
     assert_eq!(
         replies[0]["result"]["serverInfo"]["name"],
-        json!("codegraph")
+        json!("ccting")
     );
     let echoed: Value = serde_json::from_str(&text(&replies[1])).unwrap();
     assert_eq!(
@@ -260,7 +263,7 @@ fn the_processs_tool_allowlist_decides_the_listing_and_refuses_what_it_leaves_ou
     let (_, replies, _) = serve_with_tools(&["--mcp"], &r.repo(), None, &[list.clone()]);
     assert_eq!(
         replies[0]["result"]["tools"][0]["name"],
-        json!("codegraph_explore")
+        json!("explore")
     );
     let (code, replies, err) =
         serve_with_tools(&["--mcp"], &r.repo(), Some("node"), &[list, call(1, path)]);
@@ -268,7 +271,7 @@ fn the_processs_tool_allowlist_decides_the_listing_and_refuses_what_it_leaves_ou
     assert_eq!(replies[0]["result"]["tools"], json!([]));
     assert_eq!(
         replies[1]["result"],
-        json!({"content": [{"type": "text", "text": "Error: Tool codegraph_explore is not enabled for this session (CODEGRAPH_MCP_TOOLS)"}], "isError": true})
+        json!({"content": [{"type": "text", "text": "Error: Tool explore is not enabled for this session (CCTING_MCP_TOOLS)"}], "isError": true})
     );
 }
 
@@ -281,7 +284,7 @@ fn zit_no_daemon_set_even_empty_is_ignored_with_one_line_and_the_session_goes_th
         assert_eq!(code, 0, "{err}");
         let echoed: Value = serde_json::from_str(&text(&replies[0])).unwrap();
         assert_eq!(echoed["projectPath"], json!(repo.repo()));
-        assert_eq!(err, "CODEGRAPH_NO_DAEMON is ignored: this command answers through the CodeGraph server.\n", "value {value:?}");
+        assert_eq!(err, "CCTING_NO_DAEMON is ignored: this command answers through the Ting server.\n", "value {value:?}");
     }
 }
 
@@ -297,10 +300,10 @@ fn zit_with_no_server_each_call_is_answered_with_why_and_no_index_is_opened() {
     ];
     let (code, replies, err) = serve_case(&["--mcp"], &repo.repo(), None, None, &requests, true);
     assert_eq!(code, 0, "{err}");
-    assert_eq!(replies[0]["result"]["serverInfo"]["name"], "codegraph");
-    assert_eq!(replies[1]["result"]["tools"][0]["name"], "codegraph_explore");
+    assert_eq!(replies[0]["result"]["serverInfo"]["name"], "ccting");
+    assert_eq!(replies[1]["result"]["tools"][0]["name"], "explore");
     assert_eq!(replies[2]["error"]["code"], -32603);
-    assert!(replies[2]["error"]["message"].as_str().unwrap().starts_with("cannot reach or start the CodeGraph server: "));
+    assert!(replies[2]["error"]["message"].as_str().unwrap().starts_with("cannot reach or start the Ting server: "));
     assert_eq!(replies[3]["result"], json!({}));
-    assert!(!repo.repo().join(".codegraph").exists());
+    assert!(!repo.repo().join(::store::location::DEFAULT_INDEX_DIR).exists());
 }

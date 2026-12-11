@@ -4,8 +4,8 @@ use super::BuilderQueueError;
 
 #[test]
 fn each_error_is_one_line_naming_what_failed() {
-    let busy = BuilderQueueError::Busy { path: PathBuf::from("/s/tessera-builder-queue.db") };
-    assert_eq!(busy.to_string(), "another index builder holds the queue at /s/tessera-builder-queue.db");
+    let busy = BuilderQueueError::Busy { path: PathBuf::from("/s/ccting-builder-queue.db") };
+    assert_eq!(busy.to_string(), "another index builder holds the queue at /s/ccting-builder-queue.db");
     let kit = BuilderQueueError::Kit("disk full".into());
     assert_eq!(kit.to_string(), "builder queue: disk full");
     let not_running = BuilderQueueError::NotRunning { id: "ab".into() };

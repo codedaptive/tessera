@@ -38,7 +38,7 @@ fn call(repo: &IndexedRepo, focus: &[&str], args: Value) -> ToolResult {
         projects: repo.projects.clone(),
     };
     tool_registry()
-        .get("codegraph_grep")
+        .get("grep")
         .expect("grep registered")
         .call(&call)
         .unwrap()
@@ -235,7 +235,7 @@ fn rit_invalid_inputs_are_success_shaped_guidance() {
     let repo = repo();
     assert_eq!(
         text(&repo, &[], json!({"pattern":null})),
-        "codegraph_grep needs a `pattern` string (a regex, or a literal with fixed: true)."
+        "grep needs a `pattern` string (a regex, or a literal with fixed: true)."
     );
     assert_eq!(
         text(&repo, &[], json!({"pattern":"x", "strict":"yes"})),

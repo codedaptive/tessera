@@ -1,5 +1,5 @@
 //! The `cycles` text report (fork 4fdda779 src/bin/codegraph.ts:3177-3190), ending with its
-//! completeness, stale and index lines (SPEC-codegraph-server rules 53 and 56).
+//! completeness, stale and index lines (SPEC-ting-server rules 53 and 56).
 
 use crate::nav_commands::graph::write_answer_end;
 use ::cli_support::Glyphs;

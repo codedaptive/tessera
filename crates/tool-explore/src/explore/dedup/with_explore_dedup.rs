@@ -1,4 +1,4 @@
-//! The explore dedup setting chosen per call on one thread. The builder otherwise reads `CODEGRAPH_EXPLORE_DEDUP` from
+//! The explore dedup setting chosen per call on one thread. The builder otherwise reads `CCTING_EXPLORE_DEDUP` from
 //! the process environment, which every thread shares; tests and embedders that need a setting for one call choose it
 //! here, without writing the environment or starting a child process.
 use std::cell::RefCell;

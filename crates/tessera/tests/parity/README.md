@@ -32,7 +32,7 @@ Other forms:
 
 ## Tessera corpus run and reports
 
-For every verb except `db-name`, `TESSERA_BIN` must name an executable regular file; an unset, missing or
+For every verb except `db-name` and `index-folder` (the tool's index folder in a repo: fork `.codegraph`, Tessera `.ccting`), `TESSERA_BIN` must name an executable regular file; an unset, missing or
 non-executable binary produces `tessera: not built`, exit 3. `TESSERA_COMMIT` identifies the binary in its version line and reports; without it,
 the version uses the first 12 hex digits of its SHA-256 and reports use `unknown`.
 
@@ -45,20 +45,23 @@ counted run exports `PARITY_BURNDOWN` for `run-harness.sh` as well as for `compa
 
 Each served query (status, files, search, callers, callees, impact, node, explore, grep, blast, orphans,
 suspects) goes
-through `TESSERA_BIN botlink call <tool> '<json>'`, launched from the corpus clone with that clone as `projectPath`;
+through `TESSERA_BIN botlink call <tool> '<json>'` (`<tool>` is the bare MCP tool name; the fork's is `codegraph_<tool>`), launched from the corpus clone with that clone as `projectPath`;
 a `--fresh` row is sent as `fresh: true`. The adapter unwraps MCP text, without hiding differences from the fork's
 MCP output. The `-j` rows of search, callers, impact, files and status instead run Tessera's CLI (`query`,
 `callers`, `impact`, `files`, `status`) with the row's flags, and every checkpoint row runs its `checkpoint`
-command (its `--fresh` asks the server to sync, SPEC-codegraph-server rule 40); grep's `--json` row and the status text row stay MCP. The five
+command (its `--fresh` asks the server to sync, SPEC-ting-server rule 40); grep's `--json` row and the status text row stay MCP. The five
 CLI-only rows (cli-explore, context, affected, implementations, cycles) are routed to Tessera's CLI command of the
 same name (cli-explore to `explore`). The list is `cli_only.tsv` (row tool, Tessera CLI command), read by both
 `tool/tessera_args.mjs` (the routing) and the comparer (`cli_only_tools.rs`). All five are served. CLI output
-and exit code pass through unchanged. The index step runs `init -y .` alone, like the fork's, and does not start the daemon or the builder: the first
+and exit code pass through unchanged. Every Ting launch runs with HOME set to the sandbox home and XDG_CONFIG_HOME to its `.config`, and without
+`CODETEAM_SESSION` and `CCTING_TOKENS_SAVED` (either would turn the tokens-saved line on); each Ting run's home holds
+`.config/ccting/config.toml` with `savings_line = false` (`ccting_config`, `bin/ccting_config.sh`; server spec rules
+27 and 30), so no answer carries the line. The index step runs `init -y .` alone, like the fork's, and does not start the daemon or the builder: the first
 served call after it does. `PARITY_READY_TIMEOUT_S` defaults to 1200 seconds, allowing a cold build rather than
 imposing a fixed wait, and bounds `init`. Every other Tessera call has a separate `PARITY_CALL_TIMEOUT_S` hang guard
 (default 120 seconds). Tessera's
 index answer is `init`'s output, kept at `raw/index/build.txt` like the fork's; its `index/build` row is compared,
-not skipped; `init` prints the fork's phase lines, so the row is equal when the indexed file, node and edge counts are.
+not skipped; `init` prints the fork's phase lines, so the row is equal when the indexed file, node and edge counts are; from 0.2.0 Ting prints `Initializing Ting` there, and no known-differences row covers that line yet.
 
 A query the adapter skips (exit 4) leaves no answer file. `<out>/skipped.tsv` starts with
 `# tool<TAB>query<TAB>reason` and records unsupported tools (`not served: <tool>`).
@@ -109,8 +112,8 @@ An exit trap handles success, early failure, HUP, INT and TERM. It proves the ro
 the adapter to stop. Only after confirmed stop does cleanup copy the state's direct `*.log` files (including rotated
 `*.log.*` files) into the retained `<run>/tool-logs/<basename>` artifacts. This includes the fork's `builder.log` and
 `server.log`, on both success and index failure. Each named clone/index (every disposable resource but state and home:
-repo and wt, or x, y and z) that holds a `.codegraph/errors.log` has it copied to `<run>/tool-logs/<name>-errors.log`;
-both the fork and Tessera write there the files an index run could not parse. A state log with the same name as such
+repo and wt, or x, y and z) that holds `<index folder>/errors.log` (`.ccting` for Tessera, `.codegraph` for the fork) has it copied to `<run>/tool-logs/<name>-errors.log`;
+one holding both gets `<name>-ccting-errors.log` and `<name>-codegraph-errors.log`; both the fork and Tessera write there the files an index run could not parse. A state log with the same name as such
 a copy fails cleanup explicitly. No state, home or named clone/index is removed until every log source and archive has
 been read completely and revalidated against its identity and SHA-256 proof. Sources are copied, never moved early: a
 failure on the last archive must not consume the first source.
@@ -118,7 +121,7 @@ failure on the last archive must not consume the first source.
 When there are logs to archive, from state or any resource, cleanup creates the archive folder exclusively; an existing
 folder, even empty, is refused. Linked sources, destinations or ancestors, hard-linked/nonregular logs, changed
 boundaries and existing artifacts fail cleanup explicitly. Root identity and the link-free identities of the archive
-folder and of every folder a source sits in (state, each resource and its `.codegraph`) are rechecked at archive
+folder and of every folder a source sits in (state, each resource and its index folders) are rechecked at archive
 boundaries. Files are opened without following links, and destination files are created exclusively, never overwritten.
 An archive failure makes the run fail and keeps all source logs, state, home and repos. New partial artifacts may remain
 for inspection; cleanup never deletes them to roll back over a possibly replaced or unowned path. A run that failed
@@ -151,6 +154,7 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 - Fork: `FORK_SOURCE` (set in the environment; no default) at `FORK_COMMIT` = `4fdda779`, cloned into `PARITY_WORK/fork` and built there.
 - Corpus: `codedaptive/mootx01-ce` at `4e076e80da2779acfb84086b17f6173b0df5568e` (2,852 indexed files, Swift and
   Rust), cloned from `CORPUS_SOURCE` (a local clone; set in the environment, no default) or, when it lacks the commit, `CORPUS_URL`.
+- Upstream: `UPSTREAM_VERSION` (1.6.7) and `UPSTREAM_COMMIT` (1dd70eb2f998..., the v1.6.7 tag's commit and npm's gitHead): upstream colbymchenry/codegraph, installed by `bin/prepare-upstream.sh` from npm, install scripts off, its npm cache in `PARITY_WORK`, into `PARITY_WORK/upstream`.
 
 ## Layout
 
@@ -160,15 +164,16 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `bin/compare.sh` | the comparer on two answer sets (with the default left set, also the fork's CLI goldens for CLI-only rows); prints the step's output after it ends and exits 1 when the `parity: ` summary line is missing; the step also fails when both answer sets are empty |
 | `bin/judge-scenarios.sh` | the scenario judge on two scenario folders; exits 1 when the step printed no `scenarios: ` line; the step also fails when the golden folder has no `.txt` scenario |
 | `bin/scorecard-harness.sh` | the scorecard run: both tools on every labelled example, scored once, written as the SCORECARD text |
-| `bin/done-4.sh` | Done 4, the cold index: four cold `init -y .` runs of the pinned corpus, each on its own copy of one clone, interleaved fork, tessera, tessera, fork, each with a fresh HOME and state dir and the same sandbox environment on both sides (telemetry, Do Not Track and the update check off; on the fork these are its one non-default, and Tessera reads none of them; the `#` lines of `runs.tsv` name the settings and which are the fork's non-default); records wall, user and sys CPU, peak memory, load before and after, exit, and files, nodes and edges in `PARITY_WORK/done-4/runs.tsv` (the fork's CPU and peak are `/usr/bin/time -l` of its init tree; Tessera's CPU is the client's plus the live server's and builder's, read with `proc_pid_rusage` by `bin/tessera_rusage.py`, and its peak is the largest lifetime footprint of the three; when a process cannot be read, the 14th field of the run's record says `not measured: <why>` (else `-`), never a zero; the `#` lines name the method); macOS only (NOT RUN elsewhere); Rust step `tessera-parity-done-4` |
-| `bin/done-6.sh [--drive-only] [--work DIR]` | Done 6, the overlay index: registers a worktree over a base, has the server build its overlay, compares its answers with a fresh full index, lands it and reads the base's fold; reads the base's file stamps right after init and judges that the overlay build restamps none; ends with a copy-in step (a fresh worktree, no registration) that done-9's trace covers and done-6 does not judge; Rust step `tessera-parity-done-6`. Exits 2 also for a run folder over 82 bytes (its state socket, DIR/state/server.sock, would pass the server's 100-byte limit) |
-| `bin/done-7.sh [--drive-only] [--work DIR]` | Done 7, the CLI through the server: runs every ccting command of `done/served/commands.tsv` (a not-run row is skipped) plain and under `sandbox-exec` with `done/served/deny-codegraph.sb`, denying the fixture's `.codegraph` by logical and physical path; a `cat` control proves the profile denies; the Rust step `tessera-parity-done-7` judges each command against server spec rule 39; off macOS every command is NOT RUN with the reason. Exits 0 PASS, 4 FAIL, 6 NOT RUN only, 1 broke, 2 usage, an existing folder, or a run folder over 82 bytes (its state socket, DIR/state/server.sock, would pass the server's 100-byte limit), 3 not a release build |
+| `bin/done-4.sh` | Done 4, the cold index: four cold `init -y .` runs of the pinned corpus, each on its own copy of one clone, interleaved fork, tessera, tessera, fork, each with a fresh HOME and state dir and the same sandbox environment on both sides (telemetry, Do Not Track and the update check off; on the fork these are its one non-default, and Tessera reads none of them; Tessera's runs also get XDG_CONFIG_HOME under their HOME, whose config turns its tokens-saved line off, and no `CODETEAM_SESSION`; the `#` lines of `runs.tsv` name the settings and which are the fork's non-default); records wall, user and sys CPU, peak memory, load before and after, exit, and files, nodes and edges in `PARITY_WORK/done-4/runs.tsv` (the fork's CPU and peak are `/usr/bin/time -l` of its init tree; Tessera's CPU is the client's plus the live server's and builder's, read with `proc_pid_rusage` by `bin/tessera_rusage.py`, and its peak is the largest lifetime footprint of the three; when a process cannot be read, the 14th field of the run's record says `not measured: <why>` (else `-`), never a zero; the `#` lines name the method); macOS only (NOT RUN elsewhere); Rust step `tessera-parity-done-4` |
+| `bin/done-6.sh [--drive-only] [--work DIR]` | Done 6, the overlay index: registers a worktree over a base, has the server build its overlay, compares its answers with a fresh full index, lands it and reads the base's fold; reads the base's file stamps right after init and judges that the overlay build restamps none; every ccting call runs with HOME=DIR/home, XDG_CONFIG_HOME=DIR/home/.config and no `CODETEAM_SESSION` or `CCTING_TOKENS_SAVED`, and DIR/home/.config/ccting/config.toml turns the tokens-saved line off (`ccting_config`); ends with a copy-in step (a fresh worktree, no registration) that done-9's trace covers and done-6 does not judge; Rust step `tessera-parity-done-6`. Exits 2 also for a run folder over 82 bytes (its state socket, DIR/state/server.sock, would pass the server's 100-byte limit) |
+| `bin/done-7.sh [--drive-only] [--work DIR]` | Done 7, the CLI through the server: runs every ccting command of `done/served/commands.tsv` (a not-run row is skipped) plain (under `env -i` with HOME=DIR/home, XDG_CONFIG_HOME=DIR/home/.config and no `CODETEAM_SESSION` or `CCTING_TOKENS_SAVED`; DIR/home/.config/ccting/config.toml turns the tokens-saved line off) and under `sandbox-exec` with `done/served/deny-ccting.sb`, denying the fixture's `.ccting` by logical and physical path; a `cat` control proves the profile denies; the Rust step `tessera-parity-done-7` judges each command against server spec rule 39; off macOS every command is NOT RUN with the reason. Exits 0 PASS, 4 FAIL, 6 NOT RUN only, 1 broke, 2 usage, an existing folder, or a run folder over 82 bytes (its state socket, DIR/state/server.sock, would pass the server's 100-byte limit), 3 not a release build |
 | `bin/done-9.sh [--work DIR]` | Done 9, one VCS library: scans production code under crates/ for git spawns, git2/gix use, `.git` reads and git-state reads (`.git` pointer content, `commondir`, `HEAD`, `packed-refs`, `refs`); build.rs and its `build/` modules and test code are listed apart. Any git write fails 9b2, ccvcslib's included. It drives done-6.sh with a git shim on PATH to see every git child of ccting; Rust step `tessera-parity-done-9`; `PARITY_DONE_9_SOURCE` (optional) names the tree it scans, by default the judged commit's `crates/`, copied by `bin/judged-tree.sh` from the commit in `$TESSERA_BIN version` (else `TESSERA_BUILD_COMMIT`) and removed after the Rust step; a missing, unknown or absent commit, or a run folder over 76 bytes (the drive's state socket, DIR/drive/state/server.sock, would pass the server's 100-byte limit), is a usage error, exit 2 |
 | `bin/done-11.sh [--out FILE]` | Done 11, the Xiu contract: see "Tests"; Rust step `tessera-parity-done-11` |
 | `bin/done-13.sh`, `bin/done-14.sh`, `bin/done-15.sh` (each `[--out FILE]`) | Done 13, 14 and 15, server spec rules 45-48, 49-51 and 52-56: see "Tests"; Rust steps `tessera-parity-done-13`, `-14`, `-15` |
 | `bin/rust-step.sh <name> <check-id> <log>` | runs a done drive's Rust step as `ccjin run --live <check-id>`, prints the step's last `<name>: judged` line, and exits 0 when nothing failed, 4 when the summary counts a FAIL, 6 when it counts only NOT RUN, 1 when the step broke or printed no summary, 2 for a usage error; every done-*.sh uses it |
-| `bin/judged-tree.sh <dest> <path>...` | copies paths of the judged commit (the parenthesised commit in `$TESSERA_BIN version`, else `TESSERA_BUILD_COMMIT`) out of git into `<dest>` and prints the commit; exit 2, nothing made, when there is no such commit, a path is absent, or `<dest>` exists |
+| `bin/judged-tree.sh <dest> <path>...` | copies paths of the judged commit (the parenthesised commit in `$TESSERA_BIN version`, called without `CODETEAM_SESSION` or `CCTING_TOKENS_SAVED`, else `TESSERA_BUILD_COMMIT`) out of git into `<dest>` and prints the commit; exit 2, nothing made, when there is no such commit, a path is absent, or `<dest>` exists |
 | `bin/prepare-fork.sh`, `bin/prepare-corpus.sh` | build the fork, cache the corpus (run-harness calls both); prepare-fork.sh appends `[workspace]` to the clone's `codegraph-kernel/Cargo.toml` (restored first in an existing clone), so cargo builds the kernel as its own workspace when PARITY_WORK sits inside another one, such as the default `<checkout>/target/parity-work`; FORK_SOURCE is never written |
+| `bin/prepare-upstream.sh` | installs upstream's npm release |
 | `bin/lib.sh` | shell helpers shared by bin/ and scenarios/ |
 | `bin/own_run.sh`, `bin/owned_paths.mjs`, `bin/safe_path.mjs` | exit ownership, root identity and link-free path checks |
 | `bin/archive_tool_logs.mjs` | log-set preparation, exclusive archive ownership and all-files proof before disposal |
@@ -184,6 +189,8 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `tool/mcp_args.mjs`, `tool/fork_mcp_query.mjs` | neutral query mapping and fork MCP query dispatch |
 | `tool/tessera_args.mjs`, `tool/tessera_run.mjs` | Tessera's mapping gates, `-j`, checkpoint and CLI-only (`cli_only.tsv`) CLI routing and bounded calls |
 | `tool/stop_owned.mjs`, `tool/process_identity.mjs`, `tool/process_snapshot.mjs`, `tool/stop_budget.mjs` | observed fork termination, process ownership and shared stop budget |
+| `tool/many_sessions.mjs` | runs N concurrent sessions on one side (Ting `botlink call --http` to one server; fork and upstream kept-alive `serve --mcp` launchers), times each session's cold index from the run start (upstream including `--init`) and records the sampler's readings |
+| `tool/rss_sample.mjs` | samples a side's processes and resident memory with ps (node, client, server, builder by process group), peak and settled |
 | `queries.tsv` | the query set (data) |
 | `scenarios/*.sh` | the scripted-edit scenarios |
 | `golden/fork/` | the fork's CLI goldens: `<tool>/<id>.txt`, `index/build.txt`, `scenarios/<name>.txt` |
@@ -231,7 +238,7 @@ that depends on that step prints `<label>: not run: <reason>`; a scenario whose 
 `scenario not run: <reason>` and stops. The step helpers are in `bin/scenario_steps.sh`. On Tessera, `checkpoint`
 steps run its CLI `checkpoint` command, and `--fresh` queries and `fresh:true` calls go to MCP with `fresh: true`.
 `builder-queue` runs on Tessera with the cold-build hold passed to its builder as
-`CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`; the hold takes effect only where Tessera's builder reads that variable.
+the fork's `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`, Tessera's `CCTING_BUILDER_COLD_BUILD_DELAY_MS`; the hold takes effect only where Tessera's builder reads that variable.
 
 `bin/judge-scenarios.sh [LEFT] [RIGHT]` judges the yes/no verdicts of RIGHT's transcripts against LEFT's (defaults
 `golden/fork/scenarios` and `$PARITY_WORK/answers/tessera/scenarios`): it prints each scenario's verdict tally
@@ -319,32 +326,31 @@ The two fresh runs used for this set had empty diffs against each other and the 
 
 `known-differences.tsv` is the table of differences caused only by the kernel or by a deliberate design decision,
 as data; a row may also be a CLI form taking the fork MCP's default (row 34). Each row is
-handled one of two ways (`known_difference.rs`):
+handled one of three ways (`known_difference.rs`):
 
 - `normalise:<from>=><to>`: the normaliser maps Tessera's spelling or count to the fork's in Tessera's answers only
   (`PARITY_SIDE=tessera`), after the run's paths: row 1, the program name in command hints (three lines, `tessera `, `\<ts ` and
-  `ccting `, each to `codegraph `). Row 1 maps only
+  `ccting `, each to `codegraph `; Ting's MCP tools carry no `codegraph_` prefix, and the harness pairs the fork's `codegraph_X` with Ting's `X`). Row 1 maps only
   `tessera` or `ccting` followed by a space, anywhere in the answer, or `ts` followed by a space at a word start (every command
   hint's form); other spellings stay differences until Tessera's real output shows what the row must cover. Row 5,
-  the index file name (`tessera.db` to `codegraph.db`), and row 10, the status Backend line
+  the index file name (`ccting.db` to `codegraph.db`; row 36 maps `.ccting/` to `.codegraph/`; row 37 maps Ting's status wording to the fork's, both written from the spec), and row 10, the status Backend line
   (`**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar` to the fork's
   `**Backend:** node:sqlite (Node built-in) — full WAL + FTS5`; two
   more rows with id 10 map the CLI `status` text line `Backend:   PersistenceKit (SQLite) — full WAL + search sidecar`
   to `Backend:   node:sqlite — built-in (full WAL)` and the `status -j` value
   `"backend":"PersistenceKit (SQLite) — full WAL + search sidecar"` to `"backend":"node-sqlite"`),
-  row 18, the version in the status `Index built with` and `Running CodeGraph` lines (`v0.1.0 (extraction ` to
+  row 18, the version in the status `Index built with` and `Running Ting` lines (`v0.2.0 (extraction ` to
   `v1.6.2 (extraction `; the row's `<from>` follows the workspace version, which
-  `read_known_differences_tests` checks; Tessera prints the `Running CodeGraph` line with the workspace version and the `Index built with` line with the
+  `read_known_differences_tests` checks; Tessera prints the `Running Ting` line with the workspace version and the `Index built with` line with the
   version that stamped the index, the workspace version when this binary built it), rows 25 and 26, the status `-j`
-  values `"version":"0.1.0"` and `"builtWithVersion":"0.1.0"` (to `"version":"1.6.2"` and
+  values `"version":"0.2.0"` and `"builtWithVersion":"0.2.0"` (to `"version":"1.6.2"` and
   `"builtWithVersion":"1.6.2"`; both `<from>` values follow the workspace version, which
   `read_known_differences_tests` checks; they are normalise rows, not an `answers:` row, so the answer's node, edge
-  and per-kind counts are still compared; the language samples compare no `status -j` answer today), and row 21, the
-  Rust sample's status edge total (`**Total edges:** 1060` to `**Total edges:** 951`, Tessera better: we improve and fix only Swift, Rust and the Apple languages (Objective-C). It keeps 107 edges from calls inside macro bodies, 104 calls and 3 instantiates: the kernel reads the 99 calls in the arguments of expression macros (assert!, assert_ne!, assert_eq!) and the 3 `QuotedChar(*ch)` calls in `write!` arguments in extract_rust_macro_refs (kernel/src/rustlang.rs:1063-1081), and resolution makes those 3 `instantiates` edges because their target is a struct (crates/resolve/src/driver/promote_edge_kind.rs:57-62); extract's Tessera-side reader (crates/extract/src/rust_macro_calls/) adds the 5 calls in `fuzz_target!` bodies, which the kernel does not hold; the fork's kernel skips them all, and it links the two function-value references `.map(Prerelease::new)` and `.map(BuildMetadata::new)` in `three_versions` (fuzz/sort_version.rs), which the kernel pin reads and the fork's kernel does not, a known difference because it comes only from the kernel pin), and row 22, the unlinked-callers note Tessera appends after a blank line to a
+  and per-kind counts are still compared; the language samples compare no `status -j` answer today), and row 21 (the Rust sample's, dtolnay/semver 280ebcb6, `**Total edges:**` line, mapped 1060 to the fork's 951: Tessera has 109 edges the fork lacks, from three causes. (a) The kernel pin: 99 `calls` read from the arguments of the 22 expression macros (`assert!`, `assert_ne!`, `assert_eq!` here) and 3 `instantiates`, which are `QuotedChar(*ch)` calls in `write!` arguments that resolution promotes because their target is a struct (crates/resolve/src/driver/promote_edge_kind.rs:57-62). (b) Extract's Tessera-side reader (`append_rust_macro_calls.rs`) adds the 5 calls inside `fuzz_target!` bodies. It skips any call the kernel already holds at the same name, line and column. These 5 are not a kernel-pin difference and are not claimed better. (c) The kernel pin reads 2 function-value references (`map(Prerelease::new)`, `map(BuildMetadata::new)` at fuzz/sort_version.rs:22-23, :29-30 and :36-37). Status counts are not judged for Done (MISSION :99), so the row only maps the total. The kernel-pin edges are a known difference (MISSION :100). If any of the 5 `fuzz_target!` calls ever shows in a core answer (def, callers, callees or reach), it needs a correct-answer check showing it better (MISSION :98), or it is a failure (MISSION :101)), and row 22, the unlinked-callers note Tessera appends after a blank line to a
   `callers` answer with no callers. Row 22 is a `\R` regex mapped to nothing and run on every Tessera answer, any
-  tool and any language sample; it drops only a block of the note's shape, which shows in `codegraph_callers`
+  tool and any language sample; it drops only a block of the note's shape, which shows in `callers`
   answers (MCP text, and the CLI `callers` text once server's cli-nav prints it) that print
-  `No callers found in the index for "X"` or a section's `- (no callers found in the index)` (SPEC-codegraph-server
+  `No callers found in the index for "X"` or a section's `- (no callers found in the index)` (SPEC-ting-server
   rule 47); the note is dropped before the completeness line is stripped. The shapes are exactly: a singular
   head with one site; or a plural head with 2 to 5 sites, or with 5 sites listed and a `> - … +N more` line (the head counts 6 or more). The
   head's count is not checked against the sites shown. Everything else, and any text after the note, stays a
@@ -383,11 +389,16 @@ handled one of two ways (`known_difference.rs`):
   The grep and suspects answers are reported, never failed.
   Rows 2, 4, 6, 15, 16, 19, 20 and 34 name known causes and match no answer yet (`answers:-`); a lane fills the
   patterns when Tessera's answers show where they land. Row 34 is the CLI `impact` form, text and `-j` alike, with a
-  `--depth` that parses as NaN: Tessera sends no depth, so codegraph_impact walks its default 2
+  `--depth` that parses as NaN: Tessera sends no depth, so the `impact` tool walks its default 2
   (crates/cli-nav/src/nav_commands/graph/impact_answer.rs:35-37, crates/tool-nav/src/handlers/impact/look_up_impact.rs:29,
   the fork MCP's default at src/mcp/tools.ts:4288), while the fork 4fdda779's CLI keeps the NaN
   (src/bin/codegraph.ts:2767) and its depth test (src/graph/traversal.ts:651) is never true for NaN, so only its node
   and edge budget (traversal.ts:616-632) caps a walk. No harness query passes a NaN depth.
+- `json-key:<key>`: one key, no comma or space. When Tessera's JSON answer has the top-level key `<key>` and the fork's
+  has none, and the two answers are equal once `<key>` is set aside (stderr and exit lines included), the comparer
+  reports the difference as KNOWN with the row's reason; the rest of the answer is still compared. Row 38 is the one
+  row: `json-key:saved`, the top-level `saved` object Ting's JSON answers (CLI `-j` and MCP json) carry (server spec rules
+  26 and 30). The code is `split_json_key`, beside `split_known`.
 
 A judged difference that no row covers and no fact shows better is a failure. `bin/compare.sh` compares the mootx01-ce set as language `corpus`
 (`PARITY_LANGUAGE` overrides it).
@@ -533,7 +544,7 @@ One more test is ignored:
     TESSERA_BIN=<release ccting> crates/tessera/tests/parity/bin/done-4.sh
 
 checks Done 4: Tessera's total wall over its two cold indexes is no more than the fork's total over its two, from the
-same run; equal passes. Either side exiting non-zero, or a files count that is unread or differs, is a FAIL. It writes
+same run; equal passes. done-4 runs each side under its own names: the fork `CODEGRAPH_*`, Ting `CCTING_*`. Either side exiting non-zero, or a files count that is unread or differs, is a FAIL. It writes
 under `PARITY_WORK/done-4`, which must not exist. Exit 0 PASS, 4 FAIL, 6 NOT RUN, 1 a step broke, 2 usage or an
 existing folder, 3 not a release build.
 The verdict prints one `done-4 run ...` line per run, then `done-4 wall: tessera <T> s, fork <F> s`, then
@@ -545,8 +556,8 @@ needed, and the verdict is the NOT RUN verdict and the summary alone.
 
     TESSERA_BIN=<release ccting> crates/tessera/tests/parity/bin/done-11.sh [--out FILE]
 
-checks Done 11, the Xiu contract (the server spec's "Answers for Xiu" sections, docs/SPEC-codegraph-server-2026-10-30.md), on the fixture `done/xiu/fixture`. It lists and calls every
-Xiu tool over botlink, edits the fixture twice, digests the project tree (everything outside `.codegraph/`) and the
+checks Done 11, the Xiu contract (the server spec's "Answers for Xiu" sections, docs/SPEC-ting-server.md), on the fixture `done/xiu/fixture`. It lists and calls every
+Xiu tool over botlink, edits the fixture twice, digests the project tree (everything outside the index folder, `.ccting/`) and the
 index around each phase, and asks each `ccting <command> --json` form last. It writes under `PARITY_WORK/done-11`,
 which must not exist, with the report in `DONE-11.md` there or at `--out`. One row per requirement: PASS, FAIL with its
 owner at file:line, by review with the reason, or diagnostic (the index-write row, reported but never failed). The

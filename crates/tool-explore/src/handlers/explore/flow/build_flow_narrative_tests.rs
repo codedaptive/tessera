@@ -28,13 +28,13 @@ fn rit_the_narrative_forwards_the_trusted_capability_to_runtime_boundaries() {
     let unlisted = build_flow_narrative(&project, &mut flow(), None, false).unwrap();
     let listed = build_flow_narrative(&project, &mut flow(), None, true).unwrap();
     assert!(unlisted.contains("**Dynamic boundaries"));
-    assert!(!unlisted.contains("codegraph_node"));
-    assert!(listed.contains("codegraph_explore or codegraph_node on a candidate;"));
+    assert!(!unlisted.contains("or node"));
+    assert!(listed.contains("explore or node on a candidate;"));
     assert_eq!(
         listed,
         unlisted.replace(
-            "codegraph_explore on a candidate",
-            "codegraph_explore or codegraph_node on a candidate"
+            "explore on a candidate",
+            "explore or node on a candidate"
         )
     );
 }

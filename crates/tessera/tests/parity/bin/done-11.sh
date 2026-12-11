@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Done 11 check: Tessera against the Xiu contract (docs/SPEC-codegraph-server-2026-10-30.md, "Answers for Xiu"
+# The Done 11 check: Tessera against the Xiu contract (docs/SPEC-ting-server.md, "Answers for Xiu"
 # and "Answers for Xiu: Parts B and C"), on the small fixture done/xiu/fixture. This script asks; harness_done_11
 # (done/xiu/run_done_11.rs) judges.
 #
@@ -11,7 +11,7 @@
 #
 # Steps, in the run root PARITY_WORK/runs/done-11 (refused when it exists, as every run root is; its copy of the
 # fixture, repos/, is removed and the server stopped when the run ends):
-#   copy done/xiu/fixture to repos/xiu as a one-commit git repo and build its index; with CODEGRAPH_MCP_TOOLS naming
+#   copy done/xiu/fixture to repos/xiu as a one-commit git repo and build its index; with CCTING_MCP_TOOLS naming
 #   the ten Xiu tools, make the contract's botlink calls, one per case, copying the files a case names right after its
 #   call and hashing them with shasum (outside Tessera):
 #     tree.before, index.before; botlink list; index.after_list;
@@ -20,8 +20,8 @@
 #     edit 1 (a line prepended to src/shapes.rs); tree.after_edit1; a1_stale, a2_stale; tree.after_stale;
 #     edit 2 (a function appended to src/shapes.rs); tree.after_edits; a4_changed, a1_after_changed; tree.after_all;
 #     then the ten CLI forms with --json, after every digest, so a form that writes cannot touch a window.
-#   A tree digest covers every file outside .codegraph/ (.git/ included); an index digest covers .codegraph/ without
-#   its *-shm files.
+#   A tree digest covers every file outside the index folder .ccting/ (.git/ included); an index digest covers
+#   .ccting/ without its *-shm files.
 # Then harness_done_11, once, through bin/rust-step.sh (`ccjin run --live tessera-parity-done-11`, a receipt under
 # validation/jin/): it judges every requirement and writes the DONE-11 report.
 #
@@ -64,16 +64,20 @@ SIDE=tessera
 mkdir -p "$answers/calls" "$answers/cli" "$answers/manifest" "$(dirname "$out")" || exit 1
 # Every Xiu tool by its MCP name, so tools/list shows each one Tessera registers (the default surface lists
 # explore alone).
-export CODEGRAPH_MCP_TOOLS=codegraph_symbol,codegraph_symbols_in,codegraph_parse_check,codegraph_changed,codegraph_references,codegraph_reachable,codegraph_orphaned_by,codegraph_module_path,codegraph_imports,codegraph_inline_check
+export CCTING_MCP_TOOLS=symbol,symbols_in,parse_check,changed,references,reachable,orphaned_by,module_path,imports,inline_check
 
 fact() { printf '%s\t%s\n' "$1" "$2" >>"$answers/facts.tsv"; }
 
-# ting <args...>: the release binary in the repo, under tool/tessera.sh's sandbox environment (the run's HOME and
-# state dir, so `tool stop` stops the server it starts). Not `tool cli`: the adapter unwraps botlink's MCP result to
-# its text and gives its child no stdin, and this check judges the raw result and feeds parse-check its stdin.
+# ting <args...>: the release binary in the repo, under tool/tessera.sh's sandbox environment (the run's HOME, with
+# XDG_CONFIG_HOME under it, and state dir, so `tool stop` stops the server it starts; without CODETEAM_SESSION or
+# CCTING_TOKENS_SAVED, which would turn the tokens-saved line on). Not `tool cli`: the adapter unwraps botlink's MCP
+# result to its text and gives its child no stdin, and this check judges the raw result and feeds parse-check its
+# stdin.
 ting() {
-  (cd "$repo" && env HOME="$PARITY_HOME" CODEGRAPH_STATE_DIR="$PARITY_STATE" NO_COLOR=1 CODEGRAPH_TELEMETRY=0 \
-    DO_NOT_TRACK=1 CODEGRAPH_NO_UPDATE_CHECK=1 CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 "$TESSERA_BIN" "$@")
+  (cd "$repo" && env -u CODETEAM_SESSION -u CCTING_TOKENS_SAVED HOME="$PARITY_HOME" \
+    XDG_CONFIG_HOME="$PARITY_HOME/.config" CCTING_STATE_DIR="$PARITY_STATE" \
+    NO_COLOR=1 CCTING_TELEMETRY=0 DO_NOT_TRACK=1 CCTING_NO_UPDATE_CHECK=1 CCTING_BUILDER_EXIT_GRACE_MS=0 \
+    "$TESSERA_BIN" "$@")
 }
 
 # keep <case> <path>: the case's copy of repo file <path> and its hash fact.
@@ -109,13 +113,13 @@ cli_stdin() {
 }
 
 # digest <tree.*|index.*>: the fact <key>, one sha256 of the manifest answers/manifest/<key>.txt, which holds each
-# file's shasum line, files in C order of their paths: for a tree.* key every file outside .codegraph/ (.git/
-# included), for an index.* key .codegraph/ without its *-shm files.
+# file's shasum line, files in C order of their paths: for a tree.* key every file outside the index folder .ccting/
+# (.git/ included), for an index.* key .ccting/ without its *-shm files.
 digest() {
   _manifest="$answers/manifest/$1.txt"
   (cd "$repo" && case "$1" in
-    tree.*) find . -type f ! -path './.codegraph/*' ;;
-    index.*) find ./.codegraph -type f ! -name '*-shm' ;;
+    tree.*) find . -type f ! -path './.ccting/*' ;;
+    index.*) find ./.ccting -type f ! -name '*-shm' ;;
   esac | LC_ALL=C sort | while IFS= read -r _f; do shasum -a 256 "$_f"; done) >"$_manifest"
   fact "$1" "$(shasum -a 256 <"$_manifest" | cut -d ' ' -f 1)"
 }
@@ -143,21 +147,21 @@ ask() (
   echo "--- list ---" >>"$errs"
   ting botlink list >"$answers/list.json" 2>>"$errs" </dev/null
   digest index.after_list
-  call a1_id codegraph_symbol '"symbol":"src/shapes.rs::Circle"' src/shapes.rs
-  call a1_name codegraph_symbol '"symbol":"make_circle"' src/shapes.rs
-  call a1_candidates codegraph_symbol '"symbol":"draw"' src/shapes.rs src/other.rs
-  call a1_unindexed codegraph_symbol '"symbol":"notes.txt::Notes"' notes.txt
-  call a2_file codegraph_symbols_in '"file":"src/shapes.rs"' src/shapes.rs
+  call a1_id symbol '"symbol":"src/shapes.rs::Circle"' src/shapes.rs
+  call a1_name symbol '"symbol":"make_circle"' src/shapes.rs
+  call a1_candidates symbol '"symbol":"draw"' src/shapes.rs src/other.rs
+  call a1_unindexed symbol '"symbol":"notes.txt::Notes"' notes.txt
+  call a2_file symbols_in '"file":"src/shapes.rs"' src/shapes.rs
   # The content's \n stays two characters here: JSON's escape for the newline.
-  call_listed a3 codegraph_parse_check '"path":"src/shapes.rs","content":"pub fn ok() {}\n"'
-  call_listed a3_bad codegraph_parse_check '"path":"src/shapes.rs","content":"pub fn broken( {\n"'
+  call_listed a3 parse_check '"path":"src/shapes.rs","content":"pub fn ok() {}\n"'
+  call_listed a3_bad parse_check '"path":"src/shapes.rs","content":"pub fn broken( {\n"'
   helper='"id":"src/other.rs::helper","symbol":"src/other.rs::helper"'
-  call_listed b1 codegraph_references "$helper" src/other.rs
-  call_listed b2 codegraph_reachable "$helper" src/other.rs
-  call_listed b3 codegraph_orphaned_by '"symbols":["src/other.rs::wrap"]'
-  call_listed c1 codegraph_module_path '"file":"src/shapes.rs","language":"rust"'
-  call_listed c2 codegraph_imports '"file":"src/other.rs"'
-  call_listed c3 codegraph_inline_check '"id":"src/shapes.rs::make_circle","symbol":"src/shapes.rs::make_circle"'
+  call_listed b1 references "$helper" src/other.rs
+  call_listed b2 reachable "$helper" src/other.rs
+  call_listed b3 orphaned_by '"symbols":["src/other.rs::wrap"]'
+  call_listed c1 module_path '"file":"src/shapes.rs","language":"rust"'
+  call_listed c2 imports '"file":"src/other.rs"'
+  call_listed c3 inline_check '"id":"src/shapes.rs::make_circle","symbol":"src/shapes.rs::make_circle"'
   digest tree.after_reads
   digest index.after_reads
 
@@ -165,14 +169,14 @@ ask() (
   { printf '%s\n' '// edited by done-11'; cat "$repo/src/shapes.rs"; } >"$run/shapes.rs" &&
     mv "$run/shapes.rs" "$repo/src/shapes.rs" || exit 1
   digest tree.after_edit1
-  call a1_stale codegraph_symbol '"symbol":"src/shapes.rs::Circle"' src/shapes.rs
-  call a2_stale codegraph_symbols_in '"file":"src/shapes.rs"' src/shapes.rs
+  call a1_stale symbol '"symbol":"src/shapes.rs::Circle"' src/shapes.rs
+  call a2_stale symbols_in '"file":"src/shapes.rs"' src/shapes.rs
   digest tree.after_stale
   # Edit 2: a new function, which only a re-read after the changed call can find.
   printf '\npub fn added_later() -> u8 {\n    7\n}\n' >>"$repo/src/shapes.rs" || exit 1
   digest tree.after_edits
-  call a4_changed codegraph_changed '"paths":["src/shapes.rs","notes.txt","../outside.rs"]'
-  call a1_after_changed codegraph_symbol '"symbol":"src/shapes.rs::added_later"' src/shapes.rs
+  call a4_changed changed '"paths":["src/shapes.rs","notes.txt","../outside.rs"]'
+  call a1_after_changed symbol '"symbol":"src/shapes.rs::added_later"' src/shapes.rs
   digest tree.after_all
 
   # The CLI forms come last, so a served `changed` form cannot touch any digest window.

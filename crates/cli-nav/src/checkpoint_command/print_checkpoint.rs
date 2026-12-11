@@ -1,6 +1,6 @@
 //! `print_checkpoint`: the `checkpoint` command's output and exit status (fork 4fdda779 cli.ts:340-345,
 //! runCheckpointCommand; cli.ts:225-228 writeNotFreshNote), naming the index state it was read from
-//! (SPEC-codegraph-server rules 53, 54 and 56).
+//! (SPEC-ting-server rules 53, 54 and 56).
 
 use super::{checkpoint_args::CheckpointArgs, format_checkpoint_json::format_checkpoint_json};
 use ::store::StateRead;

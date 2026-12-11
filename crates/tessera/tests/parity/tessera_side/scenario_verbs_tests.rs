@@ -1,6 +1,6 @@
 //! The scenario verbs through tool/tool.sh: `jobs` and `open-dbs [server|builder]` answer from the state dir, a
-//! `call` reaches Tessera's botlink unchanged, an `index` under PARITY_COLD_BUILD_DELAY_MS runs with it as
-//! CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS, and PARITY_IDLE_MS reaches Tessera as CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS.
+//! `call` of a neutral tool name reaches Tessera's botlink unchanged, an `index` under PARITY_COLD_BUILD_DELAY_MS runs
+//! with it as CCTING_BUILDER_COLD_BUILD_DELAY_MS, and PARITY_IDLE_MS reaches Tessera as CCTING_PROJECT_IDLE_TIMEOUT_MS.
 //! Where no call is due, the fake's log must stay empty.
 use std::path::Path;
 
@@ -31,11 +31,11 @@ fn jobs_and_open_dbs_answer_from_the_state_dir() {
          2026-11-12T10:00:03.000Z builder up\n\
          2026-11-12T10:00:04.000Z job end seed /r/wt failed: disk full\n",
     );
-    let held: Vec<String> = ["tessera.db", "other.db", "tessera.db-wal"]
+    let held: Vec<String> = ["ccting.db", "tessera.db", "other.db", "tessera.db-wal"]
         .iter()
         .map(|name| {
-            dir.write(&format!("repo/.codegraph/{name}"), "");
-            side_path(&dir.path, &format!("repo/.codegraph/{name}"))
+            dir.write(&format!("repo/.ccting/{name}"), "");
+            side_path(&dir.path, &format!("repo/.ccting/{name}"))
         })
         .collect();
     let server = detached_holder(&held);
@@ -73,10 +73,10 @@ fn a_call_is_sent_unchanged() {
     let dir = side_dir("scenario-call");
     let repo = side_path(&dir.path, "repo");
     let stale = json!({"projectPath": repo, "fresh": false}).to_string();
-    run_adapter(&dir.path, &["call", &repo, "codegraph_status", &stale], &env_with(&dir.path, &[]));
+    run_adapter(&dir.path, &["call", &repo, "status", &stale], &env_with(&dir.path, &[]));
     let calls = fake_calls(&dir.path);
     assert_eq!(calls.len(), 1, "{calls:?}");
-    assert_eq!(calls[0].args, ["botlink", "call", "codegraph_status", stale.as_str()]);
+    assert_eq!(calls[0].args, ["botlink", "call", "status", stale.as_str()]);
 }
 
 /// A `call` asking for `fresh: true` reaches botlink with its JSON unchanged and is not skipped (parity-route-served-2,
@@ -87,12 +87,12 @@ fn a_fresh_call_is_sent_unchanged() {
     let repo = side_path(&dir.path, "repo");
     dir.write("fake/reply", &mcp_result("an answer", false));
     let fresh = json!({"projectPath": repo, "fresh": true}).to_string();
-    let run = run_adapter(&dir.path, &["call", &repo, "codegraph_status", &fresh], &env_with(&dir.path, &[]));
+    let run = run_adapter(&dir.path, &["call", &repo, "status", &fresh], &env_with(&dir.path, &[]));
     assert_eq!(run.code, 0, "{run:?}");
     assert!(!run.stderr.contains("skipped"), "{run:?}");
     let calls = fake_calls(&dir.path);
     assert_eq!(calls.len(), 1, "{calls:?}");
-    assert_eq!(calls[0].args, ["botlink", "call", "codegraph_status", fresh.as_str()]);
+    assert_eq!(calls[0].args, ["botlink", "call", "status", fresh.as_str()]);
 }
 
 /// `index` of the side's repo with `extra` set.
@@ -115,7 +115,7 @@ fn an_index_under_a_cold_build_delay_hands_the_delay_to_tessera() {
         let calls = fake_calls(&dir.path);
         assert_eq!(calls.len(), 1, "{label}: {calls:?}");
         assert_eq!(calls[0].args, ["init", "-y", "."], "{label}: {calls:?}");
-        assert_eq!(calls[0].delay, expected, "{label}: init's CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS");
+        assert_eq!(calls[0].delay, expected, "{label}: init's CCTING_BUILDER_COLD_BUILD_DELAY_MS");
     }
 }
 
@@ -123,8 +123,8 @@ fn an_index_under_a_cold_build_delay_hands_the_delay_to_tessera() {
 fn open_dbs_names_the_server_or_the_builder_and_refuses_anything_else() {
     let dir = side_dir("scenario-open-dbs-roles");
     let [served, built] = ["served", "built"].map(|repo| {
-        dir.write(&format!("{repo}/.codegraph/tessera.db"), "");
-        side_path(&dir.path, &format!("{repo}/.codegraph/tessera.db"))
+        dir.write(&format!("{repo}/.ccting/ccting.db"), "");
+        side_path(&dir.path, &format!("{repo}/.ccting/ccting.db"))
     });
     let (server, builder) = (detached_holder(&[served.clone()]), detached_holder(&[built.clone()]));
     let _left = Leftovers { root: dir.path.clone(), pids: vec![server, builder] };

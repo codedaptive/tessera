@@ -73,7 +73,7 @@ mod integration {
     fn zit_reader_refuses_parking() {
         let (dir, writer) = writer("park-key-reader");
         writer.close().unwrap();
-        let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
+        let reader = Store::open_reader(&dir.join(".ccting/ccting.db")).unwrap();
         assert!(matches!(reader.park_references_by_key(&[ReferenceKey::from(&reference("a", "x", "a.ts"))]), Err(StoreError::ReadOnly)));
     }
 }

@@ -1,4 +1,4 @@
-//! `codegraph_suspects`: its arguments (the target limit, the edges per target and the output format), its
+//! `suspects`: its arguments (the target limit, the edges per target and the output format), its
 //! definition, its answer, and the tool that serves it.
 
 mod default_max_edges;

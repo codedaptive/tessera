@@ -1,3 +1,5 @@
+use ::store::location::DATABASE_FILENAME as DB;
+
 use crate::done::overlay::judge_answers;
 
 const OK: &str = "[]\n--- exit 0 ---\n";
@@ -42,6 +44,8 @@ fn zut_judge_answers() {
     let pass1 = (true, "9 of 9 worktree answers exit 0; failed: []; missing: []; unexpected: []", "tools", OPENER);
     let pass2 = (true, "9 of 9 worktree answers equal the fresh index's; differing: []; missing: []; unexpected: []", "tools", OPENER);
     let differs = (false, "8 of 9 worktree answers equal the fresh index's; differing: [callers-f2 (answers differ: crates/index/src/overlay/sync_overlay.rs:87)]; missing: []; unexpected: []", "sync", MERGED_VIEW);
+    let overlay_refused = format!("--- stderr ---\n✗ Search failed: the index at /w/wt/.ccting/{DB} is an overlay\nmore\n--- exit 1 ---\n");
+    let overlay_failed = format!("8 of 9 worktree answers exit 0; failed: [query-h1 (--- exit 1 --- ✗ Search failed: the index at <root>/.ccting/{DB} is an overlay)]; missing: []; unexpected: []");
     let mut failed = Vec::new();
     for (case, answers, want) in [
         ("roots normalised", answers(&[("callers-f2", "g2 /w/wt/src/m2.rs\n--- exit 0 ---\n", "g2 /w/fresh/src/m2.rs\n--- exit 0 ---\n")], &[]), [pass1, pass2]),
@@ -49,8 +53,8 @@ fn zut_judge_answers() {
         ("missing edge", answers(&[("callers-f2", two, edge)], &[]), [pass1, differs]),
         ("completeness differs", answers(&[("callers-f2", complete, incomplete)], &[]), [pass1, differs]),
         ("first failure site", answers(&[("callers-f2", "[1]\n--- exit 0 ---\n", "[2]\n--- exit 0 ---\n"),
-            ("impact-f1", OK, failing), ("query-h1", "--- stderr ---\n✗ Search failed: the index at /w/wt/.codegraph/tessera.db is an overlay\nmore\n--- exit 1 ---\n", OK)], &[]),
-            [(false, "8 of 9 worktree answers exit 0; failed: [query-h1 (--- exit 1 --- ✗ Search failed: the index at <root>/.codegraph/tessera.db is an overlay)]; missing: []; unexpected: []", "tools", OPENER),
+            ("impact-f1", OK, failing), ("query-h1", overlay_refused.as_str(), OK)], &[]),
+            [(false, overlay_failed.as_str(), "tools", OPENER),
              (false, "6 of 9 worktree answers equal the fresh index's; differing: [callers-f2 (answers differ: crates/index/src/overlay/sync_overlay.rs:87); impact-f1 (fresh exit is not 0: crates/tool-support/src/project/indexed_project_open.rs:18); query-h1 (worktree exit is not 0: crates/tool-support/src/project/open_indexed_project.rs:13)]; missing: []; unexpected: []", "sync", MERGED_VIEW)]),
         ("missing and unexpected", answers(&[("query-extra", OK, OK)], &["callers-g7"]),
             [(false, "9 of 9 worktree answers exit 0; failed: []; missing: [callers-g7]; unexpected: [query-extra]", "tools", OPENER),

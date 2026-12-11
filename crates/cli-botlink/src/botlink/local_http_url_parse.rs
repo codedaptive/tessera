@@ -3,7 +3,7 @@
 use super::LocalHttpUrl;
 
 impl LocalHttpUrl {
-    /// The URL `raw` names, or None when it names anything but the Tessera server on this machine, so the
+    /// The URL `raw` names, or None when it names anything but the Ting server on this machine, so the
     /// caller exits 64 before anything connects. Accepted: scheme `http` (in any case), host `127.0.0.1` or
     /// `localhost`, an optional port (80 when absent or empty), and a path (`/mcp`, the server's one endpoint,
     /// when absent). Refused: every other scheme (`https` included: the server speaks plain HTTP on loopback),

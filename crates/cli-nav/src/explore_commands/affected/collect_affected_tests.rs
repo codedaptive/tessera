@@ -1,6 +1,6 @@
 //! `collect_affected_tests`: the breadth-first walk from changed files to the test files that depend on them
 //! (`codegraph.ts:3084-3116` at `4fdda779`), with which tests it reached only through uncertain edges and whether
-//! the depth cut it short (SPEC-codegraph-server rules 46 and 49).
+//! the depth cut it short (SPEC-ting-server rules 46 and 49).
 
 use super::affected_walk::AffectedWalk;
 use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};

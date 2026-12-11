@@ -97,10 +97,10 @@ macro_rules! cases {
     };
 }
 cases! {
-    zit_xiu_symbol_by_name: ("symbol", "alpha", "codegraph_symbol", json!({"symbol": "alpha"}), "symbol"),
-    zit_xiu_symbol_by_id: ("symbol", "src/a.ts::alpha", "codegraph_symbol", json!({"symbol": "src/a.ts::alpha"}), "symbol"),
-    zit_xiu_symbol_not_found: ("symbol", "missing_xiu_symbol", "codegraph_symbol", json!({"symbol": "missing_xiu_symbol"}), "missing"),
-    zit_xiu_symbols_in_file: ("symbols-in", "src/a.ts", "codegraph_symbols_in", json!({"file": "src/a.ts"}), "file"),
+    zit_xiu_symbol_by_name: ("symbol", "alpha", "symbol", json!({"symbol": "alpha"}), "symbol"),
+    zit_xiu_symbol_by_id: ("symbol", "src/a.ts::alpha", "symbol", json!({"symbol": "src/a.ts::alpha"}), "symbol"),
+    zit_xiu_symbol_not_found: ("symbol", "missing_xiu_symbol", "symbol", json!({"symbol": "missing_xiu_symbol"}), "missing"),
+    zit_xiu_symbols_in_file: ("symbols-in", "src/a.ts", "symbols_in", json!({"file": "src/a.ts"}), "file"),
 }
 
 #[test]
@@ -112,7 +112,7 @@ fn zit_xiu_parse_check_reports_stdin_content() {
     let path = "src/a.ts";
     for (content, parses) in [("export function ok() {}\n", true), ("export function (\n", false)] {
         let args = json!({"projectPath": root.to_str().unwrap(), "path": path, "content": content}).to_string();
-        let mcp = run(&server, root, &["botlink", "call", "codegraph_parse_check", &args]);
+        let mcp = run(&server, root, &["botlink", "call", "parse_check", &args]);
         let mcp: Value = serde_json::from_str(&mcp).unwrap();
         let output = run_with_stdin(&server, root, &["parse-check", path, "--json"], content.as_bytes());
         assert_eq!(masked_json(&output), masked_json(mcp["content"][0]["text"].as_str().unwrap()), "{content:?}");
@@ -141,7 +141,14 @@ fn zit_xiu_changed_accepts_indexed_paths_and_refuses_others() {
     let output = run(&server, root, &["changed", "src/a.ts", "notes.txt", "--json"]);
     let value: Value = serde_json::from_str(&output).unwrap();
     assert_eq!(value["accepted"], json!(["src/a.ts"]));
-    assert_eq!(value["refused"], json!([{"path": "notes.txt", "reason": "Tessera does not index this kind of file."}]));
+    // The Tessera wording is accepted until the tools lane changes its refusal wording to Ting.
+    let refused = |reason: &str| json!([{"path": "notes.txt", "reason": reason}]);
+    assert!(
+        [refused("Tessera does not index this kind of file."), refused("Ting does not index this kind of file.")]
+            .contains(&value["refused"]),
+        "refused: {}",
+        value["refused"]
+    );
     assert_eq!(value["changed"], 0);
     // Every JSON answer ends with its `indexState` (server spec rule 53); `staleFiles` would follow only for a stale
     // accepted file, and `src/a.ts` was just re-read.
@@ -152,7 +159,7 @@ fn zit_xiu_changed_accepts_indexed_paths_and_refuses_others() {
     assert!(layers[0]["folder"].as_str().unwrap().ends_with(root.to_str().unwrap()), "{value}");
     assert!(layers[0]["writes"].is_u64(), "{value}");
     let args = json!({"projectPath": root.to_str().unwrap(), "paths": ["src/a.ts", "notes.txt"]}).to_string();
-    let mcp = run(&server, root, &["botlink", "call", "codegraph_changed", &args]);
+    let mcp = run(&server, root, &["botlink", "call", "changed", &args]);
     let mcp: Value = serde_json::from_str(&mcp).unwrap();
     assert_eq!(masked_json(&output), masked_json(mcp["content"][0]["text"].as_str().unwrap()));
 }

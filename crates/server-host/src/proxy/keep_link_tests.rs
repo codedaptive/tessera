@@ -22,14 +22,14 @@ fn without_retries_it_tries_once_fails_the_link_with_the_reason_and_a_closed_pro
     let counted = tries.clone();
     let connect = move || {
         counted.fetch_add(1, Ordering::SeqCst);
-        Err("cannot reach or start the CodeGraph server: test.".to_string())
+        Err("cannot reach or start the Ting server: test.".to_string())
     };
     let no_sleep = |_: Duration| panic!("waited without retries");
     keep_link(&link, &connect, None, &no_sleep);
     assert_eq!(tries.load(Ordering::SeqCst), 1);
     assert_eq!(
         link.state.lock().unwrap().why,
-        "cannot reach or start the CodeGraph server: test."
+        "cannot reach or start the Ting server: test."
     );
     link.close();
     keep_link(&link, &connect, None, &no_sleep);

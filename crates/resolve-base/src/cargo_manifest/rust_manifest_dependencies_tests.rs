@@ -26,3 +26,17 @@ fn every_spelling_of_a_dependency_is_read() {
 fn other_tables_name_no_dependencies() {
     assert!(rust_manifest_dependencies("[package]\nname = \"a\"\n[features]\nx = []\n").is_empty());
 }
+
+#[test]
+fn lib_name_dependency_rename_is_explicit() {
+    for (text, expected) in [
+        ("[dependencies]\ncore = { path = \"crates/core\", package = \"app-core\" }\n", true),
+        ("[dependencies]\nserde = \"1\"\n", false),
+        ("[dependencies]\ncore.package = \"app-core\"\n", true),
+        ("[dependencies.core]\npackage = \"app-core\"\n", true),
+    ] {
+        let deps = rust_manifest_dependencies(text);
+        assert_eq!(deps.len(), 1, "{text}");
+        assert_eq!(deps[0].renamed, expected, "{text}");
+    }
+}

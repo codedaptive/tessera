@@ -1,4 +1,4 @@
-//! Done 14 (SPEC-codegraph-server rules 49 to 51): `explore`, `impact` and `affected` mark each
+//! Done 14 (SPEC-ting-server rules 49 to 51): `explore`, `impact` and `affected` mark each
 //! low-confidence or name-only edge where it appears, the marked edges are the ones `suspects` lists, and the
 //! confidence number is a ranking of how an edge was bound, never shown as a probability.
 mod answer_kind;

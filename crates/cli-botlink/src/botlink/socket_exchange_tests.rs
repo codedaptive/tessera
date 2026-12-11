@@ -73,7 +73,7 @@ fn a_last_frame_without_a_reply_is_none_and_one_that_is_not_last_is_an_error() {
     let (mut client, server) = UnixStream::pair().unwrap();
     drop(server);
     let err = socket_exchange(&mut client, "{}", false).unwrap_err();
-    assert!(err.contains("Tessera server"), "{err}");
+    assert!(err.contains("Ting server"), "{err}");
 }
 
 #[cfg(unix)]

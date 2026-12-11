@@ -23,7 +23,7 @@ Citations naming `f2b04c92` lines stay true for that commit; the changes are in 
 Status in one line: the engine, watcher, builder, queue, hooks, policy and scan-config wiring are on main;
 the worktree seed and the project registry are ported (`crates/builder` `seed` and `registry`), and the registry
 records a folder registered over a base (server spec rule 11; see "registry/" below). Ensure seeds a
-worktree with no index from its nearest indexed sibling whose index is not an overlay (server spec rule 11;
+worktree with no index, unless it has a layer record, from its nearest indexed sibling whose index is not an overlay (server spec rule 11;
 `builder/seed_or_build.rs`, worktree-seed U3), else queues the
 root's cold build after the fork's admission (`builder/cold_build_root.rs`, `admit_cold_build.rs`), and replaces a
 worktree's own abandoned index. Worktree teardown and the builder's housekeeping pass run as the maintenance window's remove-gone step
@@ -78,8 +78,9 @@ included; the bracketed number leaves test files out. These are line counts, not
 - Parse or extract. Extraction is `crate::extract`'s; sync runs it on a pool (`crates/index/src/index/watched/` for a cold build,
   `crates/index/src/index/run_extraction_pool.rs` for sync re-extraction).
 - Write tool text, search ranking or notices (`docs/lanes/tools.md`).
-- Load `codegraph.json` itself. The only loader call is `load_scan_config`, inside `project_scan_config`
-  (`crates/watcher/src/project_index/scan_policy/project_scan_config.rs:18`).
+- Load `ccting.json` itself. The only loader call is `load_scan_config`, inside `project_scan_config`
+  (`crates/watcher/src/project_index/scan_policy/project_scan_config.rs:18`); the CLI's ignored-repo offer
+  (`crates/cli-index/src/index_commands/offer_index_ignored_repos.rs`) also calls it, read-only.
 - Take or release a writer or rebuild lock in `build_project_index`, `sync_project_index` or
   `discard_project_index`. Lock policy is the caller's (`sync_project_index.rs:22-23`,
   `discard_project_index.rs:14-15`).
@@ -94,9 +95,9 @@ Test-only items are not listed.
   (`build_project_index.rs`, `sync_project_index.rs`, `discard_project_index.rs`); `ProjectIndexError`
   (`project_index_error.rs`), the store error with the warnings gathered before it.
 - **index/:** `index_repo` (`index_repo.rs`), the cold-build engine; `IndexOptions` (`index_options.rs`; its
-  `parallel_resolve` and `resolve_workers` default from `CODEGRAPH_NO_PARALLEL_RESOLVE` and
-  `CODEGRAPH_RESOLVE_WORKERS`; `scope_digest` is read at a job's start, before its scan reads scope
-  (`sync_project_with_store` before it loads `codegraph.json`, `sync_repo` for any whole-tree sync that owns its job,
+  `parallel_resolve` and `resolve_workers` default from `CCTING_NO_PARALLEL_RESOLVE` and
+  `CCTING_RESOLVE_WORKERS`; `job_step` makes a sync one step of a job its caller begins and finishes (it sets no mark of its own, calls `step_begin` before its first row write and writes its closing metadata advisory); `scope_digest` is read at a job's start, before its scan reads scope
+  (`sync_project_with_store` before it loads `ccting.json`, `sync_repo` for any whole-tree sync that owns its job,
   has git and arrives without one); a cold build and every owned whole-tree sync record it; one with git off empties a
   stored digest);
   `IndexProgress`, `IndexPhase` (`index_progress.rs`, `index_phase.rs`); `IndexResult`, `IndexTimings`,
@@ -125,10 +126,11 @@ Test-only items are not listed.
   partway leaves its marks. A catch-up leaves both the layer's incomplete mark and `OVERLAY_BUILD_KEY`; a direct
   `sync_paths` leaves the incomplete mark only. The next catch-up or sync finishes the work and clears them
   (`crates/tessera/tests/sync/overlay_wire.rs` cancel rows). `fold_in` (`fold_in.rs`): folds the paths changed
-  between the base's recorded commit and HEAD, and the uncommitted paths it held and those dirty now, into the base;
+  between the base's recorded commit and HEAD, the uncommitted paths it held, those dirty now and the paths of the zero-node rows it heals, into the base (a whole-tree
+  reconcile when a scope file is among them);
   `None` when no fold is under way and HEAD is the base's recorded commit, the scope digest differs, or no path changed and none is dirty or held. Before its first row write, and only for a fold that writes one, it begins its job and marks the fold (`FOLD_IN_KEY`)
   under the incomplete mark, and keeps naming its last finished revision; a resumed fold, or one that heals a zero-node row, is begun at its start. A fold that writes no row
-  records the moved revision in one unmarked write, with no mark and no raised write count (rules 52, 56). Paths inside a CodeGraph data folder
+  records the moved revision in one unmarked write, with no mark and no raised write count (rules 52, 56). Paths inside an index data folder
   are in none of its path sets and are never a scope file. `fold_stamp` records the landed revision last; an unfinished fold is folded again.
   `base_claim` (`base_claim.rs`) returns `ClaimedBase` (`claimed_base.rs`: `pin`, `commit`, `job_under_way`). It refuses a base with no
   settled revision (empty commit, fold under way, moving revision) as `BaseMoving`, and reports the incomplete mark as `job_under_way`, which
@@ -139,7 +141,7 @@ Test-only items are not listed.
   new digest, in one unmarked write when it writes no row (rules 52, 56). A named sync keeps the stored digest. When
   version control cannot name its rule files, the digest carries a stable `unknown` marker: the catch-up walks once when
   the list first becomes unreadable, and again when it is readable.
-  A request layer read after its base moves and before its catch-up answers `StaleLayer`. A layer's `codegraph.json`,
+  A request layer read after its base moves and before its catch-up answers `StaleLayer`. A layer's `ccting.json`,
   root `.gitignore` and `info/exclude` edits each rebuild it on the next catch-up.
   Each layer records `LAYER_SCOPE_DIGEST_KEY` (`layer_scope_digest_key.rs`) with its revision; it is emptied at build
   start. A layer whose digest is missing, empty or changed is rebuilt. A layer's own scope digest and own commit are
@@ -168,24 +170,23 @@ Test-only items are not listed.
   `index_repo`), and a successful one stamps the module-config snapshot under `MODULE_CONFIG_METADATA_KEY`, nested
   configs resolution read included (`stamp_module_config_snapshot`, fork `src/index.ts`:1020-1025) and the three
   framework keys
-  (`stamp_indexed_frameworks`); a sync follows the
+  (`stamp_indexed_frameworks`), with the git state, the build stamp and the state itself, in one `Store::finish_index_job`
+  (`finish_index_build`; a failed finish fails the build); a sync follows the
   frameworks (`follow_sync_frameworks`). Health (`index_health.rs`) sorts each file into its two lists by
   `shared::missing_symbols`, the rule the store's `failed_parse_count` also counts by (fork index.ts:2992-3013): a
   `parser_error` row needs a re-index; a zero-node row in a file-level-only language is in neither list; a zero-node
   row with a parse error, `kernel_cancelled` included, has parse errors; a zero-node row with no error needs a
   re-index; a row with nodes has parse errors when one of its errors is a `parse_error`. Both lists are sorted by path.
   Called by cli-index's `status`, in both output formats (`with_index_facts.rs`, under `status_cli_command.rs`, answered by the machine server); tool-status does not read it yet (S-134).
-  `NOT_INDEXED_IGNORED_PATHS_KEY` (`not_indexed_ignored_paths`): how many paths the last whole-tree walk left out
-  because something ignores them (`.gitignore`, built-in defaults, `info/exclude`, `core.excludesFile`, the project's
-  `exclude`); a folder ignored whole counts once; `.git` and index folders never count. `NOT_INDEXED_PASSED_OVER_KEY`
-  (`not_indexed_passed_over`): how many visible files that walk passed over for their extension; a name with no
-  extension (`Makefile`) or whose only dot leads it (`.env`) is not counted. Both are decimal strings, `0` when the
-  walk found none, and are as of the last whole-tree job: a cold build, a whole-tree sync, or a fold that reconciles
-  the whole tree (server spec rule 11) writes them in its closing write; a sync of named paths and an ordinary fold leave them.
+  A whole-tree walk's closing write (a cold build, a whole-tree sync, a fold that walks the whole tree, a layer that walks its whole folder) records three not-indexed counts from discovery's `ScanSkipStats` (server spec rule 46), each a decimal string, `0` when none:
+  - `NOT_INDEXED_PASSED_OVER_KEY` (`not_indexed_passed_over`): source files passed over for their extension (`passed_over_code`: a Linguist programming extension Ting does not parse).
+  - `NOT_INDEXED_PASSED_OVER_DATA_KEY` (`not_indexed_passed_over_data`): data, config, markup and prose files passed over (`passed_over_data`).
+  - `NOT_INDEXED_IGNORED_DATA_KEY` (`not_indexed_ignored_data`): every path the walk left out because something ignores it (`ignored_paths`; a folder ignored whole counts once). An ignored path is never not-indexed; it counts as data (ADR 0078).
+
+  `NOT_INDEXED_IGNORED_PATHS_KEY` (`not_indexed_ignored_paths`) is retired. Nothing writes it, and every closing write that finishes a job removes it (`Store::finish_index_job_removing`). A write that touches no rows can't remove a key, so the key stays until the next such finish. A pass over named paths leaves the counts as they were. A layer cleared for a rebuild loses all four with its rows.
   A layer's counts follow what version control says of its folder (`folder_is_sparse`,
   `crates/index/src/overlay/folder_is_sparse.rs`, through `layer_count_changes`): a folder holding the whole tree (or with no
-  version control) writes its own counts; a sparse folder writes neither and removes its own, so the merged read answers the
-  base's; when version control cannot tell, the layer's own counts are left as they were.
+  version control) writes its own counts; a sparse folder's walk writes none of the counts and removes all four from its own layer, so reads fall back to the base; when version control cannot tell, the layer's own counts are left as they were.
   Readers take them with `Store::metadata`. Files stored with failed parses or no symbols are counted live from rows,
   not here (server spec rule 46).
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
@@ -193,12 +194,14 @@ Test-only items are not listed.
   shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
   `end_freshness_measurements` (`end_freshness_measurements.rs`, stop and join every live count, S-40);
   `ChangesSinceIndexOptions` (`changes_since_index_options.rs`); `PendingChangeCounts`
-  (`pending_change_counts.rs`); `heal_zero_node_rows` and `refresh_stats` (`heal_zero_node_rows.rs`,
+  (`pending_change_counts.rs`). Crate-internal: `heal_zero_node_rows` and `refresh_stats` (`heal_zero_node_rows.rs`,
   `refresh_stats.rs`). In repo-state's `engine/`: `merge_candidates` (`merge_candidates.rs`, pub, called by index);
   `SyncCandidate` carries `tracked_stat` (stored size and whole-ms mtime) and `never_parsed`; `PathChange::Restat`
   (same content hash under a new stat: keep the rows, refresh the record's stat).
 - **watcher/:** `FileWatcher` (`file_watcher.rs`), the live handle; `WatchOptions` (`watch_options.rs`); `ChangeSet`
-  (`change_set.rs`); `WatchStartError` (`watch_start_error.rs`).
+  (`change_set.rs`); `WatchStartError` (`watch_start_error.rs`); `is_scope_file` (`is_scope_file.rs`): scope files by name, which the fold
+  reads to choose a whole-tree reconcile; with `is_in_data_folder` and `is_always_ignored` it names the index folders as
+  `source_files::is_index_folder` does: `.ccting`, `.ccting-*`, `.codegraph`, `.codegraph-*`, and the index folder itself when it is a plain name.
 - **watch_sync/:** `WatchSync` (`watch_sync.rs`), the watcher joined to the engine; `WatchSyncOptions`,
   `WatchSyncError`; `SyncRunner` (`sync_runner.rs`), the seam a host or test gives the driver; `sync_with_store`;
   `PendingFile` (`pending_file.rs`, the stale-result banners); `is_file_state_current`, `classify_store_error`.
@@ -218,7 +221,7 @@ Test-only items are not listed.
   `<state>/project-layers/<record file name>` (`layer_path`, read by `project_layer_of`). It sits outside `projects/`,
   so the record and the projects list keep the fork's shape and neither the fork nor `list_registered_projects` reads
   it. `kind` is a `ProjectKind`, spelled as the store's layer kinds: `overlay`, a layer over the base's index; or
-  `index`, the root's own index, which has no layer record. Kind and base are chosen at registration through
+  `index`, the root's own index, which has a layer record `{kind: index, base}`. Kind and base are chosen at registration through
   `RegisterOptions::kind` and `RegisterOptions::base`; the caller passes the base's canonical root. They are fixed from
   then on: re-registering with the same kind and base changes nothing; another kind or base is refused
   (`InvalidInput`, nothing written), with a message naming the folder's current kind and base; an overlay with no
@@ -250,7 +253,7 @@ Test-only items are not listed.
   worktree functions that ask git take a `&dyn Vcs`; the notice, the warning and `pick_nearest_indexed_sibling` take
   none. Calls through `GitVcs` are ccvcslib's bounded reads (10 s without progress, 60 s in all); its copy, write and
   build-id calls, its stored-object read and `remote_refs` are unbounded (ccvcslib's `Vcs` doc names them). Sync's production callers get their
-  `Vcs` from `shared::git::default_vcs()`; builder-process's Kit release check builds its own `GitVcs::under`.
+  `Vcs` from `shared::git::default_vcs()`.
 - **crate `vcs`** (sync's): its `src/` holds only `lib.rs`, one `pub use` that re-exports the part of ccvcslib
   v0.6.8's public surface (the workspace pins tag `v0.6.8`) this workspace uses: `Vcs`, `GitVcs`, `GitEnvPolicy`,
   `VcsError`, `VcsFailure`, the ignore-rule answer types `IgnoreRuleFile` and `IgnoreRole`, the other answer types,
@@ -260,9 +263,7 @@ Test-only items are not listed.
   `default_vcs`. Every sync read of version-control state goes through ccvcslib v0.6.8 (`locate_repository` through
   `Vcs::worktree_link` and `Vcs::shared_store`, `judged_worktree` through `Vcs::worktree_link`, the scope digest
   through `ignore_rule_files_by_role`).
-  builder-process's `build.rs` runs `git describe` at build time; it is a build step, not shipped code, so it is
-  outside rule 19. The
-  watcher's `.git` name tests are path filters, not version-control reads. `VcsError::Failed`
+  The watcher's `.git` name tests are path filters, not version-control reads. `VcsError::Failed`
   carries a `VcsFailure` (message, and git's exit status when git exited with one); `VcsError::Stopped` says a call
   passed its `CallControl` deadline or was cancelled before it answered. The checkpoint dirty hash's
   byte-faithful read is ccvcslib's `Vcs::uncommitted_paths` (tools' `checkpoint/read_dirty.rs` is its caller): the
@@ -273,7 +274,7 @@ Test-only items are not listed.
   git on absolute `PATH` entries only.
 - **git_state/:** `begin_git_index_state` (`resumes`: a job cut short leaves a stored dirty set that is not trusted), `clear_git_index_state` (its caller must hold the incomplete mark), `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
   `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`, `INDEXED_WITH_VERSION_KEY`,
-  `INDEXED_WITH_EXTRACTION_VERSION_KEY`, `SCOPE_DIGEST_KEY`: the digest of the scope files (`codegraph.json`, root
+  `INDEXED_WITH_EXTRACTION_VERSION_KEY`, `SCOPE_DIGEST_KEY`: the digest of the scope files (`ccting.json`, root
   `.gitignore`, the files `Vcs::ignore_rule_files` names, and in a linked worktree the common dir's `info/exclude` when
   it differs from the worktree's own), recorded with the revision.
 - **hooks/:** `install_git_sync_hook_vcs`, `remove_git_sync_hook_vcs`, `is_sync_hook_installed_vcs` (over `GitVcs`),
@@ -394,7 +395,8 @@ hold fails with `NotHeld`. A refused path that was indexed keeps its rows.
 `register` (`root`, `base`, `kind`), Ting's own op: the builder runs the registration with the base checked
 (`register_root`). When the root has an index and no layer yet, it closes that index while keeping its `writer.pid`,
 drops it without taking a lock and opens the root again: an overlay builds through catch-up, and an index layer
-cold-builds. The reply is the `RegisteredProject`, or `Failed` with the registry's reason unchanged.
+cold-builds, unless `CCTING_NO_AUTO_SEED` is `1`: then rehold builds neither, queues nothing, frees `writer.pid` and
+`rebuild.pid`, and leaves the root out of `building`, unheld. The reply is the `RegisteredProject`, or `Failed` with the registry's reason unchanged.
 
 `catchUpLayer` (`root`, `timeoutMs`): catches up a held root (for a layer, its no-refresh catch-up over its base) and waits up
 to `timeoutMs`. It answers `ok:true` with `{"kind":"caughtUp"}` when the catch-up finished, or `{"kind":"timedOut"}` when the
@@ -423,7 +425,7 @@ The `index` request takes an optional `quiet` (absent means false); the clients 
 callback on the calling thread, in order, before the call returns.
 `init` and `index` hold the folder's `writer.pid` from before the build until after `errors.log` is written. After a build
 with errors they write `errors.log`, and after a clean one they remove it, as the CLI does; `index` with `quiet: true` leaves
-`errors.log` untouched. `removeIndex` refuses with 'Another index rebuild is already in progress.' when another process holds
+`errors.log` untouched. `removeIndex` refuses with 'Another index rebuild is already in progress.' (`REBUILD_IN_PROGRESS_MESSAGE`, also the answer of `seedWorktree` and `init`; `index` is not answered with it: a root it cannot close is refused as "the index of <root> is in use", `close_held_root.rs`) when another process holds
 `rebuild.pid`, and with the held-writer message when another live process holds `writer.pid`; in both cases nothing is
 deleted. Otherwise it holds `writer.pid` through the deletion.
 A builder job that panics is caught: it ends as Failed with the panic's message, its End line is logged, it is finished in
@@ -439,8 +441,7 @@ lowest-class job, in this order:
 1. `MaintainCleanUp`;
 2. one `MaintainTruncateWal` per root the builder holds and owns (open, not closed);
 3. `MaintainRemoveGone`;
-4. `MaintainPins`;
-5. `MaintainKitRelease`.
+4. `MaintainPins`.
 
 A sync or cold build queued meanwhile runs before any step still waiting (R-19: a client waits at most for the
 step running). The reply is `MaintenanceReport { steps: Vec<MaintenanceStep> }`, in execution order. Each
@@ -451,10 +452,7 @@ carries one truncate entry, `Done("no index is held by the builder")`.
 
 What runs today:
 - Clean-up calls the queue's clean-up, the same no-op seam as `clean_up_queue`.
-- The Kit release check runs `check_kit_releases`: `remote_refs(dir, "origin", ["refs/tags/*"])` through `Vcs` in each
-  recorded Kit checkout (the builder process runs it under a `GitVcs::under` with a 60 s `CallControl` deadline per
-  listing; a listing it stops is a recorded failed step), compared against the build's release by full SemVer precedence (`newer_release_tags`, the
-  `semver` crate). It is read-only: it fetches nothing, rebuilds nothing and writes no checkout.
+- Maintenance makes no network call and reads no Kit checkout path recorded at build time (SPEC rule 17).
 - Truncate calls `Store::truncate_wal` on each held root (R-13: never PersistenceKit directly): `Checkpointed` gives
   `Done("TRUNCATE checkpoint ran")`; `Refused` or a root this builder does not hold gives `Failed`. It is never
   `NotAvailable`.
@@ -476,7 +474,7 @@ pub fn detect_worktree_index_mismatch(
 ```
 
 **`IndexOptions.scan`** (`crates/index/src/index/index_options.rs:15-17`) is `pub scan: Option<ScanConfig>`. Per its doc,
-`None` loads `codegraph.json` at the project entry points, and `Some`, even empty, is authoritative. Low-level
+`None` loads `ccting.json` at the project entry points, and `Some`, even empty, is authoritative. Low-level
 `index_repo`, `sync_repo` and `sync_paths` use zero-config settings without loading. The resolution is
 `project_scan_config` (`project_scan_config.rs:12-20`): `Some` is cloned, `None` calls `load_scan_config(root)` once
 per operation, with `root` the scan root, not the database's parent. Called from `build_project_index.rs:62` and
@@ -545,7 +543,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
   `kernel_cancelled`; the next sync re-extracts it (`never_parsed`).
 - **Segment vocabulary (S-162).** A cold build into a store with no nodes clears the name-segment vocabulary first
   (`Store::clear_name_segment_vocab`); one over a store that already has nodes prunes it once after a successful run
-  (`Store::prune_name_segment_vocab`), before the search rebuild, so the search stamp is the revision the prune leaves
+  (`Store::prune_name_segment_vocab`), before the build's finish, so the search stamp is the revision the finish leaves
   (`index_repo_with.rs`; fork index.ts:681, :715-722, :858-865). Every owned sync heals an empty vocabulary under its
   incomplete mark, before its own node writes (`Store::heal_segment_vocab_if_empty_before`, the mark set right before
   the first vocabulary row, never when none is written; `sync_paths` after routing and opening its mark, `sync_repo`,
@@ -587,25 +585,24 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
    The worktree registry (`crates/builder/src/registry/`) and
    worktree-seed (`crates/builder/src/seed/`) are ported and wired into ensure (worktree-seed U3,
    `builder/seed_or_build.rs`, the fork's `seedOrBuild`, seed.ts:1044-1107): on a worktree with no index and an
-   indexed sibling whose index is not an overlay (SPEC rule 11), ensure queues one `Seed` job and waits up to the open wait. It answers `ready` when the copy is
+   indexed sibling whose index is not an overlay (SPEC rule 11) and the worktree has no layer record, ensure queues one `Seed` job and waits up to the open wait. It answers `ready` when the copy is
    done (the fork's server reads `seeded` as `ready`), `building` while it is still queued or running, and `none`
    if the copy failed, naming the worktree unless another process gave it an index meanwhile (seed.ts:1080, :1091;
-   `seed_or_build.rs`): never a cold build, and the next call tries the copy again. The copy takes the search sidecar
-   (`tessera-search*.db`) with `tessera.db` from the same fenced snapshot (`seed/fenced_snapshot.rs`,
+   `seed_or_build.rs`): never a cold build, and the next call tries the copy again. A registered index layer, even one nested under a registered overlay, never takes the copy-in path and gets its own cold build. When the nearest folder at or above the path with a layer record has an overlay record, that folder is held instead (`seed_or_build_with.rs`). A registered layer root with no index never holds an indexed ancestor (server SPEC rule 11; `ensure_root.rs`). The copy takes the search sidecar
+   (`ccting-search*.db`, from `search_sidecar_path`) with the database (`ccting.db`, store's `DATABASE_FILENAME`) from the same fenced snapshot (`seed/fenced_snapshot.rs`,
    `seed/stage_search_sidecar.rs`), all or nothing: only when every sidecar file's WAL is empty before and after its copy;
    otherwise the seed installs no sidecar, and the target's first sync job rebuilds it from the store: `SearchWriter::open`
    creates no file, so the check finds none and rebuilds (`project_index/open_hold_search.rs`). The sidecar is installed before the database
-   (`seed/install_seed.rs`). A copied sidecar whose stamp differs from the copied store's revision is rebuilt
+   (`seed/install_seed.rs`). The seed writes store's `store::location::GITIGNORE_CONTENT` into a target data folder that has no `.gitignore`; one already there stays as it is (`seed/write_target_gitignore.rs`). It keeps no copy of the text and makes no scratch folder. `seed_gitignore_standard.rs` pins the rule-0 bytes as a literal. A copied sidecar is kept only when its stamp is the copied store's content revision (`Store::content_revision`); one with no stamp, or any other stamp, is rebuilt at the next open
    (`index/search/check_search.rs`). Each `sync`, `catch-up` or `watch-sync` job on a held index root takes the hold's
    search writer, or opens one and checks it against the store, before its first write; a writer whose open or check
-   warned is dropped and the job runs without one (`builder/hold_search/take_hold_search.rs`). A fold restamps the sidecar after its finish moves the
-   revision (`overlay/fold_in.rs`). With no sibling (a sibling whose index is an overlay is none), ensure queues the root's cold build
+   warned is dropped and the job runs without one (`builder/hold_search/take_hold_search.rs`). A fold stamps the sidecar at the store's content revision before its finish (`stamp_batch`); a fold that resumes one cut short (its fold mark was held before `fold_start`) rebuilds the sidecar from the store and stamps it instead (`rebuild_search`), since the resumed sync finds the interrupted paths unchanged and sends none of their rows (`overlay/fold_in.rs`). A sync that finishes a job cut short or never finished (`JobMark::resumes`) does the same in place of its batch (`engine/run_sync.rs`). With no sibling (a sibling whose index is an overlay is none), ensure queues the root's cold build
    (`builder/cold_build_root.rs`, the fork's `seedOrBuild`, seed.ts:1095-1106) after the admission (`admit_cold_build`,
    seed.ts:781-811), which refuses with nothing queued; a failed build answers `none` and is not tried again until the builder restarts.
    A worktree's own abandoned index (`is_abandoned_index`, seed.ts:280-303) is discarded right before its seed or cold
    build is queued. Whether the root has a `.git` entry is asked through ccvcslib's `own_repository`; it differs from
    the fork's `existsSync` only for a `.git` that is a device, FIFO or socket, which ccvcslib answers as no repository
-   (its test `symlink_to_neither_file_nor_folder_is_none`), so such a root's index is never judged abandoned. With `CODEGRAPH_NO_AUTO_SEED=1` (read per call from the service's `env`, `seedingDisabled`,
+   (its test `symlink_to_neither_file_nor_folder_is_none`), so such a root's index is never judged abandoned. With `CCTING_NO_AUTO_SEED=1` (read per call from the service's `env`, `seedingDisabled`,
    seed.ts:150-153) nothing is seeded, cold-built or discarded: a root whose index is not abandoned is held as usual,
    any other answers `none`. An explicit `seedWorktree` that seeds ok also holds its root
    (`builder/seed_worktree.rs` `seed_from`, `hold_root`), so its catch-up follows as after an `ensure`'s seed (spec
@@ -632,14 +629,17 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
    resolution off it does nothing (a Ting choice: the next resolving sync still sees the move). It then resolves
    in three steps, `resolve_scoped_step` over
    the changed files, `rebind_step` and `sweep_step` (`crates/index/src/engine/run_sync.rs`); it marks synthesis
-   pending and reruns it after the sweep (`check_synthesis`, `refresh_step`), only when the sync was not cancelled
-   and resolution ran (the fork gates on the flag alone, `src/index.ts:1825`); and a
+   pending (`check_synthesis`) and, after extraction, when a definition a changed file now holds under a name in
+   `definition_delta` is a JSX child candidate or a name a const alias may name (`delta_opens_synthesis`, fork
+   `src/index.ts`:1259-1266), checked on a cancelled sync too; it marks synthesis pending in every case, and the rerun
+   after the sweep (`refresh_step`) happens only when the sync was not cancelled and resolution ran (the fork gates on
+   the flag alone, `src/index.ts:1825`); and a
    cold build, run inside the store's cold-build bracket (`Store::with_cold_build`, `build_project_index.rs:69-70`),
    with `resolve_step` then `synthesis_step` (callback synthesis; an error is a warning and never fails the
-   build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:58`).
+   build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:77`).
    `resolve_step`, in a cold build and in the sweep, runs resolve's parallel driver when `parallel_resolve_for` gives
    a pool size (`effective_resolve_workers`, `crates/index/src/resolve_pool/`), and the sequential one otherwise. By
-   default there is none when `CODEGRAPH_NO_PARALLEL_RESOLVE` is `"1"`, when `CODEGRAPH_RESOLVE_WORKERS` is 0 or
+   default there is none when `CCTING_NO_PARALLEL_RESOLVE` is `"1"`, when `CCTING_RESOLVE_WORKERS` is 0 or
    negative, or when, with no count given, the automatic size is below 2.
    After it, a cold build that succeeded with at least one file indexed writes `indexed_with_version` and
    `indexed_with_extraction_version` (`stamp_index_build`, collected by `finish_index_build`, called from `index_repo`; fork `src/index.ts`:903-907); a
@@ -648,14 +648,20 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
    and a successful one stamps the module-config snapshot of the configs resolution read, nested ones included
    (`stamp_module_config_snapshot` over resolve-base's `resolved_module_config_snapshot`, fork
    `src/index.ts`:1020-1025; advisory: a failed read of the stored snapshot counts as none; a write error is the finish's, returned) and the three framework keys
-   (`stamp_indexed_frameworks`). A sync follows the frameworks
-   (`follow_sync_frameworks`), and a successful full sync that finds the stored state still "indexing", the marker a
-   killed full index leaves, sets it to "complete" (`close_index_state`, `run_sync.rs`; the fork closes it after any
-   full reconcile, `src/index.ts`:1863-1868). The
+   (`stamp_indexed_frameworks`). `finish_index_build` writes the build stamps, the snapshot, the frameworks, the git
+   state and the state in one `Store::finish_index_job`; a failed finish fails the build. A sync follows the frameworks
+   (`follow_sync_frameworks`), and a successful owned whole-tree sync that finds the stored state still "indexing", the
+   marker a killed full index leaves, sets it to "complete" (`close_index_state`, called through `owned_index_state`
+   from `engine/finish_sync.rs`; the fork closes it after any full reconcile, `src/index.ts`:1863-1868). A sync that
+   owns its job finishes it (`JobMark`, `finish_sync`) in one `Store::finish_index_job` only when it set its mark; an
+   owned sync that set none writes only the pairs whose stored value differs (`Store::record_caught_up`), and a job
+   step writes its closing metadata advisory (`Store::set_metadata`). A named sync on an index that is not Complete
+   runs whole-tree (`sync_paths_counted`).
+   A job finishes only after its search index holds its rows: a cold build rebuilds and stamps the sidecar, then finishes; a sync sends its search batch, then finishes. The stamp is `Store::content_revision`. A search index that fails to update does not hold the finish back, and is rebuilt at the next open. The
    engine note of 2026-10-31 that says `NotRun` predates it.
-9. **Hook marker text.** The block markers keep the fork's `# >>> codegraph sync hook >>>` and
-   `# <<< codegraph sync hook <<<` (`hooks/hook_markers.rs:4-6`), so a block either tool installed is found and
-   replaced by the other; the commands inside use `PROGRAM_NAME` (MISSION, "Names").
+9. **Hook marker text.** The block markers are Ting's own, `# >>> ccting sync hook >>>` and
+   `# <<< ccting sync hook <<<` (`hooks/hook_markers.rs:4-6`); a block CodeGraph installed is never matched,
+   replaced or removed; the commands inside use `PROGRAM_NAME` (MISSION, "Names").
 10. **Heal comment.** Done with the heal (ef132124): `builder_timings.rs` says the hold writer's busy timeout covers
     holds and their sync batches, and cold builds open with their own 30 s (`run_cold_build.rs`).
 11. **Resolution batch of 5,000 (S-182; K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 5,000
@@ -673,7 +679,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
     records it as `parse_error` 'Parse timed out after Nms', errored (fork index.ts:2725-2738); the dropped parse's thread
     runs on until it finishes. Sync re-extraction still uses `run_extraction_pool`, with no budget. Not ported yet: the
     fork's retry pass for timed-out files (index.ts:2970-3040).
-12. **Cold-build delay (test knob).** `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`, read by name only by `cold_build_knob_delay`
+12. **Cold-build delay (test knob).** `CCTING_BUILDER_COLD_BUILD_DELAY_MS`, read by name only by `cold_build_knob_delay`
     (`cold_build_knob_delay.rs:14`; `cold_build_job` passes the service's `env` lookup to `job`, which reads the knob through `cold_build_knob_wait`; parsed by `cold_build_delay.rs`): a cold build waits that many ms after taking
     `rebuild.pid` and before creating the database, read as the fork's `Number()` and `setTimeout` read it (blank, not a number or <= 0: no wait; below
     1 ms or above 2147483647: 1 ms; otherwise truncated to whole ms). An untaken `rebuild.pid` never waits. A builder stop ends the wait; the build then gets the stop's grace to end, and its root is left held if it has not ended by then.
@@ -703,6 +709,7 @@ make fmt-one DIR=crates/<crate>/src/<folder>
 make zone-test-status
 ```
 
+- Sync's tests set and assert only Ting's names (spec rule 0): `ccting.json`, `CCTING_*`, `.ccting`, and the `*-alone` ignore file pinned byte for byte. The `.codegraph` rows remain only to prove Ting skips CodeGraph's folder. Test markers use the `CCTING_` prefix (`CCTING_*_TEST_*`, `CCTING_KILLED_JOB_*`, `CCTING_TEST_ROOT`, `CCTING_VCS_RULE_FILES_CHILD_DIR`). The store constant they import is `DEFAULT_INDEX_DIR` (value `.ccting`).
 - A filter is `CARGO_TEST_ARGS=<name>`. `make lines` lists files over roughly 150 lines of code, counted as R-10
   counts them (item 2 covers the test-support file).
 - `make fmt-one DIR=crates/<crate>/src/<folder>` formats one folder. Never `make fmt`: it formats the whole workspace

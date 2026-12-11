@@ -1,7 +1,7 @@
 //! Explore's "Interface dispatch" section over a real index: it is printed only for an unfocused query that names two
 //! or more callables (fork 4fdda779 tools.ts `buildFlowFromNamedSymbols`, the `named.size < 2` return). Joins the
 //! narrative's call site (`build_flow_narrative`, which passes the flow and the session focus to
-//! `polymorphic_section`) with sync's `index_repo` and the registered `codegraph_explore`. The fixture is one file: an
+//! `polymorphic_section`) with sync's `index_repo` and the registered `explore`. The fixture is one file: an
 //! interface `RowStore` and eight classes implementing its `insert`, so `insert` is a method with many
 //! implementations.
 use serde_json::json;
