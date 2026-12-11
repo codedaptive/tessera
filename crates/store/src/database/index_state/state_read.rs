@@ -12,7 +12,7 @@ pub enum StateRead<T> {
     /// `LayerState` reads change, while it read.
     Read { value: T, states: Vec<LayerState> },
     /// Every one of `STATE_READ_TRIES` tries saw the stamps move while it read, so no value is returned: never rows
-    /// of two states. `states` are the last ones seen; the caller answers `cut-short`, naming `STATE_READ_TRIES`
-    /// (`incomplete-index` is for a build or sync that did not finish, rule 46).
+    /// of two states. `states` are the last ones seen; the caller answers `cut-short`, naming `STATE_READ_TRIES`,
+    /// and also `incomplete-index` when a layer in `states` is incomplete (rules 46 and 56).
     Unsettled { states: Vec<LayerState> },
 }

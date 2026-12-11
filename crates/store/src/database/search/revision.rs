@@ -1,4 +1,4 @@
-//! `Store::revision`: the change stamp a search sidecar checks against.
+//! `Store::revision`: the counter of committed write transactions; the stamp a search sidecar checks against.
 
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
