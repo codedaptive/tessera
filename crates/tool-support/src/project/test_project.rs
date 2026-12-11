@@ -73,6 +73,8 @@ impl TestProject {
         if sidecar {
             let mut search = SearchWriter::open(&db).expect("open the sidecar");
             search.rebuild(nodes).expect("rebuild the sidecar");
+            let revision = Store::open_reader(&db).unwrap().content_revision().unwrap();
+            search.stamp_content_revision(revision).unwrap();
         }
         TestProject { dir }
     }

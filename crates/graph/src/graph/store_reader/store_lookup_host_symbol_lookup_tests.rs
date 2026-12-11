@@ -53,8 +53,39 @@ fn rit_the_search_falls_back_without_a_sidecar_and_uses_one_once_written() {
     assert!(host.search_nodes("widget", 10).is_empty());
     let mut writer = SearchWriter::open(&index.folder().join(::store::location::DATABASE_FILENAME)).unwrap();
     writer.rebuild(&nodes()).unwrap();
+    let db = index.folder().join(::store::location::DATABASE_FILENAME);
+    let revision = ::store::Store::open_reader(&db).unwrap().content_revision().unwrap();
+    writer.stamp_content_revision(revision).unwrap();
     assert_eq!(ids(&host.search_nodes("widget", 10)), ["c"]);
     assert!(host.take_search_error().is_none());
+}
+
+mod search_stamp_check {
+    use super::*;
+
+    fn check(stamp: &str, expected: bool) {
+        let index = TestIndex::new("host-search-stamp", &nodes(), &[], &[]);
+        let db = index.folder().join(::store::location::DATABASE_FILENAME);
+        let revision = ::store::Store::open_reader(&db).unwrap().content_revision().unwrap();
+        let mut writer = SearchWriter::open(&db).unwrap();
+        writer.rebuild(&nodes()).unwrap();
+        match stamp {
+            "current" => writer.stamp_content_revision(revision).unwrap(),
+            "other" => writer.stamp_content_revision(revision + 1).unwrap(),
+            "legacy" => writer.stamp(revision).unwrap(),
+            _ => unreachable!(),
+        }
+        let host = host(&index);
+        host.search_nodes("widget", 10);
+        assert_eq!(host.search.lock().unwrap().1.is_some(), expected);
+    }
+
+    macro_rules! rows {
+        ($($name:ident: $stamp:literal, $expected:literal);+ $(;)?) => {
+            $(#[test] fn $name() { check($stamp, $expected); })+
+        };
+    }
+    rows!(current: "current", true; other: "other", false; legacy: "legacy", false);
 }
 
 #[test]
