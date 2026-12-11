@@ -7,7 +7,7 @@ use crate::rust::RustCx;
 use crate::rust::RustMemo;
 
 fn dep(key: &str, path: Option<&str>, workspace: bool) -> ManifestDependency {
-    ManifestDependency { key: key.into(), pkg: key.into(), path: path.map(String::from), workspace, kind: DependencyKind::Normal }
+    ManifestDependency { key: key.into(), pkg: key.into(), renamed: false, path: path.map(String::from), workspace, kind: DependencyKind::Normal }
 }
 
 #[test]

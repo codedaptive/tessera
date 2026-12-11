@@ -31,3 +31,18 @@ fn module_paths_through_files_blocks_and_path_claims() {
         assert_eq!(got, expected, "{file}");
     }
 }
+
+#[test]
+fn lib_name_sets_the_lib_root_crate_name() {
+    for (manifest, expected) in [
+        ("[package]\nname = \"axum-core\"\n[lib]\nname = \"other\"\n", "other"),
+        ("[package]\nname = \"axum-core\"\n", "axum_core"),
+    ] {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("Cargo.toml", manifest);
+        ctx.add_file("src/lib.rs", "");
+        let memo = RustMemo::default();
+        let path = rust_module_path("src/lib.rs", RustCx { ctx: &ctx, memo: &memo });
+        assert_eq!(path.as_ref().and_then(|m| m.crate_name.as_deref()), Some(expected), "{manifest}");
+    }
+}

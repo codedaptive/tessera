@@ -1,7 +1,6 @@
 //! objc-member-type-refs.test.ts:144-174 (fork 4fdda779): resolved member references are not explore flow.
 
 use super::indexed_repo::IndexedRepo;
-use ::cli::registry::tool_registry;
 use ::shared::{EdgeKind, NodeKind};
 use serde_json::json;
 
@@ -51,14 +50,8 @@ fn rit_objc_indexed_explore_keeps_function_source_instead_of_struct_member_windo
             assert_eq!(target.file_path, "Types.h");
         }
     }
-    // Ting's tool name; the old name is dropped after 0.2.0 publishes.
-    let tool = if tool_registry().get("explore").is_some() {
-        "explore"
-    } else {
-        "codegraph_explore"
-    };
     let text = repo.text(
-        tool,
+        "explore",
         json!({"query": "Reader reader_get reader_size lookup"}),
     );
     assert!(

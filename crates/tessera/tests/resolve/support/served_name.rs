@@ -1,7 +1,7 @@
 //! Resolve's bridge copy of tests/tools/served_name.rs, for the #[path]-included tools indexed_repo.rs; dropped in the post-0.2.0 bridge follow-up once indexed_repo's import is gone.
-//! `served_name`: the name the server's registry holds a tool under, from its bare name. Until the server lane renames
-//! the tools it registers, cli's `tool_registry` keys them `codegraph_<name>`; a bare name the registry does not hold
-//! is looked up under that prefix. Drop this, and call with the bare name, once the registry holds the bare names.
+//! `served_name`: the name the server's registry holds a tool under, from its bare name. cli's `tool_registry` holds the
+//! tools under their bare names; a bare name it does not hold is looked up under the `codegraph_` prefix. Drop this,
+//! and call with the bare name, now that the registry holds the bare names.
 
 use ::cli::registry::tool_registry;
 

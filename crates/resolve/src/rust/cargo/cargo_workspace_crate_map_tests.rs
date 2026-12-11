@@ -5,7 +5,7 @@ use crate::rust::RustMemo;
 use std::sync::Arc;
 
 #[test]
-fn aliases_overwrite_in_place_and_the_map_is_read_once_per_memo() {
+fn a_later_member_overwrites_in_place_and_the_map_is_read_once_per_memo() {
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("Cargo.toml", "[workspace]\nmembers = ['a', 'b', 'c']");
     for (dir, name) in [("a", "my-core"), ("b", "other"), ("c", "my-core")] {
@@ -14,7 +14,7 @@ fn aliases_overwrite_in_place_and_the_map_is_read_once_per_memo() {
     let memo = RustMemo::default();
     let cx = RustCx { ctx: &ctx, memo: &memo };
     let map = cargo_workspace_crate_map(cx);
-    assert_eq!(&*map, &[("my-core".into(), "c".into()), ("my_core".into(), "c".into()), ("other".into(), "b".into())]);
+    assert_eq!(&*map, &[("my_core".into(), "c".into()), ("other".into(), "b".into())]);
     assert!(Arc::ptr_eq(&map, &cargo_workspace_crate_map(cx)));
 }
 
@@ -27,7 +27,7 @@ fn manifests(files: &[(&str, &str)]) -> MemoryContext {
 }
 
 #[test]
-fn members_and_globbed_members_map_their_package_names() {
+fn members_and_globbed_members_map_their_crate_names() {
     let ctx = manifests(&[
         ("Cargo.toml", "[workspace]\nmembers = [\"app\", \"crates/*\"]\n"),
         ("app/Cargo.toml", "[package]\nname = \"app\"\n"),
@@ -40,7 +40,7 @@ fn members_and_globbed_members_map_their_package_names() {
     let pairs: Vec<(&str, &str)> = map.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
     assert_eq!(
         pairs,
-        [("app", "app"), ("my-core", "crates/my-core"), ("my_core", "crates/my-core")]
+        [("app", "app"), ("my_core", "crates/my-core")]
     );
 }
 
@@ -89,6 +89,6 @@ fn a_globstar_member_does_not_match_its_own_static_prefix() {
     assert_eq!(
         crate_map(&ctx),
         [pair("a", "tools/a")],
-        "old: the npm glob maps `tools` (tools-root, tools_root) too; new: the fork's walk only visits children of `tools`"
+        "old: the npm glob maps `tools` (tools_root) too; new: the fork's walk only visits children of `tools`"
     );
 }
