@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tool-support/jin.toml",
+      "file": "crates/tool-status/jin.toml",
       "fresh": null,
-      "id": "tool-support-unit",
+      "id": "tool-status-unit",
       "ignore": [],
       "kind": "test",
       "level": "unit",
@@ -35,15 +35,15 @@
       "tools": []
     },
     "definition_hash": "40c92e869b68d2d73af0ada93e33a8e2902d15a4000132f97979990a27f6be39",
-    "id": "tool-support-unit",
+    "id": "tool-status-unit",
     "kind": "test",
     "level": "unit"
   },
   "code": {
-    "after": "be78bf18ae6580c620bd8aea6c19f82e7ebfe42bfef7cdf33a9ff376327527aa",
-    "before": "be78bf18ae6580c620bd8aea6c19f82e7ebfe42bfef7cdf33a9ff376327527aa",
-    "clean": false,
-    "commit": "01073636d6f41981b8df935f8b89377520f79010",
+    "after": "7e04c7f2db7f2df3058ab8c3b2e3f84c099390082daa2649a726d4097c8795d3",
+    "before": "7e04c7f2db7f2df3058ab8c3b2e3f84c099390082daa2649a726d4097c8795d3",
+    "clean": true,
+    "commit": "fab2c68c02c0bf4f63a487412111b06c8955600e",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -12119,6 +12119,32 @@
       "crates/strip-comments/src/strip_comments/strip_ruby_tests.rs": "5ac966947fc3f52514ab4e558e8e4d045b07bac053150969bafd9e719db2297f",
       "crates/strip-comments/src/strip_comments/strip_rust.rs": "8f7ba534d5b76b71ab62e0ba221affc89d5b4dded21b9c13d36ea9c2d87ea002",
       "crates/strip-comments/src/strip_comments/strip_rust_tests.rs": "1cd135e2c6f7af705f97283d423b979de6525933c23e62d20bf3624c1ec0ea68",
+      "crates/tool-status/Cargo.toml": "b5b15d67c3eaf7952da5b4ca4aa0d93107b76c9cd3ae016e23c7d2be616a84b4",
+      "crates/tool-status/src/handlers/mod.rs": "b75b830f0b427eaa22dbe8d3d20fabc7a0b49ad8cb235b681ce064b6821b1da4",
+      "crates/tool-status/src/handlers/status/change_counts.rs": "8452d35d3046dd0d9834abadb6f1cc0cbe5872ebce9f28b75fec2f723fa304ac",
+      "crates/tool-status/src/handlers/status/handle_status.rs": "fe8930777ff7e1b48e98c8907edca4796319cee622eef301df8aec54d5c32925",
+      "crates/tool-status/src/handlers/status/handle_status_result.rs": "e40a845039f0f3a3c6b83c2572b88c24767011dafbfc229174b2c3cb6bdb265a",
+      "crates/tool-status/src/handlers/status/handle_status_result_tests.rs": "da57764c297b2b4c8968a7431d149f933d9a09ae60473bdf68431162b89e7f86",
+      "crates/tool-status/src/handlers/status/handle_status_with_measure.rs": "9714bc37681a8d32f267cf5e95e3981e1859059442eb15446aeb840a29abfce3",
+      "crates/tool-status/src/handlers/status/index_build_label.rs": "e70a9c2877f0c967b7bfa48fe7b4382b74ce415739c9e3fa26af82535a6e8be0",
+      "crates/tool-status/src/handlers/status/index_build_label_tests.rs": "f817e55c1eac1251f8a199b90d2a36eaf2d2c0ca8c7738f9d8f4b61868105be9",
+      "crates/tool-status/src/handlers/status/language_line.rs": "da57d8531a72b4525388990d998a35cadc289871f2f12c426c07cb4dcaeba617",
+      "crates/tool-status/src/handlers/status/language_line_tests.rs": "d4d710650860b477181cfce4e9f933389c065a8ce0f5f884ceacdfba8d697c72",
+      "crates/tool-status/src/handlers/status/mod.rs": "62b7bdeec6b6179866fa2881b040f36582385b9ab8c241721a2b1f2cb8929b4f",
+      "crates/tool-status/src/handlers/status/read_status_changes.rs": "5339128a7aad65b035f688bd00396e261430b696126557a2bab113f679c136b1",
+      "crates/tool-status/src/handlers/status/read_status_changes_tests.rs": "3694bef0f74834887a04cd3ed6c0ac7b9736d7a255366cc5168e4dc685b24c61",
+      "crates/tool-status/src/handlers/status/read_status_facts.rs": "ba55fa41c51fb387985a19efb108b88cc8535185e4f4ecbc4e1842dc045f2a51",
+      "crates/tool-status/src/handlers/status/read_status_facts_tests.rs": "5931ce0c24c4dd3429854022f1e59490360282d90cdf9f07e3ab9dac4af02d65",
+      "crates/tool-status/src/handlers/status/read_status_facts_with_measure.rs": "ac02e4d32d023ed91674bc479af08089405b750ba27483d08e7c7e8ee0242d62",
+      "crates/tool-status/src/handlers/status/read_status_facts_with_measure_tests.rs": "6fa31a440bd49e67bca06973112e15a92508a0711dc2bc058543e06d21814a14",
+      "crates/tool-status/src/handlers/status/render_status.rs": "3e3e322393182110abdcc7df4e4c96f64a4d325d5a941ecf2a572c0bfc2758ce",
+      "crates/tool-status/src/handlers/status/render_status_tests.rs": "2357e857b58212b1fd1e464da214499557059b4804d464d3d52f7ef5f799ec62",
+      "crates/tool-status/src/handlers/status/running_version_label.rs": "456454a0cb89c690d03c2489947bc3240ceb3ea82769025b7530dc9b963b3093",
+      "crates/tool-status/src/handlers/status/running_version_label_tests.rs": "f7175d87f892b2625f7df0f3fa3fdde051f2cb5564794282f57ee9f8824e886a",
+      "crates/tool-status/src/handlers/status/status_definition.rs": "cf2abb6fecb730b58d1ae63da5dc43c0337a7cd325affff3259d9bcf52b1d569",
+      "crates/tool-status/src/handlers/status/status_definition_tests.rs": "a62ef44f55b090a218e62086c29ef562715a80b6e45c9b63cf014c4b24f70d98",
+      "crates/tool-status/src/handlers/status/status_facts.rs": "e617bfd54ad8aecb2e23bb8155b46f98545758efea2fd25858588f6b239c2b6a",
+      "crates/tool-status/src/lib.rs": "27511dd78637ed394e39c03489d2ed48c11db1803db8573905f68c85a859f4d0",
       "crates/tool-support/Cargo.toml": "9d96d8757a2a427cea9126b6b1e754c4d899405f5144f68874220aad4cac0087",
       "crates/tool-support/src/checkpoint/answer_checkpoint.rs": "f818e987d7dbeb7fe059d1dc72d9b2f60b18c308e51db4f374e8f0b65f7a086d",
       "crates/tool-support/src/checkpoint/answer_checkpoint_tests.rs": "6cde23ecc82ed03cbd6ed040af9268d806b79ae7c78a9f1c98fd722bfdf32469",
@@ -12259,7 +12285,7 @@
       "crates/tool-support/src/handlers/one_state_json_with_folder_tests.rs": "a1c9e4b9adf4a55a4e2af9066254072ebd7dcd3abb2176aec8507770a4c4978b",
       "crates/tool-support/src/handlers/one_state_text.rs": "3ecaf6baffc3cef0a088b4b2c5121a8bc8952fb2fcc431d1c33334d8936627c8",
       "crates/tool-support/src/handlers/one_state_text_tests.rs": "ed38f816d78eb1c509c5bd10fc72cd0dcb1f92565c5cde527edaf4cee3f4fdc1",
-      "crates/tool-support/src/handlers/one_state_text_with_folder.rs": "914fff72d175fba573ccdc02a85db588eb6f6eb577e26edb03f348b0a62a69dc",
+      "crates/tool-support/src/handlers/one_state_text_with_folder.rs": "fa466a888448772a0d90818a1069c88e23bc94c9be6808398051cec1786d3d07",
       "crates/tool-support/src/handlers/one_state_text_with_folder_tests.rs": "086507f89b3c860ec5f88edabdbc0072088deb6eb9c31c7652e2ae24aa42ff74",
       "crates/tool-support/src/handlers/open_failure_guidance.rs": "2ef3a93044b53e29892c8cb61d4770cd3774e940dc1d0bd9ed97cfd036301ef9",
       "crates/tool-support/src/handlers/project_path_property.rs": "d9c4ed183076ae6cb1dcb15575c058ea92dca95218241112ceb2683309d47f45",
@@ -12874,10 +12900,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "b515908356ab355f",
+  "id": "c58108fd7806565a",
   "log": {
-    "chars": 42560,
-    "hash": "374ad7f8e6914ffe69ecb8624bbd6a9d5cd5db9de8d9d0a84e99b6c5b9f1f135"
+    "chars": 8400,
+    "hash": "53879844eb80628e43d0c277ca59cf4a01d5efb57be46df054905cb507b04e87"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -12887,25 +12913,25 @@
   },
   "platform": "macos-arm64",
   "replaces": [
-    "23ac4a09d0e0b2a8"
+    "ba8b186c8fc003e8"
   ],
   "selection": "all",
-  "signature": "1aebfbfbd003f67514de14d1ae927a23e614c6f816c34f4a2b8364fba28faab6",
+  "signature": "2cdd116b1f7e62614c0546991c94e59eab03b390e5ffbc555c298b95a5381039",
   "tests": {
-    "earlier_list": "062ec37e881abd40",
+    "earlier_list": "97310811c4e29194",
     "failed": 0,
     "failures": [],
-    "list": "062ec37e881abd40",
+    "list": "97310811c4e29194",
     "missing": [],
-    "passed": 385,
+    "passed": 39,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 11.46,
-    "cpu_seconds": 18.16,
+    "build_seconds": 21.99,
+    "cpu_seconds": 4.27,
     "load": null,
-    "started_ms": 1796961022937,
-    "wall_seconds": 26.405422667
+    "started_ms": 1796962079024,
+    "wall_seconds": 29.957979042
   },
   "tools": {
     "cargo": "1.100.1",
