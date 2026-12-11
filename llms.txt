@@ -29,7 +29,7 @@ the curl and Windows installers, and release zips and tarballs with minisign-sig
 builds with `cargo build --release --locked -p ccting --bin ccting`.
 
 The path that works: `brew install codedaptive/codechi/ccting`, then in a project `ccting init -y .`,
-`ccting status`, `ccting callers <function>`. README.md "First run" shows the output of `ccting explore` on sharkdp/fd. Once installed, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. Every
+`ccting status`, `ccting callers <function>`. README.md "First run" shows the output of `ccting explore` on sharkdp/fd. Measure it on your own repository: give your agent the test recipe (https://code-chi.ai/try); it works in a scratch clone, never pushes, and reports measured bytes and time against the plain tools. Once installed, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. Every
 dependency is public: Moot's Kits come from Moot's public SDK release (moot-system, moot-memory) by git tag.
 
 ## How it compares
@@ -62,7 +62,6 @@ commit 4e076e80.
 ## Start here
 
 - Product overview, install, first run, every command: README.md
-- Measure it on your own repository (a test recipe to give your agent; it works in a scratch clone, never pushes, and reports measured bytes and time against the plain tools): https://code-chi.ai/try
 - AI-assisted explanation, build and safe use: AI_START_HERE.md
 - What Ting reads, writes and runs; reporting a vulnerability: SECURITY.md
 - Building, testing, where a fix belongs, how code is written: CONTRIBUTING.md
