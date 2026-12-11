@@ -13,6 +13,7 @@ use ::shared::test_support::TempDir;
 use ::store::{location::database_path, IndexCompletion, Store};
 use ::tool_support::project::open_indexed_project;
 
+use crate::blast_repo::BlastRepo;
 use crate::indexed_repo::IndexedRepo;
 
 #[test]
@@ -42,6 +43,35 @@ fn zit_held_job_empty_answers_carry_incomplete_index() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+}
+
+#[test]
+fn zit_held_job_empty_blast_carries_incomplete_index() {
+    let repo = BlastRepo::new("held-empty");
+    repo.write("src/lib.rs", "pub fn target() {}\n");
+    repo.commit("initial");
+    repo.index();
+    let opener: ProjectOpener = Arc::new(open_indexed_project);
+    let call = ToolCall {
+        project_path: repo.root.clone(),
+        focus: Vec::new(),
+        args: serde_json::Map::new(),
+        anchor: RepoAnchor { launch_dir: repo.root.clone(), root: repo.root.clone(), common_dir: None },
+        projects: Arc::new(OpenProjects::new(opener, None)),
+    };
+    let prefix = "blast radius — working tree vs HEAD (depth 2)\n  changed: 0 files in 0 areas, 0 seed symbols\n  impacted: 0 symbols in 0 areas\n\nno indexed dependents outside the changed files themselves";
+    for (held, ending) in [
+        (false, "\n\nIndex: no revision write 1"),
+        (true, "\n\nMay be missing edges: the index's last build or sync did not finish\nIndex: no revision write 1"),
+    ] {
+        if held {
+            Store::open_writer(&database_path(&repo.root)).unwrap().begin_index_job(1000).unwrap();
+        }
+        let result = ::cli::registry::tool_registry().get("blast").unwrap().call(&call).unwrap();
+        assert!(!result.is_error, "held={held}: {:?}", result.content);
+        assert_eq!(result.content.len(), 1, "held={held}");
+        assert_eq!(result.content[0].text, format!("{prefix}{ending}"), "held={held}");
+    }
 }
 
 #[test]
@@ -124,10 +154,11 @@ fn zit_explore_mid_cold_build_carries_incomplete_index() {
     if answers.is_empty() { failures.push("no mid-build answers".to_string()); }
     let mut observed_miss = false;
     let mut observed_late = false;
+    let mut observed_complete = false;
     for (phase, completion, answer) in std::iter::once(("unrecorded", IndexCompletion::Unrecorded, &unrecorded))
         .chain(answers.iter().map(|(phase, completion, answer)| (phase.as_str(), *completion, answer)))
     {
-        // Complete reads must be hits with no incomplete-index line.
+        // Complete reads must be hits with no "May be missing edges:" or "Complete." line.
         if completion != IndexCompletion::Complete && (phase == "Resolving" || phase == "Linking") { observed_late = true; }
         match answer {
             Ok(result) if result.content.len() == 1 => {
@@ -135,8 +166,11 @@ fn zit_explore_mid_cold_build_carries_incomplete_index() {
                 if completion == IndexCompletion::Complete {
                     if result.is_error || !text.contains("Found ") || !text.contains("coldBuildTarget0")
                         || text.contains("No relevant code found") || text.contains("May be missing edges:")
+                        || text.lines().any(|line| line == "Complete.")
                     {
                         failures.push(format!("{phase} {completion:?}: {text}"));
+                    } else if phase != "unrecorded" && phase != "after build" {
+                        observed_complete = true;
                     }
                 } else {
                     if phase != "unrecorded" && !result.is_error && text.starts_with("No relevant code found for") {
@@ -154,6 +188,7 @@ fn zit_explore_mid_cold_build_carries_incomplete_index() {
     }
     if !observed_miss { failures.push("no unfinished-job miss".to_string()); }
     if !observed_late { failures.push("no unfinished-job answer in Resolving or Linking".to_string()); }
+    if !observed_complete { failures.push("no complete mid-build read".to_string()); }
     let all = std::iter::once(("unrecorded", IndexCompletion::Unrecorded, &unrecorded))
         .chain(answers.iter().map(|(phase, completion, answer)| (phase.as_str(), *completion, answer)))
         .map(|(phase, completion, answer)| match answer {
