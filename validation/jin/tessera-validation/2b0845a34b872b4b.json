@@ -8,12 +8,12 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/server/jin.toml",
+      "file": "crates/tessera/tests/validation/jin.toml",
       "fresh": null,
-      "id": "tessera-server-partial-index-listing",
+      "id": "tessera-validation",
       "ignore": [],
       "kind": "test",
-      "level": "integration",
+      "level": "validation",
       "limit_secs": null,
       "numbers": [],
       "outside": [],
@@ -25,23 +25,24 @@
         "test",
         "--manifest-path",
         "../../Cargo.toml",
+        "--release",
         "--test",
-        "server_partial_index_listing"
+        "validation"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "730ff4c0b374da86d2c7685362032b7a94e2b58fbc7c540322e78aaf67a8d669",
-    "id": "tessera-server-partial-index-listing",
+    "definition_hash": "3bd698e98100905d9ae45a841005ca2254c832337650f29593ceec5cbade880d",
+    "id": "tessera-validation",
     "kind": "test",
-    "level": "integration"
+    "level": "validation"
   },
   "code": {
     "after": "59aa93b1d667fa51fd8bd2e23eafd67be430513de1ba6004ccde452ba0ab6f6e",
     "before": "59aa93b1d667fa51fd8bd2e23eafd67be430513de1ba6004ccde452ba0ab6f6e",
-    "clean": true,
-    "commit": "86115184eedcefa7acf84e4ef9c85c3c91bf9343",
+    "clean": false,
+    "commit": "67cad5788f5ce8ce45b06274b70b5d2a606245cc",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -16685,10 +16686,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "3104f7ace7d1cbdc",
+  "id": "2b0845a34b872b4b",
   "log": {
-    "chars": 4973,
-    "hash": "62986088b345cb90521007cdf9785d745bee0776cdc1e33b90397f2bd5d4d57b"
+    "chars": 21229,
+    "hash": "38e165fdbe84aa1c03e77e07a7df0c9c6bea6b3877a63d5bbc7028dea9fa7fd2"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16698,22 +16699,39 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "30995ba25d217f1797a4caaf35256cdca72edc03a56cd6468c0961f6cc83f2a1",
+  "signature": "e90825c653b0af48dc8bd9617aff99621177dd7113d2e103985c0c192b7640fa",
   "tests": {
-    "earlier_list": "755077d658897bb2",
+    "earlier_list": "85fba3102174f842",
     "failed": 0,
     "failures": [],
-    "list": "755077d658897bb2",
+    "list": "85fba3102174f842",
     "missing": [],
-    "passed": 1,
-    "skipped": 0
+    "passed": 136,
+    "skipped": 15,
+    "skipped_names": [
+      "resolve::frameworks_detection::the_default_detectors_on_the_pin_name_swiftui_then_uikit",
+      "resolve::frameworks_detection::the_rust_detector_is_false_at_the_pin_which_has_no_root_manifest",
+      "resolve::frameworks_detection::the_swift_objc_bridge_detector_is_false_at_the_pin_which_has_no_objc_implementation",
+      "resolve::frameworks_detection::the_swiftui_witness_at_the_pin_is_the_setup_app_import_on_line_seven",
+      "resolve::frameworks_detection::the_uikit_witness_at_the_pin_is_the_share_controller_import_on_line_five",
+      "resolve::frameworks_detection::the_vapor_detector_is_false_at_the_pin",
+      "resolve::three_min_js_census::rit_three_min_js_interface_impl_census",
+      "server::nav::graph::validation_a_definition_with_no_edges_is_listed_empty",
+      "server::nav::query::validation_unknown_kind_and_infinite_limit_report_the_forks_datatype_mismatch",
+      "server::nav::query::validation_unknown_kind_and_nan_limit_report_the_forks_datatype_mismatch",
+      "store_perf::store_perf_with_memos",
+      "store_perf::store_perf_without_memos",
+      "sync::index_measurement::rit_cold_build_of_src",
+      "sync::sync_measurement::rit_one_file_sync_of_src",
+      "sync::watch_sync_measurement::rit_edit_to_store_latency_on_src"
+    ]
   },
   "time": {
-    "build_seconds": 12.08,
-    "cpu_seconds": 3.63,
+    "build_seconds": 31.93,
+    "cpu_seconds": 73.66,
     "load": null,
-    "started_ms": 1796998181479,
-    "wall_seconds": 15.790354624999999
+    "started_ms": 1797003019817,
+    "wall_seconds": 118.244331875
   },
   "tools": {
     "cargo": "1.100.1",

@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/resolve/jin.toml",
+      "file": "crates/tessera/tests/tools/jin.toml",
       "fresh": null,
-      "id": "tessera-resolve",
+      "id": "tessera-tools",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,7 +26,7 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "resolve",
+        "tools",
         "--",
         "--skip",
         "unit::"
@@ -35,8 +35,8 @@
       "starts": null,
       "tools": []
     },
-    "definition_hash": "be6b16c891d6c4e4b86984cdedde95e65429e0e4aede42587f8180910d9d5571",
-    "id": "tessera-resolve",
+    "definition_hash": "c7182ba252a6e8ccef4d9f1f76f9b122f732e63b564ae2a9309abb63f71ea95e",
+    "id": "tessera-tools",
     "kind": "test",
     "level": "integration"
   },
@@ -16688,10 +16688,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "f7c24c4852ef1d3c",
+  "id": "51b9e69472f51052",
   "log": {
-    "chars": 143381,
-    "hash": "8aba261c1f8f0c9a1331bebf40c457da9c5acd5dfc813063634919f390f975e9"
+    "chars": 59169,
+    "hash": "3a5f2ba3177eaea36848bb07965ec66235ae4c6780d632c368095753c459a6da"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16701,47 +16701,29 @@
   },
   "platform": "macos-arm64",
   "replaces": [
-    "6a5453d3e644944d"
+    "fce53df746f210ee"
   ],
   "selection": "all",
-  "signature": "738cd832d4e48eaf9ca03f5fbd5d5b7f13c48ad5002daa5bc8682feca5c0fca9",
+  "signature": "c0eea617ef244b8339d81a6ec3033795afd0fd2ee7b2361dff043c4124038b18",
   "tests": {
-    "earlier_list": "087c29e17883ad60",
+    "earlier_list": "c390b80f82237255",
     "failed": 0,
     "failures": [],
-    "list": "087c29e17883ad60",
+    "list": "c390b80f82237255",
     "missing": [],
-    "passed": 1201,
-    "skipped": 20,
+    "passed": 646,
+    "skipped": 2,
     "skipped_names": [
-      "cfml_indexed::zit_relative_include_reaches_its_target",
-      "python_fileexists_rits::typed_receivers::rit_resolve_python_typed_receiver_reexport_backend_write_correct_answer",
-      "rust_receivers_crate_path_calls::rit_known_limit_correct_a_path_in_order_kit_reaches_a_s_open",
-      "rust_receivers_impl_in_fn_body::rit_a_fn_local_type_shadows_a_module_level_namesake_for_its_impl",
-      "rust_receivers_impl_in_fn_body::rit_a_path_qualified_implementing_type_names_the_module_level_type_never_a_fn_local_namesake",
-      "rust_receivers_impl_in_fn_body::rit_an_earlier_fns_local_type_does_not_take_a_top_level_impl",
-      "rust_receivers_impl_in_fn_body::rit_an_impl_inside_a_fn_for_a_module_level_type_implements_the_trait",
-      "rust_receivers_impl_in_fn_body::rit_impl_crate_m_deep_for_by_crate_path_in_a_fn_body_implements_deep",
-      "rust_receivers_impl_in_fn_body::rit_impl_plain_for_by_name_in_a_fn_body_implements_plain",
-      "rust_receivers_impl_in_fn_body::rit_impl_super_sup_for_by_super_in_a_fn_body_implements_sup",
-      "rust_trait_scope_glob::rit_super_glob_only_brings_in_the_imported_storage_trait",
-      "rust_unicode_scope::rit_correct_a_missing_crate_root_path_does_not_reach_an_inline_item",
-      "swift_composition_continuation::rit_a_type_with_a_composition_typealias_resolves_its_calls_and_composed_protocols",
-      "swift_external_member_ref::rit_a_local_that_shadows_a_project_type_correct_answer",
-      "swift_external_member_ref::rit_a_member_of_an_extension_with_a_continued_line_is_declared",
-      "swift_external_member_ref::rit_a_member_the_grammar_indexes_under_a_method_is_declared",
-      "swift_external_member_ref::rit_every_case_of_a_comma_separated_list_is_declared",
-      "swift_qualified_inheritance::rit_i_a_module_qualified_conformance_to_an_extended_only_name_correct_answer",
-      "swift_static_calls::rit_a_module_qualified_call_reaches_a_project_type_correct_answer",
-      "vbnet_read_through::rit_extract_and_resolve_vb_attributed_module_should_bind_win32_value"
+      "search_rank_timing::rit_search_nodes_at_twenty_thousand_nodes",
+      "search_sidecar::measure_rebuild_and_replace_at_twenty_thousand_nodes"
     ]
   },
   "time": {
-    "build_seconds": 12.34,
-    "cpu_seconds": 57.14,
+    "build_seconds": 9.67,
+    "cpu_seconds": 62.53,
     "load": null,
-    "started_ms": 1796991479260,
-    "wall_seconds": 31.634800875
+    "started_ms": 1796992838303,
+    "wall_seconds": 42.424567917
   },
   "tools": {
     "cargo": "1.100.1",

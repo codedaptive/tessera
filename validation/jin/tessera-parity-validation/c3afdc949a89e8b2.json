@@ -8,12 +8,12 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/cli/jin.toml",
+      "file": "crates/tessera/tests/parity/jin.toml",
       "fresh": null,
-      "id": "tessera-cli",
+      "id": "tessera-parity-validation",
       "ignore": [],
       "kind": "test",
-      "level": "integration",
+      "level": "validation",
       "limit_secs": null,
       "numbers": [],
       "outside": [],
@@ -26,25 +26,26 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "cli",
+        "parity",
         "--",
-        "--skip",
-        "unit::"
+        "--ignored",
+        "--exact",
+        "cleanup::inspection_tests::cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "4d5dd212d7d23af8929647697e1878001c23070c213a598e18e7391d87513b1d",
-    "id": "tessera-cli",
+    "definition_hash": "30a241addab3ec8ed0c4a69ca00dc937efa9d0968c026cc5ee03ad9ae4a47513",
+    "id": "tessera-parity-validation",
     "kind": "test",
-    "level": "integration"
+    "level": "validation"
   },
   "code": {
-    "after": "0a2203befc7596ef312a02a169f841219ba7a55ffc578c68e087aeb33f18533d",
-    "before": "0a2203befc7596ef312a02a169f841219ba7a55ffc578c68e087aeb33f18533d",
+    "after": "59aa93b1d667fa51fd8bd2e23eafd67be430513de1ba6004ccde452ba0ab6f6e",
+    "before": "59aa93b1d667fa51fd8bd2e23eafd67be430513de1ba6004ccde452ba0ab6f6e",
     "clean": false,
-    "commit": "abb6e6b93240e8a9c89e58ff265f8476af2aa267",
+    "commit": "67cad5788f5ce8ce45b06274b70b5d2a606245cc",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -16677,7 +16678,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "cc9f2e0e85f16fae24f6513dafc97f09b7be39899b7f8bab213f1ffb20ce5539",
-      "llms.txt": "ebe45a3fc194169858803566f03aab73e8e8b63c66ade0d2f0c6b8185b573707",
+      "llms.txt": "5ce0c03a3606542d3c61dea682c0efcb48cbb237f708af4233b06d1b889993fc",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -16688,10 +16689,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "9d185c6129008bd3",
+  "id": "c3afdc949a89e8b2",
   "log": {
-    "chars": 44144,
-    "hash": "904e051e1d408c84121347464fd0515ad3bd86dd3b57d85ed54ad5609017edee"
+    "chars": 5693,
+    "hash": "ae8280e7f6950b9cc10600955ae76ff10512a3a2df18956364d275d0a3833e16"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16700,26 +16701,23 @@
     "verdict": "proven"
   },
   "platform": "macos-arm64",
-  "replaces": [
-    "606f1f5480827f0c"
-  ],
   "selection": "all",
-  "signature": "c335225d7e3bd7b99fd99f1e7e3255dcf12e6d7e62b02a72ff423ede8bc211ff",
+  "signature": "3eb95c07702de90ec8b7c15d2eadb6280c32350cd5f7449fb7fb212ef61d78df",
   "tests": {
-    "earlier_list": "36747babd2a9bc1b",
+    "earlier_list": "407e272e1e2614a2",
     "failed": 0,
     "failures": [],
-    "list": "36747babd2a9bc1b",
+    "list": "407e272e1e2614a2",
     "missing": [],
-    "passed": 167,
+    "passed": 1,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 12.0,
-    "cpu_seconds": 23.2,
+    "build_seconds": 23.35,
+    "cpu_seconds": 17.11,
     "load": null,
-    "started_ms": 1796990722411,
-    "wall_seconds": 50.789447625
+    "started_ms": 1797002600336,
+    "wall_seconds": 48.62128425
   },
   "tools": {
     "cargo": "1.100.1",
