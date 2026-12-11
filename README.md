@@ -29,7 +29,7 @@ ccting init -y .                                          # build the index into
 ccting explore "run build_patterns build_regex_matcher"   # how does run reach build_regex_matcher?
 ```
 
-Ting 0.1.0 (`0.1.0 (d42683bdddcf)`, the release build for macOS on Apple Silicon), one run with no Ting server running
+Ting 0.1.0 (`0.1.0 (d42683bdddcf)`, the release build), one run with no Ting server running
 yet; the path is shown as `/Users/you/fd`:
 
 ```text
@@ -92,7 +92,7 @@ removal commands are under [Remove it](#remove-it).
 
 ## What it needs and what it touches
 
-- **Platforms:** macOS | Linux | Windows.
+- **Platforms:** macOS | Linux | Windows. Builds: macOS (arm64, x86_64), Linux (x86_64, arm64) and Windows (x64, arm64).
 - **Tools it requires.** At run time, `git` for a project in a git repository, and nothing else: no Node, no other
   runtime. On macOS it also runs the system's `ps`, `/usr/bin/vm_stat` and `/bin/cp`. The curl installer needs
   `minisign`. A build from source needs a stable Rust toolchain, a C compiler, `git` and network access.
@@ -150,7 +150,7 @@ parity and correct answers ([the commits](docs/SCORECARD.md#the-commit)).
   agents and as commands (`ccting callers`, `ccting impact`, `ccting affected`) for people and scripts, in a
   terminal or as JSON.
 
-Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents. Works with [MOOT](https://github.com/codedaptive/mootx01-ce).
+Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents.
 
 ## Get it
 
@@ -587,7 +587,8 @@ Jin and Wuji are used on their own. Xiu needs Ting, and Dan needs Wuji.
 | [Code Chi Xiu](https://github.com/codedaptive/xiu) | `ccxiu` | Edits code across files, checked before it writes |
 | [Code Chi Dan](https://github.com/codedaptive/dan) | `codeteam2` (`ccdan` is coming) | Runs a standing team of agents |
 | [`ccvcslib`](https://github.com/codedaptive/ccvcslib) | a library | The git library |
-| [MOOT](https://github.com/codedaptive/mootx01-ce) | a separate product | The memory layer for coding agents |
+
+Works with [MOOT](https://github.com/codedaptive/mootx01-ce).
 
 The `ccting` program calls none of the other tools. It reads version control only through `ccvcslib`.
 
