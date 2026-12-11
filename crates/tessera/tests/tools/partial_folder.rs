@@ -18,9 +18,10 @@ use ::tool_nav::handlers::files::{files_definition, handle_files};
 use ::tool_nav::handlers::impact::handle_impact::handle_impact;
 use ::tool_node::handlers::node::handle_file_view;
 use ::tool_support::folder::{
-    is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, unheld_path_count,
+    is_outside_folder, is_partial_folder, is_partial_index, outside_folder_text, unheld_path_counts,
     PARTIAL_INDEX_SIGN,
 };
+use ::tool_support::completeness::NotIndexedCounts;
 use ::tool_support::handlers::test_graph::symbol;
 use ::tool_support::project::open_indexed_project;
 use ::tool_support::project::test_project::{file_record, TestProject};
@@ -121,7 +122,7 @@ fn unheld_count((case, expected): (&str, usize)) {
         "jj-all" => tree_state(&dir.path, &jj_field(3, &jj_field(1, b""))),
         _ => {}
     }
-    assert_eq!(unheld_path_count(&dir.path), expected, "{case}");
+    assert_eq!(unheld_path_counts(&dir.path), NotIndexedCounts { code: expected, data: 0 }, "{case}");
 }
 cases!(unheld_count;
     zit_unheld_git_sparse: ("git-sparse", 1),
