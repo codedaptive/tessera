@@ -44,3 +44,21 @@ fn a_root_package_is_the_crate_at_the_root() {
     assert_eq!(g.crates[""].name, "my_app");
     assert_eq!(g.crates[""].lib.as_deref(), Some("src/core.rs"));
 }
+
+#[test]
+fn lib_name_controls_crate_and_dependency_names() {
+    for (dependency, present, absent) in [
+        ("axum-core = { path = \"../core\" }", "other", "axum_core"),
+        ("renamed = { path = \"../core\", package = \"axum-core\" }", "renamed", "other"),
+    ] {
+        let mut ctx = MemoryContext::default();
+        ctx.add_disk_file("Cargo.toml", "[workspace]\nmembers = [\"a\", \"core\"]\n");
+        ctx.add_disk_file("core/Cargo.toml", "[package]\nname = \"axum-core\"\n[lib]\nname = \"other\"\n");
+        ctx.add_disk_file("a/Cargo.toml", &format!("[package]\nname = \"a\"\n[dependencies]\n{dependency}\n"));
+        let memo = RustMemo::default();
+        let g = rust_crate_graph_of(RustCx { ctx: &ctx, memo: &memo });
+        assert_eq!(g.crates["core"].name, "other", "{dependency}");
+        assert_eq!(g.crates["a"].keys.get(present).map(String::as_str), Some("core"), "{dependency}");
+        assert!(!g.crates["a"].keys.contains_key(absent), "{dependency}");
+    }
+}

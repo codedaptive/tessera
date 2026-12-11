@@ -11,11 +11,10 @@ use crate::paths::join_path;
 
 const WALK_MAX_DEPTH: usize = 6;
 const WALK_DIR_BUDGET: usize = 8000;
-const SKIP_DIRS: [&str; 9] = [
+const SKIP_DIRS: [&str; 8] = [
     "node_modules",
     "oh_modules",
     ".git",
-    ".codegraph",
     ".hvigor",
     ".preview",
     "build",

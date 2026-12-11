@@ -1,7 +1,7 @@
 //! `cargo_manifest_fields`: what resolution reads from one Cargo manifest, as the text its digest covers.
 
 use crate::cargo_manifest::{
-    parse_package_name, parse_target_paths, parse_workspace_members, rust_manifest_dependencies, DependencyKind,
+    parse_lib_name, parse_package_name, parse_target_paths, parse_workspace_members, rust_manifest_dependencies, DependencyKind,
     ManifestDependency, RustTargetPaths,
 };
 
@@ -42,12 +42,15 @@ fn dependency_json(dep: &ManifestDependency) -> String {
 
 /// The bytes of the fork's `cargoManifestFields` (fork 4fdda779 src/resolution/name-matcher.ts:9601):
 /// `JSON.stringify([members, packageName, targetPaths, dependencies])` of the manifest `text`, compact and in the
-/// fork's key order, the package name `null` when there is none. A version, edition or profile edit moves none of it.
+/// fork's key order, the package name `null` when there is none; then, only when the manifest sets a `[lib]` name,
+/// `\n` and that name as a JSON string. The lib name follows the fork fields so the fork bytes stay a prefix, and a
+/// `[lib]` name edit moves the digest. A version, edition or profile edit moves none of it.
 pub(super) fn cargo_manifest_fields(text: &str) -> String {
     let name = parse_package_name(text).map_or_else(|| "null".to_string(), |name| json_string(&name));
     let deps: Vec<String> = rust_manifest_dependencies(text).iter().map(dependency_json).collect();
+    let lib = parse_lib_name(text).map(|lib| format!("\n{}", json_string(&lib))).unwrap_or_default();
     format!(
-        "[{},{name},{},[{}]]",
+        "[{},{name},{},[{}]]{lib}",
         json_strings(&parse_workspace_members(text)),
         target_paths_json(&parse_target_paths(text)),
         deps.join(",")

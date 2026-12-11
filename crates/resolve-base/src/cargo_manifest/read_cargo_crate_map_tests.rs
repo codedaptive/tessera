@@ -45,20 +45,21 @@ fn zut_glob_members_are_mapped_in_listing_order() {
 }
 
 #[test]
-fn zut_hyphenated_name_also_maps_underscore_spelling() {
-    let ctx = manifests(&[
-        ("Cargo.toml", "[workspace]\nmembers = ['core']\n"),
-        ("core/Cargo.toml", "[package]\nname = 'my-core'\n"),
-    ]);
-    assert_eq!(
-        read_cargo_crate_map(&ctx),
-        [("my-core", "core"), ("my_core", "core")]
-            .map(|(name, dir)| (name.into(), dir.into()))
-    );
+fn zut_member_is_keyed_by_its_crate_name_only() {
+    for (manifest, expected) in [
+        ("[package]\nname = 'my-core'\n", "my_core"),
+        ("[package]\nname = 'my-core'\n\n[lib]\nname = 'engine'\n", "engine"),
+    ] {
+        let ctx = manifests(&[
+            ("Cargo.toml", "[workspace]\nmembers = ['core']\n"),
+            ("core/Cargo.toml", manifest),
+        ]);
+        assert_eq!(read_cargo_crate_map(&ctx), [(expected.to_string(), "core".to_string())], "{manifest}");
+    }
 }
 
 #[test]
-fn zut_later_alias_replaces_directory_without_moving_its_position() {
+fn zut_later_duplicate_replaces_directory_without_moving_its_position() {
     let ctx = manifests(&[
         ("Cargo.toml", "[workspace]\nmembers = ['first', 'middle', 'last']\n"),
         ("first/Cargo.toml", "[package]\nname = 'my-core'\n"),
@@ -67,7 +68,7 @@ fn zut_later_alias_replaces_directory_without_moving_its_position() {
     ]);
     assert_eq!(
         read_cargo_crate_map(&ctx),
-        [("my-core", "last"), ("my_core", "last"), ("other", "middle")]
+        [("my_core", "last"), ("other", "middle")]
             .map(|(name, dir)| (name.into(), dir.into()))
     );
 }
