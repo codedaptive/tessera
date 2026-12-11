@@ -1,9 +1,11 @@
 //! The tokens-saved estimate of an answer that replaces reading (server spec rules 24-29): the files it credits and
 //! their baseline (`count_tokens_saved`), the line or JSON `saved` object it puts on a tool's result
-//! (`with_tokens_saved`), the read wrapper that notes an answer's used files for it (`noting_files`), the filter that
-//! keeps the files its printed text shows (`printed_files`), and the help sentence the tools' descriptions carry
+//! (`with_tokens_saved`), the read wrapper that notes an answer's used files for it (`noting_files`), the one-state
+//! answer that credits only a settled answer's shown files (`answer_noting_in_one_state`), the filter that keeps the
+//! files its printed text shows (`printed_files`), and the help sentence the tools' descriptions carry
 //! (`TOKENS_SAVED_HELP`).
 
+mod answer_noting_in_one_state;
 mod count_tokens_saved;
 mod noting_files;
 mod printed_files;
@@ -13,6 +15,7 @@ mod saved_object;
 mod tokens_saved;
 mod tokens_saved_help;
 mod with_tokens_saved;
+pub use answer_noting_in_one_state::answer_noting_in_one_state;
 pub use count_tokens_saved::count_tokens_saved;
 pub use noting_files::noting_files;
 pub use printed_files::printed_files;

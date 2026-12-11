@@ -1,6 +1,6 @@
 //! `noting_files`: a one-state read that notes the files its answer used, as the tokens-saved baseline's starting set.
-//! No sibling test: it wraps a read of a real store. The search and node cases of
-//! crates/tessera/tests/tools/tool_tokens_saved_baseline.rs and tool_tokens_saved_record.rs prove it.
+//! No sibling test: it wraps a read of a real store. The node cases of
+//! crates/tessera/tests/tools/tool_tokens_saved_record.rs prove it.
 
 use std::cell::RefCell;
 

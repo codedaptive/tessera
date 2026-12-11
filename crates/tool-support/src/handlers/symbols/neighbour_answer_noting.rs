@@ -8,17 +8,14 @@ use std::cell::RefCell;
 use super::neighbour_parts::neighbour_parts;
 use super::neighbour_side::NeighbourSide;
 use ::server_core::protocol::ToolResult;
-use crate::handlers::{answer_in_one_state, answer_judged_in_one_state, OneStateAnswer};
 use crate::handlers::required_string;
 use crate::project::IndexedProject;
-use crate::text::truncate_output;
-use crate::tokens_saved::printed_files;
+use crate::tokens_saved::answer_noting_in_one_state;
 use serde_json::{Map, Value};
 
 /// The fork's callers/callees answers (src/mcp/tools.ts, 4fdda779). A missing or empty `symbol` is refused before
 /// any read, with no `Index:` line. Otherwise `neighbour_parts` reads the answer in one state of the index
-/// (callers through `answer_judged_in_one_state`, callees through `answer_in_one_state`; SPEC-codegraph-server rules
-/// 53 and 54). A callers answer ends with a blank line and its
+/// (`answer_noting_in_one_state`, judged for callers and not for callees; SPEC-codegraph-server rules 53 and 54). A callers answer ends with a blank line and its
 /// completeness line (`callers_completeness` for a found symbol, `not_found_completeness` for a symbol not found,
 /// with `incomplete-index` and `stale` added for the state read and the used files that differ on disk, and
 /// `cut-short` when the cap cut the listing); callees
@@ -29,10 +26,10 @@ use serde_json::{Map, Value};
 /// answer the catch-up guidance (`stale_layer_answer`), callers with its `not-run` completeness line (rule 11). A
 /// read that failed for another reason is the call's failure, with no `Index:` line.
 ///
-/// `files` is replaced with the files the settled read's answer prints, in the order it shows them, for the
-/// tokens-saved baseline (rule 25): `neighbour_parts`' shown files, kept to those whose path the body shows after the
-/// cap (`printed_files` over `truncate_output` of the body), so a row the cap cut is not credited. A refused call and
-/// the catch-up guidance note none.
+/// `files` is replaced with the files a settled answer prints, in the order it shows them, for the tokens-saved
+/// baseline (rule 25): `neighbour_parts`' shown files, kept by `answer_noting_in_one_state` to those whose path the
+/// body shows after the cap, so a row the cap cut is not credited. A refused call leaves `files` as it is; an
+/// unsettled read, a failed one and the catch-up guidance note none.
 pub fn neighbour_answer_noting(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -43,21 +40,7 @@ pub fn neighbour_answer_noting(
         Ok(symbol) => symbol,
         Err(refused) => return refused,
     };
-    let mut shown = Vec::new();
-    let read = |p: &IndexedProject| {
-        shown.clear();
-        let answer = neighbour_parts(p, args, side, symbol, &mut shown);
-        if let OneStateAnswer::Answer { body, .. } = &answer {
-            shown = printed_files(&truncate_output(body), &shown);
-        }
-        answer
-    };
-    let result = match side {
-        NeighbourSide::Callers => answer_judged_in_one_state(project, read),
-        NeighbourSide::Callees => answer_in_one_state(project, read),
-    };
-    if project.stale_layer_states().is_none() {
-        files.replace(shown);
-    }
-    result
+    answer_noting_in_one_state(project, side == NeighbourSide::Callers, false, files, |p, noted| {
+        neighbour_parts(p, args, side, symbol, noted)
+    })
 }
