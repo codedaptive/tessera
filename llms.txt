@@ -1,21 +1,52 @@
 # Ting documentation map
 
-Ting reads a codebase, builds an index of its symbols and the calls, imports and inheritance between them, and
-answers questions from that index on the command line and as MCP tools. It is a Rust rewrite of CodeGraph
-(https://github.com/colbymchenry/codegraph), shipped as one binary, built for coding agents. It reads and reports;
+Ting indexes a project's symbols by name, with the calls, imports and inheritance between them, keeps the index
+current, and answers in one call: callers, callees, impact, a symbol's source, or `explore` by names or a question.
+It matches names and indexed code words, not meaning. One background server per machine serves every agent,
+project and worktree; each MCP session is a `ccting serve --mcp` process that relays to it. It reads and reports;
 it never edits code. This file routes humans and AI agents to the maintained sources.
 
 ## Status
 
+Ting's own results:
+
+- One call answers: `explore` takes names or a question and returns the matching symbols' source, what depends on
+  them, and the call path among the names when three or more of them form a call chain.
+- Fresh: a background builder keeps the index in sync; `fresh: true` or `ccting checkpoint --fresh` waits until it
+  matches the working tree; every answer ends with an `Index:` line.
+- A new git worktree gets its index copied from a sibling on its first call.
+- Gaps are marked: every callers, impact, orphans, affected, references, reachable and orphaned-by answer says
+  `Complete.` or `May be missing edges:` with the reason.
+- Speed (docs/SCORECARD.md): a cold index of mootx01-ce (2,852 files, commit 4e076e80) in 35.1 s and 32.5 s, peak
+  memory 1.89 GB and 1.75 GB, two runs on one Apple Silicon Mac.
+
 Released, version 0.1.0, for macOS, Linux and Windows: Homebrew (`brew install codedaptive/codechi/ccting`),
 the curl and Windows installers, and release zips and tarballs with minisign-signed checksums. A fresh clone
-builds with `cargo build --release --locked -p tessera --bin ccting`. Measured (docs/SCORECARD.md): a cold index
-of 2,852 files in 67.6 s against CodeGraph's 127.4 s over two runs each; 0 of 68 core answers different from
-CodeGraph; on 12 hand-labelled repos, 88 of 110 callers found against CodeGraph's 81.
+builds with `cargo build --release --locked -p tessera --bin ccting`.
 
 The path that works: `brew install codedaptive/codechi/ccting`, then in a project `ccting init -y .`,
-`ccting status`, `ccting callers <function>`. README.md "First success in five minutes" shows the output. Once installed, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. Every
-dependency is public: Moot's Kits come from Moot's public SDK release (moot-system, moot-memory) by git tag.
+`ccting status`, `ccting callers <function>`. README.md "First run" shows the output of `ccting explore` on
+sharkdp/fd. Once installed, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license
+is MIT. Every dependency is public: Moot's Kits come from Moot's public SDK release (moot-system, moot-memory) by
+git tag.
+
+## How it compares
+
+Ting against CodeGraph, from docs/SCORECARD.md. The CodeGraph measured is CodeGraph 1.6.2-sm.12, Codedaptive's own
+fork of CodeGraph (codedaptive/codegraph, commit 4fdda779), not the upstream release. The repository is mootx01-ce
+(https://github.com/codedaptive/mootx01-ce) at commit 4e076e80. Ting was measured at commit 7a685228 for speed and
+at 4ebb4ff4 (0.1.0 (4ebb4ff4f9ac)) for parity and correct answers.
+
+- Cold index of mootx01-ce (2,852 files), release builds, two runs each on one Apple Silicon Mac: Ting 35.1 s and
+  32.5 s, CodeGraph 57.2 s and 70.3 s.
+- Peak memory, the same runs: Ting 1.89 GB and 1.75 GB, CodeGraph 2.49 GB and 2.28 GB.
+- Parity: 68 core answers compared with the CodeGraph fork on mootx01-ce: 0 differ, 3 are known differences and 25 are
+  reported but not judged because their output text is not compared; the 3 are the `files` listing of QueueKit in
+  its flat, grouped and JSON forms, where a kernel difference gives Ting only the first enum member of a Swift
+  `case a, b` (87 symbols in `Job.swift`, the fork 100).
+- Correct answers on 12 hand-labelled repos: definitions 76 of 78 (CodeGraph 75), callers 88 of 110 (81), callees
+  60 of 77 (54), reach 161 of 225 (144); reason named when an answer may be incomplete 56 of 56 (0); labelled edges
+  (definitions, callers, callees and reach entries together) right where the other is wrong 88 (3).
 
 ## Start here
 
@@ -62,7 +93,8 @@ README.md and CHANGELOG.md, or the code.
 - `ccting init --yes` can write git hooks (post-commit, post-merge, post-checkout) where live watching is
   unavailable. `ccting uninit` deletes `.codegraph/`.
 - `ccting grep` uses its own regular-expression engine; it needs no other program.
-- Output text is CodeGraph's, so messages say "CodeGraph".
+- In 0.1.0 output text is CodeGraph's, so messages say "CodeGraph"; 0.2.0 removes that and the `.codegraph/` index
+  folder.
 
 ## Source files that settle a question
 
@@ -108,7 +140,16 @@ The `ccting` program calls none of the other tools and reads version control onl
 ## What not to infer
 
 - Do not run `ccting install` without the user's approval. It edits their AI clients' configuration.
-- Do not present Ting's answers as identical to CodeGraph's in every case. On the core answers 0 of 68 differ
-  and 3 are known differences (docs/SCORECARD.md).
+- Do not present Ting's answers as identical to CodeGraph's in every case. Parity (docs/SCORECARD.md): 68 core
+  answers compared with the CodeGraph fork on mootx01-ce: 0 differ, 3 are known differences and 25 are reported but
+  not judged because their output text is not compared; the 3 are the `files` listing of QueueKit in its flat,
+  grouped and JSON forms, where a kernel difference gives Ting only the first enum member of a Swift `case a, b`
+  (87 symbols in `Job.swift`, the fork 100).
 - Do not treat a name-matched call edge as proof. `ccting suspects` lists the edges bound by name only.
-- Do not quote speed or size figures. None is published.
+- Quote only the speed and memory figures in docs/SCORECARD.md, with the machine and repository they were measured
+  on.
+
+## Origin
+
+Ting began as a Rust rewrite of CodeGraph (https://github.com/colbymchenry/codegraph), checked against it answer
+for answer. Its kernel/ folder is CodeGraph's codegraph-kernel/, under MIT.

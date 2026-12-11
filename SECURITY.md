@@ -30,6 +30,11 @@ what it touches, what it does not defend against, and how to report a problem.
 - **The server's state folder,** `~/.local/state/tessera` (`$XDG_STATE_HOME/tessera` when set) or the absolute
   path in `CODEGRAPH_STATE_DIR`: among other files,
   the server's lock, its Unix socket, its log, the builder's log and the build queue.
+- **`ccting install`, only when you run it:** `~/.local/bin/ccting` (not for a binary under `/opt/homebrew` or
+  `/usr/local`), a skill file and an MCP entry for each agent harness you pick (`~/.claude.json` or the project's
+  `.mcp.json`, `~/.codex/config.toml`, `~/.cursor/mcp.json`, and a `skills/tessera/SKILL.md` under `~/.claude`,
+  `~/.agents` or `~/.cursor`). It registers no login service. It records each in `install.json` in the state folder,
+  and `ccting uninstall` removes exactly those.
 - **Git hooks, only when you agree.** Where live file watching is unavailable, `ccting init` offers to add a
   block that runs `ccting sync` to the repository's `post-commit`, `post-merge` and `post-checkout` hooks. It is
   written when you accept the offer or pass `--yes`. Existing hook content is kept, and a hook that is not a shell
@@ -82,9 +87,16 @@ or checkout. It runs whichever `ccting` comes first on `PATH`.
 ## Verifying your binary
 
 Every release on the [releases page](https://github.com/codedaptive/ting/releases) has a `checksums.txt` signed with
-minisign (`checksums.txt.minisig`). The curl installer checks both before it installs; to check by hand, verify
-the signature with minisign, then compare the archive's SHA-256 with its line in `checksums.txt`. Building from
-source is the other way to know what you run.
+minisign (`checksums.txt.minisig`). The curl installer checks both before it installs. To check by hand, verify the
+signature with minisign, using the key in `distribution/minisign.pub`, then compare the archive's SHA-256 with its
+line in `checksums.txt`:
+
+```sh
+minisign -Vm checksums.txt -P RWSIt7W8ah5NvMXMLQ3+T2flXrQ+J6xoDxDrL62I+8iEkR04YIAlXa12
+shasum -a 256 -c checksums.txt --ignore-missing
+```
+
+Building from source is the other way to know what you run.
 
 ## Reporting a vulnerability
 
