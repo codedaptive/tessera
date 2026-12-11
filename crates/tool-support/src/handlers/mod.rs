@@ -15,7 +15,8 @@
 //! recorded revision to the stale ones (`stale_with_moved`):
 //! `answer_json_in_one_state_with_folder` reads it once (symbol), `read_moved_caught_up` catches up once first when
 //! the read is stale or moved (node with source). An answer SPEC-codegraph-server rule 45 names reads through
-//! `answer_judged_in_one_state` or `answer_json_judged_in_one_state` (or `answer_json_in_one_state_caught_up`). Over
+//! `answer_judged_in_one_state` or `answer_json_judged_in_one_state` (or `answer_json_in_one_state_caught_up`); search,
+//! callers and callees read through `tokens_saved::answer_noting_in_one_state`, which takes the judged flag. Over
 //! an overlay layer not caught up over its base's new revision, every one of these answers the catch-up guidance
 //! (`stale_layer_answer`, through `stale_layer_read`, which explore and orphans share), with its `not-run`
 //! completeness for the judged answers. `crate::registry` adapts handlers
