@@ -61,9 +61,6 @@ fn lexically_inside(path: &str) -> Option<String> {
     Some(names.join("/"))
 }
 
-/// Whether `normal` (root-relative, `/`-joined) stays under `real_root`. Its components are walked from `root`: one
-/// that exists as a symlink and does not resolve refuses the path; the walk stops at the first missing component,
-/// and the longest existing prefix, symlinks resolved, must lie under `real_root`.
 fn resolves_inside(root: &Path, normal: &str, real_root: &Path) -> bool {
     let mut path = root.to_path_buf();
     let mut existing = root.to_path_buf();
@@ -75,5 +72,5 @@ fn resolves_inside(root: &Path, normal: &str, real_root: &Path) -> bool {
         }
         existing.clone_from(&path);
     }
-    existing.canonicalize().is_ok_and(|real| real.starts_with(real_root))
+    existing.canonicalize().is_ok() && canonical_path(&existing).starts_with(real_root)
 }
