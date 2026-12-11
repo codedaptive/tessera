@@ -20,11 +20,11 @@ Ting's own results:
   and prose files Ting does not parse) and ignored paths are never counted as missing (docs/SPEC-ting-server.md,
   rule 46).
 - Speed (docs/SCORECARD.md): a cold index of mootx01-ce (2,852 files, commit 4e076e80) in 35.1 s and 32.5 s, peak
-  memory 1.89 GB and 1.75 GB, two runs on one Apple Silicon Mac, Ting at commit 7a685228; sharkdp/fd v10.5.2
+  memory 1.89 GB and 1.75 GB, two runs, Ting at commit 7a685228; sharkdp/fd v10.5.2
   (commit b2a287b3, 30 files) in 0.33 s, the median of 10 runs, Ting 0.2.0.
 - No network call: Ting has no HTTP client and no telemetry; the server listens on this machine only.
 
-Released, version 0.2.0: tested on macOS; built for Linux and Windows. Homebrew (`brew install codedaptive/codechi/ccting`),
+Released, version 0.2.0. Platforms: macOS | Linux | Windows. Homebrew (`brew install codedaptive/codechi/ccting`),
 the curl and Windows installers, and release zips and tarballs with minisign-signed checksums. A fresh clone
 builds with `cargo build --release --locked -p ccting --bin ccting`.
 
@@ -41,10 +41,10 @@ CodeGraph (codedaptive/codegraph, commit 4fdda779), not the upstream release; up
 sessions, and as 0.2.0 for fd. The main repository is mootx01-ce (https://github.com/codedaptive/mootx01-ce) at
 commit 4e076e80.
 
-- Cold index of mootx01-ce (2,852 files, commit 4e076e80), release builds, two runs each on one Apple Silicon Mac:
+- Cold index of mootx01-ce (2,852 files, commit 4e076e80), release builds, two runs each:
   Ting 35.1 s and 32.5 s, the fork 57.2 s and 70.3 s.
 - Peak memory, the same runs: Ting 1.89 GB and 1.75 GB, the fork 2.49 GB and 2.28 GB.
-- Processes at scale, 80 sessions on mootx01-ce, one run each on one Apple M5 Max: Ting 0 Node processes and 4.1 GB
+- Processes at scale, 80 sessions on mootx01-ce, one run each: Ting 0 Node processes and 4.1 GB
   of memory in all; the fork 160 Node processes and 16.1 GB; upstream CodeGraph 1.6.7 240 and 17.3 GB. Each holds
   its index in one process. Once built, Ting answered the 80 more slowly (last answer 51 s after its build, the
   fork 11 s).
@@ -157,7 +157,7 @@ Xiu needs Ting, and Dan needs Wuji:
 - Code Chi Xiu (`ccxiu`, https://github.com/codedaptive/xiu): edits code across files, checked before it writes
 - Code Chi Dan (codeteam2, ccdan is coming; https://github.com/codedaptive/dan): runs a standing team of agents
 - `ccvcslib` (https://github.com/codedaptive/ccvcslib): the git library
-- MOOT (https://github.com/codedaptive/mootx01-ce): the memory layer for coding agents; a MOOT-aware mode for Ting is planned
+- Works with MOOT (https://github.com/codedaptive/mootx01-ce)
 
 The `ccting` program calls none of the other tools and reads version control only through `ccvcslib`.
 

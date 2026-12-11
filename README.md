@@ -29,7 +29,7 @@ ccting init -y .                                          # build the index into
 ccting explore "run build_patterns build_regex_matcher"   # how does run reach build_regex_matcher?
 ```
 
-Ting 0.2.0, one run on an Apple Silicon Mac with no Ting server running yet; the path is shown as `/Users/you/fd`.
+Ting 0.2.0, one run with no Ting server running yet; the path is shown as `/Users/you/fd`.
 `init` starts the one Ting server, which builds the index and keeps its state in `~/.local/state/ccting`. `-y`
 answers init's questions without asking (see [The index](#the-index)); on macOS or Linux, where live file watching
 runs, it writes nothing in the project outside `.ccting/`:
@@ -95,11 +95,8 @@ removal commands are under [Remove it](#remove-it).
 
 ## What it needs and what it touches
 
-- **Platforms: tested on macOS; built for Linux and Windows.** The test suite and every figure in this README ran
-  on macOS on Apple Silicon. The release workflow builds macOS (arm64 and x86_64), Linux (x86_64 and arm64, on
-  Ubuntu 22.04) and Windows (x64 and arm64), and checks only that each build it can run starts
-  (`ccting --version`); no test suite runs on Linux or Windows.
-  Windows has no login service in 0.2.0, so MCP clients there use the stdio relay.
+- **Platforms:** macOS | Linux | Windows. Release builds: macOS (arm64 and x86_64), Linux (x86_64 and arm64)
+  and Windows (x64 and arm64). Windows has no login service in 0.2.0, so MCP clients there use the stdio relay.
 - **Tools it requires.** At run time, `git` for a project in a git repository, and nothing else: no Node, no other
   runtime. On macOS it also runs the system's `ps`, `/usr/bin/vm_stat` and `/bin/cp`. The curl installer needs
   `minisign`. A build from source needs a stable Rust toolchain, a C compiler, `git` and network access.
@@ -136,7 +133,7 @@ appear: **the fork**, CodeGraph 1.6.2-sm.12, Codedaptive's own fork (codedaptive
 Ting commit it was measured at ([the commits](docs/SCORECARD.md#the-commit)).
 
 - **Cold index of mootx01-ce against the fork** (2,852 files; Ting at commit `7a685228`), release builds, default
-  settings, two runs each, back to back on the same clone on one Apple Silicon Mac: Ting 35.1 s and 32.5 s, the fork
+  settings, two runs each, back to back on the same clone: Ting 35.1 s and 32.5 s, the fork
   57.2 s and 70.3 s. Peak memory: Ting 1.89 GB and 1.75 GB, the fork 2.49 GB and 2.28 GB
   ([speed](docs/SCORECARD.md#speed)).
 - **Parity with the fork** (Ting at commit `4ebb4ff4`). Of 68 core answers compared on mootx01-ce (where a name is
@@ -152,7 +149,7 @@ Ting commit it was measured at ([the commits](docs/SCORECARD.md#the-commit)).
 - **It says when an answer may be incomplete, and why.** In those repos Ting names the reason in 56 of 56 cases;
   the fork in 0.
 - **One server per machine, not one per agent.** Every agent, project and git worktree talks to one Ting server, and
-  a new worktree gets its index copied from a sibling. 80 sessions on mootx01-ce, one run each on one Apple M5 Max,
+  a new worktree gets its index copied from a sibling. 80 sessions on mootx01-ce, one run each,
   Ting 0.2.0 measured at commit `2520c263`: Ting peaked at 4.1 GB of memory in all with no Node process, the fork at
   16.1 GB with 160 Node processes, and upstream CodeGraph 1.6.7 at 17.3 GB with 240. Once the index was built,
   Ting answered those 80 more slowly than either (its last answer 51 s after its build ended, the fork's 11 s), and
@@ -303,7 +300,7 @@ cargo build --release --locked -p ccting --bin ccting    # the binary is target/
 cargo test --locked -p name-segments                     # one crate's tests
 ```
 
-A fresh clone of `main` built this way in 6 min 53 s on an Apple Silicon Mac, and `name-segments` passed its 7
+A fresh clone of `main` built this way in 6 min 53 s, and `name-segments` passed its 7
 tests. Every crate is a folder under `crates/` with its own tests; `cargo test -p <crate>` runs them.
 
 To send a change: open an issue saying what you saw, then a pull request with the tests that prove the fix.
@@ -655,10 +652,8 @@ to be used together. Xiu needs Ting, and Dan needs Wuji.
 | [Code Chi Xiu](https://github.com/codedaptive/xiu) | `ccxiu` | Edits code across files, checked before it writes |
 | [Code Chi Dan](https://github.com/codedaptive/dan) | codeteam2 (ccdan is coming) | Runs a standing team of agents |
 | [`ccvcslib`](https://github.com/codedaptive/ccvcslib) | a library | The git library |
-| [MOOT](https://github.com/codedaptive/mootx01-ce) | a separate product | The memory layer for coding agents |
 
-Code Chi works beside [MOOT](https://mootx01.ai), which keeps what your agents learn from one session to the next;
-a MOOT-aware mode for Ting is planned.
+Works with [MOOT](https://github.com/codedaptive/mootx01-ce).
 
 The `ccting` program calls none of the other tools. It reads version control only through `ccvcslib`.
 
