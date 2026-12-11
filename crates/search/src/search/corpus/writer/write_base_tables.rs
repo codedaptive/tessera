@@ -12,7 +12,8 @@ use crate::search::corpus::write_search_meta::write_search_meta;
 
 /// In one transaction on `storage` (`run_in_transaction`): every `search_docs` row becomes one `DocTier::Base` row
 /// per `(node id, file path, tokens)` of `docs`, and `search_meta` points at base `generation` with the new live
-/// corpus totals and a bumped delta generation (the caller empties the delta tier next). Returns the meta written.
+/// corpus totals, a bumped delta generation and no stamp or stamp basis (the caller empties the delta tier next).
+/// Returns the meta written.
 /// `progress` is called after every `PROGRESS_PULSE_EVERY` rows inserted.
 /// An error in the writes rolls the transaction back; a failed commit may leave the connection's transaction state
 /// unknown, so on any error the caller closes `storage`'s connection.
@@ -44,6 +45,7 @@ pub(super) fn write_base_tables(
             base_generation: generation,
             delta_generation: old.delta_generation + 1,
             store_revision: None,
+            content_basis: false,
         };
         write_search_meta(rows, &written)
     });

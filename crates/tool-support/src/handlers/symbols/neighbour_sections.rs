@@ -16,8 +16,9 @@ use ::shared::{Edge, Node};
 /// are, then per group its `definition_heading` and its neighbours inside the focus (`prefixes`, callers only), at
 /// most `limit` of them (its integer part) with a `+N more` line past it, then those outside the focus. A group with
 /// no neighbours prints `- (no callers found in the index)` or `- (no callees)`. The neighbours printed go into
-/// `shown` (`keep_shown`). Gives the listing, whether some group printed no neighbours (`bare`), and whether a group
-/// was cut at `limit`.
+/// `shown` (`keep_shown`), and the files the listing shows, as printed, go into `files`: per group its definition's
+/// file, then the files of the neighbours it printed. Gives the listing, whether some group printed no neighbours
+/// (`bare`), and whether a group was cut at `limit`.
 pub(crate) fn neighbour_sections(
     project: &IndexedProject,
     side: NeighbourSide,
@@ -26,6 +27,7 @@ pub(crate) fn neighbour_sections(
     prefixes: Option<&[String]>,
     limit: f64,
     shown: &mut (Vec<Node>, Vec<Edge>),
+    files: &mut Vec<String>,
 ) -> (String, bool, bool) {
     let take = limit.floor() as usize;
     let (word, title, no_rows) = match side {
@@ -39,13 +41,16 @@ pub(crate) fn neighbour_sections(
         let found = neighbour_nodes(project, group, side);
         lines.push(String::new());
         lines.push(definition_heading(group));
+        files.extend(group.first().map(|head| head.file_path.clone()));
         if found.nodes.is_empty() {
             lines.push(no_rows.to_string());
             bare = true;
             continue;
         }
         let (inside, outside) = split_by_focus(&found.nodes, prefixes);
+        let kept = shown.0.len();
         keep_shown(&found, &inside, &outside, take, shown);
+        files.extend(shown.0[kept..].iter().map(|node| node.file_path.clone()));
         if inside.is_empty() {
             lines.push(format!("- (no {word} found inside the focus)"));
         }

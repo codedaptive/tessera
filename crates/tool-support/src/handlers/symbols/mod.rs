@@ -1,7 +1,8 @@
 //! What the symbol tools share: definitions plus lookup notes for callers/callees/impact (`find_all_symbols`),
 //! definitions without lookup notes for node (`find_symbol_matches`), the answer lines and headings, and the
-//! callers/callees traversal, call-site locations, list annotations and answers (`neighbour_answer`, which reads
-//! its parts, `neighbour_parts`, in one state of the index: one definition's listing from
+//! callers/callees traversal, call-site locations, list annotations and answers (`neighbour_answer_noting`, which
+//! also notes the files the answer shows, and `neighbour_answer`, which keeps no such list; they read the parts,
+//! `neighbour_parts`, in one state of the index: one definition's listing from
 //! `single_definition_listing`, a section per definition from `neighbour_sections`, and the neighbours each prints
 //! from `keep_shown`), the note a callers answer without linked callers carries about failed references of the
 //! asked name (`unlinked_suffix`, `unlinked_names_note`, `unlinked_reference_sites`, `failed_reference_sites`,
@@ -21,6 +22,7 @@ mod format_node_list;
 mod keep_shown;
 pub mod line_suffix;
 pub mod neighbour_answer;
+mod neighbour_answer_noting;
 mod neighbour_nodes;
 mod neighbour_parts;
 mod neighbour_sections;
@@ -45,6 +47,7 @@ pub use format_node_list::format_node_list;
 pub(crate) use keep_shown::keep_shown;
 pub use line_suffix::line_suffix;
 pub use neighbour_answer::neighbour_answer;
+pub use neighbour_answer_noting::neighbour_answer_noting;
 pub(crate) use neighbour_nodes::neighbour_nodes;
 pub(crate) use neighbour_rows::NeighbourRows;
 pub use neighbour_side::NeighbourSide;

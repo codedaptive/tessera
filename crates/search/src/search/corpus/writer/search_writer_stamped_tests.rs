@@ -16,6 +16,8 @@ fn reads_back_the_committed_stamp_and_none_without_one() {
     assert_eq!(writer.stamped().unwrap(), None);
     writer.commit().unwrap();
     assert_eq!(writer.stamped().unwrap(), Some(8));
+    writer.stamp_content_revision(9).unwrap();
+    assert_eq!(writer.stamped().unwrap(), Some(9));
     writer.rebuild(&[node("n1", "kept", "a.ts")]).unwrap();
     assert_eq!(writer.stamped().unwrap(), None);
 }

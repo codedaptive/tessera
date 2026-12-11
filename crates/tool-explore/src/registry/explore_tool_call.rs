@@ -1,4 +1,5 @@
-//! `Tool` requires these methods together. The session entry tracks completed answers after project admission.
+//! `Tool` requires these methods together. The session entry tracks completed answers after project admission and
+//! gives each its tokens-saved estimate (`ProjectTool::call_with_saved_answer`; server spec rules 24-28).
 use super::{explore_tool::ExploreTool, handle_explore_in_session::handle_explore_in_session};
 use ::server_core::protocol::SessionCall;
 use ::server_core::protocol::Tool;
@@ -26,9 +27,8 @@ impl Tool for ExploreTool {
         session: &SessionCall<'_>,
     ) -> Result<ToolResult, String> {
         let node_listed = session.allowlist.is_listed("node");
-        self.project
-            .call_with_session_answer(call, session, |project, args, mismatch| {
-                handle_explore_in_session(project, args, mismatch, session, node_listed)
-            })
+        self.project.call_with_saved_answer(call, session, false, |project, args, mismatch, files| {
+            handle_explore_in_session(project, args, mismatch, session, node_listed, files)
+        })
     }
 }

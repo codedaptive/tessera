@@ -2,6 +2,7 @@ use ::server_core::protocol::{FreshSync, FreshSyncError};
 use ::shared::{Node, NodeKind};
 use ::tool_support::handlers::test_graph::{source_project, symbol};
 use serde_json::{json, Map, Value};
+use std::cell::RefCell;
 use std::path::Path;
 use std::sync::Mutex;
 
@@ -53,7 +54,9 @@ fn node_answer_catch_up_rows_and_stale_fallback() {
             let sync = RecordingSync { syncs: Mutex::new(0), catches_up };
             let lent_sync = Some(&sync as &dyn FreshSync).filter(|_| lent);
 
-            let result = node_answer(&project.open(), &args(call.clone()), None, lent_sync);
+            let files = RefCell::default();
+
+            let result = node_answer(&project.open(), &args(call.clone()), None, lent_sync, &files);
 
             let text = &result.content[0].text;
             assert!(!result.is_error, "{mode} {name}: {text}");
@@ -62,6 +65,7 @@ fn node_answer_catch_up_rows_and_stale_fallback() {
             assert!(!text.contains("edited_marker"), "{mode} {name}: {text}");
             assert_eq!(text.contains("\n\nStale: src/a.rs\nIndex: "), stale, "{mode} {name}: {text}");
             assert_eq!(text.contains("Stale:"), stale, "{mode} {name}: {text}");
+            assert_eq!(files.into_inner(), ["src/a.rs"], "{mode} {name}: files noted");
         }
     }
 }

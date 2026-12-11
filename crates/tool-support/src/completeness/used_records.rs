@@ -7,7 +7,7 @@ use ::shared::FileRecord;
 use crate::project::IndexedProject;
 
 /// The records (`file_by_path`, through the graph's store) of the distinct `paths`, first seen first, for the stale
-/// test of rule 53. Called inside the answer's one-state read, so the records are that state's. A path with no record
+/// test of rule 53 and, for search (its read through `answer_noting_in_one_state` notes them) and node (`settled_files`), the files the tokens-saved baseline starts from (rule 25); callers and callees also read through `answer_noting_in_one_state` but note the files their answer shows instead. Called inside the answer's one-state read, so the records are that state's. A path with no record
 /// is left out; a failed read goes to the graph's error slot (`record_error`), which the answer reports as its
 /// failure, and is left out.
 pub fn used_records<'a>(project: &IndexedProject, paths: impl IntoIterator<Item = &'a str>) -> Vec<FileRecord> {

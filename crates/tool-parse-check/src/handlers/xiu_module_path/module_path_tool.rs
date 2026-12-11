@@ -4,8 +4,8 @@
 
 use ::tool_support::registry::ProjectTool;
 
-/// Serves `handle_module_path` through project admission. A session call lends no fresh-sync handle to the answer:
-/// it reads `mod` declarations from disk, not a file's indexed rows.
+/// Serves `handle_module_path` through project admission. A session call lends its fresh-sync handle to
+/// `answer_module_path`, so a stale file is caught up before it is answered.
 pub struct ModulePathTool {
     pub project: ProjectTool,
 }

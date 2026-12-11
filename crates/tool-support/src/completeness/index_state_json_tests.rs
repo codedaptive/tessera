@@ -17,27 +17,27 @@ fn the_index_state_array_names_each_layers_folder_revision_and_writes_top_first(
         ("no layers", vec![], "[]"),
         (
             "one layer",
-            vec![state("/repo/.tessera/tessera.db", Some("abc123"), 4)],
+            vec![state("/repo/.ccting/ccting.db", Some("abc123"), 4)],
             r#"[{"folder":"/repo","revision":"abc123","writes":4}]"#,
         ),
         (
             "no revision recorded",
-            vec![state("/repo/.tessera/tessera.db", None, 0)],
+            vec![state("/repo/.ccting/ccting.db", None, 0)],
             r#"[{"folder":"/repo","revision":null,"writes":0}]"#,
         ),
         (
             "empty revision",
-            vec![state("/repo/.tessera/tessera.db", Some(""), 2)],
+            vec![state("/repo/.ccting/ccting.db", Some(""), 2)],
             r#"[{"folder":"/repo","revision":null,"writes":2}]"#,
         ),
         (
             "no grandparent",
-            vec![state("/tessera.db", Some("r"), 1)],
+            vec![state("/ccting.db", Some("r"), 1)],
             r#"[{"folder":"/","revision":"r","writes":1}]"#,
         ),
         (
             "two layers",
-            vec![state("/wt/.tessera/tessera.db", Some("top"), 3), state("/main/.tessera/tessera.db", Some("base"), 7)],
+            vec![state("/wt/.ccting/ccting.db", Some("top"), 3), state("/main/.ccting/ccting.db", Some("base"), 7)],
             r#"[{"folder":"/wt","revision":"top","writes":3},{"folder":"/main","revision":"base","writes":7}]"#,
         ),
     ];

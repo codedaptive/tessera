@@ -13,7 +13,11 @@ pub(super) struct SearchMeta {
     pub(super) base_generation: i64,
     /// Bumped by every commit and every rebuild: a reader whose generation differs reloads the delta tier.
     pub(super) delta_generation: i64,
-    /// The store revision (`Store::revision`) the writer last said this sidecar matches (`SearchWriter::stamp`);
-    /// `None` when it never said, after a rebuild, and in a format-1 sidecar, which has no such column.
+    /// The store counter the writer last said this sidecar matches; `None` when it never said, after a rebuild, and in
+    /// a format-1 sidecar, which has no such column. Which counter it was taken from is `content_basis`.
     pub(super) store_revision: Option<u64>,
+    /// True only when `store_revision` was written by `SearchWriter::stamp_content_revision`, so it is a
+    /// `Store::content_revision` value (column `stamp_basis` = 1). False after `SearchWriter::stamp`, after a rebuild,
+    /// and in a sidecar older than format 4, which has no such column: no basis named.
+    pub(super) content_basis: bool,
 }

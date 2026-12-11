@@ -131,22 +131,16 @@ fn zut_a_borrowed_index_gets_the_verbose_warning_quoted_under_the_heading() {
         index_root: PathBuf::from("/repo/main"),
     };
     let text = render_status(&facts(), Some(&mismatch));
-    // The warning sentence is repo-state's text; it accepts either product name until the rename batch publishes.
-    let expected_head = |product: &str| {
-        format!(
-            "**Ting Status**\n\
-            \n\
-            > ⚠ This {product} index belongs to a different git working tree.\n\
-            >   Running in: /repo/wt\n\
-            >   Index from: /repo/main\n\
-            > Results reflect that tree's code (often a different branch), not this worktree — symbols changed only \
-            here are missing. Run \"{PROGRAM_NAME} init -i\" in this worktree for a worktree-local index.\n\
-            \n\
-            **Files indexed:** 3\n"
-        )
-    };
-    assert!(
-        text.starts_with(&expected_head("Ting")) || text.starts_with(&expected_head("CodeGraph")),
-        "{text}"
+    let expected_head = format!(
+        "**Ting Status**\n\
+        \n\
+        > ⚠ This Ting index belongs to a different git working tree.\n\
+        >   Running in: /repo/wt\n\
+        >   Index from: /repo/main\n\
+        > Results reflect that tree's code (often a different branch), not this worktree — symbols changed only \
+        here are missing. Run \"{PROGRAM_NAME} init -i\" in this worktree for a worktree-local index.\n\
+        \n\
+        **Files indexed:** 3\n"
     );
+    assert!(text.starts_with(&expected_head), "{text}");
 }

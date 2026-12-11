@@ -31,6 +31,7 @@ fn rit_a_rebuild_writes_a_base_the_tables_and_the_totals() {
             base_generation: 1,
             delta_generation: 1,
             store_revision: None,
+            content_basis: false,
         })
     );
     let base = dir.join("ccting-search-base-1.db");

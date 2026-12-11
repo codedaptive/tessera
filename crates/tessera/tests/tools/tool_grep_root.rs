@@ -17,7 +17,6 @@ use ::index::index_repo;
 use ::index::IndexOptions;
 use ::tool_support::project::open_indexed_project;
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 use ::search::search::corpus::SearchWriter;
 
 fn index(root: &Path) {
@@ -85,7 +84,7 @@ fn rit_nested_subproject_uses_nearest_index_in_bare_and_session_calls() {
             projects,
         };
         let registry = tool_registry();
-        let tool = registry.get(&served_name("grep")).expect("grep registered");
+        let tool = registry.get("grep").expect("grep registered");
         let slot = Mutex::new(None);
         let allowlist = ToolAllowlist::default();
         let result = match builder {

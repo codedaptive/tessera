@@ -1,10 +1,10 @@
 //! `Completeness::is_complete`.
 
-use super::Completeness;
+use super::{Completeness, ReasonKind};
 
 impl Completeness {
-    /// True when no reason applies (SPEC-codegraph-server rule 45).
+    /// True when no reason applies (SPEC-ting-server rule 45); the informational `DataFiles` count is not a reason.
     pub fn is_complete(&self) -> bool {
-        self.reasons.is_empty()
+        self.reasons.iter().all(|reason| reason.kind == ReasonKind::DataFiles)
     }
 }

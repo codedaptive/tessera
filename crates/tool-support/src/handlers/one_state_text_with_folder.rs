@@ -7,15 +7,15 @@ use ::store::StateRead;
 use super::one_state_answer::OneStateAnswer;
 use super::xiu::RevisionMove;
 use crate::completeness::{
-    completeness_line, index_state_line, reason_details, stale_block, state_completeness, unsettled_completeness,
-    ReasonKind,
+    completeness_line, index_state_line, reason_details, stale_block, state_completeness,
+    unsettled_state_completeness, ReasonKind,
 };
 use crate::text::truncate_output;
 
 /// What cut the body short, as the `cut-short` reason names it: `truncate_output`'s cap.
 const OUTPUT_CAP: &str = "the 15,000-unit output cap";
 
-/// The text answer of a one-state read (SPEC-codegraph-server rules 45, 53, 54, 55 and 56). A `Failed` answer is
+/// The text answer of a one-state read (SPEC-ting-server rules 45, 53, 54, 55 and 56). A `Failed` answer is
 /// returned as it is. An `Answer` ends with its `tail`, then, after a blank line, one line each: its completeness
 /// line, when it has one; a `Stale:` line for each of the used files that differ on disk and, when the folder's
 /// revision moved, each file that differs since the recorded revision (`stale_block`), with or without a completeness
@@ -29,8 +29,9 @@ const OUTPUT_CAP: &str = "the 15,000-unit output cap";
 /// completeness also gets the `cut-short` reason "cut short by the 15,000-unit output cap" (rule 46), added after
 /// `add_state`'s and printed where `completeness_line` sorts it (rule 46's order). Guidance in place of entries (an
 /// `Answer` with an empty `body`, as `stale_layer_answer` gives) ends the same way, its `Folder:` line included. An
-/// `Unsettled` read has no rows: `unsettled_completeness`'s line, then, when `moved` is given, the `Folder:` line, then
-/// the `Index:` lines of the last states seen (with no `moved`, `unsettled_text`'s answer, byte for byte).
+/// `Unsettled` read has no rows: `unsettled_state_completeness`'s line (`cut-short`, and `incomplete-index` when a
+/// last state seen is not complete), then, when `moved` is given, the `Folder:` line, then the `Index:` lines of the
+/// last states seen (with no `moved`, `unsettled_text`'s answer, byte for byte).
 pub fn one_state_text_with_folder(
     outcome: StateRead<OneStateAnswer>,
     stale: &[String],
@@ -58,7 +59,7 @@ pub fn one_state_text_with_folder(
         }
         StateRead::Unsettled { states } => ToolResult::text(format!(
             "{}\n{}{}",
-            completeness_line(&unsettled_completeness()),
+            completeness_line(&unsettled_state_completeness(&states)),
             folder_line(moved),
             index_state_line(&states)
         )),

@@ -18,7 +18,7 @@ use crate::handlers::OneStateAnswer;
 use crate::project::IndexedProject;
 use serde_json::{Map, Value};
 
-/// The fork's callers/callees answer for `symbol` (src/mcp/tools.ts, 4fdda779), as `neighbour_answer` runs it inside
+/// The fork's callers/callees answer for `symbol` (src/mcp/tools.ts, 4fdda779), as `neighbour_answer_noting` runs it inside
 /// one state of the index. Optional definition `file`, limit default 20 clamped to 1..=100. Slices use its integer
 /// part; notices retain the numeric value. Callers show call sites then partition by focus; callees show declarations
 /// and ignore focus. Both mark recursion. One definition gets `single_definition_listing`, several a section each
@@ -31,12 +31,16 @@ use serde_json::{Map, Value};
 /// for a found symbol carries `callers_completeness` over the callers it prints, a callers answer for a symbol not
 /// found carries `not_found_completeness`, and callees carry none of their own. Used files (rule 53): a found symbol's answer
 /// carries the records (`used_records`) of the definitions' files then the shown neighbours' files; a symbol not
-/// found uses no files.
+/// found uses no files. Shown files go into `files` (`neighbour_answer_noting` keeps the printed ones for the tokens-saved baseline, rule 25), in the order the answer
+/// shows them: with one definition the files of the neighbours it prints (the definition is not shown); with several,
+/// per section the definition's file then its printed neighbours' files (`neighbour_sections`); none for a symbol not
+/// found.
 pub(crate) fn neighbour_parts(
     project: &IndexedProject,
     args: &Map<String, Value>,
     side: NeighbourSide,
     symbol: &str,
+    files: &mut Vec<String>,
 ) -> OneStateAnswer {
     let limit = clamped_number(args, "limit", 20.0, 1.0, 100.0);
     let file = args.get("file").and_then(Value::as_str);
@@ -67,12 +71,15 @@ pub(crate) fn neighbour_parts(
     let mut shown: (Vec<Node>, Vec<Edge>) = (Vec::new(), Vec::new());
     let (body, tail, cut_short) = if let [group] = grouped.groups.as_slice() {
         let narrowed = file.is_some_and(|f| !f.is_empty()) && !grouped.filtered_out;
-        single_definition_listing(
+        let listing = single_definition_listing(
             project, side, symbol, group, &matches, narrowed, &filter_note, prefixes.as_deref(), limit, &mut shown,
-        )
+        );
+        files.extend(shown.0.iter().map(|node| node.file_path.clone()));
+        listing
     } else {
-        let (sections, bare, cut_short) =
-            neighbour_sections(project, side, symbol, &grouped.groups, prefixes.as_deref(), limit, &mut shown);
+        let (sections, bare, cut_short) = neighbour_sections(
+            project, side, symbol, &grouped.groups, prefixes.as_deref(), limit, &mut shown, files,
+        );
         (format!("{sections}{filter_note}"), unlinked_suffix(project, side, bare, &matches.nodes), cut_short)
     };
     let definitions: Vec<&Node> = grouped.groups.iter().flatten().collect();

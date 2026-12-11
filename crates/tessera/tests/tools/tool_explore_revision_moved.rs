@@ -7,7 +7,6 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::json;
 use ::cli::registry::tool_registry;
-use crate::served_name::served_name;
 use ::index::{index_repo, sync_repo, IndexOptions, NoSearchSink};
 use ::repo_state::GitVcs;
 use ::search::search::corpus::SearchWriter;
@@ -115,7 +114,7 @@ fn run_case(case: &str) {
     let allowlist = ToolAllowlist::default();
     let session = SessionCall::new(&slot, true, &allowlist).with_fresh_sync(&sync);
     let registry = tool_registry();
-    let tool = registry.get(&served_name("explore")).unwrap();
+    let tool = registry.get("explore").unwrap();
     let result = if matches!(case, "cannot-wait" | "checkout-deleted" | "worktree-deleted" | "layered") {
         tool.call(&call)
     } else {

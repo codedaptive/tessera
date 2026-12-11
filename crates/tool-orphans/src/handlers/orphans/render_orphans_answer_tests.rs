@@ -8,7 +8,7 @@ fn state(db: &str, revision: Option<&str>, writes: u64, completion: IndexComplet
 }
 
 fn complete() -> Vec<LayerState> {
-    vec![state("/repo/.tessera/tessera.db", Some("rev"), 2, IndexCompletion::Complete)]
+    vec![state("/repo/.ccting/ccting.db", Some("rev"), 2, IndexCompletion::Complete)]
 }
 
 fn report(json: bool) -> OrphansAnswer {
@@ -52,7 +52,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             "read guidance as json, an unfinished layer",
             StateRead::Read {
                 value: read_guidance(),
-                states: vec![state("/repo/.tessera/tessera.db", None, 0, IndexCompletion::Unrecorded)],
+                states: vec![state("/repo/.ccting/ccting.db", None, 0, IndexCompletion::Unrecorded)],
             },
             vec![],
             true,
@@ -70,8 +70,8 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             StateRead::Read {
                 value: read_guidance(),
                 states: vec![
-                    state("/top/.tessera/tessera.db", Some("top"), 3, IndexCompletion::Complete),
-                    state("/base/.tessera/tessera.db", None, 7, IndexCompletion::Complete),
+                    state("/top/.ccting/ccting.db", Some("top"), 3, IndexCompletion::Complete),
+                    state("/base/.ccting/ccting.db", None, 7, IndexCompletion::Complete),
                 ],
             },
             vec!["src/a.rs".into()],
@@ -103,7 +103,7 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             "unfinished layer and a stale file",
             StateRead::Read {
                 value: report(false),
-                states: vec![state("/repo/.tessera/tessera.db", None, 0, IndexCompletion::Unrecorded)],
+                states: vec![state("/repo/.ccting/ccting.db", None, 0, IndexCompletion::Unrecorded)],
             },
             vec!["src/a.rs".into()],
             false,
@@ -114,8 +114,8 @@ fn render_orphans_answer_ends_a_report_with_its_state() {
             StateRead::Read {
                 value: report(true),
                 states: vec![
-                    state("/top/.tessera/tessera.db", Some("top"), 3, IndexCompletion::Complete),
-                    state("/base/.tessera/tessera.db", None, 7, IndexCompletion::Complete),
+                    state("/top/.ccting/ccting.db", Some("top"), 3, IndexCompletion::Complete),
+                    state("/base/.ccting/ccting.db", None, 7, IndexCompletion::Complete),
                 ],
             },
             vec![],

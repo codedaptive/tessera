@@ -9,7 +9,7 @@ pub fn changed_definition() -> Value {
         "description": concat!(
             "Re-reads the accepted files into the index now, so the next answer about each reflects the file on disk. ",
             "Answers which paths it accepted, which it refused and why in plain words, and how many files changed. ",
-            "A path outside the project, or one Tessera does not index, is refused."
+            "A path outside the project, or one Ting does not index, is refused."
         ),
         "inputSchema": {
             "type": "object",

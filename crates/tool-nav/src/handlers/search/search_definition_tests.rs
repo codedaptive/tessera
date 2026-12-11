@@ -1,4 +1,5 @@
 use super::search_definition::search_definition;
+use ::tool_support::tokens_saved::TOKENS_SAVED_HELP;
 
 #[test]
 fn is_the_forks_definition_with_the_session_scope_override() {
@@ -17,4 +18,6 @@ fn is_the_forks_definition_with_the_session_scope_override() {
     );
     assert_eq!(properties["kind"]["enum"][4], "type");
     assert_eq!(definition["annotations"]["readOnlyHint"], true);
+    let description = definition["description"].as_str().unwrap();
+    assert!(description.contains(TOKENS_SAVED_HELP), "{description}");
 }

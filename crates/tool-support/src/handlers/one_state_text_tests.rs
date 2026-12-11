@@ -6,7 +6,7 @@ use crate::completeness::Completeness;
 
 fn state(revision: Option<&str>, writes: u64, completion: IndexCompletion) -> LayerState {
     LayerState {
-        layer: LayerId::new("/repo/.tessera/tessera.db"),
+        layer: LayerId::new("/repo/.ccting/ccting.db"),
         recorded_revision: revision.map(str::to_string),
         writes,
         completion,

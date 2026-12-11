@@ -55,6 +55,7 @@ fn zit_changed_meta_rejects_batch_and_keeps_nothing() {
     let other = sidecar_storage(&writer.sidecar, 1.0).unwrap();
     write_search_meta(Storage::row_store(&other).as_ref(), &SearchMeta {
         documents: 2, total_tokens: 5, base_generation: 1, delta_generation: 1, store_revision: None,
+        content_basis: false,
     }).unwrap();
     let error = writer.commit().unwrap_err();
     assert!(error.contains("changed under the batch"), "{error}");

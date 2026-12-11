@@ -4,7 +4,7 @@ use std::time::Duration;
 use ::graph::graph::reader::GraphReader;
 use ::index::IndexOptions;
 use ::shared::test_support::TempDir;
-use ::store::location::{database_path_in, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{database_path_in, DEFAULT_INDEX_DIR};
 use ::tool_support::project::{open_indexed_project_in, with_indexed_project, IndexedProject};
 
 pub(super) const NAME: &str = "alt-data";
@@ -34,7 +34,7 @@ fn zit_open_in_selects_index_and_its_search_sidecar() {
     }
     build(&root.path, None, "pub fn alpha() {}\n");
     for (folder, present, absent, dir) in [
-        (None, "alpha", "beta", DEFAULT_CODEGRAPH_DIR),
+        (None, "alpha", "beta", DEFAULT_INDEX_DIR),
         (Some(NAME), "beta", "alpha", NAME),
     ] {
         let project = IndexedProject::open_in(&root.path, folder).unwrap();

@@ -9,7 +9,7 @@ use super::one_state_answer::OneStateAnswer;
 use super::xiu::RevisionMove;
 use crate::completeness::{completeness_json, index_state_json, state_completeness, unsettled_json};
 
-/// The JSON answer of a one-state read (SPEC-codegraph-server rules 45, 53, 54, 55 and 56), the sibling of
+/// The JSON answer of a one-state read (SPEC-ting-server rules 45, 53, 54, 55 and 56), the sibling of
 /// `one_state_text_with_folder`. A `Failed` answer is returned as it is. An `Answer` with an empty `body` is
 /// guidance: its `tail` becomes the object `{"message": tail}`, which then gets the keys every other body gets, with
 /// nothing after it. Any other `body` is a pretty-printed JSON object, never cut: before its last `}` it gets
@@ -18,7 +18,7 @@ use crate::completeness::{completeness_json, index_state_json, state_completenes
 /// kept after it. An answer with a completeness gets it with `add_state`'s `incomplete-index` and `stale` reasons. An
 /// answer with none gets `state_completeness`'s object, the `incomplete-index` reason alone, when a state it was read
 /// from is not complete, and no `completeness` when every state is. An `Unsettled` read has no rows: `unsettled_json`
-/// of the last states seen, then, when `moved` is given, `folderRevision` after its `indexState` (with no `moved`,
+/// of the last states seen (`cut-short`, and `incomplete-index` when one of them is not complete), then, when `moved` is given, `folderRevision` after its `indexState` (with no `moved`,
 /// `unsettled_json`'s answer, byte for byte).
 pub fn one_state_json_with_folder(
     outcome: StateRead<OneStateAnswer>,

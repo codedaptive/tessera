@@ -39,6 +39,17 @@ fn outside_a_batch_the_stamp_is_written_at_once_and_moves_no_generation() {
 }
 
 #[test]
+fn a_stamp_after_a_content_revision_stamp_clears_the_marker() {
+    let (_dir, mut writer) = rebuilt("stamp-clears-marker");
+    writer.stamp_content_revision(41).unwrap();
+    writer.stamp(42).unwrap();
+    let meta = meta_of(&writer.sidecar).unwrap();
+    assert_eq!((meta.store_revision, meta.content_basis), (Some(42), false));
+    assert_eq!(writer.stamped().unwrap(), Some(42));
+    assert_eq!(writer.stamped_content_revision().unwrap(), None);
+}
+
+#[test]
 fn inside_a_batch_the_stamp_is_written_by_commit_and_dropped_with_the_batch() {
     let (_dir, mut writer) = rebuilt("stamp-batch");
     writer.stamp(1).unwrap();

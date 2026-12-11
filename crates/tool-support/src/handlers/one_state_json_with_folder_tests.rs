@@ -14,7 +14,7 @@ fn read() -> StateRead<OneStateAnswer> {
             used: Vec::new(),
         },
         states: vec![LayerState {
-            layer: LayerId::new("/repo/.tessera/tessera.db"),
+            layer: LayerId::new("/repo/.ccting/ccting.db"),
             recorded_revision: Some("pin".to_string()),
             writes: 1,
             completion: IndexCompletion::Complete,
