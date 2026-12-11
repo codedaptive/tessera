@@ -29,8 +29,10 @@ ccting init -y .                                          # build the index into
 ccting explore "run build_patterns build_regex_matcher"   # how does run reach build_regex_matcher?
 ```
 
-Ting 0.2.0 (`0.2.0 (611f26421e07)`), one run on an Apple Silicon Mac with no Ting server running yet; the path is
-shown as `/Users/you/fd`:
+Ting 0.2.0, one run on an Apple Silicon Mac with no Ting server running yet; the path is shown as `/Users/you/fd`.
+`init` starts the one Ting server, which builds the index and keeps its state in `~/.local/state/ccting`. `-y`
+answers init's questions without asking (see [The index](#the-index)); on macOS or Linux, where live file watching
+runs, it writes nothing in the project outside `.ccting/`:
 
 ```text
 $ ccting init -y .
@@ -75,7 +77,7 @@ Found 44 symbols across 4 files.
 
 The answer goes on with the line-numbered source of `src/patterns.rs`, `src/main.rs`, `src/walk.rs` and
 `src/filter/owner.rs`, 353 lines in all, and ends with `Index: b2a287b3993768e0ec52f0852916917f23fb2a38 write 1`:
-the commit and the index write it was read from. `[name only]` marks an edge bound by name alone (`ccting suspects`
+fd's commit and the index write it was read from. `[name only]` marks an edge bound by name alone (`ccting suspects`
 lists them). The 3.5 s is that one run; the scorecard's 10 timed cold runs of the same repository have a median of
 0.33 s ([scorecard](docs/SCORECARD.md#processes-at-scale)).
 
@@ -93,9 +95,10 @@ removal commands are under [Remove it](#remove-it).
 
 ## What it needs and what it touches
 
-- **Platforms tested.** The test suite and every figure in this README ran on macOS on Apple Silicon. The release
-  workflow builds macOS (arm64 and x86_64), Linux (x86_64 and arm64, on Ubuntu 22.04) and Windows (x64 and arm64),
-  and checks only that each build it can run starts (`ccting --version`); no test suite runs on Linux or Windows.
+- **Platforms: tested on macOS; built for Linux and Windows.** The test suite and every figure in this README ran
+  on macOS on Apple Silicon. The release workflow builds macOS (arm64 and x86_64), Linux (x86_64 and arm64, on
+  Ubuntu 22.04) and Windows (x64 and arm64), and checks only that each build it can run starts
+  (`ccting --version`); no test suite runs on Linux or Windows.
   Windows has no login service in 0.2.0, so MCP clients there use the stdio relay.
 - **Tools it requires.** At run time, `git` for a project in a git repository, and nothing else: no Node, no other
   runtime. On macOS it also runs the system's `ps`, `/usr/bin/vm_stat` and `/bin/cp`. The curl installer needs
@@ -106,9 +109,10 @@ removal commands are under [Remove it](#remove-it).
   - The server's state folder, `~/.local/state/ccting` (`$XDG_STATE_HOME/ccting` when that is set, or the absolute
     path in `CCTING_STATE_DIR`). When that folder's path is too long for a Unix socket, the socket goes in the
     system temp folder as `ccting-server-<hash>.sock`.
-  - Git hooks, only when you agree: `ccting init` can add a sync block to `post-commit`, `post-merge` and
-    `post-checkout` where live file watching is not available.
-  - `ccting install`, only when you run it: `~/.local/bin/ccting` (not for a binary under `/opt/homebrew` or `/usr/local`), a skill file and an
+  - Git hooks, only where live file watching is off (`CCTING_NO_WATCH=1`, or WSL with the project on a `/mnt/`
+    Windows drive): `ccting init` then offers to add a sync block to `post-commit`, `post-merge` and
+    `post-checkout`, and `init -y` adds it without asking.
+  - `ccting install`, only when you run it: `~/.local/bin/ccting` (not for a binary under `/opt/homebrew`, `/usr/local` or `/home/linuxbrew/.linuxbrew`), a skill file and an
     MCP entry for each agent harness you pick (listed under [Wire it into your agents](#wire-it-into-your-agents)),
     and on macOS or Linux a login service: `~/Library/LaunchAgents/com.codedaptive.ccting.plist` or
     `~/.config/systemd/user/ccting.service`.
@@ -116,9 +120,8 @@ removal commands are under [Remove it](#remove-it).
     the Windows installer `%LOCALAPPDATA%\ccting\bin` and your user `PATH`.
 - **Network use.** The server listens on this machine only: a Unix socket in its state folder, readable by its owner
   only, and MCP over HTTP on `127.0.0.1` at the port in `<state>/http-port`. It refuses a request whose `Host` or
-  `Origin` names another host. One step reaches out: the daily maintenance runs `git ls-remote --tags origin` in
-  the Moot Kit checkouts recorded when the binary was built; on a machine without them that step records a failure.
-  The program has no HTTP client and no telemetry. The installers download from GitHub.
+  `Origin` names another host. Ting makes no network call: it has no HTTP client and no telemetry, and the git
+  commands it runs read the local repository. The installers download from GitHub.
 - **Local records it keeps,** all in the state folder: the server's `server.pid`, `server.log` and `http-port`; the
   index builder's `builder.pid`, `builder.log` and build queue (`ccting-builder-queue.db`); the projects the server
   knows (`projects/`); a record of each daily maintenance window (`maintenance.jsonl`); and install's record of what
@@ -126,45 +129,43 @@ removal commands are under [Remove it](#remove-it).
 
 ## Why try it
 
-Every figure is from [`docs/SCORECARD.md`](docs/SCORECARD.md). The main repository is mootx01-ce
-([codedaptive/mootx01-ce](https://github.com/codedaptive/mootx01-ce)) at commit `4e076e80`. The CodeGraph compared
-is CodeGraph 1.6.2-sm.12, Codedaptive's own fork of CodeGraph (codedaptive/codegraph, commit `4fdda779`), not the
-upstream release; upstream CodeGraph 1.6.7 (`1dd70eb2`) is in the 80-session and small-repository rows. Ting was
-measured at commit `7a685228` for speed, at `4ebb4ff4` (version 0.1.0) for parity and correct answers, and as
-0.2.0 (`2520c263` for the 80 sessions) for the rest ([the commits](docs/SCORECARD.md#the-commit)).
+Every figure is from [`docs/SCORECARD.md`](docs/SCORECARD.md), and each names what it compares. Two CodeGraphs
+appear: **the fork**, CodeGraph 1.6.2-sm.12, Codedaptive's own fork (codedaptive/codegraph, commit `4fdda779`), and
+**upstream** CodeGraph 1.6.7 (colbymchenry/codegraph, commit `1dd70eb2`). The main repository is mootx01-ce
+([codedaptive/mootx01-ce](https://github.com/codedaptive/mootx01-ce)) at commit `4e076e80`. Each bullet names the
+Ting commit it was measured at ([the commits](docs/SCORECARD.md#the-commit)).
 
-- **Cold index of mootx01-ce** (2,852 files), release builds, default settings, two runs each, back to back on the
-  same clone on one Apple Silicon Mac: Ting 35.1 s and 32.5 s, the CodeGraph fork 57.2 s and 70.3 s. Peak memory:
-  Ting 1.89 GB and 1.75 GB, the fork 2.49 GB and 2.28 GB ([speed](docs/SCORECARD.md#speed)).
-- **Parity with the fork.** Of 68 core answers compared on mootx01-ce (where a name is defined, what calls it, what
-  it calls, what a change reaches), 0 differ, 3 are known differences and 25 are reported but not judged because
-  their output text is not compared; the 3 are the `files` listing of QueueKit in its flat, grouped and JSON forms,
-  where a kernel difference gives Ting only the first enum member of a Swift `case a, b` (87 symbols in `Job.swift`,
-  the fork 100) ([parity](docs/SCORECARD.md#parity)).
-- **Correct answers on hard code.** On 12 example repos of ambiguous names, dynamic dispatch, generated code and
-  incomplete checkouts, labelled by hand before either tool ran: Ting finds 88 of 110 callers, 60 of 77 callees and
-  161 of 225 reach entries; the fork finds 81, 54 and 144. Counting definitions, callers, callees and reach entries
-  together, 32 labelled edges are right in Ting and wrong in the fork, and 3 the other way round
-  ([correct answers](docs/SCORECARD.md#correct-answers)).
+- **Cold index of mootx01-ce against the fork** (2,852 files; Ting at commit `7a685228`), release builds, default
+  settings, two runs each, back to back on the same clone on one Apple Silicon Mac: Ting 35.1 s and 32.5 s, the fork
+  57.2 s and 70.3 s. Peak memory: Ting 1.89 GB and 1.75 GB, the fork 2.49 GB and 2.28 GB
+  ([speed](docs/SCORECARD.md#speed)).
+- **Parity with the fork** (Ting at commit `4ebb4ff4`). Of 68 core answers compared on mootx01-ce (where a name is
+  defined, what calls it, what it calls, what a change reaches), 0 differ, 3 are known differences and 25 are
+  reported but not judged because their output text is not compared; the 3 are the `files` listing of QueueKit in
+  its flat, grouped and JSON forms, where a kernel difference gives Ting only the first enum member of a Swift
+  `case a, b` (87 symbols in `Job.swift`, the fork 100) ([parity](docs/SCORECARD.md#parity)).
+- **Correct answers on hard code, against the fork** (Ting at commit `4ebb4ff4`). On 12 example repos of ambiguous
+  names, dynamic dispatch, generated code and incomplete checkouts, labelled by hand before either tool ran: Ting
+  finds 88 of 110 callers, 60 of 77 callees and 161 of 225 reach entries; the fork finds 81, 54 and 144. Counting
+  definitions, callers, callees and reach entries together, 32 labelled edges are right in Ting and wrong in the
+  fork, and 3 the other way round ([correct answers](docs/SCORECARD.md#correct-answers)).
 - **It says when an answer may be incomplete, and why.** In those repos Ting names the reason in 56 of 56 cases;
   the fork in 0.
 - **One server per machine, not one per agent.** Every agent, project and git worktree talks to one Ting server, and
-  a new worktree gets its index copied from a sibling. 80 sessions on mootx01-ce, one run each on one Apple M5 Max:
-  Ting peaked at 4.1 GB of memory in all with no Node process, the fork at 16.1 GB with 160 Node processes, and
-  upstream CodeGraph 1.6.7 at 17.3 GB with 240. Once the index was built, Ting answered those 80 more slowly than
-  either (its last answer 51 s after its build ended, the fork's 11 s), and upstream built that index faster (13.7 s
-  against 15.3 s) ([processes at scale](docs/SCORECARD.md#processes-at-scale)).
-- **Against upstream CodeGraph 1.6.7 on a small repo.** sharkdp/fd at v10.5.2 (30 files), 10 alternating cold runs
-  each, medians: Ting 0.33 s against 0.585 s, with 0.31 s of CPU against 0.90 s and a peak of 98 MB of memory
-  against 295 MB.
+  a new worktree gets its index copied from a sibling. 80 sessions on mootx01-ce, one run each on one Apple M5 Max,
+  Ting 0.2.0 measured at commit `2520c263`: Ting peaked at 4.1 GB of memory in all with no Node process, the fork at
+  16.1 GB with 160 Node processes, and upstream CodeGraph 1.6.7 at 17.3 GB with 240. Once the index was built,
+  Ting answered those 80 more slowly than either (its last answer 51 s after its build ended, the fork's 11 s), and
+  upstream built that index faster (13.7 s against 15.3 s) ([processes at scale](docs/SCORECARD.md#processes-at-scale)).
+- **Against upstream CodeGraph 1.6.7 on a small repo.** sharkdp/fd at v10.5.2 (commit `b2a287b3`, 30 files), Ting
+  0.2.0, 10 alternating cold runs each, medians: Ting 0.33 s against 0.585 s, with 0.31 s of CPU against 0.90 s and
+  a peak of 98 MB of memory against 295 MB.
 - **One native program.** No Node, no runtime to install. The same answers come as MCP tools
   (`mcp__ccting__*`) for agents and as commands (`ccting callers`, `ccting impact`, `ccting affected`) for people
   and scripts, in a terminal or as JSON.
 
-Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents. Ting works beside
-[MOOT](https://mootx01.ai), the memory layer for coding agents: MOOT keeps what your agents learn from one session to
-the next. A MOOT-aware mode, in which Ting files the questions agents ask and what they read instead in MOOT so a
-team can see its trends, is coming.
+Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents
+([How it fits Code Chi](#how-it-fits-code-chi)).
 
 ## Get it
 
@@ -189,7 +190,7 @@ The script picks the build for your OS and architecture, checks its SHA-256 sum 
 
 | Variable | Effect |
 |---|---|
-| `CCTING_VERSION` | Release tag to install, for example `v0.1.0` (default: the latest release) |
+| `CCTING_VERSION` | Release tag to install, for example `v0.2.0` (default: the latest release) |
 | `CCTING_INSTALL_DIR` | Where the binary goes (default `~/.ccting/bin`) |
 | `CCTING_BIN_DIR` | Where the link goes (default `~/.local/bin`) |
 
@@ -207,7 +208,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 It verifies `checksums.txt` and its signature, installs into `%LOCALAPPDATA%\ccting\bin` and adds that folder to your
-user `PATH`. Or take the zip by hand: `ccting-v0.1.0-windows-x64.zip` (or `-arm64`) from the
+user `PATH`. Or take the zip by hand: `ccting-v0.2.0-windows-x64.zip` (or `-arm64`) from the
 [releases page](https://github.com/codedaptive/ting/releases) holds `ccting.exe`; check it as below and put it on
 your `PATH`.
 
@@ -262,16 +263,16 @@ Callers of "build_regex_matcher" (1):
 function build_regex_matcher (rust) — src/patterns.rs:145
 function    build_patterns
   src/patterns.rs:99
-
-May be missing edges: 24 files not in the index
-Index: b2a287b3993768e0ec52f0852916917f23fb2a38 write 1
 ```
 
-Every answer ends with `Index:`, the commit and index write it was read from. A `callers`, `impact`, `orphans` or
-`affected` answer, and a `references`, `reachable` or `orphaned-by` answer, also says `Complete.` or
-`May be missing edges:` with the reason. Here the 24 are files Ting has no parser for (README, LICENSE,
-configuration files), which the [server spec](docs/SPEC-ting-server.md) counts as not indexed, so the line means
-"may be missing edges from those files", not a failed index.
+Every answer ends with `Index:`, the commit and index write it was read from. Before it, a `callers`, `impact`,
+`orphans` or `affected` answer, and a `references`, `reachable` or `orphaned-by` answer, says `Complete.` or
+`May be missing edges:` with each reason and its count, so you know when to check further. One reason is
+`files not in the index`: source files Ting tried to index and could not, such as a file that failed to parse, one
+over the size limit, or a script in a programming language Ting does not parse. Files that hold no code (README,
+LICENSE, `Cargo.toml`, JSON and other data, config and prose files Ting does not parse) and paths the repository
+ignores are never counted, and never make an answer incomplete (rule 46 of the
+[server spec](docs/SPEC-ting-server.md)).
 
 To give the same answers to an AI agent, see [Wire it into your agents](#wire-it-into-your-agents).
 
@@ -302,8 +303,8 @@ cargo build --release --locked -p ccting --bin ccting    # the binary is target/
 cargo test --locked -p name-segments                     # one crate's tests
 ```
 
-A fresh clone of `main` at `8527ec1b` built this way in 6 min 53 s on an Apple Silicon Mac, and `name-segments` passed its
-7 tests. Every crate is a folder under `crates/` with its own tests; `cargo test -p <crate>` runs them.
+A fresh clone of `main` built this way in 6 min 53 s on an Apple Silicon Mac, and `name-segments` passed its 7
+tests. Every crate is a folder under `crates/` with its own tests; `cargo test -p <crate>` runs them.
 
 To send a change: open an issue saying what you saw, then a pull request with the tests that prove the fix.
 [`CONTRIBUTING.md`](CONTRIBUTING.md) says where a fix belongs, how the code is written and the `make` targets the
@@ -324,8 +325,9 @@ smallest code that shows it.
 ## What it is not
 
 - **Not a writer.** Ting reads and reports. It never changes your code and never commits, stages, checks out or
-  moves a ref. Inside a project it writes only its own `.ccting/` folder, with two exceptions you choose:
-  `ccting init` can add a sync block to the repository's git hooks (see [The index](#the-index)), and
+  moves a ref. Inside a project it writes only its own `.ccting/` folder, with three exceptions you choose:
+  `ccting init` can add a sync block to the repository's git hooks (see [The index](#the-index)), its offer to index
+  nested repositories your `.gitignore` excludes adds them to the project's `ccting.json` when you accept, and
   `ccting install --location local` writes Claude Code's skill file and MCP entry into the project.
 - **Not a compiler, linter or test runner.** It reports structure. Whether the code is correct is still the job
   of your compiler, tests and linter.
@@ -341,8 +343,8 @@ wrong definition. `ccting suspects` lists the edges bound that way.
 ## Wire it into your agents
 
 `ccting install` sets Ting up for your user, without root: it writes a skill file, an MCP entry or both for the
-agent harnesses it finds (Claude, Codex, Cursor). A binary under `/opt/homebrew` or `/usr/local` (Homebrew on macOS)
-stays where it is. One anywhere else is copied to `~/.local/bin/ccting`, unless a file install did not place is
+agent harnesses it finds (Claude, Codex, Cursor). A binary under `/opt/homebrew` or `/usr/local` (Homebrew on macOS) or
+`/home/linuxbrew/.linuxbrew` (Homebrew on Linux) stays where it is. One anywhere else is copied to `~/.local/bin/ccting`, unless a file install did not place is
 already there, such as the curl installer's link; then install uses the binary where it is and says so.
 `--no-place` always leaves it. The full contract is
 [`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md).
@@ -358,7 +360,7 @@ ccting install -y   # -y takes every default; from a build: target/release/cctin
 | `--mode skill\|mcp\|both` | Write Ting's skill file, wire its MCP server, or both |
 | `--location local` | Write the skill file into this project instead of the home folder (Claude) |
 | `-y` | No prompts: every detected harness, mode both. A run with no terminal does the same |
-| `--no-place` | Use the binary where it is instead of copying it; implied when it runs from `/opt/homebrew` or `/usr/local` |
+| `--no-place` | Use the binary where it is instead of copying it; implied when it runs from `/opt/homebrew`, `/usr/local` or `/home/linuxbrew/.linuxbrew` |
 | `ccting uninstall` | Remove exactly what install placed, and nothing else; it asks nothing |
 
 What install writes for each harness (the entries are under [MCP](#mcp)):
@@ -575,9 +577,19 @@ code structure. Nothing installs them for you today.
 - **Staying current.** While the server has a project open, a background builder watches its files and syncs
   the index as they change. From the command line, `ccting sync` brings it up to date, and
   `ccting checkpoint --fresh` syncs and then reports.
-- **Git hooks.** Where live watching is not available, `ccting init` offers to add a sync block to the
-  repository's `post-commit`, `post-merge` and `post-checkout` hooks, so the index refreshes after a commit, pull
-  or checkout. It installs them only when you agree, or when you pass `--yes`. Existing hook content is kept.
+- **What `init` asks, and what `-y` answers.** `init` asks at most two questions, and `-y` (`--yes`) answers
+  both without a prompt:
+  - **Git hooks.** Only where live file watching is off (`CCTING_NO_WATCH=1` is set, or WSL with the project on a
+    `/mnt/` Windows drive) and the project is in a git repository without them: `init` offers to add a sync block
+    to the repository's `post-commit`, `post-merge` and `post-checkout` hooks, so the index refreshes after a
+    commit, pull or checkout. `-y` adds them. Existing hook content is kept, and a hook that is not a shell script
+    is left alone. Where live watching runs, the default on macOS and Linux, there is no question and no hook.
+  - **Nested repositories your `.gitignore` excludes.** Only when the first build found no symbols and the
+    project holds such repositories: `init` offers to add them to the project's `ccting.json` and index them.
+    `-y` declines, and prints the `includeIgnored` line to add by hand.
+
+  `-y` changes nothing else: `init` refuses a home folder or the filesystem root with or without it (`--force`
+  allows them).
 - **Worktrees.** A git worktree with no index gets one on its first call: copied from an indexed worktree of the
   same repository, or built in the background when there is none.
 - **Server state.** The server keeps its lock, socket, logs and build queue in `~/.local/state/ccting`
@@ -587,8 +599,12 @@ code structure. Nothing installs them for you today.
 ## Ting and CodeGraph
 
 Ting began as a Rust rewrite of CodeGraph and answers the same questions through the same MCP tools and CLI
-commands. From 0.2.0 it has its own name throughout: it registers as `ccting` (tools `mcp__ccting__*`), keeps its
-index in `.ccting/`, and its messages name Ting. It adds:
+commands. **Ting 0.2.0 carries no CodeGraph name on its own things:** the program is `ccting`, its MCP server
+registers as `ccting` (tools `mcp__ccting__*`), the index is `.ccting/ccting.db`, the project settings file is
+`ccting.json`, the server's state is in `~/.local/state/ccting`, `ccting install` writes its skill as
+`skills/ccting/SKILL.md`, its environment variables are `CCTING_*`, and its messages name Ting. The one exception is
+the parsing kernel under `kernel/`, used as CodeGraph wrote it, which reads two `CODEGRAPH_*` variables
+([`SECURITY.md`](SECURITY.md)). It adds:
 
 | Addition | What it is |
 |---|---|
@@ -608,8 +624,9 @@ Codedaptive's fork of CodeGraph ([codedaptive/codegraph](https://github.com/code
 
 ### Scorecards
 
-Two scorecards, kept apart and never added together. The CodeGraph compared is CodeGraph 1.6.2-sm.12, Codedaptive's
-own fork of CodeGraph, not the upstream release.
+Two scorecards, kept apart and never added together. Both compare Ting at commit `4ebb4ff4` with CodeGraph
+1.6.2-sm.12, Codedaptive's own fork of CodeGraph (commit `4fdda779`), not the upstream release, on mootx01-ce at
+commit `4e076e80` and on 12 labelled example repos.
 
 - **Parity with CodeGraph.** Of 68 core answers compared on mootx01-ce (where a name is defined, what calls it,
   what it calls, what a change reaches), 0 differ, 3 are known differences and 25 are reported but not judged
@@ -626,20 +643,22 @@ answer went.
 
 ## How it fits Code Chi
 
-[Code Chi](https://code-chi.ai) is a family of small tools for people and coding agents, each with one job. Each one
-works alone, and they are built to be used together. They work beside MOOT, which keeps what your agents learn from
-one session to the next.
+[Code Chi](https://code-chi.ai) is a family of small tools for people and coding agents, each with one job, built
+to be used together. Xiu needs Ting, and Dan needs Wuji.
 
 | Tool | Program | What it does |
 |---|---|---|
 | **Code Chi Ting** | `ccting` | Reads the code and graphs it |
 | [Code Chi Tao](https://github.com/codedaptive/tao) | `cctao` | Checks the code for lint against standards |
-| [Code Chi Jin](https://github.com/codedaptive/jin) | `ccjin` | Proves the code via tests and receipts |
+| [Code Chi Jin](https://github.com/codedaptive/jin) | `ccjin` | Skips tests that already passed on the same inputs, with a receipt for each run |
 | [Code Chi Wuji](https://github.com/codedaptive/wuji) | `ccwuji` | Keeps agents apart and lands their work in plain git |
-| [Code Chi Xiu](https://github.com/codedaptive/xiu) | `ccxiu` | Changes code by name |
-| [Code Chi Dan](https://github.com/codedaptive/dan) | `ccdan` | Runs a standing team of agents |
+| [Code Chi Xiu](https://github.com/codedaptive/xiu) | `ccxiu` | Edits code across files, checked before it writes |
+| [Code Chi Dan](https://github.com/codedaptive/dan) | codeteam2 (ccdan is coming) | Runs a standing team of agents |
 | [`ccvcslib`](https://github.com/codedaptive/ccvcslib) | a library | The git library |
 | [MOOT](https://github.com/codedaptive/mootx01-ce) | a separate product | The memory layer for coding agents |
+
+Code Chi works beside [MOOT](https://mootx01.ai), which keeps what your agents learn from one session to the next;
+a MOOT-aware mode for Ting is planned.
 
 The `ccting` program calls none of the other tools. It reads version control only through `ccvcslib`.
 

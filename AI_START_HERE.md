@@ -13,8 +13,10 @@ Ting indexes a project's symbols by name, with the calls, imports and inheritanc
 index current. It answers in one call: callers, callees, impact, a symbol's source, or `explore` by names or a
 question. It matches names and indexed code words, not meaning. It runs one HTTP server per machine, not one per
 agent: every agent, project and git worktree reaches it over MCP, and the stdio relay is only for clients that need
-it (Cursor, clients that cannot take a URL, and Windows in 0.2.0). Ting is **released**, version `0.2.0`, for
-macOS, Linux and Windows; its tests and measurements run on macOS on Apple Silicon.
+it (Cursor, clients that cannot take a URL, and Windows in 0.2.0). Ting is **released**, version `0.2.0`:
+tested on macOS; built for Linux and Windows. Its tests and measurements ran on macOS on Apple Silicon. It makes no
+network call, and version 0.2.0 carries no CodeGraph name on its own things (`ccting`, `.ccting/ccting.db`,
+`~/.local/state/ccting`, `CCTING_*`).
 
 Its own results, the case the README makes in "Why try it":
 
@@ -24,10 +26,12 @@ Its own results, the case the README makes in "Why try it":
   `ccting checkpoint --fresh`, waits until it matches the working tree, and every answer ends with an `Index:` line.
 - **New worktrees start indexed.** `ccting project seed` copies a sibling worktree's index instead of rebuilding.
 - **Gaps are marked.** Every callers, impact, orphans, affected, references, reachable and orphaned-by answer says
-  `Complete.` or `May be missing edges:` with the reason.
+  `Complete.` or `May be missing edges:` with the reason. Files that hold no code and ignored paths are never
+  counted as missing.
 - **Fast.** A cold index of mootx01-ce (2,852 files, commit `4e076e80`) in 35.1 s and 32.5 s, peak memory 1.89 GB
-  and 1.75 GB, two runs on one Apple Silicon Mac ([`docs/SCORECARD.md`](docs/SCORECARD.md#speed)); sharkdp/fd
-  v10.5.2 (30 files) in 0.33 s, the median of 10 runs.
+  and 1.75 GB, two runs on one Apple Silicon Mac, Ting at commit `7a685228`
+  ([`docs/SCORECARD.md`](docs/SCORECARD.md#speed)); sharkdp/fd v10.5.2 (commit `b2a287b3`, 30 files) in 0.33 s, the
+  median of 10 runs, Ting 0.2.0.
 - **Checked.** 68 core answers compared with the CodeGraph fork on mootx01-ce: 0 differ, 3 are known differences and 25 are
   reported but not judged because their output text is not compared; the 3 are the `files` listing of QueueKit in
   its flat, grouped and JSON forms, where a kernel difference gives Ting only the first enum member of a Swift
@@ -124,10 +128,12 @@ question spans files.
 
 Ting against CodeGraph, from [`docs/SCORECARD.md`](docs/SCORECARD.md). The CodeGraph measured is CodeGraph
 1.6.2-sm.12, Codedaptive's own fork of CodeGraph (codedaptive/codegraph, commit `4fdda779`), not the upstream
-release; upstream CodeGraph 1.6.7 (`1dd70eb2`) is in the 80-session and small-repository rows. The speed rows are
-mootx01-ce ([codedaptive/mootx01-ce](https://github.com/codedaptive/mootx01-ce)) at commit `4e076e80`, release
-builds, two runs each, on one Apple Silicon Mac. Ting was measured at commit `7a685228` for speed, at `4ebb4ff4`
-(0.1.0) for parity and correct answers, and as 0.2.0 for the 80-session and small-repository rows.
+release; upstream CodeGraph 1.6.7 (colbymchenry/codegraph, commit `1dd70eb2`) is in the 80-session and
+small-repository rows. The speed rows are mootx01-ce
+([codedaptive/mootx01-ce](https://github.com/codedaptive/mootx01-ce)) at commit `4e076e80`, release builds, two
+runs each, on one Apple Silicon Mac. Ting was measured at commit `7a685228` for speed, at commit `4ebb4ff4` for
+parity and correct answers, as 0.2.0 at commit `2520c263` for the 80-session rows, and as 0.2.0 for the
+small-repository row (sharkdp/fd v10.5.2, commit `b2a287b3`).
 
 | | Ting | CodeGraph |
 |---|---|---|
@@ -169,9 +175,11 @@ index faster than Ting (13.7 s against 15.3 s, one run each). The 80-session row
 
 - Do not use `sudo`. Nothing here needs it.
 - Do not edit shell startup files or an AI client's configuration without the user's approval.
-- **`ccting init --yes` can write git hooks.** Where live file watching is unavailable and the project is a git
-  repository, `--yes` installs a sync block in `post-commit`, `post-merge` and `post-checkout`. Tell the user
-  before you pass `--yes`, or run `init` without it and relay the question.
+- **`ccting init --yes` can write git hooks.** Where live file watching is off (`CCTING_NO_WATCH=1`, or WSL with
+  the project on a `/mnt/` Windows drive) and the project is a git repository, `--yes` installs a sync block in
+  `post-commit`, `post-merge` and `post-checkout`; where live watching runs, the default on macOS and Linux, it
+  adds none. Its only other answer declines the offer to index nested repositories the `.gitignore` excludes. Tell
+  the user before you pass `--yes` where watching is off, or run `init` without it and relay the question.
 - Do not pass `--force` to `init` or `index` to get past the refusal of a home folder or filesystem root.
 - Do not run `ccting uninit`: it deletes the project's `.ccting/` folder. Only on the user's request.
 - Do not run `ccting daemon --stop` on a machine where other sessions may be using the server, without asking.
@@ -308,7 +316,7 @@ Restart the client, then confirm it lists `mcp__ccting__explore`. To verify with
 After a successful setup, tell the user:
 
 - where the binary is;
-- that the project now has a `.ccting/` folder, which git ignores, and that `ccting uninit` removes it; a
+- that the project now has a `.ccting/` folder, which git ignores, and that `ccting uninit` removes it;
   Ting never reads or writes a `.codegraph/` folder, which belongs to CodeGraph;
 - whether git hooks were installed, and in which repository;
 - which client configuration you changed, if any;
@@ -327,7 +335,7 @@ After a successful setup, tell the user:
 | `Refusing to initialize in / ...` (exit 1) | Run `init` inside one project, not the root or the home folder |
 | `error: unknown command` or `error: missing required argument` (exit 1) | `ccting --help`, `ccting help <command>` |
 | `ccting cycles` exits 1 | That is its answer: it found files that import each other in a circle |
-| `May be missing edges: N files not in the index` | The answer stands; N counts the repository's files Ting does not parse, documents and configuration included |
+| `May be missing edges: N files not in the index` | The answer stands; N counts source files Ting tried and failed to index (a parse failure, a file over the size limit, a programming language Ting does not parse). Documents, data, configuration and ignored paths are never counted |
 | `missing argument: root path to the code you wish to query` | Add `projectPath` to the tool call |
 | `ccting checkpoint` exits 3 (`fresh=no`) | The index is behind the working tree. Run `ccting sync`, or `ccting checkpoint --fresh` |
 | Indexing is blocked by a lock left by a dead process | `ccting unlock` |

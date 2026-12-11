@@ -588,7 +588,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   transaction (one more read and upsert, plus a pre-read per files upsert to compare). A stat-only refresh, an
   empty delete, `set_metadata` and a rolled-back or failed commit leave it where it was. Parking and requeuing
   references move it, as they change `unresolved_refs` rows (S-92). It is what an upper layer pins (D4);
-  `revision` stays the search sidecar's stamp. It starts from the clock like `revision`.
+  it is also the search sidecar's stamp (spec rule 56). It starts from the clock like `revision`.
 - **Dominant-file memo (S-16).** The memo is a field on `Store`, keyed on `revision`, retained only on a reader
   (`writable == false`), including a None answer. Writers compute every time and see their own uncommitted rows;
   rolled-back answers cannot be cached. Construction starts empty and `reconnect` drops it. Metadata-only writes

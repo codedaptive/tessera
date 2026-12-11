@@ -86,11 +86,7 @@ What the server does. Bob's decisions, first written 2026-10-30. `docs/adr/` rec
    - **A WAL TRUNCATE checkpoint on each registered index** (PersistenceKit `perform_maintenance`, stopped before VACUUM, as the WAL heal does).
    - **Removing the indexes of worktrees that are gone** (the rule 11 cleanup, done ahead of need).
    - **Bringing pinned standing worktrees current** (rule 13).
-   - **Noting when a newer Moot Kit release is published,** so the `docs/MOOT-KIT-ISSUES.md` entries get rechecked.
-     - The source is the tags of the Kits' published repos. The build records, for each Kit dependency, the release it was built from and the path of its checkout.
-     - The step lists the tags on each checkout's `origin`, under a time bound, takes the `v<semver>` tags, and records any release newer than the built one.
-     - A failure (offline, a timeout, no checkout) is a recorded failed step (rule 18).
-     - The step only records. Nothing is fetched or rebuilt.
+   - **No network call and no build-machine path.** Maintenance reaches nothing outside the machine, and the server reads no Kit checkout path recorded at build time. Noticing a new Moot release, so the `docs/MOOT-KIT-ISSUES.md` entries get rechecked (MISSION, "What it's built from"), is the team's work, not the server's.
 18. **Each window leaves a record** in the server's state directory: when it ran, each step's result. A failed step is recorded and the window goes on to the next. Tool answers do not show it before parity (Done 1 compares them with the fork); after parity it is shown in status.
 
 ## Version control
@@ -178,6 +174,9 @@ MISSION, Done, item 7: `ccting` sends each question to the one server, and no co
    - A command whose output is an MCP tool's answer, exactly as the tool gives it, sends that tool's call. `explore` asks `explore`.
    - Every other command is answered by a server request on the CLI's own control connection. That includes a command that prints a tool's answer in its own form, such as `grep`, whose zero-hit note goes to stderr. These requests are not MCP tools and never appear in `tools/list`, so the tool list stays the fork's, under rule 0's names.
    - The server computes each answer and the command prints it. Each command keeps its output text and its exit codes as they are.
+   - A command on a root whose first build is in progress, so that no finished index exists yet, gives the same building note the MCP tools give for that root, in place of `Ting not initialized` and with that answer's exit code. The root was initialized; it is not yet built. Every command answered on the control connection does this, not only `affected`, except `prompt-hook`, which never answers `Ting not initialized` and stays silent (rule 44).
+     - The root is the one the command picks (the next bullet): a nested root whose first build is in progress gives the note, even under an indexed parent.
+     - An index whose write count is 0 (rule 52) while a build holds it is a first build.
    - Each command answers from the index it picks today: the nearest index at or above its path; `blast` and `orphans` also keep their check for a nested repo. Every request a command sends, tool calls included, carries that choice to the server. The server's own choice for MCP sessions does not apply to it.
      - The choice includes the index folder's name, which `CCTING_DIR` sets in the command's own shell, read as the fork reads `CODEGRAPH_DIR`: a plain folder name, `.ccting` when it is invalid, and when it is unset the name picked for each root as the fork picks its own. That is `.ccting`, except for a root on a Windows drive under WSL, which gets `.ccting-wsl` when that folder exists or `.ccting` holds no index (fork 4fdda779 `src/directory.ts:95-127`). It travels as a field of the request, not as the server's environment, and an unset name travels as unset.
      - The server opens, and the builder writes, the index in that folder. Open indexes and builder holds are kept per root and folder, so one root's indexes under two folder names never share a handle, and rule 2's idle close applies to each on its own.
@@ -213,7 +212,7 @@ MISSION, Done, item 13. These rules add lines and fields to answers; they change
      - The counts of ignored paths and of files discovery passed over are those the last walk of the whole tree found: a cold build's, a whole-tree sync's, or a fold that walks the whole tree again (rule 11, Scope files). That pass writes them in its closing write, and writes `0` when it found none. A pass over some paths leaves them as they were.
      - In a layered index (rule 11), a layer's walk of its whole folder is such a walk when the folder holds the whole tree, and the layer writes its own counts. A sparse folder's walk covers only the paths it holds, so its layer writes none and removes any it wrote before, leaving them absent rather than `0`. A layer emptied for a rebuild loses its counts with its rows. A folder made sparse without a walk (a sparse-checkout change syncs as deletions) keeps its last counts until its next walk, as any pass over some paths does. An answer takes the counts from the topmost layer that holds them, or else from the base, whose walk also covers the paths a sparse folder leaves to it (rule 3). Files stored with failed parses or no symbols are counted from the index's own rows when the answer is given.
    - `stale`: a file the answer used differs on disk from the index (rule 53).
-   - `cut-short`: a limit or a depth stopped the answer before it was finished. The detail names the limit.
+   - `cut-short`: a limit or a depth stopped the answer before it was finished, or the index changed while the answer was being read and the answer stopped at the rows it had read from one state (rule 54). The detail names the limit, or says that the index changed during the read.
    - `incomplete-index`: the index's last build or sync did not finish (rule 56).
    - `not-run`: the answer read the index but its query did not run, so it holds no entries; for example, the text search it needs cannot open. The detail says why.
 47. **An empty answer says what was searched, never what exists.** An answer with no entries says, for example, `No callers found in the index`, then its completeness line. It never says that a symbol has no callers, is unused or is dead. `orphans` calls its entries symbols with no callers found.
@@ -272,6 +271,8 @@ MISSION, Done, item 15.
      - Any other answer gives it in rule 45's completeness line and object, holding that reason alone, in the places rule 45 gives them. From a complete index it gives neither, and it never prints `Complete.`.
      - `status` never says an incomplete index is up to date.
    - The next build or sync on that index finishes the work or starts it again.
+   - **The search index finishes with the job.** A job finishes (clears the mark and raises the count) only after its search index (`ccting-search.db`) holds the job's rows, and the search index is stamped with the state it holds. A search index whose stamp does not match the index's state is never read beside it (rule 54): text search falls back as it does when the search index cannot open, until the search index is rebuilt at the next open.
+     - A search index that fails to update does not hold the finish back: the job finishes, says so in a warning, and leaves the search index to that fallback and rebuild. The graph's rows are complete, and an index whose search index keeps failing is never left incomplete for it.
    - MISSION, Done, item 15 names the tests: an edit made while a query runs, a branch switch, a sibling copy, and a build or sync killed partway.
 
 ## Answers for Xiu: Parts B and C

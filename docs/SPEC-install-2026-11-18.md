@@ -13,8 +13,10 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
    and `$XDG_STATE_HOME` when they are set). The server's state directory (lock, sockets, maintenance record)
    defaults there instead of the fork's `~/.codegraph`; `CCTING_STATE_DIR` still overrides it (server spec rule 0).
 3. **A package manager's binary is used where it is.** When the running binary is under a package manager prefix
-   (`/opt/homebrew`, `/usr/local`), install skips placement, as `mootx01 install --no-place` does. `--no-place`
-   forces the skip.
+   (`/opt/homebrew`, `/usr/local`, and Homebrew's default Linux prefix `/home/linuxbrew/.linuxbrew`), install skips
+   placement, as `mootx01 install --no-place` does. The check compares resolved paths (the binary and each prefix with
+   symlinks followed, the raw path when one does not resolve), whole path components only, so a symlinked prefix
+   still matches and `/usr/localx` does not. `--no-place` forces the skip.
 
 ## The name
 
