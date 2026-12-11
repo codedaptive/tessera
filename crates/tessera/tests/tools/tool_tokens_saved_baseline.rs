@@ -1,7 +1,9 @@
 //! The credited file list follows the files shown in the answer.
-use serde_json::json;
+use std::any::Any;
+use std::sync::Mutex;
+use serde_json::{json, Value};
 use super::indexed_repo::IndexedRepo;
-use super::tokens_saved_session::{args, call, repo, Credit, TestSavings};
+use super::tokens_saved_session::{args, call, call_with_slot, repo, Credit, TestSavings};
 
 // SHA-256 of the fixture bytes, calculated independently of the tool's hash implementation.
 fn hashes(paths: &[String]) -> Credit {
@@ -20,6 +22,14 @@ fn hashes(paths: &[String]) -> Credit {
         ("src/hit11.ts", "e938ad00d3ee8b8091377206ab777eab420f496ba5c45d61870411cffb94610c"),
         ("src/alpha.ts", "3ec20e4d2e02e79f31fbd654a956c6edf233ea512a495cee0e2b52d8852db2e9"),
         ("src/beta.ts", "83ade469dd3918ab5edb5d39d28d23dee7796af799572c43541bc7fa7b3dbfbd"),
+        ("src/target.ts", "4ec63fa3db763ebe9f601883eb0da75da0a842ae1245214f98169bc228c695a5"),
+        ("src/defa.ts", "60d02d78e25e0e1477750a3b287d67cec6470a442a64ef83b592692754ad4247"),
+        ("src/defb.ts", "8371ed184955801b2dfba584200a53ff5327167a06766d70f90d33d7c48265d8"),
+        ("src/calla.ts", "5ba9531353d576fd52ac42c66b53e26a7cfef88a1d8f3934a558deb8b191f524"),
+        ("src/callb.ts", "5d04eb89ed99b85fd41f844ef607ce076dd8791781332a8866136f130dda9700"),
+        ("src/longa.ts", "660ca6323c718d98fc66075374dcf4ca3fa470c0577359653c2900732d46d483"),
+        ("src/longb.ts", "660ca6323c718d98fc66075374dcf4ca3fa470c0577359653c2900732d46d483"),
+        ("src/longc.ts", "660ca6323c718d98fc66075374dcf4ca3fa470c0577359653c2900732d46d483"),
     ];
     paths.iter().map(|path| {
         let hash = values.iter().find(|(name, _)| *name == path).unwrap().1;
@@ -64,4 +74,70 @@ fn tokens_saved_baseline_callers_follow_shown_callers_and_repeat_credits_zero() 
     assert_eq!(records.len(), 2);
     assert!(records[0].3 > 0);
     assert_eq!(records[1].3, 0);
+}
+
+#[test]
+fn tokens_saved_baseline_callers_json_credits_each_definitions_shown_callers() {
+    let files = [
+        ("src/defa.ts", "export function sharedTarget() { return 1; }\n"),
+        ("src/defb.ts", "export function sharedTarget() { return 2; }\n"),
+        ("src/calla.ts", "import { sharedTarget } from './defa';\nexport function callerA() { return sharedTarget(); }\n"),
+        ("src/callb.ts", "import { sharedTarget } from './defb';\nexport function callerB() { return sharedTarget(); }\n"),
+    ];
+    let repo = IndexedRepo::new("tokens-saved-callers-json", &files);
+    let savings = TestSavings::new(false);
+    let result = call(&repo, "callers", json!({"symbol": "sharedTarget", "format": "json", "limit": 1}), Some(&savings));
+    let answer: Value = serde_json::from_str(&result.content[0].text).unwrap();
+    let definitions = answer["definitions"].as_array().unwrap();
+    assert_eq!(definitions.len(), 2, "{answer}");
+    assert_eq!(answer["callers"].as_array().unwrap().len(), 1, "{answer}");
+    for (definition, caller) in [("src/defa.ts", "src/calla.ts"), ("src/defb.ts", "src/callb.ts")] {
+        let entry = definitions.iter().find(|row| row["definition"]["filePath"] == definition).unwrap();
+        assert_eq!(entry["callers"].as_array().unwrap().len(), 1, "{answer}");
+        assert_eq!(entry["callers"][0]["filePath"], caller, "{answer}");
+    }
+    let mut paths = Vec::new();
+    for node in answer["targets"].as_array().unwrap().iter()
+        .chain(definitions.iter().flat_map(|entry| entry["callers"].as_array().unwrap()))
+        .chain(answer["callers"].as_array().unwrap()) {
+        let path = node["filePath"].as_str().unwrap().to_string();
+        if !paths.contains(&path) { paths.push(path); }
+    }
+    let credits = savings.credits.lock().unwrap();
+    assert_eq!(credits.len(), 1);
+    assert_eq!(credits[0], hashes(&paths));
+}
+
+#[test]
+fn tokens_saved_baseline_explore_fallback_credits_its_files() {
+    let savings = TestSavings::new(false);
+    let slot: Mutex<Option<Box<dyn Any + Send + Sync>>> = Mutex::new(Some(Box::new(String::new())));
+    let result = call_with_slot(repo(), "explore", args("explore"), Some(&savings), &slot);
+    let text = &result.content[0].text;
+    let mut shown: Vec<_> = ["src/target.ts", "src/alpha.ts", "src/beta.ts"].into_iter()
+        .filter_map(|path| text.find(path).map(|position| (position, path.to_string()))).collect();
+    shown.sort_by_key(|(position, _)| *position);
+    assert!(shown.iter().any(|(_, path)| path == "src/target.ts"), "{text}");
+    let paths: Vec<_> = shown.into_iter().take(8).map(|(_, path)| path).collect();
+    let credits = savings.credits.lock().unwrap();
+    assert_eq!(credits.len(), 1);
+    assert_eq!(credits[0], hashes(&paths));
+}
+
+#[test]
+fn tokens_saved_baseline_search_credits_only_printed_hits() {
+    let source = format!("export function longNeedle({}: string) {{ return 1; }}\n", "x".repeat(9000));
+    let paths = ["src/longa.ts", "src/longb.ts", "src/longc.ts"];
+    let files: Vec<_> = paths.iter().map(|path| (*path, source.as_str())).collect();
+    let repo = IndexedRepo::new("tokens-saved-search-cut", &files);
+    let savings = TestSavings::new(false);
+    let result = call(&repo, "search", json!({"query": "longNeedle", "limit": 100}), Some(&savings));
+    let text = &result.content[0].text;
+    let mut shown: Vec<_> = paths.iter().filter_map(|path| text.find(path).map(|position| (position, path.to_string()))).collect();
+    shown.sort_by_key(|(position, _)| *position);
+    assert!(!shown.is_empty() && shown.len() < paths.len() && shown.len() < 8, "search did not cut the fixture: {text}");
+    let expected: Vec<_> = shown.into_iter().take(8).map(|(_, path)| path).collect();
+    let credits = savings.credits.lock().unwrap();
+    assert_eq!(credits.len(), 1);
+    assert_eq!(credits[0], hashes(&expected));
 }

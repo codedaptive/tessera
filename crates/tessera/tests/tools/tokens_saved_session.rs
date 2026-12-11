@@ -1,4 +1,5 @@
 //! Shared real-index fixture and session observer for tokens-saved tool tests.
+use std::any::Any;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -80,6 +81,16 @@ pub fn args(name: &str) -> Value {
 }
 
 pub fn call(repo: &IndexedRepo, name: &str, args: Value, savings: Option<&TestSavings>) -> ToolResult {
+    call_with_slot(repo, name, args, savings, &Mutex::new(None))
+}
+
+pub fn call_with_slot(
+    repo: &IndexedRepo,
+    name: &str,
+    args: Value,
+    savings: Option<&TestSavings>,
+    slot: &Mutex<Option<Box<dyn Any + Send + Sync>>>,
+) -> ToolResult {
     let call = ToolCall {
         project_path: repo.root().to_path_buf(),
         focus: Vec::new(),
@@ -87,9 +98,8 @@ pub fn call(repo: &IndexedRepo, name: &str, args: Value, savings: Option<&TestSa
         anchor: RepoAnchor { launch_dir: repo.root().to_path_buf(), root: repo.root().to_path_buf(), common_dir: None },
         projects: repo.projects.clone(),
     };
-    let slot = Mutex::new(None);
     let allowlist = ToolAllowlist::default();
-    let session = SessionCall::new(&slot, true, &allowlist);
+    let session = SessionCall::new(slot, true, &allowlist);
     let result = match savings {
         Some(savings) => tool(name).call_in_session(&call, &session.with_savings(savings)),
         None => tool(name).call_in_session(&call, &session),
