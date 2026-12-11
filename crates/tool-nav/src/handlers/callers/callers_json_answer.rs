@@ -31,8 +31,9 @@ use super::caller_rows::CallerRows;
 /// failed store read is `Failed` (`tool_failure`).
 ///
 /// `shown_files` gets the distinct files in the order the object shows them, first seen first, for the tokens-saved
-/// baseline (server spec rule 25): every definition's file, then the files of the top-level `callers` list. A symbol
-/// not found and a failed read add none.
+/// baseline (server spec rule 25): every definition's file, then the files of every caller the object shows (each
+/// definition's callers within `limit`, then the top-level `callers` list within `limit`). A symbol not found and a
+/// failed read add none.
 pub(crate) fn callers_json_answer(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -75,8 +76,7 @@ pub(crate) fn callers_json_answer(
     if let Some(err) = project.graph().take_error() {
         return OneStateAnswer::Failed(tool_failure(&err.to_string()));
     }
-    let listed = union.nodes.iter().take(take);
-    for path in definitions.iter().copied().chain(listed).map(|node| &node.file_path) {
+    for path in definitions.iter().chain(&shown).map(|node| &node.file_path) {
         if !shown_files.contains(path) {
             shown_files.push(path.clone());
         }
