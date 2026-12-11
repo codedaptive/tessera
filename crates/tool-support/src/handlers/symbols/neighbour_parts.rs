@@ -31,7 +31,7 @@ use serde_json::{Map, Value};
 /// for a found symbol carries `callers_completeness` over the callers it prints, a callers answer for a symbol not
 /// found carries `not_found_completeness`, and callees carry none of their own. Used files (rule 53): a found symbol's answer
 /// carries the records (`used_records`) of the definitions' files then the shown neighbours' files; a symbol not
-/// found uses no files. Shown files (the tokens-saved baseline, rule 25) go into `files`, in the order the answer
+/// found uses no files. Shown files go into `files` (`neighbour_answer_noting` keeps the printed ones for the tokens-saved baseline, rule 25), in the order the answer
 /// shows them: with one definition the files of the neighbours it prints (the definition is not shown); with several,
 /// per section the definition's file then its printed neighbours' files (`neighbour_sections`); none for a symbol not
 /// found.

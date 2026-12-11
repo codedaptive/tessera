@@ -13,7 +13,7 @@ pub enum OneStateAnswer {
     Failed(ToolResult),
     /// The answer's parts. `body` of a text answer may be cut to fit its bound, never one of a JSON answer; `tail`
     /// (its notes) is kept whole after it. `completeness` is `None` for an answer rule 45 does not name
-    /// (callees): it gets a completeness only from an incomplete index (`state_completeness`). `used` holds the index records of the files the answer used, for the stale test and, where the read is wrapped in `noting_files`, the tokens-saved baseline.
+    /// (callees): it gets a completeness only from an incomplete index (`state_completeness`). `used` holds the index records of the files the answer used, for the stale test and, where the read is wrapped in `noting_files`, the files the tokens-saved baseline starts from.
     Answer {
         body: String,
         tail: String,

@@ -26,8 +26,8 @@ use crate::handlers::impact::read_impact_args;
 /// object with its `not-run` completeness when an index layer is not caught up over its base's new revision (rule 11).
 /// Otherwise, as text, the fork's callers listing through `neighbour_answer_noting`.
 ///
-/// `files` is replaced with the files the settled read's answer shows, in the order it shows them, for the
-/// tokens-saved baseline (rule 25); a refused call, the format guidance and the catch-up guidance note none.
+/// `files` is replaced with the files the settled read's answer shows, in the order it shows them (as text, only
+/// those its printed body shows), for the tokens-saved baseline (rule 25); a refused call, the format guidance and the catch-up guidance note none.
 pub(crate) fn handle_callers_noting(
     project: &IndexedProject,
     args: &Map<String, Value>,
