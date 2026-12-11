@@ -93,6 +93,8 @@ brew uninstall ccting
 Then delete the server's state folder, `~/.local/state/ccting`; nothing else removes it. The other installers'
 removal commands are under [Remove it](#remove-it).
 
+**Measure it on your own repository:** give your agent [the test recipe](https://code-chi.ai/try). It works in a scratch clone, never pushes, and reports measured bytes and time against the plain tools.
+
 ## What it needs and what it touches
 
 - **Platforms:** macOS | Linux | Windows. Release builds: macOS (arm64 and x86_64), Linux (x86_64 and arm64)
