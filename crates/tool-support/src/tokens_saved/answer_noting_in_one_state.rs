@@ -5,9 +5,9 @@
 use std::cell::RefCell;
 
 use ::server_core::protocol::ToolResult;
-use ::store::StateRead;
 
 use super::printed_files::printed_files;
+use super::settled_files::settled_files;
 use crate::handlers::{one_state_json, one_state_text, read_one_state, OneStateAnswer};
 use crate::project::IndexedProject;
 use crate::text::truncate_output;
@@ -16,7 +16,7 @@ use crate::text::truncate_output;
 /// from an empty `noted` list that `read` fills with the files its answer shows, and answers with `one_state_json`
 /// when `json`, else `one_state_text`. `files` is replaced, for the tokens-saved baseline (server spec rule 25), with
 /// the settled try's noted files only when the read settled on an `Answer` and no overlay layer is behind its base
-/// (`IndexedProject::stale_layer_states`): all of them for JSON, and for text those whose path the body shows after
+/// (`settled_files`): all of them for JSON, and for text those whose path the body shows after
 /// the output cap (`printed_files` over `truncate_output` of the body). An unsettled read, a failed one and the
 /// catch-up guidance print no rows, so they leave `files` empty.
 pub fn answer_noting_in_one_state(
@@ -38,17 +38,13 @@ pub fn answer_noting_in_one_state(
             return failure;
         }
     };
-    let credited = match &outcome {
-        StateRead::Read { value: OneStateAnswer::Answer { body, .. }, .. } if project.stale_layer_states().is_none() => {
-            if json {
-                noted
-            } else {
-                printed_files(&truncate_output(body), &noted)
-            }
+    files.replace(settled_files(project, &outcome, |body, _| {
+        if json {
+            noted
+        } else {
+            printed_files(&truncate_output(body), &noted)
         }
-        _ => Vec::new(),
-    };
-    files.replace(credited);
+    }));
     if json {
         one_state_json(outcome, &stale)
     } else {

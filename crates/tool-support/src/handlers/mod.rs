@@ -9,7 +9,7 @@
 //! JSON answer read the same way (`answer_json_in_one_state`, or `answer_json_in_one_state_caught_up`) gets those as
 //! the `completeness`, `indexState` and `staleFiles` keys of its object (`one_state_json`);
 //! `one_state_json_with_folder` adds `folderRevision` after `indexState` when the revision moved. Both caught-up
-//! answers read through `read_caught_up`. A symbol or node answer that shows source (SPEC-codegraph-server rule 55) reads through
+//! answers read through `read_caught_up`, as does node's answer without source. A symbol or node answer that shows source (SPEC-codegraph-server rule 55) reads through
 //! `read_one_state_moved`, which also gives the folder's revision move (`folder_move`, none while the index is copied
 //! in; explore asks it too), its guidance and unsettled reads included, and adds the used files that differ since the
 //! recorded revision to the stale ones (`stale_with_moved`):
@@ -45,7 +45,7 @@ pub mod one_state_text;
 pub mod one_state_text_with_folder;
 pub mod open_failure_guidance;
 pub mod project_path_property;
-mod read_caught_up;
+pub mod read_caught_up;
 pub mod read_moved_caught_up;
 mod read_one_state;
 mod read_one_state_moved;
@@ -74,6 +74,7 @@ pub use one_state_text::one_state_text;
 pub use one_state_text_with_folder::one_state_text_with_folder;
 pub use open_failure_guidance::OPEN_FAILURE_GUIDANCE;
 pub use project_path_property::project_path_property;
+pub use read_caught_up::read_caught_up;
 pub use read_moved_caught_up::read_moved_caught_up;
 pub(crate) use read_one_state::read_one_state;
 pub use read_only_annotations::read_only_annotations;
