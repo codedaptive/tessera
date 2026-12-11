@@ -21,7 +21,6 @@ fn zit_held_job_empty_answers_carry_incomplete_index() {
     let rows = [
         ("explore", json!({"query":"ghostWidgetFactory outbox"}), "No relevant code found for \"ghostWidgetFactory outbox\""),
         ("search", json!({"query":"zzzqqq"}), "No results found for \"zzzqqq\""),
-        ("callers", json!({"symbol":"zzzqqq"}), "No symbol \"zzzqqq\" found in the index"),
         ("node", json!({"symbol":"zzzqqq"}), "No symbol \"zzzqqq\" found in the index"),
     ];
     let mut failures = Vec::new();
@@ -34,12 +33,50 @@ fn zit_held_job_empty_answers_carry_incomplete_index() {
             let text = &result.content[0].text;
             let ending = if held {
                 "\n\nMay be missing edges: the index's last build or sync did not finish\nIndex: no revision write 1"
-            } else if *tool == "callers" {
-                "\n\nComplete.\nIndex: no revision write 1"
             } else {
                 "\n\nIndex: no revision write 1"
             };
             if result.is_error || !text.starts_with(prefix) || !text.ends_with(ending) {
+                failures.push(format!("{tool}/{state}: {text}"));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+}
+
+#[test]
+fn zit_held_job_json_misses_carry_incomplete_index() {
+    let repo = IndexedRepo::new("held-json-misses", &[("src/lib.rs", "pub fn target() {}\n")]);
+    let rows = [
+        ("references", json!({"symbol":"zzzqqq"})),
+        ("reachable", json!({"symbol":"zzzqqq"})),
+        ("orphaned_by", json!({"symbols":["zzzqqq"]})),
+        ("inline_check", json!({"symbol":"zzzqqq"})),
+    ];
+    let mut failures = Vec::new();
+    for (held, state) in [(false, "complete"), (true, "held")] {
+        if held {
+            Store::open_writer(&database_path(repo.root())).unwrap().begin_index_job(1000).unwrap();
+        }
+        for (tool, args) in &rows {
+            let result = repo.call(tool, args.clone());
+            let text = &result.content[0].text;
+            let parsed = serde_json::from_str::<Value>(text);
+            let ok = parsed.as_ref().is_ok_and(|value| {
+                let miss = value.get("candidates") == Some(&json!([]))
+                    && value.get("not_found").and_then(Value::as_str).is_some_and(|message| !message.is_empty());
+                let index = value.get("indexState").is_some();
+                let completeness = value.get("completeness");
+                let fields = value.as_object().is_some_and(|object| object.len() == if held { 4 } else { 3 });
+                let marked = if held {
+                    completeness == Some(&json!({"complete":false,"reasons":[{"kind":"incomplete-index","detail":"the index's last build or sync did not finish"}]}))
+                        && text.find("\"completeness\"").zip(text.find("\"indexState\"")).is_some_and(|(a, b)| a < b)
+                } else {
+                    completeness.is_none()
+                };
+                miss && index && fields && marked
+            });
+            if result.is_error || !ok {
                 failures.push(format!("{tool}/{state}: {text}"));
             }
         }
@@ -81,7 +118,7 @@ fn zit_explore_mid_cold_build_carries_incomplete_index() {
         },
         None,
     ).unwrap();
-    let complete = explore(&dir.path, &projects);
+    answers.push(("after build".to_string(), IndexCompletion::Complete, explore(&dir.path, &projects)));
     let mut failures = Vec::new();
     if !result.success { failures.push("cold build did not succeed".to_string()); }
     if answers.is_empty() { failures.push("no mid-build answers".to_string()); }
@@ -90,19 +127,26 @@ fn zit_explore_mid_cold_build_carries_incomplete_index() {
     for (phase, completion, answer) in std::iter::once(("unrecorded", IndexCompletion::Unrecorded, &unrecorded))
         .chain(answers.iter().map(|(phase, completion, answer)| (phase.as_str(), *completion, answer)))
     {
-        // Complete reports fall between the finished store job and the sidecar join in index_repo_with; not judged here.
-        if completion == IndexCompletion::Complete { continue; }
-        if phase == "Resolving" || phase == "Linking" { observed_late = true; }
+        // Complete reads must be hits with no incomplete-index line.
+        if completion != IndexCompletion::Complete && (phase == "Resolving" || phase == "Linking") { observed_late = true; }
         match answer {
             Ok(result) if result.content.len() == 1 => {
                 let text = &result.content[0].text;
-                if phase != "unrecorded" && !result.is_error && text.starts_with("No relevant code found for") {
-                    observed_miss = true;
-                }
-                let marked = text.starts_with("May be missing edges:") || text.find("\nMay be missing edges: the index's last build or sync did not finish")
-                    .zip(text.find("\nIndex:")).is_some_and(|(mark, index)| mark < index);
-                if result.is_error || !marked {
-                    failures.push(format!("{phase} {completion:?}: {text}"));
+                if completion == IndexCompletion::Complete {
+                    if result.is_error || !text.contains("Found ") || !text.contains("coldBuildTarget0")
+                        || text.contains("No relevant code found") || text.contains("May be missing edges:")
+                    {
+                        failures.push(format!("{phase} {completion:?}: {text}"));
+                    }
+                } else {
+                    if phase != "unrecorded" && !result.is_error && text.starts_with("No relevant code found for") {
+                        observed_miss = true;
+                    }
+                    let marked = text.find("\nMay be missing edges: the index's last build or sync did not finish")
+                        .zip(text.find("\nIndex:")).is_some_and(|(mark, index)| mark < index);
+                    if result.is_error || !marked {
+                        failures.push(format!("{phase} {completion:?}: {text}"));
+                    }
                 }
             }
             other => failures.push(format!("{phase} {completion:?}: {other:?}")),
@@ -110,11 +154,9 @@ fn zit_explore_mid_cold_build_carries_incomplete_index() {
     }
     if !observed_miss { failures.push("no unfinished-job miss".to_string()); }
     if !observed_late { failures.push("no unfinished-job answer in Resolving or Linking".to_string()); }
-    match &complete {
-        Ok(result) if !result.is_error && result.content.len() == 1 && !result.content[0].text.contains("May be missing edges:") => {}
-        other => failures.push(format!("complete: {other:?}")),
-    }
-    let all = answers.iter().map(|(phase, completion, answer)| match answer {
+    let all = std::iter::once(("unrecorded", IndexCompletion::Unrecorded, &unrecorded))
+        .chain(answers.iter().map(|(phase, completion, answer)| (phase.as_str(), *completion, answer)))
+        .map(|(phase, completion, answer)| match answer {
         Ok(result) if result.content.len() == 1 => format!("{phase} {completion:?}:\n{}", result.content[0].text),
         other => format!("{phase} {completion:?}: {other:?}"),
     }).collect::<Vec<_>>().join("\n\n");
