@@ -46,6 +46,7 @@ mod store_parity;
 mod tool_answer_call_folder;
 mod tool_blast;
 mod tool_blast_focus;
+mod tool_building_index_answers;
 mod tool_call_sites;
 mod tool_callers_json;
 mod tool_checkpoint;
