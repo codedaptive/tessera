@@ -1,12 +1,12 @@
 //! The builder service over JSON lines on a temp repository: a second builder (another process) holds nothing while
 //! the first owns `writer.pid`, and takes the root once `release` frees it; a maintenance window queued before a sync
-//! lets the sync run first and still answers its five steps in order. Waits observe a message, an event, or the queue
+//! lets the sync run first and still answers its four steps in order. Waits observe a message, an event, or the queue
 //! state; elapsed time alone never proves work happened. The tests that need a real OS file event (a cold build, then
 //! an edit through the watcher and a queued `watch-sync` job) are in crates/builder/tests/validation/main.rs.
 
 use std::io::Write;
 use std::path::Path;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -18,6 +18,7 @@ use ::store::location::database_path;
 use ::store::Store;
 use ::builder::BuilderRequest;
 use ::builder::BuilderService;
+use ::builder::BuilderServiceOptions;
 use ::builder::JobKind;
 use ::builder::MaintenanceReport;
 use ::builder::QueueState;
@@ -108,23 +109,22 @@ fn wait_queue(service: &BuilderService, check: impl Fn(&QueueState) -> bool) -> 
     }
 }
 
-type KitSeam = Arc<dyn Fn() -> Result<String, String> + Send + Sync>;
-
-/// A canned Kit release seam (never the network) answering `kit <n>` on its n-th call. The first call says it has
-/// begun on the returned receiver and then waits for the returned sender (at most `LONG`), holding the job runner.
-fn blocking_kit() -> (KitSeam, Receiver<()>, Sender<()>) {
+/// Wraps `options.job_log` so every line still reaches its recorder, and the first `job start maintain-pins` line
+/// then says so on the returned receiver and waits for the returned sender (at most `LONG`). The runner writes that
+/// line without the service lock, right before it runs the job, so the leased pins job holds the runner meanwhile.
+fn blocking_job_log(options: &mut BuilderServiceOptions) -> (Receiver<()>, Sender<()>) {
     let (began, entered) = mpsc::channel();
     let (release, released) = mpsc::channel::<()>();
-    let (began, released, calls) = (Mutex::new(began), Mutex::new(released), AtomicUsize::new(0));
-    let seam: KitSeam = Arc::new(move || {
-        let call = calls.fetch_add(1, Ordering::SeqCst) + 1;
-        if call == 1 {
+    let (began, released, held) = (Mutex::new(began), Mutex::new(released), AtomicBool::new(false));
+    let forward = options.job_log.clone();
+    options.job_log = Arc::new(move |line: &str| {
+        forward(line);
+        if line.contains(" job start maintain-pins ") && !held.swap(true, Ordering::SeqCst) {
             let _ = began.lock().unwrap().send(());
             let _ = released.lock().unwrap().recv_timeout(LONG);
         }
-        Ok(format!("kit {call}"))
     });
-    (seam, entered, release)
+    (entered, release)
 }
 
 /// The reply to request `id` among the service's message lines, reading more into `seen` as needed (at most `LONG`).
@@ -149,11 +149,10 @@ fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_
     ::index::index_repo(&repo, &store, &index_options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap();
     store.close().unwrap();
     let root = repo.to_string_lossy().into_owned();
-    let (kit, entered, release) = blocking_kit();
     let (to_wire, messages) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
     let mut service_options = options(&tree.root.join("state"), to_wire, jobs.clone());
-    service_options.kit_releases = kit;
+    let (entered, release) = blocking_job_log(&mut service_options);
     let service = BuilderService::start(service_options).unwrap();
     let mut seen = Vec::new();
     service.handle(BuilderRequest::Ensure { id: 1, project_path: root.clone(), anchor_root: None, folder: None });
@@ -163,7 +162,7 @@ fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_
     std::thread::scope(|scope| {
         let service = &service;
         scope.spawn(move || service.handle(BuilderRequest::RunMaintenance { id: 3 }));
-        entered.recv_timeout(LONG).expect("the first window reaches its Kit release step");
+        entered.recv_timeout(LONG).expect("the first window reaches its pins step");
         scope.spawn(move || service.handle(BuilderRequest::RunMaintenance { id: 4 }));
         let queued = wait_queue(service, |state| {
             state.waiting.iter().filter(|job| job.kind.is_maintenance())
@@ -173,7 +172,6 @@ fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_
                     (JobKind::MaintainTruncateWal, root.as_str()),
                     (JobKind::MaintainRemoveGone, MAINTENANCE_ROOT),
                     (JobKind::MaintainPins, MAINTENANCE_ROOT),
-                    (JobKind::MaintainKitRelease, MAINTENANCE_ROOT),
                 ]
         });
         let window_ids: Vec<String> = queued.waiting.iter().filter(|job| job.kind.is_maintenance())
@@ -204,13 +202,12 @@ fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_
             ("maintain-truncate-wal", Some(root.as_str())),
             ("maintain-remove-gone", None),
             ("maintain-pins", None),
-            ("maintain-kit-release", None),
         ]
     );
-    assert_eq!(report.steps[4].outcome, StepOutcome::Done("kit 2".into()));
+    assert!(matches!(report.steps[3].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[3]);
 
     let tails: Vec<String> = jobs.all().iter().map(|line| line.split_once(' ').unwrap().1.to_string()).collect();
-    let released = tails.iter().position(|tail| tail.starts_with("job end maintain-kit-release ")).unwrap();
+    let released = tails.iter().position(|tail| tail.starts_with("job end maintain-pins ")).unwrap();
     // A watch-sync of the fixture's own file events can queue at any time; the order under test is the sync's and
     // the window's, so watch-sync jobs are left out.
     let starts: Vec<&String> = tails[released + 1..]
@@ -218,6 +215,6 @@ fn rit_a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_
         .filter(|tail| tail.starts_with("job start ") && !tail.starts_with("job start watch-sync "))
         .collect();
     assert_eq!(starts.first().map(|tail| tail.as_str()), Some(format!("job start sync {root}").as_str()), "{tails:?}");
-    assert_eq!(starts.len(), 6, "then the second window's five jobs: {tails:?}");
+    assert_eq!(starts.len(), 5, "then the second window's four jobs: {tails:?}");
     service.stop(LONG);
 }

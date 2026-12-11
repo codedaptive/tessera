@@ -4,7 +4,7 @@ use std::io::ErrorKind;
 use std::path::Path;
 
 use host_lock::writer::WRITER_LOCK_FILE;
-use store::location::{code_graph_dir_in, database_path_in, is_initialized_in};
+use store::location::{database_path_in, index_dir_in, is_initialized_in};
 use store::Store;
 
 use super::clean_up_seed_files::clean_up_seed_files;
@@ -58,7 +58,7 @@ pub fn seed_from_sibling(
         return Err(SeedError::TargetTaken(target.to_path_buf()));
     }
     let tag = nonce_hex(&random_bytes::<4>()?);
-    let dir = code_graph_dir_in(target, data_folder);
+    let dir = index_dir_in(target, data_folder);
     // A plain (non-recursive) create fails with AlreadyExists when anyone else made it, so the answer holds even
     // against a concurrent seed.
     let created = match std::fs::create_dir(&dir) {

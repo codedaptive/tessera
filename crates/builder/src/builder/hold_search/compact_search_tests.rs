@@ -44,7 +44,7 @@ fn rit_a_delta_past_its_bound_is_folded_into_a_base_rebuilt_from_the_store() {
     assert_eq!(compact_search(&store, &mut writer), None);
     assert!(!writer.needs_compact().unwrap());
     // Stamped again after the rebuild that cleared the stamp, so the startup check can still tell it fell behind.
-    assert_eq!(writer.stamped().unwrap(), Some(store.revision().unwrap()));
+    assert_eq!(writer.stamped().unwrap(), Some(store.content_revision().unwrap()));
     assert_eq!(search_ids(&root, "ghost"), Some(vec![]), "the store holds no ghost");
     assert!(search_ids(&root, "a").unwrap().contains(&node_id(&root, "src/a.rs", "a")), "the store's nodes stay");
 }

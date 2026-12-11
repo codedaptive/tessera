@@ -5,6 +5,7 @@ use std::os::unix::net::UnixStream;
 use std::sync::mpsc;
 use std::time::Instant;
 use std::process::{Child, Command};
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -49,6 +50,22 @@ fn options(state_dir: &std::path::Path) -> BuilderProcessOptions {
         watch_options()
     });
     options
+}
+
+/// `forward` with a hold: the first `job start maintain-pins` line is passed on and then `hold` runs. The runner writes
+/// that line without the service lock, right before it runs the job, so the leased pins job is running while `hold`
+/// blocks.
+fn holding_job_log(
+    forward: Arc<dyn Fn(&str) + Send + Sync>,
+    hold: impl Fn() + Send + Sync + 'static,
+) -> Arc<dyn Fn(&str) + Send + Sync> {
+    let held = AtomicBool::new(false);
+    Arc::new(move |line: &str| {
+        forward(line);
+        if line.contains(" job start maintain-pins ") && !held.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            hold();
+        }
+    })
 }
 
 // The actual process handlers are exercised only in disposable child test processes.
@@ -211,7 +228,7 @@ mod integration {
     #[test]
     fn rit_closing_with_a_request_past_grace_removes_builder_pid() {
         const LONG: Duration = Duration::from_secs(60);
-        // Hang guard for the Kit-release and return waits, far above load: 60 s can be missed at load 80–100;
+        // Hang guard for the pins-job and return waits, far above load: 60 s can be missed at load 80–100;
         // no timing assertion depends on it.
         const HANG: Duration = Duration::from_secs(600);
         let dir = Arc::new(temp_dir("run-builder-close-busy"));
@@ -222,17 +239,16 @@ mod integration {
         let (entered, heard) = mpsc::channel();
         let (release, blocked) = mpsc::channel();
         let blocked = Mutex::new(blocked);
-        opts.service.kit_releases = Arc::new(move || {
+        opts.service.job_log = holding_job_log(opts.service.job_log.clone(), move || {
             entered.send(()).unwrap();
             let _ = blocked.lock().unwrap().recv();
-            Ok("released".into())
         });
         let (reader, mut writer) = UnixStream::pair().unwrap();
         let out = Captured::default();
         let (done, finished) = mpsc::channel();
         let runner = std::thread::spawn(move || { done.send(run_builder(reader, out, opts)).unwrap(); });
         writeln!(writer, "{}", json!({"id": 1, "op": "runMaintenance"})).unwrap();
-        heard.recv_timeout(HANG).expect("hang guard: the maintenance job did not reach its Kit release within 600 s");
+        heard.recv_timeout(HANG).expect("hang guard: the maintenance job did not reach its pins job within 600 s");
         drop(writer);
         let returned = finished.recv_timeout(HANG);
         let pid_removed = !dir.join(BUILDER_LOCK_FILE).exists();
@@ -264,10 +280,9 @@ mod integration {
         let (entered, heard) = mpsc::channel();
         let (release, blocked) = mpsc::channel();
         let blocked = Mutex::new(blocked);
-        opts.service.kit_releases = Arc::new(move || {
+        opts.service.job_log = holding_job_log(opts.service.job_log.clone(), move || {
             entered.send(()).unwrap();
-            blocked.lock().unwrap().recv_timeout(LONG + LONG).unwrap();
-            Ok("released".into())
+            let _ = blocked.lock().unwrap().recv_timeout(LONG + LONG);
         });
         let (reader, mut writer) = UnixStream::pair().unwrap();
         let (done, finished) = mpsc::channel();
@@ -293,7 +308,7 @@ mod integration {
     #[test]
     fn rit_a_running_job_keeps_the_queue_after_its_runner_returns() {
         const LONG: Duration = Duration::from_secs(60);
-        // Hang guard for the Kit-release and return waits, far above load: 60 s can be missed at load 80–100;
+        // Hang guard for the pins-job and return waits, far above load: 60 s can be missed at load 80–100;
         // no timing assertion depends on it.
         const HANG: Duration = Duration::from_secs(600);
         let dir = Arc::new(temp_dir("run-builder-queue-guard"));
@@ -304,16 +319,15 @@ mod integration {
         let (entered, heard) = mpsc::channel();
         let (release, blocked) = mpsc::channel();
         let blocked = Mutex::new(blocked);
-        opts.service.kit_releases = Arc::new(move || {
+        opts.service.job_log = holding_job_log(opts.service.job_log.clone(), move || {
             entered.send(()).unwrap();
             let _ = blocked.lock().unwrap().recv();
-            Ok("released".into())
         });
         let (reader, mut writer) = UnixStream::pair().unwrap();
         let (done, finished) = mpsc::channel();
         let runner = std::thread::spawn(move || { done.send(run_builder(reader, Captured::default(), opts)).unwrap(); });
         writeln!(writer, "{}", json!({"id": 1, "op": "runMaintenance"})).unwrap();
-        heard.recv_timeout(HANG).expect("hang guard: the maintenance job did not reach its Kit release within 600 s");
+        heard.recv_timeout(HANG).expect("hang guard: the maintenance job did not reach its pins job within 600 s");
         drop(writer);
         let returned = finished.recv_timeout(HANG);
         let pid_removed = !dir.join(BUILDER_LOCK_FILE).exists();
@@ -368,10 +382,9 @@ mod integration {
         let (entered, heard) = mpsc::channel();
         let (release, blocked) = mpsc::channel();
         let blocked = Mutex::new(blocked);
-        opts.service.kit_releases = Arc::new(move || {
+        opts.service.job_log = holding_job_log(opts.service.job_log.clone(), move || {
             let _ = entered.send(());
             let _ = blocked.lock().unwrap().recv_timeout(LONG);
-            Ok("released".into())
         });
         let (reader, mut writer) = UnixStream::pair().unwrap();
         let out = Captured::default();
@@ -382,7 +395,7 @@ mod integration {
         heard.recv_timeout(LONG).unwrap();
         armed.store(true, Ordering::SeqCst);
         writeln!(writer, "{}", json!({"id": 2, "op": "runMaintenance"})).unwrap();
-        // The runner is blocked in Kit; this clock call is made under the queue lock by the second enqueue.
+        // The runner is blocked at the pins job; this clock call is made under the queue lock by the second enqueue.
         saw_enqueue.recv_timeout(LONG).unwrap();
         drop(writer);
         let code = finished.recv_timeout(LONG).unwrap();
@@ -458,11 +471,10 @@ mod integration {
         let (entered, heard) = mpsc::channel();
         let (release, blocked) = mpsc::channel();
         let blocked = Mutex::new(blocked);
-        opts.service.kit_releases = Arc::new(move || {
+        opts.service.job_log = holding_job_log(opts.service.job_log.clone(), move || {
             entered.send(()).unwrap();
-            blocked.lock().unwrap().recv_timeout(LONG + LONG).unwrap();
+            let _ = blocked.lock().unwrap().recv_timeout(LONG + LONG);
             ended.store(true, Ordering::SeqCst);
-            Ok("released".into())
         });
         let (reader, mut writer) = UnixStream::pair().unwrap();
         let (done, finished) = mpsc::channel();

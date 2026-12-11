@@ -4,13 +4,13 @@ use std::path::Path;
 
 use ::search::search::corpus::search_sidecar_path;
 use repo_state::git::temp_dir;
-use store::location::{code_graph_dir, database_path, DATABASE_FILENAME};
+use store::location::{database_path, index_dir, DATABASE_FILENAME};
 use super::{clean_up_seed_files::clean_up_seed_files, seed_files::SeedFiles, OwnFile};
 
 #[test]
 fn s124_cleanup_removes_owned_files_and_keeps_foreign_files() {
     let root = temp_dir("seed-cleanup");
-    let dir = code_graph_dir(&root);
+    let dir = index_dir(&root);
     std::fs::create_dir(&dir).unwrap();
     let db = database_path(&root);
     let staged = dir.join("stage");
@@ -36,7 +36,7 @@ fn s124_cleanup_removes_owned_files_and_keeps_foreign_files() {
 #[test]
 fn s124_cleanup_keeps_unowned_gitignore_and_wal() {
     let root = temp_dir("seed-cleanup-foreign");
-    let dir = code_graph_dir(&root);
+    let dir = index_dir(&root);
     std::fs::create_dir(&dir).unwrap();
     let wal = dir.join(format!("{DATABASE_FILENAME}-wal"));
     let ignore = dir.join(".gitignore");
@@ -63,7 +63,7 @@ fn cleanup_removes_staged_sidecar_copies_always_and_installed_ones_only_without_
     let name = sidecar_name();
     for (database_present, installed_kept) in [(false, false), (true, true)] {
         let root = temp_dir(&format!("seed-cleanup-sidecar-{database_present}"));
-        let dir = code_graph_dir(&root);
+        let dir = index_dir(&root);
         std::fs::create_dir(&dir).unwrap();
         let db = database_path(&root);
         if database_present {

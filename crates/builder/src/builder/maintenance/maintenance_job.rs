@@ -28,10 +28,6 @@ pub(in crate::builder) fn maintenance_job(shared: &Arc<ServiceShared>, job: &Que
              with PROJECT_FLAG_PINNED); once ported, a pinned root's catch-up is an ordinary sync job"
                 .into(),
         ),
-        JobKind::MaintainKitRelease => match (shared.options.kit_releases)() {
-            Ok(message) => StepOutcome::Done(message),
-            Err(error) => StepOutcome::Failed(error),
-        },
         _ => StepOutcome::Failed(format!("{} is not a maintenance job", kind_name(job.kind))),
     };
     shared.lock().maintenance.insert(job.id.clone(), outcome.clone());

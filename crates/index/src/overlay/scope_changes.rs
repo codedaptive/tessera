@@ -2,7 +2,7 @@
 //!
 //! No unit test: it reads a real store. Proven by the tests `zit_scope_layer_edit_rebuilds_the_merged_view` and
 //! `zit_scope_layer_empty_digest_rebuilds_once` (crates/tessera/tests/sync/layer_scope_catch_up.rs), and
-//! `zit_full_tree_layer_rebuild_writes_both_counts`
+//! `zit_full_tree_layer_rebuild_writes_split_counts`
 //! (crates/tessera/tests/sync/layer_not_indexed_counts.rs).
 
 use std::collections::BTreeSet;

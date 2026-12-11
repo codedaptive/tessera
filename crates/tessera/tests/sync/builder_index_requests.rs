@@ -8,7 +8,7 @@ use std::os::unix::fs::PermissionsExt;
 
 use ::builder::{EnsureOutcome, InitAnswer};
 use ::builder_process::BuilderClient;
-use ::store::location::DEFAULT_CODEGRAPH_DIR;
+use ::store::location::{DEFAULT_INDEX_DIR, GITIGNORE_CONTENT};
 use ::store::{location::database_path, Store};
 use ::watch_sync::WatchSyncError;
 
@@ -57,13 +57,9 @@ fn zit_init_makes_the_folder_and_its_gitignore() {
     let guard = client(&tree.root.join("state"));
     assert!(matches!(guard.client.as_ref().unwrap().init(&repo.to_string_lossy()).unwrap(), InitAnswer::Built { .. }));
 
-    let folder = repo.join(DEFAULT_CODEGRAPH_DIR);
+    let folder = repo.join(DEFAULT_INDEX_DIR);
     assert!(folder.is_dir());
-    // Store's standard text, as store writes it into a fresh data folder.
-    let scratch = tree.root.join("standard");
-    ::store::location::create_directory(&scratch).unwrap();
-    let standard = std::fs::read_to_string(scratch.join(DEFAULT_CODEGRAPH_DIR).join(".gitignore")).unwrap();
-    assert_eq!(std::fs::read_to_string(folder.join(".gitignore")).unwrap(), standard);
+    assert_eq!(std::fs::read_to_string(folder.join(".gitignore")).unwrap(), GITIGNORE_CONTENT);
 }
 
 #[test]
@@ -97,7 +93,7 @@ fn zit_init_leaves_a_database_that_is_not_an_index_untouched() {
         let result = std::panic::catch_unwind(|| {
             let tree = temp_tree(&format!("builder-init-{name}"));
             let repo = tree.root.join("repo");
-            let folder = repo.join(DEFAULT_CODEGRAPH_DIR);
+            let folder = repo.join(DEFAULT_INDEX_DIR);
             let path = database_path(&repo);
             std::fs::create_dir_all(&folder).unwrap();
             std::fs::write(&path, &bytes).unwrap();
@@ -267,7 +263,7 @@ fn zit_remove_index_under_a_held_root_releases_it_and_removes_the_index() {
     assert_eq!(writer_pid(&repo), Some(pid));
 
     assert!(client.remove_index(&root).unwrap());
-    assert!(!repo.join(DEFAULT_CODEGRAPH_DIR).exists());
+    assert!(!repo.join(DEFAULT_INDEX_DIR).exists());
     assert_ne!(writer_pid(&repo), Some(pid));
     assert!(matches!(client.sync_result(&root), Err(WatchSyncError::NotHeld(_))));
 }

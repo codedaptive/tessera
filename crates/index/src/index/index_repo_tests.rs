@@ -157,7 +157,7 @@ mod integration {
             stored.extend(store.nodes_by_file(&file.path).unwrap().into_iter().map(|n| n.id));
         }
         assert_eq!(stored.len(), result.nodes_created);
-        let revision = store.revision().unwrap();
+        let revision = store.content_revision().unwrap();
         assert_eq!(
             sink.calls,
             vec![SinkCall::Rebuild { node_ids: stored }, SinkCall::Begin, SinkCall::Stamp { revision }, SinkCall::Commit]
@@ -262,7 +262,7 @@ mod integration {
     }
 
     #[test]
-    fn rit_segment_vocab_existing_build_stamps_current_revision() {
+    fn rit_segment_vocab_existing_build_stamps_current_content_revision() {
         let (root, store) = segment_vocab_fixture("segment-vocab-stamp", true);
         let mut sink = RecordingSearchSink::default();
         let result = index_repo(&root, &store, &IndexOptions::default(), &mut sink, &mut |_| {}, None).unwrap();
@@ -271,7 +271,7 @@ mod integration {
             SinkCall::Stamp { revision } => Some(*revision),
             _ => None,
         }).collect();
-        assert_eq!(stamps, vec![store.revision().unwrap()]);
+        assert_eq!(stamps, vec![store.content_revision().unwrap()]);
     }
 
     #[test]

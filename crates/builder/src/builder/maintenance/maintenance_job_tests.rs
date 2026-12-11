@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use super::super::builder_test_support::{idle_shared, idle_shared_with};
+use super::super::builder_test_support::idle_shared;
 use super::super::service_shared::ServiceShared;
 use super::maintenance_job::maintenance_job;
 use super::StepOutcome;
@@ -56,26 +56,6 @@ fn pins_are_not_available_until_the_pinned_root_step_is_ported() {
         reason.contains("pinned-root catch-up") && reason.contains("pinned-open.ts") && !reason.contains("registry"),
         "{reason}"
     );
-}
-
-#[test]
-fn kit_release_is_done_with_the_seams_answer() {
-    let (shared, _) = idle_shared_with("maintenance-kit-ok", |options| {
-        options.kit_releases = Arc::new(|| Ok("acme: none newer than v1.0.0".into()));
-    });
-    let outcome = maintenance_job(&shared, &job("m5", JobKind::MaintainKitRelease, MAINTENANCE_ROOT));
-    assert_eq!(outcome, Ok(None));
-    assert_eq!(recorded_outcome(&shared, "m5"), StepOutcome::Done("acme: none newer than v1.0.0".into()));
-}
-
-#[test]
-fn kit_release_failed_with_the_seams_error() {
-    let (shared, _) = idle_shared_with("maintenance-kit-failed", |options| {
-        options.kit_releases = Arc::new(|| Err("acme: git unavailable".into()));
-    });
-    let outcome = maintenance_job(&shared, &job("m6", JobKind::MaintainKitRelease, MAINTENANCE_ROOT));
-    assert_eq!(outcome, Err(WatchSyncError::Failed("acme: git unavailable".into())));
-    assert_eq!(recorded_outcome(&shared, "m6"), StepOutcome::Failed("acme: git unavailable".into()));
 }
 
 mod integration {

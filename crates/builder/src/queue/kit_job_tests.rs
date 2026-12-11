@@ -38,7 +38,6 @@ fn a_maintenance_job_is_labelled_priority_ninety() {
         JobKind::MaintainTruncateWal,
         JobKind::MaintainRemoveGone,
         JobKind::MaintainPins,
-        JobKind::MaintainKitRelease,
     ] {
         assert_eq!(kit_job(&job("m", kind, MAINTENANCE_ROOT), stamp()).unwrap().priority, 90, "{kind:?}");
     }

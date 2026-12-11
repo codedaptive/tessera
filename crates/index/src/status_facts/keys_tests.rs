@@ -1,6 +1,7 @@
 use super::{
-    FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY, NOT_INDEXED_IGNORED_PATHS_KEY,
-    NOT_INDEXED_PASSED_OVER_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY,
+    FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY, NOT_INDEXED_IGNORED_DATA_KEY,
+    NOT_INDEXED_IGNORED_PATHS_KEY, NOT_INDEXED_PASSED_OVER_DATA_KEY, NOT_INDEXED_PASSED_OVER_KEY,
+    RESOLVER_FRAMEWORKS_AT_INDEX_KEY,
 };
 
 #[test]
@@ -31,7 +32,17 @@ fn zut_resolver_frameworks_at_index_key() {
 fn zut_not_indexed_keys() {
     // server spec rule 46
     assert_eq!(
-        (NOT_INDEXED_IGNORED_PATHS_KEY, NOT_INDEXED_PASSED_OVER_KEY),
-        ("not_indexed_ignored_paths", "not_indexed_passed_over")
+        (
+            NOT_INDEXED_PASSED_OVER_KEY,
+            NOT_INDEXED_PASSED_OVER_DATA_KEY,
+            NOT_INDEXED_IGNORED_DATA_KEY,
+            NOT_INDEXED_IGNORED_PATHS_KEY
+        ),
+        (
+            "not_indexed_passed_over",
+            "not_indexed_passed_over_data",
+            "not_indexed_ignored_data",
+            "not_indexed_ignored_paths"
+        )
     );
 }

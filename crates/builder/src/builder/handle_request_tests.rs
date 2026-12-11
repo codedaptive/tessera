@@ -4,7 +4,7 @@ use std::sync::Arc;
 use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
 use queuekit::{PersistenceKitBackend, QueueBackend};
 
-use super::builder_test_support::{default_key, idle_shared, indexed_repo, service, service_with};
+use super::builder_test_support::{default_key, idle_shared, indexed_repo, service};
 use super::hold::Hold;
 use super::handle_request::{handle_request, reply};
 use super::{BuilderReply, BuilderRequest, BuilderToServer, MaintenanceReport, StepOutcome, SyncAnswer};
@@ -124,9 +124,7 @@ mod integration {
 
     #[test]
     fn run_maintenance_replies_ok_with_the_windows_report_as_json() {
-        let (service, recorded) = service_with("handle-request-maintenance", |options| {
-            options.kit_releases = Arc::new(|| Ok("kit fine".into()));
-        });
+        let (service, recorded) = service("handle-request-maintenance");
         handle_request(&service.shared, BuilderRequest::RunMaintenance { id: 6 });
         let answered = last_reply(&recorded.sent.all());
         assert_eq!((answered.id, answered.ok, answered.error.as_deref()), (6, true, None));
@@ -134,8 +132,8 @@ mod integration {
         let names: Vec<&str> = report.steps.iter().map(|step| step.step.as_str()).collect();
         assert_eq!(
             names,
-            ["maintain-clean-up", "maintain-truncate-wal", "maintain-remove-gone", "maintain-pins", "maintain-kit-release"]
+            ["maintain-clean-up", "maintain-truncate-wal", "maintain-remove-gone", "maintain-pins"]
         );
-        assert_eq!(report.steps[4].outcome, StepOutcome::Done("kit fine".into()));
+        assert!(matches!(report.steps[3].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[3]);
     }
 }

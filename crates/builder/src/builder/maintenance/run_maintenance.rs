@@ -29,11 +29,7 @@ pub(in crate::builder) fn run_maintenance(shared: &ServiceShared) -> Result<Main
     roots.sort();
     let mut plan = vec![(JobKind::MaintainCleanUp, None)];
     plan.extend(roots.iter().map(|key| (JobKind::MaintainTruncateWal, Some(key.clone()))));
-    plan.extend([
-        (JobKind::MaintainRemoveGone, None),
-        (JobKind::MaintainPins, None),
-        (JobKind::MaintainKitRelease, None),
-    ]);
+    plan.extend([(JobKind::MaintainRemoveGone, None), (JobKind::MaintainPins, None)]);
     let mut ids = Vec::new();
     for (kind, key) in &plan {
         let (root, folder) = key.as_ref().map_or((MAINTENANCE_ROOT, None), |key| (&key.root, key.folder.as_deref()));

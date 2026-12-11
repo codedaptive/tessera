@@ -115,8 +115,8 @@ fn zit_index_in_uses_the_requested_folder_and_quiet_flag() {
             let guard = TestClient::start(client_options(&tree.root.join("state"), LIMIT));
             let client = guard.client.as_ref().unwrap();
             assert!(matches!(client.init_in(root, folder).unwrap(), ::builder::InitAnswer::Built { .. }), "{name}");
-            let selected = ::store::location::code_graph_dir_in(&repo, folder);
-            let other = ::store::location::code_graph_dir_in(&repo, if folder.is_some() { None } else { Some("cg-alt") });
+            let selected = ::store::location::index_dir_in(&repo, folder);
+            let other = ::store::location::index_dir_in(&repo, if folder.is_some() { None } else { Some("cg-alt") });
             std::fs::create_dir_all(&other).unwrap();
             std::fs::write(selected.join("errors.log"), b"selected\n").unwrap();
             std::fs::write(other.join("errors.log"), b"other\n").unwrap();

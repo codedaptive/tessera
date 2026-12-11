@@ -58,7 +58,7 @@ fn rit_builds_with_the_callers_batch_progress_and_resolution_settings() {
     let store = Store::open_reader(&db).unwrap();
     assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().indexed_at, 41);
     let mut search = SearchWriter::open(&db).unwrap();
-    assert_eq!(search.stamped().unwrap(), Some(store.revision().unwrap()));
+    assert_eq!(search.stamped().unwrap(), Some(store.content_revision().unwrap()));
 }
 
 #[test]
@@ -185,7 +185,7 @@ fn rit_pinned_target_build_scans_the_project_root_into_the_supplied_database() {
     let store = Store::open_reader(&db).unwrap();
     assert!(store.file_by_path("a.rs").unwrap().is_some());
     let mut search = SearchWriter::open(&db).unwrap();
-    assert_eq!(search.stamped().unwrap(), Some(store.revision().unwrap()));
+    assert_eq!(search.stamped().unwrap(), Some(store.content_revision().unwrap()));
     assert!(
         !database_path(&root.path).parent().unwrap().exists(),
         "no database is created where a fresh selection would point"

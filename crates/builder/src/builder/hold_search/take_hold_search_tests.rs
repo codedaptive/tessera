@@ -23,7 +23,7 @@ fn hold_writer(name: &str) -> SearchWriter {
 fn take_hold_search_takes_the_holds_writer_or_opens_one_checked_against_the_store() {
     let root = indexed_repo("take-hold-search");
     let store = Store::open_writer(&database_path(&root)).unwrap();
-    let revision = store.revision().unwrap();
+    let revision = store.content_revision().unwrap();
     let (shared, _) = idle_shared("take-hold-search");
     // (key, hold generation, closed, writer on the hold, expected stamp of the taken writer, hold keeps its writer)
     let rows = [

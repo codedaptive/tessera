@@ -11,7 +11,7 @@ use ::index::overlay::{build_overlay, catch_up_overlay, sync_base, OverlayCurren
 use ::index::{index_repo, read_index_build_facts, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, INDEXED_AT_COMMIT_KEY};
 use ::repo_state::{GitVcs, Revision};
 use ::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
-use ::store::location::{database_path, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{database_path, DEFAULT_INDEX_DIR};
 use ::store::{LayeredStore, Store, StoreBatch};
 
 use crate::builder_process_support::{client_options, BUILDER_NO_WATCH};
@@ -60,7 +60,7 @@ impl Fixture {
             write(&base_root, path, body);
         }
         git(&base_root, &["init", "-q"]);
-        write(&base_root, ".git/info/exclude", &format!("{DEFAULT_CODEGRAPH_DIR}/\n"));
+        write(&base_root, ".git/info/exclude", &format!("{DEFAULT_INDEX_DIR}/\n"));
         git(&base_root, &["add", "."]);
         git(&base_root, &["commit", "-q", "-m", "base"]);
         let commit = git(&base_root, &["rev-parse", "HEAD"]);

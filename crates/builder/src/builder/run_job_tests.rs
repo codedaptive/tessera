@@ -40,7 +40,6 @@ fn the_maintenance_kinds_run_as_maintenance_jobs_and_record_their_step_by_id() {
         ("m2", JobKind::MaintainTruncateWal),
         ("m3", JobKind::MaintainRemoveGone),
         ("m4", JobKind::MaintainPins),
-        ("m5", JobKind::MaintainKitRelease),
     ] {
         let job = QueuedJob { id: id.into(), kind, root: "(maintenance)".into(), folder: None, paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0 };
         let outcome = run_job(&shared, &job);

@@ -51,7 +51,7 @@ fn rit_syncs_an_edit_add_and_removal_and_keeps_a_current_search_stamp() {
     assert!(!store.nodes_by_name("alpha").unwrap().is_empty());
     assert!(store.nodes_by_name("gone").unwrap().is_empty());
     let mut writer = SearchWriter::open(&db).unwrap();
-    assert_eq!(writer.stamped().unwrap(), Some(store.revision().unwrap()));
+    assert_eq!(writer.stamped().unwrap(), Some(store.content_revision().unwrap()));
     drop(writer);
     let again = sync_project_index(
         &root.path,
@@ -103,11 +103,11 @@ fn rit_cancellation_and_sidecar_open_warnings_reach_the_caller() {
     )
     .unwrap();
     assert!(result.success);
-    // The writer opens lazily, so a folder at the sidecar path fails at the sync's first begin, and the
-    // end-of-sync discard cannot delete a folder.
+    // A folder at the sidecar path holds no stamp, so the startup check rebuilds it and the rebuild cannot open it;
+    // the warned writer is dropped before the sync, and its discard cannot delete a folder.
     assert!(
         result.warnings.len() == 2
-            && result.warnings[0].starts_with("search sidecar: begin failed")
+            && result.warnings[0].starts_with("search sidecar: rebuild failed")
             && result.warnings[1].starts_with("search sidecar: discard failed"),
         "{:?}",
         result.warnings
@@ -173,7 +173,7 @@ fn rit_pinned_target_sync_reconciles_the_supplied_database_and_its_sidecar() {
     let store = Store::open_reader(&db).unwrap();
     assert!(store.file_by_path("b.rs").unwrap().is_some());
     let mut writer = SearchWriter::open(&db).unwrap();
-    assert_eq!(writer.stamped().unwrap(), Some(store.revision().unwrap()));
+    assert_eq!(writer.stamped().unwrap(), Some(store.content_revision().unwrap()));
     assert!(
         !database_path(&root.path).parent().unwrap().exists(),
         "no database is created where a fresh selection would point"
@@ -202,9 +202,11 @@ fn rit_pinned_target_sidecar_failure_warns_at_the_supplied_database() {
     )
     .unwrap();
     assert!(result.success);
+    // The folder holds no stamp, so the startup check's rebuild fails to open it, and the discard of the dropped writer
+    // cannot delete a folder; the sync still finishes, with no search writer.
     assert!(
         result.warnings.len() == 2
-            && result.warnings[0].starts_with("search sidecar: begin failed")
+            && result.warnings[0].starts_with("search sidecar: rebuild failed")
             && result.warnings[1].starts_with("search sidecar: discard failed"),
         "{:?}",
         result.warnings

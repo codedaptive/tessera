@@ -15,7 +15,7 @@ const DISCARD_LOCK_MODE: &str = "seed";
 
 /// Discard the abandoned index of `root` in `folder` (`is_abandoned_index`; None is the default folder,
 /// `index_folder`, and the locks are that folder's): take its `rebuild.pid` (so no reader opens it meanwhile) and
-/// its `writer.pid` (so no writer is mid-index; the fork takes `codegraph.lock`, which Tessera does not have), check
+/// its `writer.pid` (so no writer is mid-index; the fork takes `codegraph.lock`, which Ting does not have), check
 /// again that it still reads as unfinished (`is_unfinished_index`), then remove everything in its data folder but
 /// `.gitignore` and those two locks, and release the locks this call took. True when the index is gone (it may
 /// already have been); false when a rebuild holds the root (`rebuild_held`), when a live process holds either lock,

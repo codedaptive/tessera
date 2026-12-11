@@ -18,9 +18,10 @@ use ::search::search::corpus::SearchWriter;
 
 /// `sync_project_with_store`, which has the full contract, also handing back the not-indexed counts of a whole-tree
 /// walk (`sync_paths_counted`): `Some` when the sync walked the whole tree, `None` for named paths (server spec rule
-/// 46). A writer opened here whose open or check warned is discarded and dropped before the sync (`open_checked`),
-/// so the sync runs without search and a half rebuild is never accepted unstamped; the check's warning comes first
-/// in the warnings, of the result or of the error when the sync fails.
+/// 46). A writer opened here whose check warned is discarded and dropped before the sync (`open_checked`), and an
+/// open that failed leaves no writer, so either way the sync runs without search; when the discard fails too, its
+/// warning follows the check's. The open's or check's warning comes first in the warnings, of the result or of the
+/// error when the sync fails.
 pub(crate) fn sync_project_with_store_counted(
     root: &Path,
     store: &Store,
@@ -29,7 +30,7 @@ pub(crate) fn sync_project_with_store_counted(
     options: &IndexOptions<'_>,
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
-) -> Result<(SyncResult, Option<[(&'static str, String); 2]>), ProjectIndexError> {
+) -> Result<(SyncResult, Option<[(&'static str, String); 3]>), ProjectIndexError> {
     let db_path = store.path();
     let (mut writer, opened) = match search.take() {
         Some(writer) => (Some(writer), Vec::new()),

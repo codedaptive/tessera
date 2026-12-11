@@ -25,6 +25,9 @@ fn fixture(name: &str, skips: bool) -> (TempTree, Store, GitVcs) {
     if skips {
         write(&root, ".gitignore", "build/\n");
         write(&root, "build/generated.rs", "pub fn ignored() {}\n");
+        // Ignored by the built-in default pattern alone: no .gitignore line names it.
+        write(&root, "node_modules/pkg/index.js", "export const ignored = 1;\n");
+        write(&root, "tool.abap", "REPORT tool.\n");
         write(&root, "notes.xyz", "notes\n");
     }
     git(&root, &["init", "-q"]);
@@ -37,31 +40,34 @@ fn fixture(name: &str, skips: bool) -> (TempTree, Store, GitVcs) {
     (tree, store, vcs)
 }
 
-fn counts(store: &Store, ignored: &str, passed_over: &str) {
+fn counts(store: &Store, passed_over: &str, passed_over_data: &str, ignored_data: &str) {
     for (key, expected) in [
-        ("not_indexed_ignored_paths", ignored),
         ("not_indexed_passed_over", passed_over),
+        ("not_indexed_passed_over_data", passed_over_data),
+        ("not_indexed_ignored_data", ignored_data),
     ] {
         assert_eq!(store.metadata(key).unwrap().as_deref(), Some(expected), "{key}");
     }
+    assert_eq!(store.metadata("not_indexed_ignored_paths").unwrap(), None);
 }
 
 fn add_skips(root: &Path) {
     write(root, ".gitignore", "build/\noutput/\n");
     write(root, "output/generated.rs", "pub fn also_ignored() {}\n");
+    write(root, "more.abap", "REPORT more.\n");
     write(root, "more.xyz", "more notes\n");
 }
 
 #[test]
 fn zit_cold_build_records_skipped_paths() {
     let (_tree, store, _vcs) = fixture("counts-cold-skips", true);
-    counts(&store, "1", "1");
+    counts(&store, "1", "1", "2");
 }
 
 #[test]
 fn zit_cold_build_records_zero_skipped_paths() {
     let (_tree, store, _vcs) = fixture("counts-cold-zero", false);
-    counts(&store, "0", "0");
+    counts(&store, "0", "0", "0");
 }
 
 #[test]
@@ -71,12 +77,23 @@ fn zit_whole_tree_sync_updates_counts_and_idle_sync_writes_nothing() {
     add_skips(&root);
     let result = sync_repo(&root, &store, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
-    counts(&store, "2", "2");
+    counts(&store, "2", "2", "3");
     let revision = store.revision().unwrap();
     let result = sync_repo(&root, &store, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
     assert_eq!(store.revision().unwrap(), revision);
-    counts(&store, "2", "2");
+    counts(&store, "2", "2", "3");
+}
+
+#[test]
+fn zit_whole_tree_sync_removes_retired_count() {
+    let (tree, store, vcs) = fixture("counts-retired", true);
+    let root = tree.root.join("repo");
+    store.set_metadata("not_indexed_ignored_paths", "7", 1).unwrap();
+    write(&root, "main.rs", "pub fn edited_source() {}\n");
+    let result = sync_repo(&root, &store, &options(&vcs), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    assert!(result.success && !result.cancelled, "{result:?}");
+    counts(&store, "1", "1", "2");
 }
 
 #[test]
@@ -87,7 +104,7 @@ fn zit_named_path_sync_keeps_last_walk_counts() {
     let changes = ChangeSet { added: vec!["more.xyz".into()], ..ChangeSet::default() };
     let result = sync_paths(&root, &store, &changes, &options(&vcs), None, &mut NoSearchSink, &mut |_| {}, None).unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
-    counts(&store, "1", "1");
+    counts(&store, "1", "1", "2");
 }
 
 #[test]
@@ -101,7 +118,7 @@ fn zit_fold_reconciles_scope_counts_and_ordinary_fold_keeps_them() {
     git(&root, &["commit", "-q", "-m", "change scope"]);
     let result = fold_in(&root, &store, &vcs, &options(&vcs), &mut None, &mut |_| {}, None).unwrap().unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
-    counts(&store, "2", "2");
+    counts(&store, "1", "2", "3");
 
     write(&root, "main.rs", "pub fn edited_source() {}\n");
     write(&root, "later.xyz", "later notes\n");
@@ -109,5 +126,5 @@ fn zit_fold_reconciles_scope_counts_and_ordinary_fold_keeps_them() {
     git(&root, &["commit", "-q", "-m", "ordinary change"]);
     let result = fold_in(&root, &store, &vcs, &options(&vcs), &mut None, &mut |_| {}, None).unwrap().unwrap();
     assert!(result.success && !result.cancelled, "{result:?}");
-    counts(&store, "2", "2");
+    counts(&store, "1", "2", "3");
 }

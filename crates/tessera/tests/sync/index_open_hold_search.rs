@@ -11,6 +11,6 @@ fn rit_a_new_writer_is_rebuilt_and_stamped_from_its_store() {
     assert!(warning.is_none());
     assert_eq!(
         writer.unwrap().stamped().unwrap(),
-        Some(store.revision().unwrap())
+        Some(store.content_revision().unwrap())
     );
 }

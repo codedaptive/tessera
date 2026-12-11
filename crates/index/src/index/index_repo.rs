@@ -44,13 +44,13 @@ use ::store::StoreError;
 /// before the git state is begun. `INDEX_STATE_KEY` is set to "indexing" right after the git state is begun, and a
 /// fresh store's vocabulary is cleared after it. After resolution and synthesis, a successful build over an existing
 /// graph prunes the vocabulary (`Store::prune_name_segment_vocab`). Cancelled or not, `search` is rebuilt from every
-/// node the store holds after extraction, on a scoped thread, from nodes read first, beside resolution, synthesis, the
-/// prune and the finish; its stamp is taken after them, so it is the revision the finish leaves; a sidecar failure is
-/// a warning in the result. A build that succeeded finishes its job right after the prune, in one
-/// `Store::finish_index_job` stamped with the same `indexed_at` its rows got (`finish_index_build`, server spec rules
-/// 52 and 56): the module-config snapshot; the frameworks (`stamp_indexed_frameworks`), reusing the post-scan
-/// detection only when the store's files are the scanned paths and the files that detection probed are unchanged, and
-/// detecting again over the store's files otherwise (`stamp_frameworks`); with `options.git`, the git state as a full
+/// node the store holds after extraction, on a scoped thread, from nodes read first, beside resolution, synthesis and
+/// the prune; its stamp, `Store::content_revision`, is taken after them; a sidecar failure is a warning in the result.
+/// A build that succeeded finishes its job after that stamp, as its last store write, in one
+/// `Store::finish_index_job_removing` stamped with the same `indexed_at` its rows got (`finish_index_build`, server
+/// spec rules 52 and 56): the module-config snapshot; the frameworks (`stamp_indexed_frameworks`), reusing the
+/// post-scan detection only when the store's files are the scanned paths and the files that detection probed are
+/// unchanged, and detecting again over the store's files otherwise (`stamp_frameworks`); with `options.git`, the git state as a full
 /// write (`finish_git_index_state`); the scope digest (`SCOPE_DIGEST_KEY`): `options.scope_digest`, or with
 /// `options.git` the one `scope_digest` reads here before discovery; with at least one file indexed,
 /// `INDEXED_WITH_VERSION_KEY` and `INDEXED_WITH_EXTRACTION_VERSION_KEY` (`stamp_index_build`); and `INDEX_STATE_KEY`, how the build ended

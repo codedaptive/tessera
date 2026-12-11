@@ -1,4 +1,4 @@
-//! `run_sync`: reconcile a sync's candidates and bring the store, then the search sidecar, in step.
+//! `run_sync`: reconcile a sync's candidates and bring the store and the search sidecar in step, then finish.
 
 use std::collections::HashSet;
 
@@ -15,8 +15,8 @@ use ::resolve::synthesis::{refresh_synthesis, SYNTHESIS_PENDING_KEY};
 use ::resolve_base::store_context::StoreContext;
 use ::store::StoreError;
 use crate::{
-    begin_git_index_state, elapsed_ms, new_index_result, notify_search, pool_shape, resolve_scoped_step, IndexPhase,
-    IndexProgress, ResolutionOutcome, SyncResult,
+    begin_git_index_state, elapsed_ms, new_index_result, notify_search, pool_shape, rebuild_search, resolve_scoped_step,
+    IndexPhase, IndexProgress, ResolutionOutcome, SyncResult,
 };
 use ::search::SearchSink;
 
@@ -67,24 +67,33 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed a
 /// sets none: at the first of those points it calls its caller's `step_begin` hook (`IndexOptions::step_begin`), once.
 /// A git start that leaves the stored commit or dirty set to clear (`GitIndexSnapshot::clear`) writes nothing then: the
 /// clear goes into the finish, so a sync cut short leaves its mark and the commit its last finished job recorded
-/// (server spec rules 55 and 56). A sync that finishes a job cut short (`JobMark::resumes`) does not trust that stored
+/// (server spec rules 55 and 56). A sync that finishes a job cut short or never finished (`JobMark::resumes`) does not trust that stored
 /// commit's dirty set for a partial git start. Synthesis pending and a partial git start (the stamp kept) leave the
 /// index at its last finished state when the sync stops right after them, so they set no mark.
 ///
 /// A successful sync that set the mark then finishes (`finish_sync`): the repair of a killed full index's `indexing`
 /// state and the walk's not-indexed counts (`SyncScope::not_indexed`) on a whole-tree sync, the git state (with the
-/// failed paths as retries) and, with resolution on, the module-config snapshot, in one `Store::finish_index_job` that
-/// raises the write count and clears the mark. A sync that is a step of its caller's job writes the git state and the
+/// failed paths as retries) and, with resolution on, the module-config snapshot, in one
+/// `Store::finish_index_job_removing` that raises the write count, clears the mark and, with the counts, removes the
+/// retired ignored-path count. A sync that is a step of its caller's job writes the git state and the
 /// snapshot as advisory metadata and leaves the index-state repair and the counts to its caller's finish
 /// (`fold_stamp`, on a fold that reconciled the whole tree). A successful owned sync that set no mark wrote no row
 /// on a complete index: of the same pairs, with a git clear still owed, it writes those whose stored value differs in
 /// one write that sets no mark and leaves the count, and moves `Store::revision` only when any pair differs or the
 /// copied-in mark is set (it clears that mark alone). A failed or cancelled sync finishes nothing and its mark stays.
-/// Last, after every store commit, `search` gets the batch: a replace per file written, a
-/// remove per file removed, and the stamp of the revision the finish left, sent even with no file when the finish
-/// moved it (`notify_search`). A refresh-only sync that is a step of its caller's job advances `Store::revision` but
-/// sends no batch; the caller stamps the sidecar after its own finish (`fold_in` does), else `check_search` rebuilds
-/// it at the next open.
+///
+/// After the sync's row writes and before the finish, a sync that finishes a job cut short or never finished (`JobMark::resumes`) and
+/// succeeds has `search` rebuilt from the store and stamped (`rebuild_search`) in place of the batch, since the job it
+/// finishes may have written rows whose batch was never sent and this sync finds those files unchanged. Any other
+/// sync gives `search` the batch (`notify_search`): a replace per file written, a remove per file removed, and the
+/// stamp of `Store::content_revision`, sent even with no file when the sync succeeded and set its mark, since its row
+/// writes may have moved the content revision with no file to send. A sync that set no mark wrote no content row, and
+/// a failed or cancelled one finishes nothing: neither sends a batch without a file (a sidecar whose stamp then lags
+/// is rebuilt at the next open, `check_search`). The finish writes metadata only, so the stamp still matches after it;
+/// the finish follows the batch or rebuild, so the index reads incomplete until the sidecar holds the sync's rows. A
+/// batch or rebuild that fails is a warning in the result and never holds the finish back. A refresh-only sync that is
+/// a step of its caller's job sends a stamp-only batch only when it succeeded and its caller's `step_begin` hook set
+/// its mark; a stat refresh moves no content revision, so the sidecar's stamp matches either way.
 pub(super) fn run_sync(
     run: &SyncRun,
     scope: SyncScope,
@@ -164,8 +173,13 @@ pub(super) fn run_sync(
     // fail resolution and still return, so only a successful one finishes (fork :1863-1865, "a successful recovery").
     let git = git_state.as_ref().map(|(git, snapshot)| (*git, snapshot));
     let owed = git.is_some_and(|(_, snapshot)| snapshot.clear);
-    let moved = finish_sync(run, scope.full, git, &result, mark.is_set(), owed, scope.not_indexed.as_ref())?;
-    result.warnings.extend(notify_search(run.store, search, &written, &result.removed, moved));
+    let stamp_due = result.success && mark.is_set();
+    result.warnings.extend(if mark.resumes() && result.success {
+        rebuild_search(run.store, search)
+    } else {
+        notify_search(run.store, search, &written, &result.removed, stamp_due)
+    });
+    finish_sync(run, scope.full, git, &result, mark.is_set(), owed, scope.not_indexed.as_ref())?;
     result.extraction.timings.total_ms = elapsed_ms(run.started.elapsed());
     Ok(result)
 }

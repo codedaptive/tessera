@@ -3,7 +3,7 @@
 use super::JobKind;
 
 impl JobKind {
-    /// True for the five maintenance-window steps, which wait behind SYNC and COLD work (SPEC item 16).
+    /// True for the four maintenance-window steps, which wait behind SYNC and COLD work (SPEC item 16).
     pub fn is_maintenance(self) -> bool {
         matches!(
             self,
@@ -11,7 +11,6 @@ impl JobKind {
                 | JobKind::MaintainTruncateWal
                 | JobKind::MaintainRemoveGone
                 | JobKind::MaintainPins
-                | JobKind::MaintainKitRelease
         )
     }
 }
