@@ -161,8 +161,9 @@ index faster than Ting (13.7 s against 15.3 s, one run each). The 80-session row
 - Do not run `ccting uninit`: it deletes the project's `.ccting/` folder. Only on the user's request.
 - Do not run `ccting daemon --stop` on a machine where other sessions may be using the server, without asking.
 - If CodeGraph is installed on the same machine, leave its `codegraph` MCP entry, its `.codegraph/` folders and
-  its `CODEGRAPH_*` settings alone. Ting uses none of them: its state folder is `~/.local/state/ccting`, or the
-  absolute path in `CCTING_STATE_DIR`.
+  its `CODEGRAPH_*` settings alone. Ting uses none of them apart from two the parsing kernel shares with CodeGraph
+  (`CODEGRAPH_VALUE_REFS`, `CODEGRAPH_KERNEL_CCPP_ERROR_EXTRACT`): its state folder is `~/.local/state/ccting`, or
+  the absolute path in `CCTING_STATE_DIR`.
 - Do not claim the build or the wiring succeeded until you have verified it.
 
 ## Flow

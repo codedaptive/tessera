@@ -7,7 +7,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 55, the bullet on a folder whose revision has moved: two sub-bullets
+- `SPEC-ting-server.md`, rule 55, the bullet on a folder whose revision has moved: two sub-bullets
   give the form for "names both revisions".
   - The index's revision stays in its `Index:` lines and `indexState` (rule 53).
   - The folder's own revision is given only on an answer that could not wait for that catch-up:

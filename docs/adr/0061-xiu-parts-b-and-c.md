@@ -7,7 +7,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, new section "Answers for Xiu: Parts B and C", rules 57 to 64:
+- `SPEC-ting-server.md`, new section "Answers for Xiu: Parts B and C", rules 57 to 64:
   - 57: the names (Part A's MCP names too), the symbol argument, the `files` list with hashes, completeness and state,
     and `unsupported` for languages other than Rust and Python in Part C.
   - 58: which functions are tests: `orphans`' test rule.

@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 23, the `ccting-botLink` bullet now spells out the name.
+- `SPEC-ting-server.md`, rule 23, the `ccting-botLink` bullet now spells out the name.
   - The binary invoked by that name runs `botlink`, as `mootx01-botLink` runs mootx01's.
   - The name follows the command's name and runs nothing else.
   - Install places no such link. The name is for a caller that copies or links the binary under it.

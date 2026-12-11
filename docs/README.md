@@ -27,7 +27,7 @@ clone, see its [Contribute](../README.md#contribute) section.
 section shows how to use them.
 
 **You want to know how the server behaves.**
-[`SPEC-codegraph-server-2026-10-30.md`](SPEC-codegraph-server-2026-10-30.md) is the specification the MCP server
+[`SPEC-ting-server.md`](SPEC-ting-server.md) is the specification the MCP server
 is written to: one server per machine, the required `projectPath`, the repository a session answers for, focus,
 the builder and its queue, worktree indexes, and daily maintenance.
 

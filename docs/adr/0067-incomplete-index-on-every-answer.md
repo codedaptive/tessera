@@ -8,7 +8,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 56: "An answer from an incomplete index ... gives `incomplete-index`"
+- `SPEC-ting-server.md`, rule 56: "An answer from an incomplete index ... gives `incomplete-index`"
   now says how every answer gives it.
   - An answer rule 45 names gives it among its reasons, as before.
   - Any other answer (`symbol`, `symbols-in`, `changed`, `status`, `explore`, `node`, `search` and the rest) gives it in

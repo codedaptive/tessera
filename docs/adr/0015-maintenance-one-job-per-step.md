@@ -5,8 +5,8 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, "Maintenance", rule 16: maintenance is one job per step, the TRUNCATE step one job per index; a client call never queues behind maintenance and at most waits for the one step already running; index work a step finds is an ordinary sync job.
-- `SPEC-codegraph-server-2026-10-30.md`, "Maintenance", rule 17, last step: where the Kit release check reads releases from, and that it only records.
+- `SPEC-ting-server.md`, "Maintenance", rule 16: maintenance is one job per step, the TRUNCATE step one job per index; a client call never queues behind maintenance and at most waits for the one step already running; index work a step finds is an ordinary sync job.
+- `SPEC-ting-server.md`, "Maintenance", rule 17, last step: where the Kit release check reads releases from, and that it only records.
 
 ## Why
 

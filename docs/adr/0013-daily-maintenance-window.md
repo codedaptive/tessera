@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, "Maintenance", rules 15 to 18, added: when the window falls due, that it runs through the builder at the lowest priority, the work in order, and the record it leaves.
+- `SPEC-ting-server.md`, "Maintenance", rules 15 to 18, added: when the window falls due, that it runs through the builder at the lowest priority, the work in order, and the record it leaves.
 
 ## Why
 

@@ -5,8 +5,8 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rules 3, 7 and 11, amended: an index covers the paths its folder holds; a call on a registered folder is answered over its base; registration, overlays, merged answers, no mixed revisions and landings that fold into the base.
-- `SPEC-codegraph-server-2026-10-30.md`, "Version control", rule 19, added: Tessera reads version control and never writes it, through one seam.
+- `SPEC-ting-server.md`, rules 3, 7 and 11, amended: an index covers the paths its folder holds; a call on a registered folder is answered over its base; registration, overlays, merged answers, no mixed revisions and landings that fold into the base.
+- `SPEC-ting-server.md`, "Version control", rule 19, added: Tessera reads version control and never writes it, through one seam.
 - `MISSION-tessera-2026-10-30.md`, "Beyond the fork", Reading history: what is new beyond the fork, and that it stays outside Done.
 
 ## Why

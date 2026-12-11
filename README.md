@@ -179,7 +179,7 @@ Index: 5c8c8050820e7d52294023dacbf1b93b8be119ca write 1
 
 Every answer ends with two lines. `Complete.` or `May be missing edges:` says whether anything could be missing
 from this answer, and why. Here the 24 are files Ting has no parser for (README, LICENSE, configuration files),
-which the [server spec](docs/SPEC-codegraph-server-2026-10-30.md) counts as not indexed, so the line means "may be missing edges from those files", not a failed index.
+which the [server spec](docs/SPEC-ting-server.md) counts as not indexed, so the line means "may be missing edges from those files", not a failed index.
 `Index:` names the commit and write the answer was read from.
 
 To give the same answers to an AI agent, see [Wire it into your agents](#wire-it-into-your-agents).
@@ -329,7 +329,7 @@ working directory. Most accept `-j, --json`.
 ### Answers for editing tools
 
 These answer what Code Chi Xiu, the editing tool, needs before it changes code; an agent can use them directly too.
-Each takes `-p, --path <path>` and `--json`; the JSON is the contract (`docs/SPEC-codegraph-server-2026-10-30.md`,
+Each takes `-p, --path <path>` and `--json`; the JSON is the contract (`docs/SPEC-ting-server.md`,
 "Answers for Xiu"), and the text form prints the same facts as lines. A symbol is an id,
 `<path>::<qualified name>` as answers give it (`src/app.rs::Server::start`), or a name; a name that matches several
 symbols answers with the candidates. Every file an answer names carries the SHA-256 of its bytes on disk, and
@@ -488,18 +488,20 @@ answer went.
 
 ## How it fits Code Chi
 
-Code Chi is a family of small tools for people and coding agents, each with one job. Each one works alone, and
-they are built to be used together.
+[Code Chi](https://code-chi.ai) is a family of small tools for people and coding agents, each with one job. Each one
+works alone, and they are built to be used together. They work beside MOOT, which keeps what your agents learn from
+one session to the next.
 
-| Tool | Program | Its job |
+| Tool | Program | What it does |
 |---|---|---|
-| Code Chi Dan | `ccdan` | Turns a repository into a working team of coding agents, and connects the other tools |
-| **Code Chi Ting** | `ccting` | Reads the code into an index and answers questions about it |
-| [Code Chi Tao](https://github.com/codedaptive/tao) | `cctao` | Checks code against the rules a repository has chosen |
-| [Code Chi Jin](https://github.com/codedaptive/jin) | `ccjin` | Runs a repository's tests and builds and keeps a receipt of each run |
-| [Code Chi Wuji](https://github.com/codedaptive/wuji) | `ccwuji` | Writes the version-control history: folders, saves, joins, landings, the guard |
-| Code Chi Xiu | `ccxiu` | Changes source code by name |
-| [`ccvcslib`](https://github.com/codedaptive/ccvcslib) | a library | The one Rust library through which Code Chi tools read and write version control |
+| **Code Chi Ting** | `ccting` | Reads the code and graphs it |
+| [Code Chi Tao](https://github.com/codedaptive/tao) | `cctao` | Checks the code for lint against standards |
+| [Code Chi Jin](https://github.com/codedaptive/jin) | `ccjin` | Proves the code via tests and receipts |
+| [Code Chi Wuji](https://github.com/codedaptive/wuji) | `ccwuji` | Keeps agents apart and lands their work in plain git |
+| [Code Chi Xiu](https://github.com/codedaptive/xiu) | `ccxiu` | Changes code by name |
+| [Code Chi Dan](https://github.com/codedaptive/dan) | `ccdan` | Runs a standing team of agents |
+| [`ccvcslib`](https://github.com/codedaptive/ccvcslib) | a library | The git library |
+| [MOOT](https://github.com/codedaptive/mootx01-ce) | a separate product | The memory layer for coding agents |
 
 The `ccting` program calls none of the other tools. It reads version control only through `ccvcslib`.
 

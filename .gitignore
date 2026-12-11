@@ -1,4 +1,3 @@
 target/
 target-*/
-.codegraph/
 .cargo-gate.lock

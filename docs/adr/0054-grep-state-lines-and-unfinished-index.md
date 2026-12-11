@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 53: a new bullet. When `grep` finds nothing, the CLI writes its `Stale:` and `Index:` lines to stderr, after the zero-hit note.
+- `SPEC-ting-server.md`, rule 53: a new bullet. When `grep` finds nothing, the CLI writes its `Stale:` and `Index:` lines to stderr, after the zero-hit note.
 - Rule 56: the bullet on an index made before the rule now also covers an index that no job has finished. Neither has a count or a mark.
 
 ## Why

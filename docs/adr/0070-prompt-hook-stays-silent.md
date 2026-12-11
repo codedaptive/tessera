@@ -6,7 +6,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 44: `prompt-hook`'s exception now also covers rule 42 and rule 43.
+- `SPEC-ting-server.md`, rule 44: `prompt-hook`'s exception now also covers rule 42 and rule 43.
   `prompt-hook` writes no rule 42 line. A state directory that cannot be named ends it as an unreachable server does:
   nothing printed, exit 0.
 - Rule 42 points to that exception.

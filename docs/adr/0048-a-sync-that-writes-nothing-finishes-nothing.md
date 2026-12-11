@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 52: a new bullet.
+- `SPEC-ting-server.md`, rule 52: a new bullet.
   - A job that writes no row to a complete index has nothing to finish, so the count stays. It may still record the revision it found.
   - A job run on an index that is not complete finishes it even with no row, so the count rises and the mark is cleared.
 - Rule 56: a new bullet on which writes may come before the incomplete mark.

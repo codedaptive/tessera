@@ -12,7 +12,7 @@
   - 15, a freshness contract;
   - 16, a portable build.
 - `MISSION-tessera-2026-10-30.md`, "What it's built from", item 2: the mootx01-ee pin for the Moot Kits is a stage on the way; Done needs the published repos.
-- `SPEC-codegraph-server-2026-10-30.md`: three new sections, rules 45 to 56. Absence: the completeness line and its closed list of reasons, empty answers, and what `affected` measures. Uncertainty: which edges are marked, and what the confidence number means. Freshness: the index state, one state per answer, source and relationships from the same state, and builds cut short.
+- `SPEC-ting-server.md`: three new sections, rules 45 to 56. Absence: the completeness line and its closed list of reasons, empty answers, and what `affected` measures. Uncertainty: which edges are marked, and what the confidence number means. Freshness: the index state, one state per answer, source and relationships from the same state, and builds cut short.
 
 ## Why
 

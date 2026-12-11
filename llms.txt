@@ -59,7 +59,7 @@ fork of CodeGraph (codedaptive/codegraph, commit 4fdda779), not the upstream rel
 
 ## Specifications and records
 
-- The MCP server's specification: docs/SPEC-codegraph-server-2026-10-30.md
+- The MCP server's specification: docs/SPEC-ting-server.md
 - The install specification: docs/SPEC-install-2026-11-18.md
 - The parsing kernel's provenance and license: docs/KERNEL.md
 - The small-files rule the code follows: docs/CHARTER-small-code-files-2026-10-30.md
@@ -94,7 +94,9 @@ README.md and CHANGELOG.md, or the code.
 - No MCP connection: `ccting botlink ping | list | call <tool> --<key> <value>... | rpc`. One JSON value on
   stdout. Exit 0 result, 2 tool error, 1 transport failure, 64 bad arguments.
 - Server state: `~/.local/state/ccting` ($XDG_STATE_HOME/ccting when set), or the absolute path in
-  CCTING_STATE_DIR. Ting reads no CODEGRAPH_* variable; every server variable is CCTING_*.
+  CCTING_STATE_DIR. Every server variable is CCTING_*. Only the parsing kernel (kernel/, CodeGraph's, unchanged)
+  reads two CODEGRAPH_* variables, with CodeGraph's meaning: CODEGRAPH_VALUE_REFS (0 turns off value-reference
+  edges) and CODEGRAPH_KERNEL_CCPP_ERROR_EXTRACT (a parity measurement switch).
 - `ccting init --yes` can write git hooks (post-commit, post-merge, post-checkout) where live watching is
   unavailable. `ccting uninit` deletes `.ccting/`.
 - `ccting grep` uses its own regular-expression engine; it needs no other program.
@@ -121,10 +123,16 @@ README.md and CHANGELOG.md, or the code.
 
 ## Sibling tools
 
-Ting (`ccting`) is one of the Code Chi tools, each with one job: Code Chi Tao (`cctao`, https://github.com/codedaptive/tao)
-checks code against a repository's rules, Code Chi Jin (`ccjin`, https://github.com/codedaptive/jin) runs tests and keeps
-receipts, Code Chi Wuji (`ccwuji`, https://github.com/codedaptive/wuji) writes version-control history, and `ccvcslib`
-(https://github.com/codedaptive/ccvcslib) is the Rust library through which they read and write version control.
+Ting (`ccting`) reads the code and graphs it. It is one of the Code Chi tools (https://code-chi.ai), each with one job:
+- Code Chi Tao (`cctao`, https://github.com/codedaptive/tao): checks the code for lint against standards
+- Code Chi Jin (`ccjin`, https://github.com/codedaptive/jin): proves the code via tests and receipts
+- Code Chi Wuji (`ccwuji`, https://github.com/codedaptive/wuji): keeps agents apart and lands their work in plain git
+- Code Chi Xiu (`ccxiu`, https://github.com/codedaptive/xiu): changes code by name
+- Code Chi Dan (`ccdan`, https://github.com/codedaptive/dan): runs a standing team of agents
+- `ccvcslib` (https://github.com/codedaptive/ccvcslib): the git library
+- MOOT (https://github.com/codedaptive/mootx01-ce): the memory layer for coding agents
+
+
 The `ccting` program calls none of the other tools and reads version control only through `ccvcslib`.
 
 ## Third-party code

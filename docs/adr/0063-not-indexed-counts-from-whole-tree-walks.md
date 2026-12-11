@@ -6,7 +6,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 46, `not-indexed`, two sub-bullets:
+- `SPEC-ting-server.md`, rule 46, `not-indexed`, two sub-bullets:
   - "a language Tessera does not parse" covers files discovery passes over for their extension (never stored) and
     files stored with no symbols because no extractor reads them, each file counted once;
   - the ignored and passed-over counts are those of the last walk of the whole tree (a cold build, a whole-tree sync,

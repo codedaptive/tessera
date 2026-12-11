@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 11, **Scope files**:
+- `SPEC-ting-server.md`, rule 11, **Scope files**:
   - the rule holds for a folder's own index and for each layer alike;
   - each index and each layer records a digest of its scope files with its revision, in the same write, and a catch-up that finds the digest changed walks the tree again;
   - a scope file that version control reports when it changes, such as a nested `.gitignore`, may be left out of the digest.

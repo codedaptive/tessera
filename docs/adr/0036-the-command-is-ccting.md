@@ -10,7 +10,7 @@
   - item 1 places `~/.local/bin/ccting`;
   - "The short name" becomes "The name": item 4 says `ccting` is the one name, and item 5, the clash check on `ts`, is removed;
   - items 6, 12, 13, 15 and 16 name `ccting` and drop the link.
-- `SPEC-codegraph-server-2026-10-30.md`: rules 20, 21, 23, 32 and 39, and the lead-in to "The command line through the server", name `ccting`. Rule 23's botLink invocation name becomes `ccting-botLink`: it takes the command's name, as `mootx01-botLink` does. It runs only `botlink`, so it is not a second name for the command.
+- `SPEC-ting-server.md`: rules 20, 21, 23, 32 and 39, and the lead-in to "The command line through the server", name `ccting`. Rule 23's botLink invocation name becomes `ccting-botLink`: it takes the command's name, as `mootx01-botLink` does. It runs only `botlink`, so it is not a second name for the command.
 - `SPEC-slop-receipt-2026-11-02.md`: `ccting slop`.
 
 ## Why

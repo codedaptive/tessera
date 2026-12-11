@@ -7,7 +7,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 11, **Scope files**: "the repository's `info/exclude`" became "its
+- `SPEC-ting-server.md`, rule 11, **Scope files**: "the repository's `info/exclude`" became "its
   `info/exclude` files", named. A plain repository has one. A linked worktree has two, and both are scope files:
   - the one in the folder's own git directory (`<common>/worktrees/<name>/info/exclude`), which is read as the fork
     reads it and applies to every listed file, tracked ones included;

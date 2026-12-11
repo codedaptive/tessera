@@ -8,7 +8,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 32 gains a bullet, **A file operand**.
+- `SPEC-ting-server.md`, rule 32 gains a bullet, **A file operand**.
   - A path given to `symbols-in`, `parse-check`, `changed`, `module-path` or `imports` is relative to the index root,
     or absolute.
   - A relative path reads the same from the command line and over MCP, whatever the working directory.

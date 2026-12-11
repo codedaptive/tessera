@@ -989,7 +989,7 @@ fix-forward is owed.
 
 ## Doc drift
 
-No SPEC or INTERFACE document covers resolution yet (`docs/SPEC-codegraph-server-2026-10-30.md` does not mention it), so
+No SPEC or INTERFACE document covers resolution yet (`docs/SPEC-ting-server.md` does not mention it), so
 there is nothing to drift from. When the store lane writes the `ResolutionContext` implementation, its interface
 document must follow the trait above (20 methods, project-relative paths except `project_root`).
 

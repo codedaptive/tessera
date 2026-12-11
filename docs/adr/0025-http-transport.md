@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, "Transport", rules 20 to 22, added, and the "Launch settings" heading: the settings travel as headers over HTTP and as flags on `serve --mcp`.
+- `SPEC-ting-server.md`, "Transport", rules 20 to 22, added, and the "Launch settings" heading: the settings travel as headers over HTTP and as flags on `serve --mcp`.
 - `SPEC-install-2026-11-18.md`, items 9 and 12: install writes the HTTP entry first, registers the login service that keeps the server running, and uninstall removes it.
 
 ## Why

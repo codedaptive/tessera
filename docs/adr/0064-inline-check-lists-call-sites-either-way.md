@@ -6,7 +6,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 64: a new `call_sites` bullet. Both `inlinable: true` and
+- `SPEC-ting-server.md`, rule 64: a new `call_sites` bullet. Both `inlinable: true` and
   `inlinable: false` list the call sites (B1's `use` places from `calls` edges, each with `side_effects`), beside
   `files` and a completeness. Before, only `inlinable: false` gave them. In a true answer every call site has
   `side_effects: false`.

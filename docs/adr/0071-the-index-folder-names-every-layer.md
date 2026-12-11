@@ -6,7 +6,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 39, a new sub-bullet under the index choice. In a layered answer, the
+- `SPEC-ting-server.md`, rule 39, a new sub-bullet under the index choice. In a layered answer, the
   folder name the request carries applies to every layer's root, bases included. A base with no index in that folder
   has no index for that answer, and its index under another name is never read in its place.
 

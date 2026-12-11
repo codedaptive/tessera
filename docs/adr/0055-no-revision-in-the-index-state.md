@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 53: a new bullet. A layer that records no revision, or an empty one, gives `no revision` in its `Index:` line and `"revision": null` in JSON.
+- `SPEC-ting-server.md`, rule 53: a new bullet. A layer that records no revision, or an empty one, gives `no revision` in its `Index:` line and `"revision": null` in JSON.
 
 ## Why
 

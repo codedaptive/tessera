@@ -6,7 +6,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 46: a new reason, `not-run`. The answer read the index, but its query
+- `SPEC-ting-server.md`, rule 46: a new reason, `not-run`. The answer read the index, but its query
   did not run, so it holds no entries (for example, the text search it needs cannot open).
 - Rule 53: a new bullet.
   - An answer that gives guidance in place of entries after it has read the index names its state like any other

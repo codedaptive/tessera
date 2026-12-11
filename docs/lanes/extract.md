@@ -406,7 +406,7 @@ The golden writers in `crates/extract/tests/extract` are `#[ignore]`d; they rewr
 
 ## Doc drift
 
-`docs/SPEC-codegraph-server-2026-10-30.md` does not cover extraction and there is no INTERFACE document for it, so
+`docs/SPEC-ting-server.md` does not cover extraction and there is no INTERFACE document for it, so
 nothing drifts from those. `docs/KERNEL.md` agrees with the code. Between the lane's notes (`ledger/`) and the code,
 the code wins:
 

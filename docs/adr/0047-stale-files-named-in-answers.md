@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 53, third bullet: the list of stale files now has a form.
+- `SPEC-ting-server.md`, rule 53, third bullet: the list of stale files now has a form.
   - Every stale file the answer used is listed, none cut by a limit, by its path relative to the project root.
   - In text, one `Stale: <path>` line per file, after the completeness line and before the `Index:` lines.
   - In JSON, `"staleFiles": ["<path>"]` after `indexState`, left out when no file is stale.

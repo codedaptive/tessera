@@ -7,7 +7,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 39, fourth bullet, three sub-bullets:
+- `SPEC-ting-server.md`, rule 39, fourth bullet, three sub-bullets:
   - the index choice a command carries includes the folder name `CODEGRAPH_DIR` sets in its own shell, sent as a
     request field;
   - the server and the builder keep open indexes and holds per root and folder;

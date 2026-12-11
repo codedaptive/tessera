@@ -32,10 +32,10 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
    binary, so it matches the installed version.
 9. **`--mode mcp`** wires Ting's MCP server, as the model wires its own; **`--mode both`** does both. The entry
    is named `ccting`, so the tools are `mcp__ccting__*` (`explore`, `callers`, ...) and the worktree hook matches
-   `mcp__ccting__.*` (`SPEC-codegraph-server-2026-10-30.md` rule 0 and item 7). **HTTP first:** a harness
-   whose MCP config takes a URL gets the HTTP entry (`SPEC-codegraph-server-2026-10-30.md` items 20-21), and one
+   `mcp__ccting__.*` (`SPEC-ting-server.md` rule 0 and item 7). **HTTP first:** a harness
+   whose MCP config takes a URL gets the HTTP entry (`SPEC-ting-server.md` items 20-21), and one
    that does not (Claude Desktop) gets `serve --mcp`. Install's output and the README describe HTTP first.
-   - The port and the headers are as `SPEC-codegraph-server-2026-10-30.md` items 20 and 21 say.
+   - The port and the headers are as `SPEC-ting-server.md` items 20 and 21 say.
    - An HTTP entry cannot start the server. So an install that writes one also registers a per-user login service
      that runs the server and restarts it (a launchd LaunchAgent on macOS, a systemd user unit on Linux), and
      starts it at once.
@@ -53,7 +53,7 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
 10. **Install never replaces what it did not place.** If a harness already has a `ccting` MCP entry, or a
     `ccting` skill file, that install did not write, install leaves it, skips that
     step and says so. The model does the same with a foreign entry (InstallCommand.swift:252-253).
-11. **Install writes no hooks.** codeteam deploys the worktree hook (`SPEC-codegraph-server-2026-10-30.md` item 14).
+11. **Install writes no hooks.** codeteam deploys the worktree hook (`SPEC-ting-server.md` item 14).
 
 ## Uninstall
 

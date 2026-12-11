@@ -78,7 +78,10 @@ or checkout. It runs whichever `ccting` comes first on `PATH`.
 
 **Ting keeps to its own folders.** Ting's index is `<project>/.ccting/` and its server's state is in
 `~/.local/state/ccting` or `CCTING_STATE_DIR`. It never reads, writes or removes a project's `.codegraph/` folder,
-and it reads no `CODEGRAPH_*` variable, so CodeGraph can run beside it.
+and its own code reads no `CODEGRAPH_*` variable, so CodeGraph can run beside it. The one exception is the
+parsing kernel under `kernel/`, which Ting uses as CodeGraph wrote it: it reads `CODEGRAPH_VALUE_REFS` (`0` turns
+off value-reference edges) and `CODEGRAPH_KERNEL_CCPP_ERROR_EXTRACT` (a measurement switch for parity runs), the
+same two variables, with the same meaning, as CodeGraph's own kernel.
 
 ## Verifying your binary
 

@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, new section "The command line through the server", rules 39 to 44: how each command reaches the server, how index writes reach the builder, what `serve --mcp` does when the server is down, what `CODEGRAPH_NO_DAEMON` does, what a state directory that cannot be named does, and how a command fails when no server can be had.
+- `SPEC-ting-server.md`, new section "The command line through the server", rules 39 to 44: how each command reaches the server, how index writes reach the builder, what `serve --mcp` does when the server is down, what `CODEGRAPH_NO_DAEMON` does, what a state directory that cannot be named does, and how a command fails when no server can be had.
 
 ## Why
 

@@ -7,7 +7,7 @@ It connects an agent's newline-delimited JSON-RPC session to indexed projects an
 index builder. It does not implement graph queries, parsing, resolution or index writes.
 
 This is a current-state guide, not a declaration of full fork or server-spec parity.
-The product contract is `docs/SPEC-codegraph-server-2026-10-30.md`; the mission is
+The product contract is `docs/SPEC-ting-server.md`; the mission is
 `docs/MISSION-tessera-2026-10-30.md`.
 
 ## Boundary

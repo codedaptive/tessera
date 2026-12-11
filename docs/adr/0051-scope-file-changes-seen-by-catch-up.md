@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 11: a new bullet, **Scope files**. The files that set which paths an index holds are `codegraph.json`, the `.gitignore` files, the repository's `info/exclude` and git's `core.excludesFile`. A change to any of them made while nothing watched is seen by the folder's next catch-up or sync, even when version control does not report it. A path brought into scope is indexed; a path put out of scope leaves the index.
+- `SPEC-ting-server.md`, rule 11: a new bullet, **Scope files**. The files that set which paths an index holds are `codegraph.json`, the `.gitignore` files, the repository's `info/exclude` and git's `core.excludesFile`. A change to any of them made while nothing watched is seen by the folder's next catch-up or sync, even when version control does not report it. A path brought into scope is indexed; a path put out of scope leaves the index.
 - Rule 52, the bullet on a job that writes no row: "the index stays at its last finished state" became "the count and the rows stay as they were", and recording the revision "changes the state's revision and nothing else".
 
 ## Why

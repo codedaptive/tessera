@@ -5,7 +5,7 @@
 
 ## What changed in the spec
 
-- `SPEC-codegraph-server-2026-10-30.md`, rule 11:
+- `SPEC-ting-server.md`, rule 11:
   - The overlay definition gains a third kind of path: those whose scope differs from the base's.
   - **Scope files** gains two bullets.
     - An index or layer with no digest recorded reads as changed, walks the tree once and records one.
