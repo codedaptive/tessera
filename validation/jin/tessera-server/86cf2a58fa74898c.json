@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/parity/jin.toml",
+      "file": "crates/tessera/tests/server/jin.toml",
       "fresh": null,
-      "id": "tessera-parity",
+      "id": "tessera-server",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,7 +26,7 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "parity",
+        "server",
         "--",
         "--skip",
         "unit::"
@@ -35,16 +35,16 @@
       "starts": null,
       "tools": []
     },
-    "definition_hash": "43dff4bec497793f7127d7b30f21ca68a424f9328e0d5aac81d00050158ad23b",
-    "id": "tessera-parity",
+    "definition_hash": "a74d6e77ebb0f6946d49104d0b67740ace77af7b558ef53c5eae2c927ec7c9a9",
+    "id": "tessera-server",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "5a7c4060efa918a862c2724e58e4ecd0c8f28ffbbcb1dba0ffd26886b8a897c9",
-    "before": "5a7c4060efa918a862c2724e58e4ecd0c8f28ffbbcb1dba0ffd26886b8a897c9",
+    "after": "4b62434b2b10c3da7b39fa3838a43db35974c3cbb5cefa66adfc040f9b310914",
+    "before": "4b62434b2b10c3da7b39fa3838a43db35974c3cbb5cefa66adfc040f9b310914",
     "clean": true,
-    "commit": "08e959c174e0fe9f37a496f00ccf6e34d570d473",
+    "commit": "24abac11a08e72685a53ff8deac85b497c3686c9",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -16720,7 +16720,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "cc9f2e0e85f16fae24f6513dafc97f09b7be39899b7f8bab213f1ffb20ce5539",
-      "llms.txt": "5ce0c03a3606542d3c61dea682c0efcb48cbb237f708af4233b06d1b889993fc",
+      "llms.txt": "ce0767345d0b4d697f29b6e1888d55245c83bef84296418c2d144794ebe2afa7",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -16731,10 +16731,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "dade3a911626f6fa",
+  "id": "86cf2a58fa74898c",
   "log": {
-    "chars": 68929,
-    "hash": "8d1b353156834c521f1767d5af09700acd845eb8afecb01e848ae0c51ed55d0b"
+    "chars": 11352,
+    "hash": "fb8bdfa9eeede28ef2910493301fc22bc3d686e9674120958bbe3ea4e6ba3447"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16744,38 +16744,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "07ea57315d0c18ede722a885532d423ad8b0ea4014980e8acbd775399d7b4336",
+  "signature": "eb3b63f17230234edc7daa8f80e60a911e9e25fb944b7e8d0232ef2acde216c9",
   "tests": {
-    "earlier_list": "058f132324eb8bcd",
+    "earlier_list": "4f292d6daf676945",
     "failed": 0,
     "failures": [],
-    "list": "058f132324eb8bcd",
+    "list": "4f292d6daf676945",
     "missing": [],
-    "passed": 611,
-    "skipped": 14,
-    "skipped_names": [
-      "cleanup::inspection_tests::cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget",
-      "done::cold_index::run_done_4::entry::harness_done_4",
-      "done::completeness::run_done_13::entry::harness_done_13",
-      "done::freshness::run_done_15::entry::harness_done_15",
-      "done::overlay::run_done_6::entry::harness_done_6",
-      "done::served::run_done_7::entry::harness_done_7",
-      "done::uncertainty::run_done_14::entry::harness_done_14",
-      "done::vcs::run_done_9::entry::harness_done_9",
-      "done::xiu::run_done_11::entry::harness_done_11",
-      "run_compare::entry::harness_compare",
-      "run_lang::entry::harness_lang",
-      "run_normalise::entry::harness_normalise",
-      "run_scenarios::entry::harness_scenarios",
-      "scorecard::run_score::entry::harness_score"
-    ]
+    "passed": 77,
+    "skipped": 0
   },
   "time": {
-    "build_seconds": 18.24,
-    "cpu_seconds": 101.17,
+    "build_seconds": 5.91,
+    "cpu_seconds": 14.47,
     "load": null,
-    "started_ms": 1797010696902,
-    "wall_seconds": 100.27548225
+    "started_ms": 1797016617408,
+    "wall_seconds": 22.428656083
   },
   "tools": {
     "cargo": "1.100.1",
