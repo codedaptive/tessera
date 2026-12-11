@@ -1,7 +1,7 @@
-//! `NOT_INDEXED_IGNORED_PATHS_KEY`: the metadata key of how many paths the last whole-tree walk left out as ignored.
+//! `NOT_INDEXED_IGNORED_PATHS_KEY`: the retired metadata key of the ignored-path count.
 
-/// The store metadata key holding how many paths the last whole-tree walk left out because something ignores them
-/// (`ScanSkipStats::ignored_paths`; a folder ignored whole counts once), as a decimal string, "0" when none. Cold
-/// builds, whole-tree syncs, whole-tree folds and layer builds write it in their closing write, layer builds only when
-/// `folder_is_sparse` says the folder holds the whole tree (server spec rule 46).
+/// The retired store metadata key "not_indexed_ignored_paths". Nothing writes it: `NOT_INDEXED_IGNORED_DATA_KEY`
+/// holds the ignored-path count (server spec rule 46). It exists so the closing writes can delete it, leaving an
+/// index built earlier no stale count: whole-tree closing writes that can remove keys delete it, and so does a sparse
+/// layer's walk.
 pub const NOT_INDEXED_IGNORED_PATHS_KEY: &str = "not_indexed_ignored_paths";

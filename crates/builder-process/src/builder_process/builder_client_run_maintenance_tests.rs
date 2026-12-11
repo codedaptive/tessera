@@ -34,7 +34,6 @@ fn report() -> MaintenanceReport {
             step("maintain-truncate-wal", Some("/x/r"), StepOutcome::NotAvailable("no store seam".into())),
             step("maintain-remove-gone", None, StepOutcome::NotAvailable("not ported".into())),
             step("maintain-pins", None, StepOutcome::NotAvailable("not ported".into())),
-            step("maintain-kit-release", None, StepOutcome::Failed("acme: git unavailable".into())),
         ],
     }
 }

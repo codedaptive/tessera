@@ -48,9 +48,9 @@ pub struct IndexOptions<'a> {
     pub resolve_workers: Option<usize>,
     /// Whether a sync (`sync_repo`, `sync_paths`) is one step of a job its caller begins and finishes (a fold, an
     /// overlay build): `true` sets no incomplete mark of its own (it calls `step_begin`, when given, right before its
-    /// first row write), never finishes the job (`Store::finish_index_job`) and writes its closing metadata with
-    /// `Store::set_metadata`. `false`, the default, makes the sync the whole job: it finishes the job exactly when it
-    /// set its incomplete mark (server spec rules 52 and 56). A cold build (`index_repo`) is always a whole job and
+    /// first row write), never finishes the job (`Store::finish_index_job_removing`) and writes its closing metadata
+    /// with `Store::set_metadata`. `false`, the default, makes the sync the whole job: it finishes the job exactly when
+    /// it set its incomplete mark (server spec rules 52 and 56). A cold build (`index_repo`) is always a whole job and
     /// ignores it.
     pub job_step: bool,
     /// With `job_step`, the caller's hook a sync calls once, right before its first row write, so the caller begins

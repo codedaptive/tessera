@@ -110,7 +110,7 @@ fn rit_pinned_target_discard_then_build_stays_at_the_same_database() {
     let store = Store::open_reader(&db).unwrap();
     assert!(store.file_by_path("a.rs").unwrap().is_some());
     let mut writer = SearchWriter::open(&db).unwrap();
-    assert_eq!(writer.stamped().unwrap(), Some(store.revision().unwrap()));
+    assert_eq!(writer.stamped().unwrap(), Some(store.content_revision().unwrap()));
     assert!(
         !database_path(&root.path).parent().unwrap().exists(),
         "no database is created where a fresh selection would point"

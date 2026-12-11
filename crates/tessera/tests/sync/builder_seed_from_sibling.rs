@@ -3,7 +3,7 @@
 use std::{collections::BTreeMap, path::{Path, PathBuf}, process::Command, sync::{mpsc, Arc, Mutex}, time::Duration};
 use repo_state::git::temp_dir;
 use serde_json::json;
-use store::{location::{code_graph_dir, database_path, is_initialized}, schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION}, LayeredStore, Store, StoreError};
+use store::{location::{database_path, index_dir, is_initialized}, schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION}, LayeredStore, Store, StoreError};
 use ::source_files::PROJECT_CONFIG_FILENAME;
 use ::builder::{BuilderService, SeedOutcome};
 use ::builder::registry::{registered_project_of, PROJECT_FLAG_SEEDED};
@@ -108,7 +108,7 @@ fn zit_ensure_holds_indexed_git_home_but_rejects_unbuilt_home() {
             assert_eq!(metadata(&home, "fixture").as_deref(), Some("abandoned"));
         } else {
             assert_eq!(reply["result"], json!({ "kind": "none", "worktree": root }), "{name}");
-            assert!(!code_graph_dir(&home).exists());
+            assert!(!index_dir(&home).exists());
         }
         wire.close();
         serving.join().unwrap();
@@ -130,7 +130,7 @@ fn zit_plain_root_under_an_unreadable_git_entry_answers_none() {
     });
     let reply = wire.request("ensure", json!({ "projectPath": root.to_str().unwrap() }));
     assert_eq!(reply["result"], json!({ "kind": "none" }));
-    assert!(!code_graph_dir(&root).exists());
+    assert!(!index_dir(&root).exists());
     wire.close();
     serving.join().unwrap();
     assert!(!jobs.all().iter().any(|line| line.contains(" job start ")));
@@ -153,7 +153,7 @@ fn zit_ensure_rejects_unbuilt_home_and_parent() {
         let root_text = root.to_str().unwrap();
         let reply = wire.request("ensure", json!({ "projectPath": root_text }));
         assert_eq!(reply["result"], json!({ "kind": "none", "unbuilt": { "root": root_text, "unsafe": reason } }), "{name}");
-        assert!(!code_graph_dir(&root).exists(), "{name}");
+        assert!(!index_dir(&root).exists(), "{name}");
         wire.close();
         serving.join().unwrap();
         no_seed_or_cold_build(&jobs);
@@ -188,7 +188,7 @@ fn zit_no_auto_seed_preserves_worktrees() {
             }
             "unbuilt" => {
                 assert_eq!(reply["result"], json!({ "kind": "none" }), "{name}");
-                assert!(!code_graph_dir(&target).exists(), "{name}");
+                assert!(!index_dir(&target).exists(), "{name}");
             }
             "healthy" => {
                 assert_eq!(reply["result"], json!({ "kind": "ready", "root": target.to_str().unwrap() }), "{name}");
@@ -611,7 +611,7 @@ fn zit_seed_worktree_no_indexed_sibling() {
 fn zit_seed_worktree_failed_over_wire() {
     let (tree, source, target) = worktrees("seed-failed");
     index(&source);
-    std::fs::create_dir(code_graph_dir(&target)).unwrap();
+    std::fs::create_dir(index_dir(&target)).unwrap();
     let mut wal = database_path(&target).into_os_string();
     wal.push("-wal");
     let wal = PathBuf::from(wal);
@@ -648,7 +648,7 @@ fn rit_s124_seed_rejects_indexed_target_without_changing_any_target_files() {
         let store = Store::open_writer(&database_path(path)).unwrap();
         store.set_metadata("fixture", "value", 1).unwrap();
     }
-    let dir = code_graph_dir(&target);
+    let dir = index_dir(&target);
     std::fs::write(dir.join("foreign"), b"foreign").unwrap();
     let before = snapshot(&dir);
     assert_eq!(seed_from_sibling(&target, &source, None, None), Err(SeedError::TargetTaken(target.clone())));
@@ -665,7 +665,7 @@ fn rit_s124_seed_failure_keeps_preexisting_target_files() {
     let source_db = database_path(&source);
     std::fs::create_dir_all(source_db.parent().unwrap()).unwrap();
     std::fs::write(source_db, b"not a database").unwrap();
-    let dir = code_graph_dir(&target);
+    let dir = index_dir(&target);
     std::fs::create_dir(&dir).unwrap();
     std::fs::write(dir.join(".gitignore"), b"user ignore").unwrap();
     std::fs::write(dir.join("foreign"), b"foreign").unwrap();
@@ -685,5 +685,5 @@ fn rit_s124_seed_failure_removes_new_empty_data_directory() {
     std::fs::create_dir_all(source_db.parent().unwrap()).unwrap();
     std::fs::write(source_db, b"not a database").unwrap();
     assert!(seed_from_sibling(&target, &source, None, None).is_err());
-    assert!(!code_graph_dir(&target).exists());
+    assert!(!index_dir(&target).exists());
 }

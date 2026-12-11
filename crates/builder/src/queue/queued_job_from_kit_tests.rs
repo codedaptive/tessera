@@ -22,8 +22,8 @@ fn a_row_that_is_not_a_builder_job_reads_as_none() {
     let mut row = kit_job(&job("abcd", JobKind::Sync, "/r"), stamp()).unwrap();
     row.payload = b"not json".to_vec();
     assert_eq!(queued_job_from_kit(&row), None);
-    let unknown = Job { id: JobId("e".into()), payload: br#"{"kind":"rebuild","root":"/r"}"#.to_vec(), ..row };
-    assert_eq!(queued_job_from_kit(&unknown), None, "a kind this Tessera does not know");
+    let unknown = Job { id: JobId("e".into()), payload: br#"{"kind":"maintain-kit-release","root":"/"}"#.to_vec(), ..row };
+    assert_eq!(queued_job_from_kit(&unknown), None, "a kind this Ting does not know, such as one an older Ting queued");
 }
 
 #[test]

@@ -16,7 +16,7 @@ use crate::folder::{index_folder, is_rebuild_in_progress_in, release_writer_lock
 use crate::registry::{registered_project_of, settle_project_if_unchanged, RecordSettlement, SettleOutcome};
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::shared::git::canonical_path;
-use ::store::location::{code_graph_dir_in, remove_directory_in};
+use ::store::location::{index_dir_in, remove_directory_in};
 use ::watch_sync::WatchSyncError;
 
 /// Lets go of `root`'s (canonical) index in `folder` (None: the default folder) and deletes that data folder,
@@ -42,7 +42,7 @@ pub(super) fn remove_index_root(shared: &ServiceShared, root: &str, folder: Opti
     let name = &key.root;
     let folder = key.folder.as_deref();
     let data_folder = index_folder(folder);
-    let existed = std::fs::symlink_metadata(code_graph_dir_in(&root, data_folder.as_deref())).is_ok();
+    let existed = std::fs::symlink_metadata(index_dir_in(&root, data_folder.as_deref())).is_ok();
     {
         let mut state = shared.lock();
         if state.building.contains(&key) {

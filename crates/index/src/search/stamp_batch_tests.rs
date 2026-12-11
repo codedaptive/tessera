@@ -3,9 +3,9 @@ use super::stamp_batch::stamp_batch;
 use super::{RecordingSearchSink, SinkCall};
 
 #[test]
-fn rit_the_stores_revision_is_stamped_in_a_batch_of_its_own() {
+fn rit_the_stores_content_revision_is_stamped_in_a_batch_of_its_own() {
     let (_dir, store) = store_with("stamp-batch", &[("a.rs", "pub fn a() {}\n")]);
-    let revision = store.revision().unwrap();
+    let revision = store.content_revision().unwrap();
     let mut sink = RecordingSearchSink::default();
     assert_eq!(stamp_batch(&store, &mut sink), None);
     assert_eq!(sink.calls, vec![SinkCall::Begin, SinkCall::Stamp { revision }, SinkCall::Commit]);

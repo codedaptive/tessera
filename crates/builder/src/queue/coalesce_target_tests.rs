@@ -35,7 +35,6 @@ fn a_maintenance_job_never_coalesces_even_with_its_own_kind_on_its_root() {
         JobKind::MaintainTruncateWal,
         JobKind::MaintainRemoveGone,
         JobKind::MaintainPins,
-        JobKind::MaintainKitRelease,
     ];
     let waiting: Vec<_> = kinds.iter().map(|&kind| job("m", kind, MAINTENANCE_ROOT)).collect();
     for kind in kinds {

@@ -5,23 +5,21 @@ use super::sink_warning::sink_warning;
 use ::search::search::SearchSink;
 use ::store::Store;
 
-/// Run when the builder opens the sidecar of `store`'s index: rebuilds it from the store (`rebuild_search`, which
-/// stamps it) when it was `created` by this open, or when its stamp (`SearchSink::stamped`) differs from the
-/// store's revision (`Store::revision`), which means a store write committed that the sidecar never got. A sidecar
-/// that keeps no stamp (`None`) is left as it is. Returns the warning for the result: the stamp or the revision that
-/// could not be read, or the failed rebuild.
+/// Run when the builder opens the sidecar of `store`'s index: keeps it only when its stamp (`SearchSink::stamped`)
+/// equals the store's content revision (`Store::content_revision`). A sidecar `created` by this open, one that keeps
+/// no stamp, or one whose stamp is not the content revision (a write of index rows committed that it never got) is
+/// rebuilt from the store (`rebuild_search`, which stamps it). Returns the warning for the result: the stamp or the
+/// content revision that could not be read (the sidecar is then left as it is), or the failed rebuild.
 pub(crate) fn check_search(store: &Store, search: &mut dyn SearchSink, created: bool) -> Option<String> {
     if !created {
         let stamped = match search.stamped() {
             Ok(stamped) => stamped,
             Err(err) => return Some(sink_warning("reading its stamp", &err)),
         };
-        let revision = match store.revision() {
-            Ok(revision) => revision,
-            Err(err) => return Some(sink_warning("reading the store's revision", &err.to_string())),
-        };
-        if stamped.is_none_or(|stamped| stamped == revision) {
-            return None;
+        match store.content_revision() {
+            Ok(revision) if stamped == Some(revision) => return None,
+            Ok(_) => {}
+            Err(err) => return Some(sink_warning("reading the store's content revision", &err.to_string())),
         }
     }
     rebuild_search(store, search)

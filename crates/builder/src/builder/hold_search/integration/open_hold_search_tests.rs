@@ -1,4 +1,4 @@
-use super::super::super::builder_test_support::{indexed_repo, node_id, search_ids};
+use super::super::super::builder_test_support::{indexed_repo, node_id, repo, search_ids};
 use ::index::project_index::open_hold_search;
 use ::store::location::database_path;
 use ::store::Store;
@@ -19,15 +19,16 @@ fn rit_a_root_with_no_sidecar_gets_one_rebuilt_from_its_index() {
 }
 
 #[test]
-fn rit_a_sidecar_already_there_is_opened_and_checked() {
+fn rit_an_unstamped_sidecar_already_there_is_rebuilt_from_its_index() {
     let root = indexed_repo("open-hold-search-there");
     let db = database_path(&root);
     SearchWriter::open(&db).unwrap().rebuild(&[]).unwrap();
     let store = Store::open_writer(&db).unwrap();
     let (writer, warning) = open_hold_search(&store, &db);
     assert!(writer.is_some() && warning.is_none());
-    // A rebuild clears the writer's stamp, so this sidecar claims no revision and is taken as it is.
-    assert_eq!(search_ids(&root, "a"), Some(vec![]), "not rebuilt");
+    // A rebuild clears the stamp, so the sidecar must be rebuilt from the index.
+    assert!(search_ids(&root, "a").unwrap().contains(&node_id(&root, "src/a.rs", "a")), "rebuilt");
+    assert_eq!(writer.unwrap().stamped().unwrap(), Some(store.content_revision().unwrap()));
 }
 
 #[test]
@@ -37,7 +38,7 @@ fn rit_a_sidecar_stamped_with_another_revision_is_rebuilt_from_its_index() {
     let store = Store::open_writer(&db).unwrap();
     let mut stale = SearchWriter::open(&db).unwrap();
     stale.rebuild(&[]).unwrap();
-    stale.stamp(store.revision().unwrap() + 1).unwrap();
+    stale.stamp(store.content_revision().unwrap() + 1).unwrap();
     drop(stale);
     let (writer, warning) = open_hold_search(&store, &db);
     assert!(writer.is_some() && warning.is_none(), "{warning:?}");
@@ -45,13 +46,15 @@ fn rit_a_sidecar_stamped_with_another_revision_is_rebuilt_from_its_index() {
 }
 
 #[test]
-fn rit_a_sidecar_stamped_with_the_index_revision_is_kept() {
-    let root = indexed_repo("open-hold-search-current");
+fn rit_a_sidecar_stamped_with_the_index_content_revision_is_kept() {
+    let root = repo("open-hold-search-current");
     let db = database_path(&root);
     let store = Store::open_writer(&db).unwrap();
+    let bundle = ::index::extract_one(&root, "src/a.rs", &Default::default(), 7, &[]);
+    ::index::write_bundles(&store, &[bundle]).unwrap();
     let mut current = SearchWriter::open(&db).unwrap();
     current.rebuild(&[]).unwrap();
-    current.stamp(store.revision().unwrap()).unwrap();
+    current.stamp(store.content_revision().unwrap()).unwrap();
     drop(current);
     let (writer, warning) = open_hold_search(&store, &db);
     assert!(writer.is_some() && warning.is_none(), "{warning:?}");

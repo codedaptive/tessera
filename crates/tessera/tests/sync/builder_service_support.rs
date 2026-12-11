@@ -142,7 +142,6 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> B
         },
         clock: Arc::new(SystemClock),
         housekeeping: None,
-        kit_releases: Arc::new(|| Ok("no Kit repositories recorded".into())),
         env: Arc::new(|name: &str| std::env::var(name).ok()),
     }
 }

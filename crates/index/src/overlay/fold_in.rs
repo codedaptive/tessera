@@ -5,7 +5,8 @@
 //! `zit_fold_interrupted_after_its_first_row_keeps_its_last_revision_under_its_marks_and_folds_again`
 //! (crates/tessera/tests/sync/overlay_engine.rs), `zit_seed_catch_up_a_dirty_gitignore_drops_the_rows_it_excludes`
 //! and `zit_seed_catch_up_heals_a_zero_node_row_on_the_fold_path` (crates/tessera/tests/sync/seed_catch_up_fold.rs),
-//! `zit_a_folded_one_file_catch_up_leaves_the_sidecar_stamped_and_a_reopen_does_not_rebuild`
+//! `zit_a_folded_one_file_catch_up_leaves_the_sidecar_stamped_and_a_reopen_does_not_rebuild` and
+//! `zit_a_resumed_folds_search_stamp_is_taken_before_its_finish`
 //! (crates/tessera/tests/sync/sidecar_catch_up.rs), and `zit_fold_a_catch_up_after_a_commit_ignores_the_data_folders_gitignore` and
 //! `zit_fold_a_commit_of_rows_already_indexed_keeps_the_write_count`
 //! (crates/tessera/tests/sync/fold_no_row_count.rs).
@@ -18,6 +19,7 @@ use super::fold_start::fold_start;
 use super::fold_stamp::fold_stamp;
 use super::overlay_error::OverlayError;
 use super::write_fold_mark::write_fold_mark;
+use super::FOLD_IN_KEY;
 use crate::project_index::{settle_search, sync_project_with_store_counted};
 use crate::{now_ms, IndexOptions, IndexProgress, SyncResult};
 use ::repo_state::Vcs;
@@ -42,15 +44,22 @@ use ::store::{Store, StoreError};
 /// fold is one job, begun before its first row write (server spec rules 52 and 56): by the fold `fold_start` resumes
 /// (it set the incomplete mark) or by `fold_start` when it heals a row, else by the sync's `step_begin` hook, which
 /// right before the sync's first row write begins the job (`Store::begin_index_job`) and then writes the fold mark
-/// (`write_fold_mark`), so a fold cut short after its first row leaves the base incomplete and the mark it folds again from (rule 56). `fold_stamp` then finishes a begun fold's
-/// job; a fold whose sync wrote no row is never begun, and its stamp is one write with no mark and no raised write
-/// count, which also clears a copied-in mark (server spec rule 55). A failed or cancelled sync of a fold never begun
-/// leaves nothing of the fold's written.
+/// (`write_fold_mark`), so a fold cut short after its first row leaves the base incomplete and the mark it folds again
+/// from (rule 56). Once the sync succeeds, the writer in `search` is brought up to the store first and `fold_stamp` then
+/// finishes a begun fold's job; a fold whose sync wrote no row is never begun, and its stamp is one write with no mark
+/// and no raised write count, which also clears a copied-in mark (server spec rule 55). A failed or cancelled sync of a
+/// fold never begun leaves nothing of the fold's written.
 /// `options.indexed_at`, or the clock, stamps the metadata. The base's own folder, kept out of every path set, is
 /// `options.scan`'s `index_folder`, else the default folder (`ScanConfig::default`).
-/// Either stamp moves the store's revision past the stamp the sync gave the sidecar, so once `fold_stamp` returns the
-/// writer in `search` is stamped again at the store's revision; a warning from that stamp is in the result's warnings,
-/// and the writer is then discarded and dropped (its discard warning added), so no writer whose batch failed goes back.
+/// Before `fold_stamp`, a resumed fold (`FOLD_IN_KEY` held a mark before `fold_start`) has the writer in `search`
+/// rebuilt from the store (`rebuild_search`, which stamps the store's content revision), since the fold it resumes may
+/// have written rows whose batch was never sent and the resumed sync finds those paths unchanged; a fold not resumed
+/// has the writer stamped at the content revision (`stamp_batch`), which covers a fold step that sent no batch. Either
+/// way the search index holds the rows the store holds, with their stamp, before the job finishes (server spec rule
+/// 56). `fold_stamp` writes metadata only, so it moves `Store::revision` and not the content revision, and the stamp
+/// stays current. A warning from that rebuild or stamp is in the result's warnings, and the writer is then discarded
+/// and dropped (its discard warning added), so no writer whose batch failed goes back; the finish still runs, since a
+/// search index that fails to update does not hold it back (rule 56).
 /// `OverlayError::NoRevision` means there is no set of paths to fold, or a base whose last job did not finish, and the
 /// caller runs a whole-tree sync.
 pub fn fold_in(
@@ -65,6 +74,7 @@ pub fn fold_in(
     let updated_at = options.indexed_at.unwrap_or_else(now_ms);
     let folder =
         options.scan.as_ref().map_or_else(|| ScanConfig::default().index_folder, |scan| scan.index_folder.clone());
+    let resumed = store.metadata(FOLD_IN_KEY).map_err(OverlayError::Store)?.is_some_and(|mark| !mark.is_empty());
     let Some(mut plan) = fold_start(store, vcs, root, &folder, updated_at)? else {
         return Ok(None);
     };
@@ -82,16 +92,23 @@ pub fn fold_in(
             .map_err(|error| OverlayError::Store(error.error))?;
     plan.begun |= begun.get();
     if result.success && !result.cancelled {
+        search_before_finish(store, search, resumed, &mut result.warnings);
         fold_stamp(store, vcs, root, &folder, &plan, &result.failed, not_indexed.as_ref(), updated_at)?;
-        stamp_after_finish(store, search, &mut result.warnings);
     }
     Ok(Some(result))
 }
 
-/// Stamps the writer in `search`, if any, at `store`'s revision now; on a warning, pushes it to `warnings` and
-/// discards and drops the writer (`settle_search`), adding its discard warning.
-fn stamp_after_finish(store: &Store, search: &mut Option<SearchWriter>, warnings: &mut Vec<String>) {
-    let Some(warning) = search.as_mut().and_then(|writer| crate::stamp_batch(store, writer)) else {
+/// Brings the writer in `search`, if any, up to `store` before the fold's finish: rebuilt from the store and stamped
+/// (`rebuild_search`) when `resumed`, else stamped at the store's content revision now (`stamp_batch`); on a warning,
+/// pushes it to `warnings` and discards and drops the writer (`settle_search`), adding its discard warning.
+fn search_before_finish(store: &Store, search: &mut Option<SearchWriter>, resumed: bool, warnings: &mut Vec<String>) {
+    let Some(warning) = search.as_mut().and_then(|writer| {
+        if resumed {
+            crate::rebuild_search(store, writer)
+        } else {
+            crate::stamp_batch(store, writer)
+        }
+    }) else {
         return;
     };
     warnings.push(warning);

@@ -492,7 +492,7 @@ fn seeded_first_layer(kind: ProjectKind) {
     register_project(&state, &wt, &RegisterOptions {
         seeded: true, seed_nonce: Some(seeded.nonce), ..RegisterOptions::default()
     }).unwrap();
-    let ignore = ::store::location::code_graph_dir(&wt).join(".gitignore");
+    let ignore = ::store::location::index_dir(&wt).join(".gitignore");
     let ignore_before = std::fs::read(&ignore).unwrap();
     assert_first_layer(&state, &wt, &main, kind, &vcs);
     assert_eq!(std::fs::read(ignore).unwrap(), ignore_before);

@@ -62,9 +62,8 @@ fn maintenance_jobs_run_first_in_first_out_among_themselves() {
         job("m2", JobKind::MaintainTruncateWal, "/held"),
         job("m3", JobKind::MaintainRemoveGone, MAINTENANCE_ROOT),
         job("m4", JobKind::MaintainPins, MAINTENANCE_ROOT),
-        job("m5", JobKind::MaintainKitRelease, MAINTENANCE_ROOT),
     ];
-    assert_eq!(lease_order(waiting, 0), ["m1", "m2", "m3", "m4", "m5"]);
+    assert_eq!(lease_order(waiting, 0), ["m1", "m2", "m3", "m4"]);
 }
 
 #[test]

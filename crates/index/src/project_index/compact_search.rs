@@ -6,10 +6,10 @@ use crate::stamp_batch;
 use crate::store_nodes;
 use ::search::search::corpus::SearchWriter;
 
-/// After a sync whose sidecar calls all succeeded, between batches: when `writer` says its delta has outgrown its
-/// bound (`SearchWriter::needs_compact`), compacts it from every node `store` holds now (`store_nodes`), then stamps
-/// it with the store's revision (`stamp_batch`), since the compaction's rebuild clears the stamp and an unstamped
-/// sidecar would pass the startup check (`check_search`) however far it later fell behind. Called on the concrete
+/// After a sync whose sidecar calls all succeeded, between batches: when `writer` says its delta has outgrown its bound
+/// (`SearchWriter::needs_compact`), compacts it from every node `store` holds now (`store_nodes`), then stamps it with
+/// the store's content revision (`stamp_batch`), since the compaction's rebuild clears the stamp and the next open's
+/// startup check (`check_search`) would rebuild an unstamped sidecar whole. Called on the concrete
 /// writer because `needs_compact` and `compact` are `SearchWriter`'s own methods, not `SearchSink`'s. A cold build
 /// needs no call: it ends in a rebuild, which leaves no delta.
 ///

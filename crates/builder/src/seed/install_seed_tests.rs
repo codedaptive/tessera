@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 use repo_state::git::temp_dir;
-use store::{location::{code_graph_dir, database_path}, Store};
+use store::{location::{database_path, index_dir}, Store};
 use super::{install_seed::install_seed, seed_files::SeedFiles, SeedError};
 
 #[test]
@@ -12,7 +12,7 @@ fn rit_s124_install_rejects_existing_index_without_changing_its_files() {
     let store = Store::open_writer(&db).unwrap();
     store.set_metadata("fixture", "target", 1).unwrap();
     drop(store);
-    let dir = code_graph_dir(&root);
+    let dir = index_dir(&root);
     let staged = root.join("stage");
     std::fs::write(&staged, b"staged bytes").unwrap();
     std::fs::write(dir.join("foreign"), b"foreign bytes").unwrap();
@@ -37,7 +37,7 @@ mod integration {
     use ::search::search::corpus::search_sidecar_path;
     use host_lock::writer::{writer_pid_path, WRITER_LOCK_FILE};
     use repo_state::git::temp_dir;
-    use store::location::{code_graph_dir, database_path, DATABASE_FILENAME};
+    use store::location::{database_path, index_dir, DATABASE_FILENAME};
     use store::Store;
 
     use super::super::install_seed::install_seed;
@@ -47,7 +47,7 @@ mod integration {
 
     /// A seed of `target` whose staged copy is a closed index database.
     fn seed_files(target: &Path) -> SeedFiles {
-        let data = code_graph_dir(target);
+        let data = index_dir(target);
         std::fs::create_dir_all(&data).unwrap();
         let staged = data.join(format!("{DATABASE_FILENAME}.seed-1-00.tmp"));
         drop(Store::open_writer(&staged).unwrap());

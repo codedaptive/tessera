@@ -1,15 +1,14 @@
 use super::JobKind;
 
-const MAINTENANCE: [JobKind; 5] = [
+const MAINTENANCE: [JobKind; 4] = [
     JobKind::MaintainCleanUp,
     JobKind::MaintainTruncateWal,
     JobKind::MaintainRemoveGone,
     JobKind::MaintainPins,
-    JobKind::MaintainKitRelease,
 ];
 
 #[test]
-fn the_five_maintenance_kinds_are_in_the_maintenance_class_and_not_cold() {
+fn the_four_maintenance_kinds_are_in_the_maintenance_class_and_not_cold() {
     for kind in MAINTENANCE {
         assert!(kind.is_maintenance(), "{kind:?} is a maintenance job");
         assert!(!kind.is_cold(), "{kind:?} is not a COLD-class job");

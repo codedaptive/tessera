@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use host_lock::writer::writer_pid_path;
-use store::location::code_graph_dir_in;
+use store::location::index_dir_in;
 
 use super::named_folder;
 
@@ -15,5 +15,5 @@ pub(crate) fn lock_path_in(root: &Path, folder: Option<&str>, lock_file: &str) -
         return writer_pid_path(root, lock_file);
     };
     let root = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
-    code_graph_dir_in(&root, Some(name)).join(lock_file)
+    index_dir_in(&root, Some(name)).join(lock_file)
 }

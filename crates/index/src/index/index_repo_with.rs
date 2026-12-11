@@ -40,12 +40,14 @@ use ::search::SearchSink;
 /// (on a store with no nodes, clearing the segment vocabulary beside it). The search rebuild runs beside resolution,
 /// synthesis and, when the run succeeded, the prune of an existing store's vocabulary, on a scoped thread
 /// (`rebuild_search_beside`); it reads the nodes first, pulsing `progress` per file read, and is joined after them,
-/// pulsing `progress` with the sidecar's progress, and stamped. A successful run finishes its job inside that
-/// bracket, right after resolution, synthesis and the prune (`finish_index_build`: the module-config snapshot, the
-/// frameworks, the git state, the discovery walk's counts of ignored paths and of files passed over
-/// (`not_indexed_pairs`), the build stamp and `INDEX_STATE_KEY` in one `Store::finish_index_job`), so the finish
-/// is the build's last store write and the sidecar's stamp is the revision it leaves; the finish's error is returned
-/// after the rebuild is joined. A run that did not succeed does not finish (an incomplete mark its caller set stays)
+/// pulsing `progress` with the sidecar's progress, and stamped with `Store::content_revision`; a sidecar that fails
+/// to rebuild or stamp is a warning in the result. Then a successful run finishes its job (`finish_index_build`: the
+/// module-config snapshot, the frameworks, the git state, the discovery walk's counts of code and data files passed
+/// over and of ignored paths (`not_indexed_pairs`), the build stamp and `INDEX_STATE_KEY` in one
+/// `Store::finish_index_job_removing` that also removes the retired ignored-path count), so the incomplete mark clears
+/// only after the search index is stamped, and the finish, writing metadata and no content rows, leaves the content
+/// revision the stamp holds; the finish's error is returned.
+/// A run that did not succeed does not finish (an incomplete mark its caller set stays)
 /// and writes only `INDEX_STATE_KEY` (`stamp_index_state`), advisory, with `Store::set_metadata`.
 pub(crate) fn index_repo_with(
     root: &Path,
@@ -132,22 +134,19 @@ pub(crate) fn index_repo_with(
     }
     flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
     result.cancelled = cancelled();
-    // The sidecar rebuild runs beside resolution, synthesis, the prune and the finish, on a scoped thread from nodes
-    // read first; at the join it pulses progress from the sidecar's progress, and it is stamped after the finish, so
-    // the stamp is the revision the finish leaves (fork :858-865).
-    let (finished, warning) = rebuild_search_beside(store, search, progress, &phase, |progress| {
-        link_and_prune(store, root, options, fresh, indexed_at, &mut result, progress);
-        if !result.success {
-            return Ok(());
-        }
+    // The sidecar rebuild runs beside resolution, synthesis and the prune, on a scoped thread from nodes read first;
+    // at the join it pulses progress from the sidecar's progress, and it is stamped before the finish, so no reader
+    // sees a finished index whose search index is not yet built (server spec rule 56).
+    let ((), warning) = rebuild_search_beside(store, search, progress, &phase, |progress| {
+        link_and_prune(store, root, options, fresh, indexed_at, &mut result, progress)
+    });
+    result.warnings.extend(warning);
+    if result.success {
         let git = git_state.as_ref().map(|(git, snapshot)| (*git, snapshot));
         let digest = options.scope_digest.as_deref();
         let not_indexed = &not_indexed_pairs(&stats);
-        finish_index_build(store, root, git, digest, &paths, &frameworks, &markers, &result, not_indexed, indexed_at)
-    });
-    result.warnings.extend(warning);
-    finished?;
-    if !result.success {
+        finish_index_build(store, root, git, digest, &paths, &frameworks, &markers, &result, not_indexed, indexed_at)?;
+    } else {
         // Advisory like the fork's end-of-index reconcile (`src/index.ts`:915-944), so a failed write is dropped.
         stamp_index_state(&result, &mut |key, value| {
             let _ = store.set_metadata(key, value, indexed_at);

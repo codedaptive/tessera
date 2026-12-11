@@ -1,7 +1,5 @@
 //! Tests of `remove_staged`: unit cases.
 
-use std::path::Path;
-
 use ::search::search::corpus::search_sidecar_path;
 use repo_state::git::temp_dir;
 use store::location::DATABASE_FILENAME;

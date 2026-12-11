@@ -11,7 +11,7 @@ use ::repo_state::GitVcs;
 use ::resolve_base::module_config::MODULE_CONFIG_METADATA_KEY;
 use ::search::search::corpus::{search_sidecar_path, SearchWriter};
 use ::shared::{FileRecord, Language};
-use ::store::location::{DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use ::store::{location::database_path, IndexCompletion, Store, StoreBatch};
 use ::watcher::ChangeSet;
 use serde_json::json;
@@ -24,7 +24,7 @@ fn repository(root: &Path) {
         write(root, path, body);
     }
     git(root, &["init", "-q"]);
-    write(root, ".git/info/exclude", &format!("{DEFAULT_CODEGRAPH_DIR}/\n"));
+    write(root, ".git/info/exclude", &format!("{DEFAULT_INDEX_DIR}/\n"));
     git(root, &["add", "."]);
     git(root, &["commit", "-q", "-m", "initial"]);
 }
@@ -65,7 +65,7 @@ fn zit_cold_build_finishes_before_the_search_stamp() {
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head));
     assert_eq!(store.metadata(::index::INDEX_STATE_KEY).unwrap().as_deref(), Some("complete"));
     assert!(store.metadata(::index::INDEXED_WITH_VERSION_KEY).unwrap().is_some());
-    assert_eq!(SearchWriter::open(&db).unwrap().stamped().unwrap(), Some(store.revision().unwrap()));
+    assert_eq!(SearchWriter::open(&db).unwrap().stamped().unwrap(), Some(store.content_revision().unwrap()));
 }
 
 #[test]
@@ -91,7 +91,7 @@ fn zit_whole_tree_sync_finishes_before_the_search_stamp() {
     assert_eq!(store.completion().unwrap(), IndexCompletion::Complete);
     assert_eq!(store.write_count().unwrap(), before + 1);
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head));
-    assert_eq!(SearchWriter::open(&db).unwrap().stamped().unwrap(), Some(store.revision().unwrap()));
+    assert_eq!(SearchWriter::open(&db).unwrap().stamped().unwrap(), Some(store.content_revision().unwrap()));
 }
 
 #[test]
@@ -550,7 +550,7 @@ fn zit_first_reads_on_a_current_index_leave_database_files_alone() {
             assert!(build_project_index(&root, &db, &opts, Duration::ZERO, &mut |_| {}, None).unwrap().success, "{name}");
             if name != "excluded" {
                 let status = git(&root, &["status", "--porcelain", "--untracked-files=all"]);
-                assert!(!status.lines().any(|line| line.contains(&format!("{DEFAULT_CODEGRAPH_DIR}/"))), "{name}: {status}");
+                assert!(!status.lines().any(|line| line.contains(&format!("{DEFAULT_INDEX_DIR}/"))), "{name}: {status}");
             }
             if name == "indexed-dirty-source" {
                 let status = git(&root, &["status", "--porcelain", "--untracked-files=all"]);
@@ -564,7 +564,7 @@ fn zit_first_reads_on_a_current_index_leave_database_files_alone() {
             assert_eq!(before.0, IndexCompletion::Complete, "{name}");
             assert!(before.3[5].is_some(), "{name}: cold build scope digest");
             let stamp = SearchWriter::open(&db).unwrap().stamped().unwrap();
-            let data = root.join(DEFAULT_CODEGRAPH_DIR);
+            let data = root.join(DEFAULT_INDEX_DIR);
             let snapshot = |path: &Path| {
                 let bytes = match std::fs::read(path) {
                     Ok(bytes) => bytes,

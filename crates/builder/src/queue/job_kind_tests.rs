@@ -25,12 +25,11 @@ fn kinds_are_written_by_the_forks_names() {
     assert!(serde_json::from_str::<JobKind>("\"rebuild\"").is_err(), "an unknown kind is not read");
 }
 
-const MAINTENANCE: [(JobKind, &str); 5] = [
+const MAINTENANCE: [(JobKind, &str); 4] = [
     (JobKind::MaintainCleanUp, "maintain-clean-up"),
     (JobKind::MaintainTruncateWal, "maintain-truncate-wal"),
     (JobKind::MaintainRemoveGone, "maintain-remove-gone"),
     (JobKind::MaintainPins, "maintain-pins"),
-    (JobKind::MaintainKitRelease, "maintain-kit-release"),
 ];
 
 #[test]

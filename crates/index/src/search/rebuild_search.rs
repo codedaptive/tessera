@@ -6,8 +6,8 @@ use ::search::search::SearchSink;
 use ::store::Store;
 
 /// Rebuilds `search` from every node `store` holds (`rebuild_search_nodes`) and, only when the sidecar took them,
-/// stamps the store's revision in a batch of its own (`stamp_batch`). Returns the warning for the result when a read
-/// or a call failed, `None` when the sidecar took them.
+/// stamps the store's content revision in a batch of its own (`stamp_batch`). Returns the warning for the result when
+/// a read or a call failed, `None` when the sidecar took them.
 pub(crate) fn rebuild_search(store: &Store, search: &mut dyn SearchSink) -> Option<String> {
     rebuild_search_nodes(store, search, &mut || {}).or_else(|| stamp_batch(store, search))
 }

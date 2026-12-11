@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -13,35 +13,34 @@ use super::super::sync_root::sync_root;
 use super::run_maintenance::run_maintenance;
 use super::{MaintenanceReport, StepOutcome};
 use crate::BuilderQueueError;
+use crate::BuilderServiceOptions;
 use crate::JobKind;
 use ::watch_sync::WatchSyncError;
 use crate::MAINTENANCE_ROOT;
 
-type KitSeam = Arc<dyn Fn() -> Result<String, String> + Send + Sync>;
-
-/// The five steps of a window with nothing held, in spec-17 order.
-const STEPS: [&str; 5] =
-    ["maintain-clean-up", "maintain-truncate-wal", "maintain-remove-gone", "maintain-pins", "maintain-kit-release"];
+/// The four steps of a window with nothing held, in spec-17 order.
+const STEPS: [&str; 4] = ["maintain-clean-up", "maintain-truncate-wal", "maintain-remove-gone", "maintain-pins"];
 
 fn names(report: &MaintenanceReport) -> Vec<&str> {
     report.steps.iter().map(|step| step.step.as_str()).collect()
 }
 
-/// A Kit release seam answering `kit <n>` on its n-th call. The first call says it has begun on the returned
-/// receiver and then waits for the returned sender (at most `LONG`), so it keeps the job runner busy meanwhile.
-fn blocking_kit() -> (KitSeam, Receiver<()>, Sender<()>) {
+/// Wraps `options.job_log` so every line still reaches the recorder, and the first `job start maintain-pins` line
+/// then says so on the returned receiver and waits for the returned sender (at most `LONG`). The runner writes that
+/// line without the service lock, right before it runs the job, so the leased pins job holds the runner meanwhile.
+fn blocking_job_log(options: &mut BuilderServiceOptions) -> (Receiver<()>, Sender<()>) {
     let (began, entered) = mpsc::channel();
     let (release, released) = mpsc::channel::<()>();
-    let (began, released, calls) = (Mutex::new(began), Mutex::new(released), AtomicUsize::new(0));
-    let seam: KitSeam = Arc::new(move || {
-        let call = calls.fetch_add(1, Ordering::SeqCst) + 1;
-        if call == 1 {
+    let (began, released, held) = (Mutex::new(began), Mutex::new(released), AtomicBool::new(false));
+    let forward = options.job_log.clone();
+    options.job_log = Arc::new(move |line: &str| {
+        forward(line);
+        if line.contains(" job start maintain-pins ") && !held.swap(true, Ordering::SeqCst) {
             let _ = began.lock().unwrap().send(());
             let _ = released.lock().unwrap().recv_timeout(LONG);
         }
-        Ok(format!("kit {call}"))
     });
-    (seam, entered, release)
+    (entered, release)
 }
 
 /// Waits on the service's change announcements until `check` holds for its state, at most `LONG`; whether it did.
@@ -68,9 +67,7 @@ mod integration {
     #[test]
     fn rit_the_window_reports_each_step_in_order_with_one_truncate_per_held_root() {
         let (first, second) = (indexed_repo("maintenance-held-a"), indexed_repo("maintenance-held-b"));
-        let (service, recorded) = service_with("maintenance-held", |options| {
-            options.kit_releases = Arc::new(|| Ok("kit fine".into()));
-        });
+        let (service, recorded) = service("maintenance-held");
         let keys = [root_key(&first), root_key(&second)];
         hold_root(&service.shared, &first, None);
         caught_up(&service.shared, &keys[0], None);
@@ -81,7 +78,7 @@ mod integration {
 
         assert_eq!(
             names(&report),
-            [STEPS[0], STEPS[1], STEPS[1], STEPS[2], STEPS[3], STEPS[4]],
+            [STEPS[0], STEPS[1], STEPS[1], STEPS[2], STEPS[3]],
             "one truncate entry per held root, in spec-17 order"
         );
         let mut truncated: Vec<String> = report.steps[1..3].iter().map(|step| step.root.clone().unwrap()).collect();
@@ -96,7 +93,6 @@ mod integration {
         assert_eq!(report.steps[0].outcome, StepOutcome::Done("removed 0 finished rows".into()));
         assert_eq!(report.steps[3].outcome, StepOutcome::Done("tore down 0 gone roots, released 0 vanished held roots".into()));
         assert!(matches!(report.steps[4].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[4]);
-        assert_eq!(report.steps[5].outcome, StepOutcome::Done("kit fine".into()));
 
         let lines = recorded.jobs.all();
         for key in &keys {
@@ -120,27 +116,33 @@ mod integration {
 
     #[test]
     fn a_failed_or_not_available_step_does_not_stop_the_steps_after_it() {
-        let (service, recorded) = service_with("maintenance-failed-kit", |options| {
-            options.kit_releases = Arc::new(|| Err("acme: git unavailable".into()));
-        });
+        let (service, recorded) = service("maintenance-failed-step");
+        service.shared.lock().queue.clean_up_error = Some(BuilderQueueError::Kit("injected clean-up failure".into()));
         let report = run_maintenance(&service.shared).expect("a failed step is reported, not returned");
         assert_eq!(names(&report), STEPS);
+        let failed = &report.steps[0].outcome;
+        assert!(
+            matches!(failed, StepOutcome::Failed(message) if message.contains("injected clean-up failure")),
+            "{failed:?}"
+        );
+        assert_eq!(report.steps[1].outcome, StepOutcome::Done("no index is held by the builder".into()));
         assert_eq!(report.steps[2].outcome, StepOutcome::Done("tore down 0 gone roots, released 0 vanished held roots".into()));
         assert!(matches!(report.steps[3].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[3]);
-        assert_eq!(report.steps[4].outcome, StepOutcome::Failed("acme: git unavailable".into()));
-        let ends = recorded.jobs.all().iter().filter(|line| line.contains(" job end maintain-")).count();
-        assert_eq!(ends, 4, "clean-up, remove-gone, pins and Kit release each ran as a job");
+        let lines = recorded.jobs.all();
+        let ends: Vec<&String> = lines.iter().filter(|line| line.contains(" job end maintain-")).collect();
+        assert_eq!(ends.len(), 3, "clean-up, remove-gone and pins each ran as a job: {lines:?}");
+        let cleaned = format!(" job end maintain-clean-up {MAINTENANCE_ROOT} failed: ");
+        assert!(ends[0].contains(&cleaned) && ends[0].contains("injected clean-up failure"), "{lines:?}");
+        assert!(ends[2].contains(&format!(" job end maintain-pins {MAINTENANCE_ROOT} failed: not available: ")), "{lines:?}");
     }
 
     #[test]
-    fn a_failed_kit_job_records_its_failure_and_the_later_cleanup_still_runs() {
-        let (service, recorded) = service_with("maintenance-failed-before-cleanup", |options| {
-            options.kit_releases = Arc::new(|| Err("acme: git unavailable".into()));
-        });
+    fn a_failed_pins_job_records_its_failure_and_the_later_cleanup_still_runs() {
+        let (service, recorded) = service("maintenance-failed-before-cleanup");
         let shared = &service.shared;
         let (failed, cleanup) = {
             let mut state = shared.lock();
-            let failed = state.queue.enqueue(JobKind::MaintainKitRelease, MAINTENANCE_ROOT, None, &[]).unwrap();
+            let failed = state.queue.enqueue(JobKind::MaintainPins, MAINTENANCE_ROOT, None, &[]).unwrap();
             let cleanup = state.queue.enqueue(JobKind::MaintainCleanUp, MAINTENANCE_ROOT, None, &[]).unwrap();
             state.waiters.insert(failed.clone(), 1);
             state.waiters.insert(cleanup.clone(), 1);
@@ -149,15 +151,18 @@ mod integration {
         shared.notify();
         assert!(wait_state(shared, |state| state.outcomes.contains_key(&failed) && state.outcomes.contains_key(&cleanup)));
         let state = shared.lock();
-        assert_eq!(state.outcomes.get(&failed), Some(&Err(WatchSyncError::Failed("acme: git unavailable".into()))));
-        assert_eq!(state.maintenance.get(&failed), Some(&StepOutcome::Failed("acme: git unavailable".into())));
+        let Some(StepOutcome::NotAvailable(reason)) = state.maintenance.get(&failed) else {
+            panic!("the pins job records a not-available step: {:?}", state.maintenance.get(&failed));
+        };
+        let failure = format!("not available: {reason}");
+        assert_eq!(state.outcomes.get(&failed), Some(&Err(WatchSyncError::Failed(failure.clone()))));
         assert_eq!(state.outcomes.get(&cleanup), Some(&Ok(None)));
         assert_eq!(state.maintenance.get(&cleanup), Some(&StepOutcome::Done("removed 0 finished rows".into())));
         assert_eq!(state.queue.clean_ups, 1, "the later cleanup actually ran");
         let tails: Vec<String> = recorded.jobs.all().iter().map(|line| line.split_once(' ').unwrap().1.to_string()).collect();
         assert_eq!(tails, [
-            format!("job start maintain-kit-release {MAINTENANCE_ROOT}"),
-            format!("job end maintain-kit-release {MAINTENANCE_ROOT} failed: acme: git unavailable"),
+            format!("job start maintain-pins {MAINTENANCE_ROOT}"),
+            format!("job end maintain-pins {MAINTENANCE_ROOT} failed: {failure}"),
             format!("job start maintain-clean-up {MAINTENANCE_ROOT}"),
             format!("job end maintain-clean-up {MAINTENANCE_ROOT} ok"),
         ]);
@@ -165,21 +170,23 @@ mod integration {
 
     #[test]
     fn two_concurrent_windows_each_get_their_own_report_and_leave_nothing_kept() {
-        let (kit, entered, release) = blocking_kit();
-        let (service, _) = service_with("maintenance-concurrent", |options| options.kit_releases = kit);
+        let mut hold = None;
+        let (service, _) = service_with("maintenance-concurrent", |options| hold = Some(blocking_job_log(options)));
+        let (entered, release) = hold.unwrap();
         let shared = &service.shared;
         let (first, second) = std::thread::scope(|scope| {
             let first = scope.spawn(|| run_maintenance(shared));
-            entered.recv_timeout(LONG).expect("the first window reaches its Kit release step");
+            entered.recv_timeout(LONG).expect("the first window reaches its pins step");
             let second = scope.spawn(|| run_maintenance(shared));
-            assert!(wait_state(shared, |state| maintenance_waiting(state) == 4), "the second window's jobs wait");
+            assert!(wait_state(shared, |state| maintenance_waiting(state) == 3), "the second window's jobs wait");
             release.send(()).unwrap();
             (first.join().unwrap().unwrap(), second.join().unwrap().unwrap())
         });
         assert_eq!(names(&first), STEPS);
         assert_eq!(names(&second), STEPS);
-        assert_eq!(first.steps[4].outcome, StepOutcome::Done("kit 1".into()));
-        assert_eq!(second.steps[4].outcome, StepOutcome::Done("kit 2".into()));
+        for report in [&first, &second] {
+            assert!(matches!(report.steps[3].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[3]);
+        }
         let state = shared.lock();
         assert!(state.waiters.is_empty(), "{:?}", state.waiters);
         assert!(state.outcomes.is_empty(), "{:?}", state.outcomes);
@@ -188,14 +195,15 @@ mod integration {
 
     #[test]
     fn stopping_while_a_window_waits_returns_an_error_and_releases_all_of_its_registrations() {
-        let (kit, entered, release) = blocking_kit();
-        let (service, _) = service_with("maintenance-interrupted", |options| options.kit_releases = kit);
+        let mut hold = None;
+        let (service, _) = service_with("maintenance-interrupted", |options| hold = Some(blocking_job_log(options)));
+        let (entered, release) = hold.unwrap();
         let shared = service.shared.clone();
         let ids = std::thread::scope(|scope| {
             let first = scope.spawn(|| run_maintenance(&shared));
-            entered.recv_timeout(LONG).expect("the first window holds the runner in its Kit release step");
+            entered.recv_timeout(LONG).expect("the first window holds the runner in its pins step");
             let waiting = scope.spawn(|| run_maintenance(&shared));
-            assert!(wait_state(&shared, |state| maintenance_waiting(state) == 4), "the interrupted window's jobs wait");
+            assert!(wait_state(&shared, |state| maintenance_waiting(state) == 3), "the interrupted window's jobs wait");
             let ids: Vec<String> = shared.lock().queue.state().waiting.iter().map(|job| job.id.clone()).collect();
             let stopping = scope.spawn(|| service.stop(LONG));
             assert!(wait_state(&shared, |state| state.stopping), "stop wakes the waiting window");
@@ -207,7 +215,7 @@ mod integration {
         });
         assert!(wait_state(&shared, |state| state.runner_done), "the outstanding job settled");
         let state = shared.lock();
-        assert_eq!(ids.len(), 4);
+        assert_eq!(ids.len(), 3);
         for id in &ids {
             assert!(!state.waiters.contains_key(id), "registration left for {id}");
             assert!(!state.outcomes.contains_key(id), "outcome left for {id}");
@@ -221,17 +229,18 @@ mod integration {
     #[test]
     fn rit_a_sync_requested_after_a_windows_jobs_runs_before_them() {
         let root = indexed_repo("maintenance-priority-repo");
-        let (kit, entered, release) = blocking_kit();
-        let (service, recorded) = service_with("maintenance-priority", |options| options.kit_releases = kit);
+        let mut hold = None;
+        let (service, recorded) = service_with("maintenance-priority", |options| hold = Some(blocking_job_log(options)));
+        let (entered, release) = hold.unwrap();
         let key = root_key(&root);
         hold_root(&service.shared, &root, None);
         caught_up(&service.shared, &key, None);
         let shared = &service.shared;
         let (synced, later) = std::thread::scope(|scope| {
             let first = scope.spawn(|| run_maintenance(shared));
-            entered.recv_timeout(LONG).expect("the first window reaches its Kit release step");
+            entered.recv_timeout(LONG).expect("the first window reaches its pins step");
             let second = scope.spawn(|| run_maintenance(shared));
-            assert!(wait_state(shared, |state| maintenance_waiting(state) == 5), "the second window's jobs wait");
+            assert!(wait_state(shared, |state| maintenance_waiting(state) == 4), "the second window's jobs wait");
             let sync = scope.spawn(|| sync_root(shared, &key, None));
             let sync_waits = |state: &ServiceState| state.queue.state().waiting.iter().any(|job| job.kind == JobKind::Sync);
             assert!(wait_state(shared, sync_waits), "the sync waits behind the window's jobs");
@@ -241,11 +250,11 @@ mod integration {
         });
         let synced = synced.expect("the sync ran").expect("a held root's result");
         assert_eq!(synced.added.len() + synced.modified.len() + synced.removed.len(), 0);
-        assert_eq!(later.steps.len(), 5);
+        assert_eq!(later.steps.len(), 4);
 
         let tails: Vec<String> =
             recorded.jobs.all().iter().map(|line| line.split_once(' ').unwrap().1.to_string()).collect();
-        let released = tails.iter().position(|tail| tail.starts_with("job end maintain-kit-release ")).unwrap();
+        let released = tails.iter().position(|tail| tail.starts_with("job end maintain-pins ")).unwrap();
         // A watch-sync of the fixture's own file events can queue at any time; the order under test is the sync's and
         // the window's, so watch-sync jobs are left out.
         let starts: Vec<&String> = tails[released + 1..]
@@ -253,7 +262,7 @@ mod integration {
             .filter(|tail| tail.starts_with("job start ") && !tail.starts_with("job start watch-sync "))
             .collect();
         assert_eq!(starts.first().map(|tail| tail.as_str()), Some(format!("job start sync {key}").as_str()), "{tails:?}");
-        assert_eq!(starts.len(), 6, "then the second window's five jobs: {tails:?}");
+        assert_eq!(starts.len(), 5, "then the second window's four jobs: {tails:?}");
     }
 
     #[test]
@@ -292,26 +301,5 @@ mod integration {
         assert!(state.waiters.is_empty(), "{:?}", state.waiters);
         assert!(state.outcomes.is_empty(), "{:?}", state.outcomes);
         assert!(state.maintenance.is_empty(), "{:?}", state.maintenance);
-    }
-
-    #[test]
-    fn an_earlier_failed_step_does_not_stop_the_later_steps_in_the_window_report() {
-        let (service, _) = service_with("maintenance-failed-clean-up", |options| {
-            options.kit_releases = Arc::new(|| Ok("kit fine".into()));
-        });
-        service.shared.lock().queue.clean_up_error = Some(BuilderQueueError::Kit("injected clean-up failure".into()));
-
-        let report = run_maintenance(&service.shared).expect("a failed step is reported, not returned");
-
-        assert_eq!(names(&report), STEPS);
-        let failed = &report.steps[0].outcome;
-        assert!(
-            matches!(failed, StepOutcome::Failed(message) if message.contains("injected clean-up failure")),
-            "{failed:?}"
-        );
-        assert_eq!(report.steps[1].outcome, StepOutcome::Done("no index is held by the builder".into()));
-        assert_eq!(report.steps[2].outcome, StepOutcome::Done("tore down 0 gone roots, released 0 vanished held roots".into()));
-        assert!(matches!(report.steps[3].outcome, StepOutcome::NotAvailable(_)), "{:?}", report.steps[3]);
-        assert_eq!(report.steps[4].outcome, StepOutcome::Done("kit fine".into()));
     }
 }

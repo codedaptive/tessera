@@ -1,7 +1,7 @@
 //! A seeded worktree always uses the standard ignore file.
 
 use ::builder::seed::seed_from_sibling;
-use ::store::location::{database_path, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{database_path, DEFAULT_INDEX_DIR};
 use ::store::Store;
 
 use crate::support::{git, temp_tree, write};
@@ -30,12 +30,12 @@ fn zit_seed_writes_the_standard_gitignore_over_an_old_or_unignoring_source() {
             let store = Store::open_writer(&database_path(&source)).unwrap();
             store.set_metadata("fixture", "value", 1).unwrap();
             store.close().unwrap();
-            std::fs::write(source.join(DEFAULT_CODEGRAPH_DIR).join(".gitignore"), source_ignore).unwrap();
+            std::fs::write(source.join(DEFAULT_INDEX_DIR).join(".gitignore"), source_ignore).unwrap();
 
             seed_from_sibling(&target, &source, None, None).unwrap();
             let status = git(&target, &["status", "--porcelain", "--untracked-files=all"]);
-            assert!(!status.lines().any(|line| line.starts_with(&format!("?? {DEFAULT_CODEGRAPH_DIR}/"))), "{name}: {status}");
-            let actual = std::fs::read(target.join(DEFAULT_CODEGRAPH_DIR).join(".gitignore")).unwrap();
+            assert!(!status.lines().any(|line| line.starts_with(&format!("?? {DEFAULT_INDEX_DIR}/"))), "{name}: {status}");
+            let actual = std::fs::read(target.join(DEFAULT_INDEX_DIR).join(".gitignore")).unwrap();
             assert_eq!(actual, STANDARD.as_bytes(), "{name}: target ignore bytes");
         }))
     }).collect();

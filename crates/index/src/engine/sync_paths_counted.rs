@@ -40,7 +40,7 @@ pub(crate) fn sync_paths_counted(
     search: &mut dyn SearchSink,
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
-) -> Result<(SyncResult, Option<[(&'static str, String); 2]>), StoreError> {
+) -> Result<(SyncResult, Option<[(&'static str, String); 3]>), StoreError> {
     if changes.full_rescan || (!options.job_step && store.own_completion()? != IndexCompletion::Complete) {
         return sync_repo_counted(root, store, options, search, progress, cancel)
             .map(|(result, not_indexed)| (result, Some(not_indexed)));

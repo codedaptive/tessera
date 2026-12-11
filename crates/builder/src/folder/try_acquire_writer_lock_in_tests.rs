@@ -27,7 +27,7 @@ fn try_acquire_writer_lock_in_takes_the_lock_in_the_named_folder_only() {
             Some(std::process::id())
         );
         assert!(
-            !root.join(::store::location::DEFAULT_CODEGRAPH_DIR).exists(),
+            !root.join(::store::location::DEFAULT_INDEX_DIR).exists(),
             "{lock_file}: the default folder is never touched"
         );
         release_writer_lock_in(&root, Some("cg-alt"), lock_file);

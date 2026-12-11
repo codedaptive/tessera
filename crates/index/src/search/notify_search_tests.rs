@@ -11,7 +11,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn rit_a_batch_replaces_with_the_stored_nodes_then_removes_then_stamps_the_stores_revision_then_commits() {
+    fn rit_a_batch_replaces_with_the_stored_nodes_then_removes_then_stamps_the_stores_content_revision_then_commits() {
         let (_dir, store) = store_with("notify-batch", &[("a.rs", "pub fn a() {}\n")]);
         let ids: Vec<String> = store.nodes_by_file("a.rs").unwrap().into_iter().map(|n| n.id).collect();
         let mut sink = RecordingSearchSink::default();
@@ -23,28 +23,28 @@ mod integration {
                 SinkCall::Begin,
                 SinkCall::ReplaceFile { path: "a.rs".into(), node_ids: ids },
                 SinkCall::RemoveFile { path: "gone.rs".into() },
-                SinkCall::Stamp { revision: store.revision().unwrap() },
+                SinkCall::Stamp { revision: store.content_revision().unwrap() },
                 SinkCall::Commit,
             ]
         );
     }
 
     #[test]
-    fn with_no_file_only_a_moved_revision_is_stamped() {
+    fn with_no_file_only_a_due_stamp_is_sent() {
         let (_dir, store) = store_with("notify-nothing", &[]);
-        let revision = store.revision().unwrap();
-        // (row, moved, the calls)
+        let revision = store.content_revision().unwrap();
+        // (row, stamp_due, the calls)
         let rows = [
-            ("nothing moved: nothing is called", false, vec![]),
-            ("a finish moved the revision: begin, stamp, commit", true, vec![
+            ("no stamp due: nothing is called", false, vec![]),
+            ("the sync set its mark: begin, stamp, commit", true, vec![
                 SinkCall::Begin,
                 SinkCall::Stamp { revision },
                 SinkCall::Commit,
             ]),
         ];
-        for (row, moved, calls) in rows {
+        for (row, stamp_due, calls) in rows {
             let mut sink = RecordingSearchSink::default();
-            assert_eq!(notify_search(&store, &mut sink, &[], &[], moved), None, "{row}");
+            assert_eq!(notify_search(&store, &mut sink, &[], &[], stamp_due), None, "{row}");
             assert_eq!(sink.calls, calls, "{row}");
         }
     }

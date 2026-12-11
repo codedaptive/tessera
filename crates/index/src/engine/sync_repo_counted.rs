@@ -24,9 +24,9 @@ use ::search::SearchSink;
 use crate::SyncResult;
 
 /// `sync_repo`, which has the full contract, also handing back the not-indexed counts its discovery tallied
-/// (`not_indexed_pairs`: the ignored paths and the files passed over for their extension, server spec rule 46). The
-/// same pairs ride its `SyncScope`, so the finish of an owned sync writes them; a job step's caller writes them in its
-/// own finish.
+/// (`not_indexed_pairs`: the code and the data files passed over for their extension, then the ignored paths, server
+/// spec rule 46). The same pairs ride its `SyncScope`, so the finish of an owned sync writes them; a job step's caller
+/// writes them in its own finish.
 pub(crate) fn sync_repo_counted(
     root: &Path,
     store: &Store,
@@ -34,7 +34,7 @@ pub(crate) fn sync_repo_counted(
     search: &mut dyn SearchSink,
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
-) -> Result<(SyncResult, [(&'static str, String); 2]), StoreError> {
+) -> Result<(SyncResult, [(&'static str, String); 3]), StoreError> {
     let started = Instant::now();
     let owned = options
         .git

@@ -10,7 +10,7 @@ use ::builder::{read_layer_currency, CatchUpOutcome, EnsureOutcome};
 use ::index::overlay::{build_overlay, OverlayCurrency, OVERLAY_BUILD_KEY};
 use ::index::{index_repo, IndexOptions, NoSearchSink};
 use ::repo_state::{GitVcs, Revision};
-use ::store::location::{database_path, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{database_path, DEFAULT_INDEX_DIR};
 use ::store::{LayeredStore, Store};
 use serde_json::json;
 
@@ -32,7 +32,7 @@ impl Fixture {
         let base_root = tree.root.join("base");
         write(&base_root, "a.rs", "pub fn a() {}\n");
         git(&base_root, &["init", "-q"]);
-        write(&base_root, ".git/info/exclude", &format!("{DEFAULT_CODEGRAPH_DIR}/\n"));
+        write(&base_root, ".git/info/exclude", &format!("{DEFAULT_INDEX_DIR}/\n"));
         git(&base_root, &["add", "."]);
         git(&base_root, &["commit", "-q", "-m", "base"]);
         let commit = git(&base_root, &["rev-parse", "HEAD"]);

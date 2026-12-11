@@ -2,7 +2,7 @@
 //! hooks and worktree helpers against real git repositories, the cold build of a repository into a store
 //! (a multi-language repository read back, `.inc` files read as Pascal or PHP by content or `ccting.json` through
 //! a cold build and a sync, resolution of a Swift and TypeScript one in a cold build and a sync,
-//! determinism), and the
+//! determinism), a job that reads incomplete until its search index holds its rows, and the
 //! incremental sync (a synced store against a cold build of the same tree, a wiped row healed by a whole-tree
 //! sync, named paths, git state, const aliases a sync links as a cold build does), and the watch-driven sync of an
 //! edit, an add and a delete against a cold build, and
@@ -19,11 +19,10 @@
 //! written by builds and syncs, registry project listing, pinning, unpinning and removal over real record files,
 //! detection context's bounded file reads, named-path cancellation, sidecar and partial-git outcomes, and the
 //! builder's named-path sync, refusals and foreign-writer contention, its bounded `catchUpLayer` wait and the client's
-//! reading of each `catchUpLayer` answer from a stand-in builder, the
-//! not-indexed counts a cold build, a whole-tree sync, a fold and a whole-folder layer write and a named-path sync
-//! leaves, a file read only by the fallback walker counted once in not-indexed, worktree teardown maintenance,
-//! a worktree's repository located from its `.git` file or the record, the stamped seed nonce and copied-in mark
-//! reaching the main file alone, and Kit release checks over real git and a stopped remote process.
+//! reading of each `catchUpLayer` answer from a stand-in builder, the split not-indexed counts across builds, syncs,
+//! folds and layers, a file read only by the fallback walker counted once in not-indexed, worktree teardown
+//! maintenance, a worktree's repository located from its `.git` file or the record, the stamped seed nonce and copied-in mark
+//! reaching the main file alone.
 
 mod build_stamp;
 mod builder_catch_up_layer;
@@ -52,6 +51,7 @@ mod builder_teardown;
 mod builder_teardown_support;
 mod changes_since_index;
 mod cold_build_synthesis;
+mod finish_after_search;
 mod fold_no_row_count;
 mod framework_detect_once;
 mod frameworks_wiring;
@@ -75,7 +75,6 @@ mod index_settle_search;
 mod index_status_writes;
 mod index_sync_project_index;
 mod index_sync_project_with_store;
-mod kit_releases_vcs;
 mod layer_not_indexed_counts;
 mod layer_scope_catch_up;
 mod locate_repository;

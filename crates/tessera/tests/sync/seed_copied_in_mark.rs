@@ -6,7 +6,7 @@ use ::builder::seed::seed_from_sibling;
 use ::index::overlay::sync_base;
 use ::index::{index_repo, indexed_dirty_paths, IndexOptions, NoSearchSink, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
 use ::repo_state::{GitVcs, Vcs};
-use ::store::location::DEFAULT_CODEGRAPH_DIR;
+use ::store::location::DEFAULT_INDEX_DIR;
 use ::store::{location::database_path, Store};
 
 use crate::support::{git, temp_tree, write, TempTree};
@@ -23,7 +23,7 @@ fn seeded(name: &str, dirty_source: bool, vcs: &GitVcs) -> (TempTree, PathBuf, S
         write(&source, path, "pub fn fixture() {}\n");
     }
     git(&source, &["init", "-q"]);
-    write(&source, ".git/info/exclude", &format!("{DEFAULT_CODEGRAPH_DIR}/\n"));
+    write(&source, ".git/info/exclude", &format!("{DEFAULT_INDEX_DIR}/\n"));
     git(&source, &["add", "."]);
     git(&source, &["commit", "-q", "-m", "fixture"]);
     if dirty_source {

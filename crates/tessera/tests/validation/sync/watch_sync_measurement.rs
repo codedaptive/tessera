@@ -8,8 +8,9 @@
 
 use std::time::{Duration, Instant};
 
+use super::copy_crate_sources::copy_crate_sources;
 use super::watch_sync_support::{has_node, live};
-use crate::support::{copy_crate_sources, temp_tree};
+use crate::support::temp_tree;
 
 /// The file edited: a mid-sized one other files call into (as `sync_measurement`).
 const EDITED: &str = "store/src/database/writes/write_batch.rs";

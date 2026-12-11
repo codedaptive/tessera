@@ -4,6 +4,7 @@ use std::fs;
 use std::path::Path;
 
 use super::directory_identity::DirectoryIdentity;
+#[cfg(not(unix))]
 use super::path_identity::path_identity;
 
 /// The identity of what `path` names, links followed. Its stat error is returned as is, so callers can tell

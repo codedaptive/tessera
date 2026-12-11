@@ -46,7 +46,7 @@ fn rit_a_partial_sync_keeps_the_writer_and_the_unmentioned_files_for_a_full_sync
     // A mismatched revision paired with an empty corpus distinguishes reuse from reopening/checking.
     let writer = search.as_mut().unwrap();
     writer.rebuild(&[]).unwrap();
-    writer.stamp(store.revision().unwrap() + 1).unwrap();
+    writer.stamp(store.content_revision().unwrap() + 1).unwrap();
     let empty = ChangeSet::default();
     let unchanged = sync_project_with_store(
         &root.path,
@@ -61,7 +61,7 @@ fn rit_a_partial_sync_keeps_the_writer_and_the_unmentioned_files_for_a_full_sync
     assert_eq!(unchanged.files_checked, 0);
     assert_eq!(
         search.as_mut().unwrap().stamped().unwrap(),
-        Some(store.revision().unwrap() + 1),
+        Some(store.content_revision().unwrap() + 1),
         "writer reused without startup check"
     );
     let full = ChangeSet {
@@ -81,7 +81,7 @@ fn rit_a_partial_sync_keeps_the_writer_and_the_unmentioned_files_for_a_full_sync
     assert_eq!(result.added, ["b.rs"]);
     assert_eq!(
         search.as_mut().unwrap().stamped().unwrap(),
-        Some(store.revision().unwrap())
+        Some(store.content_revision().unwrap())
     );
     assert!(
         store.file_by_path("a.rs").unwrap().is_some(),
@@ -133,7 +133,7 @@ fn rit_scan_config_borrowed_sync_reloads_each_operation_and_preserves_explicit_a
     assert_eq!(explicit.removed, ["a.rs"], "explicit exclusions replace the root's settings");
     assert!(options.scan.is_none(), "the caller's default intent remains reusable");
     assert!(search.is_some());
-    assert_eq!(search.as_mut().unwrap().stamped().unwrap(), Some(store.revision().unwrap()));
+    assert_eq!(search.as_mut().unwrap().stamped().unwrap(), Some(store.content_revision().unwrap()));
 }
 
 #[test]
@@ -265,7 +265,7 @@ fn rit_pinned_target_full_sync_on_a_borrowed_store_keeps_the_sidecar_beside_that
     assert!(result.warnings.is_empty(), "{:?}", result.warnings);
     assert_eq!(
         search.as_mut().unwrap().stamped().unwrap(),
-        Some(store.revision().unwrap())
+        Some(store.content_revision().unwrap())
     );
     assert!(!search_sidecar_path(&database_path(&root.path)).exists());
 }

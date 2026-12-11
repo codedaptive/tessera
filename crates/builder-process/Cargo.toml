@@ -8,7 +8,6 @@ publish.workspace = true
 builder = { path = "../builder" }
 host-lock = { path = "../host-lock" }
 index = { path = "../index" }
-repo-state = { path = "../repo-state" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 watch-sync = { path = "../watch-sync" }
