@@ -12,6 +12,10 @@ fn state(revision: &str, writes: u64) -> LayerState {
     }
 }
 
+fn incomplete_state(revision: &str, writes: u64) -> LayerState {
+    LayerState { completion: IndexCompletion::Incomplete, ..state(revision, writes) }
+}
+
 fn answer(tail: &str) -> OneStateAnswer {
     OneStateAnswer::Answer { body: "Body".to_string(), tail: tail.to_string(), completeness: None, used: Vec::new() }
 }
@@ -82,6 +86,13 @@ fn one_state_text_with_folder_names_the_folders_revision_before_the_index_lines(
             vec![],
             None,
             format!("{unsettled}\nIndex: second write 5"),
+        ),
+        (
+            "unsettled from an incomplete index adds incomplete-index",
+            StateRead::Unsettled { states: vec![incomplete_state("second", 5)] },
+            vec![],
+            moved(Some("first")),
+            format!("{unsettled}; the index's last build or sync did not finish\nFolder: first\nIndex: second write 5"),
         ),
     ];
     for (name, outcome, stale, moved, expected) in rows {
