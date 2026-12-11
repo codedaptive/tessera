@@ -3,7 +3,7 @@ use super::{answer_owner, AnswerKind};
 use crate::answer_json::answer_json;
 use crate::done::{RuleOutcome, RuleVerdict};
 
-/// One rule 49 verdict on the affected JSON answer `id` (SPEC-codegraph-server rule 49): `affectedTests` is an array
+/// One rule 49 verdict on the affected JSON answer `id` (SPEC-ting-server rule 49): `affectedTests` is an array
 /// of paths, and `uncertainTests` is left out or is a non-empty array of paths each listed in `affectedTests`.
 pub fn judge_affected_json(id: &str, text: &str) -> RuleVerdict {
     let json = answer_json(text);

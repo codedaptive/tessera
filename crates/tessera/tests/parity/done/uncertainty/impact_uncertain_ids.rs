@@ -4,7 +4,7 @@ use std::collections::HashSet;
 use serde_json::Value;
 
 /// The ids of the definition's `affected` entries that its `roots` reach only through marked edges (an edge that
-/// carries `nameOnly`; SPEC-codegraph-server rule 49): every entry no root reaches through unmarked edges. An edge
+/// carries `nameOnly`; SPEC-ting-server rule 49): every entry no root reaches through unmarked edges. An edge
 /// leads from its `target` to its `source` (the dependent), a `contains` edge from its `source` (the container) to
 /// its `target` (the member). None when the definition lacks `roots`, `edges` or `affected` as arrays.
 pub fn impact_uncertain_ids(definition: &Value) -> Option<HashSet<String>> {

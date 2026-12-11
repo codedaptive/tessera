@@ -10,7 +10,7 @@ use crate::transcript_body::transcript_body;
 use crate::uncertain_mark::UNCERTAIN_MARK;
 
 /// One rule 50 verdict on the affected text answer `text_id`, against `json_text`, the JSON answer of the same query
-/// (SPEC-codegraph-server rules 49 and 50): the text's test lines (indented by two spaces) that end with
+/// (SPEC-ting-server rules 49 and 50): the text's test lines (indented by two spaces) that end with
 /// `[reached only through uncertain edges]` are exactly the JSON's `uncertainTests` (none when it is left out).
 /// A FAIL names the first test the two forms disagree on and how many they disagree on.
 pub fn judge_affected_forms(text_id: &str, text: &str, json_text: &str) -> RuleVerdict {

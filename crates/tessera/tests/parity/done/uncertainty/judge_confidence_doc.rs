@@ -5,7 +5,7 @@ use crate::done::{RuleOutcome, RuleVerdict};
 const DOC: &str = "docs/lanes/resolve.md";
 const SECTION: &str = "## Confidence values";
 
-/// One rule 51 verdict on `doc`, the text of docs/lanes/resolve.md (SPEC-codegraph-server rule 51). Its
+/// One rule 51 verdict on `doc`, the text of docs/lanes/resolve.md (SPEC-ting-server rule 51). Its
 /// `## Confidence values` section (to the next `## ` heading) says the score is `not a probability`, and holds a
 /// table whose header names `Value`, `Method` and `Case` columns, with at least one value row. A value row's Value
 /// cell holds scores between 0 and 1 (a `rule` row, which states how scores compete, holds none) and its Method

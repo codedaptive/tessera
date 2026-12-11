@@ -8,7 +8,7 @@ const OWNER: &str = "tools crates/tool-support/src/queries_shared/mark_edge.rs:1
 /// Rule 50's line for low confidence: the fork's cutoff for `suspects`.
 const LOW_CONFIDENCE: f64 = 0.8;
 
-/// One rule 50 verdict on the explore answer `id` (SPEC-codegraph-server rule 50), over its Relationships lines and
+/// One rule 50 verdict on the explore answer `id` (SPEC-ting-server rule 50), over its Relationships lines and
 /// Flow arrows, both ways round. Suspects lists exactly the name-only call edges (its candidates are
 /// `is_candidate_edge`'s), so: each `[low confidence <n>]` has n below 0.8; `[name only]` is on `calls` edges only,
 /// and each `<source> → <target>` it marks is a name pair suspects lists; and for each name pair suspects lists that

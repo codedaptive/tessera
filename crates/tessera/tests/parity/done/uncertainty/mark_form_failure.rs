@@ -3,7 +3,7 @@ use crate::scorecard::strip_marks;
 use crate::uncertain_mark::UNCERTAIN_MARK;
 
 /// None when `line` carries no mark, or ends with ` [name only]`, ` [low confidence <n>]` (n a number) or both in
-/// that order (SPEC-codegraph-server rule 49); else why not. The entry mark `[reached only through uncertain edges]`
+/// that order (SPEC-ting-server rule 49); else why not. The entry mark `[reached only through uncertain edges]`
 /// belongs on impact and affected entries, never on an edge line.
 pub fn mark_form_failure(line: &str) -> Option<String> {
     if line.contains(UNCERTAIN_MARK) {

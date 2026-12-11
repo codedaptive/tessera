@@ -15,14 +15,13 @@ fn checked_in_mappings() -> Vec<(String, String)> {
 }
 
 #[test]
-fn zit_checked_in_normalise_rows_give_nineteen_mappings_in_order_row_37() {
+fn zit_checked_in_normalise_rows_give_eighteen_mappings_in_order_row_37() {
     assert_eq!(
         checked_in_mappings(),
         vec![
             ("tessera ".to_string(), "codegraph ".to_string()),
             ("\\<ts ".to_string(), "codegraph ".to_string()),
             ("ccting ".to_string(), "codegraph ".to_string()),
-            ("tessera.db".to_string(), "codegraph.db".to_string()),
             ("ccting.db".to_string(), "codegraph.db".to_string()),
             (
                 "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar".to_string(),
@@ -175,7 +174,7 @@ fn zit_row_36_and_37_map_tings_folder_and_wording_and_leave_the_forks_text() {
     let subs = checked_in_mappings();
     let row_5_and_36: Vec<(String, String)> = subs
         .iter()
-        .filter(|(from, _)| from == "tessera.db" || from == "ccting.db" || from == ".ccting/")
+        .filter(|(from, _)| from == "ccting.db" || from == ".ccting/")
         .cloned()
         .collect();
     let reversed: Vec<(String, String)> = row_5_and_36.iter().rev().cloned().collect();
@@ -183,10 +182,8 @@ fn zit_row_36_and_37_map_tings_folder_and_wording_and_leave_the_forks_text() {
     let mut failures = Vec::new();
     for (name, input, literals, expected) in [
         ("index path", index_path.as_str(), &subs, "<RUN>/repo/.codegraph/codegraph.db\n"),
-        ("0.2.0 name, rows 5 and 36 alone", "<RUN>/repo/.ccting/ccting.db", &row_5_and_36, "<RUN>/repo/.codegraph/codegraph.db\n"),
-        ("0.2.0 name, rows 36 and 5 alone", "<RUN>/repo/.ccting/ccting.db", &reversed, "<RUN>/repo/.codegraph/codegraph.db\n"),
-        ("pre-0.2.0 name, rows 5 and 36 alone", "<RUN>/repo/.ccting/tessera.db", &row_5_and_36, "<RUN>/repo/.codegraph/codegraph.db\n"),
-        ("pre-0.2.0 name, rows 36 and 5 alone", "<RUN>/repo/.ccting/tessera.db", &reversed, "<RUN>/repo/.codegraph/codegraph.db\n"),
+        ("rows 5 and 36 alone", "<RUN>/repo/.ccting/ccting.db", &row_5_and_36, "<RUN>/repo/.codegraph/codegraph.db\n"),
+        ("rows 36 and 5 alone", "<RUN>/repo/.ccting/ccting.db", &reversed, "<RUN>/repo/.codegraph/codegraph.db\n"),
         ("ccting.json stays", "<RUN>/repo/ccting.json", &subs, "<RUN>/repo/ccting.json\n"),
         ("header", "**Ting Status**", &subs, "**CodeGraph Status**\n"),
         ("no stamp", "**Index built with:** an earlier Ting version (extraction 27)", &subs, "**Index built with:** an earlier CodeGraph version (extraction 27)\n"),

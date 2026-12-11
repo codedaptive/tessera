@@ -1,4 +1,4 @@
-//! Rule 54's judge of Done 15's edit-while-query case (SPEC-codegraph-server rule 54: one answer reads one state).
+//! Rule 54's judge of Done 15's edit-while-query case (SPEC-ting-server rule 54: one answer reads one state).
 use super::{case_verdict, edit_lines, step_state, CaseFiles, NamedState};
 use crate::done::{RuleOutcome, RuleVerdict};
 

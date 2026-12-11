@@ -1,4 +1,4 @@
-//! The judge of Done 15's cut-short case (SPEC-codegraph-server rule 56).
+//! The judge of Done 15's cut-short case (SPEC-ting-server rule 56).
 use super::{case_verdict, same_revision, step_state, CaseFiles};
 use crate::done::{RuleOutcome, RuleVerdict};
 

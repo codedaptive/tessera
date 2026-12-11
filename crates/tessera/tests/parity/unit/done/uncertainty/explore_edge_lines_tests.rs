@@ -11,7 +11,7 @@ fn edge(line: usize, flow: bool, kind: &str, source: &str, target: &str, text: &
     }
 }
 
-/// The shapes are explore's (SPEC-codegraph-server rule 49): a Relationships line `- a → b [name only]`, a Flow
+/// The shapes are explore's (SPEC-ting-server rule 49): a Relationships line `- a → b [name only]`, a Flow
 /// arrow `   ↓ calls [low confidence 0.7]` between numbered steps.
 #[test]
 fn zut_explore_edge_lines() {

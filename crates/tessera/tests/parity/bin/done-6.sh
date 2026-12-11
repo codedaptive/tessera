@@ -15,7 +15,6 @@
 # are its own, and without CODETEAM_SESSION or CCTING_TOKENS_SAVED, which would turn the tokens-saved line on;
 # DIR/home/.config/ccting/config.toml turns the line off (ccting_config, bin/ccting_config.sh);
 # CCTING_BUILDER_EXIT_GRACE_MS=0 lets the builder exit when the server stops.
-# Each CCTING_ setting is also set under its CODEGRAPH_ name (ct below), which Ting no longer reads.
 #
 # Steps (the evidence, EV = DIR/evidence, is what done/overlay/run_done_6.rs judges):
 #   1. DIR/repos/base: 200 Rust files src/m<i>.rs (f<i>, and g<i> calling it), one commit, `ccting init -y`; then
@@ -70,7 +69,7 @@ while [ $# -gt 0 ]; do
 done
 . "$PARITY_DIR/bin/lib.sh"
 require_release_bin done-6 || exit $?
-# The index db's file name, from the adapter (ccting.db, or tessera.db from a build before 0.2.0).
+# The index db's file name, from the adapter (ccting.db).
 db_name=$(TESSERA_BIN="$TESSERA_BIN" "$PARITY_DIR/tool/tessera.sh" db-name)
 [ -n "$dir" ] || dir="$PARITY_WORK/runs/done-6"
 case "$dir" in /*) ;; *) dir="$PWD/$dir" ;; esac
@@ -86,26 +85,14 @@ base="$dir/repos/base"
 wt="$dir/repos/wt"
 fresh="$dir/repos/fresh"
 
-# ct <args...>: ccting in this run's own environment. The CODEGRAPH_ names on the third and fourth lines are a
-# leftover bridge: ccting reads only the CCTING_ names.
+# ct <args...>: ccting in this run's own environment.
 ct() {
   env -u CODETEAM_SESSION -u CCTING_TOKENS_SAVED HOME="$dir/home" XDG_CONFIG_HOME="$dir/home/.config" \
     CCTING_STATE_DIR="$dir/state" NO_COLOR=1 CCTING_TELEMETRY=0 DO_NOT_TRACK=1 CCTING_NO_UPDATE_CHECK=1 \
-    CCTING_BUILDER_EXIT_GRACE_MS=0 CODEGRAPH_STATE_DIR="$dir/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 \
-    CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 "$TESSERA_BIN" "$@"
+    CCTING_BUILDER_EXIT_GRACE_MS=0 "$TESSERA_BIN" "$@"
 }
-# status_call <root>: `botlink call status` for <root>. The pre-0.2.0 bridge: a ccting that refuses the bare name
-# (botlink's exit 1 with `Unknown tool: ` in its stdout error) is asked once more as codegraph_status.
-status_call() {
-  _sc_out=$(ct botlink call status "{\"projectPath\":\"$1\"}")
-  _sc_rc=$?
-  if [ "$_sc_rc" -eq 1 ] && printf '%s' "$_sc_out" | grep -q 'Unknown tool: '; then
-    ct botlink call codegraph_status "{\"projectPath\":\"$1\"}"
-    return
-  fi
-  printf '%s\n' "$_sc_out"
-  return "$_sc_rc"
-}
+# status_call <root>: `botlink call status` for <root>.
+status_call() { ct botlink call status "{\"projectPath\":\"$1\"}"; }
 g() { git -c user.name=parity -c user.email=parity@localhost -c commit.gpgsign=false "$@"; }
 # in_dir <dir> <command...>: the command with its cwd in <dir>.
 in_dir() ( cd "$1" || exit 1; shift; "$@" )

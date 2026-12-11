@@ -7,8 +7,8 @@
 # Verbs:
 #   version                     one line naming the tool and its build
 #   db-name                     the file name of the tool's index database in its index folder (the fork's is
-#                               codegraph.db, Tessera's ccting.db, or tessera.db from a build before 0.2.0);
-#                               answered even when the tool is not built
+#                               codegraph.db, Tessera's ccting.db); answered even when
+#                               the tool is not built
 #   index-folder                the name of the tool's index folder in a repo (the fork's .codegraph, Tessera's
 #                               .ccting); answered even when the tool is not built
 #   index <dir>                 build the index of the repo at <dir> from nothing (Tessera: init -y ., same as the fork)
@@ -57,12 +57,9 @@ case "${1:-}" in
   tessera)
     shift
     # Tessera's server reads the idle timeout under its PROJECT_IDLE_ENV name
-    # (crates/cli-support/src/serve_env_from_process.rs). Each is also set under its CODEGRAPH_
-    # name, a leftover bridge: Tessera reads only the CCTING_ names.
-    [ -n "${PARITY_IDLE_MS:-}" ] && export CCTING_PROJECT_IDLE_TIMEOUT_MS="$PARITY_IDLE_MS" \
-      CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS="$PARITY_IDLE_MS"
-    [ -n "${PARITY_COLD_BUILD_DELAY_MS:-}" ] && export CCTING_BUILDER_COLD_BUILD_DELAY_MS="$PARITY_COLD_BUILD_DELAY_MS" \
-      CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS="$PARITY_COLD_BUILD_DELAY_MS"
+    # (crates/cli-support/src/serve_env_from_process.rs).
+    [ -n "${PARITY_IDLE_MS:-}" ] && export CCTING_PROJECT_IDLE_TIMEOUT_MS="$PARITY_IDLE_MS"
+    [ -n "${PARITY_COLD_BUILD_DELAY_MS:-}" ] && export CCTING_BUILDER_COLD_BUILD_DELAY_MS="$PARITY_COLD_BUILD_DELAY_MS"
     # The scenario gate answers jobs and open-dbs and skips what Tessera does not serve; it hands the rest on.
     case "${1:-}" in
       jobs|open-dbs|call) exec sh "$here/tessera_gate.sh" "$@" ;;

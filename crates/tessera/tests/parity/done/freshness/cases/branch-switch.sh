@@ -1,5 +1,5 @@
 #!/bin/sh
-# Done 15 case: a branch switch (SPEC-codegraph-server rule 55). A corpus clone is indexed at the pinned commit, then
+# Done 15 case: a branch switch (SPEC-ting-server rule 55). A corpus clone is indexed at the pinned commit, then
 # checked out at df3fc8295 (queries.tsv's commit 9 behind the pin). At once, with no fresh, it asks about a Swift or
 # Rust file that differs between the two: explore on the file, and node on a function the pin's copy of that file
 # has and the older copy does not; then explore on the file again with fresh. judge_branch_switch reads them.

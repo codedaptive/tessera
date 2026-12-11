@@ -1,4 +1,4 @@
-# The answers the Done 14 check asks (SPEC-codegraph-server rules 49 to 51), read by bin/done-14.sh. One per line,
+# The answers the Done 14 check asks (SPEC-ting-server rules 49 to 51), read by bin/done-14.sh. One per line,
 # tab-separated: <route>	<answer id>	<args...>. The answer is answers/<answer id>.txt, in lib.sh's capture form.
 # route query: <args> is a queries.tsv row's tool and arguments, asked through `tool query` (the queries.tsv routing);
 # route cli: <args> is Tessera's own CLI arguments, through `tool cli`;

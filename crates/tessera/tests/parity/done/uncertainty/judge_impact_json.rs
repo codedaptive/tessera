@@ -10,7 +10,7 @@ use crate::done::{RuleOutcome, RuleVerdict};
 const EDGE_OWNER: &str = "tools crates/tool-nav/src/handlers/impact/impact_json.rs:112";
 const ENTRY_OWNER: &str = "tools crates/tool-nav/src/handlers/impact/uncertain_entries.rs:14";
 
-/// Two rule 49 verdicts on the impact JSON answer `id` (SPEC-codegraph-server rule 49). Edges: each edge of each
+/// Two rule 49 verdicts on the impact JSON answer `id` (SPEC-ting-server rule 49). Edges: each edge of each
 /// definition carries `confidence` (a number) and `nameOnly` (a bool) together, or neither. Entries: each entry, at
 /// the top and in each definition, carries `uncertainPath` as a bool, and in each definition it is true exactly for
 /// the entries the definition's roots reach only through marked edges (impact_uncertain_ids). A stdout that is not

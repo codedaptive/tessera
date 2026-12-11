@@ -1,7 +1,7 @@
 #!/bin/sh
 # The Done 7 check, the CLI through the server (done/served/; MISSION Done 7, server spec rule 39): every ccting
 # command asks the one server and none opens an index itself. Each command runs twice on the same fixture, plainly
-# and then under macOS sandbox-exec with done/served/deny-codegraph.sb denying the fixture's .ccting to the CLI
+# and then under macOS sandbox-exec with done/served/deny-ccting.sb denying the fixture's .ccting to the CLI
 # process; the plain run starts the machine server outside the sandbox, so a command the server answers answers the
 # same, and one that opens the index itself fails to read it.
 #
@@ -15,10 +15,10 @@
 # before anything is made; this script never builds Tessera). Every ccting call runs under `env -i` with only PATH,
 # HOME=DIR/home, XDG_CONFIG_HOME=DIR/home/.config, CCTING_STATE_DIR=DIR/state (the state socket's folder),
 # TMPDIR=DIR/tmp, NO_COLOR=1, CCTING_TELEMETRY=0, DO_NOT_TRACK=1, CCTING_NO_UPDATE_CHECK=1 and
-# CCTING_BUILDER_EXIT_GRACE_MS=0 (each CCTING_ one also under its CODEGRAPH_ name, which Ting no longer reads: side below), so
-# the run's server, registry, indexes and config are its own, no CODETEAM_SESSION or CCTING_TOKENS_SAVED (either would
-# turn the tokens-saved line on) reaches it, and the real home is never touched; DIR/home/.config/ccting/config.toml
-# turns the line off (ccting_config, bin/ccting_config.sh). Its cwd is the row's fixture root.
+# CCTING_BUILDER_EXIT_GRACE_MS=0, so the run's server, registry, indexes and config are its own, no CODETEAM_SESSION
+# or CCTING_TOKENS_SAVED (either would turn the tokens-saved line on) reaches it, and the real home is never touched;
+# DIR/home/.config/ccting/config.toml turns the line off (ccting_config, bin/ccting_config.sh). Its cwd is the row's
+# fixture root.
 #
 # Off macOS (no Darwin or no /usr/bin/sandbox-exec) nothing is driven: with --drive-only the reason is printed (exit
 # 6); else the Rust step runs with PARITY_DONE_7_NOT_RUN set to the reason, so it judges every answer NOT RUN and
@@ -107,18 +107,16 @@ confine() {
   _phys=$(cd "$_croot" && pwd -P) || return 1
   "$sandbox_exec" -D INDEX="$_croot/.ccting" -D INDEX_PHYSICAL="$_phys/.ccting" \
     -D GITIGNORE="$_croot/.ccting/.gitignore" -D GITIGNORE_PHYSICAL="$_phys/.ccting/.gitignore" \
-    -f "$served/deny-codegraph.sb" "$@"
+    -f "$served/deny-ccting.sb" "$@"
 }
 # side <plain|sandboxed> <root> <args...>: ccting with <args> in this run's own environment, cwd <root>; sandboxed
-# runs it under the profile for <root>. The CODEGRAPH_ names on the last two lines are a leftover
-# bridge: ccting reads only the CCTING_ names.
+# runs it under the profile for <root>.
 side() {
   _side=$1 _root=$2; shift 2
   set -- env -i PATH="$PATH" HOME="$dir/home" XDG_CONFIG_HOME="$dir/home/.config" CCTING_STATE_DIR="$dir/state" \
     TMPDIR="$dir/tmp" NO_COLOR=1 \
     CCTING_TELEMETRY=0 DO_NOT_TRACK=1 CCTING_NO_UPDATE_CHECK=1 CCTING_BUILDER_EXIT_GRACE_MS=0 \
-    CODEGRAPH_STATE_DIR="$dir/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 \
-    CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 "$TESSERA_BIN" "$@"
+    "$TESSERA_BIN" "$@"
   [ "$_side" = plain ] || set -- confine "$_root" "$@"
   (cd "$_root" && "$@")
 }

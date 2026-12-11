@@ -2,7 +2,7 @@
 use super::{stdout_json, DoneAnswer};
 use crate::done::{RuleOutcome, RuleVerdict};
 
-/// The line affected's text opens with (SPEC-codegraph-server rule 48).
+/// The line affected's text opens with (SPEC-ting-server rule 48).
 const BASIS_LINE: &str = "Tests reached through the code graph, not tests shown to cover the change.";
 /// The `basis` affected's JSON carries (rule 48).
 const BASIS: &str = "graph-reachability";

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Done 15 case: an index copied in from a sibling worktree (SPEC-codegraph-server rules 11, 12 and 55). A corpus clone
+# Done 15 case: an index copied in from a sibling worktree (SPEC-ting-server rules 11, 12 and 55). A corpus clone
 # is indexed at the pinned commit A and asked once (its state is the sibling state); a worktree wt of it is added at
 # df3fc8295, commit B (queries.tsv's commit 9 behind the pin), and asked the same query twice: the first call there
 # (which copies the sibling's index in), then with fresh. judge_copied_in reads them.

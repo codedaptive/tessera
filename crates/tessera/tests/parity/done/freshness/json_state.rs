@@ -1,4 +1,4 @@
-//! The state a JSON answer names in its members (SPEC-codegraph-server rule 53).
+//! The state a JSON answer names in its members (SPEC-ting-server rule 53).
 use serde_json::Value;
 
 use super::{IndexLayer, NamedState};

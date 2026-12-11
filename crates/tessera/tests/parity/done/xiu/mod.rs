@@ -1,4 +1,4 @@
-//! The Done 11 check: Tessera's answers to the Xiu contract (docs/SPEC-codegraph-server-2026-10-30.md, "Answers for
+//! The Done 11 check: Tessera's answers to the Xiu contract (docs/SPEC-ting-server.md, "Answers for
 //! Xiu" and "Answers for Xiu: Parts B and C"), judged from the ANSWERS folder bin/done-11.sh writes.
 mod answer_values;
 mod case_bytes;

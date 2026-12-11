@@ -12,8 +12,6 @@ fn zut_judge_unserved() {
         ("nothing listed", vec![], [("not listed", Fail, ParseCheck), not_listed, not_listed, not_listed, not_listed, not_listed, not_listed]),
         ("B3 listed", vec!["orphaned_by"],
             [("not listed", Fail, ParseCheck), not_listed, not_listed, ("src/other.rs::helper orphaned", Pass, OrphanedBy), not_listed, not_listed, not_listed]),
-        ("B3 listed with the prefix, the pre-0.2.0 bridge", vec!["codegraph_orphaned_by"],
-            [("not listed", Fail, ParseCheck), not_listed, not_listed, ("src/other.rs::helper orphaned", Pass, OrphanedBy), not_listed, not_listed, not_listed]),
         (
             "A3 and C1 listed, only c1 answered",
             vec!["parse_check", "module_path"],

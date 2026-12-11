@@ -21,11 +21,10 @@
 #      `node PARITY_WORK/fork/dist/bin/codegraph.js init -y .`, Tessera with `TESSERA_BIN init -y .`. Each side gets
 #      the same settings, under its own names, and no others but Tessera's XDG_CONFIG_HOME below: HOME, NO_COLOR=1
 #      and DO_NOT_TRACK=1; the fork CODEGRAPH_STATE_DIR, CODEGRAPH_TELEMETRY=0 and CODEGRAPH_NO_UPDATE_CHECK=1,
-#      Tessera CCTING_STATE_DIR, CCTING_TELEMETRY=0 and CCTING_NO_UPDATE_CHECK=1 and (a leftover
-#      bridge: Tessera reads no CODEGRAPH_ name), the same three CODEGRAPH_ ones
-#      (tool/fork.sh's and tool/tessera.sh's sandbox, without their ALLOW_UNSAFE_NODE and BUILDER_EXIT_GRACE_MS: the
-#      fork at 4fdda779 refuses only a Node below 20, and the exit grace tunes the server's builder, left at its
-#      default here); every other CODEGRAPH_*, CCTING_* and TESSERA_* variable, and CODETEAM_SESSION, is removed.
+#      Tessera CCTING_STATE_DIR, CCTING_TELEMETRY=0 and CCTING_NO_UPDATE_CHECK=1 (tool/fork.sh's and
+#      tool/tessera.sh's sandbox, without their ALLOW_UNSAFE_NODE and BUILDER_EXIT_GRACE_MS: the fork at 4fdda779
+#      refuses only a Node below 20, and the exit grace tunes the server's builder, left at its default here); every
+#      other CODEGRAPH_*, CCTING_* and TESSERA_* variable, and CODETEAM_SESSION, is removed.
 #      Telemetry, Do Not Track and the update check off are the fork's one non-default; Tessera reads none of them.
 #      Tessera's runs also get XDG_CONFIG_HOME under their HOME, which holds .config/ccting/config.toml turning its
 #      tokens-saved line off (ccting_config, bin/ccting_config.sh; server spec rules 27 and 30), as every parity run
@@ -118,9 +117,8 @@ cold_run() {
     if [ "$side" = fork ]; then
       set -- CODEGRAPH_STATE_DIR="$r/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 "$@"
     else
-      # The three CODEGRAPH_ names are a leftover bridge: Tessera reads no CODEGRAPH_ name.
       set -- XDG_CONFIG_HOME="$r/home/.config" CCTING_STATE_DIR="$r/state" CCTING_TELEMETRY=0 \
-        CCTING_NO_UPDATE_CHECK=1 CODEGRAPH_STATE_DIR="$r/state" CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1 "$@"
+        CCTING_NO_UPDATE_CHECK=1 "$@"
     fi
     exec /usr/bin/time -l -o "$e/time.txt" sh -c '"$@"; echo $? >"$0"' "$e/exit" \
       env HOME="$r/home" NO_COLOR=1 DO_NOT_TRACK=1 "$@"
@@ -186,11 +184,10 @@ else
     echo "# corpus $CORPUS_COMMIT"
     echo "# fork $FORK_COMMIT"
     echo "# tessera $TESSERA_BIN"
-    # The settings line's "and the same three CODEGRAPH_ ones" is a leftover bridge (cold_run's env).
     echo "# settings, both sides: a fresh HOME and state dir per run, NO_COLOR=1 DO_NOT_TRACK=1; fork:" \
       "CODEGRAPH_STATE_DIR CODEGRAPH_TELEMETRY=0 CODEGRAPH_NO_UPDATE_CHECK=1; tessera: CCTING_STATE_DIR" \
-      "CCTING_TELEMETRY=0 CCTING_NO_UPDATE_CHECK=1 and the same three CODEGRAPH_ ones, XDG_CONFIG_HOME under its" \
-      "HOME, whose ccting config.toml sets savings_line = false;" \
+      "CCTING_TELEMETRY=0 CCTING_NO_UPDATE_CHECK=1, XDG_CONFIG_HOME under its HOME, whose ccting config.toml sets" \
+      "savings_line = false;" \
       "no other CODEGRAPH_*, CCTING_* or TESSERA_* variable, and no CODETEAM_SESSION"
     echo "# telemetry, Do Not Track and the update check off are the fork's one non-default;" \
       "Tessera reads none of them"
