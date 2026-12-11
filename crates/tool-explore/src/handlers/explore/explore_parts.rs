@@ -33,7 +33,7 @@ pub(super) enum Settled {
 }
 
 /// Builds explore's answer to `query` in one state of `project`'s index (`IndexedProject::read_state`;
-/// SPEC-codegraph-server rule 54). The used files are those of the answer's file sections
+/// SPEC-ting-server rule 54). The used files are those of the answer's file sections
 /// (`ExploreAnswer::section_paths`), their records read in the same state (`used_records`). Every read but a failure
 /// gives the folder's checked-out revision move from the one its top layer records (`folder_move`: a branch switch or
 /// checkout, a folder that has no revision beside a recorded one, or an empty revision while a full write is in
