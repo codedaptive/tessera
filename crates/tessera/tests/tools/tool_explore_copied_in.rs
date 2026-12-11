@@ -13,7 +13,7 @@ use ::server_core::allowlist::ToolAllowlist;
 use ::server_core::anchor::RepoAnchor;
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::{FreshSync, FreshSyncError, SessionCall, ToolCall};
-use ::store::{location::database_path, location::DEFAULT_CODEGRAPH_DIR, schema::INDEXED_AT_COMMIT_KEY, Store};
+use ::store::{location::database_path, location::DEFAULT_INDEX_DIR, schema::INDEXED_AT_COMMIT_KEY, Store};
 use ::tool_support::project::open_indexed_project;
 
 use crate::blast_repo::BlastRepo;
@@ -51,7 +51,7 @@ fn zit_explore_copied_in_revision_until_catch_up() {
     for path in paths {
         repo.write(path, "pub fn fixture() {}\n");
     }
-    repo.write(".git/info/exclude", &format!("{DEFAULT_CODEGRAPH_DIR}/\n"));
+    repo.write(".git/info/exclude", &format!("{DEFAULT_INDEX_DIR}/\n"));
     repo.commit("first");
     let first = git(&repo.root, &["rev-parse", "HEAD"]);
     let vcs = GitVcs::default();

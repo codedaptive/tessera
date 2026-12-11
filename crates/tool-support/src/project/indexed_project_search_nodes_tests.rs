@@ -52,7 +52,7 @@ fn rit_without_a_readable_sidecar_the_search_still_answers_by_name() {
         search_sidecar_path(
             &project
                 .root()
-                .join(::store::location::DEFAULT_CODEGRAPH_DIR)
+                .join(::store::location::DEFAULT_INDEX_DIR)
                 .join(::store::location::DATABASE_FILENAME),
         ),
         b"not sqlite",
