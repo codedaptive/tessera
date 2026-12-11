@@ -1,5 +1,5 @@
 //! A search sidecar is opened only when its stamp is the index's `Store::content_revision`, on the plain open, the
-//! lazy reopen and the overlay open.
+//! lazy reopen and the overlay open; a reader already held is dropped when its stamp stops being it.
 
 use std::path::Path;
 

@@ -1,8 +1,8 @@
 //! Integration tests of the tools over a real index: `StoreGraph` reads, in a temp folder, what the store's writer
 //! wrote, and every read and graph algorithm gives what `InMemoryGraph` gives for the same rows (`store_parity`).
 //! File import cycles are found over real indexes of the fork's cycle fixtures (`graph_file_cycles`). The search
-//! sidecar is written and read over real files (`search_sidecar`), and opened only when its stamp is the index's
-//! content revision (`search_stamp_check`). `search_nodes` runs over a real index and sidecar (`search_rank`).
+//! sidecar is written and read over real files (`search_sidecar`), and opened, and kept, only when its stamp is the
+//! index's content revision (`search_stamp_check`). `search_nodes` runs over a real index and sidecar (`search_rank`).
 //! `status` and `files` answer through the server's `Tool` over a repository `index_repo` indexed
 //! (`tool_status_files`), and so do `search`, `callers`, `callees` and
 //! `impact` (`tool_nav`) and `node` (`tool_node`), over `indexed_repo`. Call-site answers and

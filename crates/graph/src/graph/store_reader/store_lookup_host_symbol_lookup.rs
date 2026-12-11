@@ -18,8 +18,8 @@ impl SymbolLookupHost for StoreLookupHost {
     /// while it is current for the graph's store: a reader already held is checked on each search
     /// (`SearchReader::is_current`) and dropped when it reads but is stamped with another revision (one that cannot be
     /// read is left to the search, which falls back), and a new one is opened only when current
-    /// (`SearchReader::open_current`). A lock poisoned by a panic in another search is still used: the catalog and reader are
-    /// brought up to date by the next search.
+    /// (`SearchReader::open_current`). A lock poisoned by a panic in another search is still used: the catalog and
+    /// reader are brought up to date by the next search.
     fn search_nodes(&self, query: &str, limit: usize) -> Vec<Node> {
         let mut state = match self.search.lock() {
             Ok(state) => state,
