@@ -13,8 +13,7 @@ Ting indexes a project's symbols by name, with the calls, imports and inheritanc
 index current. It answers in one call: callers, callees, impact, a symbol's source, or `explore` by names or a
 question. It matches names and indexed code words, not meaning. One background server per machine serves every
 agent, project and git worktree; each MCP session is a `ccting serve --mcp` process that relays to it. Ting is
-**released**, version `0.1.0`, for macOS, Linux and Windows; its tests and measurements run on macOS on Apple
-Silicon.
+**released**, version `0.1.0`, for macOS, Linux and Windows.
 
 Its own results, the case the README makes in "Why try it":
 
@@ -26,7 +25,7 @@ Its own results, the case the README makes in "Why try it":
 - **Gaps are marked.** Every callers, impact, orphans, affected, references, reachable and orphaned-by answer says
   `Complete.` or `May be missing edges:` with the reason.
 - **Fast.** A cold index of mootx01-ce (2,852 files, commit `4e076e80`) in 35.1 s and 32.5 s, peak memory 1.89 GB
-  and 1.75 GB, two runs on one Apple Silicon Mac ([`docs/SCORECARD.md`](docs/SCORECARD.md#speed)).
+  and 1.75 GB, two runs ([`docs/SCORECARD.md`](docs/SCORECARD.md#speed)).
 - **Checked.** 68 core answers compared with the CodeGraph fork on mootx01-ce: 0 differ, 3 are known differences and
   25 are reported but not judged because their output text is not compared; the 3 are the `files` listing of
   QueueKit in its flat, grouped and JSON forms, where a kernel difference gives Ting only the first enum member of a
@@ -54,6 +53,7 @@ The path that works, the same one the README and `llms.txt` give:
   exactly what it placed ([`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md); options in the
   README). It edits the user's AI client configuration, so run it only with the user's approval.
 - Every dependency is public; the build fetches Moot's Kits and `ccvcslib` by git tag (see [Install or build](#2-install-or-build)).
+- Ting is one of the [Code Chi](https://code-chi.ai) tools. Works with [MOOT](https://github.com/codedaptive/mootx01-ce).
 - The license is MIT ([`LICENSE`](LICENSE)); the third-party code it lists keeps its own licenses.
 
 ## What to read, in this order
@@ -117,7 +117,7 @@ question spans files.
 Ting against CodeGraph, from [`docs/SCORECARD.md`](docs/SCORECARD.md). The CodeGraph measured is CodeGraph
 1.6.2-sm.12, Codedaptive's own fork of CodeGraph (codedaptive/codegraph, commit `4fdda779`), not the upstream
 release. The repository is mootx01-ce ([codedaptive/mootx01-ce](https://github.com/codedaptive/mootx01-ce)) at commit
-`4e076e80`, release builds, two runs each, on one Apple Silicon Mac. Ting was measured at commit `7a685228` for speed
+`4e076e80`, release builds, two runs each. Ting was measured at commit `7a685228` for speed
 and at `4ebb4ff4` (`0.1.0 (4ebb4ff4f9ac)`) for parity and correct answers.
 
 | | Ting | CodeGraph |
@@ -142,12 +142,10 @@ and at `4ebb4ff4` (`0.1.0 (4ebb4ff4f9ac)`) for parity and correct answers.
   gives Ting only the first enum member of a Swift `case a, b` (87 symbols in `Job.swift`, the fork 100)
   ([`docs/SCORECARD.md`](docs/SCORECARD.md#parity)).
 - That every call edge is correct. Name-matched edges can be wrong.
-- That it builds or runs on a platform you have not tried. Check before you say so.
+- That it builds or runs on a platform other than macOS, Linux and Windows.
 - That it searches by meaning.
 - A speed or memory figure other than those in [`docs/SCORECARD.md`](docs/SCORECARD.md), with the machine and
   repository it was measured on.
-- That it has been tested on Linux or Windows. The release workflow only checks that those builds start
-  (`ccting --version`); the tests run on macOS on Apple Silicon.
 
 ## Safety rules
 

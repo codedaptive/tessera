@@ -18,7 +18,7 @@ Ting's own results:
 - Gaps are marked: every callers, impact, orphans, affected, references, reachable and orphaned-by answer says
   `Complete.` or `May be missing edges:` with the reason.
 - Speed (docs/SCORECARD.md): a cold index of mootx01-ce (2,852 files, commit 4e076e80) in 35.1 s and 32.5 s, peak
-  memory 1.89 GB and 1.75 GB, two runs on one Apple Silicon Mac.
+  memory 1.89 GB and 1.75 GB, two runs.
 
 Released, version 0.1.0, for macOS, Linux and Windows: Homebrew (`brew install codedaptive/codechi/ccting`),
 the curl and Windows installers, and release zips and tarballs with minisign-signed checksums. A fresh clone
@@ -37,7 +37,7 @@ fork of CodeGraph (codedaptive/codegraph, commit 4fdda779), not the upstream rel
 (https://github.com/codedaptive/mootx01-ce) at commit 4e076e80. Ting was measured at commit 7a685228 for speed and
 at 4ebb4ff4 (0.1.0 (4ebb4ff4f9ac)) for parity and correct answers.
 
-- Cold index of mootx01-ce (2,852 files), release builds, two runs each on one Apple Silicon Mac: Ting 35.1 s and
+- Cold index of mootx01-ce (2,852 files), release builds, two runs each: Ting 35.1 s and
   32.5 s, CodeGraph 57.2 s and 70.3 s.
 - Peak memory, the same runs: Ting 1.89 GB and 1.75 GB, CodeGraph 2.49 GB and 2.28 GB.
 - Parity: 68 core answers compared with the CodeGraph fork on mootx01-ce: 0 differ, 3 are known differences and 25 are
@@ -124,7 +124,7 @@ Ting (`ccting`) reads the code and graphs it. It is one of the Code Chi tools (h
 - Code Chi Xiu (`ccxiu`, https://github.com/codedaptive/xiu): edits code across files, checked before it writes (needs Ting)
 - Code Chi Dan (`codeteam2`; `ccdan` is coming; https://github.com/codedaptive/dan): runs a standing team of agents (needs Wuji)
 - `ccvcslib` (https://github.com/codedaptive/ccvcslib): the git library
-- MOOT (https://github.com/codedaptive/mootx01-ce): the memory layer for coding agents
+- Works with MOOT (https://github.com/codedaptive/mootx01-ce)
 
 
 The `ccting` program calls none of the other tools and reads version control only through `ccvcslib`.

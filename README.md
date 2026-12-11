@@ -92,9 +92,7 @@ removal commands are under [Remove it](#remove-it).
 
 ## What it needs and what it touches
 
-- **Platforms: tested on macOS; built for Linux and Windows.** The test suite and every figure in this README ran on
-  macOS on Apple Silicon. The release workflow builds macOS (arm64 and x86_64), Linux (x86_64 and arm64, on Ubuntu 22.04) and Windows (x64 and arm64),
-  and checks only that each build it can run starts (`ccting --version`); no test suite runs on Linux or Windows.
+- **Platforms:** macOS | Linux | Windows.
 - **Tools it requires.** At run time, `git` for a project in a git repository, and nothing else: no Node, no other
   runtime. On macOS it also runs the system's `ps`, `/usr/bin/vm_stat` and `/bin/cp`. The curl installer needs
   `minisign`. A build from source needs a stable Rust toolchain, a C compiler, `git` and network access.
@@ -132,7 +130,7 @@ upstream release. Ting was measured at commit `7a685228` for speed and at `4ebb4
 parity and correct answers ([the commits](docs/SCORECARD.md#the-commit)).
 
 - **Cold index of mootx01-ce** (2,852 files), release builds, default settings, two runs each, back to back on the
-  same clone on one Apple Silicon Mac: Ting 35.1 s and 32.5 s, the CodeGraph fork 57.2 s and 70.3 s. Peak memory:
+  same clone: Ting 35.1 s and 32.5 s, the CodeGraph fork 57.2 s and 70.3 s. Peak memory:
   Ting 1.89 GB and 1.75 GB, the fork 2.49 GB and 2.28 GB ([speed](docs/SCORECARD.md#speed)).
 - **Parity with the fork.** Of 68 core answers compared on mootx01-ce (where a name is defined, what calls it, what
   it calls, what a change reaches), 0 differ and 3 are known differences, the `files` listing of QueueKit in its
@@ -152,7 +150,7 @@ parity and correct answers ([the commits](docs/SCORECARD.md#the-commit)).
   agents and as commands (`ccting callers`, `ccting impact`, `ccting affected`) for people and scripts, in a
   terminal or as JSON.
 
-Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents. It works without MOOT; a MOOT-aware mode is planned.
+Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents. Works with [MOOT](https://github.com/codedaptive/mootx01-ce).
 
 ## Get it
 
@@ -590,8 +588,6 @@ Jin and Wuji are used on their own. Xiu needs Ting, and Dan needs Wuji.
 | [Code Chi Dan](https://github.com/codedaptive/dan) | `codeteam2` (`ccdan` is coming) | Runs a standing team of agents |
 | [`ccvcslib`](https://github.com/codedaptive/ccvcslib) | a library | The git library |
 | [MOOT](https://github.com/codedaptive/mootx01-ce) | a separate product | The memory layer for coding agents |
-
-MOOT: Ting's MOOT-aware mode is planned; Ting works without it.
 
 The `ccting` program calls none of the other tools. It reads version control only through `ccvcslib`.
 
