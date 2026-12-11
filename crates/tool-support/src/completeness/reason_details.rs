@@ -26,6 +26,7 @@ pub fn reason_details(kind: ReasonKind, count: usize, names: &[&str]) -> Option<
         ReasonKind::CutShort if named => format!("cut short by {}", names[0]),
         ReasonKind::IncompleteIndex if counted => "the index's last build or sync did not finish".to_string(),
         ReasonKind::NotRun if named => format!("query not run: {}", names[0]),
+        ReasonKind::DataFiles if counted => count.to_string(),
         _ => return None,
     };
     Some(CompletenessReason { kind, detail })

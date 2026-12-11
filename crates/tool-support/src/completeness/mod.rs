@@ -1,9 +1,9 @@
 //! Whether an answer is complete (SPEC-codegraph-server rules 45-47): the reasons an answer may be missing edges
 //! (`ReasonKind`, `CompletenessReason`), their plain words (`reason_details`), the judgement an answer collects
 //! (`Completeness`), its text line (`completeness_line`) and JSON object (`completeness_json`), and the reads the
-//! reasons share (`dispatch_reachable`, `unheld_paths`, and `stored_not_indexed_count`, what the `not-indexed`
-//! reason counts from the index: store's failed-parse, needs-reindex, no-extractor and fallback-read files, and the
-//! last whole-tree walk's ignored paths and passed-over files), the
+//! reasons share (`dispatch_reachable`, and `unheld_paths` and `stored_not_indexed_counts`, the files and paths not
+//! in the index split into source files (`is_counted_source`), which the `not-indexed` reason counts, and data files and ignored paths,
+//! the informational `dataFiles` count: `NotIndexedCounts`), the
 //! judgement of an answer over a set of nodes that the callers and impact answers share (`nodes_completeness`), the
 //! callers answer's judgement, called today by the MCP callers answer only (`callers_completeness`), and the judgement the callers
 //! and impact answers share for a symbol not found (`not_found_completeness`). The state an answer was read from
@@ -29,16 +29,19 @@ pub mod completeness_reason;
 pub mod dispatch_reachable;
 pub mod index_state_json;
 pub mod index_state_line;
+mod is_counted_source;
 mod layer_folder;
 pub mod nodes_completeness;
 pub mod not_found_completeness;
+pub mod not_indexed_counts;
+mod not_indexed_counts_add;
 pub mod reason_details;
 pub mod reason_kind;
 pub mod stale_block;
 pub mod stale_file_lines;
 pub mod stale_files;
 pub mod state_completeness;
-pub mod stored_not_indexed_count;
+pub mod stored_not_indexed_counts;
 pub mod unsettled_completeness;
 pub mod unsettled_json;
 pub mod unsettled_state_completeness;
@@ -53,16 +56,18 @@ pub use completeness_reason::CompletenessReason;
 pub use dispatch_reachable::dispatch_reachable;
 pub use index_state_json::index_state_json;
 pub use index_state_line::index_state_line;
+pub(crate) use is_counted_source::is_counted_source;
 pub(crate) use layer_folder::layer_folder;
 pub use nodes_completeness::nodes_completeness;
 pub use not_found_completeness::not_found_completeness;
+pub use not_indexed_counts::NotIndexedCounts;
 pub use reason_details::reason_details;
 pub use reason_kind::ReasonKind;
 pub use stale_block::stale_block;
 pub use stale_file_lines::stale_file_lines;
 pub use stale_files::stale_files;
 pub use state_completeness::state_completeness;
-pub use stored_not_indexed_count::stored_not_indexed_count;
+pub use stored_not_indexed_counts::stored_not_indexed_counts;
 pub use unsettled_completeness::unsettled_completeness;
 pub use unsettled_json::unsettled_json;
 pub use unsettled_state_completeness::unsettled_state_completeness;
@@ -86,7 +91,11 @@ mod index_state_json_tests;
 #[cfg(test)]
 mod index_state_line_tests;
 #[cfg(test)]
+mod is_counted_source_tests;
+#[cfg(test)]
 mod layer_folder_tests;
+#[cfg(test)]
+mod not_indexed_counts_add_tests;
 #[cfg(test)]
 mod reason_details_tests;
 #[cfg(test)]
@@ -98,7 +107,7 @@ mod stale_file_lines_tests;
 #[cfg(test)]
 mod state_completeness_tests;
 #[cfg(test)]
-mod stored_not_indexed_count_tests;
+mod stored_not_indexed_counts_tests;
 #[cfg(test)]
 mod unsettled_completeness_tests;
 #[cfg(test)]

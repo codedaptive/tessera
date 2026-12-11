@@ -20,6 +20,9 @@ pub enum ReasonKind {
     IncompleteIndex,
     /// The answer read the index but its query did not run, so it holds no entries.
     NotRun,
+    /// Not a reason: rule 46's informational count of data files and ignored paths, which never makes an answer
+    /// incomplete and is never printed in text. Its detail holds the count.
+    DataFiles,
 }
 
 impl ReasonKind {
@@ -34,6 +37,7 @@ impl ReasonKind {
             ReasonKind::CutShort => "cut-short",
             ReasonKind::IncompleteIndex => "incomplete-index",
             ReasonKind::NotRun => "not-run",
+            ReasonKind::DataFiles => "dataFiles",
         }
     }
 }

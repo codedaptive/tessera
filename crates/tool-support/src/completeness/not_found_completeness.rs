@@ -1,19 +1,21 @@
 //! `not_found_completeness`: whether an answer for a symbol not found may be missing it.
 
+use ::server_core::projects::ProjectHandle;
+use ::source_files::load_scan_config;
 use ::store::reference_tail::reference_name_tail;
 use ::store::StoreError;
 
-use super::{reason_details, stored_not_indexed_count, unheld_paths, Completeness, ReasonKind};
+use super::{reason_details, stored_not_indexed_counts, unheld_paths, Completeness, ReasonKind};
 use crate::handlers::symbols::unlinked_reference_sites;
 use crate::project::IndexedProject;
 
 /// The judgement of a callers or impact answer for `symbol` not found (SPEC-codegraph-server rules 45-47), its
 /// reasons in rule 46's order: `unresolved` counts the failed references named `symbol` or its simple name
 /// (`reference_name_tail`: `Widget::missing` also counts `missing`, as a found symbol is judged by its simple name),
-/// each reference once (`unlinked_reference_sites`), named by `symbol`; and `not-indexed` counts store's failed-parse,
-/// needs-reindex, no-extractor and fallback-read files, the last whole-tree walk's ignored paths and passed-over files
-/// (`stored_not_indexed_count`) and the paths a sparse folder with no base does not hold (`unheld_paths`), since any
-/// of these could hold the symbol. `incomplete-index` is added when
+/// each reference once (`unlinked_reference_sites`), named by `symbol`; `not-indexed` counts the source files not in
+/// the index, which could hold the symbol, and `DataFiles` the data files and ignored paths, both from what the index
+/// holds (`stored_not_indexed_counts`, with the project's custom extensions) and the paths a sparse folder with no base does not hold (`unheld_paths`).
+/// `incomplete-index` is added when
 /// the answer finishes (`Completeness::add_state`). A failed read is returned for the caller to report.
 pub fn not_found_completeness(project: &IndexedProject, symbol: &str) -> Result<Completeness, StoreError> {
     let mut judged = Completeness::default();
@@ -21,7 +23,9 @@ pub fn not_found_completeness(project: &IndexedProject, symbol: &str) -> Result<
     let names: &[&str] = if tail == symbol { &[symbol] } else { &[symbol, &tail] };
     judged.add(reason_details(ReasonKind::Unresolved, unlinked_reference_sites(project, names)?.len(), &[symbol]));
     let store = project.graph().store();
-    let not_indexed = stored_not_indexed_count(store, store)? + unheld_paths(project);
-    judged.add(reason_details(ReasonKind::NotIndexed, not_indexed, &[]));
+    let overrides = load_scan_config(project.root()).overrides;
+    let not_indexed = stored_not_indexed_counts(store, store, Some(&overrides))? + unheld_paths(project);
+    judged.add(reason_details(ReasonKind::NotIndexed, not_indexed.code, &[]));
+    judged.add(reason_details(ReasonKind::DataFiles, not_indexed.data, &[]));
     Ok(judged)
 }
