@@ -60,8 +60,8 @@ pub(super) enum Settled {
 /// states, its `Folder:` line when the revision moved, no completeness of its own and no emission: never an answer
 /// from the layer as it stands or from the base alone, and no files noted. Otherwise a failed build or store error is the call's failure,
 /// with no `Index:` line, no emission and no files noted. A read that never settled answers
-/// `one_state_text_with_folder`'s unsettled text, its `Folder:` line when the revision moved, with no rows, no
-/// emission and no files noted.
+/// `one_state_text_with_folder`'s unsettled text (`cut-short`, and `incomplete-index` when a last state seen is not
+/// complete), its `Folder:` line when the revision moved, with no rows, no emission and no files noted.
 pub(crate) fn explore_parts(
     project: &IndexedProject,
     query: &str,

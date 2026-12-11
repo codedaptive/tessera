@@ -12,7 +12,8 @@
 //! a layer's index belongs to (`layer_folder`), the
 //! `incomplete-index` and `stale` reasons it gives (`Completeness::add_state`), the completeness an answer with none
 //! of its own gives from an incomplete index (`state_completeness`), the
-//! judgement of an answer whose every read saw the index change (`unsettled_completeness`) and that answer as text
+//! judgement of an answer whose every read saw the index change (`unsettled_completeness`, and
+//! `unsettled_state_completeness`, which adds the `incomplete-index` reason) and that answer as text
 //! (`unsettled_text`) and JSON (`unsettled_json`), and the used files' records (`used_records`), which of them differ
 //! on disk (`stale_files`), the `Stale:` lines that list those in full (`stale_file_lines`), and those lines as a
 //! block with a closing newline (`stale_block`).

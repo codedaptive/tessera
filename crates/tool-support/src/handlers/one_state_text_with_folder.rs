@@ -30,8 +30,8 @@ const OUTPUT_CAP: &str = "the 15,000-unit output cap";
 /// `add_state`'s and printed where `completeness_line` sorts it (rule 46's order). Guidance in place of entries (an
 /// `Answer` with an empty `body`, as `stale_layer_answer` gives) ends the same way, its `Folder:` line included. An
 /// `Unsettled` read has no rows: `unsettled_state_completeness`'s line (`cut-short`, and `incomplete-index` when a
-/// last state seen is not complete), then, when `moved` is given, the `Folder:` line, then
-/// the `Index:` lines of the last states seen (with no `moved`, `unsettled_text`'s answer, byte for byte).
+/// last state seen is not complete), then, when `moved` is given, the `Folder:` line, then the `Index:` lines of the
+/// last states seen (with no `moved`, `unsettled_text`'s answer, byte for byte).
 pub fn one_state_text_with_folder(
     outcome: StateRead<OneStateAnswer>,
     stale: &[String],

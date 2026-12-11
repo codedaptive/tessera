@@ -16,7 +16,7 @@ use ::tool_support::completeness::{
 /// `add_state`'s `incomplete-index` and `stale` reasons (`stale` naming the listed files that differ on disk), `stale`
 /// as its `stale_files` and the states it was read from, then is rendered in its own format: text, or JSON with a
 /// closing newline. An `Unsettled` read has no report: `unsettled_text`, or when `json` `unsettled_json`, of the last
-/// states seen, with a closing newline.
+/// states seen (`cut-short`, and `incomplete-index` when one of them is not complete), with a closing newline.
 pub(crate) fn render_orphans_answer(outcome: StateRead<OrphansAnswer>, stale: &[String], json: bool) -> String {
     match outcome {
         StateRead::Read { value: OrphansAnswer::Guidance(text), .. } => text,
