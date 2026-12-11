@@ -8,12 +8,12 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/server/jin.toml",
+      "file": "crates/tessera/tests/validation/jin.toml",
       "fresh": null,
-      "id": "tessera-server",
+      "id": "tessera-validation",
       "ignore": [],
       "kind": "test",
-      "level": "integration",
+      "level": "validation",
       "limit_secs": null,
       "numbers": [],
       "outside": [],
@@ -25,26 +25,24 @@
         "test",
         "--manifest-path",
         "../../Cargo.toml",
+        "--release",
         "--test",
-        "server",
-        "--",
-        "--skip",
-        "unit::"
+        "validation"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "a74d6e77ebb0f6946d49104d0b67740ace77af7b558ef53c5eae2c927ec7c9a9",
-    "id": "tessera-server",
+    "definition_hash": "3bd698e98100905d9ae45a841005ca2254c832337650f29593ceec5cbade880d",
+    "id": "tessera-validation",
     "kind": "test",
-    "level": "integration"
+    "level": "validation"
   },
   "code": {
-    "after": "701158a7af11e462d56311690399f6d554f80d9d4630cb3e0f52b83efe1cfbcf",
-    "before": "701158a7af11e462d56311690399f6d554f80d9d4630cb3e0f52b83efe1cfbcf",
-    "clean": true,
-    "commit": "83b93ed931cee5093b4998e504545f301830018d",
+    "after": "cdc6cff043d97e30e22497f08552f3de19a6ee2a70aaa4caa5bba48d5cb4e23e",
+    "before": "cdc6cff043d97e30e22497f08552f3de19a6ee2a70aaa4caa5bba48d5cb4e23e",
+    "clean": false,
+    "commit": "046fd0a8722c0e5ef3f9afa2f208b56b8a85c72e",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -16673,7 +16671,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "cc9f2e0e85f16fae24f6513dafc97f09b7be39899b7f8bab213f1ffb20ce5539",
-      "llms.txt": "7f4c86a41d7e1aca20e2e88dd62da5c970b33b73ea149449a8aae332c34778e6",
+      "llms.txt": "9cbedd19ec54502cfe32a7325c7ab8663f8a31f249d9342fa4fadbbbea069d89",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -16684,10 +16682,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "390a16b26d4bdeeb",
+  "id": "8b7560336593f5bb",
   "log": {
-    "chars": 11865,
-    "hash": "ea510522fb1069df08c3c67f80a49021ad054c77e8cb656e921398c4bebe3a84"
+    "chars": 23736,
+    "hash": "a5b8d44cca8313a1fa0fb708333400fa4b8168da2901e6db7f26b43b5b757167"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16697,22 +16695,39 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "913f0b01c7d31a1b1d25262b678d6c500e1f9d7e2f8fe5f2d8b602f8548493b7",
+  "signature": "d8d0a5f7b964b9947e8b5cba334569703671866678c1d73a2212fc4080d4994b",
   "tests": {
-    "earlier_list": "86d34ae6e9a6295f",
+    "earlier_list": "85fba3102174f842",
     "failed": 0,
     "failures": [],
-    "list": "86d34ae6e9a6295f",
+    "list": "85fba3102174f842",
     "missing": [],
-    "passed": 77,
-    "skipped": 0
+    "passed": 136,
+    "skipped": 15,
+    "skipped_names": [
+      "resolve::frameworks_detection::the_default_detectors_on_the_pin_name_swiftui_then_uikit",
+      "resolve::frameworks_detection::the_rust_detector_is_false_at_the_pin_which_has_no_root_manifest",
+      "resolve::frameworks_detection::the_swift_objc_bridge_detector_is_false_at_the_pin_which_has_no_objc_implementation",
+      "resolve::frameworks_detection::the_swiftui_witness_at_the_pin_is_the_setup_app_import_on_line_seven",
+      "resolve::frameworks_detection::the_uikit_witness_at_the_pin_is_the_share_controller_import_on_line_five",
+      "resolve::frameworks_detection::the_vapor_detector_is_false_at_the_pin",
+      "resolve::three_min_js_census::rit_three_min_js_interface_impl_census",
+      "server::nav::graph::validation_a_definition_with_no_edges_is_listed_empty",
+      "server::nav::query::validation_unknown_kind_and_infinite_limit_report_the_forks_datatype_mismatch",
+      "server::nav::query::validation_unknown_kind_and_nan_limit_report_the_forks_datatype_mismatch",
+      "store_perf::store_perf_with_memos",
+      "store_perf::store_perf_without_memos",
+      "sync::index_measurement::rit_cold_build_of_src",
+      "sync::sync_measurement::rit_one_file_sync_of_src",
+      "sync::watch_sync_measurement::rit_edit_to_store_latency_on_src"
+    ]
   },
   "time": {
-    "build_seconds": 13.91,
-    "cpu_seconds": 17.25,
+    "build_seconds": 154.0,
+    "cpu_seconds": 73.6,
     "load": null,
-    "started_ms": 1796955324565,
-    "wall_seconds": 84.539809875
+    "started_ms": 1796958777998,
+    "wall_seconds": 237.8805995
   },
   "tools": {
     "cargo": "1.100.1",

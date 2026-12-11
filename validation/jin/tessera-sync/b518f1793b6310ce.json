@@ -1,5 +1,5 @@
 {
-  "build": "60a8dc5c3d35adca5cf5a1802d8c56348be690f0",
+  "build": "28a79434b5cbfe3303ad7f932cd6a928ea5a3a58",
   "check": {
     "definition": {
       "also": [],
@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/server/jin.toml",
+      "file": "crates/tessera/tests/sync/jin.toml",
       "fresh": null,
-      "id": "tessera-server-partial-index-listing",
+      "id": "tessera-sync",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,22 +26,25 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "server_partial_index_listing"
+        "sync",
+        "--",
+        "--skip",
+        "unit::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "730ff4c0b374da86d2c7685362032b7a94e2b58fbc7c540322e78aaf67a8d669",
-    "id": "tessera-server-partial-index-listing",
+    "definition_hash": "f71781f1fa49ecb0bb61a88a35e79876c1d64a3d442b7d066eb79223633fa22e",
+    "id": "tessera-sync",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "701158a7af11e462d56311690399f6d554f80d9d4630cb3e0f52b83efe1cfbcf",
-    "before": "701158a7af11e462d56311690399f6d554f80d9d4630cb3e0f52b83efe1cfbcf",
-    "clean": true,
-    "commit": "83b93ed931cee5093b4998e504545f301830018d",
+    "after": "cdc6cff043d97e30e22497f08552f3de19a6ee2a70aaa4caa5bba48d5cb4e23e",
+    "before": "cdc6cff043d97e30e22497f08552f3de19a6ee2a70aaa4caa5bba48d5cb4e23e",
+    "clean": false,
+    "commit": "046fd0a8722c0e5ef3f9afa2f208b56b8a85c72e",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -16670,7 +16673,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "cc9f2e0e85f16fae24f6513dafc97f09b7be39899b7f8bab213f1ffb20ce5539",
-      "llms.txt": "7f4c86a41d7e1aca20e2e88dd62da5c970b33b73ea149449a8aae332c34778e6",
+      "llms.txt": "9cbedd19ec54502cfe32a7325c7ab8663f8a31f249d9342fa4fadbbbea069d89",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -16681,10 +16684,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "32182eb5259677e0",
+  "id": "b518f1793b6310ce",
   "log": {
-    "chars": 4920,
-    "hash": "096d0ac4c1691b417e7f851d42a93c5ecf54219f2673fe697aae045c1bc75dcb"
+    "chars": 58327,
+    "hash": "09935e5c9b040c2ce05f2835f694a67665948bb760e8e7e8bc70e82989adfaa0"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16693,23 +16696,31 @@
     "verdict": "proven"
   },
   "platform": "macos-arm64",
+  "replaces": [
+    "b8a2ed1d0fa75236"
+  ],
   "selection": "all",
-  "signature": "9f6fb7cc405f41203af37dedd983c8b3e71113307c337253515aa4fe0bf519b9",
+  "signature": "4e9a431974c9da2fac7bc1b813036afe693b7bf41fe2070207c13b4bdabc1696",
   "tests": {
-    "earlier_list": "755077d658897bb2",
+    "earlier_list": "9b194e9aa9e5c96d",
     "failed": 0,
     "failures": [],
-    "list": "755077d658897bb2",
+    "list": "9b194e9aa9e5c96d",
     "missing": [],
-    "passed": 1,
-    "skipped": 0
+    "passed": 466,
+    "skipped": 3,
+    "skipped_names": [
+      "builder_process::rit_builder_child",
+      "builder_service::rit_second_process",
+      "freshness_killed_jobs::child_index_job"
+    ]
   },
   "time": {
-    "build_seconds": 9.54,
-    "cpu_seconds": 3.42,
+    "build_seconds": 0.75,
+    "cpu_seconds": 74.83,
     "load": null,
-    "started_ms": 1796955473452,
-    "wall_seconds": 13.666649333
+    "started_ms": 1796964416725,
+    "wall_seconds": 46.7924065
   },
   "tools": {
     "cargo": "1.100.1",
