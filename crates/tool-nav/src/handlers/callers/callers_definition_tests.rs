@@ -1,4 +1,5 @@
 use super::callers_definition::callers_definition;
+use ::tool_support::tokens_saved::TOKENS_SAVED_HELP;
 
 #[test]
 fn is_the_forks_definition() {
@@ -16,7 +17,5 @@ fn is_the_forks_definition() {
     );
     assert_eq!(definition["annotations"]["readOnlyHint"], true);
     let description = definition["description"].as_str().unwrap();
-    for token in ["[ccting] saved ≈ N tokens (estimate)", "savings_line", "CCTING_TOKENS_SAVED", "savings.jsonl"] {
-        assert!(description.contains(token), "description lacks {token}");
-    }
+    assert!(description.contains(TOKENS_SAVED_HELP), "{description}");
 }

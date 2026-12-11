@@ -121,7 +121,6 @@ mod tool_source_branch_switch;
 mod tool_stale_catch_up;
 mod tokens_saved_session;
 mod tool_tokens_saved_baseline;
-mod tool_tokens_saved_help;
 mod tool_tokens_saved_json;
 mod tool_tokens_saved_line;
 mod tool_tokens_saved_record;
