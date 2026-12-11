@@ -72,6 +72,34 @@ mod lazy_reopen {
     rows!(current: Current, true; other: Other, false; legacy: Legacy, false; unstamped: Unstamped, false);
 }
 
+mod held_reader {
+    use super::*;
+
+    fn check(restamp: bool, expected: bool) {
+        let base = base();
+        let db = database_path(base.root());
+        write_sidecar(&db, Stamp::Current);
+        let project = IndexedProject::open(base.root()).unwrap();
+        assert!(project.search().unwrap().is_some());
+
+        let writer = Store::open_writer(&db).unwrap();
+        assert_eq!(writer.delete_file_rows("a.rs").unwrap(), 1);
+        writer.close().unwrap();
+        if restamp {
+            let revision = Store::open_reader(&db).unwrap().content_revision().unwrap();
+            SearchWriter::open(&db).unwrap().stamp_content_revision(revision).unwrap();
+        }
+        assert_eq!(project.search().unwrap().is_some(), expected);
+    }
+
+    macro_rules! rows {
+        ($($name:ident: $restamp:literal, $expected:literal);+ $(;)?) => {
+            $(#[test] fn $name() { check($restamp, $expected); })+
+        };
+    }
+    rows!(stale: false, false; restamped: true, true);
+}
+
 mod overlay_open {
     use super::*;
 

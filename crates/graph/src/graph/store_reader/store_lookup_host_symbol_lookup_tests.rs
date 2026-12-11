@@ -86,6 +86,41 @@ mod search_stamp_check {
         };
     }
     rows!(current: "current", true; other: "other", false; legacy: "legacy", false);
+
+    mod held_reader {
+        use super::*;
+
+        fn check(restamp: bool, expected: bool) {
+            let index = TestIndex::new("host-held-search-stamp", &nodes(), &[], &[]);
+            let db = index.folder().join(::store::location::DATABASE_FILENAME);
+            let revision = ::store::Store::open_reader(&db).unwrap().content_revision().unwrap();
+            let mut writer = SearchWriter::open(&db).unwrap();
+            writer.rebuild(&nodes()).unwrap();
+            writer.stamp_content_revision(revision).unwrap();
+            drop(writer);
+            let host = host(&index);
+            assert_eq!(ids(&host.search_nodes("widget", 10)), ["c"]);
+            assert!(host.search.lock().unwrap().1.is_some());
+
+            let writer = ::store::Store::open_writer(&db).unwrap();
+            assert_eq!(writer.delete_file_rows("src/a.rs").unwrap(), 1);
+            writer.close().unwrap();
+            if restamp {
+                let revision = ::store::Store::open_reader(&db).unwrap().content_revision().unwrap();
+                SearchWriter::open(&db).unwrap().stamp_content_revision(revision).unwrap();
+            }
+            let found = host.search_nodes("widget", 10);
+            assert_eq!(host.search.lock().unwrap().1.is_some(), expected);
+            assert_eq!(ids(&found), if restamp { vec!["c"] } else { vec![] });
+        }
+
+        macro_rules! rows {
+            ($($name:ident: $restamp:literal, $expected:literal);+ $(;)?) => {
+                $(#[test] fn $name() { check($restamp, $expected); })+
+            };
+        }
+        rows!(stale: false, false; restamped: true, true);
+    }
 }
 
 #[test]
