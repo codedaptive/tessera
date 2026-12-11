@@ -1,4 +1,4 @@
-use super::printed_files;
+use super::printed_files::printed_files;
 
 #[test]
 fn printed_files_keeps_files_printed_at_a_path_boundary() {

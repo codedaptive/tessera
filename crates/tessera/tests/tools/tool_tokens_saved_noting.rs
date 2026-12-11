@@ -71,11 +71,6 @@ fn tokens_saved_noting_text_printed_file() {
 }
 
 #[test]
-fn tokens_saved_noting_text_path_boundaries() {
-    settled_text("xsrc/a.ts:1 src/b.ts-extra\n", &[]);
-}
-
-#[test]
 fn tokens_saved_noting_text_output_cap() {
     let body = format!("src/a.ts:1\n{}\nsrc/b.ts:1\n", "x".repeat(15_000));
     settled_text(&body, &["src/a.ts"]);
