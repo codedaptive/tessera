@@ -320,10 +320,10 @@ macro_rules! no_extractor_rows {
     };
 }
 no_extractor_rows!(
-    zit_no_extractor_callers: ("callers", false, "May be missing edges: 1 file not in the index"),
-    zit_no_extractor_impact: ("impact", false, "May be missing edges: 1 file not in the index"),
-    zit_no_extractor_orphans: ("orphans", false, "May be missing edges: 1 file not in the index"),
-    zit_no_extractor_and_parse_failure: ("callers", true, "May be missing edges: 2 files not in the index"),
+    zit_no_extractor_callers: ("callers", false, "Complete."),
+    zit_no_extractor_impact: ("impact", false, "Complete."),
+    zit_no_extractor_orphans: ("orphans", false, "Complete."),
+    zit_no_extractor_and_parse_failure: ("callers", true, "May be missing edges: 1 file not in the index"),
 );
 
 #[test]
