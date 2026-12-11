@@ -123,6 +123,7 @@ mod tokens_saved_session;
 mod tool_tokens_saved_baseline;
 mod tool_tokens_saved_json;
 mod tool_tokens_saved_line;
+mod tool_tokens_saved_noting;
 mod tool_tokens_saved_record;
 mod tool_status_changes;
 mod tool_status_files;
