@@ -49,7 +49,6 @@ impl Server {
         let child = Command::new(&exe)
             .args(["serve", "--mcp"])
             .env("CCTING_DAEMON_INTERNAL", "1")
-            .env("CODEGRAPH_STATE_DIR", &state)
             .env("CCTING_STATE_DIR", &state)
             .env("CCTING_DAEMON_INSTALL_CHECK_MS", "50")
             .env_remove("CCTING_NO_DAEMON")

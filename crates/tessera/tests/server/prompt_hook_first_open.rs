@@ -46,7 +46,7 @@ fn zit_a_prompt_hook_on_a_project_the_server_has_not_opened_answers_as_once_it_i
     std::fs::create_dir_all(&state).unwrap();
     let launcher = temp.path.join("builder-launcher");
     symlink(Path::new(env!("CARGO_BIN_EXE_ccting")), temp.path.join("ccting-real")).unwrap();
-    std::fs::write(&launcher, "#!/bin/sh\nexport CODEGRAPH_NO_WATCH=1 CCTING_NO_WATCH=1\nexec \"$(dirname \"$0\")/ccting-real\" \"$@\"\n").unwrap();
+    std::fs::write(&launcher, "#!/bin/sh\nexport CCTING_NO_WATCH=1\nexec \"$(dirname \"$0\")/ccting-real\" \"$@\"\n").unwrap();
     std::fs::set_permissions(&launcher, std::fs::Permissions::from_mode(0o755)).unwrap();
     let builder = Arc::new(BuilderOnDemand::new(&launcher, &state));
     let releaser = builder.clone();
@@ -59,7 +59,7 @@ fn zit_a_prompt_hook_on_a_project_the_server_has_not_opened_answers_as_once_it_i
     let mut reader = BufReader::new(writer.try_clone().unwrap());
     let mut hello = String::new();
     reader.read_line(&mut hello).unwrap();
-    writeln!(writer, "{}", json!({"codegraph_client": 1, "pid": std::process::id(), "control": 1})).unwrap();
+    writeln!(writer, "{}", json!({"ccting_client": 1, "pid": std::process::id(), "control": 1})).unwrap();
 
     let prompt = "how does submitOrder reach transition?";
     let payload = json!({
@@ -77,7 +77,7 @@ fn zit_a_prompt_hook_on_a_project_the_server_has_not_opened_answers_as_once_it_i
     let mut replies = Vec::new();
     for id in 1..=2 {
         writeln!(writer, "{}", json!({
-            "jsonrpc": "2.0", "id": id, "method": "codegraph/cliCommand", "params": params,
+            "jsonrpc": "2.0", "id": id, "method": "ccting/cliCommand", "params": params,
         })).unwrap();
         let mut line = String::new();
         reader.read_line(&mut line).unwrap();

@@ -8,8 +8,8 @@ use serde_json::Value;
 
 impl Session {
     /// `handle_line`, handing `events` each notification line (compact JSON, no newline) the request sends before
-    /// its reply, in order, all of them before it returns. Only a routed `codegraph/indexWrite` `init` or `index`
-    /// sends any: its build's progress, as `codegraph/indexWriteEvent` lines.
+    /// its reply, in order, all of them before it returns. Only a routed `ccting/indexWrite` `init` or `index`
+    /// sends any: its build's progress, as `ccting/indexWriteEvent` lines.
     pub fn handle_line_with_events(&self, line: &str, events: &mut dyn FnMut(&str)) -> Option<String> {
         let trimmed = line.trim();
         if trimmed.is_empty() {

@@ -18,7 +18,7 @@ const NOT_AN_OUTCOME: &str = "the Ting server's seed reply is not a seed outcome
 
 /// Asks the server of `paths`' state dir to seed `root` in its data folder `folder` (the CLI's raw `CCTING_DIR`,
 /// the key left out when None) through its builder: the first candidate socket whose protocol-1 hello comes within
-/// `hello_timeout` (`first_server_connection`) carries one `codegraph/indexWrite` `{op: "seed", root, folder}`
+/// `hello_timeout` (`first_server_connection`) carries one `ccting/indexWrite` `{op: "seed", root, folder}`
 /// request (`index_write_reply`); the seed itself has no timeout. None when no candidate answered or the server did not route the seed (`routed: false`): the caller
 /// seeds in process. Otherwise the builder's `SeedOutcome`, or `Failed` with the error's message, `NOT_AN_OUTCOME`
 /// or `CLOSED_EARLY`.

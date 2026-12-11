@@ -59,7 +59,7 @@ mod integration {
 
     #[test]
     fn zit_no_place_and_package_prefixes_skip_binary_copy() {
-        for (prefix, args, message) in [(None, vec!["-y", "--no-place"], "skip"), (Some("/opt/homebrew"), vec!["-y"], "/opt/homebrew"), (Some("/usr/local"), vec!["-y"], "/usr/local")] {
+        for (prefix, args, message) in [(None, vec!["-y", "--no-place"], "skip"), (Some("/opt/homebrew"), vec!["-y"], "/opt/homebrew"), (Some("/usr/local"), vec!["-y"], "/usr/local"), (Some("/home/linuxbrew/.linuxbrew"), vec!["-y"], "/home/linuxbrew/.linuxbrew")] {
             let mut f = Fixture::new();
             if let Some(prefix) = prefix { f.env.current_exe = format!("{prefix}/bin/{PROGRAM_NAME}").into(); }
             let (code, out, _) = f.install(&args, "");

@@ -1,7 +1,7 @@
 //! Waiting for the catch-up a machine server's builder runs when it first holds a root, before an answer is compared.
 //!
 //! A catch-up is queued only when the builder opens a hold on a root (`crates/builder/src/builder/open_job.rs`). A
-//! tool-form call (`codegraph/cliToolCall`) and a CLI-only command (`codegraph/cliCommand`) both reach the server's
+//! tool-form call (`ccting/cliToolCall`) and a CLI-only command (`ccting/cliCommand`) both reach the server's
 //! ensure gate (`crates/server-host/src/protocol/seed_worktree_index.rs`), which has the builder hold the call's index
 //! root. The tests prime each fresh server with a tool-form call (`suspects` in most; `explore` or `node` in the
 //! start cases), or take its first CLI-only command as the priming call (`server_answered_commands.rs`), and wait

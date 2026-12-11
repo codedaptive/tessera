@@ -40,7 +40,6 @@ fn run(
     let out = Command::new(program)
         .args(args)
         .current_dir(cwd)
-        .env("CODEGRAPH_STATE_DIR", state)
         .env("CCTING_STATE_DIR", state)
         .env_remove("CCTING_MCP_TOOLS")
         .envs(extra.iter().copied())
@@ -168,8 +167,7 @@ fn validation_a_link_named_program_botlink_starts_the_machine_server_when_none_r
     let out = out.unwrap();
     let tools = out["tools"].as_array().unwrap();
     assert_eq!(tools.len(), 1, "{out}");
-    // Bridge until the tools lane's rename lands: its explore is listed as `codegraph_explore` or `explore`.
-    assert!(["explore", "codegraph_explore"].map(|name| json!(name)).contains(&tools[0]["name"]), "{out}");
+    assert_eq!(tools[0]["name"], json!("explore"), "{out}");
     assert!(!tools[0]["description"].as_str().unwrap().is_empty());
     assert!(tools[0]["inputSchema"].is_object());
     assert_eq!(tools[0]["inputSchema"]["type"], json!("object"));

@@ -1,4 +1,4 @@
-//! `builder_write_answer`: the `codegraph/indexWrite` answer for an `init`, `index` or `uninit` the builder did.
+//! `builder_write_answer`: the `ccting/indexWrite` answer for an `init`, `index` or `uninit` the builder did.
 
 use ::server_core::protocol::ErrorCode;
 use ::watch_sync::WatchSyncError;

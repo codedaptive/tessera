@@ -78,7 +78,7 @@ mod integration {
         assert_eq!(value["query"], "parseToken expiry handling");
         assert!(!value["nodes"].as_array().unwrap().is_empty());
         assert!(!value["codeBlocks"].as_array().unwrap().is_empty());
-        // SPEC-codegraph-server rule 53: the state read is the last member; a fixture outside version control
+        // SPEC-ting-server rule 53: the state read is the last member; a fixture outside version control
         // records no revision, and its one cold build is write 1.
         assert_eq!(
             keys(&value),
@@ -139,7 +139,7 @@ mod integration {
         let has_call_paths = !call_paths.is_empty();
         let note = if low { build_low_confidence_note(&context.entry_points) } else { String::new() };
         let body = format!("{}{call_paths}{note}", format_context_as_markdown(&context, &*predicate));
-        // SPEC-codegraph-server rule 53: one blank line, then the state read (no revision outside version control,
+        // SPEC-ting-server rule 53: one blank line, then the state read (no revision outside version control,
         // write 1 after the one cold build).
         (format!("{}\n\nIndex: no revision write 1\n", body.trim_end_matches('\n')), low, has_call_paths)
     }

@@ -46,7 +46,7 @@ mod integration {
             assert_eq!(hello["control"], json!(1), "{name}");
             assert_eq!(
                 sent,
-                json!({"jsonrpc": "2.0", "id": "projectRegister", "method": "codegraph/projectRegister",
+                json!({"jsonrpc": "2.0", "id": "projectRegister", "method": "ccting/projectRegister",
                     "params": {"root": "/wt", "base": "/repo", "kind": "overlay"}}),
                 "{name}"
             );

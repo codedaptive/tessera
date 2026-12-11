@@ -76,9 +76,9 @@ impl Socket {
         let mut reader = BufReader::new(writer.try_clone().unwrap());
         let mut hello = String::new();
         reader.read_line(&mut hello).unwrap();
-        assert_eq!(serde_json::from_str::<Value>(&hello).unwrap()["codegraph"], "test");
+        assert_eq!(serde_json::from_str::<Value>(&hello).unwrap()["ccting"], "test");
         let mut socket = Self { writer, reader };
-        writeln!(socket.writer, "{}", json!({"codegraph_client":1, "pid":std::process::id(), "hostPid":null, "launchDir":launch, "focus":focus, "tools":tools})).unwrap();
+        writeln!(socket.writer, "{}", json!({"ccting_client":1, "pid":std::process::id(), "hostPid":null, "launchDir":launch, "focus":focus, "tools":tools})).unwrap();
         socket
     }
 
@@ -294,7 +294,7 @@ fn zit_http_cannot_issue_control_index_write() {
     let port = server.port(&tmp.path);
     let init = initialize(port, &repo, "", "");
     let mut socket = Socket::connect(&server, &repo, &[], "");
-    let request = rpc(2, "codegraph/indexWrite", json!({}));
+    let request = rpc(2, "ccting/indexWrite", json!({}));
     let socket_reply = socket.request(&request);
     let response = http(port, "POST", &[("Mcp-Session-Id", init.session())], &request.to_string());
     assert_eq!(response.status, 200);

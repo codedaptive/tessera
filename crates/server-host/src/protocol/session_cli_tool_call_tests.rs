@@ -5,7 +5,7 @@ use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{CliIndexGate, SessionCall, Tool, ToolCall, ToolRegistry, ToolResult};
 use ::shared::test_repo::TempDir;
-use ::store::location::{DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -109,7 +109,7 @@ fn session(control: bool, gate: Option<UncoveredAt>) -> (Session, Arc<AtomicUsiz
 }
 
 fn reply(session: &Session, params: Value) -> Value {
-    let request = json!({"jsonrpc": "2.0", "id": 8, "method": "codegraph/cliToolCall", "params": params});
+    let request = json!({"jsonrpc": "2.0", "id": 8, "method": "ccting/cliToolCall", "params": params});
     serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap()
 }
 
@@ -138,15 +138,15 @@ mod integration {
         let index = TempDir::new("cli-tool-call-index");
         marker(&index.path);
         let sub = index.join("sub");
-        std::fs::create_dir_all(sub.join(DEFAULT_CODEGRAPH_DIR)).unwrap();
-        std::fs::write(sub.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME), "").unwrap();
+        std::fs::create_dir_all(sub.join(DEFAULT_INDEX_DIR)).unwrap();
+        std::fs::write(sub.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME), "").unwrap();
         let root = index.path.to_str().unwrap();
         let call = |arguments: Value, start: &Path| json!({"name": "explore", "arguments": arguments, "start": start});
 
         let (refused, calls) = session(false, None);
         assert_eq!(
             reply(&refused, call(json!({}), &index.path))["error"],
-            json!({"code": -32600, "message": "codegraph/cliToolCall is only for the ccting CLI"})
+            json!({"code": -32600, "message": "ccting/cliToolCall is only for the ccting CLI"})
         );
         assert_eq!(calls.load(Ordering::SeqCst), 0);
 

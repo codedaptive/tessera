@@ -13,7 +13,8 @@ use std::path::Path;
 /// Has the machine server answer `command` with the words after it, `args`, and prints its answer. The request
 /// carries `args` as typed, `cwd` as the launch dir, `start` (the server answers from the nearest initialized index
 /// at or above it) and the glyph choice of `glyphs`, and `ask_server_command` writes the server's stdout and
-/// stderr: its exit code is returned. A server that finds no initialized index at or above `start` is
+/// stderr: its exit code is returned. A server that finds no initialized index at or above `start` (and no first build in progress, which it answers with the
+/// building note, exit 0) is
 /// `not_initialized_text` after the error glyph and exit 1; a server that cannot be named, reached or asked,
 /// or a failed write, is `<failure prefix>: <why>` and exit 1.
 pub(in crate::nav_commands) fn ask_nav_server(

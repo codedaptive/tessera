@@ -1,4 +1,4 @@
-//! `sync_answer`: the `codegraph/indexWrite` sync answer for what the builder's `sync` returned.
+//! `sync_answer`: the `ccting/indexWrite` sync answer for what the builder's `sync` returned.
 
 use crate::builder::sync_files_changed;
 use ::builder::SyncAnswer;

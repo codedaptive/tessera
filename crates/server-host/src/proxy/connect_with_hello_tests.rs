@@ -10,7 +10,7 @@ use std::time::Duration;
 
 fn hello() -> ClientHello {
     ClientHello {
-        codegraph_client: 1,
+        ccting_client: 1,
         pid: 77,
         host_pid: None,
         launch_dir: Some("/r".into()),
@@ -26,7 +26,7 @@ fn server(path: &std::path::Path, version: &'static str) -> std::thread::JoinHan
         let (mut stream, _) = listener.accept().unwrap();
         writeln!(
             stream,
-            "{{\"codegraph\":\"{version}\",\"pid\":1,\"socketPath\":\"/s\",\"protocol\":1}}"
+            "{{\"ccting\":\"{version}\",\"pid\":1,\"socketPath\":\"/s\",\"protocol\":1}}"
         )
         .unwrap();
         let mut line = String::new();

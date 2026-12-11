@@ -12,7 +12,7 @@ use std::path::Path;
 /// here, before any index is looked for), then has the machine server answer (`ContextCliCommand`, server spec rule
 /// 39) from the nearest initialized index at or above the start, `--path` resolved against `cwd` (`nav_start`); the
 /// server's stdout and stderr are printed as they are. Exit 1 for an uninitialized project (the server finds no
-/// initialized index at or above the start), a server that cannot be
+/// initialized index at or above the start; during a first build it answers the building note instead, exit 0), a server that cannot be
 /// reached or asked, or any failure the server reports; otherwise the server's exit status.
 pub fn context_command(
     args: &[String],

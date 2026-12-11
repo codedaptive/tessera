@@ -21,8 +21,8 @@ use std::path::Path;
 /// initialized index at or above `start`, which the server picks; that root is also the call's launch dir, so the
 /// session's repository check admits the index it names. The server runs the nested-repo check
 /// (`ToolFormIndexGate`). Err is the whole stderr line without its newline: `✗ no Ting index at <start> —
-/// run `<program> init` first` with no initialized index at or above `start` or a nested repository it does not
-/// cover; else `✗ ` and why the server could not answer.
+/// run `<program> init` first` with no initialized index at or above `start` and no first build in progress there (that gets the
+/// building note as the answer), or a nested repository it does not cover; else `✗ ` and why the server could not answer.
 pub(crate) fn ask_tool_form(
     tool: &str,
     mut arguments: Map<String, Value>,

@@ -20,7 +20,8 @@ const ENV: &[&str] = &["CCTING_FRESH_TIMEOUT_MS", "CCTING_FRESH_SETTLE_TIMEOUT_M
 /// not fresh says why (the text's `Note:` line, on `err` with `-j`). A sync still running at that bound is waited
 /// for after the checkpoint, up to CCTING_FRESH_SETTLE_TIMEOUT_MS, before the answer comes; past it, a line on
 /// `err` says the sync keeps running in the server's index builder. Exit 0 fresh, 3 not fresh, 1 on an argument
-/// error, an uninitialized project (the server finds no initialized index at or above the start) or a failure; help
+/// error, an uninitialized project (the server finds no initialized index at or above the start; during a first build it
+/// answers the building note instead, exit 0) or a failure; help
 /// is 0. Error lines carry the error glyph uncoloured, as the fork's extension commands print them.
 pub fn checkpoint_command(
     args: &[String],

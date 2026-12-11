@@ -9,7 +9,7 @@ use ::shared::test_repo::TempDir;
 use std::path::Path;
 use std::sync::Mutex;
 
-const LINE: &str = "{\"codegraph_client\":1,\"control\":1,\"pid\":5,\"hostPid\":null}";
+const LINE: &str = "{\"ccting_client\":1,\"control\":1,\"pid\":5,\"hostPid\":null}";
 
 fn engine() -> Engine {
     Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))

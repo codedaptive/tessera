@@ -15,7 +15,7 @@ use std::path::Path;
 /// (`GrepCliCommand`, server spec rule 39) from the index at `-p|--path` resolved against `cwd` when given (the
 /// request's start names the root itself, no upward walk), else from the nearest initialized index at or above
 /// `cwd`; its stdout, stderr and exit code are the command's. When the server finds no initialized index there,
-/// one `✗` line on `err` says so, exit 1; a server that cannot be reached or asked is `✗` and why, exit 1. The
+/// one `✗` line on `err` says so, exit 1 (during a first build it answers the building note instead, exit 0); a server that cannot be reached or asked is `✗` and why, exit 1. The
 /// lines carry a literal `✗`, so `glyphs` only travels with the request.
 pub fn grep_command(
     args: &[String],

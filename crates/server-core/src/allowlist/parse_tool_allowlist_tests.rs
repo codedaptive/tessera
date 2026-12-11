@@ -17,10 +17,10 @@ fn splits_on_commas_and_trims_each_name() {
 }
 
 #[test]
-fn an_old_prefixed_entry_is_kept_as_written() {
+fn a_prefixed_entry_is_kept_as_written() {
     assert_eq!(
-        parse_tool_allowlist("codegraph_explore"),
-        names(&["codegraph_explore"])
+        parse_tool_allowlist("team_explore"),
+        names(&["team_explore"])
     );
 }
 

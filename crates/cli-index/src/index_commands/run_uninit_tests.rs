@@ -4,7 +4,7 @@ use crate::initialized;
 use ::cli_support::ASCII_GLYPHS;
 use ::cli_support::ServeEnv;
 use ::shared::test_support::TempDir;
-use ::store::location::DEFAULT_CODEGRAPH_DIR;
+use ::store::location::DEFAULT_INDEX_DIR;
 use std::io::Cursor;
 
 #[test]
@@ -42,5 +42,5 @@ fn rit_uninitialized_uninit_is_a_successful_no_op_without_reading_confirmation()
     assert_eq!(run_uninit(&tmp.path, &IndexOptions::default(), &ServeEnv::default(), &ASCII_GLYPHS,
         &mut Cursor::new("y\n"), &mut out, &mut Vec::new()).unwrap(), 0);
     assert!(String::from_utf8(out).unwrap().contains("Ting is not initialized in"));
-    assert!(!tmp.join(DEFAULT_CODEGRAPH_DIR).exists());
+    assert!(!tmp.join(DEFAULT_INDEX_DIR).exists());
 }

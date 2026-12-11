@@ -21,10 +21,7 @@ fn zit_fresh_sync_paths_passes_through_the_builder_result() {
     let state = temp.path.join("state");
     std::fs::create_dir_all(repo.join("ignored")).unwrap();
     std::fs::write(repo.join("ignored/skip.rs"), "pub fn ignored() {}\n").unwrap();
-    // The extract lane renames its config file in the same batch; both names hold the config until then.
-    for config in ["codegraph.json", "ccting.json"] {
-        std::fs::write(repo.join(config), r#"{"exclude":["ignored/"]}"#).unwrap();
-    }
+    std::fs::write(repo.join("ccting.json"), r#"{"exclude":["ignored/"]}"#).unwrap();
     std::fs::write(repo.join("README.txt"), "not source\n").unwrap();
     let store = Store::open_writer(&database_path(&repo)).unwrap();
     ::index::index_repo(&repo, &store, &::index::IndexOptions::default(), &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap();
@@ -36,7 +33,7 @@ fn zit_fresh_sync_paths_passes_through_the_builder_result() {
     // loaded machine, the watcher's own `watch-sync` job runs first, indexes both edits, and the named job counts 0.
     let launcher = temp.path.join("builder-launcher");
     symlink(Path::new(env!("CARGO_BIN_EXE_ccting")), temp.path.join("ccting-real")).unwrap();
-    std::fs::write(&launcher, "#!/bin/sh\nexport CODEGRAPH_NO_WATCH=1 CCTING_NO_WATCH=1\nexec \"$(dirname \"$0\")/ccting-real\" \"$@\"\n").unwrap();
+    std::fs::write(&launcher, "#!/bin/sh\nexport CCTING_NO_WATCH=1\nexec \"$(dirname \"$0\")/ccting-real\" \"$@\"\n").unwrap();
     std::fs::set_permissions(&launcher, std::fs::Permissions::from_mode(0o755)).unwrap();
     let builder = Arc::new(BuilderOnDemand::new(&launcher, &state));
     assert_eq!(builder.ensure(&repo, &repo), ProjectEnsureOutcome::Ready { root: repo.clone() });

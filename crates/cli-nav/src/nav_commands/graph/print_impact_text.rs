@@ -9,7 +9,7 @@ use std::io::{self, Write};
 
 /// Paints impact titles, descriptions, files, kinds and locations; affected-node names stay plain. An entry in
 /// `entry.uncertain` carries ` [reached only through uncertain edges]` after its location, painted dim like it
-/// (SPEC-codegraph-server rule 49). An empty radius says where it looked (rule 47): after the heading, one blue info
+/// (SPEC-ting-server rule 49). An empty radius says where it looked (rule 47): after the heading, one blue info
 /// line `No impact found in the index for "X"`, or, among several definitions, a dim `  (no impact found in the index)`.
 pub(super) fn print_impact_text(
     answer: &GraphAnswer<'_>,

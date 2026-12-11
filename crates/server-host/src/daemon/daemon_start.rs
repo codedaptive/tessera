@@ -72,7 +72,7 @@ impl Daemon {
             return Err(DaemonStartError::Failed(e.to_string()));
         }
         let hello = ServerHello {
-            codegraph: version.to_string(),
+            ccting: version.to_string(),
             pid: lock.pid,
             socket_path: lock.socket_path.clone(),
             protocol: 1,

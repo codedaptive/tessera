@@ -8,13 +8,13 @@ fn the_pipe_is_named_for_the_identity_without_its_verbatim_prefix() {
     let rows = [
         (
             "plain drive path",
-            r"c:\users\me\.local\state\codegraph",
-            r"\\.\pipe\ccting-server-e724add219f81f7d",
+            r"c:\users\me\.local\state\ccting",
+            r"\\.\pipe\ccting-server-b0d699b0599781b7",
         ),
         (
             "verbatim drive path",
-            r"\\?\c:\users\me\.local\state\codegraph",
-            r"\\.\pipe\ccting-server-e724add219f81f7d",
+            r"\\?\c:\users\me\.local\state\ccting",
+            r"\\.\pipe\ccting-server-b0d699b0599781b7",
         ),
         (
             "plain share",

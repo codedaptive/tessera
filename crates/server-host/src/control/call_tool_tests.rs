@@ -18,7 +18,7 @@ pub(super) fn scripted_server(state: &Path, reply: &'static str) -> std::thread:
     std::thread::spawn(move || {
         let (mut stream, _) = listener.accept().unwrap();
         let version = env!("CARGO_PKG_VERSION");
-        writeln!(stream, "{{\"codegraph\":\"{version}\",\"pid\":1,\"socketPath\":\"/s\",\"protocol\":1}}").unwrap();
+        writeln!(stream, "{{\"ccting\":\"{version}\",\"pid\":1,\"socketPath\":\"/s\",\"protocol\":1}}").unwrap();
         let mut lines = BufReader::new(stream.try_clone().unwrap()).lines();
         let mut next = || -> Value { serde_json::from_str(&lines.next().unwrap().unwrap()).unwrap() };
         let read = (next(), next());
@@ -80,7 +80,7 @@ mod integration {
             let (hello, request) = server.join().unwrap();
             assert_eq!(
                 hello,
-                json!({"codegraph_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""}),
+                json!({"ccting_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null, "tools": ""}),
                 "{name}"
             );
             let params = match folder {
@@ -90,7 +90,7 @@ mod integration {
             };
             assert_eq!(
                 request,
-                json!({"jsonrpc": "2.0", "id": "cliToolCall", "method": "codegraph/cliToolCall", "params": params}),
+                json!({"jsonrpc": "2.0", "id": "cliToolCall", "method": "ccting/cliToolCall", "params": params}),
                 "{name} {folder:?}"
             );
         }

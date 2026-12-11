@@ -31,7 +31,6 @@ impl Server {
         let mut command = Command::new(env!("CARGO_BIN_EXE_ccting"));
         command
             .current_dir(cwd)
-            .env("CODEGRAPH_STATE_DIR", &self.state)
             .env("CCTING_STATE_DIR", &self.state)
             .env("CCTING_NO_WATCHDOG", "1")
             .env("CCTING_PPID_POLL_MS", "0")
@@ -48,7 +47,7 @@ impl Drop for Server {
 }
 
 /// A git repository (`src/app/main.ts`, committed; the index folder excluded) built into its own index folder
-/// (`DEFAULT_CODEGRAPH_DIR`), recording no git state.
+/// (`DEFAULT_INDEX_DIR`), recording no git state.
 fn indexed(tag: &str) -> TempDir {
     indexed_with(tag, None)
 }
@@ -62,7 +61,7 @@ fn indexed_with(tag: &str, git: Option<&dyn ::repo_state::Vcs>) -> TempDir {
     // the folder, so git shows nothing under it whatever that `.gitignore` says: the index is built at the commit of
     // a clean tree and leaves the builder nothing to fold.
     ::store::location::create_directory(&root).unwrap();
-    std::fs::write(root.join(".git/info/exclude"), format!("/{}/\n", ::store::location::DEFAULT_CODEGRAPH_DIR)).unwrap();
+    std::fs::write(root.join(".git/info/exclude"), format!("/{}/\n", ::store::location::DEFAULT_INDEX_DIR)).unwrap();
     let options = IndexOptions { threads: 1, git, ..IndexOptions::default() };
     let built = build_project_index(&root, &database_path(&root), &options, std::time::Duration::from_secs(30), &mut |_| {}, None)
         .unwrap();
@@ -105,9 +104,9 @@ fn rit_a_synced_tree_counts_no_file_pending_and_is_fresh() {
     let cp = json_line(&out);
     assert_eq!((cp["pending"].clone(), cp["fresh"].clone()), (Value::from(0), Value::Bool(true)), "{cp}");
     // A clean tree: git sees no change, so `dirtyHash` is null. The catch-up each hold open queues then writes no row,
-    // and the two reads below name the same state (SPEC-codegraph-server rule 52).
+    // and the two reads below name the same state (SPEC-ting-server rule 52).
     assert!(cp["dirtyHash"].is_null(), "{cp}");
-    // SPEC-codegraph-server rule 53: the answer names the state it was read from, `indexState` last in JSON and the
+    // SPEC-ting-server rule 53: the answer names the state it was read from, `indexState` last in JSON and the
     // `Index:` line last in text, the revision being the commit the index was built at.
     let keys: Vec<&str> = cp.as_object().unwrap().keys().map(String::as_str).collect();
     assert_eq!(keys.last().copied(), Some("indexState"), "{cp}");
@@ -156,7 +155,7 @@ fn zit_fresh_with_no_foreign_lock_syncs_the_edit_through_the_builder_and_is_fres
     let tmp = indexed("checkpoint-fresh");
     let root = tmp.path.join("repo");
     std::fs::write(root.join("src/app/main.ts"), "export const x = 4;\n").unwrap();
-    let (code, out, err) = checkpoint(&tmp, &["--fresh", "-j"], &root, &[("CODEGRAPH_FRESH_TIMEOUT_MS", "20000"), ("CCTING_FRESH_TIMEOUT_MS", "20000")]);
+    let (code, out, err) = checkpoint(&tmp, &["--fresh", "-j"], &root, &[("CCTING_FRESH_TIMEOUT_MS", "20000")]);
     assert_eq!(code, 0, "{out}{err}");
     let cp = json_line(&out);
     assert_eq!((cp["pending"].clone(), cp["fresh"].clone()), (Value::from(0), Value::Bool(true)), "{cp}");
@@ -170,7 +169,7 @@ fn rit_a_writer_lock_held_by_another_process_is_contention_to_the_bound() {
     // The index's writer lock, taken by this process: the server's builder is the other writer.
     let lock = hold_writer_lock(&root);
 
-    let (code, out, err) = checkpoint(&tmp, &["--fresh", "-j"], &root, &[("CODEGRAPH_FRESH_TIMEOUT_MS", "300"), ("CCTING_FRESH_TIMEOUT_MS", "300")]);
+    let (code, out, err) = checkpoint(&tmp, &["--fresh", "-j"], &root, &[("CCTING_FRESH_TIMEOUT_MS", "300")]);
     release_writer_lock_at_path(&lock);
     assert_eq!(code, 3, "{out}{err}");
     let cp = json_line(&out);

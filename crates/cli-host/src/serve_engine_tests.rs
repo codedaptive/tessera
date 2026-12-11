@@ -5,13 +5,8 @@ use ::shared::test_repo::TempDir;
 use std::sync::Arc;
 use std::time::Duration;
 
-/// Whether `text` is tool-support's `database_open_error`, in its CodeGraph or its Ting wording: the tools lane
-/// renames that text in the same batch, so both are accepted until the batch publishes.
-fn is_database_open_error(text: &str) -> bool {
-    ["Could not open the CodeGraph database at ", "Could not open the Ting database at "]
-        .iter()
-        .any(|prefix| text.starts_with(prefix))
-}
+/// The start of tool-support's `database_open_error` text.
+const DATABASE_OPEN_ERROR: &str = "Could not open the Ting database at ";
 
 #[test]
 fn rit_opens_projects_from_their_index_and_without_a_builder_has_none() {
@@ -22,15 +17,12 @@ fn rit_opens_projects_from_their_index_and_without_a_builder_has_none() {
     let Err(refused) = engine.projects.open(&tmp.path) else {
         panic!("a directory with no index opened");
     };
-    assert!(
-        is_database_open_error(&refused),
-        "{refused}"
-    );
+    assert!(refused.starts_with(DATABASE_OPEN_ERROR), "{refused}");
     let Err(refused_in) = engine.projects.open_in(&tmp.path, Some(".ccting-x")) else {
         panic!("a directory with no index in .ccting-x opened");
     };
     assert!(
-        is_database_open_error(&refused_in) && refused_in.contains(".ccting-x"),
+        refused_in.starts_with(DATABASE_OPEN_ERROR) && refused_in.contains(".ccting-x"),
         "{refused_in}"
     );
 }
@@ -53,7 +45,7 @@ fn with_a_builder_the_engine_asks_it_and_the_table_releases_through_it() {
 // The pin check reads the real registry (`builder::registry`) and the table opens real indexes, so these run on
 // indexed roots in temp folders (the rit_ tests).
 mod integration {
-    use super::is_database_open_error;
+    use super::DATABASE_OPEN_ERROR;
     use super::super::serve_engine::serve_engine;
     use ::builder::registry::{layer_path, pin_project, register_project, ProjectKind, ProjectLayer, RegisterOptions};
     use ::index::{build_project_index, IndexOptions};
@@ -128,7 +120,7 @@ mod integration {
                 }
                 Err(refused) => {
                     assert!(!opens, "{base_folder:?}: {refused}");
-                    assert!(is_database_open_error(&refused), "{refused}");
+                    assert!(refused.starts_with(DATABASE_OPEN_ERROR), "{refused}");
                     assert!(refused.contains(&database_path_in(&std::fs::canonicalize(&base).unwrap(), Some(NAME)).display().to_string()), "{refused}");
                 }
             }

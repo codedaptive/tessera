@@ -67,7 +67,7 @@ fn listing_never_changes_the_tools_own_definition() {
     );
 }
 
-/// A tool registered as `explore` whose own definition still names it `codegraph_explore`.
+/// A tool registered as `explore` whose own definition names it `deep_explore`.
 struct RenamedTool;
 
 impl Tool for RenamedTool {
@@ -75,7 +75,7 @@ impl Tool for RenamedTool {
         "explore"
     }
     fn definition(&self) -> Value {
-        json!({"name": "codegraph_explore", "description": "e", "inputSchema": {"type": "object", "properties": {}}})
+        json!({"name": "deep_explore", "description": "e", "inputSchema": {"type": "object", "properties": {}}})
     }
     fn call(&self, _: &ToolCall) -> Result<ToolResult, String> {
         Ok(ToolResult::text(""))

@@ -9,7 +9,7 @@ pub enum ErrorCode {
     InvalidRequest = -32600,
     /// The method is not one the server answers.
     MethodNotFound = -32601,
-    /// A `tools/call` names no tool, or one the registry does not resolve (`ToolRegistry::resolve`).
+    /// A `tools/call` names no tool, or one no tool is registered under (`ToolRegistry::get`).
     InvalidParams = -32602,
     /// A tool failed in a way it could not express as an answer.
     InternalError = -32603,

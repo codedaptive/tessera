@@ -3,7 +3,7 @@ use super::OpenProjects;
 use ::shared::test_repo::TempDir;
 use std::sync::{Arc, Mutex};
 
-/// With `CCTING_DIR` unset in the test process, the server's own folder is the store's default, `DEFAULT_CODEGRAPH_DIR`.
+/// With `CCTING_DIR` unset in the test process, the server's own folder is the store's default, `DEFAULT_INDEX_DIR`.
 #[test]
 fn release_in_closes_only_its_root_and_folders_row() {
     let tmp = TempDir::new("proj-release-in");

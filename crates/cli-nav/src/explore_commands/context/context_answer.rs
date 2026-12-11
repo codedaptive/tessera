@@ -1,5 +1,5 @@
 //! `context_answer`: the context command's stdout, naming the index state it was read from
-//! (SPEC-codegraph-server rules 53, 54 and 56).
+//! (SPEC-ting-server rules 53, 54 and 56).
 
 use ::store::StateRead;
 use ::tool_support::completeness::{

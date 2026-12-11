@@ -20,16 +20,15 @@ use crate::masked_status_text::masked_status_text;
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use crate::cli_server::{started, Server};
-use ::store::location::{DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
 const SANDBOX_EXEC: &str = "/usr/bin/sandbox-exec";
 const SEPARATELY_CHECKED_COMMAND: &str = "status";
-/// Tools whose command name is not the tool name. The tools lane drops the `codegraph_` prefix from its tool names in
-/// the rename batch; until that lands, the prefixed name is the registered one, so both are listed.
-const TOOL_ALIASES: &[(&str, &str)] = &[("search", "query"), ("codegraph_search", "query")];
+/// Tools whose command name is not the tool name.
+const TOOL_ALIASES: &[(&str, &str)] = &[("search", "query")];
 
 /// The fixture holds `Repo`'s `src/app/a.ts` (one exported constant) and `src/a.rs`: two file nodes, five Rust
 /// functions, one trait, one struct and the constant make 10 nodes, with 13 edges.
@@ -139,7 +138,7 @@ fn commit(root: &Path, source: &str, message: &str) {
 /// Denies reading the data of, and writing, every file under `root`'s index folder, except its `.gitignore`, which git
 /// reads for a status and which is no part of the index.
 fn profile(root: &Path) -> String {
-    let index = root.join(DEFAULT_CODEGRAPH_DIR);
+    let index = root.join(DEFAULT_INDEX_DIR);
     format!(
         "(version 1)(allow default)(deny file-read-data file-write* (subpath \"{}\"))\
          (allow file-read-data (literal \"{}\"))",
@@ -190,7 +189,7 @@ fn assert_json_status(text: &str, root: &Path, canonical: &Path, expected: &serd
     let actual: serde_json::Value = serde_json::from_str(text).unwrap();
     let project = actual["projectPath"].as_str().unwrap();
     assert_project_path(project, root, canonical);
-    assert_eq!(actual["indexPath"].as_str().unwrap(), Path::new(project).join(DEFAULT_CODEGRAPH_DIR).to_str().unwrap());
+    assert_eq!(actual["indexPath"].as_str().unwrap(), Path::new(project).join(DEFAULT_INDEX_DIR).to_str().unwrap());
     let masked: serde_json::Value = serde_json::from_str(&masked_status_json(text)).unwrap();
     assert_eq!(&masked, expected);
     assert_eq!(masked.to_string(), expected.to_string());
@@ -205,7 +204,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     names.extend(registry.definitions().into_iter().map(|definition| {
         let name = definition["name"].as_str().unwrap();
         TOOL_ALIASES.iter().find(|(tool, _)| *tool == name).map_or_else(
-            || name.strip_prefix("codegraph_").unwrap_or(name).replace('_', "-"),
+            || name.replace('_', "-"),
             |(_, command)| (*command).to_owned(),
         )
     }));
@@ -235,7 +234,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     // The profile must deny the index's data, or a passing row would prove nothing.
     let profile = profile(&root);
     let mut cat = Command::new(SANDBOX_EXEC);
-    let cat = cat.args(["-p", &profile, "/bin/cat"]).arg(root.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME)).output().unwrap();
+    let cat = cat.args(["-p", &profile, "/bin/cat"]).arg(root.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME)).output().unwrap();
     assert!(!cat.status.success(), "the sandbox let the index be read");
     assert!(String::from_utf8_lossy(&cat.stderr).contains("Operation not permitted"), "{cat:?}");
 
@@ -312,7 +311,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     let after_summary = after_linking.split_once("Indexed ")
         .unwrap_or_else(|| panic!("init: missing summary after phases: {stdout}")).1;
     assert!(after_summary.contains("Done"), "init: missing outro after summary: {stdout}");
-    assert!(root2.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME).is_file());
+    assert!(root2.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME).is_file());
 
     let init_again = sandboxed(&server, &root2, &profile2, &["init", "-y", root2.to_str().unwrap()], &env, None);
     let stdout = String::from_utf8_lossy(&init_again.stdout);
@@ -351,8 +350,8 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
         }
     }
 
-    let db = root2.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME);
-    let lock = root2.join(DEFAULT_CODEGRAPH_DIR).join("writer.pid");
+    let db = root2.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME);
+    let lock = root2.join(DEFAULT_INDEX_DIR).join("writer.pid");
     let acquired = ::host_lock::writer::try_acquire_writer_lock_at_path_in(&root2, &lock, "builder", None, || {
         ::host_lock::writer::read_index_identity_at_database(&db)
     }).unwrap();
@@ -369,7 +368,7 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
     let stdout = String::from_utf8_lossy(&uninit.stdout);
     assert_eq!(uninit.status.code(), Some(0), "uninit: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&uninit.stderr));
     assert!(stdout.contains("Removed Ting from"), "uninit: {stdout}");
-    assert!(!root2.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME).exists());
+    assert!(!root2.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME).exists());
 
     let verbose_init = sandboxed(&server, &root2, &profile2, &["init", "-y", "--verbose", root2.to_str().unwrap()], &env, None);
     let stdout = String::from_utf8_lossy(&verbose_init.stdout);
@@ -381,9 +380,9 @@ fn zit_no_cli_command_opens_the_index_the_server_answers() {
 
     let schemaless_fixture = Repo::new("no-cli-index-open-schemaless");
     let root3 = schemaless_fixture.repo();
-    std::fs::create_dir(root3.join(DEFAULT_CODEGRAPH_DIR)).unwrap();
-    std::fs::write(root3.join(DEFAULT_CODEGRAPH_DIR).join(".gitignore"), "*\n").unwrap();
-    std::fs::write(root3.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME), "").unwrap();
+    std::fs::create_dir(root3.join(DEFAULT_INDEX_DIR)).unwrap();
+    std::fs::write(root3.join(DEFAULT_INDEX_DIR).join(".gitignore"), "*\n").unwrap();
+    std::fs::write(root3.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME), "").unwrap();
     let rebuilt = sandboxed(&server, &root3, &self::profile(&root3), &["init", "-y", root3.to_str().unwrap()], &env, None);
     let stdout = String::from_utf8_lossy(&rebuilt.stdout);
     assert_eq!(rebuilt.status.code(), Some(0), "schemaless init: stdout: {stdout}; stderr: {}", String::from_utf8_lossy(&rebuilt.stderr));

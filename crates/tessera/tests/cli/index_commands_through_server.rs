@@ -4,7 +4,7 @@
 use crate::cli_server::Server;
 use crate::process_slot::process_slot;
 use crate::repo::Repo;
-use ::store::location::{DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 
 #[test]
 fn zit_unlock_then_index_through_server() {
@@ -14,21 +14,18 @@ fn zit_unlock_then_index_through_server() {
     let server = Server::outside_root();
 
     let init = server.command(&root)
-        .env_remove("CODEGRAPH_DIR")
         .env_remove("CCTING_DIR")
         .args(["init", "-y"]).arg(&root).output().unwrap();
     assert_eq!(init.status.code(), Some(0), "init: {}", String::from_utf8_lossy(&init.stderr));
-    let lock = root.join(DEFAULT_CODEGRAPH_DIR).join("ccting.lock");
+    let lock = root.join(DEFAULT_INDEX_DIR).join("ccting.lock");
     std::fs::write(&lock, "stale\n").unwrap();
     let unlock = server.command(&root)
-        .env_remove("CODEGRAPH_DIR")
         .env_remove("CCTING_DIR")
         .arg("unlock").arg(&root).output().unwrap();
     assert_eq!(unlock.status.code(), Some(0), "unlock: {}", String::from_utf8_lossy(&unlock.stderr));
     assert!(!lock.exists());
 
     let index = server.command(&root)
-        .env_remove("CODEGRAPH_DIR")
         .env_remove("CCTING_DIR")
         .arg("index").arg(&root).output().unwrap();
     let stdout = String::from_utf8_lossy(&index.stdout);
@@ -43,11 +40,10 @@ fn zit_init_through_symlinked_folder_has_no_windows_notice() {
     let fixture = Repo::new("init-symlinked-folder");
     let root = fixture.repo();
     std::fs::create_dir(root.join("selected")).unwrap();
-    std::os::unix::fs::symlink(root.join("selected"), root.join(DEFAULT_CODEGRAPH_DIR)).unwrap();
+    std::os::unix::fs::symlink(root.join("selected"), root.join(DEFAULT_INDEX_DIR)).unwrap();
     let server = Server::outside_root();
 
     let init = server.command(&root)
-        .env_remove("CODEGRAPH_DIR")
         .env_remove("CCTING_DIR")
         .env("CCTING_ASCII", "1").env("NO_COLOR", "1")
         .args(["init", "-y"]).arg(&root).output().unwrap();

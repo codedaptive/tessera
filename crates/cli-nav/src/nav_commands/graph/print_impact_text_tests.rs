@@ -1,5 +1,5 @@
 //! Impact section spans and file grouping (`codegraph.ts:2828-2847` at `4fdda779`), with entries reached only through
-//! uncertain edges marked after their location (SPEC-codegraph-server rule 49), and the empty-radius line (rule 47).
+//! uncertain edges marked after their location (SPEC-ting-server rule 49), and the empty-radius line (rule 47).
 
 use super::print_graph_text_tests::{entry, node};
 use super::{print_impact_text, CollectedDefinition, GraphAnswer};
@@ -37,7 +37,7 @@ fn impact_groups_each_radius_by_file_in_first_seen_order() {
 
 #[test]
 fn an_empty_radius_says_it_searched_the_index() {
-    // SPEC-codegraph-server rule 47: an empty answer says what was searched, never what exists.
+    // SPEC-ting-server rule 47: an empty answer says what was searched, never what exists.
     let rows = [
         (false, "\nImpact of changing \"t\" — 0 affected symbols:\n\nfunction t (typescript) — t.ts:1\nℹ No impact found in the index for \"t\"\n"),
         (true, "\nfunction t (typescript) — t.ts:1 — 0 affected symbols:\n\n  (no impact found in the index)\n"),

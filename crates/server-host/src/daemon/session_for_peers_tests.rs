@@ -56,11 +56,11 @@ mod integration {
             tools: None,
             control: true,
         };
-        let line = json!({"jsonrpc":"2.0", "id":1, "method":"codegraph/indexWrite", "params":{"op":"bogus", "root":"/r"}}).to_string();
+        let line = json!({"jsonrpc":"2.0", "id":1, "method":"ccting/indexWrite", "params":{"op":"bogus", "root":"/r"}}).to_string();
         for (peers, expected) in [
             (Some(&peers), json!({"code":-32602, "message":"Unknown op: bogus"})),
-            (Some(&ClientPeers { control: false, ..peers.clone() }), json!({"code":-32600, "message":"codegraph/indexWrite is only for the ccting CLI"})),
-            (None, json!({"code":-32600, "message":"codegraph/indexWrite is only for the ccting CLI"})),
+            (Some(&ClientPeers { control: false, ..peers.clone() }), json!({"code":-32600, "message":"ccting/indexWrite is only for the ccting CLI"})),
+            (None, json!({"code":-32600, "message":"ccting/indexWrite is only for the ccting CLI"})),
         ] {
             let session = session_for_peers(peers, engine(), None);
             let reply: Value = serde_json::from_str(&session.handle_line(&line).unwrap()).unwrap();

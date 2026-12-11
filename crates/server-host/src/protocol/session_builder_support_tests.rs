@@ -44,13 +44,12 @@ pub(super) fn marker_in(root: &Path, folder: &str) {
 }
 
 /// The server's own data folder (`server_core::anchor::server_data_folder`, compared by `same_data_folder`) is read
-/// only from this process's `CCTING_DIR`. The builder process also reads `CODEGRAPH_DIR`
-/// (`crates/builder/src/folder/index_folder.rs`), so both must be unset here: a test whose rows depend on the data
-/// folder fails here when either is set rather than passing on the wrong folder.
+/// only from this process's `CCTING_DIR`, so it must be unset here: a test whose rows depend on the data folder fails
+/// here when it is set rather than passing on the wrong folder.
 pub(super) fn assert_no_data_dir_env() {
     assert!(
-        std::env::var_os("CCTING_DIR").is_none() && std::env::var_os("CODEGRAPH_DIR").is_none(),
-        "run with CCTING_DIR and CODEGRAPH_DIR unset: the server's own data folder is read from it"
+        std::env::var_os("CCTING_DIR").is_none(),
+        "run with CCTING_DIR unset: the server's own data folder is read from it"
     );
 }
 

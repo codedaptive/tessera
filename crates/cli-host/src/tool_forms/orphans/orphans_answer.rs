@@ -7,9 +7,7 @@ use ::server_core::protocol::ToolResult;
 /// a failed store read with.
 const FAILURE_HEAD: &str = "Error: Tool execution failed: ";
 
-/// The end of `tool_failure`'s text in the Ting wording the 0.2.0 batch gives it (spec rule 0): MCP guidance for an
-/// agent, not command text. Until the tools lane's rename lands in that batch, `tool_failure` still says "codegraph"
-/// and a failed store read is printed as the tool's error text.
+/// The end of `tool_failure`'s text: MCP guidance for an agent, not command text, so the CLI drops it.
 const FAILURE_TAIL: &str = ". This is an internal Ting error — retry the call once; if it persists, continue \
 without Ting for this task.";
 

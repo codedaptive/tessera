@@ -177,9 +177,7 @@ fn ties_follow_name_order_and_zero_rows_are_hidden() {
 fn rit_mismatch_warns_which_worktree_owns_the_index() {
     let mut f = facts();
     f.mismatch = Some(repo_state::WorktreeIndexMismatch { worktree_root: "/work".into(), index_root: "/repo".into() });
-    // BRIDGE until the 0.2.0 batch publishes: repo-state's warning may still say "CodeGraph" where it will say "Ting".
-    let out = render(&f).replace("This CodeGraph index", "This Ting index");
-    assert!(out.contains(&format!(concat!(
+    assert!(render(&f).contains(&format!(concat!(
         "⚠ This Ting index belongs to a different git working tree.\n",
         "  Running in: /work\n  Index from: /repo\n",
         "Results reflect that tree's code (often a different branch), not this worktree — symbols changed only here ",

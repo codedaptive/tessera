@@ -17,8 +17,10 @@
 //! against their server answers; `masked_status_text` and
 //! `masked_status_json` mask the status fields that vary (paths, sizes, times, versions) and, in text, collapse the
 //! kind rows for the CLI integration tests. `index_commands_through_server` checks unlock, index and symlinked init;
-//! `ignored_repo_offer` checks the offer to include nested ignored repositories.
+//! `ignored_repo_offer` checks the offer to include nested ignored repositories; `affected_held_build` checks an
+//! unfinished index, and `first_build_note` checks commands during a first build.
 
+mod affected_held_build;
 mod affected_route;
 mod catch_up_ends;
 mod cli_same_answer;
@@ -26,6 +28,7 @@ mod cli_server;
 mod cli_support_resolve_project_path;
 mod dispatch;
 mod echo;
+mod first_build_note;
 mod hold_slot;
 mod ignored_repo_offer;
 mod index_commands_through_server;
@@ -302,5 +305,5 @@ fn zit_with_no_server_each_call_is_answered_with_why_and_no_index_is_opened() {
     assert_eq!(replies[2]["error"]["code"], -32603);
     assert!(replies[2]["error"]["message"].as_str().unwrap().starts_with("cannot reach or start the Ting server: "));
     assert_eq!(replies[3]["result"], json!({}));
-    assert!(!repo.repo().join(::store::location::DEFAULT_CODEGRAPH_DIR).exists());
+    assert!(!repo.repo().join(::store::location::DEFAULT_INDEX_DIR).exists());
 }

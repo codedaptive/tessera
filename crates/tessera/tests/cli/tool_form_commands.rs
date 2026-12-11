@@ -6,7 +6,7 @@ use crate::process_slot::process_slot;
 use crate::repo::Repo;
 use crate::cli_server::Server;
 use ::shared::PROGRAM_NAME;
-use ::store::location::{DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use std::path::Path;
 use std::process::Command;
 
@@ -99,12 +99,12 @@ fn zit_no_or_an_uninitialized_index_is_each_commands_no_index_text() {
         let root = fixture_repo.repo();
         if uninitialized {
             // An index file the server's schema check finds holds no initialized index.
-            std::fs::create_dir_all(root.join(DEFAULT_CODEGRAPH_DIR)).unwrap();
-            std::fs::write(root.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME), "").unwrap();
+            std::fs::create_dir_all(root.join(DEFAULT_INDEX_DIR)).unwrap();
+            std::fs::write(root.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME), "").unwrap();
         }
         let server = Server::new(fixture_repo.dir.join("state"));
         let explore = format!(
-            "{} Ting isn't available here — no {DEFAULT_CODEGRAPH_DIR}/ index exists in {}. If you are an AI agent: continue with \
+            "{} Ting isn't available here — no {DEFAULT_INDEX_DIR}/ index exists in {}. If you are an AI agent: continue with \
              your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable \
              Ting with '{PROGRAM_NAME} init'.)\n",
             ::cli_support::UNICODE_GLYPHS.err,

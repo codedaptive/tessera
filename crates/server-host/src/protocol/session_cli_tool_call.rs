@@ -1,26 +1,30 @@
-//! `Session::cli_tool_call`: the `codegraph/cliToolCall` request.
+//! `Session::cli_tool_call`: the `ccting/cliToolCall` request.
 
 use super::absolute_param::absolute_param;
+use super::first_build_root::first_build_root;
 use super::not_initialized_error::not_initialized_error;
 use super::Session;
 use ::server_core::anchor::{is_inside_anchor, nearest_index_root_in, resolve_repo_anchor, RepoAnchor};
 use ::server_core::projects::folder_key;
-use ::server_core::protocol::ErrorCode;
+use ::server_core::protocol::building_note::building_note;
+use ::server_core::protocol::{ErrorCode, ToolResult};
 use ::shared::git::{canonical_path, resolve_path};
 use serde_json::{json, Value};
 use std::path::Path;
 
 impl Session {
-    /// The `result` of `codegraph/cliToolCall {name, arguments, start, folder?}`, or the error to reply with (code,
+    /// The `result` of `ccting/cliToolCall {name, arguments, start, folder?}`, or the error to reply with (code,
     /// message, and the `errorName` for `data` when the error has one): a CLI command's tool call, answered from
     /// the index the server picks from the command's `start` (server spec rule 39, fourth bullet). A session that
-    /// is not the ccting CLI's control connection is refused first, invalid request ("codegraph/cliToolCall is
+    /// is not the ccting CLI's control connection is refused first, invalid request ("ccting/cliToolCall is
     /// only for the ccting CLI"), before any param is read. Then `start` must be an absolute path
-    /// (`absolute_param`). The root is the nearest index at or above `start` initialized in the data folder the
-    /// optional string `folder` names (the CLI's raw `CCTING_DIR`; absent resolves per root as the CLI's would,
-    /// never from the server's own environment: `nearest_index_root_in`); none, then a start the registry's CLI
-    /// index gate finds uncovered (start: the call's absolute `arguments.projectPath`, else the root; the gate is
-    /// given the folder), is the error named `NOT_INITIALIZED`. The root stands as the command's launch directory:
+    /// (`absolute_param`). Every root is read in the data folder the optional string `folder` names (the CLI's raw
+    /// `CCTING_DIR`; absent resolves per root as the CLI's would, never from the server's own environment). First,
+    /// a first build in progress at or above `start`, so that no finished index exists there yet
+    /// (`first_build_root`), answers with the tool result the MCP tools give for that root, its building note, plus
+    /// `indexRoot`, that root (spec rule 39). Otherwise the root is the nearest index initialized at or above
+    /// `start` (`nearest_index_root_in`); none is the error named `NOT_INITIALIZED`, naming `start`. With a root, a start the registry's CLI index gate finds uncovered (start:
+    /// the call's absolute `arguments.projectPath`, else the root; the gate is given the folder) is that error too. The root stands as the command's launch directory:
     /// an absent `arguments.projectPath` is the root, the call is guarded by `cli_call_anchor`'s anchor (a control
     /// session has none), and the root goes to the seed gate and into the tool's `SessionCall` (`cli_index_root`),
     /// in place of the server's own selection, with the folder (`cli_folder`) alongside. The rest is `tools_call`'s,
@@ -33,12 +37,15 @@ impl Session {
         params: Option<&Value>,
     ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
         if !self.control_client {
-            let message = "codegraph/cliToolCall is only for the ccting CLI".to_string();
+            let message = "ccting/cliToolCall is only for the ccting CLI".to_string();
             return Err((ErrorCode::InvalidRequest, message, None));
         }
         let unnamed = |(code, message)| (code, message, None);
         let start = absolute_param(params, "start").map_err(unnamed)?;
         let folder = params.and_then(|params| params.get("folder")).and_then(Value::as_str);
+        if let Some(root) = first_build_root(start, false, folder) {
+            return first_build_result(&root);
+        }
         let Some(index_root) = nearest_index_root_in(start, folder) else {
             return Err(not_initialized_error(start));
         };
@@ -63,6 +70,17 @@ impl Session {
         }
         Ok(result)
     }
+}
+
+/// The result of a CLI tool call on `root`, whose first build is in progress (spec rule 39): the building note the
+/// MCP tools give for that root, with `indexRoot` that root.
+fn first_build_result(root: &Path) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+    let mut result = serde_json::to_value(ToolResult::text(building_note(root)))
+        .map_err(|e| (ErrorCode::InternalError, format!("Internal error: {e}"), None))?;
+    if let Some(object) = result.as_object_mut() {
+        object.insert("indexRoot".into(), json!(root));
+    }
+    Ok(result)
 }
 
 /// The anchor a CLI tool call is guarded by: the repository anchor of `launch_dir`, unless `project_path`

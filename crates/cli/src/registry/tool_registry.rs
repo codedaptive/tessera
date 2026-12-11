@@ -56,7 +56,7 @@ use ::tool_support::registry::project_tool::ProjectTool;
 /// `inline_check`; each answers JSON with no worktree notice, and parse-check reads no index rows.
 /// The registry also holds what only the CLI's control connection reaches, never listed as tools:
 /// the blast and orphans nested-repository gate (`ToolFormIndexGate`) and the commands the server answers for
-/// `codegraph/cliCommand` (server spec rule 39).
+/// `ccting/cliCommand` (server spec rule 39).
 pub fn tool_registry() -> ToolRegistry {
     let mut registry = ToolRegistry::new();
     let read_tools: [(&'static str, fn() -> serde_json::Value, ProjectAnswer); 4] = [

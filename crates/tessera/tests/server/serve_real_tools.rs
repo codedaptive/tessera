@@ -112,8 +112,7 @@ fn rit_a_session_through_the_server_answers_status_and_files_from_the_index() {
     let mut session = Session::start(&repo, env);
 
     let status = session.call_text(1, "status", json!({"projectPath": repo}));
-    // The tools lane renames its heading to Ting in the same batch; either wording is its heading until then.
-    assert!(status.starts_with("**CodeGraph Status**\n") || status.starts_with("**Ting Status**\n"), "{status}");
+    assert!(status.starts_with("**Ting Status**\n"), "{status}");
     assert!(status.contains("\n**Files indexed:** 2\n"), "{status}");
 
     let files = session.call_text(

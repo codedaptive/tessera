@@ -1,4 +1,4 @@
-//! The params of the `codegraph/cliCommand` control request.
+//! The params of the `ccting/cliCommand` control request.
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

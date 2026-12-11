@@ -1,4 +1,4 @@
-//! What one machine-server `codegraph/indexWrite` reply's `result` carries for an init, index or uninit.
+//! What one machine-server `ccting/indexWrite` reply's `result` carries for an init, index or uninit.
 
 use super::ControlFailure;
 use serde_json::{json, Value};

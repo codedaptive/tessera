@@ -5,7 +5,7 @@ use std::path::PathBuf;
 #[test]
 fn serialises_with_the_forks_keys_and_parses_back_as_peers() {
     let hello = ClientHello {
-        codegraph_client: 1,
+        ccting_client: 1,
         pid: 11,
         host_pid: Some(10),
         launch_dir: Some("/r".into()),
@@ -15,7 +15,7 @@ fn serialises_with_the_forks_keys_and_parses_back_as_peers() {
     let line = serde_json::to_string(&hello).unwrap();
     assert_eq!(
         serde_json::from_str::<serde_json::Value>(&line).unwrap(),
-        json!({"codegraph_client": 1, "pid": 11, "hostPid": 10, "launchDir": "/r", "focus": ["src"], "tools": ""})
+        json!({"ccting_client": 1, "pid": 11, "hostPid": 10, "launchDir": "/r", "focus": ["src"], "tools": ""})
     );
     let peers = parse_client_hello_line(&line).unwrap();
     assert_eq!((peers.pid, peers.host_pid), (11, Some(10)));

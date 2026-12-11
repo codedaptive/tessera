@@ -36,7 +36,7 @@ fn validation_json_answer_matches_the_owner_search_results() {
     assert!(!hits.is_empty() && hits.len() <= 10, "vacuity and no cut: {}", hits.len());
     let expected: Value = serde_json::from_str(&search_results_json(&hits)).unwrap();
     let actual: Value = serde_json::from_str(&r.out).unwrap();
-    // One object (SPEC-codegraph-server rule 53): the results, then the finished fixture index's state.
+    // One object (SPEC-ting-server rule 53): the results, then the finished fixture index's state.
     assert_eq!(actual.as_object().unwrap().keys().collect::<Vec<_>>(), ["results", "indexState"], "{actual}");
     assert_eq!(actual["results"], expected);
     assert!(r.out.find("\"node\"").unwrap() < r.out.find("\"score\"").unwrap());

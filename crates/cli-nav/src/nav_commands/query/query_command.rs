@@ -20,8 +20,8 @@ use std::io::Write;
 type Hits = (Vec<SearchResult>, bool, Vec<FileRecord>);
 
 /// Searches, stably down-ranks generated files and cuts to the limit, all in one state of the index
-/// (`IndexedProject::read_state`; SPEC-codegraph-server rule 54), then prints the chosen format. The text answer ends
-/// with the state members (`state_members`, SPEC-codegraph-server rules 53 and 56): `completeness` holding
+/// (`IndexedProject::read_state`; SPEC-ting-server rule 54), then prints the chosen format. The text answer ends
+/// with the state members (`state_members`, SPEC-ting-server rules 53 and 56): `completeness` holding
 /// `incomplete-index` alone from an unfinished or unrecorded index (`state_completeness`), the hits' files that
 /// differ on disk (`stale_files`) and that state, as lines (`print_query_text`) or after the fork's array in one object
 /// under `--json` (`print_query_json`). A read that never settled is `unsettled_text` (`unsettled_json` under `--json`), status 0. A

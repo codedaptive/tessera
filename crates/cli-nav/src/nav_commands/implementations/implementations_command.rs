@@ -10,7 +10,8 @@ use std::path::Path;
 /// Lists the types that implement or extend a trait, interface or class; returns the exit code. Argument errors
 /// print Commander's message, with no index involved. The machine server answers from the nearest index at or above
 /// `--path` (`ask_nav_server`; `NavCliCommand` there): an uninitialized project and any failure print the error
-/// glyph and return 1 (fork 2916-2919, 3002-3005). From a partial folder an exit-0 answer is followed by the partial
+/// glyph and return 1 (fork 2916-2919, 3002-3005); during a first build the server answers the building note
+/// instead, exit 0. From a partial folder an exit-0 answer is followed by the partial
 /// sign, through `signed_answer`.
 pub fn implementations_command(
     args: &[String],

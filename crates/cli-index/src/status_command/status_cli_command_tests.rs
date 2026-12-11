@@ -28,12 +28,9 @@ mod integration {
         store.close().unwrap();
     }
 
-    /// Whether `stderr` is status's failure to open the database, in tool-support's wording. BRIDGE until the 0.2.0
-    /// batch publishes: tool-support may still say "CodeGraph" where it will say "Ting".
+    /// Whether `stderr` is status's failure to open the database, in tool-support's wording.
     fn opens_no_database(stderr: &str) -> bool {
-        ["Ting", "CodeGraph"].iter().any(|name| {
-            stderr.starts_with(&format!("[ERR] Failed to get status: Could not open the {name} database at"))
-        })
+        stderr.starts_with("[ERR] Failed to get status: Could not open the Ting database at")
     }
 
     fn answer(root: &Path, args: &[&str]) -> CliCommandAnswer {

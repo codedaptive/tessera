@@ -10,7 +10,7 @@
 //! and check each text answer's `Index:` tail and, where owed, its completeness line against the JSON.
 //! `cli_command_first_open_sync` checks catch-up of an old index opened by a CLI control request.
 //! `prompt_hook_first_open` compares prompt-hook answers before and after the server holds a project.
-//! `cli_codegraph_dir` checks CLI index-folder selection and the machine server's MCP folder.
+//! `cli_index_dir` checks CLI index-folder selection and the machine server's MCP folder.
 //! `cut_short_callers` checks MCP callers answers from an incomplete index while a build is reported.
 //! `stop_signal_at_publish` checks shutdown when SIGTERM arrives as the server lock appears.
 
@@ -35,8 +35,8 @@ mod botlink_no_stderr;
 mod botlink_starts_server;
 mod builder_fresh_sync_paths;
 mod checkpoint_cli;
-mod cli_codegraph_dir;
 mod cli_command_first_open_sync;
+mod cli_index_dir;
 mod cut_short_callers;
 mod daemon_start_hello;
 mod fake_tool;

@@ -13,7 +13,7 @@ use ::server_host::control::request_project_init;
 use ::shared::unsafe_index_root_reason;
 use ::shared::git::canonical_with_missing_tail;
 use ::shared::PROGRAM_NAME;
-use ::store::location::code_graph_dir_name;
+use ::store::location::index_dir_name;
 use ::store::location::database_path;
 use ::store::location::has_foreign_db_file;
 use ::store::location::has_key_refused_db_file;
@@ -143,7 +143,7 @@ fn print_report(
 /// The "Initialized in" line and the data-folder notice.
 fn print_header(root: &Path, selected_dir: &Path, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     clack_log(ClackLevel::Success, &format!("Initialized in {}", root.display()), g, out)?;
-    if let Some(notice) = init_data_dir_notice(selected_dir, &code_graph_dir_name()) {
+    if let Some(notice) = init_data_dir_notice(selected_dir, &index_dir_name()) {
         clack_log(ClackLevel::Info, &notice, g, out)?;
     }
     Ok(())

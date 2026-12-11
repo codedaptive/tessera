@@ -1,7 +1,7 @@
 //! The fork's `files` body (`codegraph.ts:1975-2090` at `4fdda779`): nothing indexed and nothing matching are info answers (under `--json` nothing matching is the empty `files` list); a
 //! set `--filter` is a path prefix and a set `--pattern` the fork's unanchored glob; `--json` wins over the
 //! format; an unknown format is the tree; a set `--max-depth` is `parseInt`'s; every text answer ends with one blank
-//! line, a `Stale:` line per listed file that differs on disk, and the `Index:` lines (SPEC-codegraph-server rule 53);
+//! line, a `Stale:` line per listed file that differs on disk, and the `Index:` lines (SPEC-ting-server rule 53);
 //! `--json` is one object of the `files` list and the state members. From an unfinished index both carry
 //! `incomplete-index` alone, and from a finished one no completeness (rule 56). The fixtures finish their index job
 //! unless a row says otherwise.

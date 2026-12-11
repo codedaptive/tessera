@@ -6,7 +6,7 @@ use crate::engine::Engine;
 use ::server_core::projects::{open_fake_project, OpenProjects};
 use ::server_core::protocol::{CliCommand, CliCommandAnswer, CliCommandCall, CliCommandRequest, ToolRegistry};
 use ::shared::test_repo::TempDir;
-use ::store::location::{DATABASE_FILENAME, DEFAULT_CODEGRAPH_DIR};
+use ::store::location::{DATABASE_FILENAME, DEFAULT_INDEX_DIR};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -79,7 +79,7 @@ fn session(control: bool) -> (Session, Arc<AtomicUsize>) {
 }
 
 fn reply(session: &Session, params: Value) -> Value {
-    let request = json!({"jsonrpc": "2.0", "id": 9, "method": "codegraph/cliCommand", "params": params});
+    let request = json!({"jsonrpc": "2.0", "id": 9, "method": "ccting/cliCommand", "params": params});
     serde_json::from_str(&session.handle_line(&request.to_string()).unwrap()).unwrap()
 }
 
@@ -100,7 +100,7 @@ mod integration {
         let (refused, calls) = session(false);
         assert_eq!(
             reply(&refused, request("callers", root))["error"],
-            json!({"code": -32600, "message": "codegraph/cliCommand is only for the ccting CLI"})
+            json!({"code": -32600, "message": "ccting/cliCommand is only for the ccting CLI"})
         );
 
         let (control, control_calls) = session(true);
@@ -139,8 +139,8 @@ mod integration {
         let index = TempDir::new("cli-command-walk");
         marker(&index.path);
         let sub = index.path.join("sub");
-        std::fs::create_dir_all(sub.join(DEFAULT_CODEGRAPH_DIR)).unwrap();
-        std::fs::write(sub.join(DEFAULT_CODEGRAPH_DIR).join(DATABASE_FILENAME), "").unwrap();
+        std::fs::create_dir_all(sub.join(DEFAULT_INDEX_DIR)).unwrap();
+        std::fs::write(sub.join(DEFAULT_INDEX_DIR).join(DATABASE_FILENAME), "").unwrap();
         let (root, sub_path) = (index.path.to_str().unwrap(), sub.to_str().unwrap());
         let (control, _) = session(true);
         let not_initialized = json!({"code": -32602, "message": format!("Ting not initialized in {sub_path}"),

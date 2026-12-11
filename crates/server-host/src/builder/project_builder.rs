@@ -5,7 +5,7 @@ use std::path::Path;
 use std::time::Duration;
 
 /// The server's side of the index builder: the builder does every index write and the server is its only
-/// client (docs/SPEC-codegraph-server-2026-10-30.md item 9). An engine asks it to `ensure` when a call's index
+/// client (docs/SPEC-ting-server.md item 9). An engine asks it to `ensure` when a call's index
 /// is not already open and held, or may need a seed or rebuild. A tool asks it to `sync` a root or `sync_paths`
 /// named paths of one through the session's fresh-sync handle. A CLI's request routed through the server asks the
 /// folder forms (`ensure_in`, `freshness_in`, `sync_in`, `sync_paths_in`, `seed_in`) in the request's folder key, a

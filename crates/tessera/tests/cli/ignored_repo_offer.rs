@@ -47,7 +47,6 @@ fn init(server: &Server, root: &Path) -> Output {
 /// Runs the binary with `args` and `root`, stdin not a terminal, and checks it exits 0.
 fn init_with(server: &Server, root: &Path, args: &[&str]) -> Output {
     let output = server.command(root)
-        .env_remove("CODEGRAPH_DIR")
         .env_remove("CCTING_DIR")
         .env("CCTING_ASCII", "1")
         .env("NO_COLOR", "1")
@@ -103,7 +102,6 @@ fn zit_index_that_indexed_nodes_prints_no_offer() {
     let server = Server::outside_root();
     init(&server, &root);
     let output = server.command(&root)
-        .env_remove("CODEGRAPH_DIR")
         .env_remove("CCTING_DIR")
         .env("CCTING_ASCII", "1")
         .env("NO_COLOR", "1")
@@ -125,7 +123,6 @@ fn zit_quiet_index_prints_nothing_for_the_offer() {
     let server = Server::outside_root();
     init(&server, &root);
     let output = server.command(&root)
-        .env_remove("CODEGRAPH_DIR")
         .env_remove("CCTING_DIR")
         .env("CCTING_ASCII", "1")
         .env("NO_COLOR", "1")

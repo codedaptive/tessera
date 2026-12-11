@@ -1,4 +1,4 @@
-//! The end of a graph command's text answer: its completeness, stale and index lines (SPEC-codegraph-server rules 45
+//! The end of a graph command's text answer: its completeness, stale and index lines (SPEC-ting-server rules 45
 //! and 53).
 
 use std::io::{self, Write};

@@ -1,7 +1,7 @@
 //! Classifying a writer record against a caller-selected index identity.
 
 use super::{read_index_identity_at_database, IndexIdentity, WriterLockInfo};
-use ::store::location::{code_graph_dir_in, database_path_in};
+use ::store::location::{database_path_in, index_dir_in};
 use crate::lockfile::is_process_alive;
 use crate::lockfile::process_start_time;
 #[cfg(unix)]
@@ -60,7 +60,7 @@ pub(crate) fn is_foreign_lock_record_with_identity(
 fn recorded_root_matches(root: &Path, folder: Option<&str>, current: &IndexIdentity) -> bool {
     read_index_identity_at_database(&database_path_in(root, folder))
         .is_some_and(|recorded| recorded.db_id == current.db_id)
-        || dir_identity(&code_graph_dir_in(root, folder)).is_some_and(|id| id == current.dir_id)
+        || dir_identity(&index_dir_in(root, folder)).is_some_and(|id| id == current.dir_id)
 }
 
 /// The `dev:ino` of `path`, None when it cannot be stat'd.

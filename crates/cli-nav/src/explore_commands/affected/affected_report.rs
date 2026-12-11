@@ -1,6 +1,6 @@
 //! `affected_report`: the affected command's work once the changed files are known: the no-files notice, the
 //! `--filter` compile, then the walk, its completeness and the report, read in one state of the index
-//! (`codegraph.ts:3053-3145` at `4fdda779`; SPEC-codegraph-server rules 45 to 49, 53 and 54).
+//! (`codegraph.ts:3053-3145` at `4fdda779`; SPEC-ting-server rules 45 to 49, 53 and 54).
 
 use super::affected_completeness::affected_completeness;
 use super::affected_filter_matcher::affected_filter_matcher;
@@ -68,7 +68,7 @@ pub(super) fn affected_report(
 
 /// Reads the walk of `changed`'s dependents to `--depth` (`parseInt` of it, `"5"` when absent or empty), its
 /// completeness and the records of the files it used, all in one state of the index (`IndexedProject::read_state`;
-/// SPEC-codegraph-server rule 54); after the read adds the state's reasons and the used files that differ on disk
+/// SPEC-ting-server rule 54); after the read adds the state's reasons and the used files that differ on disk
 /// (`stale_files`, `Completeness::add_state`) and prints the report (`print_affected`: under
 /// `--quiet` its entries on `out` and its other lines on `err`). A read that failed over an overlay layer not caught
 /// up over its base's new revision answers the guidance naming that layer, with the `not-run` completeness affected

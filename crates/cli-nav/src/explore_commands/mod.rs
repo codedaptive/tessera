@@ -1,5 +1,5 @@
 //! The fork's `explore`, `context` and `affected` commands, all answered by the machine server: `explore` sends
-//! the `explore` tool call; `context` and `affected` send `codegraph/cliCommand`, which the server answers
+//! the `explore` tool call; `context` and `affected` send `ccting/cliCommand`, which the server answers
 //! with the tools lane's public APIs (`ContextCliCommand`, `AffectedCliCommand`).
 
 mod affected;

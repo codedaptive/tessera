@@ -1,5 +1,5 @@
 //! `answer_stale_layer`: a navigation command's answer when its one-state read failed over an index layer not yet
-//! caught up over its base's new revision (SPEC-codegraph-server rules 11 and 53).
+//! caught up over its base's new revision (SPEC-ting-server rules 11 and 53).
 //! No sibling test: it needs a real overlay whose base has moved, which no unit test has.
 //! `stale_layer_read`'s tools integration test `zit_stale_pin_answers_guidance`
 //! (crates/tessera/tests/tools/tool_support_open_indexed_project_over.rs) proves the guidance text this writes, and

@@ -1,5 +1,5 @@
 //! The state members a graph answer's JSON ends with: `completeness` only when given, `indexState`,
-//! and `staleFiles` only when some used file is stale (SPEC-codegraph-server rules 45 and 53).
+//! and `staleFiles` only when some used file is stale (SPEC-ting-server rules 45 and 53).
 
 use super::state_members;
 use ::store::{IndexCompletion, LayerId, LayerState};

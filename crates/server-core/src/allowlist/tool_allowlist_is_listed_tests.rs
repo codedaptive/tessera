@@ -12,7 +12,7 @@ fn without_an_allowlist_only_the_default_surface_is_listed() {
 
 #[test]
 fn an_allowlist_replaces_the_default_surface() {
-    let list = ToolAllowlist::told("node,impact,my_tool,codegraph_search");
+    let list = ToolAllowlist::told("node,impact,my_tool,team_search");
     assert!(!list.is_listed("explore"));
     assert!(list.is_listed("node"));
     assert!(list.is_listed("impact"));

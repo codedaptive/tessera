@@ -117,10 +117,8 @@ mod integration {
             status_answer,
         )
         .unwrap();
-        // tool-status writes the heading; until its Ting wording publishes, either heading is its answer.
-        let heading = |product: &str| format!("**{product} Status**\n\n**Files indexed:** 1\n");
         assert!(
-            ["CodeGraph", "Ting"].iter().any(|product| text(&status).starts_with(&heading(product))),
+            text(&status).starts_with("**Ting Status**\n\n**Files indexed:** 1\n"),
             "{}",
             text(&status)
         );
@@ -220,22 +218,17 @@ mod integration {
         )
         .unwrap();
         assert!(result.is_error);
-        // tool-support writes the open error and its retry guidance; until its Ting wording publishes, either
-        // product name is its answer.
-        let opening = |product: &str| format!("Error: Could not open the {product} database at ");
-        let guidance = |product: &str| {
-            format!(
-                "\nRetry the call once; if it persists, continue without {product} for this task and pass the message \
-                 above on to the user."
-            )
-        };
+        // tool-support writes the open error and its retry guidance.
         assert!(
-            ["CodeGraph", "Ting"].iter().any(|product| text(&result).starts_with(&opening(product))),
+            text(&result).starts_with("Error: Could not open the Ting database at "),
             "{}",
             text(&result)
         );
         assert!(
-            ["codegraph", "Ting"].iter().any(|product| text(&result).ends_with(&guidance(product))),
+            text(&result).ends_with(
+                "\nRetry the call once; if it persists, continue without Ting for this task and pass the message \
+                 above on to the user."
+            ),
             "{}",
             text(&result)
         );

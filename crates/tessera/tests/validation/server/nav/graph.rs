@@ -3,7 +3,7 @@
 //! flag value gives the fork's answer. Node ids and edges come from the owners (`lookup`, `GraphTraverser`) for the
 //! same index; the text around them is the fork's, written out, except the unlinked-callers note of the `callers`
 //! text answer, which is the MCP callers answer's, the empty-answer lines of `callers` and `callees` (rule 47) and the
-//! edge-confidence line in the `impact` help (rule 51). SPEC-codegraph-server rules 45, 49 and 53 add lines and fields to
+//! edge-confidence line in the `impact` help (rule 51). SPEC-ting-server rules 45, 49 and 53 add lines and fields to
 //! the `callers` and `impact` answers and change no entry: each answer is checked to carry them in their shape
 //! (`end_block`, `fork_json`), and the rest is compared with the fork's.
 
@@ -233,7 +233,7 @@ fn assert_text(p: &Project, command: &str, symbol: &str, args: &[&str], fork: &s
     assert_eq!(r, answered(command, fork, &r), "{command} {symbol} {args:?}");
 }
 
-// ---- what SPEC-codegraph-server rules 45, 49 and 53 add to the fork's answers ----
+// ---- what SPEC-ting-server rules 45, 49 and 53 add to the fork's answers ----
 
 /// The end block after the last blank line (rules 45 and 53): completeness for callers and
 /// impact, none for callees, followed by stale lines and one or more uncolored index lines.

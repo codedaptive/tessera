@@ -92,7 +92,7 @@ fn print_connections(
         writeln!(out, "{}", c.paint(c.dim, &description))?;
     }
     if total == 0 {
-        // An empty list names where it looked, never what exists (SPEC-codegraph-server rule 47).
+        // An empty list names where it looked, never what exists (SPEC-ting-server rule 47).
         let command = answer.command;
         if ambiguous {
             writeln!(out, "{}", c.paint(c.dim, &format!("  (no {command} found in the index)")))?;

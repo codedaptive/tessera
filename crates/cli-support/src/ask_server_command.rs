@@ -14,7 +14,7 @@ use std::io::Write;
 /// starts the server, sent with its `folder` set to the data folder `env` names (`cli_data_folder`, rule 39) whatever
 /// `request` carried; the answer's `stdout` is written to `out` and its `stderr` to `err`, as they are. Ok is the
 /// answer's exit code. Err is `NotInitialized` when the server finds no initialized index in that folder for the
-/// request's start, else `Failed` with the sentence the command prints before it exits 1: the bad state dir value
+/// request's start (and no first build in progress: that is Ok, the building note on `out`), else `Failed` with the sentence the command prints before it exits 1: the bad state dir value
 /// (server spec rule 43), why the server could not be reached, started or asked (rule 44), or why a write failed.
 pub fn ask_server_command(
     env: &dyn Fn(&str) -> Option<String>,

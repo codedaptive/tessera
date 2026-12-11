@@ -16,11 +16,11 @@ impl Session {
     /// session has no default project), so `rootUri` and the like are ignored; the probes some clients send on
     /// connect (`resources/list`, `resources/templates/list`, `prompts/list`) get empty lists rather than a
     /// method-not-found error their logs would show as a failure. A `tools/call` is guarded by the session's own
-    /// anchor and never carries a CLI index root. `codegraph/releaseProject` (`release_project`),
-    /// `codegraph/indexWrite` (`index_write`, a CLI's sync, seed, init, index or uninit routed to the builder),
-    /// `codegraph/projectRegister` (`project_register`, a CLI's `project register` routed to the builder),
-    /// `codegraph/cliToolCall` (`cli_tool_call`, a CLI command's tool call carrying the index root it picked) and
-    /// `codegraph/cliCommand` (`cli_command`, a CLI-only command the server answers with its output and exit code)
+    /// anchor and never carries a CLI index root. `ccting/releaseProject` (`release_project`),
+    /// `ccting/indexWrite` (`index_write`, a CLI's sync, seed, init, index or uninit routed to the builder),
+    /// `ccting/projectRegister` (`project_register`, a CLI's `project register` routed to the builder),
+    /// `ccting/cliToolCall` (`cli_tool_call`, a CLI command's tool call carrying the index root it picked) and
+    /// `ccting/cliCommand` (`cli_command`, a CLI-only command the server answers with its output and exit code)
     /// are the server's own control requests, not MCP tool calls, and never in `tools/list`; the last four are
     /// answered only on the CLI's control connection. An error of the last four that has a name carries it in
     /// `data.errorName`. Only `index_write` is handed `events`, the sink for the notification lines it sends ahead
@@ -52,23 +52,23 @@ impl Session {
                 Ok(result) => result,
                 Err((code, message)) => return Some(error_reply(id, code, &message)),
             },
-            "codegraph/cliToolCall" => match self.cli_tool_call(params) {
+            "ccting/cliToolCall" => match self.cli_tool_call(params) {
                 Ok(result) => result,
                 Err(error) => return Some(named_error_reply(id, error)),
             },
-            "codegraph/cliCommand" => match self.cli_command(params) {
+            "ccting/cliCommand" => match self.cli_command(params) {
                 Ok(result) => result,
                 Err(error) => return Some(named_error_reply(id, error)),
             },
-            "codegraph/releaseProject" => match self.release_project(params) {
+            "ccting/releaseProject" => match self.release_project(params) {
                 Ok(result) => result,
                 Err((code, message)) => return Some(error_reply(id, code, &message)),
             },
-            "codegraph/indexWrite" => match self.index_write(params, events) {
+            "ccting/indexWrite" => match self.index_write(params, events) {
                 Ok(result) => result,
                 Err(error) => return Some(named_error_reply(id, error)),
             },
-            "codegraph/projectRegister" => match self.project_register(params) {
+            "ccting/projectRegister" => match self.project_register(params) {
                 Ok(result) => result,
                 Err(error) => return Some(named_error_reply(id, error)),
             },

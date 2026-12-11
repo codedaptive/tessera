@@ -21,7 +21,7 @@ use std::io::Write;
 
 /// Lists indexed records with the fork's info glyphs and text formatting
 /// (`codegraph.ts:1979-2087` at `4fdda779`), distinct from the MCP tool's output. The records and the listing are read
-/// in one state of the index (`IndexedProject::read_state`; SPEC-codegraph-server rule 54). A set `--filter` that
+/// in one state of the index (`IndexedProject::read_state`; SPEC-ting-server rule 54). A set `--filter` that
 /// matches nothing and lies outside the partial folder answers `outside_folder_text` in place of the no-match line.
 /// Every answer ends with the state it was read from (`write_answer`). A read that never settled is `unsettled_text`
 /// (`unsettled_json` under `--json`). Every answer from a partial folder is followed by `PARTIAL_INDEX_SIGN`: on
@@ -89,7 +89,7 @@ fn listed_files(
     ))
 }
 
-/// Writes the answer on `out`, ending with the state members of `states` (`state_members`, SPEC-codegraph-server
+/// Writes the answer on `out`, ending with the state members of `states` (`state_members`, SPEC-ting-server
 /// rules 53 and 56): `completeness` holding `incomplete-index` alone from an unfinished or unrecorded index
 /// (`state_completeness`), the listed files that differ on disk (`stale_files`) and the index state. Nothing
 /// indexed, and a `--filter` outside the partial folder, are guidance (`guidance_answer`); so is nothing matching in

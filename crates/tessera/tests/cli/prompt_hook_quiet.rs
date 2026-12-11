@@ -80,7 +80,7 @@ fn zit_prompt_hook_relative_state_dir_is_quiet() {
     let output = hook(server.command(project.root()), project.root());
     assert!(String::from_utf8_lossy(&output.stdout).starts_with("<ccting_context"), "{output:?}");
     let mut command = server.command(project.root());
-    command.env("CODEGRAPH_STATE_DIR", "relative/state").env("CCTING_STATE_DIR", "relative/state");
+    command.env("CCTING_STATE_DIR", "relative/state");
     let output = hook(command, project.root());
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     assert_eq!(output.stdout, b"", "{output:?}");

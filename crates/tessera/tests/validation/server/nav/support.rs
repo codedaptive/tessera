@@ -139,7 +139,6 @@ impl Drop for ServerStop {
                 .args(["daemon", "--stop"])
                 .current_dir(std::env::temp_dir())
                 .stdin(Stdio::null())
-                .env("CODEGRAPH_STATE_DIR", &self.0)
                 .env("CCTING_STATE_DIR", &self.0)
                 .output();
         }
@@ -172,7 +171,7 @@ pub fn masked(outcome: Outcome) -> Outcome {
     Outcome { out, ..outcome }
 }
 
-/// `answer` as a text answer of `files` or `query` ends on a fresh index (SPEC-codegraph-server rule 53): without
+/// `answer` as a text answer of `files` or `query` ends on a fresh index (SPEC-ting-server rule 53): without
 /// its trailing newlines, one blank line, then the one layer's `Index:` line, masked as `masked` masks it.
 pub fn with_state(answer: &str) -> String {
     format!("{}\n\nIndex: [state]\n", answer.trim_end_matches('\n'))
@@ -187,16 +186,13 @@ pub fn ccting(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> 
         .args(args)
         .current_dir(cwd)
         .stdin(Stdio::null())
-        .env("CODEGRAPH_STATE_DIR", state)
         .env("CCTING_STATE_DIR", state)
         .env_remove("CCTING_NO_DAEMON")
         .env("CCTING_NO_WATCHDOG", "1")
         .env("CCTING_PPID_POLL_MS", "0")
-        .env("CODEGRAPH_NO_WATCH", "1")
         .env("CCTING_NO_WATCH", "1")
         .env("CCTING_UNICODE", "1")
         .env_remove("CCTING_ASCII")
-        .env_remove("CODEGRAPH_DIR")
         .env_remove("CCTING_DIR")
         .env_remove("NO_COLOR")
         .env_remove("FORCE_COLOR")

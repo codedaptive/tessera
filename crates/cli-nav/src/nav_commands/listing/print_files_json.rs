@@ -1,5 +1,5 @@
 //! CLI file JSON: one object whose `files` entries keep the fork's field order (path, isTest, language, nodeCount,
-//! size, errors) and optional error fields, followed by the answer's state members (SPEC-codegraph-server rules 53 and 56).
+//! size, errors) and optional error fields, followed by the answer's state members (SPEC-ting-server rules 53 and 56).
 
 use ::shared::FileRecord;
 use ::shared::is_test_path;

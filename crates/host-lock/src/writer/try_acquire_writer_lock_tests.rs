@@ -1,5 +1,5 @@
 use super::test_project::project;
-use ::store::location::DEFAULT_CODEGRAPH_DIR;
+use ::store::location::DEFAULT_INDEX_DIR;
 use super::{try_acquire_writer_lock, WriterAcquire, WriterLockInfo, WRITER_LOCK_FILE};
 use ::shared::test_pids::dead_pid;
 
@@ -22,7 +22,7 @@ fn rit_takes_a_free_slot_and_retakes_its_own() {
 #[test]
 fn rit_a_live_holder_keeps_it_and_a_dead_or_reused_one_loses_it() {
     let (_tmp, root) = project("acquire-held", "p");
-    let pid_file = root.join(DEFAULT_CODEGRAPH_DIR).join("writer.pid");
+    let pid_file = root.join(DEFAULT_INDEX_DIR).join("writer.pid");
     let held = WriterLockInfo {
         pid: 1,
         mode: "builder".into(),

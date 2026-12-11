@@ -1,5 +1,5 @@
 //! Text formatting of cycle groups, including the twelve-file display limit, ending with their completeness, stale
-//! and index lines (SPEC-codegraph-server rules 53 and 56).
+//! and index lines (SPEC-ting-server rules 53 and 56).
 
 use super::print_cycles_text;
 use ::cli_support::UNICODE_GLYPHS;

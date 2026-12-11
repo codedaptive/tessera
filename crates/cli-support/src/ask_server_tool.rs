@@ -16,7 +16,8 @@ use std::path::{Path, PathBuf};
 /// `start`, and the index root the server answered from: the state dir from `env` (`command_state_dir`, which
 /// also writes the ignored-`CCTING_NO_DAEMON` line on `err`), then `call_tool` with the data folder `env` names
 /// (`cli_data_folder`, rule 39), which reaches or starts the server. Err is `NotInitialized` when the server finds
-/// no initialized index in that folder at or above `start` (or the command's start uncovered by it), else
+/// no initialized index in that folder at or above `start` (or the command's start uncovered by it) and no first
+/// build in progress there (that is Ok, the building note), else
 /// `Failed` with the sentence the command prints before it exits 1: the bad state dir value (server spec rule 43),
 /// why the server could not be reached, started or asked (rule 44), or the server's message on why it could not
 /// open the index, with its `Error: ` prefix and its MCP retry guidance removed (`open_failure_reason`, rule 39).
