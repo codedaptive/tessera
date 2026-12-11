@@ -14,8 +14,9 @@ impl SymbolLookupHost for StoreLookupHost {
         self.graph.nodes_by_name(name)
     }
 
-    /// The fork's `cg.searchNodes(query, { limit })` with the project's settings, nodes only. A lock poisoned by a
-    /// panic in another search is still used: the catalog and reader are brought up to date by the next search.
+    /// The fork's `cg.searchNodes(query, { limit })` with the project's settings, nodes only, reading the sidecar only
+    /// while it is current for the graph's store (`SearchReader::open_current`). A lock poisoned by a panic in another
+    /// search is still used: the catalog and reader are brought up to date by the next search.
     fn search_nodes(&self, query: &str, limit: usize) -> Vec<Node> {
         let mut state = match self.search.lock() {
             Ok(state) => state,
@@ -23,7 +24,7 @@ impl SymbolLookupHost for StoreLookupHost {
         };
         let (catalog, reader) = &mut *state;
         if reader.is_none() {
-            match SearchReader::open(&self.db_path) {
+            match SearchReader::open_current(&self.db_path, &self.graph.store) {
                 Ok(opened) => *reader = opened,
                 Err(err) => self.keep_error(err),
             }

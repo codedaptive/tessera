@@ -21,7 +21,8 @@ use super::index_stat::IndexStat;
 /// stack, answering the merged view, and search reads the sidecar of the bottom index of the stack with the ids of the
 /// nodes the layers hold over it (`layer_ids`) offered beside its hits.
 ///
-/// No sidecar (none written yet, a format this Tessera cannot read, no corpus yet) is the fork with FTS5 unavailable:
+/// No sidecar (none written yet, a format this Tessera cannot read, no corpus yet, or one whose stamp is not the
+/// store's `Store::content_revision` under the content-revision basis marker) is the fork with FTS5 unavailable:
 /// search answers by LIKE and fuzzy only. `search` tries to open one again on each use while there is none.
 pub struct IndexedProject {
     /// The canonical root the project was opened for.
@@ -38,7 +39,7 @@ pub struct IndexedProject {
     pub(super) base: Option<Store>,
     /// The last `layer_ids` answer with the merged store's revision it was read at; `None` until the first.
     pub(super) layer_ids: Mutex<Option<(u64, Arc<Vec<String>>)>>,
-    /// The search sidecar's reader; `None` while there is none to read.
+    /// The search sidecar's reader; `None` while there is no current one to read.
     pub(super) search: Mutex<Option<SearchReader>>,
     /// The store's node catalog the node search reads (`search_nodes`), loaded on the first search and reloaded when
     /// the store's revision moves. Locked after `search` whenever both are held.

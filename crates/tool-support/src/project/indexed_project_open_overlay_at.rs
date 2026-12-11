@@ -18,7 +18,8 @@ use super::stat_index::stat_index;
 impl IndexedProject {
     /// Open, for reading, the overlay at `overlay_root` over its base stack `bases`, top first, as `open_overlay`
     /// describes, with each layer's database at `db_of(canonical layer root)`: the overlay's own, every base's, and
-    /// the bottom index's, whose sidecar search reads. An empty `bases` opens `overlay_root` as a plain index at
+    /// the bottom index's, whose sidecar search reads when it is current for the bottom index's own store (never the
+    /// overlay handle, whose content revision is the overlay's own counter). An empty `bases` opens `overlay_root` as a plain index at
     /// `db_of(canonical overlay_root)` (`open_at`). A layer with no index at its `db_of` path is refused as no index.
     pub(super) fn open_overlay_at(
         overlay_root: &Path,
@@ -38,7 +39,9 @@ impl IndexedProject {
         let graph = StoreGraph::from_store(layered.into_store());
         let base = Store::open_reader(&search_path)
             .map_err(|err| database_open_error(&search_path, err))?;
-        let search = SearchReader::open(&search_path).ok().flatten();
+        let search = SearchReader::open_current(&search_path, &base)
+            .ok()
+            .flatten();
         let search_options = SearchOptions {
             project_name_tokens: Some(derive_project_name_tokens(&root)),
             ..SearchOptions::default()

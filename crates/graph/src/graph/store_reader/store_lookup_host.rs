@@ -13,8 +13,8 @@ use super::store_graph::StoreGraph;
 /// the store's catalog and the search sidecar beside the index). Opened with `StoreLookupHost::open`.
 ///
 /// The search keeps its catalog and its sidecar reader between calls, behind a lock, since `SymbolLookupHost` reads
-/// through `&self` and both are brought up to date by each search. No sidecar (none written yet, or it was
-/// discarded) is the fork with FTS5 unavailable: LIKE and fuzzy only; each search tries to open one again, which
+/// through `&self` and both are brought up to date by each search. No sidecar (none written yet, it was discarded,
+/// or its stamp is not the store's `Store::content_revision`) is the fork with FTS5 unavailable: LIKE and fuzzy only; each search tries to open one again, which
 /// costs a file check while there is no file, and an open while the file has no corpus yet.
 ///
 /// **Errors.** Nothing panics. A sidecar that fails to open is kept as an error and the search goes on without it
