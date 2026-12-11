@@ -17,7 +17,8 @@ use crate::database::layered::FileReads;
 /// base's count, less the base's own count at the shadowed paths (tombstones and stat paths included) by the same
 /// per-file rule (`FailedParseCountAt`), plus the overlay's count; `no_extractor_count`, `fallback_only_count` and
 /// their by-extension maps are built the same way, a map key by key (`subtract_extension_counts`). The subtraction is
-/// exact because whether a row counts, and under which key, depends on that row alone.
+/// exact because whether a row counts, and under which key, depends on that row alone. `size_exceeded_paths` is the
+/// base's paths that the shadow does not hide, plus the overlay's, the same path rule `merged_files` uses.
 impl FileReads for LayeredStore {
     fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> {
         let shadow = self.shadowed_reads()?;
@@ -93,6 +94,16 @@ impl FileReads for LayeredStore {
         subtract_extension_counts(&mut counts, self.base.fallback_only_counts_by_extension_at(&shadowed)?);
         merge_extension_counts(&mut counts, self.overlay.fallback_only_counts_by_extension()?);
         Ok(counts)
+    }
+
+    fn size_exceeded_paths(&self) -> Result<Vec<String>, StoreError> {
+        let shadow = self.shadowed_reads()?;
+        let mut paths: Vec<_> =
+            self.base.size_exceeded_paths()?.into_iter().filter(|path| !shadow.hides_path(path)).collect();
+        paths.extend(self.overlay.size_exceeded_paths()?);
+        paths.sort();
+        paths.dedup();
+        Ok(paths)
     }
 }
 

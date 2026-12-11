@@ -15,7 +15,8 @@ use crate::database::base::store_error::StoreError;
 
 /// The per-path parts of a layer's `failed_parse_count`, `no_extractor_count`, `fallback_only_count` and the last
 /// two's by-extension maps, each by the same per-file rule as its whole, so a layer above can take away what it
-/// shadows exactly as the base counted it.
+/// shadows exactly as the base counted it. `FileReads::size_exceeded_paths` has no `_at` part: it lists paths, so the
+/// layer above filters the base's by `ShadowedReads::hides_path`.
 pub trait FailedParseCountAt {
     /// Of the files rows the layer shows at `paths`, how many its `failed_parse_count` counts. Repeated paths count
     /// once; a path with no row counts nothing.

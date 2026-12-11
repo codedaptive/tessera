@@ -1,6 +1,7 @@
 //! Counts of rows, of node and edge kinds, of file languages, of parsed files per language, of files whose symbols
 //! are missing (failed to parse), of files stored with no symbols because no extractor reads them, and of files read
-//! only by the fallback walker; the last two also by extension.
+//! only by the fallback walker; the last two also by extension. Also the paths of files stored with no symbols
+//! because they are over the size limit.
 
 pub(super) mod counts;
 pub(super) mod edge_kind_counts;
@@ -13,6 +14,7 @@ pub(super) mod file_language_counts;
 pub(super) mod graph_counts;
 pub(super) mod is_fallback_only;
 pub(super) mod is_no_extractor;
+pub(super) mod is_size_exceeded;
 pub(super) mod merge_extension_counts;
 pub(super) mod missing_symbols_count;
 pub(super) mod no_extractor_count;
@@ -20,6 +22,7 @@ pub(super) mod no_extractor_counts_by_extension;
 pub(super) mod no_extractor_rows;
 pub(super) mod node_kind_counts;
 pub(super) mod parsed_file_counts;
+pub(super) mod size_exceeded_paths;
 pub(super) mod tally_by_extension;
 pub(super) mod value_counts;
 pub use graph_counts::GraphCounts;
@@ -45,6 +48,10 @@ mod file_language_counts_tests;
 mod is_fallback_only_tests;
 #[cfg(test)]
 mod is_no_extractor_tests;
+#[cfg(test)]
+mod is_size_exceeded_tests;
+#[cfg(test)]
+mod size_exceeded_paths_tests;
 #[cfg(test)]
 mod missing_symbols_count_tests;
 #[cfg(test)]

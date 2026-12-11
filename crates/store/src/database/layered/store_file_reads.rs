@@ -50,4 +50,8 @@ impl FileReads for Store {
     fn fallback_only_counts_by_extension(&self) -> Result<BTreeMap<String, usize>, StoreError> {
         Store::fallback_only_counts_by_extension(self)
     }
+
+    fn size_exceeded_paths(&self) -> Result<Vec<String>, StoreError> {
+        Store::size_exceeded_paths(self)
+    }
 }
