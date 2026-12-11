@@ -9,24 +9,29 @@ user wants it, verify it, and leave the user knowing what changed. Use this docu
 
 ## Status you must carry into every answer
 
-Coding agents waste most of their effort finding their way around code. Ting has already read the code: ask it
-where a symbol is defined, what calls it or what a change would reach, and it answers in one call, with the source
-and the call paths, from an index it keeps current. It runs one server per machine, not one per agent: every agent,
-project and git worktree talks to it over MCP on HTTP. Ting is **released**, version `0.2.0`, for macOS, Linux and
-Windows.
+Ting indexes a project's symbols by name, with the calls, imports and inheritance between them, and keeps the
+index current. It answers in one call: callers, callees, impact, a symbol's source, or `explore` by names or a
+question. It matches names and indexed code words, not meaning. It runs one HTTP server per machine, not one per
+agent: every agent, project and git worktree reaches it over MCP, and the stdio relay is only for clients that need
+it (Cursor, clients that cannot take a URL, and Windows in 0.2.0). Ting is **released**, version `0.2.0`, for
+macOS, Linux and Windows; its tests and measurements run on macOS on Apple Silicon.
 
 Its own results, the case the README makes in "Why try it":
 
-- **One call answers.** `explore` returns the source of the relevant symbols and the call paths between them.
+- **One call answers.** `explore` takes names or a question and returns the matching symbols' source, what depends
+  on them, and the call path among the names when three or more of them form a call chain.
 - **Fresh.** A background builder keeps the index in sync; `fresh: true` on a tool call, or
   `ccting checkpoint --fresh`, waits until it matches the working tree, and every answer ends with an `Index:` line.
 - **New worktrees start indexed.** `ccting project seed` copies a sibling worktree's index instead of rebuilding.
-- **Gaps are marked.** Every answer says `Complete.` or `May be missing edges:` with the reason.
+- **Gaps are marked.** Every callers, impact, orphans, affected, references, reachable and orphaned-by answer says
+  `Complete.` or `May be missing edges:` with the reason.
 - **Fast.** A cold index of mootx01-ce (2,852 files, commit `4e076e80`) in 35.1 s and 32.5 s, peak memory 1.89 GB
   and 1.75 GB, two runs on one Apple Silicon Mac ([`docs/SCORECARD.md`](docs/SCORECARD.md#speed)); sharkdp/fd
-  (30 files, 732 nodes, 2,478 edges) in 1.6 s, one run.
-- **Checked.** 68 core answers compared with CodeGraph, 0 different, 3 known differences, 25 more reported but not
-  judged because their output text is not compared ([`docs/SCORECARD.md`](docs/SCORECARD.md#parity)); on 12
+  v10.5.2 (30 files) in 0.33 s, the median of 10 runs.
+- **Checked.** 68 core answers compared with the CodeGraph fork on mootx01-ce: 0 differ, 3 are known differences and 25 are
+  reported but not judged because their output text is not compared; the 3 are the `files` listing of QueueKit in
+  its flat, grouped and JSON forms, where a kernel difference gives Ting only the first enum member of a Swift
+  `case a, b` (87 symbols in `Job.swift`, the fork 100) ([`docs/SCORECARD.md`](docs/SCORECARD.md#parity)); on 12
   hand-labelled repos it names the reason an answer may be incomplete in 56 of 56 cases
   ([`docs/SCORECARD.md`](docs/SCORECARD.md#correct-answers)). The CodeGraph compared is CodeGraph 1.6.2-sm.12,
   Codedaptive's own fork of CodeGraph, not the upstream release.
@@ -47,8 +52,9 @@ The path that works, the same one the README and `llms.txt` give:
   signature; or a release zip by hand, which the user checks against `checksums.txt`. Building this repository is
   the second way.
 - Once installed, `ccting install` sets the binary up for the user without root: it writes each AI client's MCP
-  entry over HTTP to the one server on the machine, and registers a login service that keeps that server running
-  (on Windows in 0.2.0 it writes the stdio entry and registers no service). `ccting uninstall` removes exactly what
+  entry (HTTP to the one server on the machine for Claude Code and Codex, the stdio relay for Cursor), and registers
+  a login service that keeps that server running (on Windows in 0.2.0 every entry is the stdio relay and no service
+  is registered). `ccting uninstall` removes exactly what
   it placed, the login service included ([`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md); options in the
   README). It edits the user's AI client configuration, so run it only with the user's approval.
 - Every dependency is public; the build fetches Moot's Kits and `ccvcslib` by git tag (see [Install or build](#2-install-or-build)).
@@ -79,16 +85,18 @@ When a document and the code disagree, the code is right. The fastest checks are
 
 Use this when the user asks what Ting is:
 
-Coding agents waste most of their effort finding their way around code: searching text, opening file after file,
-and guessing at what calls what. Ting has already read the code. It keeps an index of the symbols and of the calls,
-imports and inheritance between them, and keeps it current as the code changes. Ask it where something is defined,
-what calls it, what a change would reach or which tests cover a file, and it answers in one call, with the source
-and the call paths. It ships as one binary, and it only reads: it never edits code.
+Coding agents spend much of their effort finding their way around code: searching text, opening file after file,
+and guessing at what calls what. Ting keeps an index of a project's symbols, by name, and of the calls, imports and
+inheritance between them, and keeps it current as the code changes. Ask it where something is defined, what calls
+it, what it calls, what a change would reach or which test files reach a file, and it answers in one call; `explore`
+takes names or a question and returns the matching symbols' source. It ships as one binary, and it only reads: it
+never edits code.
 
 The short version:
 
 - One binary, `ccting`.
-- One server per machine, not one per agent: every agent, project and git worktree talks to it over MCP on HTTP.
+- One HTTP server per machine, not one per agent: every agent, project and git worktree reaches it over MCP; the
+  stdio relay is only for clients that need it.
 - One index per project, in the project's `.ccting/` folder.
 - An MCP server named `ccting`, whose tools a client shows as `mcp__ccting__explore` and the rest.
 - Runs locally. No account, no hosted service.
@@ -97,7 +105,7 @@ The short version:
 
 | The work | Ting's part |
 |---|---|
-| Understand how an area works before changing it | `mcp__ccting__explore` returns the source of the relevant symbols and the call paths between them in one call |
+| Understand how an area works before changing it | `mcp__ccting__explore` returns the source of the matching symbols and what depends on them in one call, with the call path when three or more of the names form a chain |
 | Find every caller of a function before changing its signature | `mcp__ccting__callers`, `ccting callers` |
 | Judge how far a change reaches | `mcp__ccting__impact`, `ccting impact`; for a diff, `ccting blast --base <ref>` |
 | Pick the tests to run for changed files | `ccting affected <files...>` |
@@ -116,7 +124,10 @@ question spans files.
 
 Ting against CodeGraph, from [`docs/SCORECARD.md`](docs/SCORECARD.md). The CodeGraph measured is CodeGraph
 1.6.2-sm.12, Codedaptive's own fork of CodeGraph (codedaptive/codegraph, commit `4fdda779`), not the upstream
-release. The speed rows are mootx01-ce at commit `4e076e80`, release builds, two runs each, on one Apple Silicon Mac.
+release; upstream CodeGraph 1.6.7 (`1dd70eb2`) is in the 80-session and small-repository rows. The speed rows are
+mootx01-ce ([codedaptive/mootx01-ce](https://github.com/codedaptive/mootx01-ce)) at commit `4e076e80`, release
+builds, two runs each, on one Apple Silicon Mac. Ting was measured at commit `7a685228` for speed, at `4ebb4ff4`
+(0.1.0) for parity and correct answers, and as 0.2.0 for the 80-session and small-repository rows.
 
 | | Ting | CodeGraph |
 |---|---|---|
@@ -124,7 +135,7 @@ release. The speed rows are mootx01-ce at commit `4e076e80`, release builds, two
 | Peak memory, the same two runs | 1.89 GB, 1.75 GB | 2.49 GB, 2.28 GB |
 | 80 sessions on mootx01-ce, one run each: Node processes, peak memory in all | 0, 4.1 GB | fork 160, 16.1 GB; upstream 1.6.7 240, 17.3 GB |
 | 80 sessions: last full answer after the index was built | 51.0 s (slower; being fixed) | fork 11 s |
-| Parity: core answers compared | 68: 0 different, 3 known differences, 25 reported but not judged (output text not compared) | (the reference) |
+| Parity: core answers compared on mootx01-ce | 68: 0 differ, 3 known differences (QueueKit's `files` listing, flat, grouped and JSON: a Swift `case a, b` gives Ting its first enum member only), 25 reported but not judged (output text not compared) | (the reference) |
 | Definitions found, 12 hand-labelled repos | 76 of 78 | 75 |
 | Callers found | 88 of 110 | 81 |
 | Callees found | 60 of 77 | 54 |
@@ -141,14 +152,18 @@ index faster than Ting (13.7 s against 15.3 s, one run each). The 80-session row
 
 - That a harness is wired before `ccting install` has run for it, or that install replaced an existing `ccting`
   MCP entry: it leaves one it did not write, and says so.
-- That Ting's answers equal CodeGraph's in every case. On the core answers 0 of 68 differ and 3 are known
-  differences, and 25 more are reported but not judged; output text is not all compared ([`docs/SCORECARD.md`](docs/SCORECARD.md)).
+- That Ting's answers equal CodeGraph's in every case. Parity: 68 core answers compared with the CodeGraph fork on mootx01-ce: 0 differ, 3 are known differences and 25 are
+  reported but not judged because their output text is not compared; the 3 are the `files` listing of QueueKit in
+  its flat, grouped and JSON forms, where a kernel difference gives Ting only the first enum member of a Swift
+  `case a, b` (87 symbols in `Job.swift`, the fork 100) ([`docs/SCORECARD.md`](docs/SCORECARD.md#parity)).
 - That every call edge is correct. Name-matched edges can be wrong.
 - That it builds or runs on a platform you have not tried. Check before you say so.
 - That it searches by meaning.
 - A speed, memory or process-count figure other than those in [`docs/SCORECARD.md`](docs/SCORECARD.md), with the
   machine and repository it was measured on.
 - That the HTTP entry works on Windows in 0.2.0. There the client uses the stdio relay, `ccting serve --mcp`.
+- That it has been tested on Linux or Windows. The release workflow only checks that those builds start
+  (`ccting --version`); the tests run on macOS on Apple Silicon.
 
 ## Safety rules
 
@@ -213,14 +228,16 @@ choose how to add it.
 
 ### 6. Wire an MCP client, if the user wants one
 
-With the user's approval, `ccting install --target <claude|codex|cursor> --mode mcp` writes the entry for you: an
-MCP entry over HTTP to the one Ting server on the machine. It also registers a login service that keeps that server
-running: on macOS the launchd LaunchAgent `com.codedaptive.ccting`
-(`~/Library/LaunchAgents/com.codedaptive.ccting.plist`), on Linux the systemd user unit `ccting.service`.
-`ccting uninstall` removes both.
+One Ting server runs per machine and serves MCP over HTTP on `127.0.0.1`, at the port in
+`~/.local/state/ccting/http-port`. The stdio relay, `ccting serve --mcp`, is one process per session that relays to
+that server or starts it; it is only for clients that need it.
 
-By hand, add this entry to the client's MCP configuration, with `<port>` read from
-`~/.local/state/ccting/http-port`:
+With the user's approval, `ccting install --target <claude|codex|cursor> --mode mcp` writes the entry for you. On
+macOS and Linux it also registers a login service that keeps the server running: on macOS the launchd LaunchAgent
+`com.codedaptive.ccting` (`~/Library/LaunchAgents/com.codedaptive.ccting.plist`), on Linux the systemd user unit
+`ccting.service`. `ccting uninstall` removes both. The entries it writes, which you can also add by hand:
+
+**Claude Code** (`~/.claude.json`, or the project's `.mcp.json` with `--location local`), HTTP:
 
     {
       "mcpServers": {
@@ -229,25 +246,34 @@ By hand, add this entry to the client's MCP configuration, with `<port>` read fr
           "url": "http://127.0.0.1:<port>/mcp",
           "headers": {
             "Ccting-Launch-Dir": "${PWD}",
-            "Ccting-Tools": "${CCTING_MCP_TOOLS:-}"
+            "Ccting-Tools": "${CCTING_MCP_TOOLS:-}",
+            "Ccting-Session": "${CODETEAM_SESSION:-}"
           }
         }
       }
     }
 
-A further header, `"Ccting-Focus": "<dir>,<dir>"`, is optional.
+**Codex** (`~/.codex/config.toml`), HTTP, each header sent with the value of the environment variable it names:
 
-**No URL support (Claude Desktop), or Windows.** A client that cannot take a URL, and every client on Windows in
-0.2.0, uses the stdio relay instead. On Windows `ccting install` writes this entry and registers no service:
+    [mcp_servers.ccting]
+    url = "http://127.0.0.1:<port>/mcp"
+    env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_TOOLS", "Ccting-Session" = "CODETEAM_SESSION" }
+
+**Cursor** (`~/.cursor/mcp.json`), the stdio relay, since Cursor's config cannot send the session's launch folder.
+Use the same entry for a client that cannot take a URL (Claude Desktop), and for every client on Windows in 0.2.0,
+where install writes it and registers no service:
 
     {
       "mcpServers": {
         "ccting": {
-          "command": "ccting",
+          "command": "<path to ccting>",
           "args": ["serve", "--mcp"]
         }
       }
     }
+
+The server reads `Ccting-Launch-Dir`, `Ccting-Tools` and an optional `"Ccting-Focus": "<dir>,<dir>"`; 0.2.0 does
+not read `Ccting-Session`.
 
 Keep the name `ccting`: the tools are then `mcp__ccting__*`, the names agents and hooks expect.
 A `codegraph` entry that points at CodeGraph is a separate server; leave it unless the user asks.
@@ -283,8 +309,7 @@ After a successful setup, tell the user:
 
 - where the binary is;
 - that the project now has a `.ccting/` folder, which git ignores, and that `ccting uninit` removes it; a
-  `.codegraph/` index from 0.1 is not read, and the user can remove that folder by hand if CodeGraph is no longer
-  used;
+  Ting never reads or writes a `.codegraph/` folder, which belongs to CodeGraph;
 - whether git hooks were installed, and in which repository;
 - which client configuration you changed, if any;
 - whether install registered a login service, and its name and file: on macOS the LaunchAgent

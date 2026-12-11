@@ -20,7 +20,7 @@ Read [`AI_START_HERE.md`](../AI_START_HERE.md), then [`llms.txt`](../llms.txt).
 
 **You want to install it.**
 The README's [Get it](../README.md#get-it) section: Homebrew, the curl and Windows installers, or a release zip,
-and [First success in five minutes](../README.md#first-success-in-five-minutes) after it. To build from a fresh
+and its [First run](../README.md#first-run), which shows one real answer and how to remove Ting. To build from a fresh
 clone, see its [Contribute](../README.md#contribute) section.
 [`SPEC-install-2026-11-18.md`](SPEC-install-2026-11-18.md) is the specification of `ccting install` and
 `ccting uninstall`, both built; the README's [Wire it into your agents](../README.md#wire-it-into-your-agents)
