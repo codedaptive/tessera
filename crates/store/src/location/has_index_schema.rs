@@ -1,4 +1,4 @@
-//! `has_code_graph_schema`: gate and memoize the schema probe by database path, mtime and size.
+//! `has_index_schema`: gate and memoize the schema probe by database path, mtime and size.
 
 use std::collections::HashMap;
 use std::fs::Metadata;
@@ -18,7 +18,7 @@ type Cache = HashMap<PathBuf, (SystemTime, u64, bool)>;
 /// Reject nonfiles and short files before the Kit reads the store version. A nonzero version or an unknown
 /// inspection counts as initialized; NOTADB or version 0 (including a failed read) does not. The probe may
 /// switch a SQLite file to WAL, but never deletes it.
-pub(super) fn has_code_graph_schema(path: &Path, metadata: &Metadata) -> bool {
+pub(super) fn has_index_schema(path: &Path, metadata: &Metadata) -> bool {
     if !metadata.is_file() || metadata.len() < SQLITE_HEADER_SIZE {
         return false;
     }

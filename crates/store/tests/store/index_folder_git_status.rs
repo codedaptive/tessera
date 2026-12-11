@@ -18,7 +18,7 @@ fn index_folder_git_status_is_empty() {
     assert!(init.status.success(), "{}", String::from_utf8_lossy(&init.stderr));
 
     store::location::create_directory_in(&project, None).unwrap();
-    let folder = store::location::code_graph_dir_in(&project, None);
+    let folder = store::location::index_dir_in(&project, None);
     std::fs::write(folder.join("ccting.db"), b"placeholder").unwrap();
 
     let status = Command::new("git")

@@ -6,8 +6,8 @@ use std::path::PathBuf;
 
 use ::shared::PROGRAM_NAME;
 
-use crate::location::DEFAULT_CODEGRAPH_DIR;
-use crate::location::WSL_CODEGRAPH_DIR;
+use crate::location::DEFAULT_INDEX_DIR;
+use crate::location::WSL_INDEX_DIR;
 
 /// A SQLite I/O error on the default-named index of a project on a Windows drive under WSL. Across the 9p/DrvFs
 /// bridge SQLite's file locking and its `-shm` shared memory do not hold between the two systems, so WSL's
@@ -29,9 +29,9 @@ impl fmt::Display for WslSharedIndexError {
              This project is on a Windows drive, where SQLite's file locking doesn't work across the Windows/WSL \
              boundary, so this usually means Ting on Windows is using the same index. Windows and WSL can't \
              share one index on a Windows drive; give WSL its own:\n  \
-             1. Set CCTING_DIR={WSL_CODEGRAPH_DIR} in the WSL environment (your shell profile, or the env of the \
+             1. Set CCTING_DIR={WSL_INDEX_DIR} in the WSL environment (your shell profile, or the env of the \
              MCP server your agent starts).\n  \
-             2. Run \"{PROGRAM_NAME} init\" in WSL to build that index. Windows keeps using {DEFAULT_CODEGRAPH_DIR}.",
+             2. Run \"{PROGRAM_NAME} init\" in WSL to build that index. Windows keeps using {DEFAULT_INDEX_DIR}.",
             self.reason,
             self.data_dir.display(),
         )

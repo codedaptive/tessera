@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use super::code_graph_dir_name_for::code_graph_dir_name_for;
 use super::database_filename::DATABASE_FILENAME;
+use super::index_dir_name_for::index_dir_name_for;
 use crate::wsl::is_wsl_windows_drive;
 
 /// The index file of the project at `project_root`: `<root>/<data dir>/ccting.db`. `folder` is the data-folder
@@ -12,7 +12,7 @@ use crate::wsl::is_wsl_windows_drive;
 /// project on a Windows drive under WSL; an invalid name falls back to `.ccting` with the one warning.
 pub fn database_path_in(project_root: &Path, folder: Option<&str>) -> PathBuf {
     project_root
-        .join(code_graph_dir_name_for(project_root, folder, || {
+        .join(index_dir_name_for(project_root, folder, || {
             is_wsl_windows_drive(project_root)
         }))
         .join(DATABASE_FILENAME)

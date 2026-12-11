@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::configured_code_graph_dir_name::configured_code_graph_dir_name;
+use super::configured_index_dir_name::configured_index_dir_name;
 use super::is_initialized_in::is_initialized_in;
 use super::SubprojectScanOptions;
 
@@ -36,7 +36,7 @@ pub fn find_indexed_subproject_roots_in(
 ) -> Vec<PathBuf> {
     let mut out = Vec::new();
     if shared::sensitive_path::unsafe_index_root_reason(root, home).is_none() {
-        let skip = configured_code_graph_dir_name(folder);
+        let skip = configured_index_dir_name(folder);
         walk(root, 1, options, folder, &skip, &mut out);
     }
     out

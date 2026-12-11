@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use super::database_path_in::database_path_in;
-use super::has_code_graph_schema::has_code_graph_schema;
+use super::has_index_schema::has_index_schema;
 
 /// Whether the data folder `folder` names (as `CCTING_DIR` would carry it; see `database_path_in`) is a
 /// directory and its database is a file of at least 100 bytes with a nonzero store version or an unknown
@@ -16,5 +16,5 @@ pub fn is_initialized_in(project_root: &Path, folder: Option<&str>) -> bool {
     if !path.parent().is_some_and(Path::is_dir) {
         return false;
     }
-    std::fs::metadata(&path).is_ok_and(|metadata| has_code_graph_schema(&path, &metadata))
+    std::fs::metadata(&path).is_ok_and(|metadata| has_index_schema(&path, &metadata))
 }

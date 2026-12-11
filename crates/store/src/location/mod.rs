@@ -10,8 +10,7 @@ pub mod classify_db_file;
 pub mod code_graph_dir;
 pub mod code_graph_dir_in;
 pub mod code_graph_dir_name;
-mod code_graph_dir_name_for;
-mod configured_code_graph_dir_name;
+mod configured_index_dir_name;
 pub mod create_directory;
 pub mod create_directory_in;
 mod data_dir_names;
@@ -25,13 +24,17 @@ mod ensure_gitignore;
 pub mod find_indexed_subproject_roots;
 pub mod find_indexed_subproject_roots_in;
 mod gitignore_content;
-mod has_code_graph_schema;
 pub mod has_foreign_db_file;
 pub mod has_foreign_db_file_in;
+mod has_index_schema;
 pub mod has_key_refused_db_file;
 pub mod has_key_refused_db_file_in;
 pub mod has_schemaless_db;
 pub mod has_schemaless_db_in;
+pub mod index_dir;
+pub mod index_dir_in;
+pub mod index_dir_name;
+mod index_dir_name_for;
 pub mod is_initialized;
 pub mod is_initialized_in;
 pub mod looks_like_project_root;
@@ -51,7 +54,7 @@ pub use code_graph_dir_in::code_graph_dir_in;
 pub use code_graph_dir_name::code_graph_dir_name;
 pub use create_directory::create_directory;
 pub use create_directory_in::create_directory_in;
-pub(crate) use data_dir_names::WSL_CODEGRAPH_DIR;
+pub(crate) use data_dir_names::WSL_INDEX_DIR;
 pub use database_filename::DATABASE_FILENAME;
 pub use database_path::database_path;
 pub use database_path_in::database_path_in;
@@ -67,6 +70,9 @@ pub use has_key_refused_db_file::has_key_refused_db_file;
 pub use has_key_refused_db_file_in::has_key_refused_db_file_in;
 pub use has_schemaless_db::has_schemaless_db;
 pub use has_schemaless_db_in::has_schemaless_db_in;
+pub use index_dir::index_dir;
+pub use index_dir_in::index_dir_in;
+pub use index_dir_name::index_dir_name;
 pub use is_initialized::is_initialized;
 pub use is_initialized_in::is_initialized_in;
 pub use looks_like_project_root::looks_like_project_root;
@@ -81,13 +87,11 @@ mod classify_db_file_tests;
 #[cfg(test)]
 mod code_graph_dir_in_tests;
 #[cfg(test)]
-mod code_graph_dir_name_for_tests;
-#[cfg(test)]
 mod code_graph_dir_name_tests;
 #[cfg(test)]
 mod code_graph_dir_tests;
 #[cfg(test)]
-mod configured_code_graph_dir_name_tests;
+mod configured_index_dir_name_tests;
 #[cfg(test)]
 mod create_directory_in_tests;
 #[cfg(test)]
@@ -105,11 +109,11 @@ mod ensure_gitignore_tests;
 #[cfg(test)]
 mod find_indexed_subproject_roots_tests;
 #[cfg(test)]
-mod has_code_graph_schema_tests;
-#[cfg(test)]
 mod has_foreign_db_file_in_tests;
 #[cfg(test)]
 mod has_foreign_db_file_tests;
+#[cfg(test)]
+mod has_index_schema_tests;
 #[cfg(test)]
 mod has_key_refused_db_file_tests;
 #[cfg(test)]
@@ -118,6 +122,14 @@ mod has_key_refused_db_file_in_tests;
 mod has_schemaless_db_in_tests;
 #[cfg(test)]
 mod has_schemaless_db_tests;
+#[cfg(test)]
+mod index_dir_in_tests;
+#[cfg(test)]
+mod index_dir_name_for_tests;
+#[cfg(test)]
+mod index_dir_name_tests;
+#[cfg(test)]
+mod index_dir_tests;
 #[cfg(test)]
 mod is_initialized_in_tests;
 #[cfg(test)]

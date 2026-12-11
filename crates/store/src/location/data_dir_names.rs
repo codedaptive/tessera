@@ -2,4 +2,4 @@
 
 /// The default data directory WSL gives a fresh project on a Windows drive to keep its index separate from
 /// Windows' default `.ccting` directory (issue #995); an explicit `CCTING_DIR` overrides this selection.
-pub(crate) const WSL_CODEGRAPH_DIR: &str = ".ccting-wsl";
+pub(crate) const WSL_INDEX_DIR: &str = ".ccting-wsl";
