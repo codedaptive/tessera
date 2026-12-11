@@ -92,8 +92,8 @@ removal commands are under [Remove it](#remove-it).
 
 ## What it needs and what it touches
 
-- **Platforms tested.** The test suite and every figure in this README ran on macOS on Apple Silicon. The release
-  workflow builds macOS (arm64 and x86_64), Linux (x86_64 and arm64, on Ubuntu 22.04) and Windows (x64 and arm64),
+- **Platforms: tested on macOS; built for Linux and Windows.** The test suite and every figure in this README ran on
+  macOS on Apple Silicon. The release workflow builds macOS (arm64 and x86_64), Linux (x86_64 and arm64, on Ubuntu 22.04) and Windows (x64 and arm64),
   and checks only that each build it can run starts (`ccting --version`); no test suite runs on Linux or Windows.
 - **Tools it requires.** At run time, `git` for a project in a git repository, and nothing else: no Node, no other
   runtime. On macOS it also runs the system's `ps`, `/usr/bin/vm_stat` and `/bin/cp`. The curl installer needs
@@ -104,8 +104,9 @@ removal commands are under [Remove it](#remove-it).
   - The server's state folder, `~/.local/state/tessera` (`$XDG_STATE_HOME/tessera` when that is set, or the absolute
     path in `CODEGRAPH_STATE_DIR`). When that folder's path is too long for a Unix socket, the socket goes in the
     system temp folder as `codegraph-server-<hash>.sock`.
-  - Git hooks, only when you agree: `ccting init` can add a sync block to `post-commit`, `post-merge` and
-    `post-checkout` where live file watching is not available.
+  - Git hooks: `ccting init` can add a sync block to `post-commit`, `post-merge` and `post-checkout`, but only where
+    live file watching is not available and the project is a git repository. It asks first; `-y` skips the question
+    and installs them (see [The index](#the-index)).
   - `ccting install`, only when you run it: `~/.local/bin/ccting` (not for a binary under `/opt/homebrew` or
     `/usr/local`), a skill file and an MCP entry for each agent harness you pick (listed under
     [Wire it into your agents](#wire-it-into-your-agents)). It registers no login service.
@@ -151,10 +152,7 @@ parity and correct answers ([the commits](docs/SCORECARD.md#the-commit)).
   agents and as commands (`ccting callers`, `ccting impact`, `ccting affected`) for people and scripts, in a
   terminal or as JSON.
 
-Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents. Ting works beside
-[MOOT](https://mootx01.ai), the memory layer for coding agents: MOOT keeps what your agents learn from one session to
-the next. A MOOT-aware mode, in which Ting files the questions agents ask and what they read instead in MOOT so a
-team can see its trends, is coming.
+Ting is one of the six [Code Chi](https://code-chi.ai) tools for teams of coding agents. It works without MOOT; a MOOT-aware mode is planned.
 
 ## Get it
 
@@ -524,7 +522,10 @@ code structure. Nothing installs them for you today.
   `ccting checkpoint --fresh` syncs and then reports.
 - **Git hooks.** Where live watching is not available, `ccting init` offers to add a sync block to the
   repository's `post-commit`, `post-merge` and `post-checkout` hooks, so the index refreshes after a commit, pull
-  or checkout. It installs them only when you agree, or when you pass `--yes`. Existing hook content is kept.
+  or checkout. It does this only when live watching is disabled here, the project is a git repository and the hooks
+  are not already installed. Without `--yes` it asks; with `-y` it does not ask and installs them. Existing hook
+  content is kept. Nothing else in `-y` touches git: it also skips the other prompts and builds the index. Remove the
+  hooks by deleting the Ting block from those three files.
 - **Worktrees.** A git worktree with no index gets one on its first call: copied from an indexed worktree of the
   same repository, or built in the background when there is none.
 - **Server state.** The server keeps its lock, socket, logs and build queue in `~/.local/state/tessera`
@@ -536,7 +537,7 @@ code structure. Nothing installs them for you today.
 
 Ting began as a Rust rewrite of CodeGraph and answers the same questions through the same MCP tools and CLI
 commands. In 0.1.0 it still keeps its index in `.codegraph/` and prints CodeGraph's messages, which say "CodeGraph";
-0.2.0 removes both. It adds:
+a later release removes both. It adds:
 
 | Addition | What it is |
 |---|---|
@@ -576,20 +577,21 @@ answer went.
 
 ## How it fits Code Chi
 
-[Code Chi](https://code-chi.ai) is a family of small tools for people and coding agents, each with one job. Each one
-works alone, and they are built to be used together. They work beside MOOT, which keeps what your agents learn from
-one session to the next.
+[Code Chi](https://code-chi.ai) is a family of small tools for people and coding agents, each with one job. Ting, Tao,
+Jin and Wuji are used on their own. Xiu needs Ting, and Dan needs Wuji.
 
 | Tool | Program | What it does |
 |---|---|---|
 | **Code Chi Ting** | `ccting` | Reads the code and graphs it |
 | [Code Chi Tao](https://github.com/codedaptive/tao) | `cctao` | Checks the code for lint against standards |
-| [Code Chi Jin](https://github.com/codedaptive/jin) | `ccjin` | Proves the code via tests and receipts |
+| [Code Chi Jin](https://github.com/codedaptive/jin) | `ccjin` | Skips tests that already passed on the same inputs, with a receipt for each run |
 | [Code Chi Wuji](https://github.com/codedaptive/wuji) | `ccwuji` | Keeps agents apart and lands their work in plain git |
-| [Code Chi Xiu](https://github.com/codedaptive/xiu) | `ccxiu` | Changes code by name |
-| [Code Chi Dan](https://github.com/codedaptive/dan) | `ccdan` | Runs a standing team of agents |
+| [Code Chi Xiu](https://github.com/codedaptive/xiu) | `ccxiu` | Edits code across files, checked before it writes |
+| [Code Chi Dan](https://github.com/codedaptive/dan) | `codeteam2` (`ccdan` is coming) | Runs a standing team of agents |
 | [`ccvcslib`](https://github.com/codedaptive/ccvcslib) | a library | The git library |
 | [MOOT](https://github.com/codedaptive/mootx01-ce) | a separate product | The memory layer for coding agents |
+
+MOOT: Ting's MOOT-aware mode is planned; Ting works without it.
 
 The `ccting` program calls none of the other tools. It reads version control only through `ccvcslib`.
 

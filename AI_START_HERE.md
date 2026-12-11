@@ -294,4 +294,4 @@ Before you say Ting is set up:
 
 Ting began as a Rust rewrite of CodeGraph (https://github.com/colbymchenry/codegraph), checked against it answer
 for answer. Its kernel/ folder is CodeGraph's codegraph-kernel/, under MIT. In 0.1.0 it still uses CodeGraph's tool
-names (`codegraph_*`), its `.codegraph/` index folder and its messages; 0.2.0 removes all three.
+names (`codegraph_*`), its `.codegraph/` index folder and its messages; a later release removes all three.

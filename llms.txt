@@ -93,7 +93,7 @@ README.md and CHANGELOG.md, or the code.
 - `ccting init --yes` can write git hooks (post-commit, post-merge, post-checkout) where live watching is
   unavailable. `ccting uninit` deletes `.codegraph/`.
 - `ccting grep` uses its own regular-expression engine; it needs no other program.
-- In 0.1.0 output text is CodeGraph's, so messages say "CodeGraph"; 0.2.0 removes that and the `.codegraph/` index
+- In 0.1.0 output text is CodeGraph's, so messages say "CodeGraph"; a later release removes that and the `.codegraph/` index
   folder.
 
 ## Source files that settle a question
@@ -117,12 +117,12 @@ README.md and CHANGELOG.md, or the code.
 
 ## Sibling tools
 
-Ting (`ccting`) reads the code and graphs it. It is one of the Code Chi tools (https://code-chi.ai), each with one job:
+Ting (`ccting`) reads the code and graphs it. It is one of the Code Chi tools (https://code-chi.ai), each with one job; Xiu needs Ting and Dan needs Wuji:
 - Code Chi Tao (`cctao`, https://github.com/codedaptive/tao): checks the code for lint against standards
-- Code Chi Jin (`ccjin`, https://github.com/codedaptive/jin): proves the code via tests and receipts
+- Code Chi Jin (`ccjin`, https://github.com/codedaptive/jin): skips tests that already passed on the same inputs, with a receipt for each run
 - Code Chi Wuji (`ccwuji`, https://github.com/codedaptive/wuji): keeps agents apart and lands their work in plain git
-- Code Chi Xiu (`ccxiu`, https://github.com/codedaptive/xiu): changes code by name
-- Code Chi Dan (`ccdan`, https://github.com/codedaptive/dan): runs a standing team of agents
+- Code Chi Xiu (`ccxiu`, https://github.com/codedaptive/xiu): edits code across files, checked before it writes (needs Ting)
+- Code Chi Dan (`codeteam2`; `ccdan` is coming; https://github.com/codedaptive/dan): runs a standing team of agents (needs Wuji)
 - `ccvcslib` (https://github.com/codedaptive/ccvcslib): the git library
 - MOOT (https://github.com/codedaptive/mootx01-ce): the memory layer for coding agents
 
