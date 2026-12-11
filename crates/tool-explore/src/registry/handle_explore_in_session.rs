@@ -27,7 +27,7 @@ pub(super) fn handle_explore_in_session(
         Ok(held) => held,
         Err(poisoned) => {
             drop(poisoned);
-            return handle_explore_with_capabilities(project, args, mismatch, node_listed);
+            return handle_explore_with_capabilities(project, args, mismatch, node_listed, files);
         }
     };
     let Some(state) = held
@@ -35,7 +35,7 @@ pub(super) fn handle_explore_in_session(
         .downcast_mut::<ExploreSessionState>()
     else {
         drop(held);
-        return handle_explore_with_capabilities(project, args, mismatch, node_listed);
+        return handle_explore_with_capabilities(project, args, mismatch, node_listed, files);
     };
     // Keep the lock through recording so another call cannot build against the same old view.
     // Only the resolved project's answer is built here; dispatch and admission stay outside the lock.
@@ -43,7 +43,7 @@ pub(super) fn handle_explore_in_session(
     // index. When that read shows a stale file or the folder's revision moved from the one recorded, the root is caught
     // up once through the session's `fresh_sync` and read once more; only the emission of the read answered is
     // recorded, once, and its diagnostics written once. The files of that read's sections are noted into `files` for
-    // the tokens-saved estimate; the untracked fallbacks above note none.
+    // the tokens-saved estimate.
     let view = state.view();
     let prior = view_for_project(Some(&view), &project.root().to_string_lossy());
     let query = match required_string(args, "query") {

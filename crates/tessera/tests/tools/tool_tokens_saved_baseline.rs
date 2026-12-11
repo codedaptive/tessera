@@ -114,14 +114,12 @@ fn tokens_saved_baseline_explore_fallback_credits_its_files() {
     let slot: Mutex<Option<Box<dyn Any + Send + Sync>>> = Mutex::new(Some(Box::new(String::new())));
     let result = call_with_slot(repo(), "explore", args("explore"), Some(&savings), &slot);
     let text = &result.content[0].text;
-    let mut shown: Vec<_> = ["src/target.ts", "src/alpha.ts", "src/beta.ts"].into_iter()
-        .filter_map(|path| text.find(path).map(|position| (position, path.to_string()))).collect();
-    shown.sort_by_key(|(position, _)| *position);
-    assert!(shown.iter().any(|(_, path)| path == "src/target.ts"), "{text}");
-    let paths: Vec<_> = shown.into_iter().take(8).map(|(_, path)| path).collect();
+    assert!(text.contains("src/target.ts"), "{text}");
+    // Explore credits the files of the sections it shows; targetShared's answer has the one section, src/target.ts
+    // (alpha and beta appear only on its call-path lines).
     let credits = savings.credits.lock().unwrap();
     assert_eq!(credits.len(), 1);
-    assert_eq!(credits[0], hashes(&paths));
+    assert_eq!(credits[0], hashes(&["src/target.ts".to_string()]));
 }
 
 #[test]
