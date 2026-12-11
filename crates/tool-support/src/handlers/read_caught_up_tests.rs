@@ -1,4 +1,4 @@
-use super::{answer_in_one_state_caught_up, OneStateAnswer};
+use super::{one_state_text, read_caught_up, OneStateAnswer};
 use crate::project::test_project::{file_record, TestProject};
 use ::server_core::protocol::{FreshSync, FreshSyncError};
 use ::shared::{FileRecord, Language};
@@ -35,7 +35,7 @@ fn project(label: &str, on_disk: &str) -> (TestProject, FileRecord) {
 }
 
 #[test]
-fn answer_in_one_state_caught_up_catch_up_rows_and_stale_fallback() {
+fn read_caught_up_catch_up_rows_and_stale_fallback() {
     let rows = [
         // (name, disk text, lent sync that catches up?, syncs asked, answer)
         ("stale with a sync: caught up, second read answered", "fn a() { edited }\n", Some(true), 1,
@@ -52,10 +52,13 @@ fn answer_in_one_state_caught_up_catch_up_rows_and_stale_fallback() {
         let opened = test_project.open();
         let sync = catches_up.map(|catches_up| RecordingSync { syncs: Mutex::new(0), catches_up });
         let mut reads = 0;
-        let result = answer_in_one_state_caught_up(&opened, sync.as_ref().map(|s| s as &dyn FreshSync), |_| {
+        let result = match read_caught_up(&opened, false, sync.as_ref().map(|s| s as &dyn FreshSync), |_| {
             reads += 1;
             OneStateAnswer::Answer { body: format!("read {reads}"), tail: String::new(), completeness: None, used: vec![record.clone()] }
-        });
+        }) {
+            Ok((outcome, stale)) => one_state_text(outcome, &stale),
+            Err(failure) => failure,
+        };
         assert_eq!(result.content[0].text, expected, "{name}");
         assert_eq!(sync.map_or(0, |s| *s.syncs.lock().unwrap()), syncs, "{name}");
     }

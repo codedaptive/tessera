@@ -1,6 +1,4 @@
 //! `read_caught_up`: a tool's read in one state of the index, caught up once first when the read used a stale file.
-//! No sibling test of its own: `answer_in_one_state_caught_up_tests.rs` drives it through
-//! `answer_in_one_state_caught_up`, which answers exactly what it reads.
 
 use ::server_core::protocol::{FreshSync, ToolResult};
 use ::store::StateRead;
