@@ -40,6 +40,7 @@ pub mod state_completeness;
 pub mod stored_not_indexed_count;
 pub mod unsettled_completeness;
 pub mod unsettled_json;
+pub mod unsettled_state_completeness;
 pub mod unsettled_text;
 pub mod unheld_paths;
 pub mod used_records;
@@ -63,6 +64,7 @@ pub use state_completeness::state_completeness;
 pub use stored_not_indexed_count::stored_not_indexed_count;
 pub use unsettled_completeness::unsettled_completeness;
 pub use unsettled_json::unsettled_json;
+pub use unsettled_state_completeness::unsettled_state_completeness;
 pub use unsettled_text::unsettled_text;
 pub use unheld_paths::unheld_paths;
 pub use used_records::used_records;
@@ -100,5 +102,7 @@ mod stored_not_indexed_count_tests;
 mod unsettled_completeness_tests;
 #[cfg(test)]
 mod unsettled_json_tests;
+#[cfg(test)]
+mod unsettled_state_completeness_tests;
 #[cfg(test)]
 mod unsettled_text_tests;
