@@ -178,6 +178,7 @@ fn call_already_held_as_calls_ref_is_not_appended_again() {
                 language: None,
                 candidates: None,
                 row_id: None,
+                ..Default::default()
             });
         }
         append_rust_macro_calls(&mut result, source);

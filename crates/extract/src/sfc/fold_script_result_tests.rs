@@ -32,6 +32,7 @@ fn reference(from: &str, name: &str, kind: ReferenceKind, line: u32) -> Unresolv
         language: Some(Language::Typescript),
         candidates: None,
         row_id: None,
+        ..Default::default()
     }
 }
 
