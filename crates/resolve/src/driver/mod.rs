@@ -32,6 +32,7 @@ mod match_cfml_include;
 mod match_lua_require;
 mod match_name;
 mod match_rust_scoped_fallback;
+mod owner_type_call_edges;
 mod pascal;
 mod promote_edge_kind;
 mod razor;
@@ -48,11 +49,13 @@ mod resolve_one;
 mod resolve_one_inner;
 mod run_scope;
 mod swift_implicit_self_methods;
+mod type_qualified_call_edges;
 mod unresolved_type_member_edges;
 mod via_import;
 mod via_rust_path;
 mod visible_name_match;
 mod with_frameworks;
+pub(crate) use owner_type_call_edges::owner_type_call_edges;
 pub use reference_resolver::ReferenceResolver;
 #[cfg(test)]
 pub(crate) use run_scope::{next_run_id, RunScope};
@@ -114,6 +117,8 @@ mod match_name_tests;
 #[cfg(test)]
 mod match_rust_scoped_fallback_tests;
 #[cfg(test)]
+mod owner_type_call_edges_tests;
+#[cfg(test)]
 mod resolve_all_tests;
 #[cfg(test)]
 mod resolve_all_with_progress_tests;
@@ -163,6 +168,8 @@ mod resolve_one_tests;
 mod resolve_one_type_parameter_tests;
 #[cfg(test)]
 mod swift_implicit_self_methods_tests;
+#[cfg(test)]
+mod type_qualified_call_edges_tests;
 #[cfg(test)]
 mod unresolved_type_member_edges_tests;
 #[cfg(test)]

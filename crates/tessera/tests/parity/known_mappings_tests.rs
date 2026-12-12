@@ -11,11 +11,33 @@ fn checked_in_mappings() -> Vec<(String, String)> {
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
     ));
-    known_mappings(&read_known_differences(&text.unwrap()).unwrap())
+    known_mappings(
+        &read_known_differences(&text.unwrap()).unwrap(),
+        env!("CARGO_PKG_VERSION"),
+    )
+}
+
+#[test]
+fn known_mappings_fills_the_version_placeholder_at_any_version() {
+    let rows = read_known_differences(include_str!("known-differences.tsv")).unwrap();
+    let mappings = known_mappings(&rows, "1.0.0");
+    for (from, to) in [
+        ("v1.0.0 (extraction ", "v1.6.2 (extraction "),
+        (r#""version":"1.0.0""#, r#""version":"1.6.2""#),
+        (r#""builtWithVersion":"1.0.0""#, r#""builtWithVersion":"1.6.2""#),
+    ] {
+        assert!(mappings.contains(&(from.into(), to.into())), "{from}");
+    }
+    assert!(mappings.iter().all(|(from, _)| !from.contains("{version}")));
+    assert_eq!(
+        normalise_text("**Running Ting:** v1.0.0 (extraction 28)\n", &mappings),
+        "**Running CodeGraph:** v1.6.2 (extraction 28)\n"
+    );
 }
 
 #[test]
 fn zit_checked_in_normalise_rows_give_eighteen_mappings_in_order_row_37() {
+    let version = env!("CARGO_PKG_VERSION");
     assert_eq!(
         checked_in_mappings(),
         vec![
@@ -36,7 +58,7 @@ fn zit_checked_in_normalise_rows_give_eighteen_mappings_in_order_row_37() {
                 "\"backend\":\"node-sqlite\"".to_string(),
             ),
             (
-                "v0.2.0 (extraction ".to_string(),
+                format!("v{version} (extraction "),
                 "v1.6.2 (extraction ".to_string(),
             ),
             (
@@ -48,11 +70,11 @@ fn zit_checked_in_normalise_rows_give_eighteen_mappings_in_order_row_37() {
                 "".to_string(),
             ),
             (
-                "\"version\":\"0.2.0\"".to_string(),
+                format!("\"version\":\"{version}\""),
                 "\"version\":\"1.6.2\"".to_string(),
             ),
             (
-                "\"builtWithVersion\":\"0.2.0\"".to_string(),
+                format!("\"builtWithVersion\":\"{version}\""),
                 "\"builtWithVersion\":\"1.6.2\"".to_string(),
             ),
             (".ccting/".to_string(), ".codegraph/".to_string()),
@@ -141,20 +163,18 @@ fn status_versions_normalise_without_hiding_extraction_or_bare_versions() {
         "serverInfo v0.1.0\n"
     );
     let fork = "**Index built with:** CodeGraph v1.6.2 (extraction 28)\n**Running CodeGraph:** v1.6.2 (extraction 28)\n";
-    let tessera = normalise_text(
-        "**Index built with:** Ting v0.2.0 (extraction 28)\n**Running Ting:** v0.2.0 (extraction 28)\n",
-        &subs,
-    );
+    let version = env!("CARGO_PKG_VERSION");
+    let status = |n| {
+        format!("**Index built with:** Ting v{version} (extraction {n})\n**Running Ting:** v{version} (extraction {n})\n")
+    };
+    let tessera = normalise_text(&status(28), &subs);
     assert_eq!(
         tessera,
         "**Index built with:** CodeGraph v1.6.2 (extraction 28)\n**Running CodeGraph:** v1.6.2 (extraction 28)\n"
     );
     assert_eq!(compare_answer_sets(&set(fork), &set(&tessera)), vec![]);
 
-    let older = normalise_text(
-        "**Index built with:** Ting v0.2.0 (extraction 27)\n**Running Ting:** v0.2.0 (extraction 27)\n",
-        &subs,
-    );
+    let older = normalise_text(&status(27), &subs);
     assert_eq!(
         older,
         "**Index built with:** CodeGraph v1.6.2 (extraction 27)\n**Running CodeGraph:** v1.6.2 (extraction 27)\n"

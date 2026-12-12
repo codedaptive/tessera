@@ -13,8 +13,8 @@ Ting indexes a project's symbols by name, with the calls, imports and inheritanc
 index current. It answers in one call: callers, callees, impact, a symbol's source, or `explore` by names or a
 question. It matches names and indexed code words, not meaning. It runs one HTTP server per machine, not one per
 agent: every agent, project and git worktree reaches it over MCP, and the stdio relay is only for clients that need
-it (Cursor, clients that cannot take a URL, and Windows in 0.2.0). Ting is **released**, version `0.2.0`,
-for macOS, Linux and Windows. It makes no network call, and version 0.2.0 carries no CodeGraph name on its own things (`ccting`, `.ccting/ccting.db`,
+it (Cursor, clients that cannot take a URL, and Windows in 1.0.0). Ting is **released**, version `1.0.0`,
+for macOS, Linux and Windows. It makes no network call, and version 1.0.0 carries no CodeGraph name on its own things (`ccting`, `.ccting/ccting.db`,
 `~/.local/state/ccting`, `CCTING_*`).
 
 Its own results, the case the README makes in "Why try it":
@@ -44,7 +44,7 @@ How it compares with CodeGraph is its own section below ([How it compares](#how-
 The path that works, the same one the README and `llms.txt` give:
 
     brew install codedaptive/codechi/ccting        # or the curl or Windows installer (README, Get it)
-    ccting --version                               # 0.2.0 (<commit>)
+    ccting --version                               # 1.0.0 (<commit>)
     cd <project>
     ccting init -y .                               # build the index into .ccting/
     ccting status                                  # ends with "Index is up to date"
@@ -56,7 +56,7 @@ The path that works, the same one the README and `llms.txt` give:
   the second way.
 - Once installed, `ccting install` sets the binary up for the user without root: it writes each AI client's MCP
   entry (HTTP to the one server on the machine for Claude Code and Codex, the stdio relay for Cursor), and registers
-  a login service that keeps that server running (on Windows in 0.2.0 every entry is the stdio relay and no service
+  a login service that keeps that server running (on Windows in 1.0.0 every entry is the stdio relay and no service
   is registered). `ccting uninstall` removes exactly what
   it placed, the login service included ([`docs/SPEC-install-2026-11-18.md`](docs/SPEC-install-2026-11-18.md); options in the
   README). It edits the user's AI client configuration, so run it only with the user's approval.
@@ -166,7 +166,7 @@ index faster than Ting (13.7 s against 15.3 s, one run each). The 80-session row
 - That it searches by meaning.
 - A speed, memory or process-count figure other than those in [`docs/SCORECARD.md`](docs/SCORECARD.md), with the
   machine and repository it was measured on.
-- That the HTTP entry works on Windows in 0.2.0. There the client uses the stdio relay, `ccting serve --mcp`.
+- That the HTTP entry works on Windows in 1.0.0. There the client uses the stdio relay, `ccting serve --mcp`.
 
 ## Safety rules
 
@@ -213,7 +213,7 @@ access. If that fetch fails, tell the user; do not rewrite the manifest unless t
     ccting --version
     ccting --help
 
-`--version` prints `0.2.0 (<commit>)`, the build's commit in brackets. If `ccting` is not found, the release folder is not on `PATH`; say so and let the user
+`--version` prints `1.0.0 (<commit>)`, the build's commit in brackets. If `ccting` is not found, the release folder is not on `PATH`; say so and let the user
 choose how to add it.
 
 ### 4. Index a project
@@ -265,7 +265,7 @@ macOS and Linux it also registers a login service that keeps the server running:
     env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_TOOLS", "Ccting-Session" = "CODETEAM_SESSION" }
 
 **Cursor** (`~/.cursor/mcp.json`), the stdio relay, since Cursor's config cannot send the session's launch folder.
-Use the same entry for a client that cannot take a URL (Claude Desktop), and for every client on Windows in 0.2.0,
+Use the same entry for a client that cannot take a URL (Claude Desktop), and for every client on Windows in 1.0.0,
 where install writes it and registers no service:
 
     {
@@ -277,7 +277,7 @@ where install writes it and registers no service:
       }
     }
 
-The server reads `Ccting-Launch-Dir`, `Ccting-Tools` and an optional `"Ccting-Focus": "<dir>,<dir>"`; 0.2.0 does
+The server reads `Ccting-Launch-Dir`, `Ccting-Tools` and an optional `"Ccting-Focus": "<dir>,<dir>"`; 1.0.0 does
 not read `Ccting-Session`.
 
 Keep the name `ccting`: the tools are then `mcp__ccting__*`, the names agents and hooks expect.
@@ -349,7 +349,7 @@ Before you say Ting is set up:
 - One question (`query`, `callers` or an `explore` call) returned an answer from the project's own code.
 - Any client configuration was changed only where the user agreed.
 - The user knows about `.ccting/`, any git hooks, and the background server.
-- The user has heard that this is version 0.2.0, licensed MIT.
+- The user has heard that this is version 1.0.0, licensed MIT.
 
 ## Origin
 

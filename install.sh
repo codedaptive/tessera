@@ -100,28 +100,63 @@ verify_checksum() {
   fi
 }
 
-# verify_minisign verifies the detached Ed25519 minisign signature of checksums.txt against the public
-# key file given as $3. This is a trust root independent of the TLS connection to GitHub. Fails closed:
-# a missing minisign binary aborts, it is never skipped.
+MINISIGN_VERSION="0.12"
+MINISIGN_MACOS_ASSET="minisign-${MINISIGN_VERSION}-macos.zip"
+MINISIGN_MACOS_SHA256="89000b19535765f9cffc65a65d64a820f433ef6db8020667f7570e06bf6aac63"
+MINISIGN_LINUX_ASSET="minisign-${MINISIGN_VERSION}-linux.tar.gz"
+MINISIGN_LINUX_SHA256="9a599b48ba6eb7b1e80f12f36b94ceca7c00b7a5173c95c3efc88d9822957e73"
+
+fetch_minisign() {
+  ms_dir="$1"
+  ms_base="https://github.com/jedisct1/minisign/releases/download/$MINISIGN_VERSION"
+  case "$target" in
+    macos-arm64)  ms_file="$MINISIGN_MACOS_ASSET"; ms_sha="$MINISIGN_MACOS_SHA256" ;;
+    linux-x86_64) ms_file="$MINISIGN_LINUX_ASSET"; ms_sha="$MINISIGN_LINUX_SHA256"; ms_sub="x86_64" ;;
+    linux-arm64)  ms_file="$MINISIGN_LINUX_ASSET"; ms_sha="$MINISIGN_LINUX_SHA256"; ms_sub="aarch64" ;;
+    *) echo "ccting: minisign $MINISIGN_VERSION has no prebuilt copy for $target." >&2; return 1 ;;
+  esac
+  mkdir -p "$ms_dir/minisign-bin" || return 1
+  curl -fsSL "$ms_base/$ms_file" -o "$ms_dir/$ms_file" \
+    || { echo "ccting: could not fetch $ms_base/$ms_file." >&2; return 1; }
+  ms_got="$(sha256_file "$ms_dir/$ms_file")"
+  if [ "$ms_got" != "$ms_sha" ]; then
+    echo "ccting: minisign download sha256 mismatch for $ms_file (expected $ms_sha, got $ms_got)." >&2
+    return 1
+  fi
+  if [ "$os" = "macos" ]; then
+    unzip -q -o "$ms_dir/$ms_file" minisign -d "$ms_dir/minisign-bin" || return 1
+    ms_bin="$ms_dir/minisign-bin/minisign"
+  else
+    tar -xzf "$ms_dir/$ms_file" -C "$ms_dir/minisign-bin" || return 1
+    ms_bin="$ms_dir/minisign-bin/minisign-linux/$ms_sub/minisign"
+  fi
+  [ -f "$ms_bin" ] || return 1
+  chmod 0755 "$ms_bin" || return 1
+  printf '%s\n' "$ms_bin"
+}
+
 verify_minisign() {
   checksums_file="$1"
   sig_file="$2"
   pub_key_file="$3"
 
+  minisign_cmd="minisign"
   if ! command -v minisign >/dev/null 2>&1; then
-    echo "ccting: minisign is required for release signature verification but was not found." >&2
-    echo "ccting: install minisign:" >&2
-    echo "  Debian/Ubuntu:  apt-get install minisign" >&2
-    echo "  Arch:           pacman -S minisign" >&2
-    echo "  Fedora:         dnf install minisign" >&2
-    echo "  Homebrew (any): brew install minisign" >&2
-    echo "  From source:    https://github.com/jedisct1/minisign" >&2
-    echo "ccting: minisign verifies the Ed25519 release signature; do not bypass this check." >&2
+    echo "minisign not found; fetching pinned minisign $MINISIGN_VERSION for this run..."
+    minisign_cmd="$(fetch_minisign "$tmp")" || minisign_cmd=""
+  fi
+  if [ -z "$minisign_cmd" ]; then
+    echo "ccting: minisign is required to check the release signature; it was not found and the pinned copy could not be fetched and verified." >&2
+    echo "ccting: install minisign, then run this script again:" >&2
+    echo "  Homebrew (macOS, Linux): brew install minisign" >&2
+    echo "  Debian/Ubuntu:           apt-get install minisign" >&2
+    echo "  Fedora:                  dnf install minisign" >&2
+    echo "  Arch:                    pacman -S minisign" >&2
+    echo "  From source:             https://github.com/jedisct1/minisign" >&2
     exit 1
   fi
 
-  # -V = verify, -p = public key, -m = signed file, -x = detached signature.
-  minisign -V -p "$pub_key_file" -m "$checksums_file" -x "$sig_file" \
+  "$minisign_cmd" -V -p "$pub_key_file" -m "$checksums_file" -x "$sig_file" \
     || { echo "ccting: minisign signature verification FAILED for checksums.txt." >&2; \
          echo "ccting: the release may have been tampered with; do not proceed." >&2; exit 1; }
 }
@@ -214,13 +249,11 @@ validate_archive_members "$tmp/ccting.tar.gz"
 tar -xzf "$tmp/ccting.tar.gz" -C "$tmp"
 [ -f "$tmp/ccting" ] || { echo "ccting: archive did not contain the expected binary." >&2; exit 1; }
 
-# macOS: verify the Developer ID signature and the pinned publisher identity, and that Gatekeeper accepts
-# the binary, BEFORE placing it. A wrong-publisher binary never reaches the install folder.
 verify_macos_binary() {
   binary="$1"
   codesign --verify --deep --strict --requirement "$MACOS_CODESIGN_REQUIREMENT" "$binary" \
     || { echo "ccting: codesign verification failed for the binary or its signer identity." >&2; exit 1; }
-  spctl --assess --type execute "$binary" \
+  spctl --assess --type open --context context:primary-signature "$binary" \
     || { echo "ccting: Gatekeeper assessment failed for the binary." >&2; exit 1; }
 }
 
@@ -305,5 +338,5 @@ warn_if_shadowed() {
 
 warn_if_shadowed "ccting"
 echo ""
-echo "Next, optionally: wire the ccting skill into your AI coding harnesses (Claude Code, Codex, Cursor):"
+echo "Next, optionally: wire the ccting skill into your AI coding harnesses (Claude Code, Codex, Grok Build):"
 echo "  ccting install"

@@ -81,3 +81,17 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0086](0086-a-file-ting-parses-is-source.md) (2026-12-10): A file Ting parses is a source file; `dataFiles` is JSON only. Amends 0077.
 - [0087](0087-maintenance-makes-no-network-call.md) (2026-12-11): Maintenance makes no network call; the Moot Kit release check leaves the server. Amends 0013.
 - [0088](0088-first-build-note-readings.md) (2026-12-11): The first-build note: not `prompt-hook`; the root the command picks; write count 0 under a held build. Amends 0083.
+- [0089](0089-callers-says-how-to-show-all.md) (2026-12-11): A cut `callers` list says how to show all.
+- [0090](0090-savings-log-in-the-state-directory.md) (2026-12-11): The tokens-saved log and keys live in the state directory; the config follows XDG.
+- [0091](0091-a-call-through-a-type-uses-the-type.md) (2026-12-11): A call written through a type's name is also a use of the type (Bob).
+- [0092](0092-grok-build-in-cursor-out.md) (2026-12-11): Install offers Grok Build, not Cursor (Bob). Amends 0021.
+- [0093](0093-install-script-fetches-a-pinned-minisign.md) (2026-12-11): `install.sh` fetches a pinned minisign when none is installed (Bob).
+- [0094](0094-comment-spans-for-xiu.md) (2026-12-11): Comment spans for Xiu, accepted, not built (Bob).
+- [0095](0095-init-copies-from-a-sibling.md) (2026-12-11): `init` copies from the nearest finished sibling index and catches up; `index` stays a full build.
+- [0096](0096-two-builder-runners.md) (2026-12-11): Two builder runners: sync-class jobs and small roots' cold builds never wait behind a large cold build.
+- [0097](0097-a-queued-first-build-says-its-place.md) (2026-12-11): A queued first build gives the building note with its place in the queue. Amends 0083, 0088.
+- [0098](0098-search-rebuilt-after-the-index-work.md) (2026-12-11): A stale search index is rebuilt after the job's index work. Amends 0084.
+- [0099](0099-grok-install-record-and-failures.md) (2026-12-11): Grok Build's install record, foreign entries and failed `grok mcp add`; old Cursor records still read. Amends 0092.
+- [0100](0100-an-unheld-indexable-file-is-stale.md) (2026-12-11): A file of a kind Ting indexes that the index does not hold is stale, listed in `staleFiles` and not `Complete`.
+- [0101](0101-interface-from-the-index.md) (2026-12-11): `ccting interface` generates a unit's public surface from the index; accepted, not built (Bob).
+- [0102](0102-no-release-number-in-current-behaviour.md) (2026-12-11): The install spec names no release for current behaviour.

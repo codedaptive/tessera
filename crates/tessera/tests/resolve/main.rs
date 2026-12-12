@@ -201,6 +201,7 @@ mod synthesize_callback_edges;
 mod synthesize_store;
 mod type_receiver_kinds;
 mod ts_this_field_bases_rits;
+mod type_qualified_call_refs;
 mod untyped_receiver_extracted_rits;
 mod vbnet_projects;
 mod vbnet_read_through;

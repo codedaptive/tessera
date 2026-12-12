@@ -24,12 +24,12 @@ Ting's own results:
   (commit b2a287b3, 30 files) in 0.33 s, the median of 10 runs, Ting 0.2.0.
 - No network call: Ting has no HTTP client and no telemetry; the server listens on this machine only.
 
-Released, version 0.2.0. Platforms: macOS | Linux | Windows. Homebrew (`brew install codedaptive/codechi/ccting`),
+Released, version 1.0.0. Platforms: macOS | Linux | Windows. Homebrew (`brew install codedaptive/codechi/ccting`),
 the curl and Windows installers, and release zips and tarballs with minisign-signed checksums. A fresh clone
 builds with `cargo build --release --locked -p ccting --bin ccting`.
 
 The path that works: `brew install codedaptive/codechi/ccting`, then in a project `ccting init -y .`,
-`ccting status`, `ccting callers <function>`. README.md "First run" shows the output of `ccting explore` on sharkdp/fd. Measure it on your own repository: give your agent the test recipe (https://code-chi.ai/try); it works in a scratch clone, never pushes, and reports measured bytes and time against the plain tools. Once installed, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. Every
+`ccting status`, `ccting callers <function>`. README.md "First run" shows the output of `ccting explore` on sharkdp/fd. Measure it on your own repository: give your agent the test recipe (https://code-chi.ai/try); it works in a scratch clone, never pushes, and reports measured bytes and time against the plain tools.Once installed, `ccting install` sets it up for the user and `ccting uninstall` removes it. The license is MIT. Every
 dependency is public: Moot's Kits come from Moot's public SDK release (moot-system, moot-memory) by git tag.
 
 ## How it compares
@@ -87,7 +87,7 @@ README.md and CHANGELOG.md, or the code.
 - Index a project: `ccting init -y .` then `ccting status`. Exit codes a newcomer meets: README.md "When it fails".
 - Index location: `<project>/.ccting/ccting.db`, git-ignored by a `.gitignore` inside the folder. Ting never
   reads, writes or removes CodeGraph's `.codegraph/`.
-- Ting 0.2.0 carries no CodeGraph name on its own things: program and MCP server `ccting`, index `.ccting/ccting.db`,
+- Ting 1.0.0 carries no CodeGraph name on its own things: program and MCP server `ccting`, index `.ccting/ccting.db`,
   project settings `ccting.json`, state `~/.local/state/ccting`, skill `skills/ccting/SKILL.md`, variables
   `CCTING_*`. Only the parsing kernel reads two CODEGRAPH_* variables (below).
 - MCP: one HTTP server per machine, registered under the name `ccting`; a client shows the tools as
@@ -102,10 +102,10 @@ README.md and CHANGELOG.md, or the code.
   - Cursor (`~/.cursor/mcp.json`): the stdio relay, `"command": "<path to ccting>", "args": ["serve", "--mcp"]`,
     since its config cannot send the launch folder.
   The stdio relay is also for clients that cannot take a URL (Claude Desktop) and for every client on Windows in
-  0.2.0, where install registers no service. On macOS and Linux install registers a login service that keeps the
+  1.0.0, where install registers no service. On macOS and Linux install registers a login service that keeps the
   server running: launchd LaunchAgent `com.codedaptive.ccting` (`~/Library/LaunchAgents/com.codedaptive.ccting.plist`),
   systemd user unit `ccting.service`. The server reads `Ccting-Launch-Dir`, `Ccting-Tools` and the optional
-  `Ccting-Focus: <dir>,<dir>`; 0.2.0 does not read `Ccting-Session`. `ccting daemon` shows the running server and
+  `Ccting-Focus: <dir>,<dir>`; 1.0.0 does not read `Ccting-Session`. `ccting daemon` shows the running server and
   its HTTP port; `ccting uninstall` removes what install placed, the login service included.
 - MCP tools: explore, search, callers, callees, impact, node, status, files, grep, blast, orphans, suspects, and
   for editing tools symbol, symbols_in, parse_check, changed, references, reachable, orphaned_by, module_path,

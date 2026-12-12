@@ -19,6 +19,7 @@ pub mod store_driver;
 pub mod swift;
 pub mod synthesis;
 mod type_member_kinds;
+mod type_reference_edge;
 mod workspace_unit;
 pub use module_path::module_path;
 pub use module_path_type::ModulePath;
@@ -32,5 +33,7 @@ mod is_js_space_tests;
 mod module_path_tests;
 #[cfg(test)]
 mod test_support;
+#[cfg(test)]
+mod type_reference_edge_tests;
 #[cfg(test)]
 mod workspace_unit_tests;

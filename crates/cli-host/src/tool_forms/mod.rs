@@ -1,15 +1,11 @@
-//! The CLI forms of the grep, blast, suspects, orphans, symbol, symbols-in, changed, references, reachable,
-//! orphaned-by, module-path, imports, inline-check and parse-check tools: `<program> grep`, `<program> blast`,
-//! `<program> suspects`, `<program> orphans`, `<program> symbol`, `<program> symbols-in`, `<program> changed`,
-//! `<program> references`, `<program> reachable`, `<program> orphaned-by`, `<program> module-path`,
-//! `<program> imports`, `<program> inline-check`, `<program> parse-check`, and the server's nested-repo check for
-//! blast and orphans (`ToolFormIndexGate`).
-
 pub mod grep;
 pub mod blast;
 pub mod suspects;
 pub mod orphans;
 pub mod xiu;
+mod command_help;
+#[cfg(test)]
+mod command_help_tests;
 mod commander_options;
 #[cfg(test)]
 mod commander_options_tests;
@@ -28,6 +24,8 @@ mod write_tool_form_result;
 #[cfg(test)]
 mod write_tool_form_result_tests;
 pub use blast::blast_command;
+pub(crate) use command_help::command_help;
+pub(crate) use commander_options::commander_options;
 pub use grep::grep_command;
 pub use orphans::orphans_command;
 pub use suspects::suspects_command;

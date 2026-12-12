@@ -98,7 +98,7 @@ removal commands are under [Remove it](#remove-it).
 ## What it needs and what it touches
 
 - **Platforms:** macOS | Linux | Windows. Release builds: macOS (arm64 and x86_64), Linux (x86_64 and arm64)
-  and Windows (x64 and arm64). Windows has no login service in 0.2.0, so MCP clients there use the stdio relay.
+  and Windows (x64 and arm64). Windows has no login service in 1.0.0, so MCP clients there use the stdio relay.
 - **Tools it requires.** At run time, `git` for a project in a git repository, and nothing else: no Node, no other
   runtime. On macOS it also runs the system's `ps`, `/usr/bin/vm_stat` and `/bin/cp`. The curl installer needs
   `minisign`. A build from source needs a stable Rust toolchain, a C compiler, `git` and network access.
@@ -189,7 +189,7 @@ The script picks the build for your OS and architecture, checks its SHA-256 sum 
 
 | Variable | Effect |
 |---|---|
-| `CCTING_VERSION` | Release tag to install, for example `v0.2.0` (default: the latest release) |
+| `CCTING_VERSION` | Release tag to install, for example `v1.0.0` (default: the latest release) |
 | `CCTING_INSTALL_DIR` | Where the binary goes (default `~/.ccting/bin`) |
 | `CCTING_BIN_DIR` | Where the link goes (default `~/.local/bin`) |
 
@@ -207,7 +207,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 It verifies `checksums.txt` and its signature, installs into `%LOCALAPPDATA%\ccting\bin` and adds that folder to your
-user `PATH`. Or take the zip by hand: `ccting-v0.2.0-windows-x64.zip` (or `-arm64`) from the
+user `PATH`. Or take the zip by hand: `ccting-v1.0.0-windows-x64.zip` (or `-arm64`) from the
 [releases page](https://github.com/codedaptive/ting/releases) holds `ccting.exe`; check it as below and put it on
 your `PATH`.
 
@@ -479,7 +479,7 @@ keeps the server running: the launchd LaunchAgent `com.codedaptive.ccting`, or t
 
 **The stdio relay only where a client needs it.** `ccting serve --mcp` is one process per session that relays to the
 same server, or starts it when none is running. Install uses it for Cursor, whose config cannot send the session's
-launch folder, and for every client on Windows in 0.2.0. Use it by hand for a client that cannot take a URL, such as
+launch folder, and for every client on Windows in 1.0.0. Use it by hand for a client that cannot take a URL, such as
 Claude Desktop.
 
 `ccting install --target <client> --mode mcp` writes the entry for each client, under the name `ccting`:
@@ -524,7 +524,7 @@ env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_T
 ```
 
 The server reads `Ccting-Launch-Dir` (the folder the session was launched in), `Ccting-Tools` (the tools to list)
-and an optional `Ccting-Focus: <dir>,<dir>`. The 0.2.0 server does not read `Ccting-Session`.
+and an optional `Ccting-Focus: <dir>,<dir>`. The 1.0.0 server does not read `Ccting-Session`.
 
 The tools are `explore`, `search`, `callers`, `callees`, `impact`, `node`, `status`, `files`, `grep`, `blast`,
 `orphans` and `suspects`, and the [answers for editing tools](#answers-for-editing-tools); a client shows them as
@@ -598,7 +598,7 @@ code structure. Nothing installs them for you today.
 ## Ting and CodeGraph
 
 Ting began as a Rust rewrite of CodeGraph and answers the same questions through the same MCP tools and CLI
-commands. **Ting 0.2.0 carries no CodeGraph name on its own things:** the program is `ccting`, its MCP server
+commands. **Ting 1.0.0 carries no CodeGraph name on its own things:** the program is `ccting`, its MCP server
 registers as `ccting` (tools `mcp__ccting__*`), the index is `.ccting/ccting.db`, the project settings file is
 `ccting.json`, the server's state is in `~/.local/state/ccting`, `ccting install` writes its skill as
 `skills/ccting/SKILL.md`, its environment variables are `CCTING_*`, and its messages name Ting. The one exception is
@@ -679,4 +679,4 @@ Start at [Contribute](#contribute); the details are in [`CONTRIBUTING.md`](CONTR
 Ting is licensed under the MIT License, the same license as upstream CodeGraph. The third-party code in this
 repository keeps its own licenses: the parsing kernel is MIT, Copyright (c) 2026 Colby Mchenry, and the vendored
 grammars under `kernel/grammars/` and `kernel-grammars/grammars/` carry their own `LICENSE` files.
-[`LICENSE`](LICENSE) lists each one.
+[`NOTICE`](NOTICE) lists each one.

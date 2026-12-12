@@ -51,6 +51,7 @@ mod swift_memo;
 mod swift_memo_clear;
 mod swift_supertype_chain;
 mod swift_types;
+mod swift_type_qualified_call_edges;
 mod swift_unresolved_type_member_edges;
 mod type_nodes_at;
 mod type_path;
@@ -66,6 +67,7 @@ pub use resolve_swift_type_call::resolve_swift_type_call;
 pub use resolve_swift_type_path_call::resolve_swift_type_path_call;
 pub use swift_extended_conformances::swift_extended_conformances;
 pub use swift_memo::SwiftMemo;
+pub use swift_type_qualified_call_edges::swift_type_qualified_call_edges;
 pub use swift_unresolved_type_member_edges::swift_unresolved_type_member_edges;
 #[cfg(test)]
 mod bare_scope_depth_tests;
@@ -153,6 +155,8 @@ mod swift_extended_conformances_tests;
 mod swift_memo_clear_tests;
 #[cfg(test)]
 mod swift_supertype_chain_tests;
+#[cfg(test)]
+mod swift_type_qualified_call_edges_tests;
 #[cfg(test)]
 mod swift_unresolved_type_member_edges_tests;
 #[cfg(test)]

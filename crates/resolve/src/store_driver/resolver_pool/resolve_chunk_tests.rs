@@ -30,7 +30,11 @@ fn zut_a_chunk_ticks_every_64_and_gives_what_one_resolve_all_gives() {
     let result = sequential.resolve_all(&refs);
     let expected = ChunkOut {
         edges: sequential.create_edges(&result.resolved),
-        type_member_edges: sequential.unresolved_type_member_edges(&result.unresolved),
+        type_member_edges: {
+            let mut edges = sequential.unresolved_type_member_edges(&result.unresolved);
+            edges.extend(sequential.type_qualified_call_edges(&result.resolved));
+            edges
+        },
         resolved: result.resolved,
         unresolved: result.unresolved,
         stats: result.stats,

@@ -2,6 +2,24 @@
 
 All notable changes to Ting (`ccting`) are recorded here, newest first.
 
+## 1.0.0 (2026-12-12)
+
+### What changed
+
+- **`install.sh` fetches minisign when none is installed.** It downloads minisign 0.12 from its release page, checks
+  the download against a pinned SHA-256, and uses it for this run only. If that fails it stops, as before, and says
+  how to install minisign.
+- **The macOS Gatekeeper check in `install.sh` passes.** It now uses `spctl --assess --type open`; the old
+  `--type execute` check failed every Mac install.
+- **Release archives carry `NOTICE`.** `LICENSE` is the plain MIT License, and the third-party notices (the parsing
+  kernel, the vendored grammars, Moot's Kits) moved to `NOTICE`, shipped beside it in every `.tar.gz` and `.zip`.
+- **Releases carry SLSA provenance,** `ccting.intoto.jsonl`, covering every archive in `checksums.txt`.
+- **Dependencies:** serde_json 1.0.157 and pin-project-lite 0.2.19 clear RUSTSEC-2026-0649, -0650 and -0659;
+  [`SECURITY.md`](SECURITY.md) says why the four remaining advisories stay. The Code Chi VCS library (ccvcslib) is
+  at 1.0.0. The unused `semver` dependency is gone.
+
+More entries are added as 1.0.0's remaining fixes land.
+
 ## 0.2.0 (2026-12-10)
 
 Ting now runs under its own name. It no longer presents itself as CodeGraph to agents or on disk.

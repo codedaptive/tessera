@@ -5,7 +5,7 @@ exclude = ["kernel", "kernel-grammars"]
 resolver = "2"
 
 [workspace.package]
-version = "0.2.0"
+version = "1.0.0"
 edition = "2021"
 publish = false
 
@@ -21,10 +21,6 @@ serde_json = { version = "1", features = ["preserve_order"] }
 ignore = "0.4"
 # `ccting affected --filter`: glob matching with picomatch's rewriting. Used by cli-nav.
 globset = "0.4"
-# crates/builder Kit release check: SemVer 2.0 parsing and precedence of published v<semver> tags, prerelease
-# and build metadata included. Already in the lock file through the build, so it adds no new crate.
-# Used by builder.
-semver = "1"
 # crates/watcher file watcher (QueueKit already pulls notify 6 in, so this adds no new crate to the lock file).
 # Used by watcher.
 notify = "6"
@@ -45,9 +41,7 @@ persistence-kit = { git = "https://github.com/codedaptive/moot-system", tag = "v
 queuekit = { git = "https://github.com/codedaptive/moot-system", tag = "v1.1.8", features = ["persistencekit"] }
 # Used by search.
 corpus-kit = { git = "https://github.com/codedaptive/moot-memory", tag = "v1.1.8" }
-# The Code Chi VCS library: every question Tessera asks version control goes through it (MISSION, "Done" item 9),
-# pinned to a tag, which never changes. crates/vcs (src/lib.rs only) re-exports the part of it Tessera uses.
-ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", tag = "v0.6.8" }
+ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", tag = "v1.0.0" }
 # PersistenceKit's own SQLite binding, same version, no features of its own: it links the SQLite the Kit already
 # builds, so it adds no crate to the lock file. Store uses it only in tests, so it is declared in store's
 # [dev-dependencies]; production database access goes through PersistenceKit.

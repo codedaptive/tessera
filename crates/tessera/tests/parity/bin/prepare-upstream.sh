@@ -1,23 +1,22 @@
 #!/bin/sh
-# Installs upstream's CLI, the npm release @colbymchenry/codegraph@UPSTREAM_VERSION, in PARITY_WORK/upstream for the
-# 80-session measure. The package is an untrusted download: it gets its own folder, npm installs it with
-# --ignore-scripts, and nothing runs from inside that folder (the version check reads its package.json by path).
-# A minimal private package.json is written there first, so the folder is an npm project of its own. npm's cache is
-# PARITY_WORK/npm-cache, so the install writes nothing under ~/.npm.
-# A finished install leaves PARITY_WORK/upstream/.parity-installed holding the version; a second call with the same
-# version does nothing. The install log is PARITY_WORK/upstream-install.log.
 set -eu
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 . "$PARITY_DIR/harness.conf"
 dest="$PARITY_WORK/upstream"
+lock="$PARITY_DIR/upstream/package-lock.json"
+locked=$(node -p 'require(require("path").resolve(process.argv[1])).packages["node_modules/@colbymchenry/codegraph"].version' "$lock" 2>/dev/null) || locked="unreadable"
+if [ "$locked" != "$UPSTREAM_VERSION" ]; then
+  echo "prepare-upstream: UPSTREAM_VERSION is $UPSTREAM_VERSION but $lock pins $locked; upstream installs only the locked version" >&2
+  exit 1
+fi
 if [ "$(cat "$dest/.parity-installed" 2>/dev/null)" = "$UPSTREAM_VERSION" ]; then
   echo "prepare-upstream: upstream $UPSTREAM_VERSION already installed at $dest"
   exit 0
 fi
 mkdir -p "$dest"
-echo '{"name":"parity-upstream","private":true}' >"$dest/package.json"
+cp "$PARITY_DIR/upstream/package.json" "$lock" "$dest/"
 log="$PARITY_WORK/upstream-install.log"
-npm install --prefix "$dest" --cache "$PARITY_WORK/npm-cache" --ignore-scripts --no-audit --no-fund --no-save "@colbymchenry/codegraph@$UPSTREAM_VERSION" >"$log" 2>&1 || {
+npm ci --prefix "$dest" --cache "$PARITY_WORK/npm-cache" --ignore-scripts --no-audit --no-fund >"$log" 2>&1 || {
   echo "prepare-upstream: the install failed; last lines of $log:" >&2
   tail -20 "$log" >&2
   exit 1

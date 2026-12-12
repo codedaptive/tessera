@@ -8,6 +8,7 @@ mod extension_map;
 mod has_flow_pragma;
 mod has_mpeg_ts_extension;
 mod is_code_file;
+mod is_counted_source;
 mod is_erlang_app_file;
 mod is_mpeg_transport_stream;
 mod is_play_routes_file;
@@ -27,6 +28,7 @@ pub use extension_map::EXTENSION_MAP;
 pub use has_flow_pragma::has_flow_pragma;
 pub use has_mpeg_ts_extension::has_mpeg_ts_extension;
 pub use is_code_file::is_code_file;
+pub use is_counted_source::is_counted_source;
 pub use is_erlang_app_file::is_erlang_app_file;
 pub use is_mpeg_transport_stream::is_mpeg_transport_stream;
 pub use is_play_routes_file::is_play_routes_file;
@@ -56,6 +58,8 @@ mod is_play_routes_file_tests;
 mod is_shopify_liquid_json_tests;
 #[cfg(test)]
 mod is_code_file_tests;
+#[cfg(test)]
+mod is_counted_source_tests;
 #[cfg(test)]
 mod linguist_programming_extensions_tests;
 #[cfg(test)]
