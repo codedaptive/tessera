@@ -338,5 +338,5 @@ warn_if_shadowed() {
 
 warn_if_shadowed "ccting"
 echo ""
-echo "Next, optionally: wire the ccting skill into your AI coding harnesses (Claude Code, Codex, Cursor):"
+echo "Next, optionally: wire the ccting skill into your AI coding harnesses (Claude Code, Codex, Grok Build):"
 echo "  ccting install"

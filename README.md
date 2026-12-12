@@ -679,4 +679,4 @@ Start at [Contribute](#contribute); the details are in [`CONTRIBUTING.md`](CONTR
 Ting is licensed under the MIT License, the same license as upstream CodeGraph. The third-party code in this
 repository keeps its own licenses: the parsing kernel is MIT, Copyright (c) 2026 Colby Mchenry, and the vendored
 grammars under `kernel/grammars/` and `kernel-grammars/grammars/` carry their own `LICENSE` files.
-[`LICENSE`](LICENSE) lists each one.
+[`NOTICE`](NOTICE) lists each one.
