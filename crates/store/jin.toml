@@ -1,7 +1,3 @@
-# store's checks, as scripts/test_one.sh runs them for make zone-test-one (zone-tool maps its groups to
-# levels: unit -> unit, integration -> zone, validation -> validation). covers = "package": this crate, the
-# crates it depends on by path, and the files at the top of the repository.
-
 [[check]]
 id     = "store-unit"
 run    = "cargo test --manifest-path Cargo.toml --lib -- --skip integration::"
@@ -22,6 +18,6 @@ level  = "zone"
 
 [[check]]
 id     = "store-validation"
-run    = "cargo test --manifest-path Cargo.toml --release --test validation"
+run    = "cargo test --manifest-path Cargo.toml --release --test validation -- --ignored --test-threads=1"
 covers = "package"
 level  = "validation"
