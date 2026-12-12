@@ -47,7 +47,11 @@ mod integration {
         let result = resolver.resolve_all(&refs);
         let expected = ChunkOut {
             edges: resolver.create_edges(&result.resolved),
-            type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved),
+            type_member_edges: {
+                let mut edges = resolver.unresolved_type_member_edges(&result.unresolved);
+                edges.extend(resolver.type_qualified_call_edges(&result.resolved));
+                edges
+            },
             resolved: result.resolved,
             unresolved: result.unresolved,
             stats: result.stats,
