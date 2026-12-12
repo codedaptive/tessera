@@ -17,10 +17,6 @@ use crate::cleanup::{base_env, build_sandbox, is_alive, run_sh_in, set_var, FORK
 use crate::done::cold_index::{read_run_records, ColdIndexRuns, CpuPeak, Side};
 use crate::test_dir::TestDir;
 
-/// The fake fork: writes HOME and its CODEGRAPH_*, CCTING_* and TESSERA_* variables to `$FAKE_DIR/fork-env-<pid>`, and
-/// `$FAKE_DIR/fork-config-<pid>` when its HOME holds a .config, then prints the two summary lines, or with FAKE_FORK_SIGNAL set dies of SIGKILL first. With FAKE_FORK_CHILD set it
-/// first starts a detached `sleep 30` holding its stdout and stderr, which outlives it, and names its pid in
-/// `$FAKE_DIR/child-<pid>`.
 const FAKE_FORK: &str = r#"const fs = require('fs');
 const names = Object.keys(process.env).filter((k) => /^(CODEGRAPH|CCTING|TESSERA)_/.test(k)).sort();
 const lines = [`HOME=${process.env.HOME}`, ...names.map((k) => `${k}=${process.env[k]}`)];
@@ -28,7 +24,7 @@ fs.writeFileSync(`${process.env.FAKE_DIR}/fork-env-${process.pid}`, lines.join('
 if (fs.existsSync(`${process.env.HOME}/.config`)) fs.writeFileSync(`${process.env.FAKE_DIR}/fork-config-${process.pid}`, '');
 if (process.env.FAKE_FORK_SIGNAL) process.kill(process.pid, 'SIGKILL');
 if (process.env.FAKE_FORK_CHILD) {
-  const c = require('child_process').spawn('sleep', ['30'], {detached: true, stdio: 'inherit'});
+  const c = require('child_process').spawn('sleep', ['600'], {detached: true, stdio: 'inherit'});
   fs.writeFileSync(`${process.env.FAKE_DIR}/child-${c.pid}`, '');
   c.unref();
 }
