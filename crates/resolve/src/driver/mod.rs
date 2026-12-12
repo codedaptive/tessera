@@ -49,6 +49,7 @@ mod resolve_one;
 mod resolve_one_inner;
 mod run_scope;
 mod swift_implicit_self_methods;
+mod type_qualified_call_edges;
 mod unresolved_type_member_edges;
 mod via_import;
 mod via_rust_path;
@@ -167,6 +168,8 @@ mod resolve_one_tests;
 mod resolve_one_type_parameter_tests;
 #[cfg(test)]
 mod swift_implicit_self_methods_tests;
+#[cfg(test)]
+mod type_qualified_call_edges_tests;
 #[cfg(test)]
 mod unresolved_type_member_edges_tests;
 #[cfg(test)]
