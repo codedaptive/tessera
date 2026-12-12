@@ -40,6 +40,7 @@ mod reference_kind;
 pub mod sensitive_path;
 mod severity;
 mod unresolved_reference;
+mod unresolved_reference_default;
 pub mod utf16_prefix;
 mod visibility;
 pub mod git;
