@@ -1,9 +1,10 @@
 use super::super::ask_tool_form::ask_tool_form;
 use crate::tool_forms::command_help;
 use super::super::write_tool_form_result::write_tool_form_result;
+use super::blast_options::BLAST_OPTIONS;
 use super::blast_handler_args::blast_handler_args;
 use super::parse_blast_argv::parse_blast_argv;
-use super::refuse_blast_args::{refuse_blast_args, BLAST_OPTIONS};
+use super::blast_asks_help::blast_asks_help;
 use ::cli_support::Glyphs;
 use ::shared::git::resolve_path;
 use std::io::Write;
@@ -16,7 +17,7 @@ pub fn blast_command(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
-    match refuse_blast_args(args) {
+    match blast_asks_help(args) {
         Err(line) => {
             let _ = writeln!(err, "{line}");
             return 1;

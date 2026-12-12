@@ -1,10 +1,8 @@
-//! `<program> orphans`: the argument parser, the tool's arguments and the answer's text behind
-//! `orphans_command`.
-
 mod orphans_command;
 pub use orphans_command::orphans_command;
 mod orphans_answer;
 mod orphans_cli_args;
+mod orphans_options;
 mod orphans_tool_args;
 mod parse_orphans_cli_args;
 #[cfg(test)]

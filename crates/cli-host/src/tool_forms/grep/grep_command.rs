@@ -1,5 +1,6 @@
+use super::grep_options::GREP_OPTIONS;
 use super::grep_usage::grep_usage;
-use super::parse_grep_args::{parse_grep_args, GREP_OPTIONS};
+use super::parse_grep_args::parse_grep_args;
 use crate::tool_forms::command_help;
 use ::cli_support::{ask_server_command, ControlFailure, GlyphChoice, Glyphs};
 use ::server_core::protocol::CliCommandRequest;

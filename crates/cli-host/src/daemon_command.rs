@@ -12,9 +12,11 @@ use std::io::Write;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const SERVER_STOP_WAIT: Duration = Duration::from_secs(10);
+const STOP: &str = "--stop";
+const HELP: &str = "-h, --help";
 const DAEMON_OPTIONS: [(&str, &str); 2] = [
-    ("--stop", "Stop the running Ting server"),
-    ("-h, --help", "display help for command"),
+    (STOP, "Stop the running Ting server"),
+    (HELP, "display help for command"),
 ];
 
 pub fn daemon_command(
@@ -24,17 +26,17 @@ pub fn daemon_command(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
-    let options = match commander_options(&["--stop", "-h, --help"], "daemon", args) {
+    let options = match commander_options(&DAEMON_OPTIONS.map(|(term, _)| term), "daemon", args) {
         Ok(options) => options,
         Err(line) => {
             let _ = writeln!(err, "{line}");
             return 1;
         }
     };
-    if options.iter().any(|(term, _)| *term == "-h, --help") {
+    if options.iter().any(|(term, _)| *term == HELP) {
         return command_help("daemon", &DAEMON_OPTIONS, out, err);
     }
-    let stop = options.iter().any(|(term, _)| *term == "--stop");
+    let stop = options.iter().any(|(term, _)| *term == STOP);
     let c = &glyphs.colors;
     let dir = match state_dir(env.state_dir.as_deref(), env.xdg_state_home.as_deref(), env.home.as_deref()) {
         Ok(dir) => dir,

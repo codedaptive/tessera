@@ -86,7 +86,7 @@ fn zut_switch_equals_form_follows_fork() {
 fn zut_help_and_option_precedence() {
     for (args, expected) in [
         (&["-h"][..], Ok(None)),
-        (&["--help=no"], Ok(None)),
+        (&["--help=no"], Err("unknown option --help=no".into())),
         (&["--", "-h"], Ok(Some(GrepCliArgs { pattern: "-h".into(), ..Default::default() }))),
         (&["--bogus", "x"], Err("unknown option --bogus".into())),
         (&["--bogus", "-x"], Err("unknown option --bogus".into())),

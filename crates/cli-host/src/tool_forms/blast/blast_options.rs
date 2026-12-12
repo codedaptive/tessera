@@ -1,6 +1,4 @@
-use super::super::commander_options::commander_options;
-
-const HELP: &str = "-h, --help";
+pub(crate) const HELP: &str = "-h, --help";
 
 pub(crate) const BLAST_OPTIONS: [(&str, &str); 6] = [
     (
@@ -13,8 +11,3 @@ pub(crate) const BLAST_OPTIONS: [(&str, &str); 6] = [
     ("--strict", "Leave out dependents reached only through name-matched (questionable) call edges instead of marking them"),
     (HELP, "display help for command"),
 ];
-
-pub(crate) fn refuse_blast_args(args: &[String]) -> Result<bool, String> {
-    let options = commander_options(&BLAST_OPTIONS.map(|(term, _)| term), "blast", args)?;
-    Ok(options.iter().any(|(term, _)| *term == HELP))
-}

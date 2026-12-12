@@ -48,7 +48,7 @@ impl CliCommand for GrepCliCommand {
 }
 
 fn answer_grep(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
-    use super::parse_grep_args::GREP_OPTIONS;
+    use super::grep_options::GREP_OPTIONS;
     use crate::tool_forms::command_help;
 
     let parsed = match parse_grep_args(&call.request.args) {

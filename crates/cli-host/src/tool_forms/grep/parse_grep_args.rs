@@ -1,16 +1,6 @@
 use super::grep_cli_args::GrepCliArgs;
 use std::slice::Iter;
 
-pub(crate) const GREP_OPTIONS: [(&str, &str); 7] = [
-    ("--in <path>", "Repo-relative path prefix to search under, e.g. \"src/db\""),
-    ("--fixed", "Treat the pattern as a literal string, not a regex"),
-    ("-i, --ignore-case", "Case-insensitive match"),
-    ("--strict", "Leave name-matched (questionable) incoming calls out of the in-edge counts and ranking"),
-    ("--json", "Print the structured result as JSON instead of text"),
-    ("-p, --path <path>", "Project root to search (default: the nearest indexed project at or above the current directory)"),
-    ("-h, --help", "display help for command"),
-];
-
 pub(crate) fn parse_grep_args(args: &[String]) -> Result<Option<GrepCliArgs>, String> {
     let mut parsed = GrepCliArgs::default();
     let mut positional: Vec<&str> = Vec::new();
@@ -30,7 +20,7 @@ pub(crate) fn parse_grep_args(args: &[String]) -> Result<Option<GrepCliArgs>, St
             Some((flag, value)) if arg.starts_with("--") => (flag, Some(value)),
             _ => (arg.as_str(), None),
         };
-        if matches!(flag, "-h" | "--help") {
+        if matches!(arg.as_str(), "-h" | "--help") {
             help = true;
         } else if !read_search_option(flag, inline, &mut tokens, &mut parsed)? {
             unknown.get_or_insert(arg);
