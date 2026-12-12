@@ -95,3 +95,7 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0100](0100-an-unheld-indexable-file-is-stale.md) (2026-12-11): A file of a kind Ting indexes that the index does not hold is stale, listed in `staleFiles` and not `Complete`.
 - [0101](0101-interface-from-the-index.md) (2026-12-11): `ccting interface` generates a unit's public surface from the index; accepted, not built (Bob).
 - [0102](0102-no-release-number-in-current-behaviour.md) (2026-12-11): The install spec names no release for current behaviour.
+- [0103](0103-an-on-demand-server-ends-when-idle.md) (2026-12-11): A server the login service did not start exits when idle or when its state directory is gone; an idle index's builder hold ends; `uninit` never reaches into another server.
+- [0104](0104-an-unheld-file-is-stale-however-reached.md) (2026-12-11): Rule 33 states the unheld-file stale case in its own words, named or not. Amends 0100.
+- [0105](0105-the-search-stamp-is-the-content-counter.md) (2026-12-11): The search index's stamp is the index's content counter, not the write count. Amends 0098.
+- [0106](0106-a-sessions-requests-run-side-by-side.md) (2026-12-11): One session's requests run side by side on every transport; no session lock across an answer; the tokens-saved credit stays exact.
