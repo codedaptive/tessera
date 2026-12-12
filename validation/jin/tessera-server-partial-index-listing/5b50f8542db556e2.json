@@ -1,5 +1,5 @@
 {
-  "build": "b4fd2cbbf22961f313de1ee2af472948ffb2f903",
+  "build": "009091143db90d9e999e44d589e2db0d01ddcbb0",
   "check": {
     "definition": {
       "also": [],
@@ -8,9 +8,9 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/parity/jin.toml",
+      "file": "crates/tessera/tests/server/jin.toml",
       "fresh": null,
-      "id": "tessera-parity",
+      "id": "tessera-server-partial-index-listing",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,25 +26,22 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "parity",
-        "--",
-        "--skip",
-        "unit::"
+        "server_partial_index_listing"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "43dff4bec497793f7127d7b30f21ca68a424f9328e0d5aac81d00050158ad23b",
-    "id": "tessera-parity",
+    "definition_hash": "730ff4c0b374da86d2c7685362032b7a94e2b58fbc7c540322e78aaf67a8d669",
+    "id": "tessera-server-partial-index-listing",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "4b62434b2b10c3da7b39fa3838a43db35974c3cbb5cefa66adfc040f9b310914",
-    "before": "4b62434b2b10c3da7b39fa3838a43db35974c3cbb5cefa66adfc040f9b310914",
+    "after": "9f3849f87b074ff8f3a7a0a2e24a9394f3a2fb278807e2d593823834d368276c",
+    "before": "9f3849f87b074ff8f3a7a0a2e24a9394f3a2fb278807e2d593823834d368276c",
     "clean": true,
-    "commit": "24abac11a08e72685a53ff8deac85b497c3686c9",
+    "commit": "5195d11964675ad29dc80938bae1e95069ecd2d5",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -16666,7 +16663,7 @@
       "crates/watcher/tests/validation/main.rs": "2d64544cf93d44252423ef177b5b3a1246195f0b6fe2f9340bd311a06e245eab",
       "crates/watcher/tests/validation/support.rs": "3c71171638b586e4d704e2629948c463005cb61b3d80f1925706269fb0eaa586",
       "install.ps1": "4070c09ec04576bc16fc72d985ee1497ad4bbfd877a6935e3fca340ac5cebc3a",
-      "install.sh": "3b441f29f836a9af8d14ff2468793ab4144fd3d9cbb57d4de3b99996a89ca5dc",
+      "install.sh": "a7e43193dc80cb47499cc1b03d6277fb837229c4c1cb498475bd7fb32e390258",
       "kernel-grammars/Cargo.toml": "4a5192b20cedbee032de2d1f31ab70031bdb198ccb383f744e68e14b13bf512c",
       "kernel-grammars/build.rs": "04a4fc623e094f3ab38b8e59588056fe194464ae8ce39b361435c9e5e3fcb621",
       "kernel-grammars/grammars/SOURCES": "5b3892a1b653d932d1d5b3cbee0cb7fc28f52411b7482b4e775c1a3c7c73ff32",
@@ -16731,10 +16728,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "ea52672c5e06564b",
+  "id": "5b50f8542db556e2",
   "log": {
-    "chars": 68929,
-    "hash": "22d796027e2e6209a774ee812a4a3304a632d05a911c0d6db1d2deb6c6e764a7"
+    "chars": 4866,
+    "hash": "36eb48689ef996adf80012ed4c994e96e1f5391d3384b91e49d5640ca3f5d59e"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16744,38 +16741,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "67ac402576ab5331b3bc166f1ef1b27d85d43bb72adebfbf10ce51824c8d2f46",
+  "signature": "4b6618b059b869de9bd373904436b99b72036b3a88f234e0d2d6d1de07de59ca",
   "tests": {
-    "earlier_list": "058f132324eb8bcd",
+    "earlier_list": "755077d658897bb2",
     "failed": 0,
     "failures": [],
-    "list": "058f132324eb8bcd",
+    "list": "755077d658897bb2",
     "missing": [],
-    "passed": 611,
-    "skipped": 14,
-    "skipped_names": [
-      "cleanup::inspection_tests::cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget",
-      "done::cold_index::run_done_4::entry::harness_done_4",
-      "done::completeness::run_done_13::entry::harness_done_13",
-      "done::freshness::run_done_15::entry::harness_done_15",
-      "done::overlay::run_done_6::entry::harness_done_6",
-      "done::served::run_done_7::entry::harness_done_7",
-      "done::uncertainty::run_done_14::entry::harness_done_14",
-      "done::vcs::run_done_9::entry::harness_done_9",
-      "done::xiu::run_done_11::entry::harness_done_11",
-      "run_compare::entry::harness_compare",
-      "run_lang::entry::harness_lang",
-      "run_normalise::entry::harness_normalise",
-      "run_scenarios::entry::harness_scenarios",
-      "scorecard::run_score::entry::harness_score"
-    ]
+    "passed": 1,
+    "skipped": 0
   },
   "time": {
-    "build_seconds": 19.87,
-    "cpu_seconds": 99.39,
+    "build_seconds": 17.7,
+    "cpu_seconds": 3.5,
     "load": null,
-    "started_ms": 1797016466112,
-    "wall_seconds": 96.253769792
+    "started_ms": 1797041063869,
+    "wall_seconds": 22.262051875
   },
   "tools": {
     "cargo": "1.100.1",

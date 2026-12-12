@@ -1,5 +1,5 @@
 {
-  "build": "b4fd2cbbf22961f313de1ee2af472948ffb2f903",
+  "build": "009091143db90d9e999e44d589e2db0d01ddcbb0",
   "check": {
     "definition": {
       "also": [],
@@ -8,12 +8,12 @@
         "package": null
       },
       "env": {},
-      "file": "crates/tessera/tests/parity/jin.toml",
+      "file": "crates/tessera/tests/cli/jin.toml",
       "fresh": null,
-      "id": "tessera-parity-validation",
+      "id": "tessera-cli",
       "ignore": [],
       "kind": "test",
-      "level": "validation",
+      "level": "integration",
       "limit_secs": null,
       "numbers": [],
       "outside": [],
@@ -26,26 +26,25 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "parity",
+        "cli",
         "--",
-        "--ignored",
-        "--exact",
-        "cleanup::inspection_tests::cleanup_inspection_stop_with_a_stall_tolerant_test_clock_survives_a_sigstop_longer_than_the_budget"
+        "--skip",
+        "unit::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "30a241addab3ec8ed0c4a69ca00dc937efa9d0968c026cc5ee03ad9ae4a47513",
-    "id": "tessera-parity-validation",
+    "definition_hash": "4d5dd212d7d23af8929647697e1878001c23070c213a598e18e7391d87513b1d",
+    "id": "tessera-cli",
     "kind": "test",
-    "level": "validation"
+    "level": "integration"
   },
   "code": {
-    "after": "5a7c4060efa918a862c2724e58e4ecd0c8f28ffbbcb1dba0ffd26886b8a897c9",
-    "before": "5a7c4060efa918a862c2724e58e4ecd0c8f28ffbbcb1dba0ffd26886b8a897c9",
-    "clean": false,
-    "commit": "f7e70fcb303245ab2d6ffa3897edf63dd5fc9c6d",
+    "after": "9f3849f87b074ff8f3a7a0a2e24a9394f3a2fb278807e2d593823834d368276c",
+    "before": "9f3849f87b074ff8f3a7a0a2e24a9394f3a2fb278807e2d593823834d368276c",
+    "clean": true,
+    "commit": "5195d11964675ad29dc80938bae1e95069ecd2d5",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -16667,7 +16666,7 @@
       "crates/watcher/tests/validation/main.rs": "2d64544cf93d44252423ef177b5b3a1246195f0b6fe2f9340bd311a06e245eab",
       "crates/watcher/tests/validation/support.rs": "3c71171638b586e4d704e2629948c463005cb61b3d80f1925706269fb0eaa586",
       "install.ps1": "4070c09ec04576bc16fc72d985ee1497ad4bbfd877a6935e3fca340ac5cebc3a",
-      "install.sh": "3b441f29f836a9af8d14ff2468793ab4144fd3d9cbb57d4de3b99996a89ca5dc",
+      "install.sh": "a7e43193dc80cb47499cc1b03d6277fb837229c4c1cb498475bd7fb32e390258",
       "kernel-grammars/Cargo.toml": "4a5192b20cedbee032de2d1f31ab70031bdb198ccb383f744e68e14b13bf512c",
       "kernel-grammars/build.rs": "04a4fc623e094f3ab38b8e59588056fe194464ae8ce39b361435c9e5e3fcb621",
       "kernel-grammars/grammars/SOURCES": "5b3892a1b653d932d1d5b3cbee0cb7fc28f52411b7482b4e775c1a3c7c73ff32",
@@ -16721,7 +16720,7 @@
       "kernel-grammars/grammars/vbnet/tree_sitter/array.h": "62945f92ee1e97c03411bb81608ee72bd816841b3575b6fb34f1facd45bca46a",
       "kernel-grammars/grammars/vbnet/tree_sitter/parser.h": "238bda0191efab088269679ecd3b5f6e8203a01b255991d1180961a234b305fa",
       "kernel-grammars/src/lib.rs": "cc9f2e0e85f16fae24f6513dafc97f09b7be39899b7f8bab213f1ffb20ce5539",
-      "llms.txt": "5ce0c03a3606542d3c61dea682c0efcb48cbb237f708af4233b06d1b889993fc",
+      "llms.txt": "ce0767345d0b4d697f29b6e1888d55245c83bef84296418c2d144794ebe2afa7",
       "tao.toml": "567b62b89e77da64adf3b300d43bf33d15cf9720420804e2acbdbd55245fc809"
     },
     "paths": [],
@@ -16732,35 +16731,42 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "810bb0ecb209f644",
+  "flaky": [
+    {
+      "message": "assertion `left == right` failed: CCTING_NO_DAEMON is ignored: this command answers through the Ting server.",
+      "name": "routed_tool_commands::zit_no_daemon_is_ignored_for_explore",
+      "place": "crates/tessera/tests/cli/routed_tool_commands.rs:460:9"
+    }
+  ],
+  "id": "cde2817a2255317a",
   "log": {
-    "chars": 9548,
-    "hash": "42b48962270b5008f8ab1b3f0eacfb0a9cea9f7aa7f5a1f56fbe191b18122ab5"
+    "chars": 50172,
+    "hash": "442f0b5be37e5522987f8aef0073f3f1fdc9822d1c535d0947b1bcce09df8de2"
   },
   "machine": "33874ca7ef37",
   "outcome": {
     "exit_code": 0,
-    "reason": "",
-    "verdict": "proven"
+    "reason": "flaky: routed_tool_commands::zit_no_daemon_is_ignored_for_explore",
+    "verdict": "flaky"
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "ddad15898843d93d1ad334423caaa8890302ce02f635df62fe40553c2d1879e7",
+  "signature": "4e69ad816225d6d4b6329454d2db99b25080dfac3417b745e0e827e93d322832",
   "tests": {
-    "earlier_list": "407e272e1e2614a2",
+    "earlier_list": "239c130a121b6695",
     "failed": 0,
     "failures": [],
-    "list": "407e272e1e2614a2",
+    "list": "239c130a121b6695",
     "missing": [],
-    "passed": 1,
+    "passed": 170,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 79.0,
-    "cpu_seconds": 19.22,
+    "build_seconds": 47.480000000000004,
+    "cpu_seconds": 30.77,
     "load": null,
-    "started_ms": 1797013952321,
-    "wall_seconds": 103.860468291
+    "started_ms": 1797039661654,
+    "wall_seconds": 88.983382833
   },
   "tools": {
     "cargo": "1.100.1",

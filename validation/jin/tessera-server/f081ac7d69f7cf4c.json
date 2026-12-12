@@ -1,5 +1,5 @@
 {
-  "build": "b4fd2cbbf22961f313de1ee2af472948ffb2f903",
+  "build": "009091143db90d9e999e44d589e2db0d01ddcbb0",
   "check": {
     "definition": {
       "also": [],
@@ -10,7 +10,7 @@
       "env": {},
       "file": "crates/tessera/tests/server/jin.toml",
       "fresh": null,
-      "id": "tessera-server-partial-index-listing",
+      "id": "tessera-server",
       "ignore": [],
       "kind": "test",
       "level": "integration",
@@ -26,22 +26,25 @@
         "--manifest-path",
         "../../Cargo.toml",
         "--test",
-        "server_partial_index_listing"
+        "server",
+        "--",
+        "--skip",
+        "unit::"
       ],
       "runner": "cargo",
       "starts": null,
       "tools": []
     },
-    "definition_hash": "730ff4c0b374da86d2c7685362032b7a94e2b58fbc7c540322e78aaf67a8d669",
-    "id": "tessera-server-partial-index-listing",
+    "definition_hash": "a74d6e77ebb0f6946d49104d0b67740ace77af7b558ef53c5eae2c927ec7c9a9",
+    "id": "tessera-server",
     "kind": "test",
     "level": "integration"
   },
   "code": {
-    "after": "4b62434b2b10c3da7b39fa3838a43db35974c3cbb5cefa66adfc040f9b310914",
-    "before": "4b62434b2b10c3da7b39fa3838a43db35974c3cbb5cefa66adfc040f9b310914",
+    "after": "9f3849f87b074ff8f3a7a0a2e24a9394f3a2fb278807e2d593823834d368276c",
+    "before": "9f3849f87b074ff8f3a7a0a2e24a9394f3a2fb278807e2d593823834d368276c",
     "clean": true,
-    "commit": "24abac11a08e72685a53ff8deac85b497c3686c9",
+    "commit": "5195d11964675ad29dc80938bae1e95069ecd2d5",
     "cover": "package",
     "files": {
       ".gitattributes": "bc119c1363e341913f66a5eb3029f8a8196e1ca4455daaf8aec92dc5d3836961",
@@ -16663,7 +16666,7 @@
       "crates/watcher/tests/validation/main.rs": "2d64544cf93d44252423ef177b5b3a1246195f0b6fe2f9340bd311a06e245eab",
       "crates/watcher/tests/validation/support.rs": "3c71171638b586e4d704e2629948c463005cb61b3d80f1925706269fb0eaa586",
       "install.ps1": "4070c09ec04576bc16fc72d985ee1497ad4bbfd877a6935e3fca340ac5cebc3a",
-      "install.sh": "3b441f29f836a9af8d14ff2468793ab4144fd3d9cbb57d4de3b99996a89ca5dc",
+      "install.sh": "a7e43193dc80cb47499cc1b03d6277fb837229c4c1cb498475bd7fb32e390258",
       "kernel-grammars/Cargo.toml": "4a5192b20cedbee032de2d1f31ab70031bdb198ccb383f744e68e14b13bf512c",
       "kernel-grammars/build.rs": "04a4fc623e094f3ab38b8e59588056fe194464ae8ce39b361435c9e5e3fcb621",
       "kernel-grammars/grammars/SOURCES": "5b3892a1b653d932d1d5b3cbee0cb7fc28f52411b7482b4e775c1a3c7c73ff32",
@@ -16728,10 +16731,10 @@
     "cpu": "measured",
     "wall": "measured"
   },
-  "id": "8ddf7a1ea02f5945",
+  "id": "f081ac7d69f7cf4c",
   "log": {
-    "chars": 4761,
-    "hash": "fffb34bb7c99c91cb378887c37393fd4ffd466faa130103fd6990849a47da99c"
+    "chars": 11457,
+    "hash": "66a961e959fac4df415425fde2ca8924cbefdab0f740986ddfbd5729fbb707ea"
   },
   "machine": "33874ca7ef37",
   "outcome": {
@@ -16741,22 +16744,22 @@
   },
   "platform": "macos-arm64",
   "selection": "all",
-  "signature": "46a2542b4337d084e0e38acffa3cd6bfee06717ef37eb0753831f9ad23cd5ed8",
+  "signature": "d90d3ac8db557610ce6f51d11e9e42ba4a2ccee88a1141fa92f4db147bce1186",
   "tests": {
-    "earlier_list": "755077d658897bb2",
+    "earlier_list": "4f292d6daf676945",
     "failed": 0,
     "failures": [],
-    "list": "755077d658897bb2",
+    "list": "4f292d6daf676945",
     "missing": [],
-    "passed": 1,
+    "passed": 77,
     "skipped": 0
   },
   "time": {
-    "build_seconds": 7.37,
-    "cpu_seconds": 2.88,
+    "build_seconds": 53.05,
+    "cpu_seconds": 17.58,
     "load": null,
-    "started_ms": 1797016659033,
-    "wall_seconds": 10.947126833
+    "started_ms": 1797040844155,
+    "wall_seconds": 86.9038535
   },
   "tools": {
     "cargo": "1.100.1",
