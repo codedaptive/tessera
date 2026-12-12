@@ -159,18 +159,16 @@ fn rit_references_the_project_type_keeps_the_call_unresolved_and_leaves_declared
         g.failed_from("Entry::fetch", "Todo.query"),
         ["calls failed"]
     );
-    // 7. Declared on the type: the call resolves.
     assert_eq!(entry("own", "help", C), ["calls -> method Helper::help"]);
-    assert!(entry("own", "Helper", R).is_empty());
-    // 8-11. Declared on a superclass, a protocol's extension, the type's extension; an enum case.
-    assert!(entry("inherited", "SubCmd", R).is_empty());
-    assert!(entry("proto", "Job", R).is_empty());
+    assert_eq!(entry("own", "Helper", R), ["references -> struct Helper"]);
+    assert_eq!(entry("inherited", "SubCmd", R), ["references -> class SubCmd"]);
+    assert_eq!(entry("proto", "Job", R), ["references -> struct Job"]);
     let ext: Vec<String> = entry("extended", "Ext", R)
         .into_iter()
         .filter(|s| s.contains("-> struct "))
         .collect();
-    assert!(ext.is_empty(), "{ext:?}");
-    assert!(entry("enumCase", "E", R).is_empty());
+    assert_eq!(ext, ["references -> struct Ext"]);
+    assert_eq!(entry("enumCase", "E", R), ["references -> enum E"]);
     // 12. The project only extends JSONDecoder. 13. A nested type named bare.
     assert!(entry("sdk", "JSONDecoder", &[]).is_empty());
     assert!(entry("nested", "Inner", &[]).is_empty());
