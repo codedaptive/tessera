@@ -59,7 +59,6 @@ pub(crate) fn db(t: &TempStore) -> PathBuf {
     t.root().parent().unwrap().join("index").join(DATABASE_FILENAME)
 }
 
-/// `refs` resolved in one sequential pass over `t`'s store: the output the pool must match.
 pub(crate) fn sequential(t: &TempStore, refs: &[UnresolvedReference]) -> ChunkOut {
     let ctx = StoreContext::new(&t.store, t.root());
     let imports = JsImportResolver::new();
@@ -67,7 +66,11 @@ pub(crate) fn sequential(t: &TempStore, refs: &[UnresolvedReference]) -> ChunkOu
     let result = resolver.resolve_all(refs);
     ChunkOut {
         edges: resolver.create_edges(&result.resolved),
-        type_member_edges: resolver.unresolved_type_member_edges(&result.unresolved),
+        type_member_edges: {
+            let mut edges = resolver.unresolved_type_member_edges(&result.unresolved);
+            edges.extend(resolver.type_qualified_call_edges(&result.resolved));
+            edges
+        },
         resolved: result.resolved,
         unresolved: result.unresolved,
         stats: result.stats,

@@ -90,8 +90,6 @@ impl Graph {
         let mut nodes = Vec::new();
         let mut edges = Vec::new();
         for (path, content) in files {
-            // Cargo and Dart manifests are read from disk, never indexed: `extract_file` takes kernel languages only (it
-            // returns `Unsupported` for TOML and YAML), and the fork's `packageOfDir` reads a `pubspec.yaml` from disk too.
             if path.ends_with(".toml")
                 || std::path::Path::new(path)
                     .file_name()
@@ -111,8 +109,6 @@ impl Graph {
             edges.extend(found.edges);
             refs.extend(found.unresolved_references);
         }
-        // As the fork's batches: `imports`, `extends` and `implements` first, their edges recorded before the rest
-        // resolve (the supertype walk reads them).
         let is_first = |r: &UnresolvedReference| {
             matches!(
                 r.reference_kind,
@@ -145,9 +141,8 @@ impl Graph {
         let mut failed = done.unresolved;
         let done = resolver.resolve_all(&rest);
         edges.extend(resolver.create_edges(&done.resolved));
-        // As the fork's `resolveAndPersist`: a Swift `Type.member()` failure whose member is external still links the
-        // caller to the project type.
         edges.extend(resolver.unresolved_type_member_edges(&done.unresolved));
+        edges.extend(resolver.type_qualified_call_edges(&done.resolved));
         failed.extend(done.unresolved);
         Graph {
             nodes,
