@@ -24,6 +24,7 @@ fn reference(from: &str, name: &str, kind: EdgeKind, file: &str, line: u32) -> U
         language: Some(Language::Typescript),
         candidates: None,
         row_id: None,
+        ..Default::default()
     }
 }
 
