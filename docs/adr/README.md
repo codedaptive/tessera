@@ -103,3 +103,4 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0108](0108-a-type-use-is-judged-as-its-call.md) (2026-12-12): A type use rule 65 adds is judged name-only, and `verified`, as the call it comes with.
 - [0109](0109-one-http-connection-keeps-its-order.md) (2026-12-12): Over HTTP, separate connections run side by side and one connection keeps its replies in order. Amends 0106.
 - [0110](0110-reaching-the-server-has-a-bound.md) (2026-12-12): A command has a working server within 30 seconds or fails with the reason; a server of another version is named, with how to stop it.
+- [0111](0111-a-cut-short-index-resumes-by-itself.md) (2026-12-12): An index a cut-short job left incomplete gets a sync queued by itself; `incomplete-index` gives the count of references waiting.
