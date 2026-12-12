@@ -78,10 +78,13 @@ fn rit_variant_constructions_still_link_the_variant_and_bare_variant_values_do_n
         .map(|(e, n)| format!("{}:{}", e.kind.as_str(), n.qualified_name))
         .collect();
     out.sort();
-    assert_eq!(out, ["calls:Mode::C", "instantiates:Mode::D"]);
+    assert_eq!(
+        out,
+        ["calls:Mode::C", "instantiates:Mode::D", "references:Mode"]
+    );
     assert_eq!(
         referencers(&g, "src/mode.rs", "Mode"),
-        ["src/mode.rs:current", "src/mode.rs:takes"]
+        ["src/build.rs:build", "src/mode.rs:current", "src/mode.rs:takes"]
     );
     assert!(referencers(&g, "src/other.rs", "Mode").is_empty());
 }
