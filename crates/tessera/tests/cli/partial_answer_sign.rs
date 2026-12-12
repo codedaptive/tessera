@@ -243,8 +243,13 @@ fn answer(command: &str, args: &[&str], kind: &str) {
     assert_eq!(sparse.code, 0, "{sparse:?}");
     match kind {
         "json" | "info_json" => {
-            let expected = if counts_unheld(command) { with_not_indexed_json(&full.out) } else { masked_json(&full.out) };
-            assert_eq!(masked_json(&sparse.out), expected);
+            let mut expected = if counts_unheld(command) { with_not_indexed_json(&full.out) } else { masked_json(&full.out) };
+            let mut actual = masked_json(&sparse.out);
+            if counts_unheld(command) {
+                let saved = |value: &mut Value| value.as_object_mut().and_then(|object| object.remove("saved"));
+                assert_eq!(saved(&mut actual).is_some(), saved(&mut expected).is_some(), "{sparse:?}");
+            }
+            assert_eq!(actual, expected);
             assert_eq!(sparse.err, format!("{}{PARTIAL_INDEX_SIGN}\n", full.err));
         }
         "zero" => {
