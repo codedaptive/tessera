@@ -9,8 +9,7 @@ const WORDS_OWNER: &str = "tools crates/tool-support/src/completeness/reason_det
 /// Where a JSON reason's `kind` is written.
 const KIND_OWNER: &str = "tools crates/tool-support/src/completeness/reason_kind.rs:27";
 
-/// The cut lines a limit leaves in a text answer (`cut_line`).
-const CUT_SHAPES: &str = r"^(- … \+[0-9.]+ more \(pass `limit` to widen\)|> Showing [0-9.]+ of [0-9]+ \w+; pass `limit` \(up to 100\) to widen\.|Showing [0-9]+ of [0-9]+; pass --limit to widen\.)$";
+const CUT_SHAPES: &str = r"^(- … \+[0-9.]+ more \(pass `limit` to widen\)|> Showing [0-9.]+ of [0-9]+ callers; pass limit: ([0-9]+ to show all|100 for the most \(the CLI --limit [0-9]+ shows all\))\.|> Showing [0-9.]+ of [0-9]+ callees; pass `limit` \(up to 100\) to widen\.|Showing [0-9]+ of [0-9]+; pass --limit [0-9]+ to widen\.)$";
 
 /// One reason as the answer gives it: its JSON `kind` (None in text, which prints only the words) and its words.
 type Reason = (Option<String>, String);
@@ -68,13 +67,6 @@ fn text_reasons(answer: &DoneAnswer) -> (Option<Vec<Reason>>, Option<usize>) {
         .unwrap_or((None, None))
 }
 
-/// The raw line number of the answer's first cut line, in the stream that holds its completeness line
-/// (`completeness_stream`), with ANSI colour codes stripped; None when it prints none. The shapes Tessera prints when
-/// a limit stops a callers answer, matched by shape and not by number: the MCP list's and its outside-focus part's
-/// `- … +N more (pass `limit` to widen)` (tool-support neighbour_sections.rs:62, outside_focus_lines.rs:26), the MCP
-/// single definition's `> Showing N of M callers; pass `limit` (up to 100) to widen.` (single_definition_listing.rs:50)
-/// and the CLI's `Showing N of M; pass --limit to widen.` (cli-nav print_graph_text.rs:143). Impact prints no cut line:
-/// its depth shows only in its completeness line.
 fn cut_line(answer: &DoneAnswer) -> Option<usize> {
     let colour = Regex::new(r"\x1b\[[0-9;]*m").ok()?;
     let shape = Regex::new(CUT_SHAPES).ok()?;
