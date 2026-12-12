@@ -32,6 +32,7 @@ mod match_cfml_include;
 mod match_lua_require;
 mod match_name;
 mod match_rust_scoped_fallback;
+mod owner_type_call_edges;
 mod pascal;
 mod promote_edge_kind;
 mod razor;
@@ -53,6 +54,7 @@ mod via_import;
 mod via_rust_path;
 mod visible_name_match;
 mod with_frameworks;
+pub(crate) use owner_type_call_edges::owner_type_call_edges;
 pub use reference_resolver::ReferenceResolver;
 #[cfg(test)]
 pub(crate) use run_scope::{next_run_id, RunScope};
@@ -113,6 +115,8 @@ mod match_lua_require_tests;
 mod match_name_tests;
 #[cfg(test)]
 mod match_rust_scoped_fallback_tests;
+#[cfg(test)]
+mod owner_type_call_edges_tests;
 #[cfg(test)]
 mod resolve_all_tests;
 #[cfg(test)]
