@@ -148,7 +148,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 |---|---|
 | `context` | `trait ResolutionContext` (20 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `same_ranking_language` (C, C++ and Objective-C rank as one language; fork name-matcher.ts:181-194), `is_case_insensitive_language` (PHP, Pascal, CFML, CFScript, CFQuery, COBOL and VB.NET name things case aside; fork name-matcher.ts:4302), `crosses_code_boundary` |
-| `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
+| `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `type_qualified_call_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
 | `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`, `RustMemo`, `ExactNameMemo` and `GoMemo`, and its `JsImportResolver`), `match_by_exact_name` (with `RustMemo`, `ExactNameMemo` and `GoMemo`), `match_by_file_path` (crate-internal), `match_by_qualified_name` (with `GoMemo`), `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `ts_this_field/` (crate-internal: `ts_this_field_parts`, `match_ts_this_field_call`; the JS-family this-field branch), `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust, Swift, Python, Dart, C#, VB.NET, Kotlin, Scala or Ruby; every other language answers false; public so tool-suspects can call it, #8528) |
 | `rust` | `RustMemo`; `workspace_crate_map(&dyn resolve_base::context::ResolutionContext) -> Vec<(String, String)>` (the Cargo workspace's crate-name to member-directory pairs, each member keyed by its crate name alone (its `[lib]` name when set, else its package name with `-` as `_`), in discovery order, a later member with the same crate name taking the pair's place, none without a root `Cargo.toml`; manifests are read again on every call; public so tool-suspects can call it, and it does) |
 | `module_path` / `workspace_unit` | `module_path(&dyn ResolutionContext, file, language) -> Option<ModulePath>` (spec rule 62: Rust `crate::a::b` from the crate root as the module walk reads it, `#[path]` included; `crate_name` is the crate's name (its `[lib]` name when set, else the package name with `-` as `_`) when the file's crate root is the library root, else `None`; `parent` is the file whose `mod` declaration makes it a module, or, for a path not on disk, the module that would declare it: the first existing `mod.rs`, `<dir>.rs`, `lib.rs` or `main.rs` of the file's folder, one whose `mod` lines name it first, else `<dir>.rs`; Python: the path made dotted below the longest project or local root of `PythonModuleIndex`, `__init__.py` giving the package; `None` for another language or a file no `mod` declaration reaches); `ModulePath { module_path, crate_name, parent }`; `workspace_unit(&dyn ResolutionContext, file) -> Option<String>` (rule 60's workspace unit: the deepest folder holding the file, whatever its language, among the crates of the crate graph the Rust resolver reads (`""` for the root package, which holds every file) and the packages of the JavaScript workspace; `None` when none holds it; from_outside is the caller's). Manifests are read again on every call. For tools' Xiu commands. |
@@ -169,7 +169,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `object_literal` | `holder_extent`, `is_object_literal_language`, `line_at`, `object_literal_property`, `range_within`, `resolve_object_literal_member` (JavaScript object literals read from a holder's text; fork name-matcher.ts:15391-15560) |
 | `source_text` | `is_js_word_char` (the fork's `[\w$]`), `is_plain_identifier`, `rust_byte_column` |
 | `swift::module` | `swift_module`, `swift_module_identity`, `swift_module_name`, `ModuleOf` |
-| `swift::type_visibility` | `gate_swift_type_target`, `resolve_swift_type_path_call`, `resolve_swift_type_call`, `resolve_swift_qualified_supertype`, `swift_unresolved_type_member_edges`, `is_swift_type_path_call`, `is_swift_type_call`, `declares_extension`, `swift_extended_conformances`, `SwiftMemo` |
+| `swift::type_visibility` | `gate_swift_type_target`, `resolve_swift_type_path_call`, `resolve_swift_type_call`, `resolve_swift_qualified_supertype`, `swift_type_qualified_call_edges`, `swift_unresolved_type_member_edges`, `is_swift_type_path_call`, `is_swift_type_call`, `declares_extension`, `swift_extended_conformances`, `SwiftMemo` |
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
 | `objc` | `ObjcSite` (`read`, `admits`), `objc_call_shape`, `ObjcShape` |
 | `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk, which `project_root` returns) |
@@ -210,8 +210,13 @@ let imports = JsImportResolver::new();                       // per run; build a
 let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
 let result = resolver.resolve_all(&refs);                    // prerequisites (imports, extends, implements) first
 let edges = resolver.create_edges(&result.resolved);
+let type_refs = resolver.type_qualified_call_edges(&result.resolved);
 let more = resolver.unresolved_type_member_edges(&result.unresolved); // Swift `Type.member()` with an external member
 ```
+
+A resolved static call with a single bare type receiver (Swift `Type.member()`, Rust `Type::f()`, Python
+`Class.method()`) also gives the caller a `references` edge to the type, so `references Type` and `callers Type`
+list the caller. This edge is a deliberate departure from the fork (Orc-Ting #25895).
 
 ## Rust resolution
 
@@ -233,7 +238,7 @@ either. `cfg_attr` paths and `#[path]` modules with several cfg alternatives are
 Rust receiver/type-method path resolution (`resolve-rust-receivers`) is implemented and independently reviewed. It adds
 Rust-specific typed, self, wrapped, pinned, lending, projected-field, written and chained receiver resolution;
 generic/Self and associated/type-path ownership checks; external-type and foreign-impl gates; and memo-aware typed
-visibility.
+visibility. A resolved `Type::new()` calls `new` and also references `Type`.
 
 Typed and loop-element readers share one syntax-only wrapper-root predicate while retaining their distinct wrapper
 sets, pass limits and leading-`::` behavior. Qualified project/dependency wrappers are not peeled as standard wrappers.
@@ -708,8 +713,9 @@ to both products, it brings its guards.
   type's target; a nested type only where it can be named bare; a qualified name on the type its path names; a static
   call (`Type.member()`) or a type-path call (`A.B.member()`) on the project type's own member, its extensions', or one
   its project supertypes supply (`swift_supertype_chain`, read from the context's supertype edges), never by name
-  alone; only declarations in a module the caller sees (own module, imports, `@_exported` re-exports); a static call
-  whose member is external gives a `references` edge to the type (`unresolved_type_member_edges`).
+  alone; only declarations in a module the caller sees (own module, imports, `@_exported` re-exports).
+  A resolved `Type.member()` gives the caller a `references` edge to the type (`type-qualified-call`). If the call
+  fails to resolve because the member is external, `unresolved_type_member_edges` gives it a `swift-external-member` reference instead.
 - `swift/labels/` argument labels: a call's labels against a parameter list, the overload the labels of any Swift
   `calls` reference pick, whatever shape the call has; `call_site_text`, a call site's text from its column (UTF-16 units,
   as references store it) over up to a dozen lines. A Swift call moves to the one same-owner method or function whose
@@ -911,7 +917,9 @@ gate admits those languages; Pascal's parenless names have their own case-insens
 `driver/pascal/pascal_name_index`) and the bridge evidence of the cross-language gate are not in name matching yet; a Go
 dotted `function_ref` member resolves as that package's member when the file imports its head (`go_package_function_ref`); any other is a method value through its receiver (`go_member_function_ref`), ending at the unique-name fallback; and a `this.`
 member only through `this_member_fn_ref` (one only a supertype declares gives nothing); a Python dotted `function_ref` member resolves only for a
-`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.85); a dotted module member resolves through the import resolver (`resolve_python_module_member`, above; a bare `import X` links to its module file, S-204), and its typed-receiver branch is not ported; an ambient module declaration and
+`self.`/`cls.` receiver (`python/`; a dotted call `Class.method` still binds through `match_class_method`, 0.85).
+When `Class.method()` resolves to a method of `Class`, the caller also gets a `references` edge to `Class`
+(`resolvedBy: type-qualified-call`, 0.8). A dotted module member resolves through the import resolver (`resolve_python_module_member`, above; a bare `import X` links to its module file, S-204), and its typed-receiver branch is not ported; an ambient module declaration and
 an imported instance member are not resolved (each is in a later feature); a JS object-literal member of a holder in the calling file is reached through name matching (`match_object_path_member`); a member call two names deep on an imported
 constant (`api.call()`) links the literal's member when the constant holds an object literal that declares it, 0.9; otherwise it links the constant, where the fork also tries the literal's alias and the value's type; a call three or more names deep (`store.config.get()`) links nothing unless its root is a namespace import, and a
 call on a call result (`useStore.getState().reset`) is left to name matching, as in the fork (`isUnresolvedJsMemberCall`
@@ -1143,3 +1151,4 @@ Paths: `rb/` = crates/resolve-base/src/import_resolver, `r/` = crates/resolve/sr
 | 136 | 0.85 ×3, 0.7, 0.8 | Framework | ASP.NET conventions: Controller; Service or I-prefixed; Repository; model; ViewModel or Dto | r/frameworks/aspnet/resolve_aspnet.rs:32-36 | fw/csharp.ts:80, 93, 106, 119, 132 |
 | 137 | 0.9 | Import | Razor `@using` name | r/driver/razor/resolve_razor_using.rs:34 | IX:3950 |
 | 138 | 0.9 | IM | C# `using` alias receiver | r/name_match/csharp_receiver/csharp_receiver_guesses.rs:48 | NM:25208 |
+| 139 | 0.8 | metadata `type-qualified-call` | A resolved call with a single bare type receiver adds a `references` edge from caller to type (`Heuristic`). Swift skips type aliases and private types in other files. Rust skips `Self`, `self`, `crate` and `super`. | r/type_reference_edge.rs:12-21 | No fork equivalent (Orc-Ting #25895) |
