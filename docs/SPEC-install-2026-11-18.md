@@ -12,6 +12,11 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
 2. **Config goes in `~/.config/ccting`, state and caches in `~/.local/state/ccting`** (XDG: `$XDG_CONFIG_HOME`
    and `$XDG_STATE_HOME` when they are set). The server's state directory (lock, sockets, maintenance record)
    defaults there instead of the fork's `~/.codegraph`; `CCTING_STATE_DIR` still overrides it (server spec rule 0).
+   - **`~` is the user's home, found as the fork finds it (`os.homedir()`).** On macOS and Linux it is `HOME` when
+     that is set and not empty, otherwise the account's home. On Windows it is `USERPROFILE` when that is set and
+     not empty, otherwise the account's profile folder; `HOME` is not read there. So a scheduled task or a service
+     with no `HOME` still finds it. With no home at all, the command fails, naming the folder it could not place.
+     Every part of Ting (install, the server, the CLI, the store) reads the home this one way.
 3. **A package manager's binary is used where it is.** When the running binary is under a package manager prefix
    (`/opt/homebrew`, `/usr/local`, and Homebrew's default Linux prefix `/home/linuxbrew/.linuxbrew`), install skips
    placement, as `mootx01 install --no-place` does. The check compares resolved paths (the binary and each prefix with
