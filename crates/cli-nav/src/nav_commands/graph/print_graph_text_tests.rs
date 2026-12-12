@@ -64,10 +64,8 @@ fn one_definition_heads_its_list_and_kinds_other_than_calls_are_bracketed() {
 fn a_cut_list_counts_shown_of_total_and_ends_with_the_hint() {
     assert_eq!(
         print("callees", vec![callers_of_t()], 1.0, None),
-        // `a` is listed though no edge targets it: the fork prints every kept node, with no bracket when it has no kinds.
         "\nCallees of \"t\" (1 of 2):\n\nfunction t (typescript) — t.ts:1\nmethod      a\n  a.ts:2\n\nShowing 1 of 2; pass --limit 2 to widen.\n"
     );
-    // NaN: slice(0, NaN) is empty, and 2 > NaN is false, so the count is the total and there is no hint.
     assert_eq!(print("callers", vec![callers_of_t()], f64::NAN, None), "\nCallers of \"t\" (2):\n\nfunction t (typescript) — t.ts:1\n");
 }
 
