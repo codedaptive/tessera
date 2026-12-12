@@ -1,19 +1,20 @@
-//! `refuse_blast_args`: what the fork's commander refuses before `blast` runs (fork queries/blast/extension.ts
-//! `registerBlastCommand`).
-
 use super::super::commander_options::commander_options;
 
-/// The fork's declarations; one ending in `>` takes a value.
-const DECLARATIONS: [&str; 5] = [
-    "-b, --base <ref>",
-    "-d, --depth <n|all>",
-    "-f, --format <text|json|markdown>",
-    "-p, --path <path>",
-    "--strict",
+const HELP: &str = "-h, --help";
+
+pub(crate) const BLAST_OPTIONS: [(&str, &str); 6] = [
+    (
+        "-b, --base <ref>",
+        "Git ref to compare against, e.g. \"origin/main\" or a tag (default: the uncommitted changes against HEAD, or the last commit when the tree is clean)",
+    ),
+    ("-d, --depth <n|all>", "How many dependent hops to walk, or \"all\" for the full closure (default: 2)"),
+    ("-f, --format <text|json|markdown>", "Output format (default: text)"),
+    ("-p, --path <path>", "Project path (default: the nearest indexed project at or above the current directory)"),
+    ("--strict", "Leave out dependents reached only through name-matched (questionable) call edges instead of marking them"),
+    (HELP, "display help for command"),
 ];
 
-/// The whole stderr line (no newline) commander prints for `args` (the words after `blast`): a missing value, an
-/// unknown option or a positional, by `commander_options`'s rules; `None` when commander would run the command.
-pub(crate) fn refuse_blast_args(args: &[String]) -> Option<String> {
-    commander_options(&DECLARATIONS, "blast", args).err()
+pub(crate) fn refuse_blast_args(args: &[String]) -> Result<bool, String> {
+    let options = commander_options(&BLAST_OPTIONS.map(|(term, _)| term), "blast", args)?;
+    Ok(options.iter().any(|(term, _)| *term == HELP))
 }

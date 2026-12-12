@@ -1,7 +1,7 @@
 use super::refuse_blast_args::refuse_blast_args;
 
 fn refuse(args: &[&str]) -> Option<String> {
-    refuse_blast_args(&args.iter().map(|s| s.to_string()).collect::<Vec<_>>())
+    refuse_blast_args(&args.iter().map(|s| s.to_string()).collect::<Vec<_>>()).err()
 }
 
 #[test]
@@ -41,4 +41,12 @@ fn zut_short_value_flag_takes_a_dash_token() {
 fn zut_clean_full_argv_is_not_refused() {
     assert_eq!(refuse(&["--base", "main", "-d", "all", "--format=json", "-p", ".", "--strict"]), None);
     assert_eq!(refuse(&["-bmain", "-d3", "-fmarkdown", "-p.", "--depth", "-1"]), None);
+}
+
+#[test]
+fn zut_help_only_when_read_as_a_switch() {
+    for (args, help) in [(&["-b", "-h"][..], false), (&["--path", "--help"], false), (&["-h"], true)] {
+        let argv: Vec<String> = args.iter().map(|s| s.to_string()).collect();
+        assert_eq!(refuse_blast_args(&argv), Ok(help), "args {args:?}");
+    }
 }
