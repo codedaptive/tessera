@@ -5,7 +5,7 @@ exclude = ["kernel", "kernel-grammars"]
 resolver = "2"
 
 [workspace.package]
-version = "0.2.0"
+version = "1.0.0"
 edition = "2021"
 publish = false
 
@@ -41,9 +41,7 @@ persistence-kit = { git = "https://github.com/codedaptive/moot-system", tag = "v
 queuekit = { git = "https://github.com/codedaptive/moot-system", tag = "v1.1.8", features = ["persistencekit"] }
 # Used by search.
 corpus-kit = { git = "https://github.com/codedaptive/moot-memory", tag = "v1.1.8" }
-# The Code Chi VCS library: every question Tessera asks version control goes through it (MISSION, "Done" item 9),
-# pinned to a tag, which never changes. crates/vcs (src/lib.rs only) re-exports the part of it Tessera uses.
-ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", tag = "v0.6.8" }
+ccvcslib = { git = "https://github.com/codedaptive/ccvcslib", tag = "v1.0.0" }
 # PersistenceKit's own SQLite binding, same version, no features of its own: it links the SQLite the Kit already
 # builds, so it adds no crate to the lock file. Store uses it only in tests, so it is declared in store's
 # [dev-dependencies]; production database access goes through PersistenceKit.

@@ -409,3 +409,18 @@ MISSION, Done, item 11. These rules settle what the contract (`SPEC-ting-xiu.md`
    - **`directive`** is true for a comment a program reads: a `#!` first line, a source encoding line (`# -*- coding: ... -*-`), a build or compiler line (`//go:build`, `// +build`, `//go:generate`), and a tool's suppression or pragma (`eslint-`, `@ts-`, `noqa`, `type: ignore`, `pylint:`, `rubocop:`, `NOLINT`, `swiftlint:`, `clang-format`, `prettier-ignore`). The list is one table in the code, and a marker found missing is added there.
    - **`licence_header`** is true for each comment in the first run of comments in the file (after a `#!` or encoding line, with only blank lines between them) when that run names a licence or a copyright: `SPDX-License-Identifier`, `Copyright`, `(c)` or `License`, in any case.
 
+## A unit's interface, from the index (accepted, not built)
+
+67. **`ccting interface <unit>...` prints the public surface of the units named, from the index** (Bob, 2026-12-11, creator #26002: one written document per repo; a zone's promises are sections of its SPEC, and its names and signatures are generated). Accepted, not built: no lane builds it until an order names it, after 1.0.0.
+   - **A unit** is a crate or package as rule 60 reads them (a crate's folder, a package's folder), named by its name or its folder. A zone is given as the units it owns, several at once; "other units" below are those not named.
+   - **Public items.** Every item the unit exposes, with its signature as written (the declaration's text up to its body), grouped by module, in path order:
+     - Rust: `pub`, but not `pub(crate)`, `pub(super)` or `pub(in ...)`, and reachable from the crate root;
+     - Swift: `public` or `open`;
+     - Python: a module-level name with no leading underscore, or one listed in the module's `__all__` when it has one.
+     - Other languages answer `{"unsupported": "not supported for <language> yet"}` for their units, as rule 57's languages do.
+   - **Who relies on each item.** For each public item, the uses from other units, from the same edges `reachable` counts (rule 60), each with its file and line. A public item no other unit uses is listed as a candidate to narrow.
+   - **Spec sections.** When the repo's SPEC sections carry stable ids (a `{#<id>}` at the end of a heading or of a rule's bold lead), each item names the section whose text names it in backticks. The answer also lists the public items no section names, and the sections that name an item the unit no longer has.
+   - **What it cannot see.** Items a macro or a build script makes are not in the index. The answer names each file and macro call it passed over for that reason, and gives its completeness as rule 45 does, with rule 46's reasons, rather than leaving them out silently.
+   - **Deterministic.** The same index gives the same output, byte for byte, so the difference between two runs is exactly the interface change. `--diff <base> <head>` gives that difference directly, from the indexes of the two revisions (rule 11's copies or layers).
+   - **Nothing is committed per change.** The docs pipeline writes the output to a file marked generated, at release only.
+

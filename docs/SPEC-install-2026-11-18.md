@@ -51,7 +51,7 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
        `RunAtLoad` and `KeepAlive`. Linux: user unit `ccting.service`, enabled, `Restart=always`.
      - Before it starts the service, install stops a detached server already running (one that answers its hello),
        so the service's server is the one server and is not relaunched in a loop beside it.
-     - Windows has no service in 0.2.0: install writes the `serve --mcp` entry there and says so.
+     - Windows has no service yet: install writes the `serve --mcp` entry there and says so.
      - A harness whose config cannot fill the headers from the session's environment (`${PWD}`) gets `serve --mcp`.
      - Every HTTP entry carries the `Ccting-Session` header (server spec rule 21).
      - Claude Code: `type` `http`, `url`, `headers` with `${PWD}`, `${CCTING_MCP_TOOLS:-}`, `${CODETEAM_SESSION:-}`.

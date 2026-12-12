@@ -93,3 +93,5 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0098](0098-search-rebuilt-after-the-index-work.md) (2026-12-11): A stale search index is rebuilt after the job's index work. Amends 0084.
 - [0099](0099-grok-install-record-and-failures.md) (2026-12-11): Grok Build's install record, foreign entries and failed `grok mcp add`; old Cursor records still read. Amends 0092.
 - [0100](0100-an-unheld-indexable-file-is-stale.md) (2026-12-11): A file of a kind Ting indexes that the index does not hold is stale, listed in `staleFiles` and not `Complete`.
+- [0101](0101-interface-from-the-index.md) (2026-12-11): `ccting interface` generates a unit's public surface from the index; accepted, not built (Bob).
+- [0102](0102-no-release-number-in-current-behaviour.md) (2026-12-11): The install spec names no release for current behaviour.

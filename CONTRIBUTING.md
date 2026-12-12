@@ -3,7 +3,7 @@
 Thank you for your interest in Ting. This document says how to report a problem, where a fix belongs, and how
 the code is built, tested and written.
 
-The short version: **issues are welcome now.** Ting is released, version 0.2.0, under the MIT License
+The short version: **issues are welcome now.** Ting is released, version 1.0.0, under the MIT License
 ([`LICENSE`](LICENSE)). Open an issue before you write code for a pull request.
 
 ---
