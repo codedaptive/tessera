@@ -19,10 +19,9 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         [
             "1", "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "15", "16", "18", "19", "20",
             "21", "22", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36",
-            "37", "37", "37", "37", "37", "38"
+            "37", "37", "37", "37", "37", "38", "39"
         ]
     );
-    // Each id's rows, in file order: (normalise, answers, json-key).
     type Handling = (Option<(String, String)>, Vec<String>, Option<String>);
     let of = |id: &str| -> Vec<Handling> {
         rows.iter()
@@ -122,6 +121,15 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
             ],
         ),
         ("38", vec![(None, Vec::new(), Some("saved".to_string()))]),
+        (
+            "39",
+            vec![names(&[
+                "impact/codex-memory-store@corpus",
+                "impact/codex-memory-store-json@corpus",
+                "impact/codex-memory-store.fresh@corpus",
+                "impact/codex-memory-store.checkpoint@corpus",
+            ])],
+        ),
     ] {
         let got = of(id);
         if got != want {
