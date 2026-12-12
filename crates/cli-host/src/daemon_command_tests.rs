@@ -21,6 +21,31 @@ fn run(args: &[&str], env: &ServeEnv) -> (i32, String, String) {
 }
 
 #[test]
+fn zut_help_option_prints_help_and_exits_0() {
+    let env = env_for(std::path::Path::new("relative"));
+    let help = format!(
+        "Usage: {} daemon|daemons [options]\n\n\
+        Show the running Ting MCP server (one per machine) and optionally stop it\n\n\
+        Options:\n\
+        \x20 --stop      Stop the running Ting server\n\
+        \x20 -h, --help  display help for command\n",
+        shared::PROGRAM_NAME
+    );
+    let error = "error: too many arguments for 'daemon'. Expected 0 arguments but got 1.\n";
+    for (args, expected) in [
+        (&["-h"][..], (0, help.as_str(), "")),
+        (&["--help"], (0, help.as_str(), "")),
+        (&["--bogus", "--help"], (0, help.as_str(), "")),
+        (&["--stop", "--help"], (0, help.as_str(), "")),
+        (&["extra", "-h"], (0, help.as_str(), "")),
+        (&["--", "-h"], (1, "", error)),
+    ] {
+        let (code, out, err) = run(args, &env);
+        assert_eq!((code, out.as_str(), err.as_str()), expected, "args {args:?}");
+    }
+}
+
+#[test]
 fn ansi_no_server_colors_info_in_status_and_stop() {
     let tmp = TempDir::new("daemon-ansi");
     let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };

@@ -47,10 +47,13 @@ impl CliCommand for GrepCliCommand {
     }
 }
 
-/// Parses the request's words, opens its index root in its data folder and writes the search's answer; the exit code.
 fn answer_grep(call: &CliCommandCall<'_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    use super::grep_options::GREP_OPTIONS;
+    use crate::tool_forms::command_help;
+
     let parsed = match parse_grep_args(&call.request.args) {
-        Ok(parsed) => parsed,
+        Ok(Some(parsed)) => parsed,
+        Ok(None) => return command_help("grep", &GREP_OPTIONS, out, err),
         Err(error) => {
             let _ = write!(err, "✗ {error}\n{}", grep_usage());
             return 1;

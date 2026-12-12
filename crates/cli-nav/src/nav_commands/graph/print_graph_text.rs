@@ -141,7 +141,7 @@ fn print_connections(
         writeln!(
             out,
             "{}",
-            c.paint(c.dim, &format!("Showing {shown} of {total}; pass --limit to widen."))
+            c.paint(c.dim, &format!("Showing {shown} of {total}; pass --limit {total} to widen."))
         )?;
     }
     Ok(())
