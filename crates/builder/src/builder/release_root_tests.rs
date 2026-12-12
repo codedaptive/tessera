@@ -39,14 +39,13 @@ mod integration {
         let (shared, _) = idle_shared("release-root-seed-source");
         let mut hold = Hold::opening(1);
         hold.phase = HoldPhase::Held;
-        // No writer.pid exists under the temp dir, so the release's free of it is a no-op; `owner` staying true
-        // shows the release has not yet taken the hold's resources.
+
         hold.owner = true;
         let job = {
             let mut state = shared.lock();
             state.holds.insert(default_key(&source), hold);
             state.queue.enqueue_with_also_roots(JobKind::Seed, "/seed-target", None, &[], &[source.clone()]).unwrap();
-            state.queue.lease().unwrap()
+            state.queue.lease(crate::Runner::Second).unwrap()
         };
         let releasing = {
             let (shared, source) = (shared.clone(), source.clone());
@@ -56,7 +55,7 @@ mod integration {
         while !state.holds[&default_key(&source)].closed {
             state = shared.wait(state, LIMIT);
         }
-        // Closed, and waiting for the seed that reads the source: it cannot return while that job runs.
+
         assert!(!releasing.is_finished());
         assert!(state.holds[&default_key(&source)].owner, "the hold keeps what it holds until the seed ends");
         let _ = finish_job(&mut state, &job, Ok(None));
@@ -96,7 +95,7 @@ mod integration {
             let mut state = shared.lock();
             state.holds.insert(default_key(&key), hold);
             state.queue.enqueue(JobKind::Sync, &key, None, &[]).unwrap();
-            state.queue.lease().unwrap()
+            state.queue.lease(crate::Runner::Second).unwrap()
         };
         let releasing = {
             let (shared, key) = (shared.clone(), key.clone());
@@ -106,7 +105,7 @@ mod integration {
         while !state.holds[&default_key(&key)].closed {
             state = shared.wait(state, LIMIT);
         }
-        // Closed, and waiting for the job: it cannot return while the job runs.
+
         assert!(!releasing.is_finished());
         assert!(state.holds[&default_key(&key)].store.is_some(), "the index stays open for the job");
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));
@@ -155,8 +154,7 @@ mod integration {
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));
         ack.send(()).unwrap();
         let deadline = Instant::now() + LONG;
-        // Swapping the writer release and hold removal blocks on this state lock before freeing writer.pid,
-        // so the hang guard fails. The real file has no event to wait on, so yield between checks.
+
         while read_writer_lock(&root, WRITER_LOCK_FILE).is_some() {
             assert!(Instant::now() < deadline, "hang guard: writer.pid was not freed while the hold stayed in the map");
             std::thread::yield_now();
