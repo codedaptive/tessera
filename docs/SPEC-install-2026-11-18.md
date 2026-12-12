@@ -61,6 +61,11 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
        folder. Install adds it with `grok mcp add ccting -- <binary> serve --mcp` (user scope), not by editing
        `~/.grok/config.toml` by hand, and uninstall removes it with `grok mcp remove ccting`. Where `grok` is not on
        PATH, install skips the MCP step for Grok Build and says so.
+       - `grok mcp add` adds or replaces, so install first runs `grok mcp list`. A `ccting` entry there that install's
+         record does not name is someone else's: item 10 applies.
+       - A `grok mcp add` that fails is reported with grok's own error output, nothing is recorded for it, and the
+         other steps go on, as a failed file write does.
+       - The record for this entry is its name, `ccting`, and its scope, `user`, since it has no path of its own.
 10. **Install never replaces what it did not place.** If a harness already has a `ccting` MCP entry, or a
     `ccting` skill file, that install did not write, install leaves it, skips that
     step and says so. The model does the same with a foreign entry (InstallCommand.swift:252-253).
@@ -71,6 +76,8 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
 12. **`ccting uninstall` removes exactly what install placed,** and nothing else: the binary, skill
     files, MCP entries and the login service. Install records each thing it placed in its state directory, and uninstall removes what
     that record names. It never touches a project's index, the state the server keeps, or anything of the fork's.
+    - A record written before Cursor was dropped still reads: `cursor` is a retired harness, and uninstall removes
+      the Cursor items it names. Install writes no new ones (item 7).
 
 ## Version
 

@@ -21,10 +21,6 @@ serde_json = { version = "1", features = ["preserve_order"] }
 ignore = "0.4"
 # `ccting affected --filter`: glob matching with picomatch's rewriting. Used by cli-nav.
 globset = "0.4"
-# crates/builder Kit release check: SemVer 2.0 parsing and precedence of published v<semver> tags, prerelease
-# and build metadata included. Already in the lock file through the build, so it adds no new crate.
-# Used by builder.
-semver = "1"
 # crates/watcher file watcher (QueueKit already pulls notify 6 in, so this adds no new crate to the lock file).
 # Used by watcher.
 notify = "6"

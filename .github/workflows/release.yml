@@ -204,8 +204,8 @@ jobs:
           fi
           ASSET="ccting-${VERSION}-macos-${{ matrix.arch }}.tar.gz"
           mkdir stage
-          cp "target/${{ matrix.target }}/release/ccting" LICENSE README.md stage/
-          tar -czf "${ASSET}" -C stage ccting LICENSE README.md
+          cp "target/${{ matrix.target }}/release/ccting" LICENSE NOTICE README.md stage/
+          tar -czf "${ASSET}" -C stage ccting LICENSE NOTICE README.md
           echo "ASSET=${ASSET}" >> "${GITHUB_ENV}"
 
       - name: Upload asset
@@ -261,8 +261,8 @@ jobs:
           fi
           ASSET="ccting-${VERSION}-linux-${{ matrix.arch }}.tar.gz"
           mkdir stage
-          cp target/release/ccting LICENSE README.md stage/
-          tar -czf "${ASSET}" -C stage ccting LICENSE README.md
+          cp target/release/ccting LICENSE NOTICE README.md stage/
+          tar -czf "${ASSET}" -C stage ccting LICENSE NOTICE README.md
           echo "ASSET=${ASSET}" >> "${GITHUB_ENV}"
 
       - name: Upload asset
@@ -428,7 +428,7 @@ jobs:
         shell: pwsh
         run: |
           $asset = "ccting-$($env:RELEASE_TAG)-windows-${{ matrix.arch }}.zip"
-          Compress-Archive -Path "ccting.exe", "LICENSE", "README.md" -DestinationPath $asset
+          Compress-Archive -Path "ccting.exe", "LICENSE", "NOTICE", "README.md" -DestinationPath $asset
           "ASSET=$asset" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Upload asset
@@ -454,6 +454,8 @@ jobs:
     # The only job with write permission: it creates the release.
     permissions:
       contents: write
+    outputs:
+      hashes: ${{ steps.hashes.outputs.hashes }}
     steps:
       # Checkout comes before the artifact download: it cleans its working directory.
       - name: Checkout repository
@@ -496,6 +498,11 @@ jobs:
           done
           cd flat
           sha256sum -- * > ../checksums.txt
+
+      - name: Encode subjects for provenance
+        id: hashes
+        working-directory: assets
+        run: echo "hashes=$(base64 -w0 checksums.txt)" >> "$GITHUB_OUTPUT"
 
       # Signs checksums.txt with the project's Ed25519 key. install.sh, install.ps1 and the Homebrew
       # formula check the archives against checksums.txt, and the installers verify this signature
@@ -577,3 +584,18 @@ jobs:
             "https://api.github.com/repos/codedaptive/homebrew-codechi/dispatches" \
             -d "{\"event_type\":\"release\",\"client_payload\":{\"tool\":\"ccting\",\"tag\":\"$RELEASE_TAG\"}}" \
           || echo "::warning::Homebrew tap dispatch failed; the tap's daily run will catch up."
+
+  provenance:
+    name: SLSA provenance
+    if: ${{ startsWith(github.ref, 'refs/tags/') && github.event_name == 'push' }}
+    needs:
+      - release
+    permissions:
+      actions: read
+      id-token: write
+      contents: write
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
+    with:
+      base64-subjects: ${{ needs.release.outputs.hashes }}
+      provenance-name: ccting.intoto.jsonl
+      upload-assets: true
