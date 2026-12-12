@@ -1,6 +1,6 @@
 # Security Policy
 
-Ting runs on your machine, as you, and reads the code you point it at. It is at version 0.2.0. This document says
+Ting runs on your machine, as you, and reads the code you point it at. It is at version 1.0.0. This document says
 what it touches, what it does not defend against, and how to report a problem.
 
 ## What Ting does on your machine
@@ -88,7 +88,7 @@ Ting answer as the only evidence that code is unreachable or that a change is sa
 **Hooks run with your privileges.** A git hook Ting installs runs `ccting sync` as you after a commit, merge
 or checkout. It runs whichever `ccting` comes first on `PATH`.
 
-**Ting keeps to its own names and folders.** Ting 0.2.0 carries no CodeGraph name on its own things: its index is
+**Ting keeps to its own names and folders.** Ting 1.0.0 carries no CodeGraph name on its own things: its index is
 `<project>/.ccting/ccting.db`, its server's state is in `~/.local/state/ccting` or `CCTING_STATE_DIR`, and its MCP
 server registers as `ccting`. It never reads, writes or removes a project's `.codegraph/` folder,
 and its own code reads no `CODEGRAPH_*` variable, so CodeGraph can run beside it. The one exception is the
@@ -151,4 +151,4 @@ privately, and disclose once a fix has shipped. There is no bug bounty and no re
 
 | Version | Status |
 |---|---|
-| `main` (0.2.0) | The only line. Fixes land here |
+| `main` (1.0.0) | The only line. Fixes land here |
