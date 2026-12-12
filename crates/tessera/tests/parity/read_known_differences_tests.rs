@@ -2,6 +2,7 @@
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;
 use crate::compare_answer_sets::compare_answer_sets;
+use crate::known_mappings::known_mappings;
 use crate::normalise_text::normalise_text;
 use crate::read_known_differences::read_known_differences;
 use crate::side_substitutions::side_substitutions;
@@ -19,10 +20,9 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         [
             "1", "1", "1", "2", "3", "4", "5", "6", "10", "10", "10", "15", "16", "18", "19", "20",
             "21", "22", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36",
-            "37", "37", "37", "37", "37", "38"
+            "37", "37", "37", "37", "37", "38", "39"
         ]
     );
-    // Each id's rows, in file order: (normalise, answers, json-key).
     type Handling = (Option<(String, String)>, Vec<String>, Option<String>);
     let of = |id: &str| -> Vec<Handling> {
         rows.iter()
@@ -78,7 +78,7 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
         ("16", vec![names(&[])]),
         (
             "18",
-            vec![maps("v0.2.0 (extraction ", "v1.6.2 (extraction ")],
+            vec![maps("v{version} (extraction ", "v1.6.2 (extraction ")],
         ),
         (
             "21",
@@ -122,6 +122,15 @@ fn zit_the_checked_in_list_has_expected_answers_and_normalisations() {
             ],
         ),
         ("38", vec![(None, Vec::new(), Some("saved".to_string()))]),
+        (
+            "39",
+            vec![names(&[
+                "impact/codex-memory-store@corpus",
+                "impact/codex-memory-store-json@corpus",
+                "impact/codex-memory-store.fresh@corpus",
+                "impact/codex-memory-store.checkpoint@corpus",
+            ])],
+        ),
     ] {
         let got = of(id);
         if got != want {
@@ -219,15 +228,14 @@ fn zit_rows_18_25_and_26_track_the_workspace_version() {
         ("25", format!("\"version\":\"{}\"", ver), "\"version\":\"1.6.2\""),
         ("26", format!("\"builtWithVersion\":\"{}\"", ver), "\"builtWithVersion\":\"1.6.2\""),
     ];
-    let mut failures = Vec::new();
     for (id, from, to) in cases {
-        let mapping = rows.iter().find(|row| row.id == id).and_then(|row| row.normalise.as_ref());
-        let expected = (from, to.to_string());
-        if mapping != Some(&expected) {
-            failures.push((id, mapping.cloned(), expected));
-        }
+        let row = rows.iter().find(|row| row.id == id).unwrap();
+        assert_eq!(
+            known_mappings(std::slice::from_ref(row), ver),
+            vec![(from, to.to_string())],
+            "row {id}"
+        );
     }
-    assert_eq!(failures, vec![]);
 }
 
 #[test]
