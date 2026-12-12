@@ -26,11 +26,17 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
 ## Harness wiring: offered, never required
 
 6. **The bare binary works alone.** Nothing below is needed to run `ccting`.
-7. **`--target`** is a comma list of detected harnesses (`claude`, `codex`, `cursor`). The default is an
-   interactive picker. **`-y`** installs everything detected, with no prompts: every detected harness, and
-   `--mode both` unless `--mode` is given.
+7. **`--target`** is a comma list of detected harnesses (`claude`, `codex`, `grok`). The default is an
+   interactive picker that asks for each harness and changes nothing without a yes. **`-y`** installs everything
+   detected, with no prompts: every detected harness, and `--mode both` unless `--mode` is given.
+   - **`grok` is Grok Build,** the CLI and the desktop app (Bob, 2026-12-11, creator #25840). It is detected by a
+     `~/.grok` folder or a `grok` on PATH. Install wires `~/.grok` once for both. The desktop app reads
+     `~/.grok/skills` (seen on Bob's Mac, 2026-12-11); that it reads the MCP servers in `~/.grok/config.toml` is not
+     yet shown, so the README names the desktop app only once the install test shows it lists `ccting`'s tools.
+   - **Cursor is not offered** (Bob, 2026-12-11). Install never writes `~/.cursor`.
 8. **`--mode skill`** writes Ting's skill file. For Claude Code that is `~/.claude/skills/ccting/SKILL.md`;
-   with `--location local`, the project's `.claude/skills/ccting/SKILL.md`. The skill text ships inside the
+   with `--location local`, the project's `.claude/skills/ccting/SKILL.md`. For Grok Build it is
+   `~/.grok/skills/ccting/SKILL.md`. The skill text ships inside the
    binary, so it matches the installed version.
 9. **`--mode mcp`** wires Ting's MCP server, as the model wires its own; **`--mode both`** does both. The entry
    is named `ccting`, so the tools are `mcp__ccting__*` (`explore`, `callers`, ...) and the worktree hook matches
@@ -50,8 +56,11 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
      - Every HTTP entry carries the `Ccting-Session` header (server spec rule 21).
      - Claude Code: `type` `http`, `url`, `headers` with `${PWD}`, `${CCTING_MCP_TOOLS:-}`, `${CODETEAM_SESSION:-}`.
        Codex: `url` with `env_http_headers = { "Ccting-Launch-Dir" = "PWD", "Ccting-Tools" = "CCTING_MCP_TOOLS",
-       "Ccting-Session" = "CODETEAM_SESSION" }`. Cursor keeps `serve --mcp` in 0.2.0: its config cannot be shown to
-       fill the launch folder.
+       "Ccting-Session" = "CODETEAM_SESSION" }`.
+     - Grok Build gets `serve --mcp`: its MCP config takes only fixed header values, so it cannot fill the launch
+       folder. Install adds it with `grok mcp add ccting -- <binary> serve --mcp` (user scope), not by editing
+       `~/.grok/config.toml` by hand, and uninstall removes it with `grok mcp remove ccting`. Where `grok` is not on
+       PATH, install skips the MCP step for Grok Build and says so.
 10. **Install never replaces what it did not place.** If a harness already has a `ccting` MCP entry, or a
     `ccting` skill file, that install did not write, install leaves it, skips that
     step and says so. The model does the same with a foreign entry (InstallCommand.swift:252-253).
@@ -81,3 +90,10 @@ does not settle a detail, the model does. `docs/adr/` records when this spec cha
 ## Done
 
 17. Install is outside Done (MISSION, "Beyond the fork"). It lands when it is ready; Done does not wait on it.
+
+## The install script
+
+18. **`install.sh` checks the release's minisign signature before it places anything, and never skips the check**
+    (Bob, 2026-12-11, creator #25846). When `minisign` is not installed, it fetches a pinned copy (jedisct1/minisign
+    0.12 for the platform, its SHA-256 fixed in the script) into its temporary folder and uses that, as Wuji's
+    `install.sh` does. If the fetch or the hash check fails, it stops and names how to install minisign.
