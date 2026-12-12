@@ -6,7 +6,7 @@ use super::swift_types::SwiftTypes;
 use crate::type_reference_edge::type_reference_edge;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{Edge, EdgeKind, Language, Node, ReferenceKind, Visibility};
+use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, Visibility};
 
 fn bare_receiver(o: &UnresolvedRef) -> Option<&str> {
     if o.language != Language::Swift
@@ -40,6 +40,7 @@ pub fn swift_type_qualified_call_edges(
         };
         if decl.id == r.target_node_id
             || decl.id == o.from_node_id
+            || decl.kind == NodeKind::TypeAlias
             || (decl.visibility == Some(Visibility::Private) && decl.file_path != o.file_path)
         {
             continue;
