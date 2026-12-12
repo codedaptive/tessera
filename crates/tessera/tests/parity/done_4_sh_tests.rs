@@ -13,7 +13,7 @@ use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
-use crate::cleanup::{base_env, build_sandbox, run_sh_in, set_var, FORK_COMMIT};
+use crate::cleanup::{base_env, build_sandbox, is_alive, run_sh_in, set_var, FORK_COMMIT};
 use crate::done::cold_index::{read_run_records, ColdIndexRuns, CpuPeak, Side};
 use crate::test_dir::TestDir;
 
@@ -44,9 +44,6 @@ const FAKE_INIT: &str = "#!/bin/sh\n{ echo \"HOME=$HOME\"; env | grep -E '^(CODE
                          | LC_ALL=C sort; } >\"$FAKE_DIR/tessera-env-$$\"\n\
                          [ ! -f \"$HOME/.config/ccting/config.toml\" ] || cp \"$HOME/.config/ccting/config.toml\" \
                          \"$FAKE_DIR/tessera-config-$$\"\n";
-
-/// The detached child's lifetime in the fake fork, in milliseconds: a fork run's wall must stay below it.
-const CHILD_MS: u64 = 30_000;
 
 /// What a row's drive leaves behind.
 enum Then {
@@ -166,15 +163,14 @@ fn check_row(row: &Row) {
     assert!(out.stdout.contains("done-4: judged"), "{name}: {}", out.stdout);
     assert_eq!(fs::read_to_string(&ccjin).unwrap(), "run --live tessera-parity-done-4\n", "{name}");
     assert!(!work.join("runs/done-4/run-1").exists(), "{name}: run-1 was not cleaned");
-    let walls = assert_records(name, &work, fork_exit);
+    assert_records(name, &work, fork_exit);
     // A relative PARITY_WORK is made absolute from the drive's working directory, its physical path.
     let base = if row.relative { fs::canonicalize(&work).unwrap() } else { work.clone() };
     assert_side_env(name, &root.path, &base, Side::Fork);
     assert_side_env(name, &root.path, &base, Side::Tessera);
     assert_off_switch(name, &root.path);
     if row.vars.contains(&"FAKE_FORK_CHILD") {
-        assert_eq!(children, 2, "{name}: one child per fork run");
-        assert!(walls.iter().all(|&wall| wall < CHILD_MS), "{name}: fork walls {walls:?}");
+        assert_eq!(children, [true, true], "{name}: each fork run's child alive when the drive returns");
     }
 }
 
@@ -208,22 +204,19 @@ fn drive_env(row: &Row, root: &Path, corpus: &str) -> Vec<(String, String)> {
     env
 }
 
-/// Kills every child the fake fork named, so the test leaves no process; returns how many there were.
-fn kill_children(root: &Path) -> usize {
-    let mut count = 0;
+fn kill_children(root: &Path) -> Vec<bool> {
+    let mut alive = Vec::new();
     for entry in fs::read_dir(root).unwrap() {
         let file = entry.unwrap().file_name().to_string_lossy().into_owned();
         if let Some(pid) = file.strip_prefix("child-") {
+            alive.push(is_alive(pid.parse().unwrap()));
             std::process::Command::new("kill").arg(pid).status().unwrap();
-            count += 1;
         }
     }
-    count
+    alive
 }
 
-/// Four runs, in order, with the fork's counts and `fork_exit`, Tessera's absent counts and exit 0, and user, sys and
-/// fork CPU and peak from time.txt, and unmeasured Tessera CPU and peak. Returns the fork walls.
-fn assert_records(row: &str, work: &Path, fork_exit: i32) -> Vec<u64> {
+fn assert_records(row: &str, work: &Path, fork_exit: i32) {
     let text = fs::read_to_string(work.join("done-4/runs.tsv")).unwrap();
     assert!(text.lines().any(|line| line == "# CPU and peak: fork: user and sys CPU and ru_maxrss of the init tree (/usr/bin/time -l); tessera: user and sys CPU of client, server and builder with their reaped children, peak the max lifetime footprint of client, server, builder"), "{row}: {text}");
     let Ok(ColdIndexRuns::Ran(runs)) = read_run_records(&text) else { panic!("{row}: {text}") };
@@ -236,7 +229,6 @@ fn assert_records(row: &str, work: &Path, fork_exit: i32) -> Vec<u64> {
         (3, Side::Tessera, 0, [None; 3]),
         (4, Side::Fork, fork_exit, fork_counts),
     ];
-    let mut walls = Vec::new();
     for (run, (order, side, exit, counts)) in runs.iter().zip(expected) {
         assert_eq!((run.order, run.side, run.exit), (order, side, exit), "{row}: {run:?}");
         assert_eq!([run.files, run.nodes, run.edges], counts, "{row}: {run:?}");
@@ -245,12 +237,10 @@ fn assert_records(row: &str, work: &Path, fork_exit: i32) -> Vec<u64> {
         if side == Side::Fork {
             let (user_s, sys_s, peak_bytes) = time_measures(&time);
             assert_eq!(run.cpu_peak, CpuPeak::Measured { user_s, sys_s, peak_bytes }, "{row}: run {order}: {time}");
-            walls.push(run.wall_ms);
         } else {
             assert_eq!(run.cpu_peak, CpuPeak::NotMeasured("no server.pid in the state dir".into()), "{row}: run {order}");
         }
     }
-    walls
 }
 
 /// User and sys CPU seconds and the peak RSS in a /usr/bin/time -l output: the line `<real> real <user> user <sys>
