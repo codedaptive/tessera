@@ -1,6 +1,3 @@
-//! A Swift static call `Type.member()` whose member is external records a `references` edge from the caller to the
-//! project type, while the call stays unresolved (fork `swift-external-member-ref.test.ts`).
-//!
 //! Not ported: the sync halves ("keeps the reference through a sync", the two "across a sync" cases past their cold
 //! index): they need sync. Their cold indexes are ported (`a_cold_index_*`).
 
@@ -172,14 +169,14 @@ fn rit_references_the_project_type_keeps_the_call_unresolved_and_leaves_declared
     // 12. The project only extends JSONDecoder. 13. A nested type named bare.
     assert!(entry("sdk", "JSONDecoder", &[]).is_empty());
     assert!(entry("nested", "Inner", &[]).is_empty());
-    // 14. A case of an enum nested in another enum. 15. A case of a private enum nested in a struct.
-    assert!(g
-        .edges_from("EstateMigrator::encryptedEstate", "MigrationError", R)
-        .is_empty());
-    assert!(g
-        .edges_from("MerklePrimitive::run", "PrimitiveError", R)
-        .is_empty());
-    // 18. An alias receiver gets no edge, whatever the member.
+    assert_eq!(
+        g.edges_from("EstateMigrator::encryptedEstate", "MigrationError", R),
+        ["references -> enum EstateMigrator::MigrationError"]
+    );
+    assert_eq!(
+        g.edges_from("MerklePrimitive::run", "PrimitiveError", R),
+        ["references -> enum MerklePrimitive::PrimitiveError"]
+    );
     assert!(g.edges_from("WireTests::request", "P", R).is_empty());
     assert!(g.edges_from("WireTests::loaded", "Mig", R).is_empty());
     assert!(g
@@ -209,9 +206,10 @@ fn rit_a_backticked_case_is_declared_and_the_receiver_must_be_visible() {
     ]);
     assert_eq!(g.named("`in`"), ["enum_member StoragePredicate::`in`"]);
     assert_eq!(g.named("W"), ["type_alias W"]);
-    assert!(g
-        .edges_from("Gates::backtick", "StoragePredicate", R)
-        .is_empty());
+    assert_eq!(
+        g.edges_from("Gates::backtick", "StoragePredicate", R),
+        ["references -> enum StoragePredicate"]
+    );
     // A local array named like another file's private alias or type.
     assert!(g.edges_from("JacobiSVD::decompose", "W", R).is_empty());
     assert!(g.edges_from("JacobiSVD::decompose", "M", R).is_empty());
@@ -304,7 +302,13 @@ fn rit_a_cold_index_references_the_type_while_no_extension_declares_the_member()
 #[test]
 fn rit_a_cold_index_calls_the_member_an_extension_declares() {
     let (edges, rows) = life_state(&Graph::index(&[LIFE_TOOL, LIFE_CALLER, LIFE_EXT]));
-    assert_eq!(edges, ["calls -> method LifeTool::external"]);
+    assert_eq!(
+        edges,
+        [
+            "calls -> method LifeTool::external",
+            "references -> struct LifeTool"
+        ]
+    );
     assert!(rows.is_empty());
 }
 
@@ -325,7 +329,10 @@ fn rit_the_first_case_of_a_comma_separated_list_is_declared() {
         g.named("object"),
         ["enum_member CompleteJSON::Value::object"]
     );
-    assert!(g.edges_from("CompleteJSON::first", "Value", R).is_empty());
+    assert_eq!(
+        g.edges_from("CompleteJSON::first", "Value", R),
+        ["references -> enum CompleteJSON::Value"]
+    );
 }
 
 #[test]
